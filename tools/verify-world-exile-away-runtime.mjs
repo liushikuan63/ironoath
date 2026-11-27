@@ -4,16 +4,19 @@
  * BACKEND_ORIGIN 必须显式指向本次自有本地 dev 内存后端；EXILE_AWAY_OPS_TOKEN 是该夹具的邮件令牌。
  * 邮件仅补武将与建造/训练加速道具；不补兵、不改档、不调整服务器时间。
  * EXILE_AWAY_NEGCTL=skip-march 省略派兵；finish-return 先等待返程结束；相应 6012 断言不变，均应退出 1。
+ * EXILE_AWAY_CASE=due-return 在返程到期后直接迁城，中间不查询；其 early-exile 负控提前迁城，同一成功断言应退出 1。
  */
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
 const mode = process.env.EXILE_AWAY_NEGCTL ?? ''
+const scenario = process.env.EXILE_AWAY_CASE ?? 'phases'
+const allowedModes = scenario === 'due-return' ? ['', 'early-exile'] : ['', 'skip-march', 'finish-return']
 const opsToken = process.env.EXILE_AWAY_OPS_TOKEN
 const origin = localOrigin(process.env.BACKEND_ORIGIN)
-if (!origin || !opsToken || !['', 'skip-march', 'finish-return'].includes(mode)) {
-  console.error('PREREQ：需要显式的本地 HTTP 后端、EXILE_AWAY_OPS_TOKEN；负控只支持 skip-march 或 finish-return。')
+if (!origin || !opsToken || !['phases', 'due-return'].includes(scenario) || !allowedModes.includes(mode)) {
+  console.error('PREREQ：需要显式的本地 HTTP 后端和 EXILE_AWAY_OPS_TOKEN；phases 负控为 skip-march/finish-return，due-return 负控为 early-exile。')
   process.exit(2)
 }
 const config = name => JSON.parse(readFileSync(new URL(`../contract/config/${name}.json`, import.meta.url), 'utf8')).rows
@@ -156,7 +159,7 @@ async function upgrade(configId, extra = {}) {
 }
 
 async function main() {
-  console.log(`后端 ${origin}；${mode ? `负控 ${mode}` : '正常运行'}；普通新号、1×、真实造兵`)
+  console.log(`后端 ${origin}；用例 ${scenario}；${mode ? `负控 ${mode}` : '正常运行'}；普通新号、1×、真实造兵`)
   assert.ok(hero?.name && buildItem?.name && trainItem?.name, '武将与加速道具必须来自现有配置')
   const init = await api('POST', '/player/init', {
     requestId: rid(), deviceId: `exile-away-${rid()}`, nickName: '迁城在外部队验收', clientTime: Date.now(),
@@ -230,11 +233,31 @@ async function main() {
     await until('负控真实返程完成', world, value => value.marches.length === 0, durationMs + 10000)
   }
   await refusedInPhase('RETURNING', requestId, marchId, unit.unitId, trained)
-  const returned = await until('召回一兵归队', world, value => value.marches.length === 0, durationMs + 10000)
-  assert.deepEqual(returned.home, before.home, '召回不应改变家坐标')
-  assert.deepEqual(troopState(await army()), troopState(trained), '召回后完整兵种库存恢复，无损失或多兵')
-  console.log('PASS 真实召回且在外部队清零，完整兵种库存恢复')
-  const moved = await api('POST', '/world/exile', { requestId })
+  let moved
+  if (scenario === 'due-return') {
+    if (mode === 'early-exile') console.log('NEGCTL early-exile：只省略到期等待，直接迁城成功断言保持不变')
+    else {
+      // 只安排请求时机；到期事实仍由迁城响应的 serverNow 和完整归队读回证明。
+      // 这段等待不发 world/army 或其他请求，不能借查询隐式推进归队。
+      const waitMs = recall.returnArriveAt - recall.serverNow + 1000
+      assert.ok(Number.isSafeInteger(waitMs) && waitMs > 0 && waitMs <= 46000, '直接迁城等待必须取自服务器返程回执且有界')
+      console.log(`WAIT direct-return：${waitMs}ms；中间无 HTTP 请求`)
+      await sleep(waitMs)
+    }
+    const direct = await call('POST', '/world/exile', { requestId })
+    console.log(`OBSERVED direct-exile code=${direct.code}；returnArriveAt=${recall.returnArriveAt}；serverNow=${direct.data?.serverNow ?? '无成功回执'}`)
+    assert.equal(direct.code, 0, '返程已到期时第一笔迁城请求必须成功')
+    assert.ok(direct.data && typeof direct.data === 'object', '直接迁城必须返回成功回执')
+    moved = direct.data
+    assert.ok(moved.serverNow >= recall.returnArriveAt, '成功请求必须在服务器返程到期之后')
+    console.log('PASS 无预查询的第一笔迁城请求完成到期归队并成功，服务器时刻已过返程截止')
+  } else {
+    const returned = await until('召回一兵归队', world, value => value.marches.length === 0, durationMs + 10000)
+    assert.deepEqual(returned.home, before.home, '召回不应改变家坐标')
+    assert.deepEqual(troopState(await army()), troopState(trained), '召回后完整兵种库存恢复，无损失或多兵')
+    console.log('PASS 真实召回且在外部队清零，完整兵种库存恢复')
+    moved = await api('POST', '/world/exile', { requestId })
+  }
   const after = await world()
   assert.notDeepEqual(after.home, before.home, '召回后复用原失败键应实际迁城')
   assert.deepEqual(after.home, moved.coord, '迁城坐标应独立读回并等于回执')

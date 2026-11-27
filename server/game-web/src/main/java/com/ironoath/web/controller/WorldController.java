@@ -3,6 +3,7 @@ package com.ironoath.web.controller;
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
 import com.ironoath.common.Result;
+import com.ironoath.common.time.TimeService;
 import com.ironoath.web.dto.generated.ExileReq;
 import com.ironoath.web.dto.generated.ExileResp;
 import com.ironoath.web.dto.generated.GatherResp;
@@ -51,6 +52,7 @@ public class WorldController {
     private final MarchAppService marchAppService;
     private final TargetSearchService targetSearchService;
     private final ExileAppService exileAppService;
+    private final TimeService timeService;
     /**
      * Bot tick 的<b>兜底</b>驱动（收口清单 §五 C1；权威驱动是运维调度按秒级打 {@code POST /bot/tick}）。
      *
@@ -63,11 +65,12 @@ public class WorldController {
 
     public WorldController(WorldAppService worldAppService, MarchAppService marchAppService,
                            TargetSearchService targetSearchService, ExileAppService exileAppService,
-                           com.ironoath.web.bot.BotRuntimeService botRuntime) {
+                           com.ironoath.web.bot.BotRuntimeService botRuntime, TimeService timeService) {
         this.worldAppService = worldAppService;
         this.marchAppService = marchAppService;
         this.targetSearchService = targetSearchService;
         this.exileAppService = exileAppService;
+        this.timeService = timeService;
         this.botRuntime = botRuntime;
     }
 
@@ -102,6 +105,9 @@ public class WorldController {
     public Result<ExileResp> exile(@RequestHeader(CityController.PLAYER_HEADER) String playerId,
                                    @RequestBody ExileReq req) {
         requirePlayer(playerId);
+        // 到期归队必须由这笔写请求推进，不能要求玩家先查询行军才能迁城。
+        // 放在依赖图顶层，避免 ExileAppService 与 MarchAppService 相互依赖。
+        marchAppService.processDue(playerId, timeService.serverNow());
         return Result.ok(exileAppService.exile(playerId, req));
     }
 
