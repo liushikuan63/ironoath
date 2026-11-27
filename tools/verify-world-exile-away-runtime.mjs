@@ -9,6 +9,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { prepareExileTroop, exileStationTarget as stationTarget, exileTroopState as troopState } from './lib/exile-troop-fixture.mjs'
 
 const mode = process.env.EXILE_AWAY_NEGCTL ?? ''
 const scenario = process.env.EXILE_AWAY_CASE ?? 'phases'
@@ -20,10 +21,6 @@ if (!origin || !opsToken || !['phases', 'due-return'].includes(scenario) || !all
   process.exit(2)
 }
 const config = name => JSON.parse(readFileSync(new URL(`../contract/config/${name}.json`, import.meta.url), 'utf8')).rows
-const hero = config('hero').find(row => row.id === 'hero_r_01')
-const items = config('item')
-const buildItem = items.find(row => row.id === 'item_speedup_build_1h')
-const trainItem = items.find(row => row.id === 'item_speedup_train_1h')
 const globalRows = config('global')
 const milliseconds = id => {
   const seconds = globalRows.find(row => row.id === id)?.value
@@ -73,7 +70,7 @@ const army = () => api('GET', '/army/list')
 const migrationState = ({ home, peaceUntil, nextExileAt, marches }) => ({
   home, peaceUntil, nextExileAt, marches: marches.map(({ serverNow, ...business }) => business),
 })
-const troopState = value => value.units.map(({ unitId, count, wounded, training }) => ({ unitId, count, wounded, training }))
+
 const movingState = value => ({
   ...migrationState(value),
   marches: value.marches.map(({ serverNow, position, progressFixed, ...business }) => business),
@@ -124,43 +121,8 @@ async function refusedInPhase(expectedStatus, requestId, marchId, unitId, traine
   assert.deepEqual(armyBefore, troopState(trained).map(row => row.unitId === unitId ? { ...row, count: row.count - 1 } : row), '唯一一兵已从全兵种库存准确扣除')
   console.log(`PASS ${expectedStatus}：同一失败键两次 6012，主城/免战/冷却/全兵量/行军业务不变${moving ? '，合法运动继续' : ''}`)
 }
-function stationTarget(before, unitId) {
-  const speed = Number(config('unit').find(row => row.id === unitId)?.speed)
-  const perTile = Number(globalRows.find(row => row.id === 'MARCH_SECONDS_PER_TILE')?.value)
-  assert.ok(speed > 0 && Number.isFinite(perTile) && perTile > 0, '行军时长夹具必须来自既有兵种与配置')
-  // 留 16 秒供每个运动阶段的两次拒绝和独立读回；只派生测试距离，不改产品时钟或数值。
-  const distance = Math.ceil(16 * speed / perTile)
-  const strategic = new Set(config('world_target').map(row => `${row.x},${row.y}`))
-  const target = [[distance, 0], [-distance, 0], [0, distance], [0, -distance]]
-    .map(([dx, dy]) => ({ x: before.home.x + dx, y: before.home.y + dy }))
-    .find(point => point.x >= 0 && point.y >= 0 && point.x < before.worldSize && point.y < before.worldSize
-      && !strategic.has(`${point.x},${point.y}`))
-  assert.ok(target, '需要界内且不涉及战略目标的驻扎坐标')
-  return target
-}
-
-async function upgrade(configId, extra = {}) {
-  const started = await api('POST', '/city/upgrade', { requestId: rid(), configId, ...extra })
-  const city = await api('GET', '/city/list')
-  const row = city.buildings.find(building => building.id === started.buildingId)
-  assert.ok(row, '升级回执对应的建筑必须能独立读回')
-  if (row.status === 'UPGRADING' && row.remainingSeconds > 0) {
-    const sped = await api('POST', '/city/speedUp', {
-      requestId: rid(), buildingId: row.id, source: 'ITEM', itemId: buildItem.id,
-    })
-    assert.equal(sped.finished, true, '一张建造令应完成本次低级建筑夹具')
-  }
-  await api('POST', '/city/collect', { requestId: rid(), buildingId: row.id })
-  const after = await api('GET', '/city/list')
-  const built = after.buildings.find(building => building.id === started.buildingId)
-  assert.equal(built?.level, started.level, '升级后的建筑等级必须独立读回')
-  assert.equal(built?.status, 'IDLE', '建筑应已完成本次升级')
-  return after
-}
-
 async function main() {
   console.log(`后端 ${origin}；用例 ${scenario}；${mode ? `负控 ${mode}` : '正常运行'}；普通新号、1×、真实造兵`)
-  assert.ok(hero?.name && buildItem?.name && trainItem?.name, '武将与加速道具必须来自现有配置')
   const init = await api('POST', '/player/init', {
     requestId: rid(), deviceId: `exile-away-${rid()}`, nickName: '迁城在外部队验收', clientTime: Date.now(),
   })
@@ -171,33 +133,8 @@ async function main() {
     process.exitCode = 2
     return
   }
-  accept(await call('POST', '/ops/mail/send', {
-    requestId: rid(), playerId, title: '迁城 6012 验收夹具', text: '仅武将和加速道具，不发兵、不改档', actor: 'verify-world-exile-away',
-    rewards: [{ type: 'HERO', id: hero.id, count: 1, name: hero.name },
-      { type: 'ITEM', id: buildItem.id, count: 3, name: buildItem.name },
-      { type: 'ITEM', id: trainItem.id, count: 1, name: trainItem.name }],
-  }, true), '自有 dev 新号夹具邮件')
-  await api('POST', '/mail/claimAll', { requestId: rid() })
-  const lineup = await api('POST', '/hero/lineup', { requestId: rid(), presetIndex: 0, main: hero.id, sub1: null, sub2: null })
-  assert.ok(lineup.troopCap >= 1, '真实上阵后应能训练一兵')
-  await upgrade('main_city')
-  const city = await upgrade('main_city')
-  assert.equal(city.buildings.find(building => building.configId === 'main_city')?.level, 3, '普通新号实际升到主城 3 级')
-  assert.ok(Number.isInteger(city.gridSize) && city.gridSize > 0, '城内网格边长必须下发')
-  const occupied = new Set(city.buildings.map(building => `${building.gridX},${building.gridY}`))
-  const free = Array.from({ length: city.gridSize ** 2 }, (_, index) => ({ gridX: index % city.gridSize, gridY: Math.floor(index / city.gridSize) }))
-    .find(point => !occupied.has(`${point.gridX},${point.gridY}`))
-  assert.ok(free, '必须有可放兵营的空地')
-  await upgrade('barracks', free)
-  const emptyArmy = await army()
-  assert.ok(emptyArmy.units.every(unit => unit.count === 0 && unit.training === 0), '夹具没有补兵或已有训练')
-  const unit = emptyArmy.units.find(row => row.unitId === 'unit_infantry_t1')
-  assert.equal(unit?.unlocked, true, '兵营建成应解锁 T1 步兵')
-  await api('POST', '/army/train', { requestId: rid(), unitId: unit.unitId, count: 1 })
-  const sped = await api('POST', '/army/speedUp', { requestId: rid(), unitId: unit.unitId, itemId: trainItem.id })
-  assert.equal(sped.remainingSeconds, 0, '一张训练令应完成一兵的真实训练')
-  const trained = await army()
-  assert.equal(trained.units.find(row => row.unitId === unit.unitId)?.count, 1, '独立读回真实训练产出的一兵')
+  const { unit, trained } = await prepareExileTroop({ api, playerId, requestId: rid,
+    ops: async body => accept(await call('POST', '/ops/mail/send', body, true), '自有 dev 新号夹具邮件') })
   console.log('PASS 普通新号实际升主城 3、建兵营、上阵并训练一兵（仅道具加速）')
 
   const before = await world()

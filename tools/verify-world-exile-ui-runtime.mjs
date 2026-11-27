@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * 真实浏览器指针验收：迁城确认超时、唯一 POST、配置时长、冷却拦截与刷新保留。
+ * 真实指针验收：迁城确认/冷却；troops-away用真实训练驻扎、灰态拦截及自然归队刷新恢复。
  * BACKEND_ORIGIN / EXILE_UI_OWNER 必填：仅本轮自有 loopback dev/memory 城1、1×夹具。
  * EXILE_UI_PORT 指定预览端口；EXILE_UI_OUT 指定证据目录。
- * EXILE_UI_NEGCTL=skip-confirm 只省略第二次确认点击，同一唯一 POST 断言必须退1。
+ * EXILE_UI_CASE=ready（默认）或troops-away；后者需EXILE_UI_OPS_TOKEN，仅邮寄武将/道具。
+ * 负控：ready的skip-confirm省略确认；troops-away的skip-march省派兵、skip-refresh省归队后刷新。
  * 不替换业务响应、不注入迁城状态、不 emit 节点事件；仅可隐藏新手引导覆盖层。
  * 0=全通过，1=断言/执行失败，2=前置不足且不发业务请求。
  */
@@ -15,9 +16,12 @@ import { chromium } from 'playwright'
 import { startPreviewServer } from './lib/preview-server.mjs'
 import { resolveCocosClickPoint } from './lib/cocos-click.mjs'
 import { hideGuideOverlay } from './lib/guide-overlay.mjs'
+import { prepareExileTroop, exileStationTarget, exileTroopState } from './lib/exile-troop-fixture.mjs'
 
 const EXILE_PATH = '/world/exile'
 const mode = process.env.EXILE_UI_NEGCTL ?? ''
+const scenario = process.env.EXILE_UI_CASE ?? 'ready'
+const opsToken = process.env.EXILE_UI_OPS_TOKEN
 const out = path.resolve(process.env.EXILE_UI_OUT ?? 'client/build/exile-ui-verify')
 const port = Number(process.env.EXILE_UI_PORT ?? 18273)
 let origin
@@ -27,10 +31,12 @@ try {
   assert.ok(url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
     && url.port && url.pathname === '/' && !url.username && !url.password && !url.search && !url.hash)
   origin = url.origin
-  assert.ok(['', 'skip-confirm'].includes(mode) && Number.isInteger(port) && port > 1024 && port < 65536)
+  assert.ok(['ready', 'troops-away'].includes(scenario) && Number.isInteger(port) && port > 1024 && port < 65536)
+  assert.ok((scenario === 'ready' ? ['', 'skip-confirm'] : ['', 'skip-march', 'skip-refresh']).includes(mode))
+  if (scenario === 'troops-away') assert.ok(typeof opsToken === 'string' && opsToken.length > 0)
   owner = JSON.parse(readFileSync(process.env.EXILE_UI_OWNER, 'utf8').replace(/^\uFEFF/, ''))
   assert.equal(owner.origin, origin)
-  assert.ok(owner.owner.startsWith('exile-ui-2545-') && Number.isInteger(owner.pid) && owner.pid > 0)
+  assert.ok(/^exile-ui-254[56]-/.test(owner.owner) && Number.isInteger(owner.pid) && owner.pid > 0)
   assert.ok(owner.storage === 'memory' && owner.profile === 'dev' && owner.cityLevel === 1 && owner.timeSpeed === 1)
   const age = Date.now() - Date.parse(owner.startedUtc)
   assert.ok(Number.isFinite(age) && age >= -5000 && age < 15 * 60_000)
@@ -41,17 +47,18 @@ try {
 }
 mkdirSync(out, { recursive: true })
 const uid = randomUUID()
-const readout = { mode, origin, owner: owner.owner, viewport: { width: 1440, height: 900 },
+const readout = { mode, scenario, origin, owner: owner.owner, viewport: { width: 1440, height: 900 },
   requests: [], responses: [], clicks: [], screenshots: [], errors: [], externalRequests: [], accepted: false }
 let browser
 let preview
 let page
 let playerId
 
-async function call(method, route, body) {
+async function call(method, route, body, ops = false) {
   const headers = { accept: 'application/json' }
   if (body !== undefined) headers['content-type'] = 'application/json'
-  if (playerId) headers['X-Player-Id'] = playerId
+  if (ops) headers['X-Ops-Token'] = opsToken
+  else if (playerId) headers['X-Player-Id'] = playerId
   const response = await fetch(origin + route, { method, headers,
     body: body === undefined ? undefined : JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(10_000) })
   assert.equal(response.status, 200, `${method} ${route} HTTP200`)
@@ -61,8 +68,18 @@ async function call(method, route, body) {
   assert.ok(result.data && typeof result.data === 'object')
   return result.data
 }
-const state = ({ home, peaceUntil, nextExileAt, marches }) => ({ home, peaceUntil, nextExileAt, marches })
+const state = ({ home, peaceUntil, nextExileAt, marches }) => ({ home, peaceUntil, nextExileAt,
+  marches: marches.map(({ serverNow, ...business }) => business) })
 const readWorld = () => call('GET', '/world/marches')
+async function until(label, read, good, timeoutMs) {
+  const deadline = Date.now() + timeoutMs
+  for (;;) {
+    const value = await read()
+    if (good(value)) return value
+    assert.ok(Date.now() < deadline, `${label}超时`)
+    await new Promise(resolve => setTimeout(resolve, 250))
+  }
+}
 
 // 浏览器侧只读：要求唯一活动 WorldMap 与唯一 Game/root.api；缺字段不能当作冷却结束。
 function snapshot() {
@@ -90,7 +107,7 @@ function snapshot() {
     navKey: hosts[0].nav?.currentKey ?? null, worldReady: hosts[0].root.api.worldReady,
     caption: map.exileCaption?.string ?? null, coordText: map.coordLabel?.string ?? null,
     requesting: map.exileRequesting, confirmUntil: map.exileConfirmUntil,
-    nextExileAt: facts?.nextExileAt, peaceUntil: facts?.peaceUntil, troopsAway: facts?.troopsAway,
+    nextExileAt: facts?.nextExileAt, peaceUntil: facts?.peaceUntil, troopsAway: facts?.troopsAway, serverNow: facts?.serverNow,
     giftActive: gifts.length > 0 }
 }
 
@@ -119,8 +136,11 @@ function observeInput({ action, token, name, within, point }) {
     const item = registry[token]
     if (!item) return { accepted: false, events: [] }
     item.node.off('touch-start', item.callback)
+    item.canvas.removeEventListener('mousedown', item.domCapture, true)
     delete registry[token]
-    return { accepted: item.events.length === 1 && item.events[0].matches, events: item.events }
+    return { accepted: item.events.length === 1 && item.events[0].matches, events: item.events,
+      dom: item.dom,
+      targetUuid: item.node.uuid, targetActive: item.node.activeInHierarchy, targetValid: item.node.isValid }
   }
   const collect = (root, target) => {
     const found = []
@@ -153,12 +173,21 @@ function observeInput({ action, token, name, within, point }) {
       matches: Number.isFinite(location?.x) && Number.isFinite(location?.y)
         && Math.abs(location.x - expected.x) <= dpr * 2 && Math.abs(location.y - expected.y) <= dpr * 2 })
   }
+  const canvas = document.querySelector('canvas')
+  const domTarget = document.elementFromPoint(point.x, point.y)
+  if (domTarget !== canvas) return { accepted: false, reason: 'Actual DOM input target is not the canvas', tag: domTarget?.tagName, id: domTarget?.id }
+  const dom = []
+  const domCapture = event => dom.push({ type: event.type, trusted: event.isTrusted, x: event.clientX, y: event.clientY })
+  // 仅旁观 DOM 和已有生产目标；Scene 根没有 UITransform，不能挂指针监听。
+  canvas.addEventListener('mousedown', domCapture, true)
   node.on('touch-start', callback)
-  registry[token] = { node, callback, events }
-  return { accepted: true, expected, name: node.name }
+  registry[token] = { node, callback, events, canvas, domCapture, dom }
+  return { accepted: true, expected, name: node.name, targetUuid: node.uuid }
 }
 
 async function click(name, phase, within) {
+  const prepared = await page.evaluate(afterDraw)
+  assert.equal(prepared.accepted, true, `点击前两帧绘制：${phase}`)
   const point = await page.evaluate(resolveCocosClickPoint, { name, within })
   assert.equal(point.verified, true, `可信的实际点击坐标：${phase}`)
   const input = { token: phase, name, within, point }
@@ -184,6 +213,32 @@ async function shot(name) {
 }
 const assertStateUnchanged = async (expected, label) => assert.deepEqual(state(await readWorld()), state(expected), label)
 
+async function openWorld(phase, reload = false) {
+  // 登录后礼包异步加载；地图先就绪不代表覆盖层已确定。先等真实响应和对应视图，再实点关闭。
+  const [response] = await Promise.all([
+    page.waitForResponse(value => {
+      const url = new URL(value.url())
+      return url.origin === origin && url.pathname === '/gift/popup' && value.request().method() === 'GET'
+    }, { timeout: 25_000 }),
+    reload ? page.reload({ waitUntil: 'networkidle' }) : page.goto(`${preview.origin}/?panel=world`, { waitUntil: 'networkidle' }),
+  ])
+  assert.equal(response.status(), 200, '启动覆盖层真实响应HTTP200')
+  const result = await response.json()
+  assert.equal(result.code, 0, '启动覆盖层真实响应code0')
+  assert.equal(typeof result.data?.popup, 'boolean', '启动覆盖层必须明确是否显示')
+  const settled = await until('世界与启动覆盖层就绪', () => page.evaluate(snapshot), value => value.found
+    && value.worldReady === true && value.navKey === 'world' && value.serverNow > 0
+    && value.requesting === false && value.giftActive === result.data.popup, 15_000)
+  if (settled.giftActive) await click('close', `${phase}-gift-close`, 'giftPopup')
+  const guideFixtureApplied = await hideGuideOverlay(page)
+  assert.equal((await page.evaluate(afterDraw)).accepted, true, '启动覆盖层处理后两帧绘制')
+  const ready = await page.evaluate(snapshot)
+  assert.equal(ready.giftActive, false, '关闭启动弹窗后不应残留礼包遮罩')
+  ;(readout.startups ??= []).push({ phase, popup: result.data.popup, closed: settled.giftActive,
+    guideFixtureApplied, ready })
+  return ready
+}
+
 try {
   const config = JSON.parse(readFileSync(new URL('../contract/config/global.json', import.meta.url), 'utf8')).rows
   const configuredMs = id => {
@@ -202,6 +257,23 @@ try {
   readout.playerId = playerId
   readout.before = await readWorld()
   assert.deepEqual(state(readout.before), { home: readout.before.home, peaceUntil: null, nextExileAt: null, marches: [] })
+  if (scenario === 'troops-away') {
+    readout.fixture = await prepareExileTroop({ api: call, playerId, requestId: randomUUID,
+      ops: body => call('POST', '/ops/mail/send', body, true) })
+    if (mode === 'skip-march') console.log('NEGCTL skip-march：仅省略真实派兵，先召回队伍断言不变')
+    else {
+      const target = exileStationTarget(readout.before, readout.fixture.unit.unitId)
+      const sent = await call('POST', '/world/march', { requestId: randomUUID(), toX: target.x, toY: target.y,
+        units: [{ unitId: readout.fixture.unit.unitId, count: 1 }], action: 'STATION' })
+      assert.notEqual(sent.march.targetType, 'PLAYER_CITY', '驻扎不得针对其他玩家城')
+      assert.equal(sent.march.status, 'MARCHING')
+      assert.ok(Number.isSafeInteger(sent.durationSec) && sent.durationSec >= 16 && sent.durationSec <= 45)
+      readout.sent = sent
+      readout.before = await until('真实驻扎到达', readWorld,
+        value => value.marches.length === 1 && value.marches[0].marchId === sent.march.marchId
+          && value.marches[0].status === 'STATIONED', sent.durationSec * 1000 + 10000)
+    }
+  }
   preview = await startPreviewServer({ root: 'client/build/web-mobile', backend: origin, port, host: '127.0.0.1' })
   preview.assertRewritten()
   readout.preview = preview.origin
@@ -235,17 +307,52 @@ try {
       catch (error) { readout.errors.push(`迁城回执不可读：${error.message}`) }
     }
   })
-  await page.goto(`${preview.origin}/?panel=world`, { waitUntil: 'networkidle' })
-  await page.waitForFunction(() => window.cc?.director?.getScene?.() != null, null, { timeout: 25_000 })
-  readout.guideFixtureApplied = await hideGuideOverlay(page)
-  await page.waitForFunction(() => {
-    const root = window.cc?.director?.getScene?.()
-    const find = node => node?.getComponent?.('WorldMap') ?? (node?.children ?? []).map(find).find(Boolean)
-    return find(root)?.exileCaption?.string === '流亡迁城'
-  }, null, { timeout: 10_000 })
-  if ((await page.evaluate(snapshot)).giftActive) await click('close', 'gift-close', 'giftPopup')
-  readout.initial = await page.evaluate(snapshot)
+  readout.initial = await openWorld('initial')
   assert.ok(readout.initial.found && readout.initial.navKey === 'world' && readout.initial.worldReady === true)
+  if (scenario === 'troops-away') {
+    readout.away = readout.initial
+    await shot('exile-troops-away')
+    assert.equal(readout.away.caption, '先召回队伍', '真实部队在外时按钮必须显示先召回队伍')
+    assert.equal(readout.away.troopsAway, 1, '按钮的在外数量必须来自唯一真实行军')
+    await click('ExileButton', 'away-click-one')
+    await click('ExileButton', 'away-click-two')
+    await page.waitForTimeout(300)
+    readout.blocked = await page.evaluate(snapshot)
+    assert.equal(readout.requests.length, 0, '在外部队期间实际点击不发迁城POST')
+    assert.equal(readout.blocked.confirmUntil, 0, '灰态点击不进入二次确认')
+    assert.equal(readout.blocked.caption, '先召回队伍')
+    await assertStateUnchanged(readout.before, '灰态点击不改完整驻扎与迁城状态')
+    readout.awayArmy = exileTroopState(await call('GET', '/army/list'))
+    assert.deepEqual(readout.awayArmy, exileTroopState(readout.fixture.trained)
+      .map(row => row.unitId === readout.fixture.unit.unitId ? { ...row, count: row.count - 1 } : row), '唯一真实一兵在外，所有兵种库存准确')
+    console.log('PASS 真实驻扎灰态：两次实际点击零POST、未进入确认、服务器状态及全兵量不变')
+
+    readout.recall = await call('POST', '/world/recall', { requestId: randomUUID(), marchId: readout.sent.march.marchId })
+    assert.equal(readout.recall.march.status, 'RETURNING')
+    assert.ok(readout.recall.returnArriveAt > readout.recall.serverNow, '自然返程截止仍在未来')
+    const waitMs = readout.recall.returnArriveAt - readout.recall.serverNow + 10000
+    assert.ok(Number.isSafeInteger(waitMs) && waitMs > 0 && waitMs <= 55000)
+    readout.returned = await until('真实一兵自然归队', readWorld, value => value.marches.length === 0, waitMs)
+    assert.ok(readout.returned.serverNow >= readout.recall.returnArriveAt, '归队读回时服务器已过返程截止')
+    assert.deepEqual(readout.returned.home, readout.before.home)
+    assert.equal(readout.returned.nextExileAt, null)
+    assert.equal(readout.returned.peaceUntil, null)
+    readout.returnedArmy = exileTroopState(await call('GET', '/army/list'))
+    assert.deepEqual(readout.returnedArmy, exileTroopState(readout.fixture.trained), '自然归队完整兵量恢复')
+    if (mode === 'skip-refresh') console.log('NEGCTL skip-refresh：仅省略自然归队后的浏览器刷新，恢复可迁断言不变')
+    else await openWorld('returned', true)
+    assert.equal((await page.evaluate(afterDraw)).accepted, true, '归队恢复后两帧绘制完成')
+    readout.restored = await page.evaluate(snapshot)
+    await shot('exile-after-return')
+    assert.equal(readout.restored.caption, '流亡迁城', '自然归队并刷新后按钮必须恢复可迁')
+    assert.equal(readout.restored.troopsAway, 0)
+    assert.ok(readout.restored.coordText.includes(`(${readout.returned.home.x}, ${readout.returned.home.y})`), '刷新后仍显示真实原家坐标')
+    if (readout.restored.giftActive) await click('close', 'return-gift-close', 'giftPopup')
+    assert.equal(readout.requests.length, 0, '归队和刷新不自动发迁城写请求')
+    readout.before = readout.returned
+    readout.initial = readout.restored
+    console.log('PASS 自然召回归队全兵量恢复，刷新读回在外0且按钮恢复可迁')
+  }
   assert.equal(readout.initial.caption, '流亡迁城')
   assert.equal(readout.initial.nextExileAt, null)
   await shot('exile-ready')
@@ -270,8 +377,8 @@ try {
   assert.equal((await page.evaluate(snapshot)).caption, '确认迁城?')
   if (mode === 'skip-confirm') console.log('NEGCTL skip-confirm：只省略第二次实际确认点击，其余断言不变')
   else await click('ExileButton', 'submit-confirm')
-  const until = Date.now() + 5000
-  while (readout.responses.length === 0 && Date.now() < until) await page.waitForTimeout(50)
+  const responseDeadline = Date.now() + 5000
+  while (readout.responses.length === 0 && Date.now() < responseDeadline) await page.waitForTimeout(50)
   readout.afterSecond = await page.evaluate(snapshot)
   await shot('exile-after-second')
   assert.equal(readout.requests.length, 1, '二次确认必须且只应发出一次迁城请求')
@@ -308,7 +415,7 @@ try {
   assert.equal(readout.requests.length, 1, '冷却期间真实点击不新增写请求')
   await assertStateUnchanged(readout.after, '冷却点击不改变迁城状态')
   await shot('exile-cooling')
-  await page.reload({ waitUntil: 'networkidle' })
+  await openWorld('cooldown', true)
   await page.waitForFunction(expected => {
     const find = n => n?.getComponent?.('WorldMap') ?? (n?.children ?? []).map(find).find(Boolean)
     const map = find(window.cc?.director?.getScene?.())
