@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * 纯 HTTP：普通 dev 新号真升级、建兵营、训练一兵、驻扎，再验证迁城 6012 与失败键释放。
+ * 纯 HTTP：普通 dev 新号真升级、建兵营、训练一兵，验证去程/驻扎/返程的迁城 6012 与失败键释放。
  * BACKEND_ORIGIN 必须显式指向本次自有本地 dev 内存后端；EXILE_AWAY_OPS_TOKEN 是该夹具的邮件令牌。
  * 邮件仅补武将与建造/训练加速道具；不补兵、不改档、不调整服务器时间。
- * EXILE_AWAY_NEGCTL=skip-march 只省略派兵，其他步骤与 6012 断言不变，预期退出 1。
+ * EXILE_AWAY_NEGCTL=skip-march 省略派兵；finish-return 先等待返程结束；相应 6012 断言不变，均应退出 1。
  */
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -12,8 +12,8 @@ import { readFileSync } from 'node:fs'
 const mode = process.env.EXILE_AWAY_NEGCTL ?? ''
 const opsToken = process.env.EXILE_AWAY_OPS_TOKEN
 const origin = localOrigin(process.env.BACKEND_ORIGIN)
-if (!origin || !opsToken || !['', 'skip-march'].includes(mode)) {
-  console.error('PREREQ：需要显式的本地 HTTP 后端、EXILE_AWAY_OPS_TOKEN；负控只支持 skip-march。')
+if (!origin || !opsToken || !['', 'skip-march', 'finish-return'].includes(mode)) {
+  console.error('PREREQ：需要显式的本地 HTTP 后端、EXILE_AWAY_OPS_TOKEN；负控只支持 skip-march 或 finish-return。')
   process.exit(2)
 }
 const config = name => JSON.parse(readFileSync(new URL(`../contract/config/${name}.json`, import.meta.url), 'utf8')).rows
@@ -71,6 +71,70 @@ const migrationState = ({ home, peaceUntil, nextExileAt, marches }) => ({
   home, peaceUntil, nextExileAt, marches: marches.map(({ serverNow, ...business }) => business),
 })
 const troopState = value => value.units.map(({ unitId, count, wounded, training }) => ({ unitId, count, wounded, training }))
+const movingState = value => ({
+  ...migrationState(value),
+  marches: value.marches.map(({ serverNow, position, progressFixed, ...business }) => business),
+})
+function motion(march, expectedStatus) {
+  assert.equal(march.status, expectedStatus, `必须在 ${expectedStatus} 状态实测`)
+  assert.ok(Number.isSafeInteger(march.serverNow), '行军读回必须包含权威时钟')
+  const endAt = expectedStatus === 'RETURNING' ? march.returnArriveAt : march.arriveAt
+  assert.ok(Number.isSafeInteger(endAt) && endAt > march.serverNow, '判定时该段行军必须尚未到期')
+  assert.ok(Number.isInteger(march.progressFixed) && march.progressFixed >= 0 && march.progressFixed <= 10000, '行军进度必须合法')
+  for (const axis of ['x', 'y']) {
+    assert.ok(Number.isInteger(march.position?.[axis]), '行军位置必须是整数坐标')
+    assert.ok(march.position[axis] >= Math.min(march.from[axis], march.to[axis])
+      && march.position[axis] <= Math.max(march.from[axis], march.to[axis]), '运动坐标不得离开起终点范围')
+  }
+}
+async function refusedInPhase(expectedStatus, requestId, marchId, unitId, trained) {
+  let before = await world()
+  const armyBefore = troopState(await army())
+  const moving = expectedStatus !== 'STATIONED'
+  const snapshot = moving ? movingState : migrationState
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const refused = await call('POST', '/world/exile', { requestId })
+    assert.equal(refused.code, 6012, `${expectedStatus} 在外部队必须拒绝迁城（6012）`)
+    assert.equal(refused.data, null, '6012 拒绝不能带迁城成功回执')
+    const after = await world()
+    assert.equal(before.marches.length, 1, '6012 前置必须是唯一的真实在外部队')
+    assert.equal(after.marches.length, 1, '6012 不得丢失或新增在外部队')
+    const oldMarch = before.marches[0]
+    const newMarch = after.marches[0]
+    assert.equal(oldMarch.marchId, marchId, '前置必须对应本次真实行军')
+    assert.equal(newMarch.marchId, marchId, '被拒后必须保留同一支行军')
+    assert.equal(oldMarch.status, expectedStatus, '被拒前处于待测行军阶段')
+    assert.equal(newMarch.status, expectedStatus, '被拒后仍在同一段行军中')
+    assert.deepEqual(snapshot(after), snapshot(before), `${expectedStatus} 拒绝不改主城、免战、冷却与行军业务字段`)
+    if (moving) {
+      motion(oldMarch, expectedStatus)
+      motion(newMarch, expectedStatus)
+      assert.ok(newMarch.serverNow >= oldMarch.serverNow, '连续读回的服务器时钟不得倒退')
+      assert.ok(newMarch.progressFixed >= oldMarch.progressFixed, '同一段行军进度不得倒退')
+      const destination = expectedStatus === 'RETURNING' ? newMarch.from : newMarch.to
+      const distance = point => Math.abs(point.x - destination.x) + Math.abs(point.y - destination.y)
+      assert.ok(distance(newMarch.position) <= distance(oldMarch.position), '同一段行军不得远离目的地')
+    }
+    assert.deepEqual(troopState(await army()), armyBefore, '6012 拒绝不改变全兵种库存')
+    before = after
+  }
+  assert.deepEqual(armyBefore, troopState(trained).map(row => row.unitId === unitId ? { ...row, count: row.count - 1 } : row), '唯一一兵已从全兵种库存准确扣除')
+  console.log(`PASS ${expectedStatus}：同一失败键两次 6012，主城/免战/冷却/全兵量/行军业务不变${moving ? '，合法运动继续' : ''}`)
+}
+function stationTarget(before, unitId) {
+  const speed = Number(config('unit').find(row => row.id === unitId)?.speed)
+  const perTile = Number(globalRows.find(row => row.id === 'MARCH_SECONDS_PER_TILE')?.value)
+  assert.ok(speed > 0 && Number.isFinite(perTile) && perTile > 0, '行军时长夹具必须来自既有兵种与配置')
+  // 留 16 秒供每个运动阶段的两次拒绝和独立读回；只派生测试距离，不改产品时钟或数值。
+  const distance = Math.ceil(16 * speed / perTile)
+  const strategic = new Set(config('world_target').map(row => `${row.x},${row.y}`))
+  const target = [[distance, 0], [-distance, 0], [0, distance], [0, -distance]]
+    .map(([dx, dy]) => ({ x: before.home.x + dx, y: before.home.y + dy }))
+    .find(point => point.x >= 0 && point.y >= 0 && point.x < before.worldSize && point.y < before.worldSize
+      && !strategic.has(`${point.x},${point.y}`))
+  assert.ok(target, '需要界内且不涉及战略目标的驻扎坐标')
+  return target
+}
 
 async function upgrade(configId, extra = {}) {
   const started = await api('POST', '/city/upgrade', { requestId: rid(), configId, ...extra })
@@ -92,7 +156,7 @@ async function upgrade(configId, extra = {}) {
 }
 
 async function main() {
-  console.log(`后端 ${origin}；${mode ? '负控 skip-march' : '正常运行'}；普通新号、1×、真实造兵`)
+  console.log(`后端 ${origin}；${mode ? `负控 ${mode}` : '正常运行'}；普通新号、1×、真实造兵`)
   assert.ok(hero?.name && buildItem?.name && trainItem?.name, '武将与加速道具必须来自现有配置')
   const init = await api('POST', '/player/init', {
     requestId: rid(), deviceId: `exile-away-${rid()}`, nickName: '迁城在外部队验收', clientTime: Date.now(),
@@ -138,34 +202,35 @@ async function main() {
   assert.equal(before.peaceUntil, null, '出征前没有迁城免战')
   assert.equal(before.nextExileAt, null, '出征前没有迁城冷却')
   let marchId
-  if (mode === 'skip-march') console.log('NEGCTL skip-march：只省略真实派兵，6012 断言保持不变')
+  let durationMs
+  if (mode === 'skip-march') console.log('NEGCTL skip-march：只省略真实派兵，MARCHING 6012 断言保持不变')
   else {
+    const target = stationTarget(before, unit.unitId)
     const sent = await api('POST', '/world/march', {
-      requestId: rid(), toX: before.home.x + 1 < before.worldSize ? before.home.x + 1 : before.home.x - 1, toY: before.home.y,
+      requestId: rid(), toX: target.x, toY: target.y,
       units: [{ unitId: unit.unitId, count: 1 }], action: 'STATION',
     })
     marchId = sent.march.marchId
+    durationMs = sent.durationSec * 1000
     assert.ok(typeof marchId === 'string' && marchId.length > 0, '派兵必须产生真实行军 ID')
     assert.notEqual(sent.march.targetType, 'PLAYER_CITY', '驻扎夹具不得针对其他玩家城')
-    await until('一格驻扎到达', world, value => value.marches.some(march => march.marchId === marchId && march.status === 'STATIONED'))
+    assert.equal(sent.march.status, 'MARCHING', '真实派兵必须开始去程')
+    assert.ok(Number.isSafeInteger(durationMs) && durationMs >= 16000 && durationMs <= 45000, '真实行军应给两次拒绝留出充足窗口')
   }
-  const away = await world()
-  const armyAway = await army()
   const requestId = rid()
-  for (let attempt = 1; attempt <= 2; attempt += 1) {
-    const refused = await call('POST', '/world/exile', { requestId })
-    assert.equal(refused.code, 6012, '在外部队必须拒绝迁城（6012）')
-    assert.equal(refused.data, null, '6012 拒绝不能带迁城成功回执')
-    assert.deepEqual(migrationState(await world()), migrationState(away), '6012 拒绝不改家坐标、免战、冷却或已驻扎行军')
-    assert.deepEqual(troopState(await army()), troopState(armyAway), '6012 拒绝不改变全兵种库存')
-  }
-  assert.equal(away.marches.length, 1, '6012 的前提是一支实际在外部队')
-  assert.equal(away.marches[0].marchId, marchId, '被拒时保留刚才派出的同一支部队')
-  assert.equal(armyAway.units.find(row => row.unitId === unit.unitId)?.count, 0, '该兵确已离开库存')
-  console.log('PASS 同一失败幂等键连续两次 6012，坐标、免战、冷却、驻扎行军与兵量不变')
+  await refusedInPhase('MARCHING', requestId, marchId, unit.unitId, trained)
+  await until('真实驻扎到达', world, value => value.marches.some(march => march.marchId === marchId && march.status === 'STATIONED'), durationMs + 10000)
+  await refusedInPhase('STATIONED', requestId, marchId, unit.unitId, trained)
 
-  await api('POST', '/world/recall', { requestId: rid(), marchId })
-  const returned = await until('召回一兵归队', world, value => value.marches.length === 0)
+  const recall = await api('POST', '/world/recall', { requestId: rid(), marchId })
+  assert.equal(recall.march.status, 'RETURNING', '真实召回必须产生返程')
+  assert.ok(recall.returnArriveAt > recall.serverNow, '返程截止时间必须在未来')
+  if (mode === 'finish-return') {
+    console.log('NEGCTL finish-return：只先等到真实归队，RETURNING 6012 断言保持不变')
+    await until('负控真实返程完成', world, value => value.marches.length === 0, durationMs + 10000)
+  }
+  await refusedInPhase('RETURNING', requestId, marchId, unit.unitId, trained)
+  const returned = await until('召回一兵归队', world, value => value.marches.length === 0, durationMs + 10000)
   assert.deepEqual(returned.home, before.home, '召回不应改变家坐标')
   assert.deepEqual(troopState(await army()), troopState(trained), '召回后完整兵种库存恢复，无损失或多兵')
   console.log('PASS 真实召回且在外部队清零，完整兵种库存恢复')
