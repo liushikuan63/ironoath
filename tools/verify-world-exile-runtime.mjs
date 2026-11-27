@@ -3,7 +3,7 @@
  * 纯 HTTP：新合成账号迁城，读回落点、免战和冷却，并核对拒绝不改状态。
  * BACKEND_ORIGIN 必须显式指向本次自有的本地 dev 内存后端，配置与当前仓库一致；无默认地址。
  * EXILE_NEGCTL=skip-move 跳过合法写请求，其余走同一落点读回断言，预期退出 1。
- * 此处不构造在外部队；6012 的服务层夹具见 WorldEndpointTest。
+ * 此处不构造在外部队；6012 的真实 HTTP 夹具另见 verify-world-exile-away-runtime.mjs。
  */
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
