@@ -6,7 +6,7 @@
 > 与 B17~B25 批次文件的七段结构一致；不新增 Bxx 编号，也不重写任何已交付系统。
 > **口径**：原始任务卡的「现状」来自 2026-09-28；后增任务卡与 §四记录各自标注取证日期，不能统一当成当前读数。
 > 引用前**先重跑那一条命令** —— 本仓最贵的教训是「文档说 A、代码是 B」。
-> **现数（本行由 `scripts/check-doc-status-counts.sh` 校验；两条口径＝`ls tools/verify-*.mjs` 与 `node tools/report-client-send-paths.mjs` 打出的那行）**：探针 99 份 / GameApi 155 个发送口
+> **现数（本行由 `scripts/check-doc-status-counts.sh` 校验；两条口径＝`ls tools/verify-*.mjs` 与 `node tools/report-client-send-paths.mjs` 打出的那行）**：探针 100 份 / GameApi 155 个发送口
 
 ---
 
@@ -908,9 +908,11 @@ V10/V11/V12/V14/V16/V13-S1/S2/V15/V17(A~H)/V18 都在 §四 有格子与读数�
 bash scripts/check-doc-counts.sh                     # 期望退 0；道数以当轮输出为准，不固定历史 45
 node tools/report-client-send-paths.mjs              # 期望「生产零调用点：0」
 ls tools/verify-*.mjs | wc -l                        # 当前文件数，不表示探针已执行或通过
-node -e 'const s=require("fs").readFileSync("上线检查清单.md","utf8");console.log("[x]",(s.match(/- \[x\]/g)||[]).length,"[ ]",(s.match(/- \[ \]/g)||[]).length);'
-# 验收矩阵按编号行取状态列（emoji 是代理对，必须用 codePointAt，不能按 [0] 切）：
-node -e 'const L=require("fs").readFileSync("验收矩阵.md","utf8").split(/\r?\n/);const st={};let t=0;for(const l of L){if(!/^\|/.test(l))continue;const c=l.split("|").slice(1,-1).map(s=>s.trim());if(!/^[0-9]+$/.test(c[0]||""))continue;const i=c.findIndex(x=>/^[✅🟡⬜❌]/u.test(x));if(i<0){const k=c.some(x=>x.includes("不适用"))?"不适用":"无状态";st[k]=(st[k]||0)+1;t++;continue;}const e=String.fromCodePoint(c[i].codePointAt(0));st[e]=(st[e]||0)+1;t++;}console.log(t,JSON.stringify(st));'
+bash scripts/check-doc-status-counts.sh              # 唯一现行状态计数入口：只数清单项与矩阵状态列
+# 2026-11-27 V23-a/b 补注：下列旧命令已废止；全文匹配会把声明行的勾选样例各多计 1。保留原式供溯源。
+# node -e 'const s=require("fs").readFileSync("上线检查清单.md","utf8");console.log("[x]",(s.match(/- \[x\]/g)||[]).length,"[ ]",(s.match(/- \[ \]/g)||[]).length);'
+# 2026-11-27 V23-a/b 补注：旧式 findIndex 会跨列抓到验收项正文的 emoji；原式保留但不再执行，复跑统一走上面的门。
+# node -e 'const L=require("fs").readFileSync("验收矩阵.md","utf8").split(/\r?\n/);const st={};let t=0;for(const l of L){if(!/^\|/.test(l))continue;const c=l.split("|").slice(1,-1).map(s=>s.trim());if(!/^[0-9]+$/.test(c[0]||""))continue;const i=c.findIndex(x=>/^[✅🟡⬜❌]/u.test(x));if(i<0){const k=c.some(x=>x.includes("不适用"))?"不适用":"无状态";st[k]=(st[k]||0)+1;t++;continue;}const e=String.fromCodePoint(c[i].codePointAt(0));st[e]=(st[e]||0)+1;t++;}console.log(t,JSON.stringify(st));'
 # A 组四条缺口的调用点（会随落地变化，动手前重跑）：
 rg -n minorNotice client/assets/scripts -g "*.ts" -g "!**/net/generated/**"
 rg -n RewardToastQueue client/assets/scripts -g "*.ts" -g "!**/game/reward/**"
@@ -1116,10 +1118,12 @@ B13 验收 8「国家集结 50 人门槛」进不去。
             只能加在**行尾**（动到前 60 字符会被 append-only 门判红；短于 60 字符的行改用另起新行承载补注）；
       V23-b 每条补注都带一句「复跑命令」，让人能自己重验（V16 的做法）；
       V23-c 状态列漂移要**双向判**：既扫「写着未做、其实已做」，也扫「写着已做、其实被回退」——
-            本包 §二·补·一 那条 node 脚本（emoji 必须 `codePointAt`）就是现成的计数入口；
+            现行入口为 `bash scripts/check-doc-status-counts.sh`，按矩阵状态列计数；（2026-11-27 补注：原入口为本包 §二·补·一 的 node 脚本；该式跨列 findIndex 会误计正文 emoji，保留历史理由但不再执行。）
       V23-d 可选加固：把「矩阵 ✅ 计数 / 上线清单 [x] 计数 / 本包 §二·补·一 三个数字」做成一道轻量门
             （仿 `check-doc-counts.sh` 的形状：文档声明值 vs 现跑值不一致即红），加门就要同批改 AGENTS.md 的道数。
-验收：① `bash scripts/check-checklist-table.sh` 退 0；② `git diff --numstat -- 收口清单.md` 删除数为 0；
+             〔2026-11-27 补注：`scripts/check-doc-status-counts.sh` 已在 `scripts/check.sh` 挂接；上述“可选加固”为历史计划，不再新增同义门。聚合计数通过不等于各项业务状态语义已验。〕
+验收：① `bash scripts/check-checklist-table.sh` 退 0；② `bash scripts/check-checklist-append-only.sh` 退 0；
+      （2026-11-27 V23-a/b 补注：原判据为 `git diff --numstat -- 收口清单.md` 删除数为 0；合法行尾补注也会产生 numstat 删除数，已废止，保留原理由但按现有内容保持门复跑。）
       ③ 改完重跑 §二·补·三 那批命令，D 组表里每一条的"现跑真值"与文档文字一致（逐条给读数）；
       ④ 若做 V23-d：植入一个假数字（改文档声明值）必须让门红，还原后绿 —— 不能只报聚合数。
 禁止：为了让数字好看删条目；把「历史叙述」当「现行断言」改（子代理报告里这类误报出现过，逐条自己读产生它的那一段）；
@@ -8953,3 +8957,5 @@ TEST_EXIT=0
 | #2535 写接口拒绝面 | `fe43b42e` | 绿 `33 通过 / 0 失败`；负控 `expect-zero` ⇒ `32/1`；门 `有驱动 140 / 无驱动 7（上限 7）` | `D:/Java/maven/logs/write-guards-2535b.log`、`write-guards-negctl-2535.log` | 不证明 happy path；`/hero/levelUp`、`/hero/starUp`、`/pay/card`、`/pay/card/claim`、`/social/helpAll`、`/rally/squad`、`/world/exile` 仍无驱动 |
 | #2536 一键帮助 | `23ab71c8` | 绿 `23 通过 / 0 失败`；负控 `skip-help` ⇒ `19/4`；覆盖面 7 → 6；`GATE=0` | `D:/Java/maven/logs/social-help-2536d.log`、`social-help-negctl-2536.log` | 只覆盖联盟互助；小队互助与余 6 条无驱动路径未验 |
 | #2537 小队集结 | `ae771f8c` | 绿 `19 通过 / 0 失败`；负控 `no-troops` ⇒ `10/9`；覆盖面 6 → 5；`GATE=0` | `D:/Java/maven/logs/rally-squad-2537g.log`、`rally-squad-negctl-2537.log` | 出发合并那一相未覆盖；副队发起档未造；真机未验 |
+| #2539 流亡迁城 HTTP 探针（独立于主树未提交 #2538） | 待提交：新增 `tools/verify-world-exile-runtime.mjs`，收紧覆盖上限并校正 V23 发送口文档；精确 `git add` 因工作树 `index.lock` 写入 Permission denied、EXIT=128，未生成提交 | Maven `WorldEndpointTest#exile*`：4/0/0/0，`BUILD SUCCESS`；HTTP 正例 EXIT=0，省略迁城负控因坐标不变 EXIT=1；覆盖 `147/156/143/4`（默认上限 4），上限 3 负控 EXIT=1；文档状态计数、58 道门计数、发送口、LF、测试引用及台账引用检查 EXIT=0 | `D:/tmp/ironoath-goal-exile-v23-20261120/.tmp-goal-evidence/maven-package-exile.log`、`D:/tmp/ironoath-goal-exile-v23-20261120/.tmp-goal-evidence/ironoath-exile-a0e5214ede3b4ee3b187d356debf9997/probe-positive.log`、`D:/tmp/ironoath-goal-exile-v23-20261120/.tmp-goal-evidence/ironoath-exile-a0e5214ede3b4ee3b187d356debf9997/probe-negative.log` | 只验自有 dev 1× 内存后端和合成账号，覆盖免战/冷却及 1003/1002/6011 拒绝；6012 未做 HTTP 前置夹具；`check.sh` 在契约检查创建临时目录时 Permission denied、EXIT=1，后续未执行；另跑全仓工具语法扫描超时、未完成；未跑全量 `mvn test`、客户端构建或真机视觉；不含主树 #2538，未推送；未改 ACL，需恢复工作树及其 Git 元数据写入能力后再复核并提交 |
+| #2539 2026-11-28 本轮续验与恢复（上行首次失败保留为历史） | 提交信息含 `#2539` 的原子本地提交，分支 `goal-world-exile-v23-20261120`；只纳入探针、覆盖门、发送口文档和本包四个文件，不推送 | 本轮 `clean package` EXIT=0，`WorldEndpointTest#exile*` 4/0/0/0；同一新 JAR、普通 dev 1× 内存后端 HTTP 正例 EXIT=0，`skip-move` 负控 EXIT=1 且准确命中主城坐标不变；同 key 冷却两次均 6011 且状态不变；`check.sh` EXIT=0：58 道、客户端 1424/0/0、工具测试 80/0/0；覆盖 147/156/143/4，上限 4；唯一撤去迁城探针得到 147/155/142/5、EXIT=1；假计数 101 对实际 100、EXIT=1；主树六个保护文件 SHA256 与开工基线 6/6 相同，依赖锁文件无改动，自有后端已停 | `D:/tmp/ironoath-goal-exile-v23-20261120/.tmp-resume-20261127/check-final.log`、`maven-exile-clean.log`、`coverage-missing-exile-only.log`、`status-wrong-number.log`；同目录 `exile-resume-69ec65249fe84a11996e29bb67f5b061/` 的正反例与输入 SHA 元数据；`protected-main-after.json` | 未跑全量 `mvn test`、Cocos 构建、真机或视觉；构建产物相关静态检查因无前台产物而跳过；6012 在外部队仍只有服务层夹具；首次增量 package 被旧 JAR 时间戳守卫拒绝，clean 重建后通过；首次 check 缺 tsc，依锁 `npm ci --ignore-scripts` 后通过；恢复门禁连续三轮自锁，用户 2026-11-27 授权解除后仅以正式 `jizhi_context disable` 停止本会话检查点写入，保留历史、其他会话不动，命令已恢复；检查点既有隔离测试 20/0/0，只证明夹具中的恢复、拒绝、停用与作用域行为；门禁重置根因尚未证实，不宣称实现已修复 |
