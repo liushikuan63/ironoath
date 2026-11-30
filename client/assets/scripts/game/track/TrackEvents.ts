@@ -298,6 +298,8 @@ export const TRACK_EVENTS = {
    * 与 `rank_view` / `season_view` 同一条口径；翻可加入列表也不报（同「翻页不单独上报」）。
    */
   nationFound: 'nation_found',
+  /** 发起一次迁都请求。坐标不上报；请求结果由国家状态读取与业务日志核实。 */
+  nationMigrate: 'nation_migrate',
   /** 联盟入籍。`scope` 恒为 ALLIANCE（B13 §一：入籍的最小单位是联盟，个人不能单独入籍）。 */
   nationJoin: 'nation_join',
   /**

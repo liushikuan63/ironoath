@@ -196,8 +196,12 @@ echo "[dual] 起普通后端 $BACKEND_PORT" >> "$LOG"
 # C:\windows\tomcat.<port>.<随机> ⇒ **后端根本起不来**（症状：探活失败，
 # 而日志里那一行藏在栈底，不看日志会以为是端口或 jar 的问题）。
 # 与 pom 里 surefire 那条同根同解（一个给测试 JVM，一个给后端 JVM）。
-"$JDK" -Djava.io.tmpdir="$BACKEND_TMP_DIR" -Dcodex.runtime.owner="$RUN_OWNER" \
-  -jar "$JAR" --server.port="$BACKEND_PORT" --ironoath.ops.token="$OPS_TOK" >> "$LOGDIR/dual-backend.log" 2>&1 &
+env -u IRONOATH_DEV_CITY_LEVEL -u IRONOATH_DEV_START_AMOUNT -u IRONOATH_DEV_TIME_SPEED \
+  SPRING_PROFILES_ACTIVE=dev \
+  "$JDK" -Djava.io.tmpdir="$BACKEND_TMP_DIR" -Dcodex.runtime.owner="$RUN_OWNER" \
+  -jar "$JAR" --server.address=127.0.0.1 --server.port="$BACKEND_PORT" \
+  --ironoath.storage=memory --ironoath.lock=jvm --ironoath.pay.offer-id=dev-test-offer \
+  --ironoath.ops.token="$OPS_TOK" >> "$LOGDIR/dual-backend.log" 2>&1 &
 if ! wait_up "$BACKEND_PORT"; then
   echo "[dual] 普通后端没起来（探活失败）" >> "$LOG"
   echo "[dual] DONE" >> "$LOG"
@@ -209,8 +213,11 @@ echo "[dual] 起提速档后端 $BOOST_PORT" >> "$LOG"
 IRONOATH_DEV_CITY_LEVEL=16 \
 IRONOATH_DEV_START_AMOUNT=2000000 \
 SPRING_PROFILES_ACTIVE=dev \
+  env -u IRONOATH_DEV_TIME_SPEED \
   "$JDK" -Djava.io.tmpdir="$BACKEND_TMP_DIR" -Dcodex.runtime.owner="$RUN_OWNER" \
-    -jar "$JAR" --server.port="$BOOST_PORT" --ironoath.ops.token="$OPS_TOK" >> "$LOGDIR/dual-boost.log" 2>&1 &
+    -jar "$JAR" --server.address=127.0.0.1 --server.port="$BOOST_PORT" \
+    --ironoath.storage=memory --ironoath.lock=jvm --ironoath.pay.offer-id=dev-test-offer \
+    --ironoath.ops.token="$OPS_TOK" >> "$LOGDIR/dual-boost.log" 2>&1 &
 if wait_up "$BOOST_PORT"; then
   echo "[dual] 提速档后端就绪" >> "$LOG"
 else
@@ -231,7 +238,9 @@ IRONOATH_DEV_START_AMOUNT=2000000 \
 IRONOATH_DEV_TIME_SPEED="${WAR_TIME_SPEED:-100}" \
 SPRING_PROFILES_ACTIVE=dev \
   "$JDK" -Djava.io.tmpdir="$BACKEND_TMP_DIR" -Dcodex.runtime.owner="$RUN_OWNER" \
-    -jar "$JAR" --server.port="$WAR_PORT" --ironoath.ops.token="$OPS_TOK" >> "$LOGDIR/dual-war.log" 2>&1 &
+    -jar "$JAR" --server.address=127.0.0.1 --server.port="$WAR_PORT" \
+    --ironoath.storage=memory --ironoath.lock=jvm --ironoath.pay.offer-id=dev-test-offer \
+    --ironoath.ops.token="$OPS_TOK" >> "$LOGDIR/dual-war.log" 2>&1 &
 if wait_up "$WAR_PORT"; then
   echo "[dual] 真仗档后端就绪" >> "$LOG"
 else

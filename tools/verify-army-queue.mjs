@@ -34,7 +34,7 @@ import { clickNodeViaCocos } from './lib/cocos-click.mjs'
 const ROOT = 'client/build/web-mobile'
 const BACKEND = process.env.BACKEND_ORIGIN ?? 'http://localhost:8080'
 const PORT = Number(process.env.ARMY_QUEUE_PORT ?? 8298)
-const OUT = 'client/build/art-verify'
+const OUT = process.env.ARMY_QUEUE_OUT ?? 'client/build/art-verify'
 const SHOT = path.join(OUT, '17-army-queue-actions.png')
 console.log(`[army-queue] 后端 ${BACKEND} 预览端口 ${PORT}`)
 

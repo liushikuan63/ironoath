@@ -22,7 +22,7 @@ import { resolveCocosClickPoint } from './lib/cocos-click.mjs'
 const ROOT = 'client/build/web-mobile'
 const BACKEND = process.env.BACKEND_ORIGIN ?? 'http://localhost:8080'
 const PORT = Number(process.env.SMALL_SCREEN_PORT ?? 8297)
-const OUT = 'client/build/art-verify'
+const OUT = process.env.SMALL_SCREEN_OUT ?? 'client/build/art-verify'
 const SHOT = path.join(OUT, '16-city-small-window.png')
 /** 手机横屏：iPhone 14 的 CSS 尺寸（真机上还要乘 DPR，这里看的是布局与命中）。 */
 const PHONE = { width: 844, height: 390 }

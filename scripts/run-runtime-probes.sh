@@ -89,6 +89,94 @@ if [ "${1:-}" = "--self-test-log-count" ]; then
   exit 0
 fi
 
+probe_backend() {
+  local base="$1" target="$BACKEND"
+  if [ -n "${BOOST_BACKEND:-}" ] && [[ "$base" =~ ${BOOST_PROBES:-verify-nation-live|verify-nation-policy-ui|verify-nation-capital-ui|verify-nation-rally-runtime|verify-level-reward-runtime|verify-squad-management-runtime|verify-alliance-membership-runtime|verify-social-help-runtime|verify-city-queue-clock-runtime|verify-world-exile-runtime} ]]; then
+    target="$BOOST_BACKEND"
+  fi
+  if [ -n "${WAR_BACKEND:-}" ] && [[ "$base" =~ ${WAR_PROBES:-verify-war-real-battle|verify-rally-squad-runtime} ]]; then
+    target="$WAR_BACKEND"
+  fi
+  printf '%s\n' "$target"
+}
+
+if [ "${1:-}" = "--self-test-backend-routing" ]; then
+  BACKEND=normal BOOST_BACKEND=boost WAR_BACKEND=war
+  unset BOOST_PROBES WAR_PROBES
+  assert_backend() {
+    local actual
+    actual="$(probe_backend "$1")"
+    [ "$actual" = "$2" ] || { echo "[runtime-probes][FAIL] backend $1=$actual, expected $2" >&2; exit 1; }
+  }
+  while read -r probe expected; do
+    assert_backend "$probe" "$expected"
+  done <<'BACKEND_CASES'
+verify-hero-grow-runtime.mjs normal
+verify-monthly-card-runtime.mjs normal
+verify-social-create-runtime.mjs normal
+verify-nation-live.mjs boost
+verify-nation-capital-ui.mjs boost
+verify-nation-rally-runtime.mjs boost
+verify-squad-management-runtime.mjs boost
+verify-alliance-membership-runtime.mjs boost
+verify-social-help-runtime.mjs boost
+verify-city-queue-clock-runtime.mjs boost
+verify-world-exile-runtime.mjs boost
+verify-war-real-battle.mjs war
+verify-rally-squad-runtime.mjs war
+BACKEND_CASES
+  BOOST_PROBES=verify-hero-grow WAR_PROBES=verify-hero-grow
+  assert_backend verify-hero-grow-runtime.mjs war
+  unset WAR_BACKEND
+  assert_backend verify-hero-grow-runtime.mjs boost
+  unset BOOST_BACKEND
+  assert_backend verify-hero-grow-runtime.mjs normal
+  echo "[runtime-probes] backend-routing self-test passed (16 cases)."
+  exit 0
+fi
+
+probe_env_names() {
+  local source_file="$1"
+  # 自起后端的 *_BACKEND_PORT 是数字，不能接收后端 URL，也不能占用预览端口。
+  backend_env="$(grep -oE 'process\.env\.[A-Z0-9_]*BACKEND[A-Z0-9_]*' "$source_file" | sed 's/process\.env\.//' | grep -vE '(^|_)PORT($|_)' | head -1 || true)"
+  port_env="$(grep -oE 'process\.env\.[A-Z0-9_]*PORT[A-Z0-9_]*' "$source_file" | sed 's/process\.env\.//' | grep -vE '(^|_)BACKEND($|_)' | head -1 || true)"
+  [ -n "$backend_env" ] || backend_env="BACKEND_ORIGIN"
+  [ -n "$port_env" ] || port_env="PROBE_PORT"
+}
+
+if [ "${1:-}" = "--self-test-env-routing" ]; then
+  source scripts/tmp-work-dir.sh runtime-probe-env-routing
+  env_checks=0
+  while IFS=$'\t' read -r sample expected_backend expected_port; do
+    printf '%s\n' "$sample" > "$TMP_DIR/probe.mjs"
+    probe_env_names "$TMP_DIR/probe.mjs"
+    if [ "$backend_env" != "$expected_backend" ] || [ "$port_env" != "$expected_port" ]; then
+      echo "[runtime-probes][FAIL] env $sample → $backend_env / $port_env, expected $expected_backend / $expected_port" >&2
+      exit 1
+    fi
+    env_checks=$((env_checks + 1))
+  done <<'ENV_ROUTING_CASES'
+process.env.AUDIT_BACKEND; process.env.AUDIT_PORT	AUDIT_BACKEND	AUDIT_PORT
+process.env.V2_BACKEND ?? process.env.BACKEND_ORIGIN; process.env.NATION_S2_PORT	V2_BACKEND	NATION_S2_PORT
+process.env.AUDIT_BACKEND_V2; process.env.AUDIT_PORT_V2	AUDIT_BACKEND_V2	AUDIT_PORT_V2
+process.env.NOTICE_HOTUPDATE_BACKEND_PORT; process.env.NOTICE_HOTUPDATE_PORT	BACKEND_ORIGIN	NOTICE_HOTUPDATE_PORT
+process.env.NATION_BACKEND_PORT; process.env.NATION_BACKEND; process.env.NATION_PORT	NATION_BACKEND	NATION_PORT
+process.env.NATION_PORT; process.env.NATION_BACKEND	NATION_BACKEND	NATION_PORT
+process.env.PORT; process.env.BACKEND_ORIGIN	BACKEND_ORIGIN	PORT
+const unused = true	BACKEND_ORIGIN	PROBE_PORT
+ENV_ROUTING_CASES
+  probe_env_names tools/verify-notice-hotupdate.mjs
+  [ "$backend_env" = "BACKEND_ORIGIN" ] && [ "$port_env" = "NOTICE_HOTUPDATE_PORT" ] || {
+    echo "[runtime-probes][FAIL] notice-hotupdate env=$backend_env / $port_env" >&2; exit 1;
+  }
+  probe_env_names tools/verify-nation-s2.mjs
+  [ "$backend_env" = "BACKEND_ORIGIN" ] && [ "$port_env" = "NATION_S2_PORT" ] || {
+    echo "[runtime-probes][FAIL] nation-s2 env=$backend_env / $port_env" >&2; exit 1;
+  }
+  echo "[runtime-probes] env-routing self-test passed ($env_checks fixtures / 2 probes)."
+  exit 0
+fi
+
 i=0
 # 三个默认值都必须自己成立：#416 那版把 `RUNTIME_PROBES_OUT` 的默认写成 `${...:-"$OUT"}`
 # （自引用，`set -u` 下无参跑当场 "OUT: unbound variable"），把清单默认写成 `<(...)` 塞进参数展开
@@ -198,34 +286,8 @@ while IFS= read -r f || [ -n "$f" ]; do
   fi
   tok_args=()
   [ -n "$tok_assign" ] && tok_args+=("$tok_assign")
-  backend_env="$(grep -oE 'process\.env\.[A-Z0-9_]*BACKEND[A-Z0-9_]*' "$f" | head -1 | sed 's/process\.env\.//')"
-  port_env="$(grep -oE 'process\.env\.[A-Z0-9_]*PORT[A-Z0-9_]*' "$f" | head -1 | sed 's/process\.env\.//')"
-  [ -z "$backend_env" ] && backend_env="BACKEND_ORIGIN"
-  [ -z "$port_env" ] && port_env="PROBE_PORT"
-  # 2026-10-05：**dev 提速档是要设在「后端进程」上的**（`IRONOATH_DEV_CITY_LEVEL=16` +
-  # `IRONOATH_DEV_START_AMOUNT=2000000`，只在 dev profile 生效），探针侧设了没用。
-  # ⇒ 给这几份单独指一台提速档后端：`BOOST_BACKEND`（可空）+ `BOOST_PROBES`（正则，默认覆盖 nation 三份）。
-  # `verify-nation-rally-runtime`（V22-c）也在里面：它要**建国**（主城 16 级），而它**不能**去真仗档那一台 ——
-  # 那一台带 `IRONOATH_DEV_TIME_SPEED`，会把"练兵到齐"与"准备窗口还开着"这两段时间前提一起改掉。
-  # 不配 `BOOST_BACKEND` ⇒ 行为与改动前完全一致（仍打 `$BACKEND`）。
-  target_backend="$BACKEND"
-  if [ -n "${BOOST_BACKEND:-}" ]; then
-    boost_re="${BOOST_PROBES:-verify-nation-live|verify-nation-policy-ui|verify-nation-rally-runtime|verify-level-reward-runtime}"
-    if printf '%s' "$base" | grep -qE "$boost_re"; then
-      target_backend="$BOOST_BACKEND"
-    fi
-  fi
-  # 2026-10-07 加：**真仗档**（第三台后端）。`verify-war-real-battle` 要的提速是
-  # `IRONOATH_DEV_TIME_SPEED=100`（后端进程的环境变量，不是探针侧的，探针自己量倍速、<50× 就退 2），
-  # 而**这个倍速会改掉 nation 那两份的时间前提**（练兵、行军、3 小时国战窗口全走同一套 serverNow）
-  # ⇒ 不能复用提速档那一台，另起一台专给它（由 `run-batch-dual-backend.sh` 负责起与收）。
-  # 不传 `WAR_BACKEND` ⇒ 这一整段与改动前完全一致（真仗那份照旧打 `$BACKEND`，自己退 2 说前提不足）。
-  if [ -n "${WAR_BACKEND:-}" ]; then
-    war_re="${WAR_PROBES:-verify-war-real-battle}"
-    if printf '%s' "$base" | grep -qE "$war_re"; then
-      target_backend="$WAR_BACKEND"
-    fi
-  fi
+  probe_env_names "$f"
+  target_backend="$(probe_backend "$base")"
   # 独立worktree可指定预览端口段，避免与另一聊天的批跑争用同一端口。
   port=$((${RUNTIME_PROBES_PORT_BASE:-8200} + i))
   logdir="${RUNTIME_PROBES_LOGDIR:-/d/tmp}"

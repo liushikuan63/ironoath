@@ -328,18 +328,24 @@ export class SocialPanelView extends Component {
     this.onSocialReview = null
     this.onSocialResearch = null
     this.onSocialSetRole = null
+    this.onNation = null
     this.chatData = null
     this.chatControls = null
     this.chatInput = null
     this.sendButton = null
     this.chatChannelButtons.clear()
     this.onChatEnter = null
+    this.onRallyEnter = null
+    this.onRallyJoin = null
+    this.onRallyQuit = null
+    this.onRallyCancel = null
     this.onChatChannel = null
     this.onChatOpenPeer = null
     this.onChatSend = null
     this.onChatOpenReport = null
     this.onChatAction = null
     this.onChatManageBlocks = null
+    this.onChatTurnPage = null
     this.chatActionPicker?.hide()
     this.chatActionPicker = null
   }

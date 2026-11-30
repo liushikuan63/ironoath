@@ -542,6 +542,13 @@ export type PanelKey =
 // 「「全开」说的上限是服务端下发的那份」与「兜底上限只在上限还没到时用」两条用例分别钉着。
 const CHEST_OPEN_CEILING_FALLBACK = 100
 
+interface NationReadContext {
+  readonly session: number
+  readonly lifecycle: number
+  readonly sequence: number
+  readonly capitalRevision: number
+}
+
 /** 埋点出口。只要一个 `track`，为的是单测能塞一个数组进来，而不是塞整个 TrackClient。 */export interface Tracker {
   track(name: string, params?: Record<string, string>): void
 }
@@ -760,6 +767,11 @@ export class AppRoot {
 
   /** `GET /nation` 的结果。不在任何国家时为 null（13000，不是网络失败）。 */
   private nationResp: NationResp | null = null
+  /** 迁都成功后，不能让此前在途的国家读响应把都城坐标回滚。 */
+  private nationCapitalRevision = 0
+  private nationLifecycle = 0
+  private nationReadSequence = 0
+  private nationRefreshTask: { context: NationReadContext; task: Promise<boolean> } | null = null
   /** 国库余额与流水。读不到时为 null（与"账上没流水"是两种状态，面板要说得清不同）。 */
   private nationTreasuryResp: NationTreasuryResp | null = null
   /** 可加入的国家（来自 `GET /rank/list?type=NATION` 的 id + 名字，都是服务端下发）。 */
@@ -873,6 +885,7 @@ export class AppRoot {
    */
   async start(deviceId: string, nickName: string, wxCode: string | null = null): Promise<boolean> {
     this.refillSession++
+    this.invalidateNationReads()
     const loginSession = this.refillSession
     this.refillLoginPending = true
     this.refillIntent = null
@@ -3676,9 +3689,64 @@ export class AppRoot {
    * <p>**"不在任何国家"走的是正常路径**：13000 `NATION_NOT_FOUND` 被折成 `nationResp = null`，
    * 与网络失败严格分开 —— 后者要提示重试，前者是面板的起点。
    */
-  async openNation(): Promise<void> {
+  async openNation(): Promise<boolean> {
     this.nationNotice = null
+    return this.refreshNation()
+  }
+
+  private captureNationContext(): NationReadContext {
+    return { session: this.refillSession, lifecycle: this.nationLifecycle,
+      sequence: this.nationReadSequence, capitalRevision: this.nationCapitalRevision }
+  }
+
+  private isNationLifecycleCurrent(context: NationReadContext): boolean {
+    return context.session === this.refillSession && context.lifecycle === this.nationLifecycle
+  }
+
+  private isNationReadCurrent(context: NationReadContext): boolean {
+    return this.isNationLifecycleCurrent(context) && context.sequence === this.nationReadSequence
+      && context.capitalRevision === this.nationCapitalRevision
+  }
+
+  /** 登录、离开或解散结束旧生命周期；缓存与在途任务都不能带到下一次入国。 */
+  private invalidateNationReads(): void {
+    this.nationLifecycle++
+    this.nationReadSequence++
+    this.nationRefreshTask = null
+    this.nationResp = null
+    this.nationTreasuryResp = null
+    this.nationWarResp = null
+    this.nationWarCooldowns = null
+    this.nationTechResp = null
+    this.nationPolicyResp = null
+    this.nationRelations = null
+    this.nationCandidates = []
+    this.nationPayeesLoaded = false
+    this.permissions = withoutNationPermissions(this.permissions)
+    this.nationNotice = null
+    this.nationNoticeTone = 'warn'
+  }
+
+  private refreshNation(): Promise<boolean> {
+    this.nationReadSequence++
+    const context = this.captureNationContext()
+    const task = this.readNation(context)
+    this.nationRefreshTask = { context, task }
+    return task
+  }
+
+  /** 只跟随同生命周期中严格较新的完整读取；绝不等待自己或已作废的任务。 */
+  private followNationRead(context: NationReadContext): Promise<boolean> {
+    if (!this.isNationLifecycleCurrent(context)) return Promise.resolve(false)
+    if (context.capitalRevision !== this.nationCapitalRevision) return this.refreshNation()
+    const latest = this.nationRefreshTask
+    return latest !== null && latest.context.sequence > context.sequence
+      && this.isNationReadCurrent(latest.context) ? latest.task : Promise.resolve(false)
+  }
+
+  private async readNation(context: NationReadContext): Promise<boolean> {
     const view = await this.api.nationView()
+    if (!this.isNationReadCurrent(context)) return this.followNationRead(context)
     if (view.kind === 'ok') {
       this.nationResp = view.data
     } else if (view.kind === 'biz' && view.code === AppRoot.NATION_NOT_FOUND) {
@@ -3686,12 +3754,13 @@ export class AppRoot {
     } else {
       // 读不到身份就不能画面板：宁可说一句"这次没读到"，也不要画一份"你没有国家"的假面板
       this.rejectNeeds('nation', AppRoot.reason(view))
-      return
+      return false
     }
     this.nationTreasuryResp = null
     if (this.nationResp !== null) {
       // 在国里才读国库：不在国里发这一枪只会换一个同义的错误码回来
       const treasury = await this.api.nationTreasury()
+      if (!this.isNationReadCurrent(context)) return this.followNationRead(context)
       if (treasury.kind === 'ok') {
         this.nationTreasuryResp = treasury.data
       } else {
@@ -3699,16 +3768,19 @@ export class AppRoot {
       }
       // 国家层的权限位（V13-d：灰键的权威来源）。**只有在国里才有意义**，
       // 所以与国库一起在这一支里拉，而不是并进进社交页那次 pullSocialGates
-      await this.loadNationPermissions()
+      await this.loadNationPermissions(context)
+      if (!this.isNationReadCurrent(context)) return this.followNationRead(context)
       // 国战状态：轻量读（一次内存/库读，顺带惰性结算到期的那一场）。**只在国里拉** ——
       // 不在国里时那一页根本不画（sections 为 null），发了只是换一个没人看的响应回来。
-      await this.loadNationWar()
+      await this.loadNationWar(context)
     } else {
       // 不在国里：把上一次那份清掉。留着就是让一个已经离开的国家继续授权
       this.permissions = withoutNationPermissions(this.permissions)
-      await this.loadNationCandidates()
+      await this.loadNationCandidates(context)
     }
+    if (!this.isNationReadCurrent(context)) return this.followNationRead(context)
     this.deliverNation()
+    return true
   }
 
   /**
@@ -3717,8 +3789,9 @@ export class AppRoot {
    * <p>失败时**把 `nationLoaded` 留在 false**：面板据此把三颗键画成"权限还没读到"，
    * 而不是画成"你不能" —— 一次读失败被说成身份结论，玩家会去申请升职。
    */
-  private async loadNationPermissions(): Promise<void> {
+  private async loadNationPermissions(context: NationReadContext): Promise<void> {
     const outcome = await this.api.socialPermissions('NATION')
+    if (!this.isNationReadCurrent(context)) return
     if (outcome.kind !== 'ok') {
       this.permissions = withoutNationPermissions(this.permissions)
       this.say('nation', outcome)
@@ -3742,15 +3815,17 @@ export class AppRoot {
    * 而国战状态里没有关系表 —— 不重读的话玩家切到外交页看到的还是旧关系。
    * 失败时**不清空手里那一份**（与科技/国策同一条纪律）。
    */
-  private async reloadNationRelations(): Promise<void> {
+  private async reloadNationRelations(context: NationReadContext): Promise<void> {
     const outcome = await this.api.nationRelations()
+    if (!this.isNationReadCurrent(context)) return
     if (outcome.kind === 'ok') {
       this.nationRelations = outcome.data.allRelations
     }
   }
 
-  private async loadNationCandidates(): Promise<void> {
+  private async loadNationCandidates(context: NationReadContext): Promise<void> {
     const outcome = await this.api.rankList('NATION', 1, AppRoot.NATION_CANDIDATE_ROWS)
+    if (!this.isNationReadCurrent(context)) return
     if (outcome.kind === 'ok') {
       this.nationCandidates = outcome.data.entries.map(entry => ({
         nationId: entry.id, name: entry.name,
@@ -3768,35 +3843,82 @@ export class AppRoot {
    * 「我已满足前置」这种字段 —— 所以客户端不预判，被拒时把服务端那句 `detail` 原样显示。
    */
   async foundNation(name: string, capitalX: number, capitalY: number): Promise<void> {
+    const context = this.captureNationContext()
     const outcome = await this.api.foundNation({ name, capitalX, capitalY })
+    if (!this.isNationLifecycleCurrent(context)) return
     this.track(TRACK_EVENTS.nationFound)
     if (outcome.kind !== 'ok') {
+      if (!this.isNationReadCurrent(context)) return
       this.nationNotice = AppRoot.reason(outcome)
       this.deliverNation()
       return
     }
-    this.nationResp = outcome.data
+    const accepted = await this.acceptNationView(outcome.data, context)
+    if (accepted === null || !this.isNationReadCurrent(accepted)) return
+    await this.reloadNationTreasury(accepted)
+    if (!this.isNationReadCurrent(accepted)) return
     this.nationNotice = `已建国：${outcome.data.nation.name}`
     // 成功语气：这一句是"做成了"，不能染成失败红（V13-S2 目视截图抓到的那处）
     this.nationNoticeTone = 'ok'
-    await this.reloadNationTreasury()
+    this.deliverNation()
+  }
+
+  async migrateNationCapital(x: number, y: number): Promise<void> {
+    const context = this.captureNationContext()
+    const outcome = await this.api.migrateNationCapital({ x, y })
+    if (!this.isNationLifecycleCurrent(context)) return
+    this.track(TRACK_EVENTS.nationMigrate)
+    const uncertain = outcome.kind === 'network' || (outcome.kind === 'biz' && outcome.code === 1002)
+    if (outcome.kind !== 'ok' && !uncertain) {
+      if (!this.isNationReadCurrent(context)) return
+      this.nationNotice = AppRoot.reason(outcome)
+      this.nationNoticeTone = 'warn'
+      this.deliverNation()
+      return
+    }
+    // 响应时间不是都城版本，写请求结束后重新读取并隔离旧响应。
+    this.nationCapitalRevision += 1
+    const refresh = this.refreshNation()
+    const refreshedContext = this.captureNationContext()
+    const refreshed = await refresh
+    if (!this.isNationReadCurrent(refreshedContext)) return
+    if (uncertain) {
+      this.nationNotice = refreshed
+        ? '迁都结果未确认，已刷新国家状态，请核对当前都城后再决定是否重试'
+        : '迁都结果未确认，暂时无法核实国家状态，请恢复连接后重新打开国家面板'
+      this.nationNoticeTone = 'warn'
+    } else if (!refreshed) {
+      this.nationNotice = '迁都已完成，但国家状态暂未刷新，请重新打开国家面板'
+      this.nationNoticeTone = 'warn'
+    } else if (outcome.kind === 'ok') {
+      const current = this.nationResp?.nation
+      this.nationNotice = current?.nationId === outcome.data.nationId
+        ? `迁都已完成，当前都城：${current.capitalX}, ${current.capitalY}`
+        : '迁都已完成，已刷新当前国家状态'
+      this.nationNoticeTone = 'ok'
+    }
     this.deliverNation()
   }
 
   /** 联盟入籍。能不能加入（冷却 / 名额 / 是否已属他国）由服务端判，拒绝理由原样显示。 */
   async joinNation(nationId: string): Promise<void> {
+    const context = this.captureNationContext()
     const outcome = await this.api.joinNation({ nationId })
+    if (!this.isNationLifecycleCurrent(context)) return
     this.track(TRACK_EVENTS.nationJoin, { scope: 'ALLIANCE' })
     if (outcome.kind !== 'ok') {
+      if (!this.isNationReadCurrent(context)) return
       this.nationNotice = AppRoot.reason(outcome)
       this.deliverNation()
       return
     }
-    this.nationResp = outcome.data
+    const accepted = await this.acceptNationView(outcome.data, context)
+    if (accepted === null || !this.isNationReadCurrent(accepted)) return
+    await this.reloadNationTreasury(accepted)
+    if (!this.isNationReadCurrent(accepted)) return
     this.nationNotice = `已加入 ${outcome.data.nation.name}`
     // 成功语气：这一句是"做成了"，不能染成失败红（V13-S2 目视截图抓到的那处）
     this.nationNoticeTone = 'ok'
-    await this.reloadNationTreasury()
     this.deliverNation()
   }
 
@@ -3808,11 +3930,14 @@ export class AppRoot {
    * 冷却到期时刻由服务端下发，客户端不自己加 24 小时。
    */
   async leaveNation(): Promise<void> {
+    const context = this.captureNationContext()
     const outcome = await this.api.leaveNation()
+    if (!this.isNationLifecycleCurrent(context)) return
     // 埋点打在**这一枪**上，不在共用的收尾里：`recordLeave` 只是复用响应形状的那段收尾，
     // 意图的位置要落在"玩家按了退国"的方法上（`check-track-coverage` 也是这么判的）
     this.track(TRACK_EVENTS.nationLeave)
     if (outcome.kind !== 'ok') {
+      if (!this.isNationReadCurrent(context)) return
       this.nationNotice = AppRoot.reason(outcome)
       this.deliverNation()
       return
@@ -3822,17 +3947,17 @@ export class AppRoot {
 
   /** 解散国家。同上：回的是审计四件套，**没有国家视图可留**。 */
   async disbandNation(): Promise<void> {
+    const context = this.captureNationContext()
     const outcome = await this.api.disbandNation()
+    if (!this.isNationLifecycleCurrent(context)) return
     this.track(TRACK_EVENTS.nationDisband)
     if (outcome.kind !== 'ok') {
+      if (!this.isNationReadCurrent(context)) return
       this.nationNotice = AppRoot.reason(outcome)
       this.deliverNation()
       return
     }
-    this.nationResp = null
-    this.nationTreasuryResp = null
-    // 亡国了，那一份国家权限也必须跟着没（同上：留着就是让一个不存在的国家继续授权）
-    this.permissions = withoutNationPermissions(this.permissions)
+    this.invalidateNationReads()
     this.nationNotice = `${outcome.data.nationName} 已解散：`
       + `${outcome.data.memberAllianceCount} 个成员联盟进入入籍冷却，`
       + `核销国库 ${amountText(outcome.data.treasuryWrittenOff)}`
@@ -3843,10 +3968,7 @@ export class AppRoot {
 
   /** 退国成功后的收尾：清掉手里那份国家视图（下一读才回 13000），并把冷却提示摆出来。 */
   private recordLeave(resp: NationLeaveResp): void {
-    this.nationResp = null
-    this.nationTreasuryResp = null
-    // 国籍没了，那一份国家权限也必须跟着没 —— 留着就是让一个已经离开的国家继续授权
-    this.permissions = withoutNationPermissions(this.permissions)
+    this.invalidateNationReads()
     this.nationNotice = `已退出 ${resp.nationName}：${cooldownText(resp.cooldownUntil, resp.serverNow)}`
     // 成功语气：这一句是"做成了"，不能染成失败红（V13-S2 目视截图抓到的那处）
     this.nationNoticeTone = 'ok'
@@ -3871,6 +3993,7 @@ export class AppRoot {
       this.deliverNation()
       return
     }
+    const context = this.captureNationContext()
     const outcome = await this.api.spendTreasury({
       amount: draft.amount,
       reason: draft.reason,
@@ -3878,6 +4001,7 @@ export class AppRoot {
       payeeId: draft.payeeType === 'PLAYER' ? draft.payeeId : null,
       sink,
     })
+    if (!this.isNationReadCurrent(context)) return
     if (outcome.kind !== 'ok') {
       this.nationNotice = AppRoot.reason(outcome)
       this.deliverNation()
@@ -3890,7 +4014,8 @@ export class AppRoot {
     this.nationNotice = `已支出 ${amountText(outcome.data.amount)}，国库余额 ${amountText(outcome.data.balance)}`
     // 成功语气：这一句是"做成了"，不能染成失败红（V13-S2 目视截图抓到的那处）
     this.nationNoticeTone = 'ok'
-    await this.reloadNationTreasury()
+    await this.reloadNationTreasury(context)
+    if (!this.isNationReadCurrent(context)) return
     this.deliverNation()
   }
 
@@ -3911,17 +4036,35 @@ export class AppRoot {
   }
 
   /** 国库那一块单独重拉（写操作之后要看到最新余额与流水）。 */
-  private async reloadNationTreasury(): Promise<void> {
+  private async reloadNationTreasury(context: NationReadContext): Promise<void> {
+    if (!this.isNationReadCurrent(context)) return
     if (this.nationResp === null) {
       this.nationTreasuryResp = null
       return
     }
     const treasury = await this.api.nationTreasury()
+    if (!this.isNationReadCurrent(context)) return
     if (treasury.kind === 'ok') {
       this.nationTreasuryResp = treasury.data
     } else {
       this.say('nation', treasury)
     }
+  }
+
+  /** 写回执也受读取代次约束：旧完整快照不能覆盖后来一次 openNation。 */
+  private async acceptNationView(view: NationResp, context: NationReadContext): Promise<NationReadContext | null> {
+    if (!this.isNationLifecycleCurrent(context)) return null
+    if (!this.isNationReadCurrent(context)) {
+      const refresh = this.refreshNation()
+      const refreshedContext = this.captureNationContext()
+      const refreshed = await refresh
+      return refreshed && this.isNationReadCurrent(refreshedContext) ? refreshedContext : null
+    }
+    // 接受写回执后，之前尚未完成的读取也必须作废，不能再盖回旧快照。
+    this.nationReadSequence++
+    this.nationRefreshTask = null
+    this.nationResp = view
+    return this.captureNationContext()
   }
 
   /**
@@ -3977,37 +4120,44 @@ export class AppRoot {
    * 那是这一屏里最贵的一份，而大多数玩家只是来看一眼国库。
    */
   async selectNationTab(tab: NationTabKey): Promise<void> {
+    const context = this.captureNationContext()
     this.nationTab = tab
     this.nationNotice = null
     if (tab === 'TECH' && this.nationTechResp === null && this.nationResp !== null) {
-      await this.loadNationTech()
+      await this.loadNationTech(context)
+      if (!this.isNationReadCurrent(context)) return
     }
     if (tab === 'DIPLO') {
       // 外交页每次切都重读一次关系表：**别的写入也会改它**（宣战把目标国置 HOSTILE、
       // 对方亡国会把它从表里去掉），只靠写口回的那一份会旧。
-      await this.reloadNationRelations()
+      await this.reloadNationRelations(context)
+      if (!this.isNationReadCurrent(context)) return
     }
     if ((tab === 'DIPLO' || tab === 'WAR') && this.nationCandidates.length === 0) {
       // 外交页与国战页的候选目标都来自国家榜（服务端没有"列出全部国家"的端点）：
       // 国战页也要它 —— 宣战要选一个国家，而候选从同一次读里来（不另开一个口）
-      await this.loadNationCandidates()
+      await this.loadNationCandidates(context)
+      if (!this.isNationReadCurrent(context)) return
     }
     // 国策页**每次切都重拉**：轮次是在服务端惰性推进的，而投票窗只有 24 小时 ——
     // 拿缓存的话玩家会在窗口已经关掉的屏上点「赞成」，点回去才被拒。
     if (tab === 'POLICY' && this.nationResp !== null) {
-      await this.loadNationPolicy()
+      await this.loadNationPolicy(context)
+      if (!this.isNationReadCurrent(context)) return
     }
     // 国战页**每次切都重拉**（与国策同一条理由，而且更硬）：读这一下顺带把到期的仗结算掉，
     // 剩余时间也是服务端在那一次读里现算的 —— 拿缓存会让玩家盯着一份停住的时间。
     if (tab === 'WAR' && this.nationResp !== null) {
-      await this.loadNationWar()
+      await this.loadNationWar(context)
+      if (!this.isNationReadCurrent(context)) return
     }
     this.deliverNation()
   }
 
   /** 拉一次国策轮次。失败时理由进 notice，**不清空手里那一份**（与科技同一条纪律）。 */
-  private async loadNationPolicy(): Promise<void> {
+  private async loadNationPolicy(context: NationReadContext): Promise<void> {
     const outcome = await this.api.nationPolicy()
+    if (!this.isNationReadCurrent(context)) return
     if (outcome.kind === 'ok') {
       this.nationPolicyResp = outcome.data
       return
@@ -4027,7 +4177,9 @@ export class AppRoot {
     if (this.nationPolicyResp === null) {
       return
     }
+    const context = this.captureNationContext()
     const outcome = await this.api.proposeNationPolicy({ policyId })
+    if (!this.isNationReadCurrent(context)) return
     if (outcome.kind === 'ok') {
       this.nationPolicyResp = outcome.data.round
       const name = outcome.data.round.policies.find(p => p.policyId === policyId)?.name ?? '那一条国策'
@@ -4051,7 +4203,9 @@ export class AppRoot {
     if (this.nationPolicyResp === null) {
       return
     }
+    const context = this.captureNationContext()
     const outcome = await this.api.voteNationPolicy({ proposalId, support })
+    if (!this.isNationReadCurrent(context)) return
     if (outcome.kind === 'ok') {
       this.nationPolicyResp = outcome.data.round
       this.nationNotice = support ? '已投赞成' : '已投反对'
@@ -4068,11 +4222,13 @@ export class AppRoot {
   /**
    * 拉一次国战状态。失败时理由进 notice，**不清空手里那一份**（与科技同一条纪律）。
    */
-  private async loadNationWar(): Promise<void> {
+  private async loadNationWar(context: NationReadContext): Promise<void> {
     const outcome = await this.api.warStatus()
+    if (!this.isNationReadCurrent(context)) return
     // 冷却表与国战态一起拉：面板上"哪些目标现在不能打"与"这一场打到哪一步"是同一屏的两半，
     // 分两次到会让玩家看到半截（例如目标已经灰了而参战方那一块还是旧的）
     const cd = await this.api.warCooldowns()
+    if (!this.isNationReadCurrent(context)) return
     if (cd.kind === 'ok') {
       this.nationWarCooldowns = cd.data
     }
@@ -4085,8 +4241,9 @@ export class AppRoot {
     this.nationNoticeTone = 'warn'
   }
 
-  private async loadNationTech(): Promise<void> {
+  private async loadNationTech(context: NationReadContext): Promise<void> {
     const outcome = await this.api.nationTech()
+    if (!this.isNationReadCurrent(context)) return
     if (outcome.kind === 'ok') {
       this.nationTechResp = outcome.data
       return
@@ -4103,7 +4260,9 @@ export class AppRoot {
    * 而这三样都由服务端算 —— 客户端改一个 `level + 1` 就是第二个家（#281 那一族）。
    */
   async researchNationTech(techId: string): Promise<void> {
+    const context = this.captureNationContext()
     const outcome = await this.api.researchNationTech({ techId })
+    if (!this.isNationReadCurrent(context)) return
     if (outcome.kind !== 'ok') {
       this.nationNotice = AppRoot.reason(outcome)
       this.deliverNation()
@@ -4121,8 +4280,10 @@ export class AppRoot {
       + `花掉 ${amountText(outcome.data.costTreasury)}，国库剩 ${amountText(outcome.data.treasuryAfter)}`
     // 成功语气：这一句是"做成了"，不能染成失败红（V13-S2 目视截图抓到的那处）
     this.nationNoticeTone = 'ok'
-    await this.loadNationTech()
-    await this.reloadNationTreasury()
+    await this.loadNationTech(context)
+    if (!this.isNationReadCurrent(context)) return
+    await this.reloadNationTreasury(context)
+    if (!this.isNationReadCurrent(context)) return
     this.deliverNation()
   }
 
@@ -4144,8 +4305,10 @@ export class AppRoot {
    * 而不用等玩家手动切页签。
    */
   async declareNationWar(targetNationId: string): Promise<void> {
+    const context = this.captureNationContext()
     const name = this.nationCandidates.find(item => item.nationId === targetNationId)?.name ?? '那个国家'
     const outcome = await this.api.declareWar({ targetNationId })
+    if (!this.isNationReadCurrent(context)) return
     if (outcome.kind !== 'ok') {
       this.nationNotice = AppRoot.reason(outcome)
       this.nationNoticeTone = 'warn'
@@ -4155,10 +4318,12 @@ export class AppRoot {
     this.nationWarResp = outcome.data
     // 宣战改了外交关系（对目标国置 HOSTILE）⇒ 手里那张关系表旧了，当场重读一次，
     // 免得玩家切到外交页看到"宣战了却没敌对"
-    await this.reloadNationRelations()
+    await this.reloadNationRelations(context)
+    if (!this.isNationReadCurrent(context)) return
     // 同时重读国战态与冷却表：宣战这一刻起，**这一对进入冷却**（#755）—— 面板要立刻把那个目标灰掉，
     // 否则玩家会以为还能立刻再宣一次
-    await this.loadNationWar()
+    await this.loadNationWar(context)
+    if (!this.isNationReadCurrent(context)) return
     // 只记"做成了"的那一枪（与 `setNationRelation` 同口径）：被冷却/权限挡住的不进这一格，
     // 它们的读数在服务端错误码里，混进来会把"想宣战"和"宣战成功"揉成一个数
     this.track(TRACK_EVENTS.warDeclare)
@@ -4172,7 +4337,9 @@ export class AppRoot {
    * 与宣战那种不可逆动作不是一回事。回执里带着金额 —— 那句话用服务端给的数，不抄配置。
    */
   async claimWarGoal(): Promise<void> {
+    const context = this.captureNationContext()
     const outcome = await this.api.claimWarGoal({})
+    if (!this.isNationReadCurrent(context)) return
     if (outcome.kind !== 'ok') {
       this.nationNotice = AppRoot.reason(outcome)
       this.nationNoticeTone = 'warn'
@@ -4183,7 +4350,8 @@ export class AppRoot {
     this.nationNotice = `全服奖励已领取：${amountText(outcome.data.gold)} 金币`
     this.nationNoticeTone = 'ok'
     // 领完重拉一次：`myGoalClaimed` 要跟着翻（键从"可以领"变成"已领取"）
-    await this.loadNationWar()
+    await this.loadNationWar(context)
+    if (!this.isNationReadCurrent(context)) return
     this.deliverNation()
   }
 
@@ -4195,8 +4363,10 @@ export class AppRoot {
       this.deliverNation()
       return
     }
+    const context = this.captureNationContext()
     const name = this.nationCandidates.find(item => item.nationId === targetNationId)?.name ?? '那个国家'
     const outcome = await this.api.setNationDiplomacy({ targetNationId, relation })
+    if (!this.isNationReadCurrent(context)) return
     if (outcome.kind !== 'ok') {
       this.nationNotice = AppRoot.reason(outcome)
       this.deliverNation()
@@ -4223,14 +4393,18 @@ export class AppRoot {
       return
     }
     const name = this.allianceMembers.find(member => member.id === playerId)?.name ?? '那名成员'
+    const context = this.captureNationContext()
     const outcome = await this.api.appointNationOffice({ playerId, office })
+    if (!this.isNationLifecycleCurrent(context)) return
     if (outcome.kind !== 'ok') {
+      if (!this.isNationReadCurrent(context)) return
       this.nationNotice = AppRoot.reason(outcome)
       this.deliverNation()
       return
     }
     this.track(TRACK_EVENTS.nationAppoint, { office })
-    this.nationResp = outcome.data
+    const accepted = await this.acceptNationView(outcome.data, context)
+    if (accepted === null || !this.isNationReadCurrent(accepted)) return
     this.nationNotice = `已任命 ${name}`
     // 成功语气：这一句是"做成了"，不能染成失败红（V13-S2 目视截图抓到的那处）
     this.nationNoticeTone = 'ok'

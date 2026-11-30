@@ -72,7 +72,8 @@ public class ActivityLedger {
         var progress=ActivityProgress.restoreInstances(playerId,instances.stream().map(ActivityInstance::def).toList(),
                 restored,serverAnchor,windows);
         Book book=new Book(progress,List.copyOf(instances),stored==null?List.of():stored.pendingClaims());
-        save(book);
+        // 事件监听器累计后统一保存，避免先写一份尚未累计的中间状态。
+        if (mode != Mode.EVENT) save(book);
         return book;
     }
     public void save(Book book) {

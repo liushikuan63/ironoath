@@ -1,12 +1,33 @@
 package com.ironoath.web.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.ActiveProfiles;
+
+import com.ironoath.common.time.TimeService;
+import com.ironoath.web.dto.generated.ChatChannel;
+import com.ironoath.web.dto.generated.ChatListReq;
+import com.ironoath.web.dto.generated.ChatMessageView;
+import com.ironoath.web.dto.generated.PlayerInitReq;
+import com.ironoath.web.social.SocialStore;
 
 /**
  * 职责：发一条聊天消息时，<b>发送者自己的整份存档被读了几遍</b>。
@@ -27,7 +48,14 @@ import org.junit.jupiter.api.Test;
  *
  * <p>反证：把送检改回 {@code requireClean(playerId, …)}、或把任一处昵称改回 {@code nickname(playerId)} ⇒ 判据立刻红。
  */
+@SpringBootTest
+@ActiveProfiles("test")
 class SocialChatSinglePlayerReadTest {
+
+    @Autowired private SocialAppService social;
+    @Autowired private PlayerInitService init;
+    @Autowired private TimeService time;
+    @SpyBean private SocialStore store;
 
     private static Path repoRoot() {
         Path dir = Path.of("").toAbsolutePath();
@@ -58,6 +86,128 @@ class SocialChatSinglePlayerReadTest {
         assertThat(count(text, "playerId, nickname(playerId), content, now"))
                 .as("只剩 sendChat 之外那处（:1978，另一个方法）可以自己读档")
                 .isEqualTo(1);
+    }
+
+    @Test
+    void chatListReadsOneChannelSnapshotAndReturnsTheLatestPage() {
+        ChatFixture f = chatFixture(5);
+        var result = social.chatList(f.playerId(), new ChatListReq(ChatChannel.PRIVATE, f.otherId(), null, 2), f.now());
+        assertThat(result.messages()).extracting(ChatMessageView::messageId)
+                .containsExactlyElementsOf(f.messageIds().subList(3, 5));
+        assertThat(result.hasMore()).isTrue();
+        assertSingleChannelRead(f, null, 3);
+    }
+
+    @Test
+    void chatListWithExactlyOnePageHasNoMoreMessages() {
+        ChatFixture f = chatFixture(2);
+        var result = social.chatList(f.playerId(), new ChatListReq(ChatChannel.PRIVATE, f.otherId(), null, 2), f.now());
+        assertThat(result.messages()).extracting(ChatMessageView::messageId).containsExactlyElementsOf(f.messageIds());
+        assertThat(result.hasMore()).isFalse();
+        assertSingleChannelRead(f, null, 3);
+    }
+
+    @Test
+    void chatListCursorKeepsAscendingOrderAndStopsAtTheOldestMessage() {
+        ChatFixture f = chatFixture(5);
+        String cursor = f.messageIds().get(4);
+        var page = social.chatList(f.playerId(), new ChatListReq(ChatChannel.PRIVATE, f.otherId(), cursor, 2), f.now());
+        assertThat(page.messages()).extracting(ChatMessageView::messageId)
+                .containsExactlyElementsOf(f.messageIds().subList(2, 4));
+        assertThat(page.hasMore()).isTrue();
+        assertSingleChannelRead(f, cursor, 3);
+
+        clearInvocations(store);
+        cursor = f.messageIds().get(2);
+        var oldest = social.chatList(f.playerId(), new ChatListReq(ChatChannel.PRIVATE, f.otherId(), cursor, 2), f.now());
+        assertThat(oldest.messages()).extracting(ChatMessageView::messageId)
+                .containsExactlyElementsOf(f.messageIds().subList(0, 2));
+        assertThat(oldest.hasMore()).isFalse();
+        assertSingleChannelRead(f, cursor, 3);
+
+        clearInvocations(store);
+        cursor = f.messageIds().get(0);
+        var empty = social.chatList(f.playerId(), new ChatListReq(ChatChannel.PRIVATE, f.otherId(), cursor, 2), f.now());
+        assertThat(empty.messages()).isEmpty();
+        assertThat(empty.hasMore()).isFalse();
+        assertSingleChannelRead(f, cursor, 3);
+    }
+
+    @Test
+    void chatListDoesNotFallBackToTheLatestPageForAnUnknownCursor() {
+        ChatFixture f = chatFixture(5);
+        var result = social.chatList(f.playerId(),
+                new ChatListReq(ChatChannel.PRIVATE, f.otherId(), "unknown-cursor", 2), f.now());
+        assertThat(result.messages()).isEmpty();
+        assertThat(result.hasMore()).isFalse();
+        assertSingleChannelRead(f, "unknown-cursor", 3);
+    }
+
+    @Test
+    void chatListFiltersBlockedSendersAfterPagingWithoutBackfillingTheExtraRow() {
+        ChatFixture f = chatFixture(5);
+        store.block(f.playerId(), f.otherId());
+        clearInvocations(store);
+        var result = social.chatList(f.playerId(), new ChatListReq(ChatChannel.PRIVATE, f.otherId(), null, 2), f.now());
+        assertThat(result.messages()).extracting(ChatMessageView::messageId).containsExactly(f.messageIds().get(4));
+        assertThat(result.hasMore()).isTrue();
+        assertSingleChannelRead(f, null, 3);
+    }
+
+    @Test
+    void chatListClampsBothLimitBoundariesBeforeReading() {
+        ChatFixture f = chatFixture(5);
+        var minimum = social.chatList(f.playerId(), new ChatListReq(ChatChannel.PRIVATE, f.otherId(), null, 0), f.now());
+        assertThat(minimum.messages()).extracting(ChatMessageView::messageId).containsExactly(f.messageIds().get(4));
+        assertThat(minimum.hasMore()).isTrue();
+        assertSingleChannelRead(f, null, 2);
+
+        clearInvocations(store);
+        var maximum = social.chatList(f.playerId(),
+                new ChatListReq(ChatChannel.PRIVATE, f.otherId(), null, Integer.MAX_VALUE), f.now());
+        assertThat(maximum.messages()).extracting(ChatMessageView::messageId).containsExactlyElementsOf(f.messageIds());
+        assertThat(maximum.hasMore()).isFalse();
+        assertSingleChannelRead(f, null, maximum.historyCap() + 1);
+    }
+
+    @Test
+    void chatListOfAnEmptyChannelReadsOnceAndHasNoMoreMessages() {
+        ChatFixture f = chatFixture(0);
+        var result = social.chatList(f.playerId(), new ChatListReq(ChatChannel.PRIVATE, f.otherId(), null, 2), f.now());
+        assertThat(result.messages()).isEmpty();
+        assertThat(result.hasMore()).isFalse();
+        assertSingleChannelRead(f, null, 3);
+    }
+
+    private record ChatFixture(String playerId, String otherId, String channelKey, List<String> messageIds, long now) { }
+
+    private ChatFixture chatFixture(int messageCount) {
+        String playerId = newPlayer();
+        String otherId = newPlayer();
+        String first = playerId.compareTo(otherId) <= 0 ? playerId : otherId;
+        String second = playerId.compareTo(otherId) <= 0 ? otherId : playerId;
+        String channelKey = "PRIVATE:" + first + ":" + second;
+        long now = time.serverNow();
+        List<String> messageIds = new ArrayList<>();
+        for (int i = 0; i < messageCount; i++) {
+            String messageId = UUID.randomUUID().toString();
+            messageIds.add(messageId);
+            store.appendChat(channelKey, new SocialStore.ChatMessage(messageId, "PRIVATE",
+                    i % 2 == 0 ? playerId : otherId, "聊天验收", "历史消息" + i, now + i), messageCount);
+        }
+        clearInvocations(store);
+        return new ChatFixture(playerId, otherId, channelKey, List.copyOf(messageIds), now);
+    }
+
+    private String newPlayer() {
+        return init.init(new PlayerInitReq(UUID.randomUUID().toString(), UUID.randomUUID().toString(),
+                "聊天读数", time.serverNow(), "")).playerId();
+    }
+
+    private void assertSingleChannelRead(ChatFixture fixture, String cursor, int requestedLimit) {
+        verify(store, times(1)).chat(fixture.channelKey(), cursor, requestedLimit);
+        verify(store, times(1)).chat(anyString(), any(), anyInt());
+        verify(store, never()).hasMore(anyString(), any(), anyInt());
     }
 
     private static int count(String text, String needle) {

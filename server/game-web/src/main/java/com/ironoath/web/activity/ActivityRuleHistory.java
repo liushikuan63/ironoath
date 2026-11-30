@@ -30,7 +30,7 @@ public class ActivityRuleHistory {
             }
         }
         capture(configs.all(ActivityCfg.class));
-        configs.addReloadGuard("activity", candidate -> capture(candidate.all(ActivityCfg.class)));
+        configs.addReloadCommitGuard("activity", candidate -> capture(candidate.all(ActivityCfg.class)));
     }
     private synchronized void capture(List<ActivityCfg> rows) {
         rows.forEach(ActivitySchedule::validate);
@@ -48,8 +48,17 @@ public class ActivityRuleHistory {
         }
         throw new IllegalStateException("活动规则历史并发更新，未保存快照，拒绝热更");
     }
-    /** 每次玩家操作只读取一次规则历史，热更提交锁内取一致快照。 */
-    public Catalog snapshot() { synchronized (configs) { return new Catalog(store.load()); } }
+    /** 仓储读取不占热更锁，表实例身份跨组件重建使提交前的旧读失效。 */
+    public Catalog snapshot() {
+        while (true) {
+            Object before;
+            synchronized (configs) { before = configs.rawTable("activity"); }
+            Catalog catalog = new Catalog(store.load());
+            synchronized (configs) {
+                if (configs.rawTable("activity") == before) return catalog;
+            }
+        }
+    }
     public List<String> ids() { return snapshot().ids(); }
     public ActivityInstance resolve(String id, long now, long serverAnchor, long playerAnchor) {
         return snapshot().resolve(id, now, serverAnchor, playerAnchor);

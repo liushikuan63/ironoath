@@ -951,4 +951,4 @@ if (process.env.NATION_LIVE_UI === '1') {
 }
 
 console.log(`\n=== 国家真链路验收（真后端 + 真 HTTP，无夹具）：${pass} 通过 / ${fail} 失败 ===`)
-process.exit(fail === 0 ? 0 : 1)
+process.exitCode = fail === 0 ? 0 : 1

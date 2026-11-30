@@ -30,6 +30,7 @@ const BACKEND = process.env.BACKEND_ORIGIN ?? (() => {
   process.exit(2)
 })()
 const PORT = Number(process.env.GH_PORT ?? 8217)
+const OUT = process.env.GH_OUT ?? 'tmp/gacha-history'
 const WITH_DRAW = process.env.GH_DRAW === '1'
 
 /** 在页面里读记录屏：节点在不在、亮没亮、屏上写了什么。 */
@@ -108,7 +109,7 @@ const before = await page.evaluate(readHistoryPanel)
 console.log(`点之前的记录屏：active=${before.active} 文字数=${before.texts.length}`)
 if (before.missing) failures.push('场景里没有 gachaHistory 节点（面板没挂上）')
 if (before.active) failures.push('还没点「抽取记录」，记录屏就已经亮着（对照组失败）')
-const shotClosed = path.resolve('tmp/gacha-history/closed.png')
+const shotClosed = path.resolve(OUT, 'closed.png')
 await page.screenshot({ path: shotClosed })
 
 const clicked = await page.evaluate(clickTabNode, 'history')
@@ -116,7 +117,7 @@ await page.waitForTimeout(1500)
 const opened = await page.evaluate(readHistoryPanel)
 console.log(`点击=${clicked}；打开后 active=${opened.active}`)
 console.log(`屏上文字：${opened.texts.join(' ｜ ')}`)
-const shotOpen = path.resolve('tmp/gacha-history/empty.png')
+const shotOpen = path.resolve(OUT, 'empty.png')
 await page.screenshot({ path: shotOpen })
 
 if (clicked !== true) failures.push('那颗「抽取记录」的键没点到（emit 没命中）')
@@ -139,7 +140,7 @@ if (WITH_DRAW) {
   await page.waitForTimeout(1500)
   const after = await page.evaluate(readHistoryPanel)
   const afterText = after.texts.join(' ｜ ')
-  const shotDrawn = path.resolve('tmp/gacha-history/after-draw.png')
+  const shotDrawn = path.resolve(OUT, 'after-draw.png')
   await page.screenshot({ path: shotDrawn })
   if (!drew) {
     drawNote = '未执行（那颗「抽一次」的键当时点不动，多半是余额不够）'

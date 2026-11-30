@@ -87,6 +87,15 @@ public final class ConfigRegistry implements CurveSource, GlobalParamSource {
 
     /** 同表具名守卫依次执行，同名替换；两参旧调用继续替换自己的默认槽，候选只供读取。 */
     private final Map<String, Map<String,java.util.function.Consumer<ConfigRegistry>>> reloadGuards = new LinkedHashMap<>();
+    // 只允许一个持久写者，避免多个提交回调之间出现无法回滚的半提交。
+    private Map.Entry<String,java.util.function.Consumer<ConfigRegistry>> reloadCommitGuard;
+
+    public synchronized void addReloadCommitGuard(String table,java.util.function.Consumer<ConfigRegistry> guard) {
+        requireMutable();
+        if(reloadCommitGuard!=null && !reloadCommitGuard.getKey().equals(table))
+            throw new IllegalStateException("只允许一张配置表注册持久提交守卫");
+        reloadCommitGuard=Map.entry(table,java.util.Objects.requireNonNull(guard));
+    }
 
     public synchronized void addReloadGuard(String table, java.util.function.Consumer<ConfigRegistry> guard) {
         addReloadGuard(table,"legacy-default",guard);
@@ -317,6 +326,8 @@ public final class ConfigRegistry implements CurveSource, GlobalParamSource {
         ConfigRegistry candidate = new ConfigRegistry(nextRaw);
         var guards = reloadGuards.get(name);
         if (guards != null) for(var guard:guards.values())guard.accept(candidate);
+        if(reloadCommitGuard!=null && reloadCommitGuard.getKey().equals(name))
+            reloadCommitGuard.getValue().accept(candidate);
         rawTables = Map.copyOf(nextRaw);
         if (TABLE_GLOBAL.equals(name)) {
             globals = Map.copyOf(parseGlobals(raw));
@@ -398,6 +409,7 @@ public final class ConfigRegistry implements CurveSource, GlobalParamSource {
         requireMutable();
         ConfigRegistry candidate = loadFromDirectory(dir);
         for (var guards : reloadGuards.values())for(var guard:guards.values())guard.accept(candidate);
+        if(reloadCommitGuard!=null)reloadCommitGuard.getValue().accept(candidate);
         // 替换顺序与单表热更一致：原始表 → global 索引 → 强类型视图。
         // 中间态是「清单已广告新 hash 而业务还在用旧值」，它只持续两次赋值，且客户端下载新表后自然收敛
         this.rawTables = candidate.rawTables;

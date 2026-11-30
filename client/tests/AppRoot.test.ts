@@ -11,6 +11,13 @@
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+import { runInNewContext } from 'node:vm'
+import ts from 'typescript'
+import * as nationPanelLogic from '../assets/scripts/game/nation/NationPanel'
+import type { NationPanelView as NationPanelData } from '../assets/scripts/game/nation/NationPanel'
+import type { NationResp, WarStatusResp } from '../assets/scripts/net/generated/NationProtocol'
 import { NetModule } from '../assets/scripts/net/NetModule'
 import type { NetConfig, NetDeps } from '../assets/scripts/net/NetModule'
 import type { HttpResponse, HttpTransport, SocketCallbacks, SocketTransport } from '../assets/scripts/net/NetTransport'
@@ -53,6 +60,728 @@ import type { ClientReddotTree } from '../assets/scripts/game/reddot/ReddotTree'
 import { resetWorld, initializeWorld, feedViewport } from '../assets/scripts/game/world/WorldContext'
 
 const SERVER_NOW = 1_788_000_000_000
+
+function migrationNation(nationId = 'migration-nation', capitalX = 17, capitalY = 18,
+  serverNow = SERVER_NOW): NationResp {
+  return { nation: { nationId, name: '迁都测试国', kingId: 'another-king', level: 2,
+    allianceCount: 1, memberCap: 4, capitalX, capitalY, treasury: 1000,
+    treasuryCap: 10000, myOffice: null, serverNow }, serverNow }
+}
+
+async function migrationHarness(options: { delay?: NetDeps['delay'] } = {}) {
+  const h = harness(options)
+  const views: NationPanelData[] = []
+  h.targets.nation = value => views.push(value)
+  await h.root.start('dev-capital-migration', '君')
+  h.http.overrides.set('/nation', migrationNation())
+  h.http.overrides.set('/nation/treasury', { balance: 1000, logs: [], serverNow: SERVER_NOW })
+  const war: WarStatusResp = { hasWar: false, phase: null, startedAt: null, remainingSec: 0,
+    durationSec: 600, gateCount: 4, capitalHolder: null, capitalHolderName: null, scores: [],
+    totalKills: 0, serverGoalKills: 100, serverGoalReached: false, myFatigue: 0,
+    fatigueMax: 100, canMarch: true, serverNow: SERVER_NOW, myGoalClaimed: false,
+    preparationAbandoned: false, capitalWarWindowOpen: true }
+  h.http.overrides.set('/nation/war', war)
+  h.http.overrides.set('/nation/war/cooldowns', { cooldowns: [], serverNow: SERVER_NOW })
+  h.http.overrides.set('/nation/capital/migrate', { nationId: 'migration-nation',
+    capitalX: 96, capitalY: 97, serverNow: SERVER_NOW + 1 })
+  const post = h.http.post.bind(h.http)
+  h.http.post = async (url, bodyText, headers) => {
+    const response = await post(url, bodyText, headers)
+    if (new URL(url).pathname === '/nation/capital/migrate') {
+      const envelope = JSON.parse(response.bodyText) as { code: number; data: {
+        nationId: string; capitalX: number; capitalY: number; serverNow: number } | null }
+      const current = h.http.overrides.get('/nation') as NationResp
+      if (envelope.code === 0 && envelope.data?.nationId === current.nation.nationId) {
+        const moved = envelope.data
+        h.http.overrides.set('/nation', { nation: { ...current.nation,
+          capitalX: moved.capitalX, capitalY: moved.capitalY, serverNow: moved.serverNow },
+          serverNow: moved.serverNow })
+      }
+    }
+    return response
+  }
+  await h.root.openNation()
+  await h.root.selectNationTab('CAPITAL')
+  return { h, views, latest: () => {
+    const value = views.at(-1)
+    assert.ok(value !== undefined)
+    return value
+  } }
+}
+
+/** 扣住已经取到的旧响应；后发请求仍走真实传输和最新路由表。 */
+function holdMigrationRead(http: RoutingHttp, route: string) {
+  const get = http.get.bind(http)
+  let release!: () => void, started!: () => void, held = false
+  const gate = new Promise<void>(resolve => { release = resolve })
+  const waiting = new Promise<void>(resolve => { started = resolve })
+  http.get = async (url, headers) => {
+    const response = await get(url, headers)
+    if (new URL(url).pathname === route && !held) {
+      held = true; started(); await gate
+    }
+    return response
+  }
+  return { waiting, release }
+}
+
+function migrationReadState(root: AppRoot): unknown[] {
+  return ['nationResp', 'nationTreasuryResp', 'permissions', 'nationWarResp',
+    'nationWarCooldowns', 'nationCandidates', 'nationTechResp', 'nationPolicyResp',
+    'nationRelations', 'nationNotice', 'nationNoticeTone']
+    .map(key => Reflect.get(root, key) as unknown)
+}
+
+/** 只替换 Cocos 控件外壳；执行真实视图的输入事件、二次确认和持久输入框可见性。 */
+class MigrationInputNode {
+  active = true
+  layer = 0
+  readonly components = new Map<unknown, object>()
+  readonly events = new Map<string, () => void>()
+  addChild(_node: MigrationInputNode): void { /* no engine rendering */ }
+  setPosition(_position: unknown): void { /* no engine rendering */ }
+  addComponent<T extends object>(ctor: new () => T): T {
+    const value = Object.assign(new ctor(), { node: this })
+    this.components.set(ctor, value)
+    return value
+  }
+  getComponent<T extends object>(ctor: new () => T): T | null {
+    return this.components.get(ctor) as T | undefined ?? null
+  }
+  on(event: string, callback: () => void): void { this.events.set(event, callback) }
+}
+class MigrationEditBox {
+  static readonly InputMode = { SINGLE_LINE: 1 }
+  static readonly EventType = { TEXT_CHANGED: 'text-changed' }
+  string = ''
+  textLabel = null
+}
+class MigrationGraphics {
+  roundRect(): void { /* no engine rendering */ }
+  fill(): void { /* no engine rendering */ }
+  stroke(): void { /* no engine rendering */ }
+}
+interface MigrationSceneProbe {
+  built: boolean
+  data: NationPanelData | null
+  draft: { migrationX: string; migrationY: string; armed: boolean }
+  inputs: Map<string, MigrationInputNode>
+  onMigrateCapital: ((x: number, y: number) => Promise<void>) | null
+  attach(data: NationPanelData): void
+  beginSession(): void
+  redraw(): void
+  syncInputVisibility(): void
+  drawCapitalMigration(left: number, top: number, data: NationPanelData): number
+  confirmCapitalMigration(): Promise<void>
+  label(text: string, ...args: unknown[]): unknown
+  button(name: string, text: string, x: number, y: number, width: number,
+    enabled: boolean, onClick: () => void): void
+}
+
+function migrationScene(data: NationPanelData) {
+  const clientDir = existsSync(path.resolve(__dirname, '../assets/scripts/scene/NationPanelView.ts'))
+    ? path.resolve(__dirname, '..') : path.resolve(__dirname, '../..')
+  const source = readFileSync(path.join(clientDir, 'assets/scripts/scene/NationPanelView.ts'), 'utf8')
+  const output = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2020,
+    module: ts.ModuleKind.CommonJS, experimentalDecorators: true } }).outputText
+  const exported: { NationPanelView?: new () => MigrationSceneProbe } = {}
+  class Value { constructor(..._values: unknown[]) { /* Cocos value shell */ } }
+  runInNewContext(output, { exports: exported, require: (id: string) => {
+    if (id === 'cc') return { _decorator: { ccclass: () => (target: unknown) => target },
+      Component: class { node = new MigrationInputNode(); isValid = true }, Color: Value,
+      Node: MigrationInputNode, EditBox: MigrationEditBox, Graphics: MigrationGraphics,
+      UITransform: Value, Vec3: Value, Size: Value }
+    if (id === '../game/nation/NationPanel') return nationPanelLogic
+    if (id === './UiFont' || id === './ArtCatalog' || id === './DialogStyle') return {}
+    throw new Error(`未提供的国家视图测试依赖：${id}`)
+  } })
+  assert.ok(exported.NationPanelView !== undefined)
+  const scene = new exported.NationPanelView()
+  const buttons = new Map<string, { text: string; enabled: boolean; click: () => void }>()
+  const labels: string[] = [], flights: Promise<void>[] = []
+  scene.label = text => { labels.push(text); return null }
+  scene.button = (name, text, _x, _y, _width, enabled, click) => buttons.set(name, { text, enabled, click })
+  scene.redraw = () => {
+    labels.length = 0
+    buttons.clear()
+    scene.syncInputVisibility()
+    if (scene.data?.mode === 'MEMBER' && scene.data.tab === 'CAPITAL') {
+      scene.drawCapitalMigration(0, 240, scene.data)
+    }
+  }
+  const confirm = scene.confirmCapitalMigration.bind(scene)
+  scene.confirmCapitalMigration = () => { const flight = confirm(); flights.push(flight); return flight }
+  scene.built = true
+  scene.attach(data)
+  return { scene, labels, buttons,
+    edit(name: 'MigrationXInput' | 'MigrationYInput', value: string) {
+      const node = scene.inputs.get(name), box = node?.getComponent(MigrationEditBox)
+      assert.ok(node !== undefined && box !== null && box !== undefined)
+      box.string = value
+      node.events.get(MigrationEditBox.EventType.TEXT_CHANGED)?.()
+    },
+    click() {
+      const button = buttons.get('MigrateCapitalButton')
+      assert.ok(button !== undefined)
+      if (button.enabled) button.click()
+      return flights.at(-1) ?? Promise.resolve()
+    },
+    wire(root: AppRoot) {
+      const bootstrap = readFileSync(path.join(clientDir, 'assets/scripts/scene/GameBootstrap.ts'), 'utf8')
+      const binding = /nation\.onMigrateCapital = [^\r\n]+/.exec(bootstrap)?.[0]
+      assert.ok(binding !== undefined, '必须执行生产绑定，不能在测试中另接一条请求路径')
+      runInNewContext(`(function () { ${binding} }).call(host)`, { nation: scene, host: { root } })
+    },
+  }
+}
+
+test('迁都：真实页签和回调首次只确认，第二次才发带幂等键的请求并核实当前坐标', async () => {
+  const m = await migrationHarness(), p = migrationScene(m.latest())
+  p.wire(m.h.root)
+  m.h.targets.nation = view => { m.views.push(view); p.scene.attach(view) }
+  assert.equal(nationPanelLogic.NATION_TABS.find(tab => tab.key === 'CAPITAL')?.label, '迁都')
+  assert.equal(m.latest().tab, 'CAPITAL')
+  p.edit('MigrationXInput', '40'); p.edit('MigrationYInput', '41')
+  await p.click()
+  assert.equal(m.h.http.countOf('/nation/capital/migrate'), 0)
+  assert.equal(p.buttons.get('MigrateCapitalButton')?.text, '再次确认迁都')
+  assert.ok(p.labels.some(text => text.includes('40, 41')))
+  const reads = m.h.http.countOf('/nation')
+  await p.click()
+  const request = m.h.http.calls.find(call => call.path === '/nation/capital/migrate')
+  assert.ok(request !== undefined)
+  assert.equal(request.method, 'POST')
+  assert.deepEqual(Object.keys(request.body).sort(), ['requestId', 'x', 'y'])
+  assert.deepEqual([request.body.x, request.body.y], [40, 41])
+  assert.match(String(request.body.requestId), /^req-\d+$/)
+  assert.equal(request.headers.Authorization, 'Bearer session-token-1')
+  assert.deepEqual(m.latest().capital, { nationId: 'migration-nation', x: 96, y: 97 })
+  assert.equal(m.latest().summary.find(row => row.key === 'capital')?.text, '都城：96, 97')
+  assert.equal(m.latest().notice, '迁都已完成，当前都城：96, 97')
+  assert.equal(m.latest().noticeTone, 'ok')
+  assert.ok(p.labels.includes('当前都城：96, 97'))
+  assert.equal(m.h.http.countOf('/nation'), reads + 1, '写操作结束后必须重新读取权威状态')
+  m.h.http.bizFailNext = { code: 13001, msg: '操作失败', detail: '当前官职无权迁都' }
+  await p.click(); await p.click()
+  assert.equal(m.latest().notice, '当前官职无权迁都')
+  assert.equal(m.latest().noticeTone, 'warn', '成功后的权限拒绝不能沿用成功语气')
+  assert.deepEqual(m.latest().capital, { nationId: 'migration-nation', x: 96, y: 97 })
+})
+
+test('迁都：改动任一坐标即取消确认，改回原值或旧按钮回调也不能直接提交', async () => {
+  const m = await migrationHarness(), p = migrationScene(m.latest())
+  const sent: number[][] = []
+  p.scene.onMigrateCapital = async (x, y) => { sent.push([x, y]) }
+  p.edit('MigrationXInput', '40'); p.edit('MigrationYInput', '41')
+  await p.click()
+  const oldButton = p.buttons.get('MigrateCapitalButton')!
+  p.edit('MigrationXInput', '42'); p.edit('MigrationXInput', '40')
+  oldButton.click()
+  assert.deepEqual(sent, [], '旧的确认按钮闭包必须重读确认态')
+  p.edit('MigrationYInput', '43')
+  await p.click()
+  assert.deepEqual(sent, [])
+  await p.click()
+  assert.deepEqual(sent, [[40, 43]])
+})
+
+test('迁都：小数等非整数零请求，负数与越界交给服务端，拒绝理由显示且坐标不预更新', async () => {
+  const m = await migrationHarness(), p = migrationScene(m.latest())
+  p.wire(m.h.root)
+  m.h.targets.nation = view => { m.views.push(view); p.scene.attach(view) }
+  p.edit('MigrationYInput', '41')
+  for (const value of ['', '1.5', '1e2', '坐标', '9007199254740992']) {
+    p.edit('MigrationXInput', value)
+    assert.equal(p.buttons.get('MigrateCapitalButton')?.enabled, false, value)
+    await p.click()
+  }
+  assert.equal(m.h.http.countOf('/nation/capital/migrate'), 0)
+  for (const [x, y, reason] of [[-1, 41, '都城坐标超出世界范围'],
+    [512, 41, '目标格已被占用'], [40, 41, '旧都城仍有驻军或进攻行军']] as const) {
+    p.edit('MigrationXInput', String(x)); p.edit('MigrationYInput', String(y))
+    m.h.http.bizFailNext = { code: 13001, msg: '不能迁都', detail: reason }
+    await p.click(); await p.click()
+    const request = m.h.http.calls.filter(call => call.path === '/nation/capital/migrate').at(-1)!
+    assert.deepEqual([request.body.x, request.body.y], [x, y])
+    assert.equal(m.latest().notice, reason)
+    assert.equal(m.latest().noticeTone, 'warn')
+    assert.deepEqual(m.latest().capital, { nationId: 'migration-nation', x: 17, y: 18 })
+    assert.equal(p.buttons.get('MigrateCapitalButton')?.text, '迁都', '失败重试也须重新确认')
+  }
+})
+
+test('迁都：请求在途的连点与重开不会重复发送；持久输入不重建且离开页签后隐藏', async () => {
+  const m = await migrationHarness(), p = migrationScene(m.latest())
+  p.wire(m.h.root)
+  m.h.targets.nation = view => { m.views.push(view); p.scene.attach(view) }
+  const input = p.scene.inputs.get('MigrationXInput')
+  p.edit('MigrationXInput', '40'); p.edit('MigrationYInput', '41')
+  assert.equal(p.scene.inputs.get('MigrationXInput'), input)
+  await p.click()
+  const release = m.h.http.hold('/nation/capital/migrate')
+  const staleButton = p.buttons.get('MigrateCapitalButton')!
+  const pending = p.click()
+  staleButton.click()
+  p.scene.beginSession(); p.scene.attach(m.latest())
+  p.edit('MigrationXInput', '50'); p.edit('MigrationYInput', '51')
+  staleButton.click()
+  assert.equal(m.h.http.countOf('/nation/capital/migrate'), 1)
+  assert.equal(p.buttons.get('MigrateCapitalButton')?.enabled, false)
+  release(); await pending
+  assert.equal(p.buttons.get('MigrateCapitalButton')?.text, '迁都')
+  p.scene.attach({ ...m.latest(), tab: 'TREASURY' })
+  assert.equal(input?.active, false)
+  p.scene.attach(m.latest())
+  assert.equal(input?.active, true)
+  await p.click()
+  p.scene.attach({ ...m.latest(), tab: 'TREASURY' }); p.scene.attach(m.latest())
+  await p.click()
+  assert.equal(m.h.http.countOf('/nation/capital/migrate'), 1, '切页返回也必须重新确认')
+})
+
+test('迁都：此前在途的国家读取和任命快照不能把成功后的坐标回滚', async () => {
+  const m = await migrationHarness(), http = m.h.http
+  const get = http.get.bind(http)
+  let releaseRead!: () => void, readStarted!: () => void, held = false
+  const readGate = new Promise<void>(resolve => { releaseRead = resolve })
+  const started = new Promise<void>(resolve => { readStarted = resolve })
+  http.get = async (url, headers) => {
+    const response = await get(url, headers)
+    if (new URL(url).pathname === '/nation' && !held) {
+      held = true; readStarted(); await readGate
+    }
+    return response
+  }
+  const oldRead = m.h.root.openNation()
+  await started
+  await m.h.root.migrateNationCapital(40, 41)
+  releaseRead(); await oldRead
+  assert.deepEqual(m.latest().capital, { nationId: 'migration-nation', x: 96, y: 97 })
+  const appointed = migrationNation()
+  appointed.nation.level = 3
+  http.overrides.set('/nation/appoint', appointed)
+  const releaseAppoint = http.hold('/nation/appoint')
+  const oldAppoint = m.h.root.appointNationOffice('M2', 'GENERAL')
+  http.overrides.set('/nation/capital/migrate', { nationId: 'migration-nation',
+    capitalX: 98, capitalY: 99, serverNow: SERVER_NOW + 2 })
+  await m.h.root.migrateNationCapital(42, 43)
+  const authoritative = http.overrides.get('/nation') as NationResp
+  http.overrides.set('/nation', { ...authoritative, nation: { ...authoritative.nation, level: 3 } })
+  releaseAppoint(); await oldAppoint
+  assert.deepEqual(m.latest().capital, { nationId: 'migration-nation', x: 98, y: 99 })
+  assert.equal(m.latest().summary.find(row => row.key === 'level')?.text, '国家等级：Lv3')
+})
+
+test('迁都：成功之后才到达的旧未入国错误不能清空当前国家', async () => {
+  const m = await migrationHarness(), get = m.h.http.get.bind(m.h.http)
+  let release!: () => void, held = false
+  const gate = new Promise<void>(resolve => { release = resolve })
+  m.h.http.get = async (url, headers) => {
+    if (new URL(url).pathname !== '/nation' || held) return get(url, headers)
+    held = true
+    await gate
+    return { status: 200, bodyText: JSON.stringify({ code: 13000, msg: '尚未入国',
+      detail: null, data: null, serverNow: SERVER_NOW }) }
+  }
+  const stale = m.h.root.openNation()
+  await m.h.root.migrateNationCapital(40, 41)
+  release(); await stale
+  assert.equal(m.latest().mode, 'MEMBER')
+  assert.deepEqual(m.latest().capital, { nationId: 'migration-nation', x: 96, y: 97 })
+  assert.equal(m.latest().notice, '迁都已完成，当前都城：96, 97')
+})
+
+test('迁都：不同国家的回执触发权威重读，不能把另一国坐标合并到当前国家', async () => {
+  const m = await migrationHarness()
+  m.h.http.overrides.set('/nation/capital/migrate', { nationId: 'another-nation',
+    capitalX: 100, capitalY: 101, serverNow: SERVER_NOW + 1 })
+  const reads = m.h.http.countOf('/nation')
+  await m.h.root.migrateNationCapital(40, 41)
+  assert.equal(m.h.http.countOf('/nation'), reads + 1)
+  assert.deepEqual(m.latest().capital, { nationId: 'migration-nation', x: 17, y: 18 })
+  const p = migrationScene(m.latest())
+  let sent = 0
+  p.scene.onMigrateCapital = async () => { sent += 1 }
+  p.edit('MigrationXInput', '40'); p.edit('MigrationYInput', '41')
+  await p.click()
+  p.scene.attach({ ...m.latest(), capital: { nationId: 'another-nation', x: 100, y: 101 } })
+  await p.click()
+  assert.equal(sent, 0, '换国家后旧确认态作废')
+  m.h.http.failPaths.add('/nation')
+  await m.h.root.migrateNationCapital(42, 43)
+  assert.equal(m.latest().noticeTone, 'warn')
+  assert.match(m.latest().notice ?? '', /迁都已完成.*国家状态暂未刷新/)
+  assert.deepEqual(m.latest().capital, { nationId: 'migration-nation', x: 17, y: 18 })
+})
+
+for (const detail of [null, 'requestId=req-3']) {
+  test(`迁都恢复：回执丢失后同键1002先核实国家，详情${detail === null ? '关闭' : '开启'}都不显示内部键`, async () => {
+    const m = await migrationHarness(), http = m.h.http, post = http.post.bind(http)
+    let attempts = 0
+    http.post = async (url, body, headers) => {
+      if (new URL(url).pathname !== '/nation/capital/migrate') return post(url, body, headers)
+      attempts += 1
+      if (attempts > 1) http.bizFailNext = { code: 1002, msg: '请求重复提交', detail }
+      const response = await post(url, body, headers)
+      if (attempts === 1) throw new Error('connection closed after write')
+      return response
+    }
+    const reads = http.countOf('/nation')
+    await m.h.root.migrateNationCapital(40, 41)
+    assert.equal(http.countOf('/nation'), reads + 1)
+    const writes = http.calls.filter(call => call.path === '/nation/capital/migrate')
+    assert.equal(writes.length, 2)
+    assert.equal(new Set(writes.map(call => call.body.requestId)).size, 1)
+    assert.deepEqual(m.latest().capital, { nationId: 'migration-nation', x: 96, y: 97 })
+    assert.match(m.latest().notice ?? '', /迁都结果未确认.*已刷新国家状态/)
+    assert.doesNotMatch(m.latest().notice ?? '', /requestId|req-\d|重复提交/)
+    assert.equal(m.latest().noticeTone, 'warn')
+  })
+}
+
+test('迁都恢复：持续传输失败只核实不再新键补写，不能把当前坐标当原操作成功', async () => {
+  const m = await migrationHarness(), http = m.h.http, post = http.post.bind(http)
+  http.post = async (url, body, headers) => {
+    const response = await post(url, body, headers)
+    if (new URL(url).pathname === '/nation/capital/migrate') throw new Error('response lost')
+    return response
+  }
+  const reads = http.countOf('/nation')
+  await m.h.root.migrateNationCapital(40, 41)
+  assert.equal(http.countOf('/nation'), reads + 1)
+  const writes = http.calls.filter(call => call.path === '/nation/capital/migrate')
+  assert.equal(writes.length, 3)
+  assert.equal(new Set(writes.map(call => call.body.requestId)).size, 1)
+  assert.match(m.latest().notice ?? '', /迁都结果未确认.*已刷新国家状态/)
+  assert.equal(m.latest().noticeTone, 'warn')
+})
+
+test('迁都恢复：核实通道也失败时保留未知提示和旧状态，不伪造完成', async () => {
+  const m = await migrationHarness(), http = m.h.http
+  http.bizFailNext = { code: 1002, msg: '请求重复提交', detail: 'requestId=req-3' }
+  http.failPaths.add('/nation')
+  const reads = http.countOf('/nation')
+  await m.h.root.migrateNationCapital(40, 41)
+  assert.equal(http.countOf('/nation'), reads + 1)
+  assert.equal(http.countOf('/nation/capital/migrate'), 1)
+  assert.deepEqual(m.latest().capital, { nationId: 'migration-nation', x: 17, y: 18 })
+  assert.match(m.latest().notice ?? '', /迁都结果未确认.*无法核实/)
+  assert.doesNotMatch(m.latest().notice ?? '', /已完成|requestId|req-\d/)
+  assert.equal(m.latest().noticeTone, 'warn')
+})
+
+test('迁都恢复：明确业务拒绝不刷新、不额外补写且保留可读理由', async () => {
+  const m = await migrationHarness(), http = m.h.http
+  http.bizFailNext = { code: 13001, msg: '不能迁都', detail: '旧都城仍有驻军' }
+  const reads = http.countOf('/nation')
+  await m.h.root.migrateNationCapital(40, 41)
+  assert.equal(http.countOf('/nation'), reads)
+  assert.equal(http.countOf('/nation/capital/migrate'), 1)
+  assert.equal(m.latest().notice, '旧都城仍有驻军')
+  assert.deepEqual(m.latest().capital, { nationId: 'migration-nation', x: 17, y: 18 })
+})
+
+test('迁都恢复：较早发出但较晚读取到另一端新都城的响应必须重新核实，不能保留旧坐标', async () => {
+  const m = await migrationHarness(), http = m.h.http, get = http.get.bind(http)
+  let release!: () => void, started!: () => void, held = false
+  const gate = new Promise<void>(resolve => { release = resolve })
+  const waiting = new Promise<void>(resolve => { started = resolve })
+  http.get = async (url, headers) => {
+    if (new URL(url).pathname === '/nation' && !held) {
+      held = true; started(); await gate
+    }
+    return get(url, headers)
+  }
+  const oldRead = m.h.root.openNation()
+  await waiting
+  await m.h.root.migrateNationCapital(40, 41)
+  http.overrides.set('/nation', migrationNation('migration-nation', 100, 101, SERVER_NOW + 10))
+  release(); await oldRead
+  assert.deepEqual(m.latest().capital, { nationId: 'migration-nation', x: 100, y: 101 })
+  const stored: unknown = Reflect.get(m.h.root, 'nationResp')
+  assert.deepEqual(stored, http.overrides.get('/nation'))
+})
+
+test('迁都恢复：旧坐标配更晚响应时间也不能冒充较新版本', async () => {
+  const m = await migrationHarness(), http = m.h.http, get = http.get.bind(http)
+  let release!: () => void, started!: () => void, held = false
+  const gate = new Promise<void>(resolve => { release = resolve })
+  const waiting = new Promise<void>(resolve => { started = resolve })
+  http.get = async (url, headers) => {
+    const response = await get(url, headers)
+    if (new URL(url).pathname === '/nation' && !held) {
+      held = true; started(); await gate
+      return { status: 200, bodyText: JSON.stringify({ code: 0, msg: '成功',
+        data: migrationNation('migration-nation', 17, 18, SERVER_NOW + 100), serverNow: SERVER_NOW + 100 }) }
+    }
+    return response
+  }
+  const oldRead = m.h.root.openNation()
+  await waiting
+  await m.h.root.migrateNationCapital(40, 41)
+  release(); await oldRead
+  const stored: unknown = Reflect.get(m.h.root, 'nationResp')
+  assert.deepEqual(stored, http.overrides.get('/nation'), '必须采用重新读取的完整快照，不能混合时间与坐标')
+})
+
+test('迁都恢复：成功回执晚于另一端新都城读取到达时，不回滚坐标和时间', async () => {
+  const m = await migrationHarness(), http = m.h.http, post = http.post.bind(http)
+  let release!: () => void, started!: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  const waiting = new Promise<void>(resolve => { started = resolve })
+  http.post = async (url, body, headers) => {
+    const response = await post(url, body, headers)
+    if (new URL(url).pathname === '/nation/capital/migrate') { started(); await gate }
+    return response
+  }
+  const migration = m.h.root.migrateNationCapital(40, 41)
+  await waiting
+  http.overrides.set('/nation', migrationNation('migration-nation', 100, 101, SERVER_NOW + 10))
+  await m.h.root.openNation()
+  assert.deepEqual(m.latest().capital, { nationId: 'migration-nation', x: 100, y: 101 })
+  release(); await migration
+  assert.deepEqual(m.latest().capital, { nationId: 'migration-nation', x: 100, y: 101 })
+  const stored: unknown = Reflect.get(m.h.root, 'nationResp')
+  assert.deepEqual(stored, http.overrides.get('/nation'))
+  assert.match(m.latest().notice ?? '', /迁都已完成.*当前都城.*100, 101/)
+})
+
+for (const nextPlayer of ['P2', 'P1']) {
+  test(`迁都隔离：丢回执退避期间同root登录${nextPlayer}，旧意图不重投或污染新会话`, async () => {
+    let armed = false, held = false, release!: () => void, started!: () => void
+    const gate = new Promise<void>(resolve => { release = resolve })
+    const waiting = new Promise<void>(resolve => { started = resolve })
+    const m = await migrationHarness({ delay: async () => {
+      if (armed && !held) { held = true; started(); await gate }
+    } })
+    const http = m.h.http, post = http.post.bind(http)
+    http.post = async (url, body, headers) => {
+      const response = await post(url, body, headers)
+      if (new URL(url).pathname === '/nation/capital/migrate') throw new Error('receipt lost')
+      return response
+    }
+    armed = true
+    const migration = m.h.root.migrateNationCapital(40, 41)
+    await waiting
+    http.overrides.set('/player/init', { ...(ROUTES['/player/init'] as Record<string, unknown>),
+      playerId: nextPlayer, authToken: 'session-token-2' })
+    await m.h.root.start('dev-capital-next-login', '新君')
+    http.overrides.set('/nation', migrationNation('next-session-nation', 200, 201))
+    await m.h.root.openNation()
+    const current = migrationReadState(m.h.root), view = m.latest(), delivered = m.views.length
+    const reads = http.countOf('/nation')
+    release(); await migration
+    const writes = http.calls.filter(call => call.path === '/nation/capital/migrate')
+    assert.equal(writes.length, 1, '不得用新会话身份重投旧迁都，即使playerId相同')
+    assert.equal(writes[0]?.headers.Authorization, 'Bearer session-token-1')
+    assert.equal(http.countOf('/nation'), reads, '作废的迁都也不能替新会话发核实读')
+    assert.deepEqual(migrationReadState(m.h.root), current)
+    assert.deepEqual(m.latest(), view)
+    assert.equal(m.views.length, delivered, '旧迁都收尾不能覆盖新会话提示')
+  })
+}
+
+test('迁都隔离：旧国库100迟于新openNation900返回，权限和战争失败也不污染最新状态', async () => {
+  const m = await migrationHarness(), http = m.h.http
+  http.overrides.set('/nation/treasury', { balance: 100, logs: [], serverNow: SERVER_NOW })
+  http.overrides.set('/social/permissions', { scope: 'NATION', role: 'KING',
+    permissions: ['WITHDRAW_TREASURY'], serverNow: SERVER_NOW })
+  const old = holdMigrationRead(http, '/nation/treasury')
+  const stale = m.h.root.openNation()
+  await old.waiting
+  http.overrides.set('/nation/treasury', { balance: 900, logs: [], serverNow: SERVER_NOW + 1 })
+  await m.h.root.openNation()
+  assert.match(m.latest().treasury?.balanceText ?? '', /900/)
+  const current = migrationReadState(m.h.root), errors = m.h.errors.length
+  http.failPaths.add('/social/permissions'); http.failPaths.add('/nation/war')
+  old.release(); await stale
+  assert.deepEqual(migrationReadState(m.h.root), current, '旧子读不能写国库、权限、战争或提示')
+  assert.equal(m.h.errors.length, errors, '过时读取不能say或rejectNeeds')
+  await m.h.root.selectNationTab('CAPITAL')
+  assert.match(m.latest().treasury?.balanceText ?? '', /900/, '下一次重画也必须仍是900')
+})
+
+for (const route of ['/social/permissions', '/nation/war', '/nation/war/cooldowns']) {
+  test(`迁都隔离：旧${route}子读迟到不覆盖较新完整读取`, async () => {
+    const m = await migrationHarness(), http = m.h.http
+    if (route !== '/nation/war/cooldowns') http.failPaths.add(route)
+    const old = holdMigrationRead(http, route), stale = m.h.root.openNation()
+    await old.waiting
+    http.failPaths.delete(route)
+    http.overrides.set('/social/permissions', { scope: 'NATION', role: 'KING',
+      permissions: ['WITHDRAW_TREASURY'], serverNow: SERVER_NOW })
+    http.overrides.set('/nation/war', { ...(http.overrides.get('/nation/war') as WarStatusResp), myFatigue: 77 })
+    http.overrides.set('/nation/war/cooldowns', { cooldowns: [{ targetNationId: 'next-target',
+      targetNationName: '新目标国', remainingSec: 30 }], serverNow: SERVER_NOW + 1 })
+    await m.h.root.openNation()
+    const current = migrationReadState(m.h.root), errors = m.h.errors.length, delivered = m.views.length
+    old.release(); await stale
+    assert.deepEqual(migrationReadState(m.h.root), current)
+    assert.equal(m.h.errors.length, errors)
+    assert.equal(m.views.length, delivered)
+  })
+}
+
+for (const exit of ['disband', 'leave'] as const) {
+  test(`迁都隔离：核实GET旧快照暂停期间${exit}成功，释放后仍NONE并保留退出提示`, { timeout: 5000 }, async () => {
+    const m = await migrationHarness(), http = m.h.http
+    const old = holdMigrationRead(http, '/nation')
+    const migration = m.h.root.migrateNationCapital(40, 41)
+    await old.waiting
+    http.overrides.set('/nation/disband', { nationId: 'migration-nation', nationName: '迁都测试国',
+      memberAllianceCount: 1, treasuryWrittenOff: 1000, serverNow: SERVER_NOW })
+    http.overrides.set('/nation/leave', { nationId: 'migration-nation', nationName: '迁都测试国',
+      cooldownUntil: SERVER_NOW + 3600_000, serverNow: SERVER_NOW })
+    await (exit === 'disband' ? m.h.root.disbandNation() : m.h.root.leaveNation())
+    assert.equal(m.latest().mode, 'NONE')
+    const current = migrationReadState(m.h.root), view = m.latest(), errors = m.h.errors.length
+    for (const route of ['/nation/treasury', '/social/permissions', '/nation/war', '/nation/war/cooldowns']) {
+      http.failPaths.add(route)
+    }
+    const reads = http.countOf('/nation')
+    old.release(); await migration
+    assert.equal(m.latest().mode, 'NONE', '过时核实不得复活已离开或解散的国家')
+    assert.deepEqual(m.latest(), view, '迁都收尾不能替换退出或解散提示')
+    assert.deepEqual(migrationReadState(m.h.root), current)
+    assert.equal(m.h.errors.length, errors)
+    assert.equal(http.countOf('/nation'), reads, '生命周期作废不能递归重读或自等待')
+  })
+}
+
+for (const action of ['found', 'join', 'appoint'] as const) {
+  test(`迁都隔离：同capitalRevision的旧${action}快照晚于新openNation，不回滚坐标`, async () => {
+    const m = await migrationHarness(), http = m.h.http
+    const route = `/nation/${action}`, snapshot = migrationNation('migration-nation', 96, 97)
+    http.overrides.set(route, snapshot)
+    const release = http.hold(route)
+    const stale = action === 'found' ? m.h.root.foundNation('迁都测试国', 96, 97)
+      : action === 'join' ? m.h.root.joinNation('migration-nation')
+        : m.h.root.appointNationOffice('M2', 'GENERAL')
+    const fresh = migrationNation('migration-nation', 100, 101)
+    fresh.nation.level = 4
+    http.overrides.set('/nation', fresh)
+    await m.h.root.openNation()
+    assert.deepEqual(m.latest().capital, { nationId: 'migration-nation', x: 100, y: 101 })
+    release(); await stale
+    assert.deepEqual(m.latest().capital, { nationId: 'migration-nation', x: 100, y: 101 })
+    assert.deepEqual(Reflect.get(m.h.root, 'nationResp'), fresh, '不以serverNow判断快照版本')
+    assert.equal(http.countOf(route), 1)
+  })
+
+  test(`迁都隔离：旧${action}成功回执晚于解散，不恢复国家或覆盖解散提示`, async () => {
+    const m = await migrationHarness(), http = m.h.http, route = `/nation/${action}`
+    http.overrides.set(route, migrationNation())
+    const release = http.hold(route)
+    const stale = action === 'found' ? m.h.root.foundNation('迁都测试国', 96, 97)
+      : action === 'join' ? m.h.root.joinNation('migration-nation')
+        : m.h.root.appointNationOffice('M2', 'GENERAL')
+    http.overrides.set('/nation/disband', { nationId: 'migration-nation', nationName: '迁都测试国',
+      memberAllianceCount: 1, treasuryWrittenOff: 1000, serverNow: SERVER_NOW })
+    await m.h.root.disbandNation()
+    const current = migrationReadState(m.h.root), view = m.latest(), errors = m.h.errors.length
+    http.failPaths.add('/nation/treasury')
+    release(); await stale
+    assert.deepEqual(migrationReadState(m.h.root), current)
+    assert.deepEqual(m.latest(), view)
+    assert.equal(m.h.errors.length, errors)
+  })
+}
+
+for (const nextPlayer of ['P1', 'P2']) {
+  test(`迁都隔离：旧国家GET不能跨越start登录${nextPlayer}边界`, async () => {
+    const m = await migrationHarness(), http = m.h.http
+    const old = holdMigrationRead(http, '/nation'), stale = m.h.root.openNation()
+    await old.waiting
+    http.overrides.set('/player/init', { ...(ROUTES['/player/init'] as Record<string, unknown>),
+      playerId: nextPlayer, authToken: 'session-token-2' })
+    await m.h.root.start('dev-capital-new-session', '新君')
+    http.overrides.set('/nation', migrationNation('new-session-nation', 200, 201))
+    await m.h.root.openNation()
+    const current = migrationReadState(m.h.root), delivered = m.views.length
+    old.release()
+    assert.equal(await stale, false, '生命周期已作废的读取不能冒充新会话读取成功')
+    assert.deepEqual(migrationReadState(m.h.root), current)
+    assert.equal(m.views.length, delivered)
+  })
+}
+
+test('迁都隔离：旧未入国候选榜迟到不能修改新国家的候选或权限', async () => {
+  const m = await migrationHarness(), http = m.h.http
+  http.bizFailNext = { code: 13000, msg: '尚未入国', detail: null }
+  http.overrides.set('/rank/list', { entries: [{ id: 'old-candidate', name: '旧候选国' }],
+    page: 1, pageSize: 20, total: 1, hasMore: false, serverNow: SERVER_NOW })
+  const old = holdMigrationRead(http, '/rank/list'), stale = m.h.root.openNation()
+  await old.waiting
+  await m.h.root.openNation()
+  const current = migrationReadState(m.h.root), errors = m.h.errors.length
+  old.release(); await stale
+  assert.deepEqual(migrationReadState(m.h.root), current)
+  assert.equal(m.h.errors.length, errors)
+})
+
+for (const action of ['found', 'join'] as const) {
+  test(`迁都收尾：${action}后的国库子读晚于新openNation，不能写旧余额或成功提示`, async () => {
+    const m = await migrationHarness(), http = m.h.http
+    http.overrides.set(`/nation/${action}`, migrationNation())
+    http.overrides.set('/nation/treasury', { balance: 100, logs: [], serverNow: SERVER_NOW })
+    const old = holdMigrationRead(http, '/nation/treasury')
+    const stale = action === 'found' ? m.h.root.foundNation('迁都测试国', 17, 18)
+      : m.h.root.joinNation('migration-nation')
+    await old.waiting
+    http.overrides.set('/nation', migrationNation('migration-nation', 100, 101))
+    http.overrides.set('/nation/treasury', { balance: 900, logs: [], serverNow: SERVER_NOW })
+    await m.h.root.openNation()
+    const current = migrationReadState(m.h.root), delivered = m.views.length, errors = m.h.errors.length
+    old.release(); await stale
+    assert.deepEqual(migrationReadState(m.h.root), current)
+    assert.equal(m.views.length, delivered, '旧写操作刷新后的提示同样必须检查读取代次')
+    assert.equal(m.h.errors.length, errors)
+    assert.match(m.latest().treasury?.balanceText ?? '', /900/)
+    assert.equal(m.latest().notice, null)
+  })
+}
+
+for (const action of ['found', 'join', 'appoint'] as const) {
+  test(`迁都收尾：旧${action}的权威重读在解散后才返回，不追加成功提示或请求`, { timeout: 5000 }, async () => {
+    const m = await migrationHarness(), http = m.h.http, route = `/nation/${action}`
+    http.overrides.set(route, migrationNation())
+    const release = http.hold(route)
+    const stale = action === 'found' ? m.h.root.foundNation('迁都测试国', 17, 18)
+      : action === 'join' ? m.h.root.joinNation('migration-nation')
+        : m.h.root.appointNationOffice('M2', 'GENERAL')
+    await m.h.root.openNation()
+    const old = holdMigrationRead(http, '/nation')
+    release(); await old.waiting
+    http.overrides.set('/nation/disband', { nationId: 'migration-nation', nationName: '迁都测试国',
+      memberAllianceCount: 1, treasuryWrittenOff: 1000, serverNow: SERVER_NOW })
+    await m.h.root.disbandNation()
+    const current = migrationReadState(m.h.root), delivered = m.views.length, errors = m.h.errors.length
+    const reads = http.calls.filter(call => call.method === 'GET').length
+    old.release(); await stale
+    assert.deepEqual(migrationReadState(m.h.root), current)
+    assert.equal(m.views.length, delivered)
+    assert.equal(m.h.errors.length, errors)
+    assert.equal(http.calls.filter(call => call.method === 'GET').length, reads)
+    assert.equal(m.latest().mode, 'NONE')
+    assert.match(m.latest().notice ?? '', /已解散/)
+  })
+}
+
+test('迁都收尾：核实读被新openNation替代后，旧迁都不能覆盖新的无提示状态', async () => {
+  const m = await migrationHarness(), http = m.h.http
+  const old = holdMigrationRead(http, '/nation')
+  const stale = m.h.root.migrateNationCapital(40, 41)
+  await old.waiting
+  http.overrides.set('/nation', migrationNation('migration-nation', 100, 101))
+  await m.h.root.openNation()
+  const current = migrationReadState(m.h.root), delivered = m.views.length, errors = m.h.errors.length
+  old.release(); await stale
+  assert.deepEqual(migrationReadState(m.h.root), current)
+  assert.equal(m.views.length, delivered)
+  assert.equal(m.h.errors.length, errors)
+  assert.equal(m.latest().notice, null)
+  assert.deepEqual(m.latest().capital, { nationId: 'migration-nation', x: 100, y: 101 })
+})
 
 test('地图采集：可见资源只编成，取消零发送，确认和再次出征保留GATHER', async () => {
   const h = harness()
@@ -1014,7 +1743,8 @@ test('教学读取失败使用既有错误回执，下一次打开重新读取�
   assert.equal(headless.http.countOf('/city/harvest-learning'), 0)
 })
 
-function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolean, resourceTeaching?: boolean } = {}): Harness {
+function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolean, resourceTeaching?: boolean,
+  delay?: NetDeps['delay'] } = {}): Harness {
   resetWorld()
   const http = new RoutingHttp()
   const sockets: RecordingSocket[] = []
@@ -1046,6 +1776,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
     now: () => clock.now,
     delay: async (ms: number) => {
       clock.now += ms
+      await options.delay?.(ms)
     },
     rng: Prng.of(1),
     newRequestId: () => `req-${++seq}`,

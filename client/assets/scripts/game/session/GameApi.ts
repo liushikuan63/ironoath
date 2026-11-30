@@ -112,7 +112,8 @@ import type {
 import type { EquipForgeReq, EquipForgeResp, EquipInstanceListView } from '../../net/generated/EquipProtocol'
 import type { NoticeListResp } from '../../net/generated/NoticeProtocol'
 import type {
-  NationAppointReq, NationDisbandReq, NationDisbandResp, NationDiplomacyReq, NationDiplomacyResp,
+  NationAppointReq, NationCapitalMigrationReq, NationCapitalMigrationResp,
+  NationDisbandReq, NationDisbandResp, NationDiplomacyReq, NationDiplomacyResp,
   NationFoundReq, NationJoinReq, NationLeaveReq, NationLeaveResp, NationPolicyProposeReq,
   NationPolicyProposeResp, NationPolicyRoundView, NationPolicyVoteReq, NationPolicyVoteResp,
   NationResp, NationTreasuryResp, NationTreasurySpendReq, NationTreasurySpendResp,
@@ -328,6 +329,11 @@ export class GameApi {
    */
   foundNation(req: Omit<NationFoundReq, 'requestId'>): Promise<NetOutcome<NationResp>> {
     return this.mutate<NationFoundReq, NationResp>('/nation/found', req)
+  }
+
+  /** 迁都只提交意向坐标；权限、目标格及旧都城前置全部由服务端裁决。 */
+  migrateNationCapital(req: Omit<NationCapitalMigrationReq, 'requestId'>): Promise<NetOutcome<NationCapitalMigrationResp>> {
+    return this.mutate<NationCapitalMigrationReq, NationCapitalMigrationResp>('/nation/capital/migrate', req, false, true)
   }
 
   /**

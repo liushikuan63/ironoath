@@ -71,6 +71,22 @@ try {
     }
   })
   await hideGuideOverlay(page)
+  const offlineOpen = await page.evaluate(()=>{
+    let found=false;const visit=n=>{if(!n?.activeInHierarchy)return
+      if(n.name==='离线汇总知道了')found=true
+      for(const child of n.children??[])visit(child)};visit(window.cc.director.getScene());return found
+  })
+  if(offlineOpen) {
+    const close=await page.evaluate(resolveCocosClickPoint,{name:'离线汇总知道了'})
+    if(close.verified!==true)throw Error('离线汇总关闭点未通过引擎命中自检')
+    await page.mouse.click(close.x,close.y)
+    await page.waitForFunction(()=>{
+      let active=false;const visit=n=>{if(!n?.activeInHierarchy)return
+        if(n.name==='OfflineReport')active=true
+        for(const child of n.children??[])visit(child)};visit(window.cc.director.getScene());return !active
+    },null,{timeout:5000})
+    await hideGuideOverlay(page)
+  }
   for (const [index,target] of targets.entries()) {
     await page.evaluate(({target,index})=>{
       const found=[];const visit=n=>{if(!n)return;for(const c of n.components??[]) {
@@ -84,13 +100,16 @@ try {
       let map;const visit=n=>{if(!n)return;for(const c of n.components??[])if(c.drawnEntities instanceof Map)map=c
         for(const child of n.children??[])visit(child)};visit(window.cc.director.getScene())
       const node=map?.drawnEntities.get(`${target.type}:${target.id}`), refs=map?.refs?.get(node)
-      if(!node?.activeInHierarchy || refs?.label?.string!==target.name || refs.captionNode?.activeInHierarchy!==true)return false
+      if(!node?.activeInHierarchy || !refs?.label?.string || refs.captionNode?.activeInHierarchy!==true)return false
       const labels=[];const read=n=>{const label=n.getComponent?.('cc.Label');if(n.activeInHierarchy&&label?.enabled)labels.push(String(label.string));for(const child of n.children??[])read(child)}
       read(window.cc.director.getScene())
-      return {id:target.id,type:target.type,name:refs.label.string,nodeUuid:node.uuid,captionActive:true,
+      return {id:target.id,type:target.type,name:refs.label.string.split(' · ')[0],caption:refs.label.string,
+        nodeUuid:node.uuid,captionActive:true,
         leakedIds:labels.filter(s=>s.includes(target.id)||/\b(CAPITAL|GATE|FORTRESS)\b/.test(s))}
     },target,{timeout:20_000})
     const row=await state.jsonValue();await state.dispose()
+    const expectedName=process.env.WORLD_TARGET_NEGCTL==='wrong-caption'?target.id:target.name
+    if(row.name!==expectedName)throw Error(`目标中文名不匹配：期望 ${expectedName}，实际 ${row.caption}`)
     if(row.leakedIds.length)throw Error('屏上泄露目标内部标识')
     const giftActive=await page.evaluate(()=>{
       let active=false;const visit=n=>{if(!n)return;if(n.name==='giftPopup'&&n.activeInHierarchy)active=true

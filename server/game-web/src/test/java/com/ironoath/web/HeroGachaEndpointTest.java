@@ -360,6 +360,110 @@ class HeroGachaEndpointTest {
     }
 
     @Test
+    @DisplayName("批量经验书后项不足时，已扣前项全额退回且武将不变")
+    void levelUpRefundsEarlierBooksWhenLaterBookIsInsufficient() {
+        String playerId = newPlayerWithHero("hero_ssr_01");
+        giveItems(playerId, "item_hero_exp_s", 2L);
+        HeroView before = heroOf(heroAppService.list(playerId), "hero_ssr_01");
+
+        assertThatThrownBy(() -> heroAppService.levelUp(playerId, new HeroLevelUpReq(
+                newRequestId(), "hero_ssr_01", List.of(
+                        new ItemCount("item_hero_exp_s", 1L),
+                        new ItemCount("item_hero_exp_m", 1L)))))
+                .isInstanceOf(BizException.class)
+                .extracting(e -> ((BizException) e).errorCode())
+                .isEqualTo(ErrorCode.ITEM_NOT_ENOUGH);
+        assertThat(countOf(playerId, "item_hero_exp_s")).isEqualTo(2L);
+        assertThat(countOf(playerId, "item_hero_exp_m")).isZero();
+        assertThat(heroOf(heroAppService.list(playerId), "hero_ssr_01")).isEqualTo(before);
+    }
+
+    @Test
+    @DisplayName("批量经验书后项类型错误时，前项不丢失且武将不变")
+    void levelUpRefundsEarlierBooksWhenLaterItemIsNotExperience() {
+        String playerId = newPlayerWithHero("hero_ssr_01");
+        giveItems(playerId, "item_hero_exp_s", 2L);
+        giveItems(playerId, "item_mat_hero_frag_ssr", 1L);
+        HeroView before = heroOf(heroAppService.list(playerId), "hero_ssr_01");
+
+        assertThatThrownBy(() -> heroAppService.levelUp(playerId, new HeroLevelUpReq(
+                newRequestId(), "hero_ssr_01", List.of(
+                        new ItemCount("item_hero_exp_s", 1L),
+                        new ItemCount("item_mat_hero_frag_ssr", 1L)))))
+                .isInstanceOf(BizException.class)
+                .extracting(e -> ((BizException) e).errorCode())
+                .isEqualTo(ErrorCode.ITEM_CANNOT_USE);
+        assertThat(countOf(playerId, "item_hero_exp_s")).isEqualTo(2L);
+        assertThat(countOf(playerId, "item_mat_hero_frag_ssr")).isEqualTo(1L);
+        assertThat(heroOf(heroAppService.list(playerId), "hero_ssr_01")).isEqualTo(before);
+    }
+
+    @Test
+    @DisplayName("批量经验书后项数量非正时，前项全额退回")
+    void levelUpRefundsEarlierBooksWhenLaterCountIsInvalid() {
+        for (long count : new long[]{0L, -1L}) {
+            String playerId = newPlayerWithHero("hero_ssr_01");
+            giveItems(playerId, "item_hero_exp_s", 2L);
+            HeroView before = heroOf(heroAppService.list(playerId), "hero_ssr_01");
+
+            assertThatThrownBy(() -> heroAppService.levelUp(playerId, new HeroLevelUpReq(
+                    newRequestId(), "hero_ssr_01", List.of(
+                            new ItemCount("item_hero_exp_s", 1L),
+                            new ItemCount("item_hero_exp_m", count)))))
+                    .isInstanceOf(BizException.class)
+                    .extracting(e -> ((BizException) e).errorCode())
+                    .isEqualTo(ErrorCode.PARAM_INVALID);
+            assertThat(countOf(playerId, "item_hero_exp_s")).isEqualTo(2L);
+            assertThat(heroOf(heroAppService.list(playerId), "hero_ssr_01")).isEqualTo(before);
+        }
+    }
+
+    @Test
+    @DisplayName("重复经验书条目合计超额时，不能只扣成功的第一项")
+    void levelUpRefundsDuplicateBookEntriesWhenTotalIsInsufficient() {
+        String playerId = newPlayerWithHero("hero_ssr_01");
+        giveItems(playerId, "item_hero_exp_s", 2L);
+        HeroView before = heroOf(heroAppService.list(playerId), "hero_ssr_01");
+
+        assertThatThrownBy(() -> heroAppService.levelUp(playerId, new HeroLevelUpReq(
+                newRequestId(), "hero_ssr_01", List.of(
+                        new ItemCount("item_hero_exp_s", 1L),
+                        new ItemCount("item_hero_exp_s", 2L)))))
+                .isInstanceOf(BizException.class)
+                .extracting(e -> ((BizException) e).errorCode())
+                .isEqualTo(ErrorCode.ITEM_NOT_ENOUGH);
+        assertThat(countOf(playerId, "item_hero_exp_s")).isEqualTo(2L);
+        assertThat(heroOf(heroAppService.list(playerId), "hero_ssr_01")).isEqualTo(before);
+    }
+
+    @Test
+    @DisplayName("多种与重复经验书按请求实扣，成功请求重放不再扣材或加经验")
+    void levelUpConsumesMixedAndDuplicateBooksExactlyOnce() {
+        String playerId = newPlayerWithHero("hero_ssr_01");
+        giveItems(playerId, "item_hero_exp_s", 3L);
+        giveItems(playerId, "item_hero_exp_m", 2L);
+        List<ItemCount> expItems = List.of(
+                new ItemCount("item_hero_exp_s", 1L),
+                new ItemCount("item_hero_exp_m", 1L),
+                new ItemCount("item_hero_exp_s", 1L));
+        HeroLevelUpReq req = new HeroLevelUpReq(newRequestId(), "hero_ssr_01", expItems);
+
+        HeroGrowResp resp = heroAppService.levelUp(playerId, req);
+
+        assertThat(resp.hero().level()).isGreaterThan(1);
+        assertThat(resp.consumed()).containsExactlyElementsOf(expItems);
+        assertThat(countOf(playerId, "item_hero_exp_s")).isEqualTo(1L);
+        assertThat(countOf(playerId, "item_hero_exp_m")).isEqualTo(1L);
+        assertThatThrownBy(() -> heroAppService.levelUp(playerId, req))
+                .isInstanceOf(BizException.class)
+                .extracting(e -> ((BizException) e).errorCode())
+                .isEqualTo(ErrorCode.REQUEST_DUPLICATED);
+        assertThat(countOf(playerId, "item_hero_exp_s")).isEqualTo(1L);
+        assertThat(countOf(playerId, "item_hero_exp_m")).isEqualTo(1L);
+        assertThat(heroOf(heroAppService.list(playerId), "hero_ssr_01")).isEqualTo(resp.hero());
+    }
+
+    @Test
     @DisplayName("升星消耗该稀有度的碎片，碎片不足时整体拒绝且不改变星级")
     void starUpConsumesRarityFragments() {
         String playerId = newPlayerWithHero("hero_ssr_01");

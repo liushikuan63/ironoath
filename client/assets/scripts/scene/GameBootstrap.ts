@@ -1530,7 +1530,7 @@ export class GameBootstrap extends Component {
     }
     if (nation !== null) {
       // 打开由编排层发起（`AppRoot.openNation`，入口在联盟页那一行「国家」）。
-      // 画与六声"喊"接上：建国 / 入籍 / 退国 / 解散 / 支出 / 要收款人名单
+      // 画与动作接上：建国 / 迁都 / 入籍 / 退国 / 解散 / 支出 / 要收款人名单
       out.nation = view => {
         nation.node.active = true
         nation.attach(view)
@@ -1538,6 +1538,7 @@ export class GameBootstrap extends Component {
       out.nationPayees = payees => nation.attachPayees(payees)
       nation.onClose = () => { nation.node.active = false }
       nation.onFound = (name, capitalX, capitalY) => { void this.root?.foundNation(name, capitalX, capitalY) }
+      nation.onMigrateCapital = (x, y) => this.root?.migrateNationCapital(x, y) ?? Promise.resolve()
       nation.onJoin = nationId => { void this.root?.joinNation(nationId) }
       nation.onLeave = () => { void this.root?.leaveNation() }
       nation.onDisband = () => { void this.root?.disbandNation() }

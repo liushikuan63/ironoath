@@ -22,7 +22,7 @@ const ROOT = process.env.BAG_BATCH_ARTIFACT_ROOT ?? 'client/build/web-mobile'
 const BACKEND = process.env.BACKEND_ORIGIN ?? 'http://localhost:8080'
 const PORT = Number(process.env.BAG_BATCH_PORT ?? 8299)
 const OPS_TOKEN = process.env.BAG_BATCH_OPS_TOKEN ?? 'art-verify-local'
-const OUT = 'client/build/art-verify'
+const OUT = process.env.BAG_BATCH_OUT ?? 'client/build/art-verify'
 const SHOT = path.join(OUT, '18-bag-open-batch.png')
 /** 持有 5 个：足够看出"全开"扣了库存，又不必等太久。 */
 const CHESTS = 5

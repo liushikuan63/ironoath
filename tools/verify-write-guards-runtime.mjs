@@ -116,7 +116,7 @@ async function main() {
   check('同一 requestId 重放得到同一答复（幂等）', again.code, 1006)
 
   console.log(`\n=== 写接口拒绝面：${passed} 通过 / ${failures.length} 失败 ===`)
-  process.exit(failures.length === 0 ? 0 : 1)
+  process.exitCode = failures.length === 0 ? 0 : 1
 }
 
 main().catch(err => {

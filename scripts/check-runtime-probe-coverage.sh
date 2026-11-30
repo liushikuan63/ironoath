@@ -146,3 +146,5 @@ source scripts/tmp-work-dir.sh runtime-probe-log-count
 RUNTIME_PROBES_OUT="$TMP_DIR/exitcodes.txt" \
 RUNTIME_PROBES_LOGDIR="$TMP_DIR/logs" \
   bash scripts/run-runtime-probes.sh --self-test-log-count
+bash scripts/run-runtime-probes.sh --self-test-backend-routing
+bash scripts/run-runtime-probes.sh --self-test-env-routing

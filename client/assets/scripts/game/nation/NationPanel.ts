@@ -34,7 +34,7 @@ import type { NationSectionsView } from './NationSections'
  * 提案段要等、投票段要等、还有生效段。与其放前面占掉「国库」之后那个位置，
  * 不如放在最后，让"要做事"的那几页聚在一起。
  */
-export type NationTabKey = 'TREASURY' | 'TECH' | 'DIPLO' | 'WAR' | 'OFFICE' | 'POLICY'
+export type NationTabKey = 'TREASURY' | 'TECH' | 'DIPLO' | 'WAR' | 'OFFICE' | 'CAPITAL' | 'POLICY'
 
 /** 页签的中文名与它各自的键。表驱动是为了表现层只有一处 switch。 */
 export const NATION_TABS: readonly { key: NationTabKey; label: string }[] = [
@@ -45,6 +45,7 @@ export const NATION_TABS: readonly { key: NationTabKey; label: string }[] = [
   // 两者读的是同一批国家。国策仍守最后一位（理由见它的注释：那是唯一一个要等一轮的动作页）。
   { key: 'WAR', label: '国战' },
   { key: 'OFFICE', label: '任命' },
+  { key: 'CAPITAL', label: '迁都' },
   { key: 'POLICY', label: '国策' },
 ]
 
@@ -242,6 +243,8 @@ export interface NationPanelView {
   /** 一句话说清"我现在是什么处境"。 */
   readonly headline: string
   readonly summary: readonly NationSummaryLine[]
+  /** 仅用于显示都城和绑定二次确认的国家；不携带任何客户端迁都规则。 */
+  readonly capital: { readonly nationId: string; readonly x: number; readonly y: number } | null
   readonly treasury: NationTreasuryView | null
   readonly candidates: readonly NationCandidateView[]
   readonly candidatesNotice: string | null
@@ -455,6 +458,7 @@ export function buildNationPanel(input: NationPanelInput): NationPanelView {
       title: '国家',
       headline: '你还没有国家。建国需要主城满级、开服满一定天数，而且你得在一个联盟里 —— 缺哪一条，界面上会写明。',
       summary: [],
+      capital: null,
       treasury: null,
       candidates,
       candidatesNotice: candidates.length === 0
@@ -494,6 +498,7 @@ export function buildNationPanel(input: NationPanelInput): NationPanelView {
     headline: `你在 ${nation.name} 的身份：${officeLabel(nation.myOffice)}。`
       + (isKing ? '你是这个国家的国王。' : ''),
     summary: buildSummary(nation),
+    capital: { nationId: nation.nationId, x: nation.capitalX, y: nation.capitalY },
     treasury,
     candidates: [],
     candidatesNotice: null,

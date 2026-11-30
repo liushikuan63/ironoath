@@ -1,38 +1,16 @@
 #!/usr/bin/env node
-/**
- * 真链路打真仗：宣战 → 出兵攻城 → 结算 → 击杀进国战账（B13 国战实战验收的"有仗态"那一维）。
- *
- * <p><b>这一份在补什么</b>：国战击杀的入账漏斗（`BattleReportService.recordKills`）此前没有任何
- * 探针护栏 —— `verify-march-runtime.mjs` 全打桩、`verify-nation-live.mjs` 只到"双国+宣战"，
- * 攻城那一段是"判定写了没接上"最爱的藏身处。本探针走**完整真实链路**，一步都不注入假数据：
- * 真练兵（POST /army/train，等待真完成）、真行军（POST /world/march）、真结算
- * （GET /world/marches 跨过 arriveAt 的那次读触发）、再回读国战账与 WAR 榜；末段含 #769 相位：
- * 连发 SCOUT 到顶（每次 +5）后，**新发起必须被 13026 拒**（验收 7 的服务端执行者）。
- *
- * <p><b>为什么不是"作弊发兵"</b>：本仓把"给探针塞兵"划成作弊端点（那会让"账目正确"变成
- * 兵不需要练、仗不需要打的假承诺）。这里所有兵力都经兵营训练生产出来 —— 慢，但真的。
- *
- * <p><b>前置（dev 后端，内存存储；时间加速档把等待压到秒级）</b>：
- * <pre>
- *   IRONOATH_DEV_CITY_LEVEL=16 IRONOATH_DEV_START_AMOUNT=2000000 IRONOATH_DEV_TIME_SPEED=100 \
- *     SERVER_PORT=8299 nohup bash scripts/dev.sh > /tmp/war-real-backend.log 2>&1 &
- *   BACKEND_ORIGIN=http://localhost:8299 node tools/verify-war-real-battle.mjs
- * </pre>
- * 时间倍速由 `DevClockSpeed`（@Profile("dev")）从环境变量读：练兵 60s×数量、行军、国战 90 分钟窗口
- * 全部走同一套 serverNow，没有第二个时间源。倍速太低（<50×）时本探针退 2 并说明 —— 那是量具
- * 没架对，不是功能坏了。倍速过高也不行：国战窗口 WAR_DURATION_MINUTES=90 会被压到几秒，
- * 出战、行军还没落地仗就过期了（记录会被 EXPIRED 挡住）。
- *
- * <p><b>退出码</b>：0 = 全过；1 = 有断言失败（逐条打印）；2 = 前置不满足或判据未验证（后端/提速档/倍速/未进入真实围城）。
- *
- * <p><b>重复跑</b>：dev 是内存存储、跨轮不清，每轮用新号（deviceId 带时间戳），并尽量在收尾
- * 解散两国（有活跃战事时解散会被拒 —— 那是预期形状之一，只提示不判错；名额占满时重启后端即清）。
- */
+// 训练等待按服务端finishAt换算；50人争关不能用旧双号探针的固定超时。
 import path from 'node:path'
 import process from 'node:process'
+import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { canVerifySiegeSettlement, fatigueWarAction } from './lib/war-probe-preconditions.mjs'
+import { validateWarOwner, warGatePlan, captureWarGates } from './lib/war-gate-fixture.mjs'
 
-const BACKEND = process.env.BACKEND_ORIGIN ?? 'http://localhost:8299'
+const BACKEND = process.env.BACKEND_ORIGIN
+const OPS_TOKEN = process.env.WAR_REAL_OPS_TOKEN
 const T1 = 'unit_infantry_t1'
 /** 练兵量：B 守 100、A 攻 160（A/B ≈1.6×，同时在战力圈层的匹配带上）—— 期望击杀 ≥15。 */
 const B_TROOPS = 100
@@ -70,6 +48,7 @@ async function call(method, url, body, player, extraHeaders) {
   try {
     response = await fetch(`${BACKEND}${url}`, {
       method, headers, body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(15_000),
     })
   } catch (e) {
     return { http: 0, code: -1, data: null, detail: String(e?.cause ?? e).slice(0, 160), msg: 'connect-failed' }
@@ -120,6 +99,48 @@ console.log(`  后端：${BACKEND}`)
 console.log(`  用途：真练兵 / 真行军 / 真结算 → 击杀进国战账（不做发兵作弊）`)
 
 const exitCode = await (async () => {
+let owner
+let gatePlan
+try {
+  if (!process.env.WAR_REAL_OWNER) throw new Error('WAR_REAL_OWNER is required before any business write')
+  owner = validateWarOwner({
+    owner: JSON.parse(fs.readFileSync(process.env.WAR_REAL_OWNER, 'utf8')),
+    backend: BACKEND, sessionId: process.env.WAR_REAL_SESSION_ID, opsToken: OPS_TOKEN,
+  })
+  process.kill(owner.pid, 0)
+  let listeningPids
+  if (process.platform === 'win32') {
+    const state = JSON.parse(execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+      `$p = Get-CimInstance Win32_Process -Filter 'ProcessId = ${owner.pid}' -ErrorAction Stop; `
+      + `[ordered]@{ name = $p.Name; listeningPids = @(Get-NetTCPConnection -LocalPort ${owner.port} `
+      + '-State Listen -ErrorAction Stop | Select-Object -ExpandProperty OwningProcess) } | ConvertTo-Json -Compress',
+    ], { encoding: 'utf8', timeout: 15_000 }))
+    if (!/^java(?:\.exe)?$/i.test(state.name)) throw new Error('Recorded backend PID is not Java')
+    listeningPids = state.listeningPids
+  } else {
+    const command = execFileSync('ps', ['-p', String(owner.pid), '-o', 'comm='], { encoding: 'utf8' }).trim()
+    if (path.basename(command) !== 'java') throw new Error('Recorded backend PID is not Java')
+    listeningPids = execFileSync('lsof', ['-nP', `-iTCP:${owner.port}`, '-sTCP:LISTEN', '-Fp'], {
+      encoding: 'utf8', timeout: 15_000,
+    }).split('\n').filter((line) => /^p\d+$/.test(line)).map((line) => Number(line.slice(1)))
+  }
+  if (!Array.isArray(listeningPids) || !listeningPids.includes(owner.pid)
+    || listeningPids.some((pid) => pid !== owner.pid)) throw new Error('Backend listening port is not exclusively owned by its recorded PID')
+  const configDir = path.resolve(process.env.WAR_REAL_CONFIG_DIR
+    ?? fileURLToPath(new URL('../contract/config/', import.meta.url)))
+  const configs = new Map(fs.readdirSync(configDir).filter((file) => file.endsWith('.json')).sort()
+    .map((file) => [file, fs.readFileSync(path.join(configDir, file))]))
+  gatePlan = warGatePlan(...['world_target.json', 'global.json', 'unit.json']
+    .map((name) => JSON.parse(configs.get(name).toString('utf8'))))
+  console.log('WAR_REAL_OWNERSHIP', JSON.stringify({ host: owner.host, sessionId: owner.sessionId,
+    pid: owner.pid, port: owner.port, storage: owner.storage, newUidOnly: owner.newUidOnly,
+    timeSpeed: owner.timeSpeed }))
+  console.log('WAR_REAL_CONFIG_INPUTS', JSON.stringify([...configs].map(([file, bytes]) => ({ file,
+    sha256: createHash('sha256').update(bytes).digest('hex') }))))
+} catch (error) {
+  console.error(`[war-real] PREREQ before business writes: ${error.message}`)
+  return 2
+}
 
 // ---------- 0. 前置：时钟倍速（量具架没架对，先于一切业务断言） ----------
 const t0 = Date.now()
@@ -136,7 +157,11 @@ const virtualDelta = (s1.data?.sync?.syncAt ?? 0) - (s0.data?.sync?.syncAt ?? 0)
 const measuredSpeed = Math.round(virtualDelta / Math.max(1, t1 - t0))
 checkThat(`时钟倍速可测（实测 ≈${measuredSpeed}×）`, measuredSpeed >= MIN_SPEED)
 if (measuredSpeed < MIN_SPEED) {
-  console.error(`[war-real] 倍速不足（实测 ${measuredSpeed}× < ${MIN_SPEED}×）：请带 IRONOATH_DEV_TIME_SPEED=100 重启后端 —— 这是量具没架对，不是功能坏了`)
+  console.error(`[war-real] 倍速不足（实测 ${measuredSpeed}× < ${MIN_SPEED}×）：量具前提不足，未创建业务账号`)
+  return 2
+}
+if (s1.code !== 0 || Math.abs(measuredSpeed - owner.timeSpeed) > Math.max(2, owner.timeSpeed * 0.15)) {
+  console.error(`[war-real] owner倍速与真实时钟不符（记录 ${owner.timeSpeed}×，实测 ${measuredSpeed}×），未创建业务账号`)
   return 2
 }
 
@@ -158,7 +183,6 @@ console.log(`  攻方 deviceId：${attacker.deviceId}`)
 // ---------- 1.5 编队：补发武将 + 上阵（新号带兵上限=0，不上阵就练不了兵） ----------
 // 兵力一律真训练（本探针不做发兵作弊）；这里补的是"账号标准配置"——与 verify-army-queue.mjs
 // 同一条通路：仓库唯一的凭空发奖励口 /ops/mail/send（type=HERO，dev 后端限定），再领取、上阵。
-const OPS_TOKEN = process.env.WAR_REAL_OPS_TOKEN ?? 'art-verify-local'
 const HERO_ID = process.env.WAR_REAL_HERO ?? 'hero_ssr_01'
 async function equipHero(player, nick) {
   const mail = await call('POST', '/ops/mail/send', {
@@ -312,27 +336,39 @@ checkThat(`战后全服击杀入账（${killsBase} → ${killsAfter}，增量 ${
 checkThat(`攻方疲劳已累积（myFatigue=${fatigueA} ≥ 1）`, fatigueA >= 1)
 
 // 90分钟从真实SIEGE起算，不能等待宣战时刻来伪造已验证的围城结算。
+if (fail > 0 || !Number.isSafeInteger(warBefore.data?.startedAt)) {
+  console.error('[war-real] 双号战斗或战事身份未通过，不继续50人养成夹具')
+  return 1
+}
+const warStartedAt = warBefore.data.startedAt
+const gates = await captureWarGates({ plan: gatePlan, attacker, nationId: nationA, warStartedAt,
+  call, initPlayer, rid, waitUntil, speed: owner.timeSpeed, opsToken: OPS_TOKEN,
+  log: (event, value) => console.log(event, JSON.stringify(value)) })
+check('真实争夺全部配置关卡', gates.captures.length, gatePlan.gates.length)
 const settlementState = await call('GET', '/nation/war', undefined, attacker)
 check('围城结算前提可读取', settlementState.code, 0)
-if (canVerifySiegeSettlement(settlementState.data)) {
-  const warEnded = await waitUntil(async () => {
-    const war = await call('GET', '/nation/war', undefined, attacker)
-    return war.code === 0 && war.data?.phase === 'SETTLED'
-      && war.data?.preparationAbandoned !== true ? true : null
-  }, 360_000, 4000, '进入围城后的90分钟窗口结算')
-  checkThat('国战围城已结算（phase=SETTLED，非筹备作废）', warEnded === true)
-  let warRank = null
-  const onBoard = await waitUntil(async () => {
-    warRank = await call('GET', '/rank/list?type=WAR&page=1&size=50', undefined, attacker)
-    return (warRank.data?.myRank ?? null) !== null ? true : null
-  }, 30_000, 3000, 'WAR榜出现我的行（真实围城结算后）')
-  check('WAR榜可读', warRank?.code, 0)
-  checkThat(`攻方已进WAR榜（myRank=${warRank?.data?.myRank}，myValue=${warRank?.data?.myValue}）`,
-    onBoard === true && (warRank.data?.myValue ?? 0) >= MIN_KILLS)
-} else {
-  unverified.push('真实进入SIEGE后的90分钟结算', '真实结算后WAR榜个人击杀积分')
-  console.log(`  PREREQ  未通过真实关卡争夺进入围城（phase=${settlementState.data?.phase ?? '未知'}），不以宣战起点等结算；保留前半战斗证据，整份退2`)
-}
+checkThat('原始战事已实际进入SIEGE且未作废', settlementState.data?.startedAt === warStartedAt
+  && settlementState.data?.phase === 'SIEGE' && settlementState.data?.remainingSec > 0
+  && canVerifySiegeSettlement(settlementState.data))
+if (fail > 0) return 1
+const warEnded = await waitUntil(async () => {
+  const war = await call('GET', '/nation/war', undefined, attacker)
+  if (war.code !== 0 || war.data?.startedAt !== warStartedAt) {
+    throw new Error('Settlement read no longer identifies its original real War')
+  }
+  return war.data?.phase === 'SETTLED' && war.data?.preparationAbandoned !== true ? war.data : null
+}, Math.ceil(settlementState.data.remainingSec * 1000 / owner.timeSpeed) + 30_000,
+1000, '进入真实围城后的90分钟窗口结算')
+checkThat('国战围城已结算（原战事phase=SETTLED，非筹备作废）', warEnded !== null)
+let warRank = null
+const onBoard = warEnded === null ? null : await waitUntil(async () => {
+  warRank = await call('GET', '/rank/list?type=WAR&page=1&size=50', undefined, attacker)
+  return (warRank.data?.myRank ?? null) !== null ? true : null
+}, 30_000, 3000, 'WAR榜出现我的行（真实围城结算后）')
+check('WAR榜可读', warRank?.code, 0)
+checkThat(`攻方已进WAR榜（myRank=${warRank?.data?.myRank}，myValue=${warRank?.data?.myValue}）`,
+  onBoard === true && (warRank.data?.myValue ?? 0) >= MIN_KILLS)
+await gates.returnHome()
 
 // 战报可读（内容口径随协议演进，这里只钉"读得到"这一层；击杀的权威读数在上面的国战账）
 const reports = await call('GET', '/battle/reports', undefined, attacker)
@@ -434,7 +470,10 @@ for (const [player, nick] of [[attacker, '攻方'], [defender, '守方'], [capCl
 console.log(`\n=== 真链路打真仗（宣战 → 出兵 → 结算 → 击杀进账）：${pass} 通过 / ${fail} 失败 / ${unverified.length} 未验证 ===`)
 for (const item of unverified) console.log(`  NO-RUN  ${item}`)
 return fail > 0 ? 1 : unverified.length > 0 ? 2 : 0
-})()
+})().catch((error) => {
+  console.error(`[war-real] FAIL runtime: ${error.stack ?? error}`)
+  return 1
+})
 
 // 刻意不调 process.exit：本机 Node(win) 下 exit 与此前 fetch 的 keep-alive 收尾赛跑会触发
 // uv_async 断言崩溃（真实退出码变 127，把"前置退 2"读成另一种东西）。自然退出 + exitCode 实测 0.1s 干净收场。

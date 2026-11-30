@@ -58,12 +58,14 @@ const LABEL_COL = 100
 /** 支出表单打开时流水只留这么几条：一屏装不下全部 + 表单（截掉几条由数据层报出来）。 */
 const LOG_ROWS_WHEN_ARMED = 2
 /** 临时的输入态。**不属于存档**：`beginSession` 每次打开都重置，免得"关掉再开还留着上次的字"。 */
-type DraftField = 'nationName' | 'capitalX' | 'capitalY' | 'reason'
+type DraftField = 'nationName' | 'capitalX' | 'capitalY' | 'migrationX' | 'migrationY' | 'reason'
 
 interface PanelDraft {
   nationName: string
   capitalX: string
   capitalY: string
+  migrationX: string
+  migrationY: string
   armed: boolean
   amount: number
   reason: string
@@ -74,16 +76,16 @@ interface PanelDraft {
 
 function freshDraft(): PanelDraft {
   return {
-    nationName: '', capitalX: '', capitalY: '',
+    nationName: '', capitalX: '', capitalY: '', migrationX: '', migrationY: '',
     armed: false, amount: SPEND_AMOUNT_PRESETS[0] ?? 0, reason: '',
     payeeType: 'SINK', payeeId: null, sink: 'NATIONAL_TECH',
   }
 }
 
-/** 坐标只接受整数（协议是 int64 格子号）。小数、空串、带字的一律算"没填"。 */
-function parseCoord(text: string): number | null {
+/** 只查整数字面量和精度；迁都允许负号，世界范围交给服务端，建国保留原输入口径。 */
+function parseCoord(text: string, allowNegative = false): number | null {
   const trimmed = text.trim()
-  if (!/^\d+$/.test(trimmed)) {
+  if (!(allowNegative ? /^-?\d+$/ : /^\d+$/).test(trimmed)) {
     return null
   }
   const value = Number(trimmed)
@@ -103,6 +105,8 @@ export class NationPanelView extends Component {
   private readonly nodes: Node[] = []
   private built = false
   private draft: PanelDraft = freshDraft()
+  private migrationConfirmation: { readonly nationId: string; readonly x: number; readonly y: number } | null = null
+  private migrationSubmitting = false
   /**
    * **输入框不进 `nodes`**：红一画就把全部子节点毁掉重建，而正在输入的那个 `EditBox`
    * 被销毁 = 键盘焦点当场丢一个字（`SocialCreateOverlay` 头注里记过这个坑）。
@@ -119,6 +123,8 @@ export class NationPanelView extends Component {
 
   onClose: (() => void) | null = null
   onFound: ((name: string, capitalX: number, capitalY: number) => void) | null = null
+  /** 第二次确认才发；Promise 覆盖请求在途期，避免连点重复提交。 */
+  onMigrateCapital: ((x: number, y: number) => Promise<void>) | null = null
   onJoin: ((nationId: string) => void) | null = null
   onLeave: (() => void) | null = null
   onDisband: (() => void) | null = null
@@ -170,8 +176,11 @@ export class NationPanelView extends Component {
     this.built = false
     this.nodes.length = 0
     this.inputs.clear()
+    this.inputFields.clear()
     this.onClose = null
     this.onFound = null
+    this.onMigrateCapital = null
+    this.migrationConfirmation = null
     this.onJoin = null
     this.onLeave = null
     this.onDisband = null
@@ -188,6 +197,7 @@ export class NationPanelView extends Component {
   /** 每次打开都重置输入态（"关掉再开还留着上次的字"是本仓记过的形态）。 */
   beginSession(): void {
     this.draft = freshDraft()
+    this.migrationConfirmation = null
     this.payees = []
     this.diproTarget = null
     this.warTarget = null
@@ -205,6 +215,11 @@ export class NationPanelView extends Component {
 
   /** 装载整块视图（由 `AppRoot` 下发，每次操作后都重发一份完整的）。 */
   attach(data: NationPanelData): void {
+    const previous = this.data?.capital
+    if (data.tab !== 'CAPITAL' || previous?.nationId !== data.capital?.nationId
+      || previous?.x !== data.capital?.x || previous?.y !== data.capital?.y) {
+      this.migrationConfirmation = null
+    }
     this.data = data
     if (!this.built || !this.isValid) {
       this.pending = data
@@ -269,6 +284,7 @@ export class NationPanelView extends Component {
       node.destroy()
     }
     this.nodes.length = 0
+    this.syncInputVisibility()
     const data = this.data
     if (data === null) {
       return
@@ -286,7 +302,7 @@ export class NationPanelView extends Component {
     this.decor('ui.crest.nation', 40, 42, 0, top - 20)
     this.decor('ui.seal.wax', 34, 34, PANEL_WIDTH / 2 - PADDING - 120, top - 18)
     this.button('CloseButton', '关闭', PANEL_WIDTH / 2 - PADDING - 38, top - 18, 76, true,
-      () => this.onClose?.())
+      () => { this.migrationConfirmation = null; this.onClose?.() })
     // 国战页内容最长，成功/拒绝回执若再接在末尾会掉出卡片，压到底部导航。
     // 借用标题下方现成的说明位，回执优先于身份摘要；其它页签仍按原位置画。
     const warHeaderNotice = data.mode !== 'NONE' && data.tab === 'WAR' ? data.notice : null
@@ -328,6 +344,9 @@ export class NationPanelView extends Component {
         case 'OFFICE':
           cursor = this.drawAppoint(left, cursor, data)
           break
+        case 'CAPITAL':
+          cursor = this.drawCapitalMigration(left, cursor, data)
+          break
         case 'POLICY':
           cursor = this.drawPolicy(left, innerWidth, cursor, data)
           break
@@ -349,7 +368,10 @@ export class NationPanelView extends Component {
     NATION_TABS.forEach((tab, index) => {
       const x = left + width / 2 + index * (width + 8)
       const active = tab.key === data.tab
-      this.button(`Tab_${tab.key}`, tab.label, x, top - 16, width, true, () => this.onSelectTab?.(tab.key))
+      this.button(`Tab_${tab.key}`, tab.label, x, top - 16, width, true, () => {
+        if (tab.key !== data.tab) this.migrationConfirmation = null
+        this.onSelectTab?.(tab.key)
+      })
       if (active) {
         // 当前页签加一道底线：不靠"按下去有反应"这种回执当唯一指示
         const mark = this.surface(`TabMark_${tab.key}`, x, top - 16 - BUTTON_HEIGHT / 2 - 1, width, 2)
@@ -617,6 +639,69 @@ export class NationPanelView extends Component {
       y -= 22
     }
     return y
+  }
+
+  private drawCapitalMigration(left: number, top: number, data: NationPanelData): number {
+    const capital = data.capital
+    if (capital === null) {
+      this.label('国家都城状态尚未读到，请重进这一页', COLOR_WARN, 14, left, top - 12, 'left')
+      return top - 36
+    }
+    let y = top - 12
+    this.label(`当前都城：${capital.x}, ${capital.y}`, COLOR_TEXT, 15, left, y, 'left')
+    y -= 32
+    this.label('目标坐标', COLOR_DIM, 13, left, y, 'left')
+    this.input('MigrationXInput', 'migrationX', left + LABEL_COL + 55, y, this.draft.migrationX, 110, 12)
+    this.input('MigrationYInput', 'migrationY', left + LABEL_COL + 8 + 110 + 55, y,
+      this.draft.migrationY, 110, 12)
+    y -= 34
+    this.label('迁都权限、目标格合法性及迁都前置由规则核验。',
+      COLOR_DIM, 13, left, y, 'left')
+    y -= 32
+    const x = parseCoord(this.draft.migrationX, true)
+    const targetY = parseCoord(this.draft.migrationY, true)
+    const validInput = x !== null && targetY !== null
+    const armed = this.migrationConfirmation
+    const matchesArmed = armed !== null && armed.nationId === capital.nationId
+      && armed.x === x && armed.y === targetY
+    const label = this.migrationSubmitting ? '正在迁都…'
+      : matchesArmed ? '再次确认迁都' : '迁都'
+    this.button('MigrateCapitalButton', label, left + 92, y, 184,
+      validInput && !this.migrationSubmitting && this.onMigrateCapital !== null,
+      () => { void this.confirmCapitalMigration() })
+    y -= 28
+    if (!validInput) {
+      this.label('请输入两个整数坐标', COLOR_DIM, 13, left, y, 'left')
+    } else if (matchesArmed) {
+      this.label(`确认迁都至 ${x}, ${targetY}；改动坐标后需重新确认。`,
+        COLOR_WARN, 13, left, y, 'left')
+    }
+    return y - 28
+  }
+
+  /** 点下时重读草稿和确认态，不让旧按钮闭包提交后来修改的坐标。 */
+  private async confirmCapitalMigration(): Promise<void> {
+    const data = this.data
+    if (data?.mode !== 'MEMBER' || data.tab !== 'CAPITAL' || data.capital === null
+      || this.onMigrateCapital === null || this.migrationSubmitting) return
+    const x = parseCoord(this.draft.migrationX, true)
+    const y = parseCoord(this.draft.migrationY, true)
+    if (x === null || y === null) return
+    const armed = this.migrationConfirmation
+    if (armed === null || armed.nationId !== data.capital.nationId || armed.x !== x || armed.y !== y) {
+      this.migrationConfirmation = { nationId: data.capital.nationId, x, y }
+      this.redraw()
+      return
+    }
+    this.migrationConfirmation = null
+    this.migrationSubmitting = true
+    this.redraw()
+    try {
+      await this.onMigrateCapital(x, y)
+    } finally {
+      this.migrationSubmitting = false
+      if (this.isValid) this.redraw()
+    }
   }
 
   private drawAppoint(left: number, top: number, data: NationPanelData): number {
@@ -1023,6 +1108,19 @@ export class NationPanelView extends Component {
     this.label(text, active ? COLOR_TEXT : (enabled ? COLOR_GOLD : COLOR_DIM), 15, x, y, 'center')
   }
 
+  /** 持久输入框只切可见性，不销毁或反复关闭当前输入。 */
+  private syncInputVisibility(): void {
+    const data = this.data
+    for (const [name, node] of this.inputs) {
+      const field = this.inputFields.get(name)
+      const active = data !== null && (field === 'migrationX' || field === 'migrationY'
+        ? data.mode === 'MEMBER' && data.tab === 'CAPITAL'
+        : field === 'reason' ? data.mode === 'MEMBER' && data.tab === 'TREASURY' && this.draft.armed
+          : data.mode === 'NONE')
+      if (node.active !== active) node.active = active
+    }
+  }
+
   /**
    * 一个单行输入框。**同一名字只造一次**，之后每次重画只挪位置与回显 ——
    * 正在输入的那一个必须活着，否则每敲一个字焦点就没了。
@@ -1071,6 +1169,7 @@ export class NationPanelView extends Component {
       this.inputFields.set(name, field)
       box.node.on(EditBox.EventType.TEXT_CHANGED, () => {
         this.draft = { ...this.draft, [field]: box.string }
+        if (field === 'migrationX' || field === 'migrationY') this.migrationConfirmation = null
         this.redraw()
       }, this)
       this.inputs.set(name, node)

@@ -1,7 +1,12 @@
 package com.ironoath.web.activity;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
@@ -32,7 +37,7 @@ import com.ironoath.web.service.PlayerInitService;
 class ActivityInstanceProtectionTest {
     private static final String HUNT = "activity_monster_hunt";
     @Autowired ActivityAppService activities;
-    @Autowired ActivityProgressStore store;
+    @SpyBean ActivityProgressStore store;
     @Autowired PlayerInitService init;
     @Autowired PlayerRepository players;
     @Autowired QuestEvents events;
@@ -73,6 +78,21 @@ class ActivityInstanceProtectionTest {
         now += 1000;
         doReturn(now).when(time).serverNow();
         configs.reload("activity", ActivityCfg.class, table.toString());
+    }
+    @Test void eachQuestEventSavesAccumulatedActivityProgressExactlyOnce() {
+        String uid=player(); store.clear();
+        assertThat(store.load(uid)).isEmpty();
+        clearInvocations(store);
+        event(uid,7);
+        verify(store,times(1)).save(anyString(),any(ActivityProgressStore.State.class));
+        var first=store.load(uid).orElseThrow();
+        assertThat(first.entries().stream().filter(e -> e.activityId().equals(HUNT)).findFirst().orElseThrow().value()).isEqualTo(7);
+        clearInvocations(store);
+        event(uid,5);
+        verify(store,times(1)).save(anyString(),any(ActivityProgressStore.State.class));
+        var second=store.load(uid).orElseThrow();
+        assertThat(second.entries().stream().filter(e -> e.activityId().equals(HUNT)).findFirst().orElseThrow().value()).isEqualTo(12);
+        assertThat(second.instances()).isEqualTo(first.instances());
     }
     @Test void unfinishedOpenedInstanceKeepsConditionDeadlineNameAndReward() {
         String uid=player(); event(uid, 7); var before=row(uid); edit(); var after=row(uid);

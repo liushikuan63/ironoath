@@ -1690,8 +1690,11 @@ public class SocialAppService {
         events.publishEvent(new com.ironoath.web.social.ChatReadEvent(now));
         int historyCap = (int) configs.longParam("CHAT_LOCAL_HISTORY_MAX");
         int limit = (int) Math.min(Math.max(1, req.limit()), historyCap);
-        List<SocialStore.ChatMessage> messages =
-                withoutBlocked(store.chat(channelKey, req.beforeMessageId(), limit), playerId);
+        List<SocialStore.ChatMessage> page = store.chat(channelKey, req.beforeMessageId(), limit + 1);
+        boolean hasMore = page.size() > limit;
+        // 多取的一条只判游标，拉黑过滤仍在截取原始页之后进行。
+        List<SocialStore.ChatMessage> messages = withoutBlocked(
+                page.subList(Math.max(0, page.size() - limit), page.size()), playerId);
         List<ChatMessageView> views = new ArrayList<>(messages.size());
         for (SocialStore.ChatMessage message : messages) {
             views.add(toMessageView(message));
@@ -1699,7 +1702,7 @@ public class SocialAppService {
         // 本地缓存上限随响应下发：客户端没有配置表加载器，拿不到这张表；
         // 而**本地缓存留多少条没有服务端兜底**（请求里的 limit 有 —— 上面那行 Math.min）。
         // 不下发的话，客户端会静默用着自己那份写死的数，表一改它就不知道。
-        return new ChatListResp(views, historyCap, store.hasMore(channelKey, req.beforeMessageId(), limit), now);
+        return new ChatListResp(views, historyCap, hasMore, now);
     }
 
     // ================= 举报与拉黑（B22 §一 3） =================

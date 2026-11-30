@@ -17,7 +17,7 @@
  * 不看"assertRewritten() 被调用的那一刻浏览器请求过哪些文件"。
  */
 import { createServer } from 'node:http'
-import { readFile } from 'node:fs/promises'
+import { readFile, realpath } from 'node:fs/promises'
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
@@ -38,7 +38,12 @@ const MIME = {
  * @param port      本地端口
  * @returns {Promise<{origin: string, rewrites: () => number, close: () => Promise<void>}>}
  */
-export async function startPreviewServer({ root, backend, port, host }) {
+export async function startPreviewServer({ root, backend, port, host, idleRoot = false }) {
+  root = await realpath(path.resolve(root))
+  const withinRoot = target => {
+    const relative = path.relative(root, target)
+    return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative)
+  }
   const rewrite = backend !== BAKED_HTTP
   const backendWs = backend.replace(/^http/, 'ws') + '/ws'
   // 启动时扫一遍产物：改写点数与"浏览器那一刻请求过哪些文件"无关，判据才不会因时机假红。
@@ -84,10 +89,31 @@ export async function startPreviewServer({ root, backend, port, host }) {
   }
 
   const server = createServer(async (req, res) => {
-    const url = decodeURIComponent((req.url ?? '/').split('?')[0])
-    const target = path.join(root, url === '/' ? 'index.html' : url)
+    let url
     try {
-      let buf = await readFile(target)
+      url = decodeURIComponent((req.url ?? '/').split('?')[0]).replaceAll('\\', '/')
+      if (!url.startsWith('/') || url.includes('\0')) throw new Error('Invalid path')
+    } catch {
+      res.writeHead(400).end()
+      return
+    }
+    if (idleRoot && url === '/') {
+      res.writeHead(200, { 'content-type': 'text/html' })
+        .end('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>迁都验收待命</title><p>等待记录器接管；本页不加载客户端或建立账号。</p></html>')
+      return
+    }
+    const target = path.resolve(root, `.${url === '/' ? '/index.html' : url}`)
+    if (!withinRoot(target)) {
+      res.writeHead(403).end()
+      return
+    }
+    try {
+      const resolved = await realpath(target)
+      if (!withinRoot(resolved)) {
+        res.writeHead(403).end()
+        return
+      }
+      let buf = await readFile(resolved)
       if (rewrite && ['.js', '.mjs', '.json'].includes(path.extname(target))) {
         const text = buf.toString('utf8')
         const after = text.split(BAKED_HTTP).join(backend).split(BAKED_WS).join(backendWs)
@@ -98,10 +124,22 @@ export async function startPreviewServer({ root, backend, port, host }) {
       }
       res.writeHead(200, { 'content-type': MIME[path.extname(target)] ?? 'application/octet-stream' })
       res.end(buf)
-      // SPA fallback 只对非文件路径生效，且不能被当成"资源存在"的证据
     } catch {
-      const buf = await readFile(path.join(root, 'index.html'))
-      res.writeHead(200, { 'content-type': 'text/html' }).end(buf)
+      if (path.extname(target)) {
+        res.writeHead(404).end()
+        return
+      }
+      try {
+        const index = await realpath(path.join(root, 'index.html'))
+        if (!withinRoot(index)) {
+          res.writeHead(403).end()
+          return
+        }
+        const buf = await readFile(index)
+        res.writeHead(200, { 'content-type': 'text/html' }).end(buf)
+      } catch {
+        res.writeHead(404).end()
+      }
     }
   })
   await new Promise((resolve) => host

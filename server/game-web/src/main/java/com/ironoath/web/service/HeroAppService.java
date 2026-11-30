@@ -171,29 +171,26 @@ public class HeroAppService {
             HeroInstance instance = requireHero(roster, req.heroId());
             HeroCfg cfg = stats.heroCfg(req.heroId());
 
-            // 先把所有经验书一次性扣掉，再统一投喂：逐本扣会让「扣到第 3 本时失败」
-            // 留下一个已扣 2 本却没升级的中间态
             long totalExp = 0L;
             List<ItemCount> consumed = new ArrayList<>();
-            for (ItemCount item : req.expItems()) {
-                ItemCfg itemCfg = requireItem(item.itemId());
-                if (itemCfg.effectKind() != ItemCfg.EffectKind.GRANT_HERO_EXP) {
-                    throw new BizException(ErrorCode.ITEM_CANNOT_USE,
-                            "道具 " + item.itemId() + " 不是经验书（effectKind="
-                                    + itemCfg.effectKind() + "）");
-                }
-                if (item.count() <= 0L) {
-                    throw new BizException(ErrorCode.PARAM_INVALID,
-                            "道具数量必须为正：" + item.itemId() + " × " + item.count());
-                }
-                consumeItem(playerId, item.itemId(), item.count(), itemCfg.name());
-                consumed.add(item);
-                totalExp += itemCfg.effectValue() * item.count();
-            }
-
             int before = instance.level();
             int gained;
             try {
+                for (ItemCount item : req.expItems()) {
+                    ItemCfg itemCfg = requireItem(item.itemId());
+                    if (itemCfg.effectKind() != ItemCfg.EffectKind.GRANT_HERO_EXP) {
+                        throw new BizException(ErrorCode.ITEM_CANNOT_USE,
+                                "道具 " + item.itemId() + " 不是经验书（effectKind="
+                                        + itemCfg.effectKind() + "）");
+                    }
+                    if (item.count() <= 0L) {
+                        throw new BizException(ErrorCode.PARAM_INVALID,
+                                "道具数量必须为正：" + item.itemId() + " × " + item.count());
+                    }
+                    consumeItem(playerId, item.itemId(), item.count(), itemCfg.name());
+                    consumed.add(item);
+                    totalExp += itemCfg.effectValue() * item.count();
+                }
                 gained = instance.feedExp(totalExp, (int) cfg.maxLevel(), stats.rules());
             } catch (RuntimeException e) {
                 refundAll(consumed, playerId);

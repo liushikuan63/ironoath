@@ -1,4 +1,4 @@
-# 待完善收口 · Vibe Coding 开发包（始建 2026-09-28；执行入口复核 2026-10-31）
+# 待完善收口 · Vibe Coding 开发包（始建 2026-09-28；执行入口复核 2026-11-29）
 
 > **来源**：本轮审查（[待完善审查_2026-09-28.md](./待完善审查_2026-09-28.md)）—— 用户「审查一下，现在是否还有待完善内容」，
 > 逐条用当轮命令复核后派生。**不是新需求**：这里每一条都是「服务端已就绪 / 规格已在，缺的是消费面或收尾」。
@@ -6,17 +6,19 @@
 > 与 B17~B25 批次文件的七段结构一致；不新增 Bxx 编号，也不重写任何已交付系统。
 > **口径**：原始任务卡的「现状」来自 2026-09-28；后增任务卡与 §四记录各自标注取证日期，不能统一当成当前读数。
 > 引用前**先重跑那一条命令** —— 本仓最贵的教训是「文档说 A、代码是 B」。
-> **现数（本行由 `scripts/check-doc-status-counts.sh` 校验；两条口径＝`ls tools/verify-*.mjs` 与 `node tools/report-client-send-paths.mjs` 打出的那行）**：探针 99 份 / GameApi 155 个发送口
+> **现数（本行由 `scripts/check-doc-status-counts.sh` 校验；两条口径＝`ls tools/verify-*.mjs` 与 `node tools/report-client-send-paths.mjs` 打出的那行）**：探针 105 份 / GameApi 156 个发送口
 
 ---
 
 <a id="current-execution"></a>
 
-## 零、当前执行入口（2026-10-31 文档审查）
+## 零、当前执行入口（2026-11-29 接续核验）
 
 **先读本节，再取所需任务卡和最近实施记录。** 本节校正执行入口与裁决状态，不重建第二份任务队列，也不把历史验收续期。原始排期、首红、失败原因与后续更正均保留；下文带日期的“本轮”“现跑”“待裁”只描述记录当时。
 
-### 0.1 本次基线与证据边界
+**2026-11-30 现行指针：见 §0.65（#2577，迁都真实UI正负控与清理已闭环）；首红与量具见 §0.64（#2576），余八条合法前置见 §0.63（#2575）；此前流亡、六池、武将与月卡证据见 §0.61～§0.62，本轮未重放。** 最新迁都正控55/0、exit0，负控33/1、预期exit1且精确命中“迁都未提交”；371个意图各有终态、未知/在途0，各臂临时国家和联盟均已清理。check-04实际退出0，客户端1462/1462、工具186/186；冻结JAR、48配置、340文件及量具源指纹现核无漂移，12张新图已查看。首轮46/5、accepted=false与原始SHA保留。游戏UI本轮埋点请求为0，阻断能力仅引用独立回归，不作空真实测。原18801/18804在恢复核实时已不存活，本轮未停止或重建、不冒称恢复旧memory账号。§0.1～§0.3及§0.60仅为历史，不作为重复实现队列；响应140/148、余8、incomplete与真实业务前置仍未闭环，微信、商户、性能、重启持久化及未决规则不洗绿。未提交、推送、发布或部署。
+
+### 0.1 历史基线与证据边界（2026-10-31）
 
 - 审查对象是 `D:/Java/GitHub/ironoath` 的 `master`，业务源码基线 `1294b4680de6de2bc43ec452ed3ef29fe65dad97`（#2472）。审查开始时已跟踪文件无未提交改动；历史未跟踪文件保留。
 - 本地缓存 `origin/master=7919a94e32f983d86bf085fcb768345b2dcccf2c` 与该基线分叉：本地独有 25、缓存远端独有 35 个提交。这只是本地引用读回，本轮未 fetch、未合并或推送，不能称为整个仓库的最新集成状态。
@@ -39,7 +41,7 @@
 | V26 | `AppRoot.openNotice()` → `noticeList()` 已接；#2331/#2332 记录公告打开与空列表行为 | 首版为展示/非玩法白名单在安全刷新点应用；公告取服务端筛选投影，通用表下载器不是现成消费者，微信验收仍未完成 |
 | B19 支付 | GameItem 客户端桥、服务端回调、ACK 和 SAS 身份校验已接；生产关闭旧回调的政策尚未实现 | [B19 批次](./B19_付费发货与礼包弹窗.md) #2470~#2473；真实商户配置、沙箱交易/回调/退款和设备证据仍缺；#2472 已更正 OrderSource 章节混读 |
 
-### 0.3 已裁决、尚未实施的三项
+### 0.3 已裁决三项及当时实施要求（2026-10-31 历史记录）
 
 2026-10-31 从原始用户答复重新核实，以下选择覆盖 #2460~#2472 中较早的“待答”描述。答复时间均为 UTC；回读证据见本次 §四 #2473。**不得再次要求用户作同一选择，也不得据此把实现标为完成。**
 
@@ -49,13 +51,13 @@
 | 旧王城驻军与迁都 | 2026-10-25 08:24:33.486Z：“驻军撤防回家后才可迁都（推荐）” | 合法撤防且回家前拒绝迁都，沿用既有权限及在途攻击约束；不直接搬移驻军坐标、不伪造归队 |
 | 旧支付回调 | 2026-10-25 07:26:45.713Z：“生产禁用 legacy `/pay/callback`（推荐）” | 旧路径仅保留开发/测试用途；生产拒绝履约，readiness 依真实 GameItem 链路检查；须同时验证生产拒绝与开发/测试兼容 |
 
-### 0.4 下一格与停止条件
+### 0.4 下一格与停止条件（2026-11-28）
 
-1. **先核归属**：读取 `.qoder-work-queue.md` 当前指针、实际 Git/写入者/运行实例；旧队列中的线程 ID、HEAD、压缩次数与“active”不能直接当本轮状态。本次仅有文档写入权，不接管原 B13 源码任务。
-2. **B13 奖分恢复**：在源码任务归属明确后，先复现 `WarEndpointTest.settledWarRetriesFailedSeasonAwardFromDurableState` 和 `declaringSettlesTheExpiredWarWithoutAPanelRead` 两条 RED，再实现可恢复计划，覆盖所有结算入口、重复投递、成员变化、跨赛季及重启恢复。两条定向 GREEN 后仍须跑受影响全套，不能把一格通过写成整个 B13 通过。
-3. **迁都与 B19**：按 0.3 的既定选择分别完成接口/拒绝分支和生产门禁；属于独立任务，工作顺序沿原队列，不因文档补注自动启动真实支付、迁都或改玩家数据。
-4. **外部验收单列**：微信实体包与设备、真实渠道、性能准入、尚缺数值的灰度门槛分别保存前提及下一步。5000 压测必须有新鲜 holder、资源与 UTC 窗口；离线准备不构成准入。
-5. **每格落档与提交**：明确目标、输入 SHA/环境、有效反证、命令与最终退出码、测试通过/失败/错误/跳过、证据路径、未做项。追加 §四及收口清单后原子本地提交；推送按 AGENTS §八攒批并满足完整验证，当前任务明确不推送时遵从。
+1. **先核归属**：读取 `.qoder-work-queue.md` 当前指针、实际 Git/写入者/运行实例；旧队列中的线程 ID、HEAD、压缩次数与“active”不能直接当本轮状态。当前仅操作本轮明确路径，自有后端、Mongo/Redis 与日志隔离，不接管共享实例或原玩家账号。
+2. **不重做已实现能力**：`WarEndpointTest.settledWarRetriesFailedSeasonAwardFromDurableState` 和 `declaringSettlesTheExpiredWarWithoutAPanelRead` 已在本轮服务端全套通过；迁都服务端、生产旧支付回调拒绝与开发/测试兼容亦有现行实现。历史 RED 及其修复证据保留，不再按 §0.1 的旧状态重复排期。
+3. **推进剩余本地闭环**：先完成武将扣材失败原子性回归、迁都客户端接线和探针分流/token，再验证月卡与流亡、社交/城建/邮件边界；最终源码串行执行静态门、双端测试、产物构建及活后端/浏览器回归。各格以实际命令、退出码和状态读回更新 §0.50 与 §四，尚未执行的步骤不得记成通过。
+4. **外部验收单列**：微信实体包与设备、真实渠道、性能准入、尚缺数值的灰度门槛分别保存前提及下一步。5000 压测必须有新鲜 holder、资源与 UTC 窗口；离线准备不构成准入。开发假商户不等于渠道支付，浏览器不等于微信真机。
+5. **每格落档，提交另核授权**：记录目标、输入 SHA/环境、有效反证、命令与最终退出码、通过/失败/错误/跳过、证据路径和未做项。追加 §四及收口清单；本轮没有明确提交或推送要求，保持未提交，不把旧文档的自动提交/批推描述当成本轮授权。
 
 ### 0.5 文档验证与实现验收分开
 
@@ -436,6 +438,181 @@ A/B在共享国家历史/保存/锁接口冻结后并行独占区；C在归属�
 - 读数：绿 **16 通过 / 0 失败**；负控 `MAIL_READ_NEGCTL=skip-read` ⇒ **11 通过 / 2 失败**（红在「再查列表 read=true」「未读 0」）；门现跑 `147 绑定 / 151 探针 / 133 有驱动 / 14 无驱动（上限 14）`。
 - 造信走 `/ops/mail/send`（唯一「凭空给玩家东西」的运维入口，须 `X-Ops-Token`）；`/mail/list` 的 `unreadCount` 由服务端算，探针只读它、不自己数。
 - 未做：`/mail/claimAll`（需带附件与溢出路径）、`expireAt` 与 `MAIL_RETENTION_DAYS` 的关系未断言；本格未跑全套 `mvn test`。
+### 0.50 当前目标与分层证据（2026-11-28）
+
+- **目标**：按已有裁决完成当前可直接实施的本地闭环，不重做已完成能力、不替产品定数值、不用开发环境代替正式渠道或微信设备。源码基线为 `c86ca0b5711d0525a223cdba5d4fe6fe72364243`；本地 `origin/master` 同值，仅是缓存读回，本轮未 fetch、提交或推送。原有未提交改动与历史未跟踪文件保留。
+- **已验服务端**：JDK 17、独立 Maven 缓存 `D:/Java/maven/m2-ironoath-claude-20261128`、自有 Mongo `127.0.0.1:27047` / Redis `127.0.0.1:6387`，`mvn -q -f server/pom.xml -Dmaven.repo.local=D:/Java/maven/m2-ironoath-claude-20261128 -Dironoath.test.mongo.uri=mongodb://127.0.0.1:27047/?serverSelectionTimeoutMS=3000 -Dironoath.test.redis.address=redis://127.0.0.1:6387 test` 退出 0；本轮新鲜 XML 合计 **3777 / 0 / 0 / 0**（测试/失败/错误/跳过，含工具模块；未把三份旧 XML 算入）。日志 `.tmp-logs/claude-20261128/server-full.log`。
+- **已修缺陷 #2539**：批量经验书的后项非法或不足时，前项曾被吞。四条新增回归修前 **4 / 4 / 0 / 0**，均为预期剩 2 本、实剩 1 本；将整批纳入现有退款保护后，`HeroGachaEndpointTest` 全类 **34 / 0 / 0 / 0**。同键重放和混合/重复条目的成功守恒也已断言；自有普通后端真 HTTP **79 通过 / 0 失败**、跳过升级负控 **73 通过 / 6 失败**，退出码 0 / 1，日志 `hero-grow-live.log` / `hero-grow-negctl.log`。最终门禁与任意持久化失败事务回滚不能由此代替。
+- **已有实现不再列待开发**：国战持久奖分恢复与非面板触发结算、迁都服务端撤防/归队拒绝、`prod` 禁用 legacy 回调和开发/测试兼容，均已有源码及本轮测试。§0.1～§0.3 的旧 RED / 尚未实施表是历史，不是新的任务授权。
+- **迁都客户端 #2541 定向证据**：API→编排→场景入口→二次确认已接通；未知回执与乱序覆盖新增 8 例修前 7 红、1 正控通过，修后 AppRoot 全类 **223 通过 / 0 失败 / 0 跳过**，两套类型检查退 0。成功或未知写后新读国家状态，不混合不同快照字段、不以响应时间代替坐标版本；未知结果仍明确警告，不自动换键重写。日志 `capital-recovery-red.log` / `capital-recovery-green.log`，独立反证、实际 HTTP 和最终 Cocos/浏览器仍待验。
+- **正在推进**：普通/城建提速/真仗三后端的探针分流与临时 token；月卡、流亡、社交、城建和邮件真实边界；随后做最终源码的客户端测试、静态门、headless 产物、真实请求和浏览器可见性回归。独立实现/审查返回不算整项收口，实际读数到达后在本节与 §四补记。
+- **明确未做与阻塞**：真实微信/Android 设备、实名年龄来源、真实商户/渠道交易与退款、B13-9 5000 在线与 200 QPS 的 holder/资源/UTC 准入、V24 Q9 和其他未决产品/灰度数值。没有这些前提不执行或勾选；浏览器、开发假商户、单进程/夹具、静态计数均不能替代。
+
+### 0.51 当前复核（2026-11-29）
+
+- **迁都本地闭环已验**：最终 web-mobile 构建脚本退出 0，产物 `client/build/web-mobile/index.html` 存在，`missing or invalid = 0`、`showFPS=false`；正确客户端与提速后端真实浏览器正控 **37 通过 / 0 失败**。导航按 active `国家` 文案同场景定位，输入框几何与 8 张截图证据保留在 `D:/Java/GitHub/ironoath/.tmp-logs/claude-20261128/capital-ui-final/`，日志 `capital-ui-final.log`。
+- **迁都源码与门禁已验**：Node 20 `scripts/check.sh` 退出 0，客户端 **1462 / 1462 / 0 / 0**，探针量具 **103**，AppRoot 动作覆盖 **92 / 92**，dead callbacks **156 / 156**；`scripts/test.sh` 退出 0，服务端全量 **3777 / 0 / 0 / 0**，客户端测试通过。对应日志为 `check-node20-after-dead-callback-fix.log` 与 `test-final.log`。
+- **双后端批跑边界已复核**：官方批跑尝试 **96**，通过 **92**，失败 **0**，前提不足 **4**，超时/未运行/跳过均 **0**，`BATCH_EXIT=2` 仅表示存在 PREREQ，不是业务失败。公告热更独立补跑 **11 通过 / 0 失败**；真仗前半链路 **43 通过 / 0 失败 / 2 未验证**，但仍处 `phase=PREPARATION`，未证明真实围城与完整 90 分钟结算。
+- **当时仍未完成（现由 §0.52 接续纠正）**：season coin purchase 缺赛季商店后端、归属回执与运维令牌；world target 缺自有后端、设备和最终产物探索夹具；真实围城、真实微信/Android、支付商户/渠道与退款、B13-9 5000 在线与 200 QPS 准入、实名年龄及 V24 Q9 等产品裁决仍保持阻塞。上述项目不以浏览器、开发夹具或静态门禁代替。
+
+### 0.52 本地差集接续（2026-11-29 · #2544～#2547）
+
+- **已完成的本地差集**：赛季币真实结算兑换 47/0，重复结算不重发、余额/背包/限购读回一致；地图 CAPITAL/GATE/FORTRESS 三类目标真实 HTTP、最终产物中文名及 pointer 选择均通过，wrong-caption 负控退出 1 且准确命中中文名断言。两项均自建合法自有实例与新号，地图首红后始终复用原号，不以缺现成 owner/token 停为用户阻塞。
+- **配置归档与恢复已分层核验**：48 表 681301 字节 create/verify/restore 相等，纯测 26/26；Java17 生产加载良性退出 0，负值与外键坏副本各退出 23，证明哈希不替代领域校验；恢复目录普通 1× 新实例 HTTP 13 判据全部通过。数据库迁移、生产上一版回滚未验，回滚父项不勾。
+- **对象池构造复用已有因果证据**：ArmyPanelView 同设备/UID 与输入、真实 pointer 各六轮，normal 预热后 created=6、factory=0，disabled 真实销毁退还行并清绑定后第六轮 created=129、factory=123，18 项因果/清理判据全通过。只验军队行池；heapGcBenefit=false、fpsBenefit=false，不扩张为全场景或安卓收益。新增量具相关纯测 133/133、0 失败、0 跳过。
+- **响应体积正在扩采**：普通 1× 首批四份真动作探针均退出 0，376 条真实 body 记录、342 条成功，最大 19682 字节，小于 20480 预算；仅成功 HTTP 2xx 且数值 code=0 的非空 body 计成功。导入仅限显式同轮同后端，不能替代本轮浏览器响应或全部 148 条绑定路径；浏览器性能、剩余合法动作和最终门禁仍继续。
+- **真实围城仍在原长跑**：50 新 UID、正常训练与集结争配置关卡，不重置账号或兵力；尚无完整终态回执，不能把 PREPARATION、超时、监控到期或进程查询失败计作通过。B13-9 容量准入、外部支付/设备/实名/渠道和未决产品规则保持原边界。
+- **冻结与交付边界**：本轮 JAR SHA256 为 `06adc925aff0a7d37c9741d5d97dfa1cd886f47ddbf23bc0b4afb78e2b5b2c96`；地图 340 个最终产物文件与相关源 SHA 漂移均为 0。证据见 §四 #2544～#2547；源码与文档尚未提交、推送或发布，保留混合工作树。
+
+### 0.53 动作响应扩采与当前差集（2026-11-29 · #2548）
+
+- **三批动作采样已有实测回执**：普通 1× 四份动作 376 条/342 成功，写守卫 10 条/2 成功，独立高等级 1× 六份动作 376 条/358 成功；11 份探针全部退出 0，共 762 条/702 成功，最大 19682B，小于 20480B。三个 `result.actual.json` 均无源 SHA 漂移，各子项 `incomplete=false`；成功只接受 HTTP 2xx、数值 code=0 与实际可读非空 body。
+- **不混环境或泄漏业务数据**：每条仅保存 route/method/status/code/bytes/success 六字段，未知路由入无标识桶；普通 9845 与高等级 9854 均普通 1× 时钟，但等级与资源前提不同，跨实例并集只用于缺口调查，不能直接合成同实例性能通过。当前绑定路径现跑为 148，32 是性能量具最低门，不是“所有接口已验”。
+- **采样退场与首红已保留**：五份探针仅将正常汇总改为自然退场以排空异步 body 记录，提前 PREREQ 与 fatal 保留原强退；扩采实际已验证无不完整记录。性能启动的空闲端口查询首红发生在业务请求前，现以枚举监听后筛选区分空闲与异常，真实忙闲两臂通过，不放宽 600 秒泡机、20480B 或 32 路径判据。
+- **最新正式静态门与量具纯测**：`final-check-after-sampling.log` 退出 0，客户端 1462/1462、0 失败、0 跳过；`final-tools-after-sampling.log` 133/133、0 失败、0 跳过。debug 首包超预算只报 WARN，不能把静态门退出 0 当作 release 发布预算通过。
+- **仍在继续**：普通 600 秒最终产物浏览器实测在途，全部绑定路径差集、其余池消费者/GC、release 最终包尚未完成；50 账号正常训练争关长跑保持原状态，关卡占领事件不替代真实围城与完整结算回执。外部设备/支付/实名/渠道、生产上一版与 B13-9/未决产品规则边界不变；本格未提交、推送或发布。
+
+### 0.54 长跑终态、扩采差集与业务 I/O（2026-11-29 · #2549～#2551）
+
+- **普通 1× 最终产物性能已返回**：600 秒泡机，首屏 2530ms 小于 3000ms，桌面 headless 60.2fps；heap 起始 24.6MB、峰值 43.9MB、末尾 41.2MB，小于 300MB。仅导入同一普通实例的两批 386 条记录，合并后成功 706、拒绝 42，48/148 条绑定路径达到最低 32 条门、最大 19682B 小于 20480B，runner 退出 0、source/build/metric 漂移均为 0。这不是微信设备、GC 收益或全部路径通过；弱网恢复后旧提示未收回仍属既有 #139 裁决边界。
+- **真实围城已完成，不再等待原长跑**：原 50 新 UID、联盟 30+20，正常训练并占领四关；日志实际进入 SIEGE，随后原战事非作废 SETTLED，WAR 榜 myRank=1、myValue=12403。48 通过、0 失败、0 未验证，probe 与 runner 均退出 0、源 SHA 漂移为空，耗时 4061.35 秒。实例为隔离 memory、100× 服务时钟、5400 秒围城配置，不冒充普通 1× 墙钟、生产容量或真实玩家对战。
+- **五批动作采样的实际差集**：新增抽卡与国家两批退出 0 后，共 13 份探针、811 条/738 成功，最大 19682B；普通实例 397/350、23 条绑定路径，高等级 1× 实例 414/388、48 条。跨实例 Node 并集 66/148，连同已验证浏览器的路径并集为 88/148，仅用于定位尚余 60 条，不能混成同实例性能通过。抽卡探针本身没有完整断言门，采样 runner 另要求成功路由包含抽卡与装备实例；不把退出 0 夸成完整抽卡闭环。
+- **三项业务 I/O 已修并有定向读数**：活动历史改为锁外读仓储、锁内代数校验，历史相同的热更也使在途旧读失效，不缓存并保留三次 CAS；EVENT 模式由真实监听器累计后只保存一次；聊天以 limit+1 单次取窗，先去掉额外旧行再过滤拉黑，不补满。新增 12 条行为判据，覆盖慢读隔离、热更交错、相同历史 fence、跨实例、冷/热事件各单写 7→12、分页/游标/拉黑/边界；定向及相邻 Maven 回归 351/0/0/0、源 SHA 漂移为空。
+- **仍在继续与输入分层**：上述性能、围城和采样来自原冻结 JAR `06adc925aff0a7d37c9741d5d97dfa1cd886f47ddbf23bc0b4afb78e2b5b2c96`；业务 I/O 是后续源码修复，尚不能说旧运行实例已加载。下一步是新 JAR 的真实 HTTP、Playwright 动作扩采、其余 10 消费者/13 池、release 最终包和最终门禁。外部设备/支付/实名/渠道、生产上一版、B13-9 与未决产品规则边界不变；未提交、推送或发布。
+
+### 0.55 新包实跑、Playwright 扩采与热更提交一致性（2026-11-29 · #2552～#2554）
+
+- **I/O 候选已经实际加载**：独立普通 1×、城 1、新 UID、memory 实例加载 JAR `1838090fdc6624b3ac2354429ac0c2c56b1a959734661594fbff444c434f7e02`；归属、监听 PID、1472 份 Java 源、生产 class 与完整 48 表均核实。真实 HTTP 6 判据含活动/任务/城市与不存在路径 404；社交关系 306/0/0，签到 26 判据包括两视口、实际点击、响应丢失后读回、跨账号同键和八并发仅一次。`io-basic-http.result.actual.json`、`response-metrics-07-io/result.actual.json` 与签到截图均为本轮证据；它不含随后修复的热更提交顺序。
+- **旁路 Playwright 采样已接入并独立复测**：34/34 纯测/真实 Chromium 用例通过；实际 body、HTTP 2xx 加数值 code=0 才成功，排除 route.fulfill 夹具、route.fetch 上游只计一次、关闭前 drain，未排空必须红。每条只存 route/method/status/code/bytes/success 六字段，不落账号、票据、请求正文或业务数据；本批社交/签到 206 条、187 成功，各项 incomplete=false。
+- **八批 19 份实际响应扩采**：累计 1365 条、1268 成功，最大 19682B 小于 20480B；普通实例 487/440、高等级 1× 实例 672/641、I/O 候选 206/187。批次路径并集 93/148，加普通性能浏览器为 100/148，仍余 48 条；全部子项退出 0、无采集不完整或源漂移。`response-metrics-aggregate.actual.json` 保存逐实例和未量路径；跨实例并集仅调查，不混作同实例性能通过，payload 父项不勾。
+- **热更历史既有污染已先红后绿**：普通守卫先保存活动修订、较后同表或其他表守卫拒绝时，旧配置不变但历史已污染；两条新增反例修前 13 测/2 失败。现将唯一持久提交守卫放在全部普通验证通过后、配置发布前；同表重建可替换，拒绝第二张表的持久写者，保留代数 fence 与三次 CAS。修后含活动/聊天/配置/公告/战略目标的相邻回归 545/0/0/0，源漂移空；`reload-history-before-fix.actual.json`、`reload-io-targeted-result.actual.json` 可复验。最终新包真实热更、完整双端门禁与独立复核仍继续，不能说旧实例已加载最新修复。
+- **剩余与授权边界**：继续补 48 条可合法构造的响应前置、其余池构造对照、release 最终产物和全量门禁；微信设备/真实支付/实名/渠道、生产容量/B13-9 与未决产品规则不伪造。所有源码和文档未提交、推送或发布；保留混合工作树与首红证据。
+
+### 0.56 共享表旧读反证、最终热更与剩余池首红（2026-11-29 · #2555～#2558）
+
+- **同表组件重建的在途旧读已复现并修复**：旧实例 generation 不能感知被替换的持久守卫；新增暂停旧读后重建组件并热更的反例，修前一测一失败。现以共享 `configs.rawTable("activity")` 对象身份作 fence，慢读仍在锁外、结果过期则重读、不缓存且保留三次 CAS。修后相邻 546/0/0/0、完整双端 3797/0/0/0 与 1462/1462，源 SHA 无漂移；独立静态反证确认原反例封住，不冒充独立运行测试。
+- **官方全量构建及最终 JAR 已实际热更**：`bash scripts/build.sh` 退出 0，403 个新鲜 Surefire 套、服务端 3797/0/0/0、客户端 1462/1462；生产 class 与五模块 target 逐字节相等。最终 JAR SHA256=`998ededb1da9435b918b37657df6347b0cf962412cbaf48585207297f419a45a`、2169 份输入与 48 表冻结。独立普通 1×、城 1、memory、新 UID 的 9856 实例已核归属和监听 JVM，真实热更 62 判据/23 请求退出 0：跨表否决后新号仍 50/3 天，成功发布新号 80/1 天、旧号保承诺，同内容 changed 为空；恢复后新号回原规则、候选期号保承诺，并带真实 404。48 表最终字节恢复、源与 JAR 无漂移；证据 `final-candidate/result.actual.json`、`final-reload-http-01/result.actual.json`，均在本轮 `.tmp-logs/claude-20261129/` 下。未知 Mongo 写回执和独立注册表并发不由该 HTTP 验收证明。
+- **响应差集已按真实成功 body 重算**：追加普通七份与高等级 1× 两份探针全部退出 0，新增 553 条/544 成功；十批累计 28 份、1918 条/1812 成功，最大 19682B 小于 20480B，Node 成功路由并集 108，连同已验证浏览器为 111/148，余 37 条。`response-metrics-aggregate-12.actual.json` 使用正式 `clientBoundPaths()` 分母，保留失败和空体，仅数字 code=0、HTTP 2xx、非空实际 body 算成功；跨实例仅差集调查，不合成性能绿，payload 父项仍不勾。
+- **微信 release 产物已构建和验预算，设备仍未验**：`COCOS_DEBUG=false` 的 `build-wechatgame.sh` 退出 0，345 文件/7383016 字节、debug=false、urlCheck=true、横屏、freshGameJs=true、源漂移空；首包 2.86MB 小于 4MB，整包 7.04MB。`wechatgame-release-result.actual.json` 保留完整产物 SHA 与预算原文；沿用本地测试 AppID，未发布，不把 Cocos 内部退出 36 或历史 boot 当最终微信包运行成功。
+- **其余池量具先堵假绿，真实首红继续定位**：活动倒计时必须有实际 API、1× 请求时间区间、生产粒度及窗口锚点；同名活动标签和模型须一一对应。两组先红反例后修复，导航即时断言、失败截图与实际事件记录加入后，相关纯测 154/154、0 失败/0 跳过。真实十臂目前退出 1、`moreOpen=false` 或导航未切换，不能说账号缺数据或池功能通过；`node-pool-consumers-01/`、`node-pool-consumers-02/` 与截图保留，独立同号输入诊断在途。
+- **下一差集与权限不变**：继续修量具真实导航、验证六消费者池、补合法响应前置与最终静态/文档门；微信设备、真实支付/实名/渠道、生产容量/B13-9 与未决产品规则仍未验。全部源码、证据和文档未提交、推送或发布。
+
+### 0.57 输入根因修复与部分扩采分层接续（2026-11-29 · #2559～#2560）
+
+- **六池导航首红有两个独立量具根因**：capture 观察器原挂无 UITransform 的 Scene，触发 `Cannot read properties of null (reading 'cameraPriority')`；改挂唯一激活且有 UITransform 的 Game，并在场景更换时解绑旧宿主。03 同号实跑已无 pageErrors，但 API settle 后新挂的 GuideMask 捕获了导航触摸。现在真实 pointer 前先 settle、隐藏引导、再 settle 并明确拒绝仍激活的 Guide；不 emit、不 attach/render、不改业务状态，保留 moreOpen/current/active 的实际导航后置断言。
+- **反证与真实 UI 不混层**：宿主两目标反证先红后修，相关纯测 155/155；Guide 异步目标反证修前 1 失败/100 跳，修后三套 162/162、0 失败/0 跳过与语法检查退出 0。03 首红、真实 GuideMask 捕获和失败截图保留；04 已以原普通 1×、原 UID 和同一最终 web-mobile 产物跑完，退出 1/941.4 秒，sourceShaDrift=[]/buildShaDrift=false。真实导航后置断言已通过，bag 两臂在首次就绪等待超时，warmups/cycles 均空；其余四组各两臂记录 2 预热/6 轮，但完整判据仍待核，不把有轮转或无 pageErrors 当六消费者因果/GC/设备通过。首红在 `node-pool-consumers-04/`，独立只读诊断继续；先前反证仍在 `node-pool-input-host-before-fix.log`、`node-pool-guide-before-fix.log`、`node-pool-guide-after-fix.log` 和 `node-pool-consumers-03/`。
+- **轻量成功样本新增 11 路，原批仍前提不足**：自有高等级 1× 新号合法邮件领取后真实完成养成、锻造、自动训练设置、头像框、概率/地图搜索与崩溃上报；79 条实际 body/79 成功、15 verified/3 not-verified/0 failed、max6757B。研究三路缺真实学院，保持 exit2/incomplete=true；设备在首 POST 前原子私密保存、成功后保留 auth，未知 POST 只读查回不重放。原账号留给合法学院/关卡接续，不重新造号抹掉首红。
+- **完整批与部分批分别统计**：完整十批 28 探针仍为 1918 条/1812 成功；另单列部分前提不足批 79/79。`response-metrics-aggregate-13.actual.json` 通过六字段、实际 body、成功条件、计数和输入漂移检查，五个损坏样本/漂移负控均被拒绝；累计观察 1997/1891、成功路径并集 122/148、余 26、max19682B 小于 20480B。原批退出 2 和 incomplete=true 不变，旧完整批门未放宽；跨实例/候选版本并集仅调查，不合成普通性能绿，payload 父项不勾。
+- **最终热更已验，微信加载仍未验**：最终 JAR 的 62 判据/23 请求与 48 表恢复已见 §0.56；本机虽有微信开发工具 CLI，SDK 断连重连可能触发授权/GUI，不是本次允许的无副作用加载。当前登录、AppID 准入和最终包后端可达仍未知；不重开开发者工具、不扫码、不发布，不以 web-mobile boot 或 CLI 退 0 代替本轮微信 runtime 的实际启动/挂载。
+- **继续处理本地差集**：联盟合法捐献/科技/扩容/成员链及原轻量号的学院/关卡链由独占脚本准备，主线程审查后实际执行；其余伤兵、集结、地图与国家路径按真实前置逐项处理。当前未提交、推送或发布；真实支付/实名/渠道、生产容量/B13-9 与未决产品规则仍不能伪造验收。
+
+### 0.58 合法联盟闭环与六池就绪反证（2026-11-29 · #2561～#2562）
+
+- **联盟七条新增路径已真实闭环**：自有城 16、初始资源 200 万、普通 1× 的原 9854 实例，七个已原子私存的真实新 UID 正常申请/审批、三档捐献合计 22400，科技花费 1000 后实际等级 9、资金 21400；正常扩容再扣 20000，容量 30→50、余款 1400，随后任命/转让/原盟主离盟及小队退出均由实际回执和终态核验。七阶段 129 条断言全真、158 实际 body/158 成功、max4285B、exit0/incomplete=false、输入漂移空；证据 `.tmp-logs/claude-20261129/response-metrics-alliance-01/result.actual.json`，不重启原同号 memory 实例。
+- **差集并集现为 129/148，原部分批不洗绿**：增量聚合器核原输入 SHA、正式绑定分母、六字段与完整成功等式，拒绝重复导入/覆盖，离线 2 正控及 8 负控通过。`.tmp-logs/claude-20261129/response-metrics-aggregate-14.actual.json`：完整十一批 29 探针 2076 条/1970 成功，原部分批仍 79/79 且 exit2/incomplete=true；累计观察 2155/2049、max19682B 小于 20480B、余 19 路。跨实例/版本仅差集调查，不合成普通 600 秒性能绿，payload 父项不勾。
+- **第四轮六池完整判据已核，不再笼统称缺数据**：原回执实际为 96/118、22 条红，其中 bag 19、quest 3；hero/stage/social 的判据未红不代表整批通过。bag 已真实导航到页，但实际返回空 items，pages 为空而非空页就绪条件永不成立。quest 的有详情签到行隐藏 remainingText 随真实时间变化，可见详情未变却使 inputHash 变；不是业务数据被修改。04 首红和截图保留。
+- **最小修量具并准备原号真实工作量**：未加载背包仍返回 false，已加载空包立即明确报告非空物品前置不足，不删物品类型/行数/因果判据；活动先核实际 API 时钟与窗口，再归一全部合法倒计时，但可见标签的 null-only 详情映射不变。新增两条真实模型回归先红（2 失败/101 跳），修后三套 164/164、0 失败/0 跳过，三 mjs 语法检查退出 0；证据 `node-pool-loaded-bag-details-before-fix.log`、`node-pool-loaded-bag-details-after-fix.log`，均在本轮日志目录。
+- **第五轮待真实回执**：原普通 1×、原 UID、340 文件 web-mobile 产物不变；准备阶段仅在缺 SPEEDUP/RESOURCE 时读取真实 GOLD 货架，按正常规则各买一份，最多 40+10 金，已有同类物品不买。实际准备代码的 2 正控及未知回执不重放/锁货架拒绝 2 负控通过、无 HTTP；未知 POST 仅 GET 查回即停止。05 已提交后台运行，尚不能宣称购物成功、六池因果或 GC/真机通过。
+- **下一步仍在本地授权内**：审核并运行原轻量号学院/关卡链，复用原联盟 C/D 账号进行集结与非战略格地图动作；治疗只接受真实现存伤兵。国家投票/宣战/领奖保留实际时窗、国籍和真实阵亡条件，不为覆盖率造分或改数据。最终微信 runtime、外部支付/实名/渠道、生产容量/B13-9 与未决产品规则仍未验，未提交、推送或发布。
+
+### 0.59 第五轮归因、同页对照与本轮双端复验（2026-11-29 · #2563～#2564）
+
+- **第五轮已返回，保留两条真实首红**：05 退出 1、1006.67 秒、116/118；原普通 1× 同号已在真实货架正常购买两类物品共 50 金，十臂均完成且 failure 为空，仅 bag 跨臂 API/模型两红。两次独立登录触发资源接口惰性结算，资源 current/lastSettle 不能删除或归一来换绿，原回执与截图保留。
+- **同页背包对照已实跑，但量具完整性仍需补强**：normal 恢复原 patches 后，disabled 复用同 context、同 panel、原 bag/resources 引用和完整 JSON；严格核累计 API 请求未增加。schedule/restore/缓存与伪同页反证先红，修后三套 174/174；第六轮真实回执现为退出 0、119/119、1004.84 秒，十臂均有两次预热与六轮计量，源/340 文件产物漂移空，页面/接口/越界/业务写错误均为空，成对背包截图已查看。正常六池计量阶段无新增行构造；这是现有量具的构造/复用读数，不是 GC/FPS 或完整清理正确性的证明。
+- **独立反证阻止过早收口**：当前可见快照漏 Graphics 底色及 renderer enabled，祖先 Mask 的 getBoundingBoxToWorld 会包含长内容子节点；绑定只核 Map keys 未比较 values；清理先由量具清 Map/池，不能证明生产 onDestroy。体力恢复文本在非满体力合法输入下还存在跨页时钟假红。主线正串行补可失败判据，保留第六轮为旧量具回执，不以退出 0 宣称六池已完整验收。
+- **官方双端复验已完成**：Node20/JDK17 的 scripts/test.sh 本轮退出 0，325.26 秒，403 新鲜 Surefire 套；服务端 3797、0 失败/错误/跳过；客户端 1462/1462、0 失败/取消/跳过/todo，sourceShaDrift=[]。证据 `.tmp-logs/claude-20261129/final-official-tests-02.result.actual.json` 与同前缀日志，不代替最终静态门和真实 UI。
+- **剩余本地工作继续**：原号学院/关卡、原联盟 C/D 集结与地图采样仍待独立审核后实跑，响应诊断并集仍 129/148、余 19。治疗只用真实现存伤兵；国家投票/宣战/领奖保留真实时窗、国籍与阵亡条件。微信 runtime、支付/实名/渠道、生产容量/B13-9 与未决规则不伪造，未提交、推送或发布。
+
+### 0.60 当前接续（2026-11-29 · #2565～#2569）
+
+本节是恢复后的当前差集；§0.59 及清单既有行保留当时证据，不追改旧绿灯或失败记录。恢复会话已归回 `D:/Java/GitHub/ironoath`，原超限历史、原工作树未提交成果及已有服务均保留，未向旧会话重放任务。
+
+- **量具及生产修复已落地，真实 UI 仍未验**：`node-pool-consumers.mjs` 改为核对真实 nullable 外部回调，不把 Quest 内部 `onConfirmHero` 算泄漏；点击在 `preparePointer` 后重取目标 UUID 与起始状态；活动按实际过滤/分页顺序绑定，重名及末页都不能静默漏验。生产 `SocialPanelView.onDestroy` 补清 `onNation/onRallyEnter/onRallyJoin/onRallyQuit/onRallyCancel/onChatTurnPage` 六槽。缺前置只能影响未采集阶段，不能吞掉已记录的文本、几何、模型、来源 SHA、Map、点击、复用或关闭反证；真实 owner 前置错误保留 exit2，已观察失败保留 exit1。纯测执行生产方法与实际采样/点击函数，但不冒充 Cocos 真帧销毁验收。
+- **当前可失败判据**：部分证据 27 个负控先红，最终量具 227/227，加相邻 81 共 **308/308、0 失败/0 跳过**；`final-recovery-partial-check-01.result.actual.json` 的正式 `scripts/check.sh` 退出 0、128.168 秒、1931 源前后 SHA 漂移空。独立只读复核没有复现本轮范围内剩余误分类。第六轮旧量具 119/119 不据此续期；第七轮 exit1、10 臂缺真实登录的首败仍保留，修后第八轮尚无执行回执。
+- **原号差集只读对账，不重跑整批**：原军队/地图/集结 97/97 与学院/关卡 58/58 回执已有终态；恢复后核对 owner、PID、JAR、完整配置，并对原 C/D、Light 做 16 次 GET、0 次 POST，未见待处理训练、行军或集结。离线严格增量聚合为 **140/148、余 8**；观察 2310 条/2204 成功，完整 11 批 29 份仍是 2076 条/1970 成功、最大 19682B。148 分母、20480B 预算与成功 body 契约未改，部分批仍 exit2/incomplete=true；这是跨版本/实例诊断并集，不是普通 600 秒性能或全 payload 绿灯。
+- **余 8 路保持真实前置**：`/army/treat`、`/army/treatSpeedUp`、`/tech/speedUp`、`/stage/sweep`、`/battlePass/claim`、`/nation/policy/vote`、`/nation/war/declare`、`/nation/war/goal/claim`。Light 仅 1 伤兵、治疗总窗 6 秒；学院空闲、下一档研究 13 秒且未持有加速；关卡只有 2 星，FREE 档需 150 真实积分。现有配对安全窗 `max(30, guard_seconds*4+10)` 及禁止造伤、造分、改钟/余额、重复挑战刷条件等边界不下调。国家原鉴权未持久化，历史 100× 围城的无 body 指标不能补造为普通 1× 样本；`GET /nation/policy` 会推进轮次，不能当无副作用查询。
+- **正式门与最终包身份**：`final-recovery-gates-01.result.actual.json` 记录 build 0/389.986 秒、check 0/158.816 秒、web-mobile 0/28.067 秒；递归审计更正浅层 398 套/3779 条误计，实际 **403 新鲜套、服务端 3797/0 失败/0 错误/0 跳过，客户端 1462/1462**。Cocos 36 仅按既有“0 missing/invalid、fresh release、profiler off”产物契约接受。340 文件持续匹配 manifest SHA `20f4bea51a24765ac859d01f2df7e103d41368ee59662be8265fc9491b37e250`；后续仅量具及测试与构建快照不同，已再过正式 check。新 JAR SHA `77c3ab5b9cd668df33277351e07611c399a6feb393dc7349283f859c197c38f8` 与保留候选各 1224 项，仅嵌套 config 包 ZIP 元数据不同，其 116 项 payload 全同；**精确新 ZIP 尚未启动**，不能把旧 9856 热更回执续期为新包实跑。
+- **当前阻塞已定位到宿主选配层，不是项目入口失败**：5 次 `preview_start` 请求涉及 4 个配置名；宿主每次均报 `Requested name not found`，转选旧目录的 `cc-request-recovery`，15 次内部启动全部为 `cwd=D:/tmp`、历史 port15726。目标项目当前 13 项配置及恢复入口有效，原生 `cwd/originCwd` 已为原目录；旧目录当前文件 port15724 与历史值分开记录。五次工具结果各只有 46 字符 code1，没有可归属于项目进程的 stderr；宿主临时 serverId 属于错误回退配置，不能用于项目验收。原首败回执保留，新诊断按配置事件过滤交错日志，不把其他执行者的记录混进来。
+- **刷新与验收边界**：当前 `preview_start` 只接受 `name`，未暴露预览重绑/刷新接口；目录迁移后保留旧绑定仍只是候选原因，未取得受支持且有效的刷新步骤。停止重复启动、改入口探针或改 `D:/tmp` 配置，不猜私有 RPC，也不换 Bash/终端绕过。需宿主侧重新建立正确预览上下文后，才能继续第八轮、真实交互、截图及精确新包实跑；当前08结果仍不存在。微信 runtime、GC/FPS、B13、支付/实名/渠道及未决产品规则仍未验，未提交、推送、发布或部署。
+
+证据：`.tmp-logs/claude-20261129/node-pool-consumers-recovery-partial-red.actual.txt`、`final-recovery-partial-check-01.result.actual.json` 及日志、`legal-original-readback-01.actual.json`、`legal-original-detail-readback-01.metrics.actual.jsonl`、`response-metrics-aggregate-16.actual.json`、`final-recovery-gates-01.result.actual.json`、`final-recovery-gates-01.suite-audit.actual.json`、`final-recovery-java-artifact-identity-01.actual.json`、`recovery-browser-start-blocker-01.actual.json`、`recovery-preview-binding-diagnosis-01.actual.json`。这些证据中的缺前置、部分批和未运行产物均不计作通过。
+
+### 0.61 当前接续（2026-11-29 · #2570～#2573）
+
+本节补录实际终态并替换现行指针，§0.60 的宿主首败、第六轮旧绿和第七轮失败均保留。没有恢复已消失的 memory 账号，也没有把新实例说成旧实例；新号、端口与自有进程单独归属，未知业务写入不重放。
+
+- **#2570 精确最终包与普通档**：原生 `preview_start` 已正确读取本项目新增入口，自有后端 18801、预览 18802，第八轮临时预览 18803。实际运行 JAR SHA `77c3ab5b9cd668df33277351e07611c399a6feb393dc7349283f859c197c38f8`，48 配置逐项匹配；客户端 340 文件 manifest SHA `20f4bea51a24765ac859d01f2df7e103d41368ee59662be8265fc9491b37e250`，1931 源及 218 元数据绑定原输入。原始新号回执为城 1，六项初始资源逐项等于配置；四次 `/time/sync` 的真实区间 3330～3357ms、服务端 3338ms，比值 0.998355。三项离线资源/城级/双速变异均被拒绝，缺路由 404；这些合成负控不冒充实际提速实例测试。
+- **#2571 六池实际终态**：`node-pool-consumers-08/runner-result.actual.json` 退出 0，五组十臂各 2 轮预热、6 轮测量，1380 次测量点击均有后态，判据 120/120；normal 测量期无新建且复用，disabled 按 acquire 新建。bag/stage 同页缓存切臂，无新增数据请求。8 个实际页面各经过生产销毁与两真实引擎帧后终清理，共享臂复制最终回执，不写成十次独立销毁。十张配对截图已查看，测量期十臂业务写入记录为 0，浏览器/临时预览已关，1931 源/218 元数据/340 产物在该轮前后无漂移。浏览器守卫不等于全实例写审计；结论只到 Web 六池构造/复用，不外推 heap/GC/FPS、微信真机或独立 JVM 类加载证明。
+- **#2572 地址守卫及最终包相邻链路**：武将量具仅接受纯 HTTP loopback origin，并对所有 fetch 设置 `redirect: 'error'`。离线首红为 2/19，通过修复后 19/19、外部网络请求 0；持久回归 `tools/lib/hero-grow-backend.test.mjs` 已接入正式 `scripts/check.sh`。同一最终 JAR、48 配置和自有普通实例上，武将正链 79/0、负控 skip-levelup 73/6；月卡正链 551/0、负控 skip-callback 102/1；预期退出码依次 0/1/0/1，分别 95/95/130/25 次真实请求，未知回执均空，全部只用各子进程新建账号。月卡仅本地 fake offer/dev callback，不代表真实商户支付或客户端原生购买 UI。
+- **#2573 独立复核后补严终判**：实际 08 的十臂 `inputObserverCleanup.removed` 全 true，但评估器漏接该字段，离线改 false 仍绿。新增 missing/null/空对象/false/真值字符串五类终判回归，修前均因实际 true、预期 false 而红；终判现要求严格 `removed === true`，不新增或减少 120 条判据。修后四套定向纯测 318/318、0 失败/0 跳过；用新终判只读重算原始 08 仍 120/120，逐臂五类共 50 个变异均只红在目标清理判据并退出 1。浏览器页内采样/清理函数字节未变，原报告未改；不是重新实跑浏览器。本轮正式 `bash scripts/check.sh` 退出 0（175.627 秒、Node 20.13.0），客户端 1462/1462、该入口工具纯测 99/99，五个量具/回归/接线源 SHA 前后无漂移；不冒充新全量构建、服务端测试或浏览器运行。
+- **仍未闭合**：响应诊断仍 140/148、余 8，部分批 exit2/incomplete=true 不洗绿；余路及真实前置见 §0.60。保留原数据库/账号、日志与冻结包，不造伤、造分、改钟、改余额或重复挑战刷条件。微信 runtime、真实支付/实名/渠道、B13 与未决产品规则仍不宣称通过。最后仅量具与回归接线变化，不重建客户端或重跑服务端测试拼接“同轮全绿”；未提交、推送、发布或部署。
+
+证据统一位于 `.tmp-logs/claude-20261129-continuation-fad4c67c/`：`isolated-runtime-prepared-01.actual.json`、`normal-profile-01.actual.json`、`node-pool-consumers-08/runner-result.actual.json` 及 `probe/` 十张截图、`adjacent-runtime-01/result.actual.json`、`hero-backend-guard-baseline-02.actual.json`、`hero-backend-guard-fixed.actual.json`、`observer-cleanup-red-01.log`、`guard-cleanup-green-01.log`、`observer-cleanup-assessment-01.actual.json`、`guard-cleanup-check-01.actual.json`。私密账号与 token 不写入文档。
+
+### 0.62 当前接续（2026-11-29 · #2574）
+
+本节续验已有流亡量具，而非重做发送口；§0.61 与旧轮首红均保留。不在城1普通实例先完成 A 相再碰 B 相城3前置，也不拿旧候选 JAR 的结果替代当前最终 ZIP。
+
+- **隔离输入与真实前置**：自有 18804 / PID55704，绑定进程创建时间、当前会话、独立 memory 新号、原生 preview 启动器、精确最终 JAR SHA `77c3ab5b9cd668df33277351e07611c399a6feb393dc7349283f859c197c38f8` 的字节一致副本、48 项完整配置及量具 SHA `c5aef868e3a27ac0d3e9f169c58207865a7989b1dce2d4f1be8edfa63da5af18`。城级采用3档，六项初始资源逐项等于配置、未设资源加量，四次校时真实3317～3328ms/服务端3324ms，比值1.000451；三项离线资源/城级/双速变异均拒绝。原18801/城1实例、账号、日志与owner未动，不把城3说成自然养成或普通城1通过。
+- **真实正链与预定反证**：本轮 Node20 封装退出0；正控764条PASS/0失败、145次HTTP、两个独立新号，实际建兵营、等待完成后练一兵并等待完成，驻扎成功→6012拒绝流亡且状态不漂移→召回、全军返回→复用失败requestId后成功。A相覆盖流亡后的冷却/免战时间、真实视野，重复请求1002及冷却6011。五次流亡回执依次0/1002/6011/6012/0；A重放和B失败后重试的requestId均逐项核回。764含等待轮询断言，不写成764个独立业务场景。
+- **负控与请求对账**：`WORLD_EXILE_NEGCTL=skip-exile` 预期退出1，实际20条PASS/1失败、4次HTTP、一个独立新号，首红精确为“A 首次流亡后存在契约冷却与免战：nextExileAt=null，peaceUntil=null”；该负控确实没有任何`/world/exile`请求。连同前置7次HTTP共156次intent/response完整配对，4个新号hash互不重叠、无transport-error、无未知写入；只读复核退出0且原报告/日志/journal未改、未新增HTTP。量具及启动器SHA无漂移，上一轮正式check绑定的五个工具源仍相同。
+- **独立审计与本机日志补证分开**：独立审计确认请求配对及业务码顺序，但其只读范围不含私密原日志，不能从只有状态/字节数/body hash的journal独立重数764/0与20/1或确认首红，因此其报告保留`incomplete`，不说成独立全面通过。主线随后仅在本机读取原日志，精确重数两组PASS/FAIL、逐项核对负控唯一FAIL原文与15个关键PASS，产出`exile-reconcile-02.actual.json`中的脱敏标签、原日志SHA与不变性校验；没有新增HTTP，也没有公开私密正文或重写原审计结果。
+- **未做与边界**：只覆盖dev/memory隔离实例的HTTP状态链；未验原生UI、微信runtime、重启持久化、新旧家异址或生产准备度。没有重跑已完成08、武将/月卡，也不把本轮只读复核说成新一轮业务实跑。响应诊断仍140/148、余8，部分批exit2/incomplete保留；不造伤、造分、改钟、改余额或重复挑战刷前置。未提交、推送、发布或部署。
+
+证据位于 `.tmp-logs/claude-20261129-continuation-fad4c67c/`：`exile-runtime-prepared-01.actual.json`、`exile-runtime-01/result.actual.json`、三份`*.requests.actual.jsonl`及正负控日志、`exile-reconcile-02.actual.json`。凭据与原始账号仅留私密原回执，不写入文档。
+
+### 0.63 当前接续（2026-11-29 · #2575）
+
+本节收口发送口接线读数与响应余八条的静态前置，不新增业务HTTP，不重放已完成的08、武将、月卡或流亡。历史响应诊断仍为140/148，旧exit2/incomplete保留；下表不是八条运行时成功证据。
+
+- **发送口与响应覆盖不是一张表**：本会话此前实际运行`node tools/report-client-send-paths.mjs`，读数为156方法、生产零调用点0、测试/探针也未碰0、仅内部调用6；清除`SENDPATHS_*`替身后的正式`bash scripts/check-client-send-paths.sh`退出0。报告器本身永远退0，不能替代正式门。本次未重跑已完成命令；174项客户端TS源与既有冻结指纹相同。更新`客户端发送口缺口清单.md`当前入口，但不把静态0缺口说成156个UI闭环。
+
+| 响应待验端点 | 合法前置与限制 | 当前源码/契约依据 | 本轮结论 |
+| --- | --- | --- | --- |
+| `/army/treat` | 真实伤兵、足够治疗资源且无进行中的治疗 | `ArmyAppService.java:520-558`、`ArmyState.java:520-528` | 未取成功回执；不为样本造伤，不沿用已消失memory账号的伤兵 |
+| `/army/treatSpeedUp` | 合法治疗仍未到期，持有训练加速令；研究令不能替代 | `ArmyAppService.java:562-591`、`ArmyState.java:541-552` | 未取成功回执；购买道具不能替代真实伤兵和治疗队列 |
+| `/stage/sweep` | 同号同关卡真实三星，次数1～10，体力和兵力足够 | `StageAppService.java:296-343` | 未取成功回执；不为采样重复挑战刷三星 |
+| `/tech/speedUp` | 先合法达到主城6、学院1并有研究资源；可先以50金币正常购买研究令、确认到账，再启动研究并在到期前加速；日限20、购买等级门槛0 | `building.json:246-257`、`tech.json:25-38`、`shop.json:54-62`、`TechAppService.java:136-151,228-250` | 给定已核验的城1/城3输入不能仅买令越过学院门槛；“必须原先持有”只是旧量具限制，不是产品规则 |
+| `/battlePass/claim` | 当前赛季真实积分至少150，FREE首档未领 | `battle_pass.json:21-30`、`BattlePassService.java:157-168` | 未取成功回执；付费解锁不能代替免费档积分，不造分或改钟 |
+| `/nation/policy/vote` | 合法非Bot成员、真实本轮提案、自然投票窗、本人未投 | `NationAppService.java:1126-1146`、`Nation.java:1807-1857` | 未取成功回执；`GET /nation/policy`会结税、推进轮次并保存，不拿它当无副作用探测 |
+| `/nation/war/declare` | 合法国主及另一国家、真实赛季窗口、可攻击关系、两国冷却已过且全服无未结束战事 | `role_permission.json:159-166`、`WarAppService.java:324-395`、`CapitalWarWindow.java:25-54` | 未取成功回执；不按当天日期猜窗口，不改钟或用购买代替国家身份 |
+| `/nation/war/goal/claim` | 最近真实战事未作废、全服累计50000击杀达标、本人未领；当前实现先查国籍 | `global.json:1848-1861`、`WarAppService.java:256-287`、`WarStore.java:531-543` | 未取成功回执；不把全服击杀误写成个人积分，也不降低门槛 |
+
+- **领取范围沿用已有待裁项，不重复报新缺陷**：`nation.schema.json:1076-1086`写“全服累计击杀达标后每人可领一次”，应用层仍调用`requireNationOf`。`验收矩阵.md:267`和`收口清单.md:5935-5936`已在2026-10-21区分“非参战国民”与“含无国籍散人的所有玩家”，明确属于口径边界、不是已裁定缺陷。本轮只复核并引用原记录，不修改服务端国籍闸门或客户端入口，不要求重做已有接线。
+- **配置说明不等于现行行为**：`global.json:1861`的历史why仍写“未开工/运行期无人读”，而现有`WarAppService.java:262`确实读取奖励参数。该说明不能据以认定端点未实现；本轮不改冻结的48配置，不把修说明混成业务参数变更。
+- **证据与未做**：静态输入SHA、174项客户端指纹、四份文档字节备份见`.tmp-logs/claude-20261129-continuation-fad4c67c/remaining-eight-prerequisites-01.actual.json`；本批文档门与保全检查另见`remaining-eight-docs-reconcile-01.actual.json`，不借用前一批门结果。八条均未取得本批成功HTTP回执，未运行全量构建/Java/浏览器/微信/真实商户或性能验收；未提交、推送、发布或部署。
+
+### 0.64 当前接续（2026-11-30 · #2576）
+
+原会话停止后在恢复会话继续未完迁都UI，不重试已耗尽的SDK链，不重放08、武将、月卡或流亡；保存原失败与账号证据。原18801/18802/18804在只读核对时已不存活，本轮没有停止、重建或宣称恢复旧memory账号。
+
+- **量具安全与隔离输入**：仅自有18805/PID1372，城16/普通六资源/1×memory、最终JAR `77c3ab5b9cd668df33277351e07611c399a6feb393dc7349283f859c197c38f8`、48配置、冻结340文件逐项绑定；启动前的替换/增项/缺项负测均在首写前退出且不spawn。原生18824根页无脚本，受控入口仍为`/index.html?panel=social`，防预览自动建号；HTTP与WS必须当前后端/本轮身份，所有3xx拒绝并以真实本地Chromium证明第二跳零命中；静态root同时核词法与realpath包含关系。
+- **写入与清理纪律**：每阶段写前持久化意图/归属，读取init的authToken但不进公开fixture；初始200金币只通过服务端claimable等级奖1/2补足500建盟费，不改配置或余额；中断先只读查回、不重放未知写。国家/联盟严格匹配本轮单人归属才解散，浏览器关闭失败不跳过finally，玩家保留。
+- **首轮真实UI原样保留失败**：`positive-01`为46通过/5失败，`accepted=false`，负控未启动；真实迁都、非法坐标6009、丢回执同键1002与回读、窄屏保护/恢复均有实际交互和八图，但194请求中两个被拒只读POST被按方法误报unknown，不能整轮报绿。临时国家与联盟已解散、浏览器已关，首轮账号不重放；`first-ui-failure-reconciliation.actual.json`只读对照原输入SHA与257/286回执，未改原报告。
+- **只读修正与验证边界**：服务端确认`POST /ops/app/version`与`POST /alliance/sync`不写库/不扣资源；仅这两路按本轮playerId、header与合法body放行，不把所有postRead都当只读。版本返回会启用埋点，`/ops/track/batch`在首跳前明确阻断并记录`forwarded=false`，不伪造成功、不开放crash或管理员写口。最新定向98/98、0失败0跳过，含真实本地转发/阻断负测；它们不是游戏UI闭环，后续只用`--run-02`新证据执行真实正负控和新版正式门。
+
+证据位于`.tmp-logs/claude-20261129-recovery-053d6f36/`；当前仍未提交/推送/发布。旧响应140/148、余8与incomplete保留，未验微信设备/真实商户/重启持久化；同输入旧check-03通过不续期为只读修正后的正式门。
+
+### 0.65 当前接续（2026-11-30 · #2577）
+
+原中断的迁都UI验收已在独立新号、同一冻结输入上接续完成；这证明业务接续，不证明宿主502/SUMMARY_BUDGET或网络根因已修复。原SDK耗尽链未重启，未改全局hooks、权限、供应商或凭据。
+
+- **真实正负控**：`post-read-02/positive-02`为55通过/0失败、exit0，实际验证二次确认与改单、迁都145,84、非法X=-1返回6009、丢回执后同requestId重试1002且权威回读146,85，以及375×812保护和恢复。`negative-skip-migrate-02`为33通过/1预期失败、exit1，`verified=true`，精确首红“迁都未提交”，迁都请求和回执均0；不是忽略其他失败后算绿。
+- **逐请求与清理**：两臂194和177个意图各有唯一终态，未知写/在途请求均0；各臂国家和联盟各解散一次、均HTTP200/code0，之后国家回读13000，fixture确认归属均已清，玩家保留且浏览器已关。正控四个浏览器迁都请求含丢回执重试，另两条route-fetch只是转发记录，不算额外独立业务写。原`positive-01`的46/5、`accepted=false`及suite/journal/fixture三份SHA逐字节保留，不重放首轮账号。
+- **冻结输入与正式门**：修正后`check-04`实际退出0，客户端1462/1462、工具186/186，均0失败0跳过；定向98/98仍为独立回归证据。最终JAR `77c3ab5b9cd668df33277351e07611c399a6feb393dc7349283f859c197c38f8`、48配置和340文件逐项现核无漂移，量具源指纹与正式门一致；原产物manifest为`20f4bea5…`，排序文件对摘要为`c5b89691…`，两种序列化口径不直接混比。独立文件版终判退出0；12张新图已逐张查看、两张关键图已交付，最终档案四门凭据另见`final-document-gates.actual.json`。
+- **不作空真或越界结论**：每臂两路绑定新号的只读POST均HTTP200/code0；游戏UI埋点请求实际为0，不能把空请求集合当“实际阻断成功”，其抑制分支仅由98/98独立本地转发/阻断回归覆盖。旧140/148、余8与incomplete保持原值；未新增Java全套、新headless构建、微信设备、真实商户、性能或重启持久化验收，不造伤兵/积分/战果/时窗，不擅改产品规则。
+- **运行归属与下一入口**：自有18805/PID1372和18824/PID50268最后只读核回仍在127.0.0.1监听，保留新号memory，不为释放端口清账号；原18801/18802/18804本轮未停止或重建，不冒称旧memory进度已恢复。当前迁都恢复项无待执行UI动作；后续先看§0.63真实前置与原同号归属，不重放已完成08/武将/月卡/流亡或`--run-02`，不从旧任务卡另起无关工作。
+
+主要凭据：[迁都套件](.tmp-logs/claude-20261129-recovery-053d6f36/post-read-02/capital-ui-suite.actual.json)、[独立终判](.tmp-logs/claude-20261129-recovery-053d6f36/post-read-02/capital-ui-final-reconciliation.actual.json)、[正式门](.tmp-logs/claude-20261129-recovery-053d6f36/safety-check-04.result.actual.json)。现行队列、收口清单#2577与§四同步；未提交、推送、发布或部署。
+
+### 0.49 当前接续（2026-11-13 · #2538）
+
+- 本格：把 `POST /hero/levelUp` 与 `POST /hero/starUp` 从「没有任何探针碰过」变成 14 条判据的真链路。它们是六种养成里唯一「按道具逐种消耗、并把实际消耗原样回给客户端播动画」的那两条（`HeroGrowResp#consumed`），坏掉时屏幕上不会有任何错：经验书吞了却没升级、碎片扣了星没涨、或非经验书也能喂进去。
+- 新增 `tools/verify-hero-grow-runtime.mjs`（纯 HTTP、两真号）：`/ops/mail/send`（dev 限定）发 `item_hero_exp_l` ×5 与 `item_mat_hero_frag_ssr` ×40 → 领取 → 喂经验书（`expItems` 逐种消耗）→ 断言 code 0、等级真涨、`consumed` 与喂进去的一致、背包真的少了 5 本 → 另一号碎片不足升星被拒 → 碎片够的号升星 code 0、星级真涨、碎片真的少 40 片；另加 `expItems` 为空被 `1001` 拒、非经验书（铁）被拒且不是 5xx、拒绝带可读说明。
+- 现跑：绿 `=== 武将养成：14 通过 / 0 失败 ===`（`D:/Java/maven/logs/hero-grow-2538b.log`）；负控 `HERO_GROW_NEGCTL=skip-levelup` ⇒ `10 通过 / 4 失败`（`hero-grow-negctl2-2538.log`，红在 code 0、等级涨了、consumed、书少了 5 本）。
+- **负控第一版是假的控制**：只断言「空 `expItems` 被拒」——那一支本来就会通过，等于什么都没验；改成「不喂经验书但照旧跑同一批断言」后才有红。这条已写进探针头注，与 `assertion-discipline` 的「负控要认到具体那一条」一致。
+- 覆盖面：`check-probe-endpoint-coverage.sh` 默认上限 5 → **3**；现跑 `绑定 147 / 探针 156 / 有驱动 144 / 无驱动 3（上限 3）`，只剩 `/pay/card`、`/pay/card/claim`（支付域，需裁决）与 `/world/exile`。
+- **未做**：`starUp` 只覆盖「碎片够/不够」两相，未覆盖满星后再升、觉醒与技能升级；经验书只喂一种（`expItems` 多种合并消耗未覆盖）；真机未验。
 ### 0.48 当前接续（2026-11-13 · #2537）
 
 - 本格：把 `POST /rally/squad`（小队集结）从「没有任何探针碰过」变成一条 19 条判据的真链路。它是三项集结里唯一「发起人必须自带兵力」的那条（`SquadRallyReq#troops` 必填），也是权限位 `perm_squad_start_rally`（队长/副队可、普通成员不可）唯一真正生效的入口。
@@ -1119,9 +1296,11 @@ B13 验收 8「国家集结 50 人门槛」进不去。
             本包 §二·补·一 那条 node 脚本（emoji 必须 `codePointAt`）就是现成的计数入口；
       V23-d 可选加固：把「矩阵 ✅ 计数 / 上线清单 [x] 计数 / 本包 §二·补·一 三个数字」做成一道轻量门
             （仿 `check-doc-counts.sh` 的形状：文档声明值 vs 现跑值不一致即红），加门就要同批改 AGENTS.md 的道数。
-验收：① `bash scripts/check-checklist-table.sh` 退 0；② `git diff --numstat -- 收口清单.md` 删除数为 0；
+验收：① `bash scripts/check-checklist-table.sh` 退 0；② `bash scripts/check-checklist-append-only.sh` 退 0；
       ③ 改完重跑 §二·补·三 那批命令，D 组表里每一条的"现跑真值"与文档文字一致（逐条给读数）；
       ④ 若做 V23-d：植入一个假数字（改文档声明值）必须让门红，还原后绿 —— 不能只报聚合数。
+      2026-11-28 更正：② 原“git diff --numstat 删除数为 0”会把合法行尾补注误报成删改；
+      只增不删以 HEAD 非空行前 60 字符仍在的内容门为准，表格等宽/行尾竖线另由①验证。
 禁止：为了让数字好看删条目；把「历史叙述」当「现行断言」改（子代理报告里这类误报出现过，逐条自己读产生它的那一段）；
       顺手改与本条无关的台账行。
 ```
@@ -8953,3 +9132,36 @@ TEST_EXIT=0
 | #2535 写接口拒绝面 | `fe43b42e` | 绿 `33 通过 / 0 失败`；负控 `expect-zero` ⇒ `32/1`；门 `有驱动 140 / 无驱动 7（上限 7）` | `D:/Java/maven/logs/write-guards-2535b.log`、`write-guards-negctl-2535.log` | 不证明 happy path；`/hero/levelUp`、`/hero/starUp`、`/pay/card`、`/pay/card/claim`、`/social/helpAll`、`/rally/squad`、`/world/exile` 仍无驱动 |
 | #2536 一键帮助 | `23ab71c8` | 绿 `23 通过 / 0 失败`；负控 `skip-help` ⇒ `19/4`；覆盖面 7 → 6；`GATE=0` | `D:/Java/maven/logs/social-help-2536d.log`、`social-help-negctl-2536.log` | 只覆盖联盟互助；小队互助与余 6 条无驱动路径未验 |
 | #2537 小队集结 | `ae771f8c` | 绿 `19 通过 / 0 失败`；负控 `no-troops` ⇒ `10/9`；覆盖面 6 → 5；`GATE=0` | `D:/Java/maven/logs/rally-squad-2537g.log`、`rally-squad-negctl-2537.log` | 出发合并那一相未覆盖；副队发起档未造；真机未验 |
+| #2538 武将养成 | `SHA_PLACEHOLDER` | 绿 `14 通过 / 0 失败`；负控 `skip-levelup` ⇒ `10/4`；覆盖面 5 → 3；`GATE=0` | `D:/Java/maven/logs/hero-grow-2538b.log`、`hero-grow-negctl2-2538.log` | 多道具合并消耗、满星/觉醒/技能未覆盖；真机未验 |
+| #2539 批量经验书失败吞前项（2026-11-28） | 未提交（本轮未授权提交） | 修前四条全部红：`4 / 4 / 0 / 0`，预期剩 2 本、实剩 1 本；整批纳入退款保护后 `HeroGachaEndpointTest` 全类 `34 / 0 / 0 / 0`；自有普通后端真 HTTP `79 / 0`，跳过升级负控 `73 / 6`，退出码 0 / 1，含混合/重复条目、失败退款和同键重放守恒 | `.tmp-logs/claude-20261128/hero-atomicity-red.log`、`hero-atomicity-green.log`、`hero-grow-live.log`、`hero-grow-negctl.log`；对应 Surefire XML | 最终全量门禁待验；任意持久化失败的事务回滚不在本格证明范围；真机未验 |
+| #2540 现行入口与 V23 判据纠偏（2026-11-28） | 未提交（本轮未授权提交） | 服务端本轮 `3777 / 0 / 0 / 0`；文档形状及 9 条自测、只增不删、`git diff --check` 均退 0；保留历史 RED，不再把已实现能力列成下一件开发 | 本节 §0.50；`.tmp-logs/claude-20261128/server-full.log`、`docs-initial-gates.log`；CC §8.9.1、上线清单支付父项 | 最终客户端、产物与真实运行回归待验；支付父项未勾；外部设备/渠道/容量与产品裁决不在本格完成范围 |
+| #2541 迁都接线与恢复边界（2026-11-28） | 未提交（本轮未授权提交） | typed API 到国家迁都页签已接通；新增恢复与乱序 8 例修前 7 红、1 正控通过，修后 AppRoot 全类 223 通过、0 失败、0 跳过，两套类型检查退 0；成功/未知写后新读权威状态，不按 serverNow 伪造版本、不把未知当成功、不新键自动补写 | `client/assets/scripts/game/session/AppRoot.ts`；`client/tests/AppRoot.test.ts`；`.tmp-logs/claude-20261128/capital-recovery-red.log`、`capital-recovery-green.log`；收口清单 #2541 | 三条已复现缺陷已有修复与定向读数，独立反向复核仍在途；HTTP、Cocos 最终产物、真实输入焦点/布局/浏览器未验，223 不能替代这些判据；未做真实微信设备 |
+| #2542 迁都最终产物与运行收口（2026-11-29） | 未提交（本轮未授权提交） | web-mobile 构建退出 0 且 missing or invalid=0、showFPS=false；迁都浏览器正控 37/0；Node20 check.sh 客户端 1462/1462、量具 103、动作覆盖 92/92、dead callbacks 156/156；test.sh 服务端 3777/0/0/0；双批 96/92/0/4、BATCH_EXIT=2 为 PREREQ；公告 11/0；真仗 43/0/2 | capital-ui-final.log 与 00-nation-entry.png 至 07-capital-restored.png；webmobile-build-final.log；check-node20-after-dead-callback-fix.log；test-final.log；D:/tmp/probe753/batch-dual.log；notice-hotupdate.log；D:/tmp/probe-verify-war-real-battle.mjs.log | season coin、world target、真实围城完整结算仍未验；外部支付/设备/实名/渠道、B13-9 容量准入及 V24 Q9 等产品裁决阻塞；未提交 |
+| #2543 公告批跑变量分流（2026-11-29） | 未提交（本轮未授权提交） | 正式 runner 不再把后端 URL 注入数字型 BACKEND_PORT，也不将其识别为页面端口；8 组变量夹具及 2 份真实探针自测退出 0，旧逻辑负控退出 1 并命中公告端口误识别断言；正式单份批跑尝试 1、通过 1、失败 0、未验证 0，公告 11/0、批跑退出 0；生产正则 12/0、normal/boost/war 路由 16 例均通过 | `.tmp-logs/claude-20261129/runner-env-routing-check.log`、`runner-env-routing-negative.log`、`notice-batch.log`、`notice-batch-exitcodes.txt`、`notice-batch/probe-verify-notice-hotupdate.mjs.log`；截图 `notice-batch-evidence/before-hotupdate.png`、`after-hotupdate.png` | 未放宽探针排除、PREREQ 或退出码规则；修后最终静态门与新产物回归在途；season/world/war 的隔离前提继续自建核验，不能仅因没有现成实例就记为必须用户参与；未提交 |
+| #2544 赛季币真实结算兑换（2026-11-29） | 未提交（本轮未授权提交） | 真实 Claude Desktop session/host 归属兼容；自有 memory 普通 1× 新 UID，正常升级上榜、真实结算 10000 币、重复不重发，浏览器买赛季加速令扣 100、余额 9900、背包加 1、限购不重扣；47 通过/0 失败，探针与 runner 退出 0，sourceShaDrift=0 | `.tmp-logs/claude-20261129/season-shop-runtime/result.actual.json`、`runner-result.actual.json`、`earned.png`、`spent.png` | 不直接发币、不复用旧账号，不代表微信设备、真实商户、生产结算或持久化容灾；未提交 |
+| #2545 配置离线恢复与领域拒绝（2026-11-29） | 未提交（本轮未授权提交） | create/verify/restore 拒覆盖并恢复至新目录；48 表 681301 字节相等、纯测 26/26；Java17 生产加载良性退出 0、负值 attack 与缺失外键各退出 23；两坏副本哈希完整性仍为 0；恢复目录普通 1× 新实例 HTTP 13 判据/6 请求通过，含业务拒绝与真实 404 | `scripts/tools/config-snapshot.py`；`.tmp-logs/claude-20261129/owned-runtime/config-domain-verify/summary.actual.json`、`config-restored-http/result.actual.json`；manifest SHA256=66074e913a681acda971ef10646a92b6951b6e0424511e48b4bcbd910ba62411 | 完整性不代替领域/外键校验；数据库迁移和生产上一版回滚未验，回滚父项仍未勾；未提交 |
+| #2546 军队行池构造复用因果 A/B（2026-11-29） | 未提交（本轮未授权提交） | 最终产物、同设备/UID 与输入、真实 pointer 各六轮；normal 预热后 created=6、factory=0，disabled 真实销毁退还行并清绑定，第六轮 created=129、factory=123；18 项因果与清理判据全部通过，退出 0、输入无漂移；相关量具纯测 133/133、0 失败、0 跳过 | `tools/verify-node-pool-ab-runtime.mjs`；`.tmp-logs/claude-20261129/node-pool-ab-01/node-pool-ab.json`、`normal-cycle-6.png`、`disabled-cycle-6.png`；`final-tools-tests.log` | 仅 ArmyPanelView 构造复用，heapGcBenefit=false、fpsBenefit=false，不代表地图等所有池消费者/GC/安卓收益；父项未勾；未提交 |
+| #2547 地图三类目标最终产物正负控（2026-11-29） | 未提交（本轮未授权提交） | 保留 init/token、战略格 SCOUT 规则拒绝与中文名后缀首红；同号合法邻格 SCOUT 揭雾、原 1 兵回收无在途；真实 pointer 关闭离线弹层并选 CAPITAL/GATE/FORTRESS，中文名精确断言、无裸 ID、pageErrors 为空；正控退出 0，wrong-caption 负控退出 1 且命中目标中文名；340 产物文件与源 SHA 漂移均 0 | `.tmp-logs/claude-20261129/world-target-static-final.actual.json`、`world-target-static-02/capital_center.png`、`gate_north.png`、`fortress_ne_1.png`、`world-target-static-caption-negative/failure.json` | 未改数据库/迷雾/兵力；仅目标展示与选择，不代表攻占、真实围城完整结算或微信设备；未提交 |
+| #2548 动作响应真实字节扩采（2026-11-29） | 未提交（本轮未授权提交） | opt-in 六字段旁路采样，五探针正常汇总自然退场；三批 11 份全部退出 0，共 762 条/702 成功，最大 19682B 小于 20480B；普通 9845 与高等级 9854 都为 1× 但不跨实例导入，源 SHA 无漂移、各项 incomplete=false；正式静态门退出 0、客户端 1462/1462，量具纯测 133/133、0 失败、0 跳过 | `.tmp-logs/claude-20261129/response-metrics-02/`、`response-metrics-03-guards/`、`response-metrics-04-boost1x/` 各 `result.actual.json` 与六字段 jsonl；`final-check-after-sampling.log`、`final-tools-after-sampling.log`；空闲端口启动前首红与忙闲反证在 `owned-runtime/perf-port-preflight.actual.json` | 600 秒浏览器性能在途；148 绑定路径全部覆盖、其余池消费者/GC、release 最终包未验；debug 首包 WARN 不证明发布预算；不勾 payload 父项；未提交 |
+| #2549 普通性能终态与后续响应扩采（2026-11-29） | 未提交（本轮未授权提交） | 普通 1× 600 秒最终产物浏览器：首屏 2530ms、heap 峰 43.9MB、末尾 41.2MB、同实例成功 706/拒绝 42、48/148 路、最大 19682B，退出 0，source/build/metric 漂移 0；五批 13 探针 811/738，普通 397/350、高等级 414/388，Node 跨实例并集 66、连同浏览器 88/148，仅作差集调查 | `.tmp-logs/claude-20261129/perf-normal-01/result.actual.json`、`probe.actual.json`；`response-metrics-05-gacha/`、`response-metrics-06-nation/` 各 `result.actual.json`；§0.54 | 仍余 60 条路径未量；不把跨实例并集合成性能通过、不把 32 最低门当全部覆盖；桌面 headless 不代替微信设备/GC；抽卡量具本身无完整断言门；#139 弱网提示裁决边界未改；未提交 |
+| #2550 原 50 账号真实围城长跑终态（2026-11-29） | 未提交（本轮未授权提交） | 自有 memory、100× 服务时钟、真实 50 新 UID 与联盟 30+20，正常训练争四关后实际进入 SIEGE，再以原战事非作废 SETTLED；WAR 榜 myRank=1、myValue=12403，48/0/0，probe/runner 退出 0、源漂移空，耗时 4061.35 秒 | `.tmp-logs/claude-20261129/owned-runtime/war/probe-01/probe.log` 的 REAL_SIEGE_ENTERED 与结算/WAR 断言；`runner-result.actual.json`；冻结 JAR SHA256=06adc925aff0a7d37c9741d5d97dfa1cd886f47ddbf23bc0b4afb78e2b5b2c96 | 不再等待已完成批次；5400 秒配置通过提速服务时钟推进，不代表普通 1× 墙钟、生产容量、真实玩家对战或 B13-9；未提交 |
+| #2551 活动与聊天业务重复 I/O（2026-11-29） | 未提交（本轮未授权提交） | 活动快照读库移出共享热更锁，锁内代数校验并覆盖相同历史 fence、不缓存、保留三次 CAS；EVENT 只由真实监听器累计后单写；聊天 limit+1 单取窗、截页后拉黑过滤且不补满；新增 12 条行为判据，定向及相邻 Maven 351/0/0/0、源 SHA 漂移空，git diff --check 退出 0 | `server/game-web/src/main/java/com/ironoath/web/activity/ActivityRuleHistory.java`、`ActivityLedger.java`、`service/SocialAppService.java`；`.tmp-logs/claude-20261129/io-targeted-result.actual.json`、`io-targeted.log` | 当前运行实例仍是旧冻结 JAR，尚未说宿主已加载；需新 JAR 真实 HTTP、最终全量门禁；未把 Spring MVC 同步 Mongo 改成异步，不勾主线程无同步 I/O 父项；其余业务需按路径审查；未提交 |
+| #2552 I/O 新候选实跑与 Playwright 实际 body 采集（2026-11-29） | 未提交（本轮未授权提交） | 独立普通 1× 候选已核 PID/归属/1472 Java 源与生产 class，真实 HTTP 6 判据含 404；社交 306/0/0、签到 26 判据及截图通过；34 项采集器独立复测通过，本批 206 条/187 成功、max17971B、incomplete=false、源漂移空 | `.tmp-logs/claude-20261129/io-basic-http.result.actual.json`、`response-metrics-07-io/result.actual.json`、`signin-ui/readings.actual.json` 与截图；`playwright-response-metrics-parent-tests.log`；JAR SHA256=1838090fdc6624b3ac2354429ac0c2c56b1a959734661594fbff444c434f7e02 | 仅该候选已加载，不含随后热更提交顺序修复；无跨周墙钟/原生窄屏/微信设备验证；仅存六安全字段，不把 fulfill 夹具当实际成功 body；未提交 |
+| #2553 真实响应并集扩至 100/148（2026-11-29） | 未提交（本轮未授权提交） | 新增排行榜/真实新手/训练队列/国家集结四份均退出 0；八批共 19 份、1365 条/1268 成功、max19682B 小于 20480B，各项无 incomplete 或源漂移；普通 487/440、高等级 1× 672/641、I/O 候选 206/187 | `.tmp-logs/claude-20261129/response-metrics-08-rank-guide/result.actual.json`、`response-metrics-09-queues/result.actual.json`、`response-metrics-aggregate.actual.json`；批次路由并集 93/148，加普通性能浏览器为 100/148 | 仍余 48 条未量，继续合法前置差集；跨实例并集只调查，不能合成同实例性能绿，32 是最低门而非全部覆盖；payload 父项仍未勾；未提交 |
+| #2554 热更被拒候选不应污染持久活动历史（2026-11-29） | 未提交（本轮未授权提交） | 单表较后/全量其他表守卫拒绝两反例，修前 13 测/2 失败；新增唯一终端持久守卫，全部只读校验通过后、配置发布前才 capture，同表重建替换且拒绝第二张表写者；修后相邻 545/0/0/0、源漂移空，保留三次 CAS 及 fence | `.tmp-logs/claude-20261129/reload-history-before-fix.actual.json`、`reload-io-targeted-result.actual.json`；`server/game-config/src/main/java/com/ironoath/config/ConfigRegistry.java` 与 `server/game-web/src/main/java/com/ironoath/web/activity/ActivityRuleHistory.java` | 尚需独立反证、最终新包真实热更与完整门禁；不宣称 Mongo 未知写回执可跨存储事务回滚，不实现多持久域半提交；未提交 |
+| #2555 共享表身份 fence 与最终新包真实热更（2026-11-29） | 未提交（本轮未授权提交） | 组件重建后旧在途读修前 1 测/1 失败，改共享 rawTable 对象身份 fence 后相邻 546/0/0/0；官方 build.sh 退出 0、服务端 3797/0/0/0、客户端 1462/1462、403 新鲜套、五模块 class 差异 0；最终独立 1× 实例 62 判据/23 请求通过跨表否决、新号历史未污染、旧号承诺、新规则及恢复/404，48 表逐字节恢复、2169 源输入和 JAR 无漂移 | `.tmp-logs/claude-20261129/history-rebuilt-before-fix.actual.json`、`history-rebuilt-targeted.actual.json`、`full-after-shared-fence.actual.json`、`final-candidate/result.actual.json`、`final-reload-http-01/result.actual.json`；JAR SHA256=998ededb1da9435b918b37657df6347b0cf962412cbaf48585207297f419a45a | 仅自有 memory、普通 1× 新 UID；独立静态反证不代替运行；未知 Mongo 写回执/独立注册表在途并发未由 HTTP 证明，不动旧同号服务；未提交 |
+| #2556 九份合法动作补采与 111/148 差集（2026-11-29） | 未提交（本轮未授权提交） | 新普通七份、高等级 1× 两份全部退出 0，553 条/544 成功；十批 28 探针累计 1918 条/1812 成功、max19682B，Node 路径 108、加浏览器 111/148、余 37，incomplete 和源漂移均空 | `.tmp-logs/claude-20261129/response-metrics-10-normal-remaining/result.actual.json`、`response-metrics-11-boost1x-remaining/result.actual.json`、`response-metrics-aggregate-12.actual.json`；分母来自 `scripts/lib/endpoint-paths.js` | 只六字段 actual body，保留空体/失败；跨实例并集仅调查，不混作普通性能通过；37 路继续合法前置，payload 父项不勾；未提交 |
+| #2557 微信 release 最终包构建和预算（2026-11-29） | 未提交（本轮未授权提交） | 清 ELECTRON_RUN_AS_NODE、COCOS_DEBUG=false，build-wechatgame.sh 退出 0；345 文件/7383016B，debug=false、urlCheck=true、横屏、freshGameJs=true、源漂移空；首包 2.86MB 小于 4MB，整包 7.04MB | `.tmp-logs/claude-20261129/wechatgame-release-input.actual.json`、`wechatgame-release-result.actual.json`；旧 debug 345 文件已先备份，最终产物 SHA 和预算原文随回执保留 | 只本地测试 AppID，未发布；微信模拟器/设备和最终包真实 boot 未验，Cocos 内部 36 不作成功判据；未提交 |
+| #2558 其余池量具假绿反证与真实导航首红（2026-11-29） | 未提交（本轮未授权提交） | 活动倒计时必须实际 API/请求区间/生产单位粒度/窗口锚点，同名活动标签须和模型一一对应；两组先红后修，相关纯测 154/154、0 失败/0 跳过；真实十臂即时导航断言失败，已保存启动层、实际事件记录和失败截图，源/340 产物未漂移 | `.tmp-logs/claude-20261129/node-pool-clock-before-fix.log`、`node-pool-unique-labels-before-fix.log`、`node-pool-navigation-tests.log`、`node-pool-consumers-01/`、`node-pool-consumers-02/`；`tools/lib/node-pool-consumers.mjs` 与真实 runner | 不能把几何 verified、154 纯测或无 API 错误当实际导航/六池通过；同号独立输入诊断在途，不盲重放十臂、不造业务状态；GC/真机父项不勾；未提交 |
+| #2559 Scene 输入宿主与异步 Guide 两层根因（2026-11-29） | 未提交（本轮未授权提交） | 无 UITransform 的 Scene capture 改 Game 宿主与对应解绑，两目标反证先红后修、155/155；03 无 pageErrors 但真实 GuideMask 抢触摸，pointer 前改 API settle 后隐藏并断言 Guide 不激活；Guide 目标修前 1 失败/100 跳、修后三套 162/162、0 失败/0 跳过、语法门退出 0 | `.tmp-logs/claude-20261129/node-pool-input-host-before-fix.log`、`node-pool-guide-before-fix.log`、`node-pool-guide-after-fix.log`、`node-pool-consumers-03/probe/node-pool-consumers.json` 和失败截图；`tools/lib/node-pool-consumers.mjs`、`tools/verify-node-pool-consumers-runtime.mjs` | 04 原普通 1× 同 UID/340 产物真实验收在途，保留导航后置断言；隐藏观察层不代表引导进度通过，纯测不代表六池因果/GC/真机；未提交；本轮追注：04 已退出 1/941.4 秒，两次导航后置断言均真，bag 两臂首次就绪等待超时且 warmups/cycles 为空；其余四组各两臂已有 2 预热/6 轮但完整判据待核，sourceShaDrift=[]/buildShaDrift=false，首红保存在 `node-pool-consumers-04/`，独立只读诊断中 |
+| #2560 轻量 11 路成功 body 与部分批独立汇总（2026-11-29） | 未提交（本轮未授权提交） | 高等级 1× 合法道具/养成/搜索链 79 body/79 成功，15 verified/3 not-verified/0 failed、max6757B，source/input 漂移空；device 首 POST 前原子私密保留、成功后保存 auth，四项无 HTTP 保留判据通过；五个损坏样本/漂移反证拒绝后，诊断观察 1997/1891、122/148、余 26、max19682B | `.tmp-logs/claude-20261129/response-metrics-remaining-light-01/result.actual.json`、`response-metrics-aggregate-13.actual.json`；§0.57；完整十批 28 份仍为 1918/1812，原部分批 exit2/incomplete=true 未改 | 研究三路缺真实学院，原账号留作合法接续；不放宽完整批门、不跨实例合成性能绿，payload 父项/余 26 路/微信设备未验；未提交 |
+| #2561 联盟七路合法终态与129/148差集（2026-11-29） | 未提交（本轮未授权提交） | 原高等级1×实例七真实UID、七阶段129断言全真；正常三档捐22400→研究1000后Lv9/fund21400→扩容20000后fund1400/cap50，角色/转让/离盟及小队退出真实核回；158 body/158成功/max4285B，exit0/incomplete=false、输入漂移空；增量2正8负通过后诊断2155/2049、129/148、余19、max19682B | `.tmp-logs/claude-20261129/response-metrics-alliance-01/result.actual.json`、`response-metrics-aggregate-14.actual.json`；完整11批29份2076/1970，旧部分批79/79保持exit2/incomplete=true | 不重启原9854同号memory；跨实例/版本只差集调查，不合成普通600秒性能绿；余19路、payload父项与微信设备未验；未提交 |
+| #2562 六池空包与详情行隐藏倒计时反证（2026-11-29） | 未提交（本轮未授权提交） | 04完整判据96/118、bag19红/quest3红；空包已加载明确拒绝但保未加载等待，有详情合法remainingText在真实API时钟/窗口验证后归一、可见详情映射不改；两目标先红2失败/101跳，修后164/164、0失败0跳及语法门0；正常货架准备源2正2负通过、无HTTP | `.tmp-logs/claude-20261129/node-pool-consumers-04/`、`node-pool-loaded-bag-details-before-fix.log`、`node-pool-loaded-bag-details-after-fix.log`、`node-pool-consumers-05.log`；原号缺SPEEDUP/RESOURCE才按实际GOLD货架买，预算40+10金，未知回执只读查回不重放 | 05原普通1×/原UID/340产物真实十臂已提交后台、结果待回执；不把纯测或购物计划当实际成功，六池因果/GC/微信设备仍未验，首红保留；未提交 |
+| #2570 精确最终包普通档真实启动（2026-11-29） | 未提交（本轮未授权提交） | 原生preview自有18801，最终JAR77c3ab5b/48配置/340产物与1931源/218元数据绑定；城1及六项初始资源逐项匹配配置，四次校时真实3330～3357ms、服务端3338ms，三项离线变异拒绝、缺路由404 | `.tmp-logs/claude-20261129-continuation-fad4c67c/isolated-runtime-prepared-01.actual.json`、`normal-profile-01.actual.json`；§0.61 | 新memory号不是恢复旧号，保留旧DB/端口与Docker；离线负控不算提速实例实跑，微信/商户/生产容量未验；未提交 |
+| #2571 六池08真实十臂与截图（2026-11-29） | 未提交（本轮未授权提交） | exit0、120/120，各臂2预热6测量，1380次点击有后态；normal测量无新建且复用、disabled按acquire新建；8实际页面生产销毁及两引擎帧终清理，十张截图已查看，十臂业务写记录0，浏览器/临时预览已关，输入SHA无漂移 | `.tmp-logs/claude-20261129-continuation-fad4c67c/node-pool-consumers-08/runner-result.actual.json`、`probe/`十张配对图；§0.61 | 06旧绿与07首败保留，共享臂复制回执不说十次独立销毁；浏览器守卫不是全实例审计，不外推heap/GC/FPS、微信或独立JVM类加载；未提交 |
+| #2572 武将loopback守卫与最终JAR相邻正负链（2026-11-29） | 未提交（本轮未授权提交） | 仅纯HTTP loopback且fetch禁重定向；离线首红2/19、修后19/19且外网0，持久测试接入check；最终普通实例武将79/0与负控73/6、月卡551/0与负控102/1，退出0/1/0/1，真实请求95/95/130/25，未知回执空 | `.tmp-logs/claude-20261129-continuation-fad4c67c/hero-backend-guard-baseline-02.actual.json`、`hero-backend-guard-fixed.actual.json`、`adjacent-runtime-01/result.actual.json`；§0.61 | 全部用子进程新号，不把fake offer/dev callback当商户支付/原生UI通过；不重放已完成写入；未提交 |
+| #2573 观察器移除终判首红与50变异（2026-11-29） | 未提交（本轮未授权提交） | removed严格true，五类先红5失败/227选择性跳过；修后四套318/318零失败零跳过，原08只读重算120/120、逐臂50变异只红目标清理并exit1；正式check exit0/175.627秒、客户端1462/1462/工具99/99，五源SHA无漂移 | `.tmp-logs/claude-20261129-continuation-fad4c67c/observer-cleanup-red-01.log`、`guard-cleanup-green-01.log`、`observer-cleanup-assessment-01.actual.json`、`guard-cleanup-check-01.actual.json`；§0.61 | 08实际字段全true，不误报发生泄漏；页内采样/清理函数及原报告未改，是离线重算而非浏览器新跑；未做新全量构建/Java/真机，不拼同轮全绿；未提交 |
+| #2574 精确最终JAR流亡HTTP正负控（2026-11-29） | 未提交（本轮未授权提交） | 自有18804/城3/普通资源/1×memory、最终JAR77c3ab5b副本/48配置及源/PID绑定；正控764/0、145次HTTP、两新号；skip-exile20/1预期exit1、4次HTTP、零流亡请求；含前置156请求全配对、四新号互斥、无未知写，五流亡回执0/1002/6011/6012/0且同requestId重放/重试核回 | `.tmp-logs/claude-20261129-continuation-fad4c67c/exile-runtime-01/result.actual.json`、三份请求journal、`exile-reconcile-02.actual.json`；§0.62 | 764含轮询，不等于独立场景数；不冒充城1自然进度，原城1实例与账号未动；未验原生UI/微信/重启持久化/新旧家异址，响应余8及旧incomplete保留；未提交 |
+| #2575 余八条合法前置与发送口索引复核（2026-11-29） | 未提交（本轮未授权提交） | 静态核回8路业务前置、174项客户端源不漂移、0新增HTTP；此前实际发送口156方法/生产缺口0、正式门exit0，本批不重跑已完成命令；领取范围沿用2026-10-21旧待裁记录 | `.tmp-logs/claude-20261129-continuation-fad4c67c/remaining-eight-prerequisites-01.actual.json`、`remaining-eight-docs-reconcile-01.actual.json`；§0.63及发送口清单当前入口 | 八条未获本批成功回执；未改国籍权限、冻结配置或业务规则，不洗绿旧140/148与incomplete；未验全量构建/Java/原生UI/微信/真实商户/性能，未提交 |
+| #2576 恢复量具安全与首次真实UI首红（2026-11-30） | 未提交（本轮未授权提交） | 分阶段写前归属、合法奖补足建盟、严格解散finally；根页待命、HTTP/WS/根目录约束、3xx零第二跳、冻结340首写前对比；最新定向98/98、0失败0跳过；首轮46/5与194请求均终结、临时归属已清及浏览器已关原样保留，两个被拒只读POST误分类另只读核回 | `.tmp-logs/claude-20261129-recovery-053d6f36/safety-tests-04.log`、`frozen-input-preflight-tests.actual.json`、`first-ui-failure-reconciliation.actual.json`、`positive-01/`；§0.64 | 只读POST仅两路且绑新号，埋点首跳前阻断不伪造成功；本次修正后的正式门与真实UI正负控仍待回执，原18801/18804不存活且本轮未重建，不把旧check或离线测试当UI绿；未提交 |
+| #2577 迁都UI真实正负控与独立终判（2026-11-30） | 未提交（本轮未授权提交） | 正控55/0、exit0；skip-migrate负控33/1、预期exit1且verified=true，精确首红“迁都未提交”、迁都请求/回执0；194与177意图各有唯一终态、未知/在途0，各臂临时国家与联盟均解散、浏览器已关、玩家保留；check-04退出0、客户端1462/1462、工具186/186均0失败0跳过，冻结JAR/48配置/340文件与量具源SHA现核无漂移，12张新图已查看 | `.tmp-logs/claude-20261129-recovery-053d6f36/post-read-02/capital-ui-final-reconciliation.actual.json`、`capital-ui-suite.actual.json`、`safety-check-04.result.actual.json`、`final-document-gates.actual.json`；§0.65与队列同步 | 首轮46/5与accepted=false及三份原始SHA保留；四个浏览器迁都请求含丢回执重试，两条route-fetch仅转发，不另算业务写；UI埋点实际0、阻断分支仅独立98/98回归覆盖；旧140/148余8/incomplete及Java全套/新构建/微信/商户/性能/重启持久化未验，不重建旧memory账号、不重放旧批次；未提交 |

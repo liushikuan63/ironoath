@@ -25,6 +25,8 @@ import path from 'node:path'
 import { createRequire } from 'node:module'
 import { chromium } from 'playwright'
 import { startPreviewServer, BAKED_HTTP } from './lib/preview-server.mjs'
+import { measureResponseBody, createResponseRouteMatcher, parseResponseMetrics,
+  summarizeResponseMetrics, UNMATCHED_RESPONSE_ROUTE } from './lib/response-body-metrics.mjs'
 
 const require = createRequire(import.meta.url)
 /**
@@ -32,7 +34,7 @@ const require = createRequire(import.meta.url)
  * 覆盖率的分子分母必须出自同一处，否则量具报的"80 条里量到 N 条"和卡口说的端点数会对不上，
  * 而对不上的时候没人知道该信谁。
  */
-const { clientBoundPaths } = require('../scripts/lib/endpoint-paths.js')
+const { clientBoundPaths, serverPaths } = require('../scripts/lib/endpoint-paths.js')
 
 const ROOT = path.resolve('client/build/web-mobile')
 // 必须显式给后端：静默回落到 http://localhost:8080 等于"打到另一台机器上读数"，
@@ -71,6 +73,36 @@ const LIMITS = {
   payloadBytes: threshold('PERF_PAYLOAD_MAX_BYTES'),
   memoryPeakMb: threshold('PERF_MEMORY_PEAK_MAX_MB'),
   minFps: threshold('PERF_MIN_FPS'),
+}
+
+// 路由仍用同一解析真源：启动/config 等未写在 GameApi 的路径也要量，不能借白名单放宽预算。
+// 未知路径只进入无标识桶；不会留下 query 或路径 UID，也不能给客户端覆盖率充数。
+const clientPaths = clientBoundPaths()
+const metricRoutes = [...new Set([...clientPaths, ...serverPaths(), UNMATCHED_RESPONSE_ROUTE])]
+const matchBackendRoute = createResponseRouteMatcher(BACKEND, metricRoutes, { includeUnmatched: true })
+// 可合并其他真动作量具旁路采集的 JSONL；同轮、同后端输入由调用者显式选择，不隐式找旧文件。
+// Windows 多文件以分号分隔；详见 tools/lib/response-body-metrics-preload.mjs。
+const metricFiles = (process.env.PERF_RESPONSE_METRICS_FILES ?? '').split(path.delimiter)
+  .map((file) => file.trim()).filter(Boolean)
+const importedResponses = metricFiles.flatMap((file) => parseResponseMetrics(readFileSync(file, 'utf8'), metricRoutes))
+
+/** 在关页面之前等真实 body 读取完成；不能让 context.close 制造失败，再用响应头把失败藏掉。 */
+function collectResponseMetrics(target, records) {
+  const pendingReads = new Set()
+  const capture = (response) => {
+    const route = matchBackendRoute(response.url())
+    if (route === null) return
+    const pending = measureResponseBody({ route, method: response.request().method(), status: response.status(),
+      readBody: () => response.body() })
+      .then((record) => records.push(record))
+      .finally(() => pendingReads.delete(pending))
+    pendingReads.add(pending)
+  }
+  target.on('response', capture)
+  return async () => {
+    target.off('response', capture)
+    while (pendingReads.size > 0) await Promise.all([...pendingReads])
+  }
 }
 
 // 客户端的后端地址是**构建期写死在 Boot.scene 里的两个编辑器字段**（baseUrl / wsUrl），不是运行期配置。
@@ -124,16 +156,7 @@ page.on('console', (m) => {
     bootLine = m.text()
   }
 })
-page.on('response', async (resp) => {
-  if (!resp.url().startsWith(BACKEND)) return
-  let bytes = 0
-  try {
-    bytes = (await resp.body()).length
-  } catch {
-    bytes = Number(resp.headers()['content-length'] ?? 0)
-  }
-  backendResponses.push({ path: new URL(resp.url()).pathname, status: resp.status(), bytes })
-})
+const stopMainResponseMetrics = collectResponseMetrics(page, backendResponses)
 
 const startedAt = Date.now()
 await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'domcontentloaded' })
@@ -201,6 +224,7 @@ for (let elapsed = 0; elapsed < SOAK_SECONDS; elapsed += 30) {
   if ((elapsed / 30) % 4 === 0) console.log(`[perf]   +${Math.min(elapsed + 30, SOAK_SECONDS)}s 堆 ${now}MB（峰值 ${heapPeakMb}MB）`)
 }
 const heapEndMb = await heapUsedMb()
+await stopMainResponseMetrics()
 
 /**
  * 面板巡游：把「客户端绑定了、但主城挂机那 120s 里一次都没打到」的读接口逐屏打一遍。
@@ -225,18 +249,7 @@ for (const key of TOUR_PANELS) {
   await tourContext.addInitScript((v) => localStorage.setItem('ironoath.deviceId', v), `perf-tour-${key}-${Date.now()}`)
   const tourPage = await tourContext.newPage()
   const seen = []
-  tourPage.on('response', async (resp) => {
-    if (!resp.url().startsWith(BACKEND)) return
-    let bytes = 0
-    try {
-      bytes = (await resp.body()).length
-    } catch {
-      bytes = Number(resp.headers()['content-length'] ?? 0)
-    }
-    const rec = { path: new URL(resp.url()).pathname, status: resp.status(), bytes }
-    seen.push(rec)
-    tourResponses.push(rec)
-  })
+  const stopTourResponseMetrics = collectResponseMetrics(tourPage, seen)
   try {
     await tourPage.goto(`http://localhost:${PORT}/?panel=${key}`, { waitUntil: 'domcontentloaded' })
     await tourPage.waitForFunction(() => window.cc !== undefined && window.cc.director.getScene() !== null,
@@ -246,59 +259,36 @@ for (const key of TOUR_PANELS) {
   } catch (error) {
     tourProblems.push(`面板巡游 ${key} 没进得去：${error.message}`)
   }
+  await stopTourResponseMetrics()
   await tourContext.close()
-  tourPerPanel[key] = Array.from(new Set(seen.map((r) => r.path)))
+  tourResponses.push(...seen)
+  tourPerPanel[key] = Array.from(new Set(seen.filter((row) => row.success).map((row) => row.route)))
 }
 // 巡游期间的响应并进同一份逐接口统计：它们同样是这台客户端打出去的报文
 backendResponses.push(...tourResponses)
 
-const biggest = Array.from(backendResponses)
-  .sort((a, b) => b.bytes - a.bytes)
-  .slice(0, 8)
-  .map((r) => `${r.path} ${r.bytes}B`)
-const maxPayload = backendResponses.reduce((max, r) => Math.max(max, r.bytes), 0)
-
 /**
- * 每条接口的实测体积（B16 验收 6 的判定方式写的是"抓包"，不是"CI 里有个参数"）。
- *
- * <p>取最大值判预算、取中位数看常态：一个接口的最大值决定它会不会撑破 20KB，
- * 而中位数才说明平时有多贵 —— 只看一个数会给出错的结论（只看最大值会把
- * "偶发一次大响应"与"每次都大"混成同一条，只看中位数则会漏掉前者）。
+ * 每条路径只用 HTTP 2xx + code=0 + 非空可读实际 body 的成功样本取最大/中位数。
+ * 其他真动作量具的 JSONL 也按路径合并；应用拒绝、空体、不可读不能贡献覆盖面。
+ * 失败响应的实际大 body 仍受原预算约束，不因“不合格成功样本”而获得豁免。
  */
-const byPath = new Map()
-for (const r of backendResponses) {
-  if (!byPath.has(r.path)) byPath.set(r.path, [])
-  byPath.get(r.path).push(r.bytes)
-}
-const payloadByPath = Array.from(byPath.entries())
-  .map(([p, sizes]) => {
-    const sorted = [...sizes].sort((a, b) => a - b)
-    return {
-      path: p,
-      responses: sizes.length,
-      maxBytes: sorted[sorted.length - 1],
-      medianBytes: sorted[Math.floor((sorted.length - 1) / 2)],
-      overBudget: sorted[sorted.length - 1] > LIMITS.payloadBytes,
-    }
-  })
-  .sort((a, b) => b.maxBytes - a.maxBytes)
+const responseMetrics = summarizeResponseMetrics([...backendResponses, ...importedResponses],
+  { routes: metricRoutes, coverageRoutes: clientPaths, budgetBytes: LIMITS.payloadBytes })
+const biggest = responseMetrics.biggestResponses
+const maxPayload = responseMetrics.maxPayloadBytes
+const payloadByPath = responseMetrics.payloadByPath
+const browserSuccessfulResponses = backendResponses.filter((row) => row.success).length
 
-/**
- * 覆盖面点名：客户端一共绑了这么多条路径，这次量到了其中的哪些、哪些一次都没打到。
- *
- * <p>没量到的必须逐个列出来。一个"60KB 里报了 13 条、剩下 67 条没人提"的表格，
- * 读的人会默认它是全量 —— 那比明说"这些还没量"危险得多（同一族的另一例见 `数据看板需求.md` §六）。
- */
-const clientPaths = clientBoundPaths()
-const measuredPaths = new Set(byPath.keys())
-const neverMeasured = clientPaths.filter(p => !measuredPaths.has(p))
+/** 未量到必须逐个点名；见过 HTTP 响应但只有拒绝/读体失败的路径仍属未量到。 */
+const measuredPaths = new Set(payloadByPath.map((row) => row.path).filter((route) => clientPaths.includes(route)))
+const neverMeasured = responseMetrics.unmeasured
 
-const failures = []
+const failures = [...responseMetrics.failures]
 if (clientPaths.length === 0) {
   failures.push('客户端绑定清单一条都没读到：契约侧的真源读不到，覆盖面这项等于没测')
 }
 if (measuredPaths.size < MIN_COVERED) {
-  failures.push(`这次只打出 ${measuredPaths.size} 条接口路径，低于下限 ${MIN_COVERED}`
+  failures.push(`这次只有 ${measuredPaths.size} 条接口路径取得合格成功响应，低于下限 ${MIN_COVERED}`
     + `（客户端绑定 ${clientPaths.length} 条）：覆盖面回退了 —— 先看面板巡游是否整段失败、`
     + '首屏的并发读取是否被拆掉；这一项变少会让体积/耗时读数反而更漂亮')
 }
@@ -313,14 +303,15 @@ if (clientBootMs !== null && clientBootMs > firstScreenMs) {
   failures.push(`自报首屏 ${clientBootMs}ms > 外部墙钟 ${firstScreenMs}ms：两个数在同一台机器的同一个时钟上，`
     + '客户端那段严格被包在里面 —— 只能是锚点被推迟（BootClock 的 import 被挪到了后面）或时钟倒拨被夹过')
 }
-if (backendResponses.length < 8) failures.push(`后端响应只观测到 ${backendResponses.length} 条（少于 8）：测量空转嫌疑`)
+if (browserSuccessfulResponses < 8) {
+  failures.push(`浏览器合格成功响应只有 ${browserSuccessfulResponses} 条（少于 8；实际观测 ${backendResponses.length} 条）：测量空转嫌疑，导入样本不能代替本轮浏览器真响应`)
+}
 if (REWRITE && preview.rewrites() === 0) {
   failures.push(`指定了后端 ${BACKEND} 却在产物里一处都没换到：客户端实际打的仍是 ${BAKED_HTTP}，`
     + '这台量出来的延迟不是那台打出来的请求')
 }
 if (heapPeakMb <= 0) failures.push('没量到 JS 堆：内存这项等于没测')
 if (firstScreenMs > LIMITS.firstScreenMs) failures.push(`首屏 ${firstScreenMs}ms > ${LIMITS.firstScreenMs}ms`)
-if (maxPayload > LIMITS.payloadBytes) failures.push(`最大响应 ${maxPayload}B > ${LIMITS.payloadBytes}B（${biggest[0]}）`)
 if (heapPeakMb > LIMITS.memoryPeakMb) failures.push(`堆峰值 ${heapPeakMb}MB > ${LIMITS.memoryPeakMb}MB`)
 // 帧率**刻意不进 failures**：PERF_MIN_FPS 是给低端安卓真机定的数，而无头桌面浏览器在这台机器上
 // 量到 ~38 —— 拿它判红等于造一个永远红、然后被所有人忽略的卡口。真机 FPS 仍归 CC 文档阶段 6 的人工项，
@@ -331,15 +322,17 @@ if (fps < LIMITS.minFps) {
 }
 if (errors.length > 0) failures.push(`控制台报错 ${errors.length} 条`)
 
-console.log(`[perf] 逐接口体积：量到 ${payloadByPath.length} 条路径（客户端绑定 ${clientPaths.length} 条），` +
-  `最小 ${MIN_COVERED} 条 / 最大 ${maxPayload}B / 预算 ${LIMITS.payloadBytes}B；一次都没打到的 ${neverMeasured.length} 条` +
-  `（写接口与需要前置状态的读接口，见 JSON.coverage.neverMeasured）`)
+console.log(`[perf] 逐接口体积：取得成功样本 ${payloadByPath.length} 条后端路径（客户端覆盖 ${measuredPaths.size}/${clientPaths.length} 条），` +
+  `最小 ${MIN_COVERED} 条 / 最大实际响应 ${maxPayload}B / 预算 ${LIMITS.payloadBytes}B；尚无合格成功响应 ${neverMeasured.length} 条` +
+  `（见 JSON.coverage.unmeasured，不等于已通过）`)
+console.log(`[perf] 响应资格：成功 ${responseMetrics.successfulResponses} / 不合格 ${responseMetrics.rejectedResponses}，` +
+  `其中导入 ${importedResponses.length} 条（${metricFiles.length} 个显式 JSONL）；实际 body 字节计量，不用 content-length 回退`)
 for (const row of payloadByPath.slice(0, 6)) {
-  console.log(`[perf]   ${row.path} 最大 ${row.maxBytes}B · 中位 ${row.medianBytes}B · ${row.responses} 次`)
+  console.log(`[perf]   ${row.path} 最大 ${row.maxBytes}B · 中位 ${row.medianBytes}B · ${row.responses} 次成功响应`)
 }
-const tourPaths = new Set(tourResponses.map((r) => r.path))
+const tourPaths = new Set(tourResponses.filter((row) => row.success).map((row) => row.route))
 const tourOnContract = Array.from(tourPaths).filter((p) => clientPaths.includes(p)).length
-console.log(`[perf] 面板巡游：${TOUR_PANELS.length} 屏，打出 ${tourPaths.size} 条路径，其中 ${tourOnContract} 条在客户端的绑定清单上`)
+console.log(`[perf] 面板巡游：${TOUR_PANELS.length} 屏，取得成功响应 ${tourPaths.size} 条路径，其中 ${tourOnContract} 条在客户端的绑定清单上`)
 
 // ---------- 弱网相位 ----------
 //
@@ -460,15 +453,26 @@ console.log(JSON.stringify({
   heapPeakMb,
   heapEndMb,
   backendResponseCount: backendResponses.length,
+  responseSampling: {
+    browserSuccessfulResponses,
+    importedResponses: importedResponses.length,
+    importedFiles: metricFiles.length,
+    successfulResponses: responseMetrics.successfulResponses,
+    rejectedResponses: responseMetrics.rejectedResponses,
+    rejectedByPath: responseMetrics.rejectedByPath,
+    note: '成功样本要求 HTTP 2xx、数值 code=0、实际 body 非空可读；最大实际响应预算包含拒绝响应。'
+      + '已知路径记静态路由，未知路径记无标识桶；导入只覆盖 opt-in Node global.fetch 实际发出的动作，不代表全部玩家路径。',
+  },
   payloadByPath,
   coverage: {
     panelTour: tourPerPanel,
     clientBoundPaths: clientPaths.length,
-    measuredPaths: payloadByPath.length,
+    measuredPaths: measuredPaths.size,
     minCoveredPaths: MIN_COVERED,
+    unmeasured: neverMeasured,
     neverMeasured,
-    note: 'neverMeasured 不是"没问题"，是"这次没量到"：它们要么是写接口（要玩家动作才发），'
-      + '要么要先有状态（队列里有兵、有未领奖励等）。判 B16 验收 6 时只能按已量到的这些说',
+    note: 'unmeasured（兼容旧字段 neverMeasured）不是“没问题”，是“尚无合格成功样本”：'
+      + '包括未触发、只有应用拒绝、空体或读取失败的路径。B16 验收 6 只能按已量到的成功响应说，不能声称全部覆盖',
   },
   maxPayloadBytes: maxPayload,
   biggestResponses: biggest,

@@ -160,9 +160,10 @@ function finish() {
   console.log(`=== 联盟成员管理面：${passed} 通过 / ${failures.length} 失败 ===`)
   if (failures.length > 0) {
     console.log('失败清单：\n' + failures.map((f) => `  - ${f}`).join('\n'))
-    process.exit(1)
+    process.exitCode = 1
+    return
   }
-  process.exit(0)
+  process.exitCode = 0
 }
 
 main().catch((error) => {

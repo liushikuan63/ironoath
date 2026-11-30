@@ -22,7 +22,8 @@ try {
   const origin = new URL(backend);
   if (origin.origin !== backend || origin.hostname !== '127.0.0.1' || Number(origin.port) !== owner.port ||
       owner.storage !== 'memory' || owner.timeSpeed !== 1 || owner.newUidOnly !== true ||
-      !process.env.CODEX_THREAD_ID || owner.threadId !== process.env.CODEX_THREAD_ID ||
+      !['codex', 'claude-desktop'].includes(owner.host) ||
+      !process.env.SEASON_SHOP_SESSION_ID || owner.sessionId !== process.env.SEASON_SHOP_SESSION_ID ||
       !Number.isSafeInteger(owner.pid) || owner.pid <= 0) throw Error('归属不匹配');
   process.kill(owner.pid, 0);
 } catch { console.error('本任务自有进程/端口归属未验证，拒绝全服结算'); process.exit(2); }

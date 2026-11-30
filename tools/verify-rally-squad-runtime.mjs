@@ -25,6 +25,7 @@
  */
 const BACKEND = (process.env.BACKEND_ORIGIN || '').replace(/\/+$/, '')
 const NEGCTL = process.env.RALLY_SQUAD_NEGCTL || ''
+const OPS_TOKEN = process.env.RALLY_SQUAD_OPS_TOKEN || 'art-verify-local'
 const UNIT = process.env.RALLY_SQUAD_UNIT || 'unit_infantry_t1'
 const TROOPS = Number(process.env.RALLY_SQUAD_TROOPS || 10)
 
@@ -141,7 +142,7 @@ async function main() {
   async function equipHero(playerId, nick) {
     const sent = await fetch(BACKEND + '/ops/mail/send', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Ops-Token': 'art-verify-local' },
+      headers: { 'Content-Type': 'application/json', 'X-Ops-Token': OPS_TOKEN },
       body: JSON.stringify({
         // /ops/mail/send 的正文段字段叫 text（不是 body），缺它会 1001「text 不得为空」——
         // 与 tools/verify-war-real-battle.mjs 的 equipHero 同一个载荷形状。
@@ -278,7 +279,7 @@ async function main() {
   check('取消后承诺的兵力原路退回', restored, before)
 
   console.log(`\n=== 小队集结：${pass} 通过 / ${fail} 失败 ===`)
-  process.exit(fail === 0 ? 0 : 1)
+  process.exitCode = fail === 0 ? 0 : 1
 }
 
 main().catch((error) => {
