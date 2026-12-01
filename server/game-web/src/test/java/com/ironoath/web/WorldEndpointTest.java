@@ -2,6 +2,7 @@ package com.ironoath.web;
 
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
+import com.ironoath.common.time.TimeService;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.cfg.UnitCfg;
 import com.ironoath.core.army.ArmyRepository;
@@ -16,6 +17,7 @@ import com.ironoath.core.player.PlayerRepository;
 import com.ironoath.core.player.PlayerSave;
 import com.ironoath.core.world.Coord;
 import com.ironoath.core.world.WorldRepository;
+import com.ironoath.web.controller.WorldController;
 import com.ironoath.web.dto.generated.ChunkData;
 import com.ironoath.web.dto.generated.ChunkVersion;
 import com.ironoath.web.dto.generated.ExileReq;
@@ -87,6 +89,8 @@ class WorldEndpointTest {
 
 
     @Autowired private WorldAppService worldAppService;
+    @Autowired private WorldController worldController;
+    @Autowired private TimeService timeService;
     @Autowired private com.ironoath.web.service.ExileAppService exileAppService;
     @Autowired private MarchAppService marchAppService;
     @Autowired private ArmyAppService armyAppService;
@@ -996,6 +1000,53 @@ class WorldEndpointTest {
                 .extracting(e -> ((BizException) e).errorCode())
                 .isEqualTo(ErrorCode.EXILE_TROOPS_AWAY);
         assertThat(world.cityOf(playerId)).as("拒绝就得什么都不改").contains(home);
+    }
+
+    @Test
+    @DisplayName("迁城入口先结算到期归队：不预查询行军，未到期仍拒绝，到期后原失败键成功且只归还一次兵")
+    void exileControllerSettlesDueReturnWithoutMarchQuery() {
+        String playerId = newPlayer();
+        Coord home = worldAppService.homeOf(playerId);
+        giveTroops(playerId, "unit_infantry_t1", 100L);
+        MarchResp sent = marchAppService.send(playerId, marchReq(home, 40, MarchAction.STATION, 100L));
+        String marchId = sent.march().marchId();
+        marchAppService.recall(playerId, new MarchIdReq(newRequestId(), marchId));
+        March returning = marches.findById(marchId).orElseThrow();
+        long version = marches.versionOf(marchId);
+        long future = timeService.serverNow() + 60000L;
+        returning.restore(returning.arriveAt(), future, returning.returnStartAt(), returning.returnFrom(),
+                returning.load(), returning.status(), returning.gatherStartAt(), returning.units());
+        marches.save(returning, version);
+        dueQueue.reschedule(marchId, future);
+        String requestId = newRequestId();
+
+        assertThatThrownBy(() -> worldController.exile(playerId, new ExileReq(requestId)))
+                .isInstanceOf(BizException.class)
+                .extracting(e -> ((BizException) e).errorCode())
+                .isEqualTo(ErrorCode.EXILE_TROOPS_AWAY);
+        assertThat(world.cityOf(playerId)).contains(home);
+        assertThat(armies.findByPlayerId(playerId).orElseThrow().countOf("unit_infantry_t1")).isZero();
+
+        // 只改测试夹具的到期登记，不调用 list/processDue，下一笔请求必须由迁城入口自己推进。
+        rewindMarch(marchId);
+        assertThat(marches.activeCountOf(playerId)).as("请求前仍有未结算的到期返程").isEqualTo(1L);
+        assertThat(armies.findByPlayerId(playerId).orElseThrow().countOf("unit_infantry_t1")).isZero();
+        var response = worldController.exile(playerId, new ExileReq(requestId));
+        assertThat(response.code()).isZero();
+        assertThat(response.data()).isNotNull();
+        Coord moved = Coord.of(response.data().coord().x(), response.data().coord().y());
+        assertThat(moved).isNotEqualTo(home);
+        assertThat(world.cityOf(playerId)).contains(moved);
+        assertThat(marches.findById(marchId)).isEmpty();
+        assertThat(marches.activeCountOf(playerId)).isZero();
+        assertThat(armies.findByPlayerId(playerId).orElseThrow().countOf("unit_infantry_t1")).isEqualTo(100L);
+
+        assertThatThrownBy(() -> worldController.exile(playerId, new ExileReq(requestId)))
+                .isInstanceOf(BizException.class)
+                .extracting(e -> ((BizException) e).errorCode())
+                .isEqualTo(ErrorCode.REQUEST_DUPLICATED);
+        assertThat(world.cityOf(playerId)).contains(moved);
+        assertThat(armies.findByPlayerId(playerId).orElseThrow().countOf("unit_infantry_t1")).isEqualTo(100L);
     }
 
     @Test

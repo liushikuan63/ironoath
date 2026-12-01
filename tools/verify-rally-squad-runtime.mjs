@@ -21,13 +21,25 @@
  * 小队有主城等级门槛（`Squad.checkUnlock`），plain 档新号回 `10004 SQUAD_LOCKED`。缺前提退 2，不判红。
  *
  * <p><b>自检口</b>：`RALLY_SQUAD_NEGCTL=no-troops` —— 发起时故意不带兵（空 troops 数组），
- * 让「承诺兵力必填」那条判据必须红。
+ * 让「承诺兵力必填」那条判据必须红。`max-members-zero` / `max-members-one` / `max-members-over`
+ * 只篡改人数上限的观测值，其余请求与断言不变；人数上限必须精确等于 min(配置, 实际小队人数)。
  */
+import { readFileSync } from 'node:fs'
+
 const BACKEND = (process.env.BACKEND_ORIGIN || '').replace(/\/+$/, '')
 const NEGCTL = process.env.RALLY_SQUAD_NEGCTL || ''
 const OPS_TOKEN = process.env.RALLY_SQUAD_OPS_TOKEN || 'art-verify-local'
 const UNIT = process.env.RALLY_SQUAD_UNIT || 'unit_infantry_t1'
 const TROOPS = Number(process.env.RALLY_SQUAD_TROOPS || 10)
+const globalRows = JSON.parse(readFileSync(new URL('../contract/config/global.json', import.meta.url), 'utf8')).rows
+const RALLY_CAP = Number(globalRows.find((row) => row.id === 'RALLY_MAX_SIZE_SQUAD')?.value)
+
+if (!Number.isSafeInteger(RALLY_CAP) || RALLY_CAP <= 0 ||
+    !Number.isSafeInteger(TROOPS) || TROOPS <= 0 ||
+    !['', 'no-troops', 'max-members-zero', 'max-members-one', 'max-members-over'].includes(NEGCTL)) {
+  console.log('=== 前提不足（不是功能红）：配置人数上限、承诺兵数或 RALLY_SQUAD_NEGCTL 无效 ===')
+  process.exit(2)
+}
 
 if (!BACKEND) {
   console.log('=== 前提不足（不是功能红）：必须给 BACKEND_ORIGIN（例如 http://127.0.0.1:8299，且是提速档后端） ===')
@@ -134,6 +146,11 @@ async function main() {
   // B 入队（普通成员）
   const joined = await call('POST', '/squad/join', { requestId: rid('join'), squadId }, b)
   check('B 能加入小队', joined.json?.code, 0)
+  const squadMembers = joined.json?.data?.squad?.members
+  const memberIds = Array.isArray(squadMembers) ? squadMembers.map((member) => member.id) : []
+  checkThat('服务端小队成员恰为 A、B 两人', memberIds.length === 2 && new Set(memberIds).size === 2 && memberIds.includes(a) && memberIds.includes(b),
+    JSON.stringify(memberIds))
+  const expectedMaxMembers = Math.min(RALLY_CAP, memberIds.length)
 
   // 上阵武将：带兵上限来自上阵武将的统帅值，新号 0 兵位 ⇒ 练兵直接回
   // 「超出带兵上限：当前 0，上限 0」（实测）。仓库里唯一的凭空发奖励口是 /ops/mail/send（dev 后端限定），
@@ -237,8 +254,13 @@ async function main() {
   check('回执的 groupId 就是小队 id', view?.groupId, squadId)
   check('回执的发起人是 A', view?.initiatorId, a)
   check('回执的承诺兵力就是刚承诺的那些', Number(view?.totalTroops ?? -1), TROOPS)
-  checkThat('回执的人数上限 = min(配置, 小队人数)', Number(view?.maxMembers ?? -1) === Math.min(Number(view?.maxMembers ?? 0), 2) || Number(view?.maxMembers) <= 2,
-    `maxMembers=${view?.maxMembers}（小队只有 2 人）`)
+  const observedMaxMembers = NEGCTL === 'max-members-zero' ? 0 :
+    NEGCTL === 'max-members-one' ? 1 :
+    NEGCTL === 'max-members-over' ? expectedMaxMembers + 1 : view?.maxMembers
+  if (NEGCTL.startsWith('max-members-')) {
+    console.log(`NEGCTL ${NEGCTL}：仅篡改人数上限观测值 ${view?.maxMembers} → ${observedMaxMembers}，期望仍为 min(${RALLY_CAP}, ${memberIds.length})`)
+  }
+  check('回执的人数上限 = min(配置, 小队人数)', observedMaxMembers, expectedMaxMembers)
 
   // 承诺即锁定
   const after = await armyCount(a, UNIT)
