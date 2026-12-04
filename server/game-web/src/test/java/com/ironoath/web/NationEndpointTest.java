@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -53,6 +54,7 @@ import com.ironoath.web.dto.generated.PlayerInitReq;
 import com.ironoath.web.service.PlayerInitService;
 import com.ironoath.web.store.memory.InMemoryPlayerStore;
 import com.ironoath.web.store.memory.InMemoryNationStore;
+import com.ironoath.web.store.memory.InMemoryWarStore;
 import com.ironoath.web.social.SocialStore;
 
 /**
@@ -91,6 +93,7 @@ class NationEndpointTest {
     @Autowired private PlayerRepository players;
     @Autowired private SocialStore socialStore;
     @Autowired private InMemoryNationStore nationStore;
+    @Autowired private InMemoryWarStore warStore;
     @Autowired private BotRegistry bots;
     /** 攻击闸门：外交那一层是否真的生效，只有问它本人才算数。 */
     @Autowired private com.ironoath.web.service.AttackGuardService guard;
@@ -105,8 +108,17 @@ class NationEndpointTest {
         ((InMemoryPlayerStore) players).clear();
         socialStore.clear();
         nationStore.clear();
+        warStore.clear();
         bots.clear();
         allianceSeq = 0;
+    }
+
+    @AfterEach
+    void clearNationWarFixtures() {
+        // War target IDs resolve through NationStore. Leaving a War behind while clearing
+        // its Nation makes later unrelated world reads fail closed on a dangling fixture.
+        warStore.clear();
+        nationStore.clear();
     }
 
     // ---------- 建国 ----------

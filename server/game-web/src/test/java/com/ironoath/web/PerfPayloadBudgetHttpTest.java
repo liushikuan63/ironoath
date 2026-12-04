@@ -13,6 +13,7 @@ import java.util.TreeSet;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +31,9 @@ import com.ironoath.common.json.JsonUtils;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.web.dto.generated.PlayerInitReq;
 import com.ironoath.web.service.PlayerInitService;
+import com.ironoath.web.store.memory.InMemoryMarchStore;
+import com.ironoath.web.store.memory.InMemoryNationStore;
+import com.ironoath.web.store.memory.InMemoryWarStore;
 
 /**
  * 职责：把「单个接口响应 ≤ {@code PERF_PAYLOAD_MAX_BYTES}」从**探针事后量**变成**每次 CI 都会报警的不变式**。
@@ -83,8 +87,20 @@ class PerfPayloadBudgetHttpTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private ConfigRegistry configs;
     @Autowired private PlayerInitService playerInitService;
+    @Autowired private InMemoryMarchStore marches;
+    @Autowired private InMemoryNationStore nations;
+    @Autowired private InMemoryWarStore wars;
     /** 覆盖面那条用例的清单来源：服务端运行时自己注册了哪些 GET，这里就问它，不做第二份解析。 */
     @Autowired private RequestMappingHandlerMapping handlerMapping;
+
+    @BeforeEach
+    void resetSharedWarFixtures() {
+        // These endpoints trigger global lazy march recovery; a dangling War/Nation from another
+        // class must not make this fresh-player payload test depend on suite execution order.
+        marches.clear();
+        wars.clear();
+        nations.clear();
+    }
 
     @Test
     @DisplayName("六条最重的读接口：真实响应体都 ≤ 表里的 PERF_PAYLOAD_MAX_BYTES，且量到的是真数据")

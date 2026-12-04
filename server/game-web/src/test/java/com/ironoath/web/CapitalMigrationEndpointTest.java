@@ -42,6 +42,7 @@ import com.ironoath.web.service.WorldTargets;
 import com.ironoath.web.store.memory.InMemoryMarchStore;
 import com.ironoath.web.store.memory.InMemoryNationStore;
 import com.ironoath.web.store.memory.InMemoryPlayerStore;
+import com.ironoath.web.store.memory.InMemoryWarStore;
 import com.ironoath.web.store.memory.InMemorySocialStore;
 import com.ironoath.web.world.TargetOccupationStore;
 import org.junit.jupiter.api.AfterEach;
@@ -78,6 +79,7 @@ class CapitalMigrationEndpointTest {
     @Autowired private com.ironoath.config.ConfigRegistry configs;
     @Autowired private com.ironoath.common.time.TimeService time;
     @Autowired private MarchRepository marches;
+    @Autowired private InMemoryWarStore wars;
     @Autowired private TargetOccupationStore occupations;
     @Autowired private NationStore nationStore;
 
@@ -88,6 +90,7 @@ class CapitalMigrationEndpointTest {
         playerStore.clear();
         social.clear();
         nations.clear();
+        wars.clear();
         ((InMemoryMarchStore) marches).clear();
         bots.clear();
         allianceSeq = 0;
@@ -105,6 +108,9 @@ class CapitalMigrationEndpointTest {
                     TargetOccupationStore.Garrison.empty(), existing.ownershipHistory());
             occupations.compareAndSet(cleared, existing.version());
         }
+        wars.clear();
+        nations.clear();
+        ((InMemoryMarchStore) marches).clear();
     }
 
     @Test

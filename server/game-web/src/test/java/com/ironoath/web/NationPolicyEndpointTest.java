@@ -10,6 +10,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,6 +52,7 @@ import com.ironoath.web.service.PlayerInitService;
 import com.ironoath.web.social.SocialStore;
 import com.ironoath.web.store.memory.InMemoryNationStore;
 import com.ironoath.web.store.memory.InMemoryPlayerStore;
+import com.ironoath.web.store.memory.InMemoryWarStore;
 
 /**
  * 职责：国策三个端点的集成验收（B13 验收 11 的协议侧 + 2026-09-30 裁决 A1/A2/A8）。
@@ -102,6 +104,7 @@ class NationPolicyEndpointTest {
     @Autowired private PlayerRepository players;
     @Autowired private SocialStore socialStore;
     @Autowired private InMemoryNationStore nationStore;
+    @Autowired private InMemoryWarStore warStore;
     @Autowired private BotRegistry botRegistry;
     @Autowired private com.ironoath.web.nation.NationPolicyBonuses policyBonuses;
 
@@ -112,7 +115,15 @@ class NationPolicyEndpointTest {
         ((InMemoryPlayerStore) players).clear();
         socialStore.clear();
         nationStore.clear();
+        warStore.clear();
         seq = 0;
+    }
+
+    @AfterEach
+    void clearNationWarFixtures() {
+        // Wars resolve their target Nation through NationStore; keep both shared stores in lockstep.
+        warStore.clear();
+        nationStore.clear();
     }
 
     // ---------- 读 ----------
