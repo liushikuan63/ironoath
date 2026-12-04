@@ -29,7 +29,17 @@ class Label {
 }
 class Graphics {
   fillColor: unknown; strokeColor: unknown; lineWidth = 0
-  clear(): void {} rect(..._a: number[]): void {} roundRect(..._a: number[]): void {} fill(): void {} stroke(): void {}
+  readonly calls: Array<{ name: string; args: number[] }> = []
+  clear(): void { this.calls.length = 0 }
+  rect(...args: number[]): void { this.calls.push({ name: 'rect', args }) }
+  roundRect(...args: number[]): void { this.calls.push({ name: 'roundRect', args }) }
+  fill(): void { this.calls.push({ name: 'fill', args: [] }) }
+  stroke(): void { this.calls.push({ name: 'stroke', args: [] }) }
+  ellipse(...args: number[]): void { this.calls.push({ name: 'ellipse', args }) }
+  moveTo(...args: number[]): void { this.calls.push({ name: 'moveTo', args }) }
+  lineTo(...args: number[]): void { this.calls.push({ name: 'lineTo', args }) }
+  close(): void { this.calls.push({ name: 'close', args: [] }) }
+  circle(...args: number[]): void { this.calls.push({ name: 'circle', args }) }
 }
 class Sprite {}
 class Node {
@@ -71,6 +81,15 @@ interface CityHarness {
   renderGrid(grid: CityGrid): void; render(): void; paintTile(): void; syncPreviews(): void
   mainCityFraming(footY: number, preferred: number, footX?: number): { size: number; stageY: number }
 }
+type PainterTile = CityHarness['gridTiles'][number] & {
+  graphics: Graphics
+  labelAnchor: Node
+  nameplate: Node
+  nameplateGraphics: Graphics
+  levelLabel: Label
+  nameLabel: Label
+}
+interface PainterCity extends Omit<CityHarness, 'gridTiles'> { gridTiles: PainterTile[] }
 const repo = existsSync(path.resolve(process.cwd(), 'client/assets')) ? process.cwd() : path.resolve(process.cwd(), '..')
 const scene = path.join(repo, 'client/assets/scripts/scene')
 function exportsFor(file: string, values: Record<string, unknown>): Record<string, unknown> {
@@ -105,6 +124,34 @@ function setup(height = 443.6018957345971, themed = true): { city: CityHarness; 
   city.buildGrid = () => {}
   city.buildPicker = new Picker(); city.buildCard(); city.render()
   return { city, commands, view, buildingSize: sceneExports.buildingIconSize as (id: string, width: number, height: number) => number }
+}
+function setupPainter(height = 600): PainterCity {
+  const font = exportsFor('UiFont', {})
+  const sceneExports = exportsFor('CityPanelView', {
+    ...anchors, PANEL_FRAME_BAND, buildingArtFootRatio, CITY_GRID_FALLBACK_SIZE,
+    buildCityGrid, buildCityPanel, buildBuildChoices, guideBubbleLayout, ...font,
+    view: { getVisibleSize: () => ({ width: 960, height }) }, sys: { now: () => 1000 },
+    applyCommandButton: () => true,
+  })
+  const City = sceneExports['CityPanelView'] as new () => CityHarness
+  const city = new City() as unknown as PainterCity
+  city.contentWidth = 960; city.contentHeight = height; city.card = city.node
+  city.safeInsets = { left: 53.4597156398104, right: 53.4597156398104, top: 58.0473933649289, bottom: 23.8862559241706 }
+  city.resp = { ...response(), buildings: [] }
+  city.panel = buildCityPanel(city.resp, 0, 1000); city.selectedId = null; city.viewAdjusted = true
+  city.syncPreviews = () => {}
+  city.gridTiles = anchors.projectSceneLayout(960, height, 0).plates.map(plate => {
+    const node = new Node('Grid-' + (plate.gridY * 6 + plate.gridX))
+    const graphics = node.addComponent(Graphics)
+    const icon = new Node('BuildingIcon'); icon.addComponent(UITransform).setContentSize(new Size(48, 48))
+    const labelAnchor = new Node('LabelAnchor')
+    const nameplate = new Node('Nameplate'), nameplateGraphics = nameplate.addComponent(Graphics)
+    const levelLabel = new Node('LevelLabel').addComponent(Label), nameLabel = new Node('NameLabel').addComponent(Label)
+    return { node, icon, plate, graphics, labelAnchor, nameplate, nameplateGraphics, levelLabel, nameLabel }
+  })
+  city.buildGrid = () => {}
+  city.buildPicker = new Picker(); city.buildCard(); city.render()
+  return city
 }
 function action(city: CityHarness, name: string): Node { const node = city.selectionBar.getChildByName(name); assert.ok(node); return node }
 test('收割入口在无权威回执或未解锁时只打开资源教学，服务端开启后才发送批量请求', () => {
@@ -181,6 +228,51 @@ test('选择器取消恢复原主3/升级/建造，退出后的空地不继续�
   assert.equal(city.buildMode, false); assert.equal(city.selectedId, 'bld_main_city'); assert.equal(city.selectedTitle.string, '主城 Lv3')
   assert.equal(action(city, 'DetailUpgradeButton').active, true); assert.equal(action(city, 'DetailBuildButton').active, true)
   assert.equal(empty(city).hasEventListener('touch-start'), false); empty(city).emit('touch-start'); assert.equal(writes, 0)
+})
+test('生产空地绘制只在建造模式出现，重复重绘不累积且确认/取消/关闭都会清理并解绑', () => {
+  const drawNames = ['ellipse', 'fill', 'ellipse', 'stroke', 'moveTo', 'lineTo', 'moveTo', 'lineTo', 'stroke']
+  const assertPainted = (city: PainterCity, painted: boolean): void => {
+    for (const tile of city.gridTiles) {
+      assert.deepEqual(tile.graphics.calls.map(call => call.name), painted ? drawNames : [], tile.node.name)
+      assert.equal(tile.node.hasEventListener('touch-start'), painted)
+    }
+  }
+
+  const chosen = setupPainter(), tile = chosen.gridTiles.find(ref => ref.plate.gridX === 1 && ref.plate.gridY === 2)!
+  assertPainted(chosen, false)
+  action(chosen, 'DetailBuildButton').emit('touch-start')
+  assert.equal(chosen.buildMode, true); assertPainted(chosen, true)
+  assert.deepEqual(tile.graphics.calls, [
+    { name: 'ellipse', args: [0, 0, 24, 11] },
+    { name: 'fill', args: [] },
+    { name: 'ellipse', args: [0, 0, 24, 11] },
+    { name: 'stroke', args: [] },
+    { name: 'moveTo', args: [-7, 0] },
+    { name: 'lineTo', args: [7, 0] },
+    { name: 'moveTo', args: [0, -7] },
+    { name: 'lineTo', args: [0, 7] },
+    { name: 'stroke', args: [] },
+  ])
+  const once = chosen.gridTiles.map(ref => ref.graphics.calls.map(call => ({ name: call.name, args: [...call.args] })))
+  chosen.render(); chosen.render()
+  assert.deepEqual(chosen.gridTiles.map(ref => ref.graphics.calls), once)
+  tile.node.emit('touch-start'); assert.equal(chosen.buildPicker.active, true)
+  const placements: Array<{ id: string; x: number | undefined; y: number | undefined }> = []
+  chosen.onUpgrade = (id, x, y) => placements.push({ id, x, y })
+  chosen.buildPicker.choose(chosen.buildPicker.options[0]!.id)
+  assert.deepEqual(placements, [{ id: 'barracks', x: 1, y: 2 }])
+  assert.equal(chosen.buildMode, false); assertPainted(chosen, false)
+
+  const cancelled = setupPainter()
+  action(cancelled, 'DetailBuildButton').emit('touch-start'); assertPainted(cancelled, true)
+  action(cancelled, 'DetailBuildButton').emit('touch-start')
+  assert.equal(cancelled.buildMode, false); assertPainted(cancelled, false)
+
+  const hidden = setupPainter()
+  action(hidden, 'DetailBuildButton').emit('touch-start'); empty(hidden).emit('touch-start')
+  assertPainted(hidden, true)
+  hidden.buildPicker.hide()
+  assert.equal(hidden.buildMode, false); assertPainted(hidden, false)
 })
 test('选地可取消恢复原选择，秒级render不丢目标或发请求', () => {
   const { city } = setup(); let writes = 0; city.onUpgrade = () => writes++
