@@ -13,7 +13,7 @@ import { startPreviewServer } from './lib/preview-server.mjs'
 import { clickNodeViaCocos, resolveCocosClickPoint } from './lib/cocos-click.mjs'
 
 const ROOT = 'client/build/web-mobile'
-const OUT = 'client/build/art-verify/cc-audit'
+const OUT = path.resolve(process.env.CITY_MANY_OUT ?? 'client/build/art-verify/cc-audit')
 const BACKEND = process.env.BACKEND_ORIGIN ?? 'http://localhost:8080'
 const PORT = Number(process.env.CITY_MANY_PORT ?? 8212)
 const TARGETS = ['lumber_camp', 'quarry']
@@ -26,7 +26,7 @@ mkdirSync(OUT, { recursive: true })
 
 let preview, browser, page, session, initialCity, finalCity
 let queueZero = false
-const errors = [], receipts = [], failures = []
+const errors = [], receipts = [], giftPopupReceipts = [], failures = []
 let tiles = [], finalTexts = []
 const assert = (ok, message) => { if (!ok) throw new Error(message) }
 const isPost = (response, endpoint) =>
@@ -67,6 +67,11 @@ async function click(name, within) {
 async function loadCity(reload = false) {
   const login = page.waitForResponse(response => isPost(response, '/player/init'), { timeout: 25_000 })
     .then(response => ({ response }), error => ({ error }))
+  // GameBootstrap intentionally requests this after login without awaiting it. Wait for the real
+  // response before checking the modal; otherwise an async gift can appear after the probe's check.
+  const giftPopup = page.waitForResponse(response =>
+    new URL(response.url()).pathname === '/gift/popup' && response.request().method() === 'GET',
+  { timeout: 25_000 }).then(async response => ({ response, body: await response.json() }), error => ({ error }))
   if (reload) await page.reload({ waitUntil: 'networkidle' })
   else await page.goto(`${preview.origin}/?panel=city`, { waitUntil: 'networkidle' })
   const result = await login
@@ -81,8 +86,14 @@ async function loadCity(reload = false) {
       && game.getChildByName('city')?.getComponent('CityPanelView')?.resp?.buildings?.length > 0
   }, null, { timeout: 25_000 })
   console.log('[build-many] 清引导层：', await clearGuide())
+  const gift = await giftPopup
+  assert(gift.response, `没有礼包查询回执：${gift.error?.message}`)
+  assert(gift.response.status() === 200 && gift.body?.code === 0 && typeof gift.body.data?.popup === 'boolean',
+    `礼包查询回执无效：HTTP ${gift.response.status()} ${JSON.stringify(gift.body)}`)
+  giftPopupReceipts.push({ status: gift.response.status(), popup: gift.body.data.popup })
+  await page.waitForTimeout(250) // 等客户端消费异步响应并挂载真实弹层
   // 登录刷新可能出现升级礼包；只能走真实关闭入口，不能隐藏渲染器绕过模态输入。
-  const giftActive = await page.evaluate(() => window.cc.director.getScene()
+  let giftActive = await page.evaluate(() => window.cc.director.getScene()
     ?.getChildByName('Canvas')?.getChildByName('Game')?.getChildByName('giftPopup')?.activeInHierarchy === true)
   if (giftActive) {
     await click('close', 'giftPopup')
@@ -91,6 +102,9 @@ async function loadCity(reload = false) {
     null, { timeout: 5000 })
   }
   await page.waitForTimeout(500)
+  giftActive = await page.evaluate(() => window.cc.director.getScene()
+    ?.getChildByName('Canvas')?.getChildByName('Game')?.getChildByName('giftPopup')?.activeInHierarchy === true)
+  assert(!giftActive, '礼包弹窗在客户端消费回执或真实关闭后仍处于显示态')
 }
 
 async function buildOne(configId) {
@@ -266,6 +280,9 @@ async function run() {
           layer: icon.layer, sameLayer, cameraVisible, opaque, ancestorOpacity, drawable }
       })
     })
+    const giftActiveBeforeScreenshot = await page.evaluate(() => window.cc.director.getScene()
+      ?.getChildByName('Canvas')?.getChildByName('Game')?.getChildByName('giftPopup')?.activeInHierarchy === true)
+    assert(!giftActiveBeforeScreenshot, '最终截图前礼包弹窗仍然遮挡城景')
     await page.screenshot({ path: path.join(OUT, '09-two-buildings-done.png') })
     console.log('[build-many] 最终屏上文本：', finalTexts.join(' | '))
     for (const tile of tiles.filter(tile => tile.level || tile.iconActive)) console.log(`[build-many] 建筑表现：${JSON.stringify(tile)}`)
@@ -290,7 +307,7 @@ async function run() {
   } finally {
     try {
       writeFileSync(path.join(OUT, 'multi-building-report.json'), JSON.stringify({ backend: BACKEND,
-        playerId: session?.playerId, initialCity, receipts, finalCity, queueZero, tiles, texts: finalTexts,
+        playerId: session?.playerId, initialCity, receipts, giftPopupReceipts, finalCity, queueZero, tiles, texts: finalTexts,
         pageErrors: errors, failures }, null, 2))
     } finally {
       try { await browser?.close() } finally { await preview?.close() }

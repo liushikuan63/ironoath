@@ -1,7 +1,9 @@
 package com.ironoath.web;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
+import com.ironoath.common.json.JsonUtils;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.cfg.StageCfg;
 import com.ironoath.config.cfg.ItemCfg;
@@ -38,6 +40,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.util.ArrayList;
@@ -60,10 +69,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * 第 ② 条才是真正的验收 2：它证明两条路径没有各自的结算逻辑，
  * 而不只是证明「同一个方法调用两次结果相同」。
  */
-@SpringBootTest
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 class StageEndpointTest {
 
+    @LocalServerPort private int serverPort;
+    @Autowired private TestRestTemplate http;
     @Autowired private com.ironoath.core.event.GameEventBus questBus;
 
 
@@ -322,6 +333,34 @@ class StageEndpointTest {
     }
 
     @Test
+    @DisplayName("POST /stage/sweep：一次 HTTP 请求逐场返回战报并回传已结算次数")
+    void sweepRouteReturnsPerBattleJsonAndPersistsProgress() throws Exception {
+        String playerId = newPlayer();
+        giveTroops(playerId, Map.of(UNIT, 50_000L));
+        ChallengeStageResp manual = stageAppService.challenge(playerId,
+                new ChallengeStageReq(newRequestId(), STAGE_1,
+                        List.of(new StageUnit(UNIT, 50_000L)), List.of()));
+        if (manual.stars().total() < 3) {
+            forceThreeStars(playerId, STAGE_1);
+        }
+
+        JsonNode data = postData("/stage/sweep", playerId,
+                new SweepReq(newRequestId(), STAGE_1, 2));
+
+        assertThat(data.path("executed").asInt()).isEqualTo(2);
+        assertThat(data.path("results").size()).isEqualTo(2);
+        assertThat(data.path("results").get(0).path("reportId").asText()).isNotBlank();
+        assertThat(data.path("results").get(1).path("reportId").asText()).isNotBlank();
+        assertThat(data.path("progress").path("sweepCount").asLong()).isEqualTo(2L);
+        StageEntry entry = stageAppService.list(playerId).stages().stream()
+                .filter(row -> STAGE_1.equals(row.stageId()))
+                .findFirst()
+                .orElseThrow();
+        assertThat(entry.progress().sweepCount())
+                .as("HTTP 扫荡回执对应的进度必须持久化").isEqualTo(2L);
+    }
+
+    @Test
     @DisplayName("未三星的关卡不能扫荡，文案说清楚三星条件是什么")
     void sweepRequiresThreeStars() {
         String playerId = newPlayer();
@@ -576,6 +615,19 @@ class StageEndpointTest {
 
     private static String newRequestId() {
         return "req-" + UUID.randomUUID();
+    }
+
+    private JsonNode postData(String path, String playerId, Object request) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("X-Player-Id", playerId);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        ResponseEntity<String> response = http.postForEntity("http://127.0.0.1:" + serverPort + path,
+                new HttpEntity<>(JsonUtils.toJson(request), headers), String.class);
+        assertThat(response.getStatusCode().value()).as("HTTP 路由应返回 200：%s", response.getBody()).isEqualTo(200);
+        JsonNode root = JsonUtils.readTree(response.getBody());
+        assertThat(root.path("code").isIntegralNumber()).as("成功回执必须包含整数业务码：%s", root).isTrue();
+        assertThat(root.path("code").asInt()).as("接口应返回业务成功 envelope：%s", root).isZero();
+        return root.path("data");
     }
 
     @Test

@@ -1,7 +1,9 @@
 package com.ironoath.web;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
+import com.ironoath.common.json.JsonUtils;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.cfg.BuildingCfg;
 import com.ironoath.config.cfg.ItemCfg;
@@ -16,6 +18,7 @@ import com.ironoath.core.player.PlayerRepository;
 import com.ironoath.core.player.PlayerResourceState;
 import com.ironoath.core.player.PlayerSave;
 import com.ironoath.web.dto.generated.ArmyListResp;
+import com.ironoath.web.dto.generated.ArmyTreatSpeedUpReq;
 import com.ironoath.web.dto.generated.ArmyUnitReq;
 import com.ironoath.web.dto.generated.CityUpgradeReq;
 import com.ironoath.web.dto.generated.CityUpgradeResp;
@@ -43,6 +46,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.util.LinkedHashMap;
@@ -68,10 +78,12 @@ import com.ironoath.web.social.TestSquads;
  *       代价没了谨慎就不是策略，医院这个建筑也随之失去意义。</li>
  * </ol>
  */
-@SpringBootTest
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 class ArmyEndpointTest {
 
+    @LocalServerPort private int serverPort;
+    @Autowired private TestRestTemplate http;
     @Autowired private ArmyAppService armyAppService;
     @Autowired private CityAppService cityAppService;
     @Autowired private HeroAppService heroAppService;
@@ -494,6 +506,58 @@ class ArmyEndpointTest {
     }
 
     @Test
+    @DisplayName("POST /army/treat：JSON 回执与医院治疗状态来自同一真实请求")
+    void treatmentRouteReturnsReceiptAndStartsTreatment() throws Exception {
+        String playerId = newPlayer();
+        prepareBarracks(playerId);
+        giveResources(playerId, 10_000_000L);
+        fieldHeroForCap(playerId, "hero_ssr_02");
+        armyAppService.train(playerId, new TrainReq(newRequestId(), "unit_infantry_t1", 100L));
+        rewindTraining(playerId, "unit_infantry_t1");
+        armyAppService.list(playerId);
+        woundDirectly(playerId, "unit_infantry_t1", 30L);
+
+        JsonNode data = postData("/army/treat", playerId, new TreatReq(newRequestId()));
+
+        assertThat(data.path("woundedCount").asLong()).isEqualTo(30L);
+        assertThat(data.path("treating").asBoolean()).isTrue();
+        assertThat(data.path("treatRemainingSeconds").asLong()).isPositive();
+        assertThat(data.path("cost").isArray()).isTrue();
+        assertThat(data.path("cost").size()).isPositive();
+        assertThat(armyAppService.list(playerId).hospital().treating())
+                .as("HTTP 回执对应的治疗状态必须已经写入军队存储").isTrue();
+    }
+
+    @Test
+    @DisplayName("POST /army/treatSpeedUp：按配置道具回执剩余时间，并扣除同一道具")
+    void treatmentSpeedUpRouteReturnsReceiptAndConsumesConfiguredItem() throws Exception {
+        String playerId = newPlayer();
+        prepareBarracks(playerId);
+        giveResources(playerId, 10_000_000L);
+        fieldHeroForCap(playerId, "hero_ssr_02");
+        ItemCfg speedItem = configs.get(ItemCfg.class, "item_speedup_train_1h");
+        long woundedCount = 30L;
+        armyAppService.train(playerId,
+                new TrainReq(newRequestId(), "unit_infantry_t1", woundedCount));
+        rewindTraining(playerId, "unit_infantry_t1");
+        armyAppService.list(playerId);
+        woundDirectly(playerId, "unit_infantry_t1", woundedCount);
+        TreatResp started = armyAppService.treat(playerId, new TreatReq(newRequestId()));
+        giveItems(playerId, speedItem.id(), 1L);
+
+        JsonNode data = postData("/army/treatSpeedUp", playerId,
+                new ArmyTreatSpeedUpReq(newRequestId(), speedItem.id()));
+
+        assertThat(data.path("woundedCount").asLong()).isEqualTo(woundedCount);
+        assertThat(data.path("treating").asBoolean()).isTrue();
+        assertThat(data.path("treatRemainingSeconds").asLong())
+                .isZero()
+                .isLessThan(started.treatRemainingSeconds());
+        assertThat(countOf(playerId, speedItem.id()))
+                .as("HTTP 请求使用了已配置的道具且只扣一枚").isZero();
+    }
+
+    @Test
     @DisplayName("治疗完成后伤兵归队，且归队不受带兵上限约束（这些兵本来就是玩家的）")
     void treatedWoundedReturnWithoutCapCheck() {
         String playerId = newPlayer();
@@ -868,6 +932,19 @@ class ArmyEndpointTest {
 
     private long countOf(String playerId, String itemId) {
         return inventories.findByPlayerId(playerId).map(b -> b.countOf(itemId)).orElse(0L);
+    }
+
+    private JsonNode postData(String path, String playerId, Object request) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("X-Player-Id", playerId);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        ResponseEntity<String> response = http.postForEntity("http://127.0.0.1:" + serverPort + path,
+                new HttpEntity<>(JsonUtils.toJson(request), headers), String.class);
+        assertThat(response.getStatusCode().value()).as("HTTP 路由应返回 200：%s", response.getBody()).isEqualTo(200);
+        JsonNode root = JsonUtils.readTree(response.getBody());
+        assertThat(root.path("code").isIntegralNumber()).as("成功回执必须包含整数业务码：%s", root).isTrue();
+        assertThat(root.path("code").asInt()).as("接口应返回业务成功 envelope：%s", root).isZero();
+        return root.path("data");
     }
 
     private static UnitView unitOf(ArmyListResp resp, String unitId) {

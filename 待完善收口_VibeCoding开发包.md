@@ -605,6 +605,18 @@ A/B在共享国家历史/保存/锁接口冻结后并行独占区；C在归属�
 
 主要凭据：[迁都套件](.tmp-logs/claude-20261129-recovery-053d6f36/post-read-02/capital-ui-suite.actual.json)、[独立终判](.tmp-logs/claude-20261129-recovery-053d6f36/post-read-02/capital-ui-final-reconciliation.actual.json)、[正式门](.tmp-logs/claude-20261129-recovery-053d6f36/safety-check-04.result.actual.json)。现行队列、收口清单#2577与§四同步；未提交、推送、发布或部署。
 
+### 0.66 当前接续（2026-12-05 · 重复派发收敛与路由/礼包竞态收口）
+
+本节承接 §0.63 的路由真实回执与本任务已授权的可推进项。复核确认重复现象来自同一份 backlog 盘点被重复派发给多个代理，因而多次报告同一结论；已停止重复盘点并合并审查证据，不把重复报告计成新需求。
+
+- **真实 HTTP 路由回归**：`ArmyEndpointTest` 新增 `/army/treat` 与 `/army/treatSpeedUp`，`StageEndpointTest` 新增 `/stage/sweep`，`BattlePassEndpointTest` 新增 `/battlePass/claim`。均通过随机端口 `TestRestTemplate` 发真实 HTTP 请求，再核对响应 JSON、整数 `code=0` 及相应军队治疗/治疗道具消耗/关卡扫荡进度/战令发奖状态；失败回执也验证稳定业务码，缺少 `code` 不会被 `asInt()` 默认值误判为成功。定向 Maven 54/54，0 失败/错误/跳过。
+- **城市建造探针竞态**：`tools/verify-city-build-many.mjs` 等待未被 `GameBootstrap` await 的 `GET /gift/popup` 真实回执，等待客户端消费并通过生产 `giftPopup/close` 控件关闭弹窗，最终截图前再断言弹窗隐藏；`CITY_MANY_OUT` 可为本轮证据指定独立目录。根因是旧探针检查早于异步礼包响应，礼包随后出现并遮住建造结果。
+- **真实浏览器结果**：修正后探针 EXIT=0；仅使用自有普通 1× memory 后端与隔离账号，两次建造均 HTTP 200/code 0，最终主城与伐木场、采石场共三栋 Lv1，队列 0/2、页面错误 0；礼包查询回执依次 `popup=false`、`popup=true`，后者由真实关闭入口收起。最终截图已人工检查无弹窗遮挡，SHA256 `C168FD80566B9DE1E7CFEA9C078AFB8395F3380972036ACC215C635A175BB113`；报告末次读回与截图文件 SHA 一致，端口 8212/8213 已释放。
+- **本轮门禁**：`scripts/check.sh` EXIT=0（静态 58 道，工具语法 229 份）；完整 `scripts/test.sh` EXIT=0，Maven 3854 项（web 2810、core 726、config 173、common 62、battle 65、balance-sim 18），失败/错误/跳过均为 0，客户端 1465/1465；`scripts/build.sh` EXIT=0，所有 Maven package 与 headless 客户端测试通过，客户端 1465/1465；两次构建后产物清理器均后台执行且 EXIT=0。探针 `node --check` 与最终 `git diff --check` 均通过。
+- **未做/阻塞**：盘点没有发现另一个由当前队列明确排定且无外部前置或待裁决的产品代码任务。仍有 4 个真实成功 HTTP 回执需合法主城/研究前置、现行提案与自然投票窗、宣战窗口/国家冷却，或达标战事与击杀条件；按 §0.63 既有规则等待，不造账号状态、资源或时钟。真实商户支付/退款、微信真机、B13-9 准入及产品待裁项仍是外部阻塞，隔离 HTTP 回归不替代这些验收。
+- **集成边界**：候选分支仍是 `codex/actionable-20261204-impl`，原 `D:\Java\GitHub\ironoath` 保持只读。`01-citypaint`、`02-cityprobe` 两个 worktree 仍被 Qoder 标为 locked；不暂存重叠的 `CityPanelViewBuildEntry.test.ts`，也不解除锁、合并或推送。用户已授权合并主分支并推送，待 owner 明确释放后再 fetch、核完整差异和快进关系。
+- **聊天接续**：阶段提交后的稳定检查确认当前 `thread_id=01a23ccc-e934-7fc3-b337-5466f7e63baf` 已成功压缩 81 次，`rotation_due=true`，最近压缩时间 `2026-12-04T19:52:55.758Z`；此前检查因 `rollout changed during read` 返回未知。原生 thread API 搜索无 `create_thread`/`handoff_thread` 入口；当前安装版 Computer Use 的 `SKILL.md` 明确禁止自动化 ChatGPT 桌面 UI，故未创建或输入其他聊天，未伪称轮转完成，交接留在本队列继续推进。
+
 ### 0.49 当前接续（2026-11-13 · #2538）
 
 - 本格：把 `POST /hero/levelUp` 与 `POST /hero/starUp` 从「没有任何探针碰过」变成 14 条判据的真链路。它们是六种养成里唯一「按道具逐种消耗、并把实际消耗原样回给客户端播动画」的那两条（`HeroGrowResp#consumed`），坏掉时屏幕上不会有任何错：经验书吞了却没升级、碎片扣了星没涨、或非经验书也能喂进去。
@@ -9210,3 +9222,9 @@ TEST_EXIT=0
 | 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
 |---|---|---|---|---|
 | 当前可离线/隔离推进项：城市建造标记绘制正反例、城市状态证据测试接入、表格门夹具隔离、`/tech/speedUp` MVC 回执测试、支付上线状态纠正 | 本轮安全路径按原子提交记入候选分支 `codex/actionable-20261204-impl`；不得移动仍脏的原 `master` 工作区。`client/tests/CityPanelViewBuildEntry.test.ts` 的补充负控仍与锁定的 `01-citypaint` owner 重叠，暂不提交；远端推送待两个 owner 释放后复核 | `scripts/check.sh` EXIT=0：静态门58道、客户端1465项、探针/夹具602项、Python两套28与26项，失败与跳过均为0；`scripts/test.sh` EXIT=0：Maven 3851项（game-web 2807、game-core 726、game-config 173、game-common 62、game-battle 65、balance-sim 18），失败/错误/跳过均为0，`TechEndpointTest` 26/0/0/0，客户端1465/0/0；`scripts/build.sh` EXIT=0，契约生成、分层与同步检查、Maven package、headless TypeScript及全套测试均通过；构建产物清理器 EXIT=0 | `D:/tmp/ironoath-actionable-20261204-check.log`、`D:/tmp/ironoath-actionable-20261204-test.log`、`D:/tmp/ironoath-actionable-20261204-build.log`、`D:/tmp/ironoath-actionable-20261204-doc-gates.log`、`D:/tmp/ironoath-actionable-20261204-sweeper-result.txt` | 未做真实运行时/浏览器探针：仓库批跑器会因另一会话仍运行的 `game-web.jar`（PID 11988、port 18851，来自原工作区的独立运行输入）按保护条件拒绝启动；不停止该 owner 的进程。当前队列 #2593 的原号为主城7级，木材和石料各缺1904；不造新号、不改资源/时钟、不重复请求，等待普通1×自然积累。两个 Qoder worktree `01-citypaint` 与 `02-cityprobe` 仍为 locked（当前干净不代表 owner 已释放），不接管、不解锁、不合并；尚未 fetch、合并或推送。真实商户、沙箱支付与退款、微信设备验收仍缺外部环境/凭据。 |
+
+### 2026-12-05 · HTTP 路由回归、城市礼包竞态与重复盘点收敛
+
+| 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
+|---|---|---|---|---|
+| 四条可推进 HTTP 路由回归与城市建造礼包弹窗竞态修正；合并重复 backlog 盘点 | 本格原子提交至 `codex/actionable-20261204-impl`；不含 `01-citypaint` 锁定文件 | 定向 Maven 54/54；check EXIT=0（静态58道、脚本语法229份）；test EXIT=0（Maven3854、客户端1465，失败/错误/跳过均0）；build EXIT=0；test/build 后清理器均 EXIT=0。真实浏览器探针 EXIT=0：两次建造 HTTP200/code0、三栋Lv1、队列0/2、pageErrors0；礼包回执false→true后经真实close隐藏，最终画面无遮挡；端口8212/8213释放 | `D:/tmp/ironoath-actionable-20261205-routes-targeted-final.log`、`D:/tmp/ironoath-actionable-20261205-test.log`、`D:/tmp/ironoath-actionable-20261205-build.log`、`D:/tmp/ironoath-actionable-20261205-test-sweeper.out`、`D:/tmp/ironoath-actionable-20261205-build-sweeper.out`、`D:/tmp/ironoath-actionable-20261205-popup-fix/multi-building-report.json`、`D:/tmp/ironoath-actionable-20261205-popup-fix/09-two-buildings-done.png`（SHA256 `C168FD80566B9DE1E7CFEA9C078AFB8395F3380972036ACC215C635A175BB113`） | 4个自然账号/提案/战事前置相关端点仍缺真实成功回执；支付/退款、微信真机、B13-9准入和待裁项未闭；两个Qoder owner锁仍在，未合并/推送；压缩81次且rotation_due=true，但无原生thread API，当前安装版Computer Use明文禁止UI自动化，未做聊天轮转 |
