@@ -92,8 +92,8 @@ type PainterTile = CityHarness['gridTiles'][number] & {
 interface PainterCity extends Omit<CityHarness, 'gridTiles'> { gridTiles: PainterTile[] }
 const repo = existsSync(path.resolve(process.cwd(), 'client/assets')) ? process.cwd() : path.resolve(process.cwd(), '..')
 const scene = path.join(repo, 'client/assets/scripts/scene')
-function exportsFor(file: string, values: Record<string, unknown>): Record<string, unknown> {
-  const source = readFileSync(path.join(scene, file + '.ts'), 'utf8'), ast = ts.createSourceFile(file + '.ts', source, ts.ScriptTarget.ES2020, true)
+function exportsFor(file: string, values: Record<string, unknown>, transformSource: (source: string) => string = source => source): Record<string, unknown> {
+  const source = transformSource(readFileSync(path.join(scene, file + '.ts'), 'utf8')), ast = ts.createSourceFile(file + '.ts', source, ts.ScriptTarget.ES2020, true)
   const stripped = ts.createPrinter().printFile(ts.factory.updateSourceFile(ast, ast.statements.filter(s => !ts.isImportDeclaration(s))))
   const code = ts.transpileModule(stripped, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, experimentalDecorators: true } }).outputText
   const exports: Record<string, unknown> = {}
@@ -125,14 +125,14 @@ function setup(height = 443.6018957345971, themed = true): { city: CityHarness; 
   city.buildPicker = new Picker(); city.buildCard(); city.render()
   return { city, commands, view, buildingSize: sceneExports.buildingIconSize as (id: string, width: number, height: number) => number }
 }
-function setupPainter(height = 600): PainterCity {
+function setupPainter(height = 600, transformSource?: (source: string) => string): PainterCity {
   const font = exportsFor('UiFont', {})
   const sceneExports = exportsFor('CityPanelView', {
     ...anchors, PANEL_FRAME_BAND, buildingArtFootRatio, CITY_GRID_FALLBACK_SIZE,
     buildCityGrid, buildCityPanel, buildBuildChoices, guideBubbleLayout, ...font,
     view: { getVisibleSize: () => ({ width: 960, height }) }, sys: { now: () => 1000 },
     applyCommandButton: () => true,
-  })
+  }, transformSource)
   const City = sceneExports['CityPanelView'] as new () => CityHarness
   const city = new City() as unknown as PainterCity
   city.contentWidth = 960; city.contentHeight = height; city.card = city.node
@@ -188,6 +188,18 @@ test('建筑已空闲时也根据服务端的待确认产出显示手动收割�
 })
 function main(city: CityHarness): BuildingRow { const row = city.panel.rows.find(row => row.id === 'bld_main_city'); assert.ok(row); return row }
 function empty(city: CityHarness): Node { const node = city.gridTiles.find(tile => tile.plate.gridX === 1 && tile.plate.gridY === 2)?.node; assert.ok(node); return node }
+const buildMarkerCommands = ['ellipse', 'fill', 'ellipse', 'stroke', 'moveTo', 'lineTo', 'moveTo', 'lineTo', 'stroke']
+function assertPainted(city: PainterCity, painted: boolean): void {
+  for (const tile of city.gridTiles) {
+    assert.deepEqual(tile.graphics.calls.map(call => call.name), painted ? buildMarkerCommands : [], tile.node.name)
+    assert.equal(tile.node.hasEventListener('touch-start'), painted)
+  }
+}
+function replaceExactlyOnce(source: string, before: string, after: string, label: string): string {
+  const count = source.split(before).length - 1
+  assert.equal(count, 1, `${label} mutation anchor must match once`)
+  return source.replace(before, after)
+}
 function own(node: Node): { left: number; right: number; bottom: number; top: number } { const ui = node.getComponent(UITransform)!; let x = node.position.x, y = node.position.y; for (let p = node.parent; p; p = p.parent) { x += p.position.x; y += p.position.y } return { left: x - ui.anchorX * ui.width, right: x + (1 - ui.anchorX) * ui.width, bottom: y - ui.anchorY * ui.height, top: y + (1 - ui.anchorY) * ui.height } }
 function overlaps(a: ReturnType<typeof own>, b: ReturnType<typeof own>): boolean { return a.left < b.right && a.right > b.left && a.bottom < b.top && a.top > b.bottom }
 function productionOpenCity(nav: { show(key: string): void }): () => void {
@@ -229,15 +241,29 @@ test('选择器取消恢复原主3/升级/建造，退出后的空地不继续�
   assert.equal(action(city, 'DetailUpgradeButton').active, true); assert.equal(action(city, 'DetailBuildButton').active, true)
   assert.equal(empty(city).hasEventListener('touch-start'), false); empty(city).emit('touch-start'); assert.equal(writes, 0)
 })
+test('负控：删除建造模式标记后现有绘制判据必须变红', () => {
+  const city = setupPainter(600, source => replaceExactlyOnce(source,
+    'if (this.buildMode) {\n        graphics.fillColor = new Color(184, 134, 11, 46)',
+    'if (false && this.buildMode) {\n        graphics.fillColor = new Color(184, 134, 11, 46)',
+    'build marker'))
+  action(city, 'DetailBuildButton').emit('touch-start')
+  assert.equal(city.buildMode, true)
+  assert.throws(() => assertPainted(city, true), error => error instanceof assert.AssertionError,
+    'the positive draw assertion must detect the removed build marker')
+})
+test('负控：退出建造模式漏清理后现有清理判据必须变红', () => {
+  const city = setupPainter(600, source => replaceExactlyOnce(source,
+    'const graphics = tile.graphics\n    graphics.clear()',
+    'const graphics = tile.graphics\n    if (row !== null || this.buildMode) graphics.clear()',
+    'build cleanup'))
+  action(city, 'DetailBuildButton').emit('touch-start')
+  assertPainted(city, true)
+  action(city, 'DetailBuildButton').emit('touch-start')
+  assert.equal(city.buildMode, false)
+  assert.throws(() => assertPainted(city, false), error => error instanceof assert.AssertionError,
+    'the teardown assertion must detect the stale build marker')
+})
 test('生产空地绘制只在建造模式出现，重复重绘不累积且确认/取消/关闭都会清理并解绑', () => {
-  const drawNames = ['ellipse', 'fill', 'ellipse', 'stroke', 'moveTo', 'lineTo', 'moveTo', 'lineTo', 'stroke']
-  const assertPainted = (city: PainterCity, painted: boolean): void => {
-    for (const tile of city.gridTiles) {
-      assert.deepEqual(tile.graphics.calls.map(call => call.name), painted ? drawNames : [], tile.node.name)
-      assert.equal(tile.node.hasEventListener('touch-start'), painted)
-    }
-  }
-
   const chosen = setupPainter(), tile = chosen.gridTiles.find(ref => ref.plate.gridX === 1 && ref.plate.gridY === 2)!
   assertPainted(chosen, false)
   action(chosen, 'DetailBuildButton').emit('touch-start')

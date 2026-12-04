@@ -5,6 +5,7 @@
  * 不直接发建造请求，不以初始队列 0/N 或隐藏 ChoiceOverlay 的默认 label 当成功。
  * 判据：两次 HTTP 200/code 0、对应实例和队列落库、两栋 Lv1/队列归零、真实 Sprite 登记与可见层，
  * 主城和已建建筑都画真实正稿、未建格不画。只建不拆、不加速。退出码：0 全绿；1 判据失败；2 缺产物。
+ * CITY_MANY_OUT 可指定新证据目录；存在本探针的同名产物时拒绝运行，保留首红。
  */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -18,6 +19,13 @@ const BACKEND = process.env.BACKEND_ORIGIN ?? 'http://localhost:8080'
 const PORT = Number(process.env.CITY_MANY_PORT ?? 8212)
 const TARGETS = ['lumber_camp', 'quarry']
 console.log(`[build-many] 后端 ${BACKEND} 预览端口 ${PORT}`)
+// Before launching resources or writing failure reports, preserve any earlier run's evidence.
+for (const name of ['08-two-buildings-queued.png', '09-two-buildings-done.png', 'multi-building-failure.png', 'multi-building-report.json']) {
+  if (existsSync(path.join(OUT, name))) {
+    console.error(`[build-many][前置] 拒绝覆盖既有证据：${path.join(OUT, name)}；请指定新的 CITY_MANY_OUT`)
+    process.exit(2)
+  }
+}
 if (!existsSync(path.resolve(ROOT, 'index.html'))) {
   console.error('[build-many][前置] 产物不存在（先跑 scripts/build-webmobile.sh）')
   process.exit(2)

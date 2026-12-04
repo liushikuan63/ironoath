@@ -614,7 +614,7 @@ A/B在共享国家历史/保存/锁接口冻结后并行独占区；C在归属�
 - **真实浏览器结果**：修正后探针 EXIT=0；仅使用自有普通 1× memory 后端与隔离账号，两次建造均 HTTP 200/code 0，最终主城与伐木场、采石场共三栋 Lv1，队列 0/2、页面错误 0；礼包查询回执依次 `popup=false`、`popup=true`，后者由真实关闭入口收起。最终截图已人工检查无弹窗遮挡，SHA256 `C168FD80566B9DE1E7CFEA9C078AFB8395F3380972036ACC215C635A175BB113`；报告末次读回与截图文件 SHA 一致，端口 8212/8213 已释放。
 - **本轮门禁**：`scripts/check.sh` EXIT=0（静态 58 道，工具语法 229 份）；完整 `scripts/test.sh` EXIT=0，Maven 3854 项（web 2810、core 726、config 173、common 62、battle 65、balance-sim 18），失败/错误/跳过均为 0，客户端 1465/1465；`scripts/build.sh` EXIT=0，所有 Maven package 与 headless 客户端测试通过，客户端 1465/1465；两次构建后产物清理器均后台执行且 EXIT=0。探针 `node --check` 与最终 `git diff --check` 均通过。
 - **未做/阻塞**：盘点没有发现另一个由当前队列明确排定且无外部前置或待裁决的产品代码任务。仍有 4 个真实成功 HTTP 回执需合法主城/研究前置、现行提案与自然投票窗、宣战窗口/国家冷却，或达标战事与击杀条件；按 §0.63 既有规则等待，不造账号状态、资源或时钟。真实商户支付/退款、微信真机、B13-9 准入及产品待裁项仍是外部阻塞，隔离 HTTP 回归不替代这些验收。
-- **集成边界**：候选分支仍是 `codex/actionable-20261204-impl`，原 `D:\Java\GitHub\ironoath` 保持只读。`01-citypaint`、`02-cityprobe` 两个 worktree 仍被 Qoder 标为 locked；不暂存重叠的 `CityPanelViewBuildEntry.test.ts`，也不解除锁、合并或推送。用户已授权合并主分支并推送，待 owner 明确释放后再 fetch、核完整差异和快进关系。
+- **集成边界（2026-12-05 更正）**：旧 `PREPARED` 和 `locked Qoder parallel` 不能证明 worker 仍活跃。现从本聊天持久日志第 11462/11492 行核实 `citypanel_test_design` 已返回 `9063d63a` 并明确“已完成，可集成；不再改文件”，第 11795 行核实 `city_measurement_design` 已交付 `40b1fc39` 及干净树；两份交付的路径和内容分别与候选 `84db5e94`、`719f8477` 相同（git diff EXIT=0）。由 root 在 `D:/tmp/ironoath-release-20261205` 串行完成最终集成，不解除或修改 worker 锁。原工作区既有未提交内容不纳入本次提交；用户已经授权合入主分支并推送。先前“必须继续等待 owner”判断撤回，直接交付证据见 `D:/tmp/ironoath-release-20261205-evidence/worker-deliveries.json`。
 - **聊天接续**：阶段提交后的稳定检查确认当前 `thread_id=01a23ccc-e934-7fc3-b337-5466f7e63baf` 已成功压缩 81 次，`rotation_due=true`，最近压缩时间 `2026-12-04T19:52:55.758Z`；此前检查因 `rollout changed during read` 返回未知。原生 thread API 搜索无 `create_thread`/`handoff_thread` 入口；当前安装版 Computer Use 的 `SKILL.md` 明确禁止自动化 ChatGPT 桌面 UI，故未创建或输入其他聊天，未伪称轮转完成，交接留在本队列继续推进。
 
 ### 0.49 当前接续（2026-11-13 · #2538）
@@ -9228,3 +9228,9 @@ TEST_EXIT=0
 | 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
 |---|---|---|---|---|
 | 四条可推进 HTTP 路由回归与城市建造礼包弹窗竞态修正；合并重复 backlog 盘点 | 本格原子提交至 `codex/actionable-20261204-impl`；不含 `01-citypaint` 锁定文件 | 定向 Maven 54/54；check EXIT=0（静态58道、脚本语法229份）；test EXIT=0（Maven3854、客户端1465，失败/错误/跳过均0）；build EXIT=0；test/build 后清理器均 EXIT=0。真实浏览器探针 EXIT=0：两次建造 HTTP200/code0、三栋Lv1、队列0/2、pageErrors0；礼包回执false→true后经真实close隐藏，最终画面无遮挡；端口8212/8213释放 | `D:/tmp/ironoath-actionable-20261205-routes-targeted-final.log`、`D:/tmp/ironoath-actionable-20261205-test.log`、`D:/tmp/ironoath-actionable-20261205-build.log`、`D:/tmp/ironoath-actionable-20261205-test-sweeper.out`、`D:/tmp/ironoath-actionable-20261205-build-sweeper.out`、`D:/tmp/ironoath-actionable-20261205-popup-fix/multi-building-report.json`、`D:/tmp/ironoath-actionable-20261205-popup-fix/09-two-buildings-done.png`（SHA256 `C168FD80566B9DE1E7CFEA9C078AFB8395F3380972036ACC215C635A175BB113`） | 4个自然账号/提案/战事前置相关端点仍缺真实成功回执；支付/退款、微信真机、B13-9准入和待裁项未闭；两个Qoder owner锁仍在，未合并/推送；压缩81次且rotation_due=true，但无原生thread API，当前安装版Computer Use明文禁止UI自动化，未做聊天轮转 |
+
+### 2026-12-05 · 最终集成：解除错误归属阻塞，保留首红并固定负控
+
+| 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
+|---|---|---|---|---|
+| root 最终集成；城市绘制变异负控与连续建造证据防覆盖 | 本格原子提交于 `codex/actionable-main-20261205`；worker 两笔交付精确内容已核等同，原树和 worker 树不取代 | helper 12/12、失败/跳过0；四类既有截图/报告分别预置后均退2且内容不变；两项绘制负控分别抓住漏画与漏清理。最终固定 SHA 的 check/build（内含完整 test）和真实探针待下一格记录 | `D:/tmp/ironoath-release-20261205-evidence/worker-deliveries.json`；同目录 `evidence-overwrite-green.log`；此前真实四探针4/4见 `D:/tmp/ironoath-release-20261205-runtime-01/runtime-probes.exitcodes.txt`，不是最终提交验收 | 不再重复 backlog 盘点。原 `master` 脏改保持，必要时保存在原基线同名新分支以便在隔离树快进 master；不 reset/stash/clean、不强推。真实支付/退款、微信设备、B13-9、自然前置与待裁项仍未通过，见§0.66；本格尚未合并或推送 |

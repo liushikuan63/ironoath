@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import {
   CITY_STATE_OUTPUT_FILES,
   CityStateRequestError,
@@ -22,6 +24,28 @@ function temporaryRoot() {
 function cleanup(root) {
   rmSync(root, { recursive: true, force: true })
 }
+
+test('连续建造探针在启动前拒绝覆盖每一种既有证据，首红内容保持不变', () => {
+  const root = temporaryRoot()
+  const script = fileURLToPath(new URL('../verify-city-build-many.mjs', import.meta.url))
+  try {
+    for (const name of ['08-two-buildings-queued.png', '09-two-buildings-done.png', 'multi-building-failure.png', 'multi-building-report.json']) {
+      const output = path.join(root, name.replaceAll('.', '-'))
+      mkdirSync(output)
+      const evidence = path.join(output, name)
+      writeFileSync(evidence, 'first failure evidence')
+      const result = spawnSync(process.execPath, [script], {
+        cwd: root,
+        env: { ...process.env, CITY_MANY_OUT: output, BACKEND_ORIGIN: 'http://127.0.0.1:1' },
+        encoding: 'utf8', timeout: 10_000,
+      })
+      assert.equal(result.error, undefined)
+      assert.equal(result.status, 2)
+      assert.match(result.stderr, /拒绝覆盖既有证据/)
+      assert.equal(readFileSync(evidence, 'utf8'), 'first failure evidence')
+    }
+  } finally { cleanup(root) }
+})
 
 function mockResponse({ status = 200, body = { code: 0 }, contentType = 'application/json' } = {}) {
   const raw = typeof body === 'string' ? body : JSON.stringify(body)
