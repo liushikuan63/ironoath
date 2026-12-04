@@ -12,7 +12,8 @@
  * 于是报出"格子没有待收割字样"这种假红。到点后格子上**不写状态字**（状态在选择栏里），
  * 它改的是等级徽章与名字的**颜色** ⇒ 颜色就是这一态的机器判据（`COLOR_GOOD` = 120,176,96）。
  *
- * 用法：`BACKEND_ORIGIN=http://localhost:8163 node tools/verify-city-states.mjs`
+ * 用法：`BACKEND_ORIGIN=http://localhost:8163 STATE_PROBE_OUT=client/build/art-verify node tools/verify-city-states.mjs`
+ * `STATE_PROBE_OUT` 默认仍是 `client/build/art-verify`；目标路径已有本探针产物时会拒绝覆盖。
  * 退出码：0 两态都拿到且读数齐；1 判据失败；2 前置不满足。
  *
  * <p>2026-09-22 从 `tmp/probe-city-states.mjs` 迁进 `tools/`（复检那一轮的一次性探针，判据当时已跑绿）。
@@ -22,73 +23,140 @@ import path from 'node:path'
 import { chromium } from 'playwright'
 import { startPreviewServer } from './lib/preview-server.mjs'
 import { resolveCocosClickPoint } from './lib/cocos-click.mjs'
+import {
+  captureCityStateRequestFailure,
+  captureCityStateResponse,
+  cleanupCityStateResources,
+  cityStateReceiptFailures,
+  createCityStatePost,
+  resolveCityStateOutput,
+} from './lib/city-state-evidence.mjs'
 
 const ROOT = 'client/build/web-mobile'
 const BACKEND = process.env.BACKEND_ORIGIN ?? 'http://localhost:8080'
 const PORT = Number(process.env.STATE_PROBE_PORT ?? 8290)
-const OUT = 'client/build/art-verify'
-const deviceId = `state-probe-${Date.now()}`
-const cityRuleDocument = JSON.parse(readFileSync('contract/config/city_rule.json', 'utf8'))
-const cancelRefundRatio = Number((Array.isArray(cityRuleDocument) ? cityRuleDocument : cityRuleDocument.rows)
-  .find(row => row.id === 'city_rule_cancel_refund_ratio')?.value)
+const requestReceipts = []
+const pendingPageReceiptCaptures = []
+const pendingCancelReceiptCaptures = []
+const resources = { preview: null, browser: null, context: null, page: null, route: null, routeInstalled: false }
+let OUT = null
+let firstFailure = null
+let exitCode = 0
+let cityListBlocked = false
+let cancellationEvidence = null
+let failureMessages = []
+let cleanupErrors = []
+const runStartedAt = new Date().toISOString()
 
-if (!existsSync(path.resolve(process.cwd(), ROOT, 'index.html'))) {
-  console.error(`[state][前置] 产物不存在：${ROOT}`)
-  process.exit(2)
+function recordFirstFailure(type, error, code = 1) {
+  if (firstFailure !== null) return
+  const failureCode = Number.isInteger(error?.exitCode) ? error.exitCode : code
+  firstFailure = {
+    type,
+    name: error?.name ?? 'Error',
+    message: error?.message ?? String(error),
+    exitCode: failureCode,
+    receipt: error?.receipt ?? null,
+  }
+  exitCode = failureCode
 }
-mkdirSync(OUT, { recursive: true })
 
-const post = async (url, body, headers = {}) => {
-  const response = await fetch(`${BACKEND}${url}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...headers },
-    body: JSON.stringify(body),
-  })
-  return response.json()
+function recordReceiptFailure(receipt) {
+  if (receipt === null || receipt === undefined) return
+  const [failure] = cityStateReceiptFailures([receipt])
+  if (failure !== undefined) recordFirstFailure('city-request', new Error(failure))
 }
 
-const init = await post('/player/init', {
+function writeExclusiveJson(fileName, value) {
+  writeFileSync(path.join(OUT, fileName), JSON.stringify(value, null, 2), { flag: 'wx' })
+}
+
+try {
+  OUT = resolveCityStateOutput({ value: process.env.STATE_PROBE_OUT, protectedPaths: [ROOT] })
+  mkdirSync(OUT, { recursive: true })
+  if (!existsSync(path.resolve(process.cwd(), ROOT, 'index.html'))) {
+    throw Object.assign(new Error(`[state][前置] 产物不存在：${ROOT}`), { exitCode: 2 })
+  }
+
+  const deviceId = `state-probe-${Date.now()}`
+  const cityRuleDocument = JSON.parse(readFileSync('contract/config/city_rule.json', 'utf8'))
+  const cancelRefundRatio = Number((Array.isArray(cityRuleDocument) ? cityRuleDocument : cityRuleDocument.rows)
+    .find(row => row.id === 'city_rule_cancel_refund_ratio')?.value)
+  const post = createCityStatePost({ backend: BACKEND, receipts: requestReceipts })
+
+  const init = await post('/player/init', {
   requestId: `state-init-${Date.now()}`, deviceId, nickName: '状态探针',
   clientTime: Date.now(), wxCode: '',
-})
-if (init.code !== 0) {
-  console.error(`[state][前置] 建号失败：${JSON.stringify(init)}`)
-  process.exit(2)
-}
-const playerId = init.data.playerId
-const build = await post('/city/upgrade',
+  })
+  if (init.code !== 0) {
+    console.error(`[state][前置] 建号失败：${JSON.stringify(init)}`)
+    throw Object.assign(new Error('建号业务回执失败'), { exitCode: 2 })
+  }
+  const playerId = init.data.playerId
+  const build = await post('/city/upgrade',
   { requestId: `state-build-${Date.now()}`, configId: 'lumber_camp', gridX: 1, gridY: 1 },
   { 'X-Player-Id': playerId })
-if (build.code !== 0) {
-  console.error(`[state][前置] 发起建造失败：${JSON.stringify(build)}`)
-  process.exit(2)
-}
+  if (build.code !== 0) {
+    console.error(`[state][前置] 发起建造失败：${JSON.stringify(build)}`)
+    throw Object.assign(new Error('发起建造业务回执失败'), { exitCode: 2 })
+  }
 // `serverNow` 在**信封**上、不在 data 里：第一版取成 build.data.serverNow 得到 NaN，
 // "等到点"退化成 1ms，两态都没量到。这条前置就是防它再犯。
-const buildMs = build.data.finishAt - build.serverNow
-if (!Number.isFinite(buildMs) || buildMs <= 0) {
-  console.error(`[state][前置] 算不出建造耗时（finishAt=${build.data.finishAt} serverNow=${build.serverNow}）`)
-  process.exit(2)
-}
-const startedAt = Date.now()
-console.log(`[state] 建号 ${playerId}：伐木场（Grid 1,1）已开工，约 ${buildMs}ms 后到点`)
-
-const preview = await startPreviewServer({ root: ROOT, backend: BACKEND, port: PORT })
-const browser = await chromium.launch({ headless: true })
-const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
-await context.addInitScript((value) => localStorage.setItem('ironoath.deviceId', value), deviceId)
-const page = await context.newPage()
-const errors = []
-page.on('pageerror', (error) => errors.push(error.message))
-/** 本次跑过的 /city/* POST —— 用来分辨"点了按钮没反应"是"事件没到"还是"回调没接上"。 */
-const cityPosts = []
-const cityRequests = []
-page.on('request', (request) => {
-  if (request.method() === 'POST' && request.url().includes('/city/')) {
-    cityPosts.push(request.url().split('/city/')[1])
-    cityRequests.push({ action: request.url().split('/city/')[1], body: request.postDataJSON() })
+  const buildMs = build.data.finishAt - build.serverNow
+  if (!Number.isFinite(buildMs) || buildMs <= 0) {
+    console.error(`[state][前置] 算不出建造耗时（finishAt=${build.data.finishAt} serverNow=${build.serverNow}）`)
+    throw Object.assign(new Error('算不出建造耗时'), { exitCode: 2 })
   }
-})
+  const startedAt = Date.now()
+  console.log(`[state] 建号 ${playerId}：伐木场（Grid 1,1）已开工，约 ${buildMs}ms 后到点`)
+
+  const preview = await startPreviewServer({ root: ROOT, backend: BACKEND, port: PORT })
+  resources.preview = preview
+  const browser = await chromium.launch({ headless: true })
+  resources.browser = browser
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  resources.context = context
+  await context.addInitScript((value) => localStorage.setItem('ironoath.deviceId', value), deviceId)
+  const page = await context.newPage()
+  resources.page = page
+  const saveScreenshot = async (name) => {
+    const screenshot = await page.screenshot()
+    writeFileSync(path.join(OUT, name), screenshot, { flag: 'wx' })
+  }
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  /** 本次跑过的 /city/* POST —— 用来分辨"点了按钮没反应"是"事件没到"还是"回调没接上"。 */
+  const cityPosts = []
+  const cityRequests = []
+  page.on('request', (request) => {
+    const pathname = new URL(request.url()).pathname
+    if (request.method() === 'POST' && pathname.startsWith('/city/')) {
+      const action = pathname.slice('/city/'.length)
+      let body = null
+      try { body = request.postDataJSON() } catch {}
+      cityPosts.push(action)
+      cityRequests.push({ action, body, requestId: body?.requestId ?? null, path: pathname })
+    }
+  })
+  page.on('response', (response) => {
+    pendingPageReceiptCaptures.push(captureCityStateResponse(response, requestReceipts).then(receipt => {
+      recordReceiptFailure(receipt)
+      return receipt
+    }).catch((error) => {
+      const receipt = { source: 'playwright', method: null, path: null, httpStatus: null, ok: false,
+        requestId: null, businessCode: null, responseJson: false, nonJson: null, networkError: null,
+        error: { type: 'receipt-capture-error', name: error.name, message: error.message } }
+      requestReceipts.push(receipt)
+      recordReceiptFailure(receipt)
+      return receipt
+    }))
+  })
+  page.on('requestfailed', (request) => {
+    const pathname = new URL(request.url()).pathname
+    const receipt = captureCityStateRequestFailure(request, request.failure()?.errorText ?? 'request failed', requestReceipts,
+      { expected: resources.routeInstalled && cityListBlocked && pathname === '/city/list' })
+    recordReceiptFailure(receipt)
+  })
 
 const url = new URL(`${preview.origin}/`)
 url.searchParams.set('panel', 'city')
@@ -222,7 +290,7 @@ const cancelReadout = () => page.evaluate(() => {
   return { cancel, title, status, selectedId: view?.selectedId ?? null }
 })
 
-/** 只接收本次真实取消点击产生的响应；回执监听在click之前注册。 */
+/** 只接收本次真实取消点击产生的响应；响应 requestId 从同一个 /city/cancel 请求体读取。 */
 function matchesCancelResponse(response, buildingId) {
   try {
     const request = response.request()
@@ -235,18 +303,64 @@ function matchesCancelResponse(response, buildingId) {
 
 function waitForCancelReceipt(page, buildingId) {
   return page.waitForResponse(response => matchesCancelResponse(response, buildingId), { timeout: 10_000 })
-    .then(async response => ({ status: response.status(), envelope: await response.json(), error: null }))
-    .catch(error => ({ status: null, envelope: null,
-      error: `取消回执等待或JSON读取失败：${error.name}: ${error.message}` }))
+    .then(async response => {
+      const request = response.request()
+      let requestBody = null
+      try { requestBody = request.postDataJSON() } catch {}
+      const receipt = {
+        source: 'playwright', method: request.method(), path: new URL(response.url()).pathname,
+        httpStatus: response.status(), ok: response.ok(), requestId: requestBody?.requestId ?? null,
+        buildingId: requestBody?.buildingId ?? null, businessCode: null, responseJson: null,
+        nonJson: null, networkError: null, envelope: null, error: null,
+      }
+      let raw
+      try {
+        raw = await response.text()
+      } catch (error) {
+        receipt.responseJson = false
+        receipt.networkError = { name: error.name, message: error.message }
+        receipt.error = { type: 'response-body-error', ...receipt.networkError }
+        return receipt
+      }
+      try {
+        receipt.envelope = JSON.parse(raw)
+        receipt.responseJson = true
+        receipt.businessCode = receipt.envelope?.code ?? null
+      } catch (error) {
+        receipt.responseJson = false
+        receipt.nonJson = { responseBytes: Buffer.byteLength(String(raw), 'utf8') }
+        receipt.error = { type: 'non-json-response', name: error.name, message: error.message }
+      }
+      return receipt
+    })
+    .catch(error => ({ source: 'playwright', method: 'POST', path: '/city/cancel',
+      httpStatus: null, ok: false, requestId: null, buildingId, businessCode: null,
+      responseJson: false, nonJson: null, networkError: null, envelope: null,
+      error: { type: 'response-wait-error', name: error.name, message: error.message } }))
 }
 
 /** 与屏上净增量分开：回执refund是本次退款，资源条还会计入惰性产出。 */
 function cancelReceiptFailures(receipt, expected) {
   if (receipt == null) return ['真实取消回执缺失']
-  if (receipt.error != null) return [receipt.error]
   const failures = []
+  if (receipt.method !== 'POST' || receipt.path !== '/city/cancel') {
+    failures.push(`取消回执来源不符：${receipt.method ?? '?'} ${receipt.path ?? '?'}`)
+  }
+  if (receipt.buildingId !== expected?.buildingId) {
+    failures.push(`取消响应请求buildingId不符：${JSON.stringify(receipt.buildingId)}，期望${expected?.buildingId}`)
+  }
+  if (receipt.error != null) failures.push(`取消回执读取失败：${JSON.stringify(receipt.error)}`)
+  if (!Number.isInteger(receipt.httpStatus) || receipt.httpStatus < 200 || receipt.httpStatus >= 300 || receipt.ok !== true) {
+    failures.push(`取消回执 HTTP 失败：status=${receipt.httpStatus ?? '?'} ok=${receipt.ok}`)
+  }
+  if (receipt.responseJson !== true) failures.push(`取消回执不是有效 JSON：${JSON.stringify(receipt.nonJson)}`)
+  if (typeof receipt.requestId !== 'string' || receipt.requestId.trim() === '') {
+    failures.push('取消响应没有关联到实际请求的 requestId')
+  }
   const envelope = receipt.envelope
-  if (envelope?.code !== 0) failures.push(`取消回执业务code不是0：${JSON.stringify(envelope?.code)}`)
+  if (receipt.businessCode !== 0 || envelope?.code !== 0) {
+    failures.push(`取消回执业务code不是0：${JSON.stringify(receipt.businessCode)}`)
+  }
   if (envelope?.data?.buildingId !== expected?.buildingId) {
     failures.push(`取消回执buildingId不符：${JSON.stringify(envelope?.data?.buildingId)}，期望${expected?.buildingId}`)
   }
@@ -407,7 +521,7 @@ await page.waitForTimeout(400)
 
 // ---------- 态一：升级中 ----------
 const upgrading = await snapshot()
-await page.screenshot({ path: path.join(OUT, '11-city-upgrading.png') })
+await saveScreenshot('11-city-upgrading.png')
 const campA = tileOf(upgrading, '伐木场')
 console.log(`[state] 升级中帧：屏上文本 ${upgrading.texts.length} 条；`
   + `伐木场格=${campA?.key ?? '(没找到)'} ${JSON.stringify(campA?.labels ?? null)}`
@@ -452,7 +566,7 @@ if (campA !== null) {
     // 每步都打**整条**请求列表：点了没反应时，第一个要回答的问题是"请求到底出去了没有"
     console.log(`[state] 诊断：点「暂停」@(${pausePoint.x},${pausePoint.y}) 后 /city/* =`
       + ` [${cityPosts.join('、') || '(无)'}]（本次新增 ${cityPosts.length - postsBefore} 条）`)
-    await page.screenshot({ path: path.join(OUT, '10-city-paused.png') })
+    await saveScreenshot('10-city-paused.png')
     console.log(`[state] 暂停后：暂停键=${pausePhase.paused.pause} 恢复键=${pausePhase.paused.resume}`
       + ` 选择栏=「${pausePhase.paused.title ?? ''}」「${pausePhase.paused.status ?? ''}」`)
     const resumePoint = await clickNode('DetailResumeButton')
@@ -471,7 +585,11 @@ if (campA !== null) {
 
 
 // ---------- 拦掉 /city/list：让"到点"只发生在客户端 ----------
-await page.route('**/city/list*', (route) => route.abort())
+const cityListRoute = { pattern: '**/city/list*', handler: route => route.abort() }
+await page.route(cityListRoute.pattern, cityListRoute.handler)
+resources.route = cityListRoute
+resources.routeInstalled = true
+cityListBlocked = true
 console.log('[state] 已拦掉 /city/list —— 保证"到点未收割"这一态不被服务端的自动收割吃掉')
 
 // ---------- 态二：可收取（同一帧内等本地倒计时归零）----------
@@ -479,7 +597,7 @@ console.log('[state] 已拦掉 /city/list —— 保证"到点未收割"这一�
 const remain = buildMs - (Date.now() - startedAt) + 3000 + pausePhase.pausedMs
 await page.waitForTimeout(Math.max(1000, remain))
 const harvestable = await snapshot()
-await page.screenshot({ path: path.join(OUT, '12-city-harvestable.png') })
+await saveScreenshot('12-city-harvestable.png')
 const hint = harvestable.texts.find((t) => t.includes('个建筑已升级完成')) ?? null
 const campB = tileOf(harvestable, '伐木场')
 console.log(`[state] 可收取帧：屏上文本 ${harvestable.texts.length} 条；收割提示=${hint ?? '(无)'}`)
@@ -492,9 +610,11 @@ console.log(`[state]   队列行=${harvestable.texts.find((t) => t.includes('建
 //
 // 放在最后：它要真的取消掉一栋楼，会把前面两态的状态搅乱。
 // 而且必须先**放开 /city/list 的拦截** —— 取消要读回执刷新，拦着列表面板就不会更新。
-const cancelled = { clicked: false, readout: null, stoneBefore: null, stoneAfter: null,
+const cancelled = cancellationEvidence = { clicked: false, readout: null, stoneBefore: null, stoneAfter: null,
   selectionCorrect: false, reason: null }
-await page.unroute('**/city/list*')
+await page.unroute(cityListRoute.pattern, cityListRoute.handler)
+resources.routeInstalled = false
+cityListBlocked = false
 // 第二栋用 HTTP 起（第一栋这时候已到点待收割，队列归零，位置够）
 const secondConfig = 'quarry'
 const secondGrid = [3, 1]
@@ -627,7 +747,11 @@ if (secondStart.code !== 0) {
       { name: 'DetailCancelButton', within: 'SelectionBar' }) : null
     cancelled.cancelPoint = cancelPoint
     if (cancelPoint?.verified === true) {
-      const receiptPromise = waitForCancelReceipt(page, expected.buildingId)
+      const receiptPromise = waitForCancelReceipt(page, expected.buildingId).then(receipt => {
+        cancelled.receipt ??= receipt
+        return receipt
+      })
+      pendingCancelReceiptCaptures.push(receiptPromise)
       await page.mouse.click(cancelPoint.x, cancelPoint.y)
       cancelled.receipt = await receiptPromise
       cancelled.receiptFailures = cancelReceiptFailures(cancelled.receipt, expected)
@@ -649,7 +773,15 @@ if (secondStart.code !== 0) {
         ? null : Number.parseInt(/建筑\s*(\d+)\s*\/\s*(\d+)/.exec(cancelled.headerAfter)[1], 10)
       cancelled.queue = afterFrame.texts.find((text) => text.includes('建造队列')) ?? '(无)'
       cancelled.requests = cityRequests.slice(requestsBefore)
-      await page.screenshot({ path: path.join(OUT, '15-city-cancelled.png') })
+      const cancelRequestIds = cancelled.requests.filter(request => request.action === 'cancel')
+        .map(request => request.requestId).filter(requestId => typeof requestId === 'string' && requestId.length > 0)
+      if (cancelRequestIds.length !== 1 || cancelled.receipt?.requestId !== cancelRequestIds[0]) {
+        cancelled.reason = '取消响应 requestId 未与唯一实际 /city/cancel 请求对应'
+        cancelled.requestIdFailures = [`实际请求 requestIds=${JSON.stringify(cancelRequestIds)}，响应=${cancelled.receipt?.requestId ?? '(无)'}`]
+      } else {
+        cancelled.requestIdFailures = []
+      }
+      await saveScreenshot('15-city-cancelled.png')
       console.log(`[state] 取消：点「取消」@(${cancelPoint.x},${cancelPoint.y}) 后 /city/* 新增`
         + ` [${cityPosts.slice(postsBefore).join('、') || '(无)'}]`
         + ` 选择栏=「${cancelled.readout.title ?? ''}」「${cancelled.readout.status ?? ''}」`)
@@ -665,10 +797,6 @@ if (secondStart.code !== 0) {
     cancelled.reason = '屏上找不到本次新建采石场'
   }
 }
-writeFileSync(path.join(OUT, 'city-states-cancel-selection.json'), JSON.stringify(cancelled, null, 2))
-
-await browser.close()
-await preview.close()
 
 console.log(`[state] 渲染读数：drawcall=${harvestable.drawCalls}（profiler=${harvestable.profilerDraws}）`
   + ` instances=${harvestable.instances} 屏上 Sprite=${harvestable.sprites}`)
@@ -713,6 +841,7 @@ if (!cancelled.selectionCorrect) {
   failures.push(`取消前未证明选中本次建筑：${cancelled.reason ?? 'selectedId/可见按钮不符'}`)
 }
 failures.push(...cancelReceiptFailures(cancelled.receipt, cancelled.expected))
+failures.push(...(cancelled.requestIdFailures ?? []))
 if (!cancelled.clicked) {
   failures.push('态三（取消升级）根本没跑到 —— 判据走不到不许当绿')
 } else {
@@ -763,10 +892,88 @@ if (typeof harvestable.drawCalls !== 'number' || harvestable.drawCalls <= 0) {
 if (harvestable.heapMb === null) {
   failures.push('JS 堆读不到（performance.memory 不可用）—— 内存这一项就没量到')
 }
+await Promise.allSettled([...pendingPageReceiptCaptures, ...pendingCancelReceiptCaptures])
+failures.push(...cityStateReceiptFailures(requestReceipts))
 if (failures.length > 0) {
   console.error(`[state] 判据失败：${failures.join('；')}`)
-  process.exit(1)
+  failureMessages = failures
+  throw Object.assign(new Error(`[state] 判据失败：${failures.join('；')}`), { exitCode: 1 })
 }
-console.log('[state] 全绿：升级中与可收取两态都留了帧，drawcall/堆/解码内存都拿到读数')
+} catch (error) {
+  const errorCode = Number.isInteger(error?.exitCode) ? error.exitCode : 1
+  recordFirstFailure('exception', error, errorCode)
+  if (typeof error?.message === 'string' && !failureMessages.includes(error.message)) {
+    failureMessages.push(error.message)
+  }
+  console.error(`[state] 探针失败（exit=${exitCode}）：${error?.stack ?? error}`)
+} finally {
+  await Promise.allSettled([...pendingPageReceiptCaptures, ...pendingCancelReceiptCaptures])
+  const lateReceiptFailures = cityStateReceiptFailures(requestReceipts)
+  if (lateReceiptFailures.length > 0) {
+    if (firstFailure === null) recordFirstFailure('city-request', new Error(lateReceiptFailures[0]))
+    for (const failure of lateReceiptFailures) {
+      if (!failureMessages.includes(failure)) failureMessages.push(failure)
+    }
+  }
 
+  try {
+    cleanupErrors = await cleanupCityStateResources(resources)
+  } catch (error) {
+    cleanupErrors = [{ resource: 'cleanup', name: error?.name ?? 'Error', message: error?.message ?? String(error) }]
+  }
+  if (cleanupErrors.length > 0) {
+    if (firstFailure === null) recordFirstFailure('cleanup', new Error(JSON.stringify(cleanupErrors[0])))
+    if (exitCode === 0) exitCode = 1
+    console.error(`[state] 本轮资源清理失败：${JSON.stringify(cleanupErrors)}`)
+  }
+
+  if (OUT !== null) {
+    try {
+      if (cancellationEvidence !== null) {
+        writeExclusiveJson('city-states-cancel-selection.json', cancellationEvidence)
+      }
+    } catch (error) {
+      if (firstFailure === null) recordFirstFailure('evidence-write', error)
+      else if (exitCode === 0) exitCode = 1
+      failureMessages.push(`city-states-cancel-selection.json 写入失败：${error?.message ?? error}`)
+      console.error(`[state] 取消过程证据写入失败：${error?.stack ?? error}`)
+    }
+
+    const receiptFailures = cityStateReceiptFailures(requestReceipts)
+    const evidence = {
+      schemaVersion: 1,
+      runStartedAt,
+      runFinishedAt: new Date().toISOString(),
+      exitCode,
+      firstFailure,
+      failures: failureMessages,
+      requestReceipts,
+      receiptFailures,
+      cancellation: cancellationEvidence,
+      cleanupErrors,
+      resources: {
+        routeHandlerInstalledAfterCleanup: resources.routeInstalled,
+        acquiredThisRun: {
+          page: resources.page !== null,
+          context: resources.context !== null,
+          browser: resources.browser !== null,
+          preview: resources.preview !== null,
+        },
+      },
+    }
+    try {
+      writeExclusiveJson('city-state-evidence.json', evidence)
+    } catch (error) {
+      if (firstFailure === null) recordFirstFailure('evidence-write', error)
+      else if (exitCode === 0) exitCode = 1
+      console.error(`[state] 最终证据写入失败，无法记录本次清理回执：${error?.stack ?? error}`)
+    }
+  }
+}
+
+if (exitCode === 0) {
+  console.log('[state] 全绿：两态、取消回执、城市请求与本轮资源清理全部通过')
+} else {
+  process.exitCode = exitCode
+}
 
