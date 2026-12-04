@@ -8,24 +8,25 @@ import path from 'node:path'
 const checker = path.resolve(import.meta.dirname, 'check-checklist-table.js')
 const header = '| A | B | C |\n|---|---|---|\n'
 const oldShort = '| historical | value |\n'
+const cleanGitEnv = source => Object.fromEntries(Object.entries(source).filter(([key]) => !/^GIT_/i.test(key)))
 
-function runFixture(change, fileName = 'fixture.md', baseSha = null) {
+function runFixture(change, fileName = 'fixture.md', baseSha = null, inheritedEnv = process.env) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'ironoath-new-table-rows-'))
   try {
+    const env = cleanGitEnv(inheritedEnv)
     for (const args of [['init', '-q'], ['config', 'user.email', 'fixture@example.test'],
       ['config', 'user.name', 'Fixture']]) {
-      const result = spawnSync('git', args, { cwd: dir, encoding: 'utf8' })
+      const result = spawnSync('git', args, { cwd: dir, env, encoding: 'utf8' })
       assert.equal(result.status, 0, result.stderr)
     }
     const doc = path.join(dir, fileName)
     writeFileSync(doc, header + oldShort, 'utf8')
     for (const args of [['add', fileName], ['commit', '-qm', 'baseline']]) {
-      const result = spawnSync('git', args, { cwd: dir, encoding: 'utf8' })
+      const result = spawnSync('git', args, { cwd: dir, env, encoding: 'utf8' })
       assert.equal(result.status, 0, result.stderr)
     }
     if (change !== null) writeFileSync(doc, change(readFileSync(doc, 'utf8')), 'utf8')
     // CI 比较的是远端 base；合成小仓库只认识它自己的 HEAD，不能继承外层基线 SHA。
-    const env = { ...process.env }
     delete env.TABLE_SHAPE_BASE_SHA
     if (baseSha !== null) env.TABLE_SHAPE_BASE_SHA = baseSha
     const run = spawnSync(process.execPath, [checker, fileName], {
@@ -84,4 +85,22 @@ test('an unreadable base commit fails even when every current row is full width'
     'fixture.md', 'a'.repeat(40))
   assert.equal(result.status, 1, result.output)
   assert.match(result.output, /基线|commit/)
+})
+
+test('hostile inherited Git environment cannot redirect fixture repositories or checker', () => {
+  const hostile = {
+    ...process.env,
+    GIT_DIR: path.join(os.tmpdir(), 'ironoath-hostile-git-dir'),
+    GIT_WORK_TREE: path.join(os.tmpdir(), 'ironoath-hostile-work-tree'),
+    GIT_COMMON_DIR: path.join(os.tmpdir(), 'ironoath-hostile-common-dir'),
+    GIT_INDEX_FILE: path.join(os.tmpdir(), 'ironoath-hostile-index'),
+    GIT_OBJECT_DIRECTORY: path.join(os.tmpdir(), 'ironoath-hostile-objects'),
+    GIT_ALTERNATE_OBJECT_DIRECTORIES: path.join(os.tmpdir(), 'ironoath-hostile-alternate'),
+    GIT_CONFIG_COUNT: '1',
+    GIT_CONFIG_KEY_0: 'core.bare',
+    GIT_CONFIG_VALUE_0: 'true',
+  }
+  const result = runFixture(text => text + '| new | a \\| b | complete |\n', 'fixture.md', null, hostile)
+  assert.equal(result.status, 0, result.output)
+  assert.match(result.output, /每一行的单元格数/)
 })

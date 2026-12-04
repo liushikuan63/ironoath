@@ -2,16 +2,25 @@ package com.ironoath.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.ironoath.common.json.JsonUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
@@ -74,6 +83,7 @@ import com.ironoath.web.tech.TechAppService;
  * 与 {@code CityEndpointTest} 用 {@code restore(...)} 造升级中/已完成态同一条路子。
  */
 @SpringBootTest
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
 class TechEndpointTest {
 
@@ -98,6 +108,8 @@ class TechEndpointTest {
 
     @Autowired
     private TechAppService techAppService;
+    @Autowired
+    private MockMvc mockMvc;
     @Autowired
     private CityAppService cityAppService;
     @Autowired
@@ -500,6 +512,58 @@ class TechEndpointTest {
         assertThat(after.researchingId()).isEqualTo(WOOD_TECH);
         assertThat(after.levelOf(WOOD_TECH)).as("没到点，等级一位都不涨").isZero();
         assertThat(bag.countOf(playerId, RESEARCH_TOKEN)).isEqualTo(2L);
+    }
+
+    @Test
+    @DisplayName("POST /tech/speedUp：MVC 路由、JSON 回执和加速副作用贯通")
+    void speedUpRouteSerializesTheReceiptAndAppliesTheSpeedUp() throws Exception {
+        String playerId = newPlayer();
+        putResearching(playerId, WOOD_TECH, 7200L, 7200L);
+        bag.add(playerId, RESEARCH_TOKEN, 3L);
+        long finishAtBefore = techOf(playerId).finishAt();
+
+        MvcResult result = mockMvc.perform(post("/tech/speedUp")
+                        .header("X-Player-Id", playerId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(JsonUtils.toJson(new TechSpeedUpReq(requestId(), RESEARCH_TOKEN, 1L))))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode root = JsonUtils.readTree(result.getResponse().getContentAsString(StandardCharsets.UTF_8));
+        assertThat(root.get("code").asInt()).isZero();
+        assertThat(root.get("traceId").asText()).isNotBlank();
+        assertThat(root.get("serverNow").asLong()).isPositive();
+        JsonNode data = root.get("data");
+        assertThat(data.get("techId").asText()).isEqualTo(WOOD_TECH);
+        assertThat(data.get("reducedSeconds").asLong()).isEqualTo(TOKEN_SECONDS);
+        assertThat(data.get("remainingSeconds").asLong()).isEqualTo(7200L - TOKEN_SECONDS);
+        assertThat(data.get("finished").asBoolean()).isFalse();
+
+        PlayerTech after = techOf(playerId);
+        assertThat(after.finishAt()).isEqualTo(finishAtBefore - TOKEN_SECONDS * 1000L);
+        assertThat(after.totalSeconds()).isEqualTo(7200L - TOKEN_SECONDS);
+        assertThat(bag.countOf(playerId, RESEARCH_TOKEN)).isEqualTo(2L);
+    }
+
+    @Test
+    @DisplayName("POST /tech/speedUp：拒绝错误类型道具且通过 Result 返回参数错误")
+    void speedUpRouteReturnsBusinessErrorWithoutConsumingTheWrongItem() throws Exception {
+        String playerId = newPlayer();
+        putResearching(playerId, WOOD_TECH, 7200L, 7200L);
+        bag.add(playerId, BUILD_TOKEN, 1L);
+        long finishAtBefore = techOf(playerId).finishAt();
+
+        MvcResult result = mockMvc.perform(post("/tech/speedUp")
+                        .header("X-Player-Id", playerId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(JsonUtils.toJson(new TechSpeedUpReq(requestId(), BUILD_TOKEN, 1L))))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode root = JsonUtils.readTree(result.getResponse().getContentAsString(StandardCharsets.UTF_8));
+        assertThat(root.get("code").asInt()).isEqualTo(1001);
+        assertThat(root.get("data").isNull()).isTrue();
+        assertThat(bag.countOf(playerId, BUILD_TOKEN)).isEqualTo(1L);
+        assertThat(techOf(playerId).finishAt()).isEqualTo(finishAtBefore);
+        assertThat(techOf(playerId).totalSeconds()).isEqualTo(7200L);
     }
 
     @Test
