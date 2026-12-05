@@ -507,7 +507,7 @@ export type GachaPoolType =
  * 配置表 gacha 的一行。
  * 抽卡表。B02 字段：池子/概率/保底次数/UP 内容，并强制包含概率公示字段 disclosureText。四档概率之和必须精确等于定点 1.0（10000），由单测强制校验。
  *
- * 源表 version=3
+ * 源表 version=4
  */
 export interface GachaCfg {
   /** 主键 */
@@ -541,6 +541,9 @@ export interface GachaCfg {
   srPity: number
   /** 外键，指向 hero 表的 id */
   upHeroId?: string
+  /** 定点数（真实值 ×10000）。配置里写成十进制字符串，生成后是 long，禁止还原成 double */
+  upShare: number
+  upGuaranteeAfter: number
   disclosureText: string
 }
 

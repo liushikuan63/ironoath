@@ -9287,3 +9287,9 @@ TEST_EXIT=0
 | 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
 |---|---|---|---|---|
 | #2584 历史三条件与本次结算分开消费 | 02cd1cb7；本格提交由生成器产出的双端类型及留档 | 三个响应共用唯一view映射；StageEndpointTest 25/0/0/0，客户端总1477/0失败/0跳过，覆盖两种二星、跨次OR、首败/胜后败、九类缺失/undefined/null整体回退；独立只读复核无阻断 | D:/tmp/ironoath-sgm-20261206-evidence/gen.log、targeted-green-01-summary.json与client-green-01.log | 完整门禁及新产物stage-summary真实探针待本批收口；微信真机未验 |
+
+### 招募UP配置同源及独立复核（2026-12-06）
+
+| 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
+|---|---|---|---|---|
+| #2585 UP参数迁表及强保公示反例 | 19ab5ae7；本格提交生成类型及发现记录 | 真实表v4保持三池0.50/3、0/0、0.50/3；新增两列required及跨列校验，加载/生成/两种热更拒非法。13类相关测试269/0/0/0含UP契约23及validator13；客户端1477全过 | D:/tmp/ironoath-sgm-20261206-evidence/gen.log、targeted-green-01-summary.json；独立复核定位GachaAppService.probability | 独立复核发现逐武将综合公示仍按基础upShare相乘，忽略强保；share0.0001/guarantee1实际每SSR都UP而公示0，为确定性P1，根继续补反例并修复；完整门禁/运行探针/推送待修复后执行 |
