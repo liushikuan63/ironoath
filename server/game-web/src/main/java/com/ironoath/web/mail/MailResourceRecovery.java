@@ -22,15 +22,16 @@ final class MailResourceRecovery {
     }
     boolean supports(MailStore.MailRecord mail) {
         String source = mail.sourceRef().toLowerCase(Locale.ROOT);
-        // Entitlement overflow is a complete accepted pack. Its consumer needs its own mail plan,
-        // including GOLD-only and ordinary ITEM-only packs, before marking the mail claimed.
-        boolean paidClaimOverflow = "OVERFLOW".equals(mail.kind()) && source.startsWith("paid_claim:paid:");
-        if (!paidClaimOverflow && (source.startsWith("pay:") || source.startsWith("paid")
+        // Entitlement and ordinary-order overflows each contain one complete accepted pack.
+        // GOLD-only and ordinary ITEM-only packs also need a mail plan before marking the mail claimed.
+        boolean paidOverflow = "OVERFLOW".equals(mail.kind())
+                && (source.startsWith("paid_claim:paid:") || source.startsWith("paid_order:paid_order:"));
+        if (!paidOverflow && (source.startsWith("pay:") || source.startsWith("paid")
                 || source.startsWith("payment:"))) return false;
         if (pureResources(mail)) return true;
         if (mail.rewards().isEmpty() || mail.rewards().stream()
                 .anyMatch(line -> !Set.of("RESOURCE", "STAMINA", "ITEM").contains(line.type()))) return false;
-        boolean candidate = paidClaimOverflow || mail.rewards().stream().anyMatch(line ->
+        boolean candidate = paidOverflow || mail.rewards().stream().anyMatch(line ->
                 (("RESOURCE".equals(line.type()) || "STAMINA".equals(line.type())) && !"GOLD".equals(line.id()))
                         || equipment(line));
         // Only new candidates need a receipt lookup. Accepted GOLD/ITEM pins the old route after reload.
