@@ -116,7 +116,7 @@
         "title": "重复出征显式确认及共享在途与回执隔离",
         "card": "待完善收口_VibeCoding开发包.md",
         "activation_dependencies": [
-          "#2589阶段验收及推送后，由COORD从固定干净基线prepare并在当前队列登记实际thread/worktree；此前仅为计划"
+          "run 1b3f3a4f核验10路径通过，eeceb0ed已由COORD实际集成，#2591记录typecheck0与正式客户端1489全过；源码写入者已释放，真实新产物验收由COORD串行"
         ],
         "existing_paths": [
           "client/assets/scripts/game/session/AppRoot.ts",

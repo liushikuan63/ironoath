@@ -9325,3 +9325,9 @@ TEST_EXIT=0
 | 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
 |---|---|---|---|---|
 | #2590 普通订单完整冻结与永久回执 | 213cb51e RED、647726c6实现、10382b84夹具修正，已精确集成 | RED16/16失败；正确12类298/0/0/0，内存及Mongo新恢复各30，原付费领取各41；verify为READY后根实际集成，合并树964cd3e2与回执相同 | D:/tmp/ironoath-paid-repeat-evidence-20261206/green-paid-02/summary.actual.json及red-paid；green-paid-01错误筛选和夹具首红保留。收款与包络同存、原季先落、完整冻结后不重读奖励配置、永久权益及英雄回执、wrapper查回失败阻止旧快照保存均已覆盖 | 完整check/build/headless及真实探针待本阶段执行；旧paid无plan仍需人工核验；普通订单溢出邮件消费未走整封恢复，另格RED后修复；真实商户和原玩家库未验 |
+
+### 重复出征确认与过期回执隔离（2026-12-06）
+
+| 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
+|---|---|---|---|---|
+| #2591 重复出征先确认及会话在途归属 | 1e827d2c与a51d4bb9保留RED，eeceb0ed实现，已精确集成10路径 | typecheck0；正式scripts/test-client.sh为1489/1489，失败/取消/跳过0；打开和取消零发送、确认重核完整原队伍、普通与重复共享账号锁、owner/session/intent及世界世代守卫均有逻辑回归 | D:/tmp/ironoath-paid-repeat-evidence-20261206/green-repeat/repository-tests.log与各exit；直接npm test首红22条为资源中文名夹具入口遗漏，正式脚本带_resourceNamesSetup导入后全过，首红tests.log保留 | 全门与新产物真实确认/键盘/扣兵返兵探针待执行；默认npm入口下一格修复；首次手动选将另格推进，微信原生未验 |
