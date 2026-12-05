@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.SpyBean;
@@ -260,5 +261,229 @@ class PaidClaimRecoveryTest {
         verify(rewards, never()).grantPaid(eq(uid), anyList(), any());
         reset(players);
         assertThat(claims.claimCard(uid, new CardClaimReq(id(), null)).claimedDays()).isEqualTo(1);
+    }
+
+    private com.ironoath.web.mail.MailAppService rebuiltMail() {
+        return new com.ironoath.web.mail.MailAppService(mails, time, configs, rewards, idempotency, locks, names);
+    }
+
+    /** Produce the mail through the real entitlement and overflow ports before testing its consumer. */
+    private MailStore.MailRecord paidOverflow(String uid, String kind) {
+        var original = catalog.fundTiers(catalog.requireKind(PayProductCfg.Kind.GROWTH_FUND).id()).get(0);
+        String asset = switch (kind) {
+            case "gold" -> "GOLD";
+            case "resource" -> "WOOD";
+            case "equipment" -> "eq_iron_sword";
+            default -> "item_res_wood_10k";
+        };
+        boolean resource = kind.equals("gold") || kind.equals("resource");
+        var row = new ProductRewardCfg(original.id(), original.productId(), original.requireMainLevel(),
+                resource ? ProductRewardCfg.RewardType.RESOURCE : ProductRewardCfg.RewardType.ITEM,
+                asset, resource ? 17 : 1);
+        doReturn(row).when(configs).get(ProductRewardCfg.class, row.id());
+        var save = players.findByPlayerId(uid).orElseThrow();
+        save.setPaid(save.paid().withFundPurchased(NOW));
+        save.setCityLevel(row.requireMainLevel().intValue());
+        if (resource) {
+            var state = save.resource(asset);
+            save.putResource(asset, new com.ironoath.core.player.PlayerResourceState(
+                    state.cap(), state.cap(), state.protectedAmount(), 0, NOW));
+        }
+        players.save(save);
+        inventories.insertIfAbsent(uid, com.ironoath.core.bag.Inventory.empty(100));
+        var bag = inventories.findByPlayerId(uid).orElseThrow();
+        if (!resource) {
+            bag.add("item_mat_hero_frag_n", 1, 99);
+            bag.setCapacityMax(bag.capacityUsed());
+            inventories.save(uid, bag, inventories.versionOf(uid));
+        }
+        claims.claimFund(uid, new FundClaimReq(id(), row.id()));
+        var generated = mails.listOf(uid, NOW);
+        assertThat(generated).hasSize(1);
+        var mail = generated.get(0);
+        assertThat(mail.kind()).isEqualTo("OVERFLOW");
+        assertThat(mail.sourceRef()).startsWith("paid_claim:paid:");
+        assertThat(mail.rewards()).singleElement().satisfies(line -> {
+            assertThat(line.id()).isEqualTo(asset);
+            assertThat(line.count()).isEqualTo(row.count());
+        });
+        if (resource) {
+            save = players.findByPlayerId(uid).orElseThrow();
+            var state = save.resource(asset);
+            save.putResource(asset, new com.ironoath.core.player.PlayerResourceState(
+                    0, state.cap(), state.protectedAmount(), 0, NOW));
+            players.save(save);
+        } else {
+            bag = inventories.findByPlayerId(uid).orElseThrow();
+            bag.setCapacityMax(100);
+            inventories.save(uid, bag, inventories.versionOf(uid));
+        }
+        return mail;
+    }
+
+    private long attachmentCount(String uid, MailStore.RewardLine line) {
+        return line.type().equals("ITEM")
+                ? inventories.findByPlayerId(uid).orElseThrow().countOf(line.id())
+                : players.findByPlayerId(uid).orElseThrow().resource(line.id()).current();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"gold,accepted", "resource,accepted", "item,accepted", "equipment,accepted",
+            "gold,asset", "resource,asset", "item,asset", "equipment,asset",
+            "gold,beforeComplete", "resource,beforeComplete", "item,beforeComplete", "equipment,beforeComplete",
+            "gold,afterComplete", "resource,afterComplete", "item,afterComplete", "equipment,afterComplete"})
+    void paidOverflowMailKeepsOnePromiseAcrossEveryCommittedCut(String kind, String cut) {
+        String uid = player();
+        var mail = paidOverflow(uid, kind);
+        var line = mail.rewards().get(0);
+        var armed = new AtomicBoolean(true);
+        if (cut.equals("accepted")) {
+            doAnswer(call -> {
+                Object result = call.callRealMethod();
+                if (Boolean.TRUE.equals(result) && armed.compareAndSet(true, false)) throw new Interrupted();
+                return result;
+            }).when(mails).acceptClaim(eq(uid), eq(mail.mailId()), anyLong(), any());
+        } else if (cut.endsWith("Complete")) {
+            doAnswer(call -> {
+                if (armed.compareAndSet(true, false)) {
+                    if (cut.equals("afterComplete")) call.callRealMethod();
+                    throw new Interrupted();
+                }
+                return call.callRealMethod();
+            }).when(mails).completeAccepted(eq(uid), eq(mail.mailId()), anyString());
+        } else if (kind.equals("resource")) {
+            doAnswer(call -> {
+                Object result = call.callRealMethod();
+                if (armed.compareAndSet(true, false)) throw new Interrupted();
+                return result;
+            }).when(wallet).grantMailResourceOnce(eq(uid), any(), any(), anyLong());
+        } else if (kind.equals("gold")) {
+            doAnswer(call -> {
+                Object result = call.callRealMethod();
+                if (armed.compareAndSet(true, false)) throw new Interrupted();
+                return result;
+            }).when(wallet).grantGoldOnce(eq(uid), anyLong(), any(), anyLong());
+        } else {
+            doAnswer(call -> {
+                Object result = call.callRealMethod();
+                if (armed.compareAndSet(true, false)) throw new Interrupted();
+                return result;
+            }).when(inventories).save(eq(uid), any(), anyLong());
+        }
+        assertThatThrownBy(() -> rebuiltMail().claimAll(uid, new MailClaimAllReq(id())))
+                .isInstanceOf(Interrupted.class);
+        var committed = mails.findById(uid, mail.mailId()).orElseThrow();
+        assertThat(committed.claimedAt()).isNotNull();
+        if (cut.equals("accepted")) {
+            assertThat(committed.acceptedPlan()).isNotNull();
+            assertThat(attachmentCount(uid, line)).isZero();
+        }
+        var equipmentBeforeRecovery = inventories.findByPlayerId(uid).orElseThrow().equipSnapshot();
+        rebuiltMail().list(uid);
+        rebuiltMail().claimAll(uid, new MailClaimAllReq(id()));
+        rebuiltMail().list(uid);
+        assertThat(attachmentCount(uid, line)).isEqualTo(line.count());
+        assertThat(mails.findById(uid, mail.mailId()).orElseThrow().acceptedPlan()).isNull();
+        if (kind.equals("equipment") && !cut.equals("accepted")) {
+            assertThat(inventories.findByPlayerId(uid).orElseThrow().equipSnapshot())
+                    .containsExactlyElementsOf(equipmentBeforeRecovery);
+        }
+        verify(mails).acceptClaim(eq(uid), eq(mail.mailId()), anyLong(), any());
+        assertThat(mails.listOf(uid, NOW)).hasSize(1);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"item", "equipment", "removed"})
+    void acceptedPaidOverflowSurvivesExpiryAndAttachmentConfigChange(String kind) {
+        String uid = player();
+        var mail = paidOverflow(uid, kind.equals("equipment") ? "equipment" : "item");
+        var armed = new AtomicBoolean(true);
+        doAnswer(call -> {
+            Object result = call.callRealMethod();
+            if (Boolean.TRUE.equals(result) && armed.compareAndSet(true, false)) throw new Interrupted();
+            return result;
+        }).when(mails).acceptClaim(eq(uid), eq(mail.mailId()), anyLong(), any());
+        assertThatThrownBy(() -> rebuiltMail().claimAll(uid, new MailClaimAllReq(id())))
+                .isInstanceOf(Interrupted.class);
+        var line = mail.rewards().get(0);
+        var row = configs.get(com.ironoath.config.cfg.ItemCfg.class, line.id());
+        if (kind.equals("removed")) {
+            doThrow(new com.ironoath.config.ConfigException("synthetic paid mail row removal"))
+                    .when(configs).get(com.ironoath.config.cfg.ItemCfg.class, line.id());
+        } else {
+            doReturn(new com.ironoath.config.cfg.ItemCfg(row.id(), row.name(),
+                    kind.equals("equipment") ? com.ironoath.config.cfg.ItemCfg.Type.MATERIAL
+                            : com.ironoath.config.cfg.ItemCfg.Type.EQUIP,
+                    row.rarity(), row.effectKind(), row.effectValue(), row.effectTarget(), 999, row.obtainFrom()))
+                    .when(configs).get(com.ironoath.config.cfg.ItemCfg.class, line.id());
+        }
+        doReturn(mail.expireAt()).when(time).serverNow();
+        mails.purgeExpired(mail.expireAt());
+        assertThat(mails.pendingOf(uid)).hasSize(1);
+        rebuiltMail().list(uid);
+        rebuiltMail().list(uid);
+        var after = inventories.findByPlayerId(uid).orElseThrow();
+        assertThat(after.countOf(line.id())).isEqualTo(line.count());
+        if (kind.equals("equipment")) assertThat(after.equipSnapshot()).hasSize(1);
+        else {
+            assertThat(after.snapshot()).containsEntry(line.id(), line.count());
+            assertThat(after.equipSnapshot()).isEmpty();
+        }
+        assertThat(mails.pendingOf(uid)).isEmpty();
+    }
+
+    @Test void mixedPaidOverflowResumesTheWholeMailAfterBagSaveReplyIsLost() {
+        String uid = player();
+        giveLegacyCard(uid);
+        var save = players.findByPlayerId(uid).orElseThrow();
+        var state = save.resource("GOLD");
+        save.putResource("GOLD", new com.ironoath.core.player.PlayerResourceState(
+                state.cap(), state.cap(), state.protectedAmount(), 0, NOW));
+        players.save(save);
+        inventories.insertIfAbsent(uid, com.ironoath.core.bag.Inventory.empty(1));
+        var bag = inventories.findByPlayerId(uid).orElseThrow();
+        bag.add("item_mat_hero_frag_n", 1, 99);
+        bag.setCapacityMax(bag.capacityUsed());
+        inventories.save(uid, bag, inventories.versionOf(uid));
+        claims.claimCard(uid, new CardClaimReq(id(), null));
+        var generated = mails.listOf(uid, NOW);
+        assertThat(generated).hasSize(1);
+        var mail = generated.get(0);
+        assertThat(mail.sourceRef()).startsWith("paid_claim:paid:");
+        assertThat(mail.rewards()).hasSize(3);
+        save = players.findByPlayerId(uid).orElseThrow();
+        save.putResource("GOLD", new com.ironoath.core.player.PlayerResourceState(
+                0, state.cap(), state.protectedAmount(), 0, NOW));
+        players.save(save);
+        bag = inventories.findByPlayerId(uid).orElseThrow();
+        bag.setCapacityMax(100);
+        inventories.save(uid, bag, inventories.versionOf(uid));
+        var armed = new AtomicBoolean(true);
+        doAnswer(call -> {
+            Object result = call.callRealMethod();
+            if (armed.compareAndSet(true, false)) throw new Interrupted();
+            return result;
+        }).when(inventories).save(eq(uid), any(), anyLong());
+        assertThatThrownBy(() -> rebuiltMail().claimAll(uid, new MailClaimAllReq(id())))
+                .isInstanceOf(Interrupted.class);
+        assertThat(mails.findById(uid, mail.mailId()).orElseThrow().acceptedPlan()).isNotNull();
+        rebuiltMail().list(uid);
+        rebuiltMail().claimAll(uid, new MailClaimAllReq(id()));
+        for (var line : mail.rewards()) assertThat(attachmentCount(uid, line)).isEqualTo(line.count());
+        assertThat(mails.findById(uid, mail.mailId()).orElseThrow().acceptedPlan()).isNull();
+        assertThat(mails.listOf(uid, NOW)).hasSize(1);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"OVERFLOW,pay:order", "OVERFLOW,paid_gold:old", "OVERFLOW,paid_item:old",
+            "OVERFLOW,payment:old", "OVERFLOW,paid_claim:other:sku", "SYSTEM,paid_claim:paid:sku"})
+    void paidOverflowScopeDoesNotAcceptOtherPaymentSources(String kind, String source) {
+        String uid = player();
+        String mailId = "excluded-paid-" + id();
+        var line = new MailStore.RewardLine("RESOURCE", "WOOD", 1, "木材");
+        mails.save(new MailStore.MailRecord(mailId, uid, kind, "兼容边界夹具", "来源边界",
+                java.util.List.of(line), source, NOW, NOW + DAY, null, null));
+        rebuiltMail().claimAll(uid, new MailClaimAllReq(id()));
+        verify(mails, never()).acceptClaim(eq(uid), eq(mailId), anyLong(), any());
     }
 }
