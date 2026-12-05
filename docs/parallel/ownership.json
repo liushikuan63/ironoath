@@ -82,7 +82,7 @@
         "title": "普通支付订单持久接受与冻结发货计划",
         "card": "待完善收口_VibeCoding开发包.md",
         "activation_dependencies": [
-          "#2589阶段验收及推送后，由COORD从固定干净基线prepare并在当前队列登记实际thread/worktree；此前仅为计划"
+          "run 1b3f3a4f核验20路径通过，10382b84已由COORD实际集成，#2590记录298项GREEN；当前源码写入者已释放，后续验收由COORD串行"
         ],
         "existing_paths": [
           "server/game-core/src/main/java/com/ironoath/core/pay/PayOrder.java",

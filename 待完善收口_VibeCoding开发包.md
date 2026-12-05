@@ -9319,3 +9319,9 @@ TEST_EXIT=0
 | 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
 |---|---|---|---|---|
 | #2589 全门与新产物真实回执及量具首红 | 本格原子提交，随即核远端并快进批推 | full-02的check/build/headless均0，服务端4022/0失败/0错误/0跳过、客户端1477全过；八份运行探针8/8，TIMEOUT/PREREQ/NO-RUN/SKIP均0。关卡run4为53/0，A支八条全部执行、恰一真实HTTP200/code0挑战，概率公示39/39；截图三张由根独立查看，输入零漂移及全部自有进程后代和端口清理通过 | D:/tmp/ironoath-sgm-20261206-evidence/full-02/full-summary.actual.json、runtime-batch/batch.log、stage-full-run4/runner-result.actual.json与visual-review.actual.json；JAR=adfab88b4a1b145ae6dc0a3230dba19c843a80fb114ff79a3c05062588ffa955。run1离线汇总、run2礼包遮挡、run3误点下层关闭键的首红均保留；探针现按绘制顺序关闭并查回，外置Job日志转发已用真实子进程自测 | 自有内存city16/start2M/time100新号经ops HERO备号，体力/资源及部分列表读口为fixture；真实挑战和公示HTTP已验证，普通1×自然成长、原玩家库、微信真机和真实商户支付未验。下一波普通订单恢复与重复确认先RED后实现，再首次手动选将；G01其余生产覆盖及产品待裁继续保留 |
+
+### 普通订单持久发货接受与补单恢复（2026-12-06）
+
+| 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
+|---|---|---|---|---|
+| #2590 普通订单完整冻结与永久回执 | 213cb51e RED、647726c6实现、10382b84夹具修正，已精确集成 | RED16/16失败；正确12类298/0/0/0，内存及Mongo新恢复各30，原付费领取各41；verify为READY后根实际集成，合并树964cd3e2与回执相同 | D:/tmp/ironoath-paid-repeat-evidence-20261206/green-paid-02/summary.actual.json及red-paid；green-paid-01错误筛选和夹具首红保留。收款与包络同存、原季先落、完整冻结后不重读奖励配置、永久权益及英雄回执、wrapper查回失败阻止旧快照保存均已覆盖 | 完整check/build/headless及真实探针待本阶段执行；旧paid无plan仍需人工核验；普通订单溢出邮件消费未走整封恢复，另格RED后修复；真实商户和原玩家库未验 |
