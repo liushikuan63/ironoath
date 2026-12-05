@@ -37,6 +37,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
 import com.ironoath.config.ConfigRegistry;
+import com.ironoath.config.cfg.HeroCfg;
 import com.ironoath.config.cfg.HeroRarityCfg;
 import com.ironoath.config.cfg.ItemCfg;
 import com.ironoath.config.cfg.UnitCfg;
@@ -593,7 +594,10 @@ class G01ProductionReachabilityTest {
                 break;
             }
             String heroId = fragment.candidates().get(0).heroId();
-            growAndVerify(account, "hero-compose", () -> heroes.compose(account.uid, new HeroIdReq(rid(), heroId)));
+            HeroCfg heroCfg = configs.get(HeroCfg.class, heroId);
+            long need = configs.get(HeroRarityCfg.class, heroCfg.rarity().name()).composeFragment();
+            growAndVerify(account, "hero-compose", Map.of(fragment.itemId(), need),
+                    () -> heroes.compose(account.uid, new HeroIdReq(rid(), heroId)));
             assertThat(heroes.list(account.uid).heroes()).extracting(HeroView::heroId).contains(heroId);
         }
         var owned = heroes.list(account.uid).heroes();
@@ -606,8 +610,9 @@ class G01ProductionReachabilityTest {
             ItemCfg cfg = configs.get(ItemCfg.class, book.itemId());
             long needed = Math.max(1L, (growing.expToNext() + cfg.effectValue() - 1) / cfg.effectValue());
             long count = Math.min(book.count(), needed);
-            HeroGrowResp receipt = growAndVerify(account, "hero-level", () -> heroes.levelUp(account.uid,
-                    new HeroLevelUpReq(rid(), growing.heroId(), List.of(new ItemCount(book.itemId(), count)))));
+            HeroGrowResp receipt = growAndVerify(account, "hero-level", Map.of(book.itemId(), count),
+                    () -> heroes.levelUp(account.uid,
+                            new HeroLevelUpReq(rid(), growing.heroId(), List.of(new ItemCount(book.itemId(), count)))));
             assertThat(receipt.hero().level() > growing.level() || receipt.hero().exp() > growing.exp()).isTrue();
         } else {
             unavailable(account, "hero-level", "no earned experience book or eligible owned hero");
@@ -620,8 +625,9 @@ class G01ProductionReachabilityTest {
                     .filter(row -> hero.rarity().name().equals(row.effectTarget()))
                     .filter(row -> row.count() >= economy.starUpFragment()).findFirst().orElse(null);
             if (fragment != null) {
-                HeroGrowResp receipt = growAndVerify(account, "hero-star", () -> heroes.starUp(account.uid,
-                        new HeroIdReq(rid(), hero.heroId())));
+                HeroGrowResp receipt = growAndVerify(account, "hero-star",
+                        Map.of(fragment.itemId(), economy.starUpFragment()),
+                        () -> heroes.starUp(account.uid, new HeroIdReq(rid(), hero.heroId())));
                 assertThat(receipt.hero().star()).isEqualTo(hero.star() + 1);
                 return;
             }
@@ -629,19 +635,22 @@ class G01ProductionReachabilityTest {
         unavailable(account, "hero-star", "earned rarity fragments do not cover a non-max-star owned hero");
     }
 
-    private HeroGrowResp growAndVerify(Account account, String capability, Supplier<HeroGrowResp> action) {
+    private HeroGrowResp growAndVerify(Account account, String capability, Map<String, Long> expectedConsumed,
+                                      Supplier<HeroGrowResp> action) {
         Map<String, Long> before = itemCounts(account);
         attempt(account, capability);
         HeroGrowResp receipt = audit(account, "cost:" + capability, action);
         accepted(account, capability);
         Map<String, Long> consumed = new LinkedHashMap<>();
         receipt.consumed().forEach(row -> consumed.merge(row.itemId(), row.count(), Math::addExact));
+        assertThat(consumed).as(capability + " requested or configured item cost").isEqualTo(expectedConsumed);
         Map<String, Long> after = itemCounts(account);
         Set<String> all = new LinkedHashSet<>(before.keySet());
         all.addAll(after.keySet());
+        all.addAll(expectedConsumed.keySet());
         for (String item : all) {
             assertThat(before.getOrDefault(item, 0L) - after.getOrDefault(item, 0L))
-                    .as(capability + " exact declared item debit " + item).isEqualTo(consumed.getOrDefault(item, 0L));
+                    .as(capability + " exact expected item debit " + item).isEqualTo(expectedConsumed.getOrDefault(item, 0L));
         }
         assertThat(heroes.list(account.uid).heroes()).contains(receipt.hero());
         observed(account, capability);
@@ -666,14 +675,23 @@ class G01ProductionReachabilityTest {
             unavailable(account, "tech", "production academy, resource or prerequisite gate");
             return;
         }
+        int expectedLevel = next.level() + 1;
+        Map<String, Long> expectedCost = amountMap(next.nextCost());
+        Map<String, Long> before = assets(account);
         attempt(account, "tech");
         var researched = audit(account, "cost:tech", () -> tech.research(account.uid,
                 new TechResearchReq(rid(), next.techId())));
-        account.declaredCosts.merge("tech", amountMap(researched.cost()), G01ProductionReachabilityTest::sumAmounts);
+        assertThat(researched.techId()).isEqualTo(next.techId());
+        assertThat(researched.level()).isEqualTo(expectedLevel);
+        assertThat(amountMap(researched.cost())).isEqualTo(expectedCost);
+        Map<String, Long> afterResources = assets(account);
+        before.forEach((resource, amount) -> assertThat(amount - afterResources.getOrDefault(resource, 0L))
+                .as("research exact configured resource debit " + resource).isEqualTo(expectedCost.getOrDefault(resource, 0L)));
+        account.declaredCosts.merge("tech", expectedCost, G01ProductionReachabilityTest::sumAmounts);
         accepted(account, "tech");
         if (researched.finishAt() <= deadline) advanceAndSettle(account, researched.finishAt());
         var after = audit(account, "tech:list", () -> tech.list(account.uid));
-        if (after.techs().stream().anyMatch(row -> row.techId().equals(next.techId()) && row.level() >= researched.level())) {
+        if (after.techs().stream().anyMatch(row -> row.techId().equals(next.techId()) && row.level() == expectedLevel)) {
             observed(account, "tech");
         } else {
             unavailable(account, "tech", "accepted research remains in a real ordinary-time queue");
@@ -822,10 +840,14 @@ class G01ProductionReachabilityTest {
             var bought = audit(account, "cost:shop:iron", () -> shop.buy(account.uid,
                     new ShopBuyReq(rid(), ShopCurrency.GOLD, selected.rowId(), 1)));
             accepted(account, "iron-purchase");
+            assertThat(bought.rowId()).isEqualTo(selected.rowId());
+            assertThat(bought.itemId()).isEqualTo(selected.itemId());
+            assertThat(bought.currency()).isEqualTo(ShopCurrency.GOLD);
+            assertThat(bought.count()).isEqualTo(1L);
             assertThat(bought.spent()).isEqualTo(selected.price());
             assertThat(goldBefore - assets(account).getOrDefault("GOLD", 0L)).isEqualTo(bought.spent());
             assertThat(bought.balance()).isEqualTo(assets(account).getOrDefault("GOLD", 0L));
-            assertThat(itemCounts(account).getOrDefault(bought.itemId(), 0L) - beforeCount).isEqualTo(bought.count());
+            assertThat(itemCounts(account).getOrDefault(selected.itemId(), 0L) - beforeCount).isEqualTo(1L);
             account.pendingIronItem = bought.itemId();
             account.pendingIronCount = bought.count();
             account.ironGoldSpent += bought.spent();
@@ -902,16 +924,21 @@ class G01ProductionReachabilityTest {
             }
             if (count > 0) {
                 long batch = count;
+                Map<String, Long> expectedCost = amountMap(unit.trainCost());
+                expectedCost.replaceAll((resource, amount) -> Math.multiplyExact(amount, batch));
                 attempt(account, "training");
                 if (unit.tier() > 1) attempt(account, "higher-tier-training");
                 if (unit.type() != UnitType.INFANTRY) attempt(account, "other-type-training");
                 var trained = audit(account, "cost:train", () -> army.train(account.uid,
                         new TrainReq(rid(), unit.unitId(), batch)));
+                assertThat(trained.unitId()).isEqualTo(unit.unitId());
+                assertThat(trained.count()).isEqualTo(batch);
+                assertThat(amountMap(trained.cost())).isEqualTo(expectedCost);
                 accepted(account, "training");
                 if (unit.tier() > 1) accepted(account, "higher-tier-training");
                 if (unit.type() != UnitType.INFANTRY) accepted(account, "other-type-training");
-                account.trained += trained.count();
-                account.declaredCosts.merge("train", amountMap(trained.cost()), G01ProductionReachabilityTest::sumAmounts);
+                account.trained += batch;
+                account.declaredCosts.merge("train", expectedCost, G01ProductionReachabilityTest::sumAmounts);
                 if (trained.finishAt() <= deadline) {
                     advanceAndSettle(account, trained.finishAt());
                 }
