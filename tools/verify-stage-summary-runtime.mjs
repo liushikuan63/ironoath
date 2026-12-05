@@ -296,6 +296,55 @@ for (let i = 0; i < 40; i += 1) {
   if (box?.hasLabel === true && box?.hasPanel === true) break
 }
 check('关卡面板里有摘要标签与摘要面板', box?.hasLabel === true && box?.hasPanel === true, true)
+// 公共API备号后会再次登录。离线汇总关闭后还可能展示礼包，按真实关闭键
+// 逐层处理并查回，否则节点几何读数可通过而鼠标与截图仍被覆盖层挡住。
+for (let attempt = 0; attempt < 4; attempt += 1) {
+  await hideGuideOverlay(page)
+  const modalClose = await page.evaluate(() => {
+    const c = window.cc, scene = c.director.getScene()
+    const modals = []
+    let button = null
+    const findButton = (node, name) => {
+      if (!node.activeInHierarchy || button) return
+      if (node.name === name) { button = node; return }
+      for (const child of node.children) findButton(child, name)
+    }
+    const walk = node => {
+      if (!node.activeInHierarchy) return
+      if (node.name === 'OfflineReport' || node.name === 'giftPopup') {
+        button = null
+        findButton(node, node.name === 'OfflineReport' ? '离线汇总知道了' : 'close')
+        if (button) {
+          const world = button.getComponent('cc.UITransform').convertToWorldSpaceAR(new c.Vec3())
+          const size = c.view.getVisibleSize(), rect = document.querySelector('canvas').getBoundingClientRect()
+          modals.push({ modal: node.name, x: rect.left + world.x / size.width * rect.width,
+            y: rect.top + (1 - world.y / size.height) * rect.height })
+        }
+      }
+      for (const child of node.children) walk(child)
+    }
+    walk(scene)
+    // 同级后绘制的模态拥有输入优先权，不能先点遍历到的下层关闭键。
+    return modals.at(-1) ?? null
+  })
+  if (!modalClose) continue
+  console.log('  启动覆盖层真实关闭 ' + JSON.stringify(modalClose))
+  await page.screenshot({ path: path.join(OUT, `stage-startup-${attempt}.png`) })
+  await page.mouse.click(modalClose.x, modalClose.y)
+  try {
+    await page.waitForFunction(name => {
+      const scene = window.cc.director.getScene()
+      const visible = node => node.activeInHierarchy
+        && (node.name === name || node.children.some(visible))
+      return !visible(scene)
+    }, modalClose.modal, { timeout: 3000 })
+  } catch (error) {
+    await page.screenshot({ path: path.join(OUT, 'stage-startup-blocked.png') })
+    throw error
+  }
+  checkTrue(`启动覆盖层通过真实关闭键退出（${modalClose.modal}）`, true)
+}
+await hideGuideOverlay(page)
 // 对照组：不设尺寸时 UITransform 的默认宽就是 100 —— 没有这条，"`w > 400` 说明修过了"
 // 只是我的断言，不是证据（默认值万一不是 100，这条判据就永远为真）。
 const control = await page.evaluate(`(() => {

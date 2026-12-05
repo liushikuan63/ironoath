@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "baseline_commit": "5fbf4e4c8f3a74db596206292e1c2ae2dd52f81a",
-  "purpose": "文档分工白名单；不是运行锁、源码写入权转移或任务已启动的证明",
+  "purpose": "文档与源码分工白名单；实际激活以当前队列及隔离工作树回执为准",
   "activation": "协调者核实旧owner释放或确认本轮归属，在既有.qoder-work-queue.md登记实际thread/worktree/base/resources后才生效",
   "default_owner": "COORD",
   "unknown_path_policy": "暂停该文件修改，提出精确路径与理由；协调者先更新分工再下发，不自动扩大范围",
@@ -78,6 +78,64 @@
       "proposed_new_paths": [],
       "shared_change_requests": ["不改邮件生产逻辑；总台账与队列由COORD串行留档"]
     },
+      "PAID-ORDER": {
+        "title": "普通支付订单持久接受与冻结发货计划",
+        "card": "待完善收口_VibeCoding开发包.md",
+        "activation_dependencies": [
+          "#2589阶段验收及推送后，由COORD从固定干净基线prepare并在当前队列登记实际thread/worktree；此前仅为计划"
+        ],
+        "existing_paths": [
+          "server/game-core/src/main/java/com/ironoath/core/pay/PayOrder.java",
+          "server/game-core/src/main/java/com/ironoath/core/reward/RewardService.java",
+          "server/game-core/src/main/java/com/ironoath/core/reward/RewardPorts.java",
+          "server/game-core/src/main/java/com/ironoath/core/reward/RewardGrantor.java",
+          "server/game-core/src/main/java/com/ironoath/core/reward/RewardContext.java",
+          "server/game-core/src/main/java/com/ironoath/core/bag/Inventory.java",
+          "server/game-core/src/main/java/com/ironoath/core/player/PlayerPaid.java",
+          "server/game-web/src/main/java/com/ironoath/web/pay/ProductFulfilment.java",
+          "server/game-web/src/main/java/com/ironoath/web/service/PayAppService.java",
+          "server/game-web/src/main/java/com/ironoath/web/config/PayBeansConfig.java",
+          "server/game-web/src/main/java/com/ironoath/web/reward/HeroFragmentExtras.java",
+          "server/game-web/src/main/java/com/ironoath/web/reward/PaidPrivilegeGrants.java",
+          "server/game-web/src/main/java/com/ironoath/web/store/mongo/PlayerDocument.java",
+          "server/game-web/src/main/java/com/ironoath/web/store/mongo/PlayerDocumentMapper.java",
+          "server/game-web/src/test/java/com/ironoath/web/store/PayOrderStoreEquivalenceTest.java",
+          "server/game-web/src/test/java/com/ironoath/web/store/PlayerPaidEquivalenceTest.java",
+          "server/game-core/src/test/java/com/ironoath/core/pay/PaySystemTest.java"
+        ],
+        "proposed_new_paths": [
+          "server/game-core/src/main/java/com/ironoath/core/pay/PaidOrderPlan.java",
+          "server/game-web/src/test/java/com/ironoath/web/pay/PaidOrderRecoveryTest.java",
+          "server/game-web/src/test/java/com/ironoath/web/pay/PaidOrderRecoveryMongoTest.java"
+        ],
+        "shared_change_requests": [
+          "worker先提交RED测试，由COORD串行实跑后放行生产；总台账、契约生成、构建、集成及验收由COORD唯一写入"
+        ]
+      },
+      "B25-REPEAT": {
+        "title": "重复出征显式确认及共享在途与回执隔离",
+        "card": "待完善收口_VibeCoding开发包.md",
+        "activation_dependencies": [
+          "#2589阶段验收及推送后，由COORD从固定干净基线prepare并在当前队列登记实际thread/worktree；此前仅为计划"
+        ],
+        "existing_paths": [
+          "client/assets/scripts/game/session/AppRoot.ts",
+          "client/assets/scripts/game/session/GameApi.ts",
+          "client/assets/scripts/game/world/MarchCompose.ts",
+          "client/assets/scripts/scene/GameBootstrap.ts",
+          "client/tests/AppRoot.test.ts",
+          "client/tests/MarchCompose.test.ts",
+          "client/tests/GameApi.test.ts",
+          "tools/verify-repeat-march-runtime.mjs"
+        ],
+        "proposed_new_paths": [
+          "client/assets/scripts/scene/RepeatMarchOverlay.ts",
+          "client/assets/scripts/scene/RepeatMarchOverlay.ts.meta"
+        ],
+        "shared_change_requests": [
+          "worker先提交RED测试，由COORD串行实跑后放行生产；总台账、契约生成、构建、集成及验收由COORD唯一写入"
+        ]
+      },
     "A": {
       "title": "国战奖分恢复与成员有效时长分摊",
       "card": "docs/parallel/A-war-awards.md",
