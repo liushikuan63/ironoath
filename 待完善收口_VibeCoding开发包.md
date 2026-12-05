@@ -9281,3 +9281,9 @@ TEST_EXIT=0
 | 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
 |---|---|---|---|---|
 | #2583 精确付费溢出与整封冻结恢复 | 首红751d8702、修复4c63914b；本格文档及注释提交 | 修复前PaidClaimRecoveryTest为41跑20失败0错误0跳过；修复后内存与隔离Mongo各41/0/0/0，相关13类269/0/0/0；客户端1477/0失败/0跳过。独立源码复核无阻断，三单元精确集成tree=c44b513f95a9fbc078a0ccc448faaca6504a18ee与verify一致 | D:/tmp/ironoath-sgm-20261206-evidence/mail-red.log、mail-red-junit、targeted-green-01-summary.json；MailResourceRecovery与设计§24 | 完整check/build/Cocos/运行探针待本批收口；普通订单持久发货继续下一格；历史claimedAt无计划无可靠证明不猜测补账，真实付款/玩家库/微信原生未验 |
+
+### 关卡历史三星条件下发（2026-12-06）
+
+| 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
+|---|---|---|---|---|
+| #2584 历史三条件与本次结算分开消费 | 02cd1cb7；本格提交由生成器产出的双端类型及留档 | 三个响应共用唯一view映射；StageEndpointTest 25/0/0/0，客户端总1477/0失败/0跳过，覆盖两种二星、跨次OR、首败/胜后败、九类缺失/undefined/null整体回退；独立只读复核无阻断 | D:/tmp/ironoath-sgm-20261206-evidence/gen.log、targeted-green-01-summary.json与client-green-01.log | 完整门禁及新产物stage-summary真实探针待本批收口；微信真机未验 |

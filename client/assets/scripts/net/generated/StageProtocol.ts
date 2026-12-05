@@ -42,12 +42,18 @@ export interface StageStars {
 }
 
 /**
- * 一关的历史最好成绩。
+ * 一关的历史最好成绩。三个条件分别记录是否曾经达成，跨次挑战按 OR 累计，不要求在同一次挑战中全部满足。
  */
 export interface StageProgressView {
   stageId: string
   /** 历史最好星级。**只升不降**：重试打得更差不该扣星，否则玩家会因为怕掉星而不敢重试，而重试正是养成的动力 */
   stars: number
+  /** 历史上是否曾经通关。未挑战或只有败绩时为 false，与 attempted 分开表达 */
+  cleared: boolean
+  /** 历史上是否曾经无损通关，语义与 StageStars.noLoss 一致。跨次挑战累计，后续失败不清除 */
+  noLoss: boolean
+  /** 历史上是否曾经在回合上限内通关。跨次挑战累计，可能与无损条件在不同挑战中达成 */
+  withinRounds: boolean
   /** 历史最少回合数，0 表示尚未通关 */
   bestRounds: number
   /** 首次通关的服务端时刻；未通关为 0 */
