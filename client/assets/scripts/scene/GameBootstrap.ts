@@ -87,6 +87,7 @@ import { TargetSearchView } from './TargetSearchView'
 import { ChoiceOverlay } from './ChoiceOverlay'
 import { MarchComposeOverlay } from './MarchComposeOverlay'
 import { AutoRefillOverlay } from './AutoRefillOverlay'
+import { RepeatMarchOverlay } from './RepeatMarchOverlay'
 import { OfflineReportOverlay } from './OfflineReportOverlay'
 import { WorldMap } from './WorldMap'
 import { PanelNav } from './PanelNav'
@@ -201,6 +202,7 @@ export class GameBootstrap extends Component {
   /** 出征编成弹层（B25-S1）。它是弹层不是面板，所以不走 `panel()` 那张按名字查表的通道。 */
   private marchCompose: MarchComposeOverlay | null = null
   private autoRefill: AutoRefillOverlay | null = null
+  private repeatMarch: RepeatMarchOverlay | null = null
   /** 军队行上「队列」的菜单（B26 S15）。挂在 Game 节点上，不挂在军队面板里：
    * 面板每为倒计时重渲染一次就会把行 addChild 到父节点末尾，建在面板里的弹层必然被压住 */
   private armyQueue: ChoiceOverlay | null = null
@@ -487,6 +489,8 @@ export class GameBootstrap extends Component {
     this.destroyed = true
     this.autoRefill?.destroy()
     this.autoRefill = null
+    this.repeatMarch?.destroy()
+    this.repeatMarch = null
     // 先卸载全局钩子：不卸的话场景都没了，异常仍然会回调到这个已释放的组件上，
     // 表现是"切场景之后偶发报错"，而没人知道是谁还在监听
     this.uninstallCrashHooks?.()
@@ -1851,6 +1855,13 @@ export class GameBootstrap extends Component {
     creditsNode.active = false
     this.creditsOverlay = credits
     this.marchCompose = new MarchComposeOverlay(this.node)
+    this.repeatMarch = new RepeatMarchOverlay(this.node)
+    this.repeatMarch.onConfirm = () => { void this.root?.confirmRepeatMarch() }
+    this.repeatMarch.onCancel = () => this.root?.cancelRepeatMarch()
+    this.repeatMarch.onVisibilityChanged = visible => {
+      if (!this.destroyed && this.guide?.isValid) this.guide.setOverlaySuppressed('repeatMarch', visible)
+    }
+    out.repeatMarch = data => this.repeatMarch?.render(data)
     this.autoRefill = new AutoRefillOverlay(this.node)
     this.autoRefill.onConfirm = () => { void this.root?.confirmAutoRefill() }
     this.autoRefill.onCancel = () => this.root?.cancelAutoRefill()

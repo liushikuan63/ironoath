@@ -815,6 +815,8 @@ test('地图采集：可见资源只编成，取消零发送，确认和再次�
     assert.deepEqual(first[0]?.body.units, [{ unitId: 'unit_infantry_t1', count: 100 }])
     assert.equal(h.events.filter(e => e.name === 'march_send').length, 1)
     await h.root.repeatLastMarch()
+    assert.equal(h.http.countOf('/world/march'), 1, '打开采集重复确认不派兵')
+    await repeatDraftControls(h.root).confirmRepeatMarch()
     const sent = h.http.calls.filter(c => c.path === '/world/march')
     assert.equal(sent.length, 2)
     assert.equal(sent[1]?.body.action, 'GATHER')

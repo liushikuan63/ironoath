@@ -134,9 +134,17 @@ export interface GameApiDeps {
 export class GameApi {
   private readonly deps: GameApiDeps
   private worldReady = false
+  private sessionGeneration = 0
+  private worldGeneration = 0
 
   constructor(deps: GameApiDeps) {
     this.deps = deps
+  }
+
+  /** 登录开始即失效旧请求，先于新身份和新世界写入。 */
+  beginSession(): void {
+    this.sessionGeneration++
+    this.leaveWorld()
   }
 
   // ---------- 玩家与战力（B01 / B08） ----------
@@ -678,7 +686,9 @@ export class GameApi {
    * 现在服务端随响应下发 —— 改表即两端同步，客户端不再持有 512/32/9 的第二份家。
    */
   async enterWorld(): Promise<NetOutcome<MarchListResp>> {
+    const world = this.worldGeneration
     const outcome = await this.marches()
+    if (world !== this.worldGeneration) return this.staleOutcome()
     if (outcome.kind === 'ok' && !this.worldReady) {
       initializeWorld({
         worldSize: outcome.data.worldSize,
@@ -733,6 +743,7 @@ export class GameApi {
 
   /** 退出世界地图（切账号、回登录）。解绑传输层，否则旧账号的响应会写进新账号的地图。 */
   leaveWorld(): void {
+    this.worldGeneration++
     bindWorldRequester(null)
     this.worldReady = false
   }
@@ -740,26 +751,33 @@ export class GameApi {
   /** POST /world/viewport。响应喂给 WorldContext，场景订阅模型变化后自动重绘。 */
   async worldViewport(req: ViewportReq): Promise<NetOutcome<ViewportResp>> {
     const owner = worldModel()
+    const world = this.worldGeneration
+    const session = this.sessionGeneration
     const sentAt = this.deps.now()
     try {
       const outcome = await this.deps.net.post<ViewportReq, ViewportResp>('/world/viewport', req)
       // 切账号或重入世界后的旧回执不能写进新模型，也不能校准它的世界时间。
-      if (owner !== worldModel() || !this.worldReady) return outcome
-      const calibrated = this.calibrate(outcome, sentAt)
+      if (world !== this.worldGeneration || owner !== worldModel() || !this.worldReady) {
+        return this.staleOutcome()
+      }
+      const calibrated = this.calibrate(outcome, sentAt, session)
       if (calibrated.kind === 'ok') feedViewport(calibrated.data)
       else owner?.requestFailed()
       return calibrated
     } catch (error) {
-      if (owner === worldModel()) owner?.requestFailed()
+      if (world === this.worldGeneration && owner === worldModel() && this.worldReady) owner?.requestFailed()
       throw error
     }
   }
 
   /** GET /world/marches。响应喂给 WorldContext，行军插值与纠偏都从它来（B07 验收 10）。 */
   async marches(): Promise<NetOutcome<MarchListResp>> {
+    const world = this.worldGeneration
+    const session = this.sessionGeneration
     const sentAt = this.deps.now()
     const outcome = await this.deps.net.get<MarchListResp>('/world/marches')
-    const calibrated = this.calibrate(outcome, sentAt)
+    if (world !== this.worldGeneration) return this.staleOutcome()
+    const calibrated = this.calibrate(outcome, sentAt, session)
     if (calibrated.kind === 'ok') {
       // localNow 必须是「收到响应那一刻」的本地时刻，理由见 WorldViewModel.applyMarches
       feedMarches(calibrated.data, this.deps.now())
@@ -842,10 +860,11 @@ export class GameApi {
   }
   async claimMonthlyCard(req: Omit<CardClaimReq, 'requestId'>): Promise<NetOutcome<CardClaimResp>> {
     const requestId = this.deps.newRequestId()
+    const session = this.sessionGeneration
     const sentAt = this.deps.now()
     const outcome = await this.deps.net.post<CardClaimReq, CardClaimResp>('/pay/card/claim', { ...req, requestId },
       { idempotent: true, requestId, queueWhenOffline: false, retryOnNetworkFailure: false })
-    return this.calibrate(outcome, sentAt)
+    return this.calibrate(outcome, sentAt, session)
   }
 
   async createPayOrder(productId: string, requestId?: string): Promise<NetOutcome<CreateOrderResp>> {
@@ -868,9 +887,10 @@ export class GameApi {
   /** POST /world/searchTargets（B08 §8）。响应里没有距离数值字段，只有档位（验收 12）。 */
   async searchTargets(req: SearchTargetsReq): Promise<NetOutcome<SearchTargetsResp>> {
     // 搜索没有副作用，不需要幂等键
+    const session = this.sessionGeneration
     const sentAt = this.deps.now()
     const outcome = await this.deps.net.post<SearchTargetsReq, SearchTargetsResp>('/world/searchTargets', req)
-    return this.calibrate(outcome, sentAt)
+    return this.calibrate(outcome, sentAt, session)
   }
 
   // ---------- 运营（B16：版本闸门与埋点） ----------
@@ -1326,9 +1346,10 @@ export class GameApi {
   private async postRead<TReq extends object, TResp>(
     path: string, req: TReq,
   ): Promise<NetOutcome<TResp>> {
+    const session = this.sessionGeneration
     const sentAt = this.deps.now()
     const outcome = await this.deps.net.post<TReq, TResp>(path, req)
-    return this.calibrate(outcome, sentAt)
+    return this.calibrate(outcome, sentAt, session)
   }
 
   /**
@@ -1339,8 +1360,9 @@ export class GameApi {
   private read<TResp>(path: string,
                       query?: Readonly<Record<string, string | number | boolean | null | undefined>>,
   ): Promise<NetOutcome<TResp>> {
+    const session = this.sessionGeneration
     const sentAt = this.deps.now()
-    return this.deps.net.get<TResp>(path, query).then((outcome) => this.calibrate(outcome, sentAt))
+    return this.deps.net.get<TResp>(path, query).then((outcome) => this.calibrate(outcome, sentAt, session))
   }
 
   /**
@@ -1362,10 +1384,11 @@ export class GameApi {
       throw new Error('requestId 不得为空')
     }
     const body = { ...req, requestId } as TReq
+    const session = this.sessionGeneration
     const sentAt = this.deps.now()
     const outcome = await this.deps.net.post<TReq, TResp>(path, body,
       { idempotent: true, requestId, queueWhenOffline, bindPlayerIdentity })
-    return this.calibrate(outcome, sentAt)
+    return this.calibrate(outcome, sentAt, session)
   }
 
   // ---------- 任务（B12 §1） ----------
@@ -1453,7 +1476,12 @@ export class GameApi {
    * TimeSync 会自己做 rtt/2 补偿、加权平均与抖动剔除 —— 本类绝不直接把 serverNow 当偏移用，
    * 那会让客户端时间系统性超前一个单程延迟。
    */
-  private calibrate<T>(outcome: NetOutcome<T>, sentAt: number): NetOutcome<T> {
+  private staleOutcome<T>(): NetOutcome<T> {
+    return { kind: 'network', message: '登录或地图已更新，本次回执已失效', queued: false, requestId: null }
+  }
+
+  private calibrate<T>(outcome: NetOutcome<T>, sentAt: number, session: number): NetOutcome<T> {
+    if (session !== this.sessionGeneration) return this.staleOutcome()
     if (outcome.kind !== 'ok' || outcome.serverNow <= 0) {
       return outcome
     }
