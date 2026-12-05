@@ -573,3 +573,35 @@ test('变更请求默认不入离线队列：断网时如实失败，而不是�
   assert.equal(outcome.queued, false,
     '抽卡会扣资源：三小时前点的那一次在网络恢复后悄悄执行，玩家看到的是「钻石少了但不记得抽过」')
 })
+
+test('B25 repeat RED late marches cannot feed or calibrate a reentered world', async () => {
+  const h = createHarness()
+  const empty = { marches: [], home: { x: 48, y: 48 }, maxConcurrent: 3,
+    ...LAYOUT, serverNow: 5_000 }
+  h.http.script = [envelope(empty)]
+  await h.api.enterWorld()
+  const originalGet = h.http.get.bind(h.http)
+  let deliver!: (value: HttpResponse) => void
+  h.http.get = () => new Promise<HttpResponse>(resolve => { deliver = resolve })
+  const pending = h.api.marches()
+  h.net.setPlayer('REPEAT_OTHER_ACCOUNT')
+  h.net.setAuthToken('repeat-owned-new-ticket')
+  h.api.leaveWorld()
+  h.http.get = originalGet
+  await h.api.enterWorld()
+  const model = worldModel()
+  assert.ok(model)
+  const samples = h.timeSync.acceptedSamples()
+  deliver(envelope({ ...empty, serverNow: 9_000, marches: [{
+    marchId: 'repeat-old-account-march', from: { x: 48, y: 48 }, to: { x: 148, y: 48 },
+    status: 'MARCHING', targetType: 'MONSTER', targetId: null, action: 'ATTACK',
+    startAt: 0, arriveAt: 10_000, returnStartAt: null, returnArriveAt: null,
+    units: [], heroes: [], load: 0, loadCap: 100, teamSpeed: 10,
+    position: { x: 48, y: 48 }, progressFixed: 0, gatherFinishAt: null, serverNow: 9_000,
+  }] }, 9_000))
+  const outcome = await pending
+  assert.notEqual(outcome.kind, 'ok', 'a stale account read cannot be delivered as current success')
+  assert.equal(worldModel(), model)
+  assert.equal(model.frame(5_000).marches.length, 0)
+  assert.equal(h.timeSync.acceptedSamples(), samples, 'discard before global time calibration')
+})

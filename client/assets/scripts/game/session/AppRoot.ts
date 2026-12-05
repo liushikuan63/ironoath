@@ -48,10 +48,11 @@ import { buildRankBoard, buildRankSnapshotView } from '../power/RankBoard'
 import { buildStaminaBoard } from '../stage/StaminaBoard'
 import {
   adjustRallyNumber, buildCompose, marchUnitsOf, rallyFormBlocked, rallyFormOf, rallyNumbersOf,
-  rallySwitchBlocked, rallyTakesNumbers, rememberMarch, repeatBlockedReason, setPick,
+  rallySwitchBlocked, rallyTakesNumbers, rememberMarch, repeatBlockedReason, repeatConfirmation, setPick,
 } from '../world/MarchCompose'
 import type {
   ComposeView, MarchSpec, RallyField, RallyForm, RallyNumberRow, RallyScope, RallyScopeRow,
+  RepeatMarchConfirmationView,
 } from '../world/MarchCompose'
 import type { RankBoardView, RankSnapshotView, RankTabKey } from '../power/RankBoard'
 import type { RankListResp } from '../../net/generated/RankProtocol'
@@ -272,6 +273,7 @@ export interface PanelTargets {
    */
   army?(resp: ArmyListResp, offsetMs: number, trainMemory: TrainMemory | null): void
   autoRefill?(view: AutoRefillConfirmationView | null): void
+  repeatMarch?(view: RepeatMarchConfirmationView | null): void
   hero?(resp: HeroListResp): void
   resources?(resp: ResourceDetailResp): void
   bag?(resp: BagListResp): void
@@ -651,6 +653,20 @@ export class AppRoot {
   private composeSubmitting = false
   /** 最后一次**成功**出征的参数（裁决②(a)）；「再次出征」重发它 */
   private lastMarch: MarchSpec | null = null
+  /** 普通出征和再次出征共享，登录不会释放尚未结束的旧账号请求。 */
+  private readonly marchInFlightOwners = new Set<string>()
+  private marchIntent: {
+    owner: string
+    session: number
+    target: NonNullable<AppRoot['composeTarget']>
+    unresolved: boolean
+  } | null = null
+  private repeatIntent: {
+    owner: string
+    session: number
+    spec: MarchSpec
+    view: RepeatMarchConfirmationView
+  } | null = null
   private heroResp: HeroListResp | null = null
 
   // ---------- 排行榜状态（B23 §一 3） ----------
@@ -885,11 +901,15 @@ export class AppRoot {
    */
   async start(deviceId: string, nickName: string, wxCode: string | null = null): Promise<boolean> {
     this.refillSession++
+    this.api.beginSession()
     this.invalidateNationReads()
     const loginSession = this.refillSession
     this.refillLoginPending = true
     this.refillIntent = null
     this.targets.autoRefill?.(null)
+    this.repeatIntent = null
+    this.targets.repeatMarch?.(null)
+    this.marchIntent = null
     const hadCompose = this.composeTarget !== null || this.composeSubmitting
     this.composeSubmitting = false
     this.composeTarget = null
@@ -4793,6 +4813,9 @@ export class AppRoot {
       this.composeNotice = '军队信息还没拉到，先等一下'
       return
     }
+    this.cancelRepeatMarch()
+    this.marchIntent = null
+    this.composeSubmitting = false
     this.composeTarget = { id: brief.id, name: brief.name, x: brief.coord.x, y: brief.coord.y }
     this.composeRally = false
     this.composeScout = false
@@ -4810,6 +4833,9 @@ export class AppRoot {
       this.receipt(monster === null ? '附近地图目标已变化，请重新选择' : '军队信息尚未就绪，请稍后再试')
       return
     }
+    this.cancelRepeatMarch()
+    this.marchIntent = null
+    this.composeSubmitting = false
     this.composeTarget = { id: monster.id, name: monster.level === null ? '野怪' : `野怪 ${monster.level}级`,
       x: monster.x, y: monster.y, kind: 'MONSTER' }
     this.composeRallyId = null
@@ -4830,6 +4856,9 @@ export class AppRoot {
       return
     }
     const caption = resourceName(resource.resourceType ?? '')
+    this.cancelRepeatMarch()
+    this.marchIntent = null
+    this.composeSubmitting = false
     this.composeTarget = { id: resource.id,
       name: caption && caption !== resource.resourceType ? caption : '资源点',
       x: resource.x, y: resource.y, kind: 'RESOURCE' }
@@ -5147,7 +5176,7 @@ export class AppRoot {
 
   /** 勾选/改数量。夹取在纯逻辑里做（表现层不做夹取，也不做判定）。 */
   pickMarchUnit(unitId: string, count: number): void {
-    if (this.armyResp === null || this.composeTarget === null) {
+    if (this.armyResp === null || this.composeTarget === null || this.composeSubmitting) {
       return
     }
     this.composePicks = setPick(this.armyResp, this.composePicks, unitId, count)
@@ -5156,6 +5185,8 @@ export class AppRoot {
 
   /** 关掉编成面板（不扣兵、不发请求）。 */
   cancelMarchCompose(): void {
+    this.marchIntent = null
+    this.composeSubmitting = false
     this.composeTarget = null
     this.composeRally = false
     this.composeScout = false
@@ -5173,9 +5204,9 @@ export class AppRoot {
    * 「上一次」，失败不记（记了会让「再次出征」重发一支本来就发不出去的队伍，第二次失败是纯噪声）。
    */
   async confirmMarch(): Promise<void> {
-    if (this.composeTarget === null || this.armyResp === null || this.composeSubmitting) {
-      return
-    }
+    if (this.composeTarget === null || this.armyResp === null || this.composeSubmitting
+      || this.refillLoginPending) return
+    if (this.marchIntent?.target === this.composeTarget && this.marchIntent.unresolved) return
     const compose = buildCompose(this.armyResp, this.composePicks)
     if (!compose.canSubmit) {
       this.composeNotice = compose.blockedReason
@@ -5205,7 +5236,17 @@ export class AppRoot {
       }
       return
     }
-    // 打点是"真的发出去"这一下：被 blockedReason 拦住的那些不计（它们不是出征意图）
+    const owner = this.playerId
+    if (owner === null || this.marchInFlightOwners.has(owner)) {
+      this.receipt(owner === null ? '请先登录，再确认出征' : '上次出征请求仍在处理中，请稍候再确认')
+      return
+    }
+    const intent = { owner, session: this.refillSession, target, unresolved: false }
+    this.marchIntent = intent
+    this.marchInFlightOwners.add(owner)
+    const current = (): boolean => this.marchIntent === intent
+      && intent.session === this.refillSession && intent.owner === this.playerId
+    const spec = rememberMarch(null, { toX: target.x, toY: target.y, units, heroes: [], action })
     this.track(TRACK_EVENTS.marchSend, {
       action,
       troops: trackParam(units.reduce((sum, unit) => sum + unit.count, 0)),
@@ -5213,84 +5254,142 @@ export class AppRoot {
     this.composeSubmitting = true
     this.composeNotice = null
     this.deliverCompose()
-
-    const marchOwner = this.playerId
-    const marchSession = this.refillSession
-    const outcome = await this.api.worldMarch({
-      toX: target.x, toY: target.y, units, heroes: [], action,
-    })
-    if (marchSession !== this.refillSession || marchOwner !== this.playerId) return
-    this.composeSubmitting = false
-    if (outcome.kind === 'ok') {
-      if (marchSession === this.refillSession && marchOwner === this.playerId) {
-        this.lastMarch = rememberMarch(this.lastMarch, {
-          toX: target.x, toY: target.y, units, heroes: [], action,
-        })
-        this.lastMarchOwner = marchOwner
+    try {
+      const outcome = await this.api.worldMarch({ ...spec,
+        units: spec.units.map(unit => ({ ...unit })), heroes: [...spec.heroes] })
+      if (!current() || this.composeTarget !== target) return
+      this.composeSubmitting = false
+      if (outcome.kind === 'ok') {
+        this.lastMarch = rememberMarch(this.lastMarch, spec)
+        this.lastMarchOwner = owner
+        this.composeTarget = null
+        this.composePicks = {}
+        this.composeNotice = null
+        this.receipt(`${action === 'GATHER' ? '采集队已出发' : '已出征'}：${target.name}`)
+        this.deliverCompose()
+        await this.refreshMarchState(current)
+        if (current()) this.marchIntent = null
+        return
       }
-      this.composeTarget = null
-      this.composePicks = {}
-      this.composeNotice = null
-      this.receipt(`${action === 'GATHER' ? '采集队已出发' : '已出征'}：${target.name}`)
+      if (outcome.kind === 'network' || outcome.code === 1002) {
+        intent.unresolved = true
+        this.composeNotice = '出征结果尚待确认，请查看行军与兵力状态后再决定下一次出征'
+        this.receipt(this.composeNotice)
+        this.deliverCompose()
+        await this.refreshMarchState(current)
+        return
+      }
+      this.marchIntent = null
+      this.composeNotice = outcome.detail ?? outcome.msg
+      this.say('targets', outcome)
       this.deliverCompose()
-      await this.refresh('world')
-      return
+    } finally {
+      this.marchInFlightOwners.delete(owner)
     }
-    this.composeNotice = outcome.kind === 'biz'
-      ? (outcome.detail ?? outcome.msg)
-      : AppRoot.reason(outcome)
-    this.say('targets', outcome)
-    this.deliverCompose()
   }
 
-  /**
-   * 「再次出征」：把**上一次成功**那支队伍原样重发（裁决②(a)）。
-   *
-   * <p><b>业务字段照搬、键由 GameApi 新生成</b>：复用旧键的语义是"这个键用过了"（`REQUEST_DUPLICATED`），
-   * 不是幂等回放 —— 所以每次点都算一次新意图。
-   *
-   * <p><b>凑不齐就不发</b>：上一次带 800 兵、现在只剩 300 时**明确说清**（`repeatBlockedReason`），
-   * 而不是按现有的数量发出去 —— 后者在玩家眼里是"我点的是同一支队伍，怎么输了"，
-   * 而原因（兵力不够）他永远看不到。
-   */
+  /** 打开最后一次成功出征的独立快照，明确确认前不创建派遣请求。 */
   async repeatLastMarch(): Promise<void> {
-    const blocked = repeatBlockedReason(this.lastMarch, this.armyResp)
+    if (this.refillLoginPending) {
+      this.receipt('登录仍在进行，请稍候再确认出征')
+      return
+    }
+    if (this.repeatIntent?.view.submitting) return
+    if (this.repeatIntent !== null && !this.repeatIntent.view.canConfirm) {
+      this.targets.repeatMarch?.(this.repeatIntent.view)
+      return
+    }
+    const owner = this.playerId
+    if (owner !== null && this.marchInFlightOwners.has(owner)) {
+      this.receipt('上次出征请求仍在处理中，请稍候再确认')
+      return
+    }
+    const memory = owner !== null && this.lastMarchOwner === owner ? this.lastMarch : null
+    const blocked = repeatBlockedReason(memory, this.armyResp)
+    if (blocked !== null || owner === null || memory === null || this.armyResp === null) {
+      this.receipt(blocked ?? '请先登录，再确认出征')
+      return
+    }
+    const spec = rememberMarch(null, memory)
+    const names = new Map((this.heroResp?.heroes ?? []).map(hero => [hero.heroId, hero.name]))
+    this.cancelMarchCompose()
+    this.repeatIntent = { owner, session: this.refillSession, spec,
+      view: repeatConfirmation(spec, this.armyResp, names) }
+    this.targets.repeatMarch?.(this.repeatIntent.view)
+  }
+
+  cancelRepeatMarch(): void {
+    if (this.repeatIntent?.view.submitting) return
+    this.repeatIntent = null
+    this.targets.repeatMarch?.(null)
+  }
+
+  async confirmRepeatMarch(): Promise<void> {
+    const intent = this.repeatIntent
+    if (intent === null || intent.view.submitting || !intent.view.canConfirm
+      || this.refillLoginPending || intent.owner !== this.playerId
+      || intent.session !== this.refillSession || this.marchInFlightOwners.has(intent.owner)) return
+    const blocked = repeatBlockedReason(intent.spec, this.armyResp)
     if (blocked !== null) {
+      intent.view = { ...intent.view, notice: blocked }
+      this.targets.repeatMarch?.(intent.view)
       this.receipt(blocked)
       return
     }
-    const spec = this.lastMarch as MarchSpec
-    const outcome = await this.api.worldMarch({
-      toX: spec.toX, toY: spec.toY, units: [...spec.units], heroes: [...spec.heroes],
-      action: spec.action,
+    const current = (): boolean => this.repeatIntent === intent
+      && intent.session === this.refillSession && intent.owner === this.playerId
+    this.marchInFlightOwners.add(intent.owner)
+    intent.view = { ...intent.view, submitting: true, notice: null }
+    this.targets.repeatMarch?.(intent.view)
+    this.track(TRACK_EVENTS.marchSend, {
+      action: trackParam(intent.spec.action),
+      troops: trackParam(intent.spec.units.reduce((sum, unit) => sum + unit.count, 0)),
     })
-    if (outcome.kind === 'ok') {
-      this.track(TRACK_EVENTS.marchSend, {
-        action: trackParam(spec.action),
-        troops: trackParam(spec.units.reduce((sum, unit) => sum + unit.count, 0)),
-      })
-      this.receipt(`已再次出征：${spec.toX}, ${spec.toY}`)
-      this.targets.marchCompose?.({
-        targetId: '', targetName: '', coordText: '',
-        compose: buildCompose(this.armyResp ?? EMPTY_ARMY, {}),
-        notice: null, submitting: false,
-      })
-      await this.refresh('world')
-      return
+    try {
+      // GameApi owns the one fresh key. NetModule retries this same frozen request with that key.
+      const outcome = await this.api.worldMarch({ ...intent.spec,
+        units: intent.spec.units.map(unit => ({ ...unit })), heroes: [...intent.spec.heroes] })
+      if (!current()) return
+      if (outcome.kind === 'ok') {
+        this.lastMarch = rememberMarch(this.lastMarch, intent.spec)
+        this.lastMarchOwner = intent.owner
+        this.targets.repeatMarch?.(null)
+        this.receipt(`已再次出征：${intent.spec.toX}, ${intent.spec.toY}`)
+        await this.refreshMarchState(current)
+        if (current()) this.repeatIntent = null
+        return
+      }
+      const unresolved = outcome.kind === 'network' || outcome.code === 1002
+      const notice = unresolved
+        ? '出征结果尚待确认，请查看行军与兵力状态后再决定下一次出征'
+        : outcome.detail ?? outcome.msg
+      intent.view = { ...intent.view, submitting: false, canConfirm: !unresolved, notice }
+      this.targets.repeatMarch?.(intent.view)
+      this.receipt(notice)
+      if (unresolved) await this.refreshMarchState(current)
+    } finally {
+      this.marchInFlightOwners.delete(intent.owner)
     }
-    this.say('targets', outcome)
-    this.receipt(outcome.kind === 'biz' ? (outcome.detail ?? outcome.msg) : AppRoot.reason(outcome))
-    this.targets.marchCompose?.({
-      targetId: '', targetName: '', coordText: '',
-      compose: buildCompose(this.armyResp ?? EMPTY_ARMY, {}),
-      notice: outcome.kind === 'biz' ? (outcome.detail ?? outcome.msg) : AppRoot.reason(outcome),
-      submitting: false,
-    })
+  }
+
+  /** 结果不明只读查回，不按相同编成猜测某个 requestId 的成败。每次 await 后重核归属。 */
+  private async refreshMarchState(current: () => boolean): Promise<void> {
+    if (!current()) return
+    this.armyResp = null
+    const army = await this.api.armyList()
+    if (!current()) return
+    if (army.kind === 'ok') {
+      this.armyResp = army.data
+      this.targets.army?.(army.data, this.timeSync.offsetMs(), this.lastTrain)
+    }
+    await this.api.marches()
   }
 
   /** 把编成整块推给面板。**没有编成目标时也推一次**，面板据此收起。 */
   private deliverCompose(): void {
-    const compose = buildCompose(this.armyResp ?? EMPTY_ARMY, this.composePicks)
+    const base = buildCompose(this.armyResp ?? EMPTY_ARMY, this.composePicks)
+    const compose = this.marchIntent?.target === this.composeTarget && this.marchIntent?.unresolved
+      ? { ...base, canSubmit: false, blockedReason: this.composeNotice } : base
     if (this.composeTarget === null) {
       this.targets.marchCompose?.({
         targetId: '', targetName: '', coordText: '', compose,

@@ -119,14 +119,46 @@ export function marchUnitsOf(view: ComposeView): MarchUnit[] {
 }
 
 /** 记住一次**成功**的出征（失败的不记：记了就是让「再次出征」重发一支发不出去的队伍）。 */
-export function rememberMarch(previous: MarchSpec | null, spec: MarchSpec): MarchSpec {
+export function rememberMarch(_previous: MarchSpec | null, spec: MarchSpec): MarchSpec {
   if (spec === null || spec === undefined) {
     throw new Error('spec 不得为空')
   }
   if (spec.units.length === 0) {
     throw new Error('一次成功的出征不可能不带兵：这个 spec 记错了')
   }
-  return previous === null ? spec : spec
+  return {
+    ...spec,
+    units: spec.units.map(unit => ({ ...unit })),
+    heroes: [...spec.heroes],
+  }
+}
+
+/** 再次出征的确认摘要，仅含可向玩家展示的名称和数量。 */
+export interface RepeatMarchConfirmationView {
+  readonly targetText: string
+  readonly unitsText: string
+  readonly heroesText: string
+  readonly submitting: boolean
+  readonly canConfirm: boolean
+  readonly notice: string | null
+}
+
+export function repeatConfirmation(spec: MarchSpec, army: ArmyListResp,
+                                   heroNames: ReadonlyMap<string, string>): RepeatMarchConfirmationView {
+  return {
+    targetText: `${spec.action === 'GATHER' ? '采集目标' : '出征目标'}（${spec.toX}, ${spec.toY}）`,
+    unitsText: spec.units.map(unit => {
+      const name = army.units.find(current => current.unitId === unit.unitId)?.name
+      return `${name && name !== unit.unitId ? name : '未知兵种'} × ${unit.count}`
+    }).join('、'),
+    heroesText: spec.heroes.length === 0 ? '无武将' : spec.heroes.map(id => {
+      const name = heroNames.get(id)
+      return name && name !== id ? name : '未知武将'
+    }).join('、'),
+    submitting: false,
+    canConfirm: true,
+    notice: null,
+  }
 }
 
 /**

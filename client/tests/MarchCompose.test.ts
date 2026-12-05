@@ -180,3 +180,17 @@ test('V22-b：要填数的那几层是一条谓词，不是散在各处的 === "
   assert.deepEqual(['SQUAD', 'ALLIANCE', 'NATION'].map(s => rallyTakesNumbers(s as never)),
     [false, true, true])
 })
+
+test('B25 repeat RED remembers an independent successful composition snapshot', () => {
+  const units = [{ unitId: 'unit_infantry_t1', count: 30 }]
+  const heroes = ['repeat-owned-hero']
+  const source: MarchSpec = { toX: 60, toY: 60, units, heroes, action: 'ATTACK' }
+  const remembered = rememberMarch(null, source)
+  units[0]!.count = 5
+  heroes[0] = 'changed-after-success'
+  assert.equal(remembered.units[0]!.count, 30)
+  assert.deepEqual(remembered.heroes, ['repeat-owned-hero'])
+  const request = repeatRequestOf(remembered, 'repeat-owned-fresh-key')
+  assert.deepEqual(request.units, [{ unitId: 'unit_infantry_t1', count: 30 }])
+  assert.deepEqual(request.heroes, ['repeat-owned-hero'])
+})
