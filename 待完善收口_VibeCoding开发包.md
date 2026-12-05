@@ -9331,3 +9331,5 @@ TEST_EXIT=0
 | 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
 |---|---|---|---|---|
 | #2591 重复出征先确认及会话在途归属 | 1e827d2c与a51d4bb9保留RED，eeceb0ed实现，已精确集成10路径 | typecheck0；正式scripts/test-client.sh为1489/1489，失败/取消/跳过0；打开和取消零发送、确认重核完整原队伍、普通与重复共享账号锁、owner/session/intent及世界世代守卫均有逻辑回归 | D:/tmp/ironoath-paid-repeat-evidence-20261206/green-repeat/repository-tests.log与各exit；直接npm test首红22条为资源中文名夹具入口遗漏，正式脚本带_resourceNamesSetup导入后全过，首红tests.log保留 | 全门与新产物真实确认/键盘/扣兵返兵探针待执行；默认npm入口下一格修复；首次手动选将另格推进，微信原生未验 |
+
+| #2592 默认npm测试入口补资源中文名夹具 | 本格原子提交，与正式脚本沿用同一_resourceNamesSetup导入 | 直接npm test首红1489跑1467过22失败；补import后1489/1489、失败/取消/跳过0，退出0；改动仅client/package.json测试命令 | D:/tmp/ironoath-paid-repeat-evidence-20261206/green-repeat/tests.log与npm-entry/npm-test.log、npm-test.exit；先清build-test再编译，沿Node20实跑 | Node24目录形态仍为既有不支持边界；本格不替代全门及新产物真实探针，继续本阶段验收 |
