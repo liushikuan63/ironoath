@@ -1,6 +1,5 @@
 package com.ironoath.web.service;
 
-import com.ironoath.common.num.FixedPoint;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.cfg.GachaCfg;
 import com.ironoath.config.cfg.HeroCfg;
@@ -35,18 +34,6 @@ import java.util.Map;
 @Component
 public class GachaPoolFactory {
 
-    /**
-     * 限定池 SSR 中 UP 武将的占比。
-     *
-     * <p>TODO(需确认): 这个 50% 与「连续 2 次非 UP 则第 3 次 SSR 必为 UP」目前只写在
-     * gacha 表的 disclosureText（公示文案）里，是自然语言而不是结构化字段。
-     * 应当把它们加进 gacha 表（upSsrShare / upGuaranteeAfter），
-     * 等 B15 商业化批次一并把卡池参数结构化 —— 引擎侧已经支持从 Pool 传入，届时只改这里。
-     * 在此之前，本常量的值必须与 disclosureText 逐字核对，两者不一致就是公示不实。
-     */
-    public static final long UP_SSR_SHARE = FixedPoint.parse("0.50");
-    public static final long UP_SSR_GUARANTEE_AFTER = 3L;
-
     private final ConfigRegistry configs;
 
     public GachaPoolFactory(ConfigRegistry configs) {
@@ -64,14 +51,13 @@ public class GachaPoolFactory {
             }
             ids.put(tier, list);
         }
-        boolean hasUp = cfg.upHeroId() != null;
+        // 原样传递配置，包括明确的 0。Pool 继续校验跨列关系，不能替无 UP 的误配归零。
         return new GachaEngine.Pool(cfg.id(),
                 GachaEngine.chances(cfg.ssrBaseChance(), cfg.srBaseChance(),
                         cfg.rBaseChance(), cfg.nBaseChance()),
                 cfg.ssrPity(), cfg.srPity(), ids,
                 cfg.upHeroId(),
-                hasUp ? UP_SSR_SHARE : 0L,
-                hasUp ? UP_SSR_GUARANTEE_AFTER : 0L);
+                cfg.upShare(), cfg.upGuaranteeAfter());
     }
 
     /** 按稀有度分组的武将名单。顺序即 hero 表声明顺序 —— 同档内等概率抽取，顺序必须稳定才可复现。 */

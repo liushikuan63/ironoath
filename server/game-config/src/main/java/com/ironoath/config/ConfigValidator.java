@@ -124,6 +124,9 @@ public final class ConfigValidator {
         }
 
         Map<String, Rule> rules = parseRules(tableName, fieldTypesNode, issues);
+        if ("gacha".equals(tableName)) {
+            validateGachaUpRules(rules, issues);
+        }
 
         // ---------- 逐行校验 ----------
         Set<String> seenIds = new HashSet<>();
@@ -138,6 +141,9 @@ public final class ConfigValidator {
 
             validateRowAgainstRules(locationPrefix, row, rules, issues);
             validateNoUndeclaredFields(locationPrefix, row, rules, issues);
+            if ("gacha".equals(tableName)) {
+                validateGachaUpParameters(locationPrefix, row, issues);
+            }
         }
         return issues;
     }
@@ -265,6 +271,42 @@ public final class ConfigValidator {
     }
 
     // ---------- 内部：逐行校验 ----------
+
+    /** 旧整表也必须补齐结构化 UP 列，不能让缺列的旧配置装配成 primitive 0。 */
+    private static void validateGachaUpRules(Map<String, Rule> rules, List<Issue> issues) {
+        if (!new Rule(false, "DECIMAL_NONNEG", null).equals(rules.get("upShare"))) {
+            issues.add(new Issue("gacha.fieldTypes.upShare", "必须声明为必填 DECIMAL_NONNEG"));
+        }
+        if (!new Rule(false, "LONG_NONNEG", null).equals(rules.get("upGuaranteeAfter"))) {
+            issues.add(new Issue("gacha.fieldTypes.upGuaranteeAfter", "必须声明为必填 LONG_NONNEG"));
+        }
+    }
+
+    /** 与引擎 Pool 保持相同边界，让启动、生成与两种热更入口都在发布配置前拒绝误配。 */
+    private static void validateGachaUpParameters(String prefix, JsonNode row, List<Issue> issues) {
+        boolean hasUp = row.hasNonNull("upHeroId");
+        JsonNode share = row.get("upShare");
+        if (share != null && share.isTextual()) {
+            try {
+                BigDecimal value = new BigDecimal(share.asText().trim());
+                if (hasUp && (value.signum() <= 0 || value.compareTo(BigDecimal.ONE) > 0)) {
+                    issues.add(new Issue(prefix + ".upShare", "有 upHeroId 时 UP 占比必须落在 (0, 1]"));
+                } else if (!hasUp && value.signum() != 0) {
+                    issues.add(new Issue(prefix + ".upShare", "没有 upHeroId 时 UP 占比必须为 0"));
+                }
+            } catch (NumberFormatException ignored) {
+                // 非法十进制字符串已由通用字段规则报告。
+            }
+        }
+        JsonNode guarantee = row.get("upGuaranteeAfter");
+        if (guarantee != null && guarantee.isIntegralNumber()) {
+            if (!guarantee.canConvertToLong()) {
+                issues.add(new Issue(prefix + ".upGuaranteeAfter", "必须为 long 范围内的整数"));
+            } else if (!hasUp && guarantee.asLong() != 0L) {
+                issues.add(new Issue(prefix + ".upGuaranteeAfter", "没有 upHeroId 时 UP 强保次数必须为 0"));
+            }
+        }
+    }
 
     private static String extractRowId(String tableName, int index, JsonNode row,
                                        Set<String> seenIds, List<Issue> issues) {

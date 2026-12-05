@@ -166,11 +166,12 @@ public class GachaAppService {
      */
     public GachaProbResp probability(String poolId) {
         GachaCfg pool = requirePool(poolId);
+        GachaEngine.Pool enginePool = poolFactory.pool(pool);
         Map<Tier, List<HeroCfg>> byTier = poolFactory.heroesByTier();
 
         List<GachaProbItem> items = new ArrayList<>();
         // UP 档位由 UP 武将自己的稀有度决定，不写死 SSR：新手池 UP 的是一名 SR
-        Tier upTier = poolFactory.upTierOf(pool);
+        Tier upTier = enginePool.upTier();
         for (Tier tier : Tier.values()) {
             long tierRate = GachaPoolFactory.disclosedRate(pool, tier);
             List<HeroCfg> candidates = byTier.get(tier);
@@ -180,7 +181,7 @@ public class GachaAppService {
             // UP 武将在自己那一档单列，占该档的 upShare；其余同档武将平分剩下的部分。
             // 这样面板上每一行都是「抽到这个具体武将的概率」，加总恰好等于该档公示概率
             boolean isUpTier = tier == upTier;
-            long upShare = isUpTier ? FixedPoint.mul(tierRate, GachaPoolFactory.UP_SSR_SHARE) : 0L;
+            long upShare = isUpTier ? FixedPoint.mul(tierRate, enginePool.upShareFixed()) : 0L;
             long restRate = tierRate - upShare;
             int restCount = isUpTier ? candidates.size() - 1 : candidates.size();
             long each = restCount > 0 ? restRate / restCount : 0L;
@@ -204,10 +205,9 @@ public class GachaAppService {
         for (Tier tier : Tier.values()) {
             tierRates.add(new TierRate(HeroRarity.valueOf(tier.name()), GachaPoolFactory.disclosedRate(pool, tier)));
         }
-        long ssrUpGuarantee = pool.upHeroId() == null ? 0L : GachaPoolFactory.UP_SSR_GUARANTEE_AFTER;
         return new GachaProbResp(pool.id(), pool.name(), pool.poolType().name(),
                 items, tierRates,
-                new PityRule(pool.ssrPity(), pool.srPity(), ssrUpGuarantee),
+                new PityRule(pool.ssrPity(), pool.srPity(), enginePool.upGuaranteeAfter()),
                 pool.disclosureText(), pool.costItemId(),
                 pool.costItemId() == null ? null : itemName(pool.costItemId()),
                 pool.costCount(), pool.lifetimeLimit(), timeService.serverNow(),
