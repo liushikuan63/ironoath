@@ -9381,3 +9381,6 @@ TEST_EXIT=0
 | #2610 集成门拦截Cocos迭代器展开差异 | 本格两处Set转换与首红记录原子提交 | 完整check首红两处Set spread；替换为Array.from后迭代器展开门退出0，保持名册和提示去重顺序 | D:/tmp/ironoath-manual-integrated-evidence-20261206/full/check.log；节点测试经tsc不能证明Cocos对iterable spread转译，复用仓库现有门捕获 | 首轮完整门退出1而未继续构建，无旧产物冒充新输入。下一轮完整check/build/headless与真实选将继续 |
 
 | #2611 新探针工程计数随量具同步 | 本格声明与首红记录原子提交 | full-02真实check退出1，声明108与实际109不符，GameApi仍157；头部同步109 | D:/tmp/ironoath-manual-integrated-evidence-20261206/full-02/check.log；保留首红及此前Set转译首红 | full-02未构建，完整门与新产物真实操作继续，不能引用旧产物验本轮UI |
+
+
+| #2612 选将按钮拖动与短屏第7名真实可达量具补强 | 本格量具与本轮完整门读数原子提交 | 构建源5ed49cc0，check/build/headless各0；服务端4118/0/0/0、客户端1600全过；量具从实际按钮拖动核取消而非误选，第7名完整矩形及移除重选设主将恢复顺序 | D:/tmp/ironoath-manual-runtime-review-20261206；D:/tmp/ironoath-manual-integrated-evidence-20261206/full-03/full-summary.actual.json及candidate/inputs.json | 当前仅量具静态通过，尚未实际选将与相关11探针；构建源与执行源仅量具台账差异将独立核验，9张新图需目视，dev和ops获将fixture不代普通1×或微信原生验收 |

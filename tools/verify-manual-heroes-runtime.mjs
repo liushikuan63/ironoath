@@ -184,21 +184,80 @@ async function nodeGeometry(uuid) {
   return page.evaluate(readVisibility, { uuid, cameraName: point.camera });
 }
 
-async function drag(uuid, upward) {
+function fullyVisibleInScroll(geometry) {
+  const target = geometry?.target;
+  const viewport = geometry?.viewport;
+  return Boolean(target && viewport && target.left >= viewport.left + 1
+    && target.right <= viewport.right - 1 && target.top >= viewport.top + 1
+    && target.bottom <= viewport.bottom - 1);
+}
+
+async function drag(uuid, upward, fromButton = false) {
   const geometry = await nodeGeometry(uuid);
   check('真实滚动目标具有ScrollView窗口', Boolean(geometry?.viewport));
   const rectangle = geometry.viewport;
-  const x = (rectangle.left + rectangle.right) / 2;
-  const margin = Math.min(30, (rectangle.bottom - rectangle.top) / 5);
+  const point = fromButton ? await page.evaluate(resolveCocosClickPoint, { uuid }) : null;
+  const margin = fromButton ? 2 : Math.min(30, (rectangle.bottom - rectangle.top) / 5);
   const top = rectangle.top + margin;
   const bottom = rectangle.bottom - margin;
-  await page.mouse.move(x, upward ? bottom : top);
-  await page.mouse.down();
-  await page.mouse.move(x, upward ? top : bottom, { steps: 16 });
-  await page.mouse.up();
-  await page.waitForTimeout(350);
+  const start = point ? { x: point.x, y: point.y }
+    : { x: (rectangle.left + rectangle.right) / 2, y: upward ? bottom : top };
+  const end = { x: start.x, y: upward ? top : bottom };
+  const selectedBefore = fromButton ? (await scene()).view.heroes.selectedIds : null;
+  if (fromButton) {
+    requests.push({ kind: 'button-scroll-start', uuid, point, geometry, start, end, selectedBefore });
+    check('短屏拖动起点位于真实按钮与ScrollView净区', point.verified && point.node === '武将选择'
+      && fullyVisibleInScroll(geometry)
+      && start.x > geometry.target.left + 1 && start.x < geometry.target.right - 1
+      && start.y > geometry.target.top + 1 && start.y < geometry.target.bottom - 1
+      && start.x > rectangle.left + 1 && start.x < rectangle.right - 1
+      && start.y > rectangle.top + 1 && start.y < rectangle.bottom - 1);
+  }
+  // Observe the engine's actual pointer dispatch without calling a UI action or changing its gates.
+  const observer = fromButton ? await page.evaluateHandle(uuid => {
+    const pending = [window.cc.director.getScene()];
+    let node;
+    while (pending.length > 0) {
+      const current = pending.pop();
+      if (current.uuid === uuid) { node = current; break; }
+      pending.push(...current.children);
+    }
+    if (!node?.activeInHierarchy) throw Error('The drag button is no longer active');
+    const events = [];
+    const record = event => events.push({ type: event.type,
+      target: { name: event.target?.name, uuid: event.target?.uuid },
+      currentTarget: { name: event.currentTarget?.name, uuid: event.currentTarget?.uuid } });
+    const types = ['touch-start', 'touch-cancel', 'touch-end'];
+    types.forEach(type => node.on(type, record));
+    return { node, record, types, events };
+  }, uuid) : null;
+  let pointerEvents = [];
+  try {
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(end.x, end.y, { steps: 16 });
+    await page.mouse.up();
+    await page.waitForTimeout(350);
+  } finally {
+    if (observer) {
+      try {
+        pointerEvents = await observer.evaluate(observation => {
+          observation.types.forEach(type => observation.node.off(type, observation.record));
+          return observation.events;
+        });
+      } finally { await observer.dispose(); }
+    }
+  }
   const after = await nodeGeometry(uuid);
-  requests.push({ kind: 'real-scroll', upward, before: geometry, after });
+  requests.push({ kind: 'real-scroll', upward, fromButton,
+    before: geometry, after, ...(fromButton ? { uuid, point, start, end, pointerEvents,
+      selectedBefore, selectedAfter: (await scene()).view.heroes.selectedIds } : {}) });
+  if (fromButton) {
+    check('短屏真实按钮收到拖动起始触摸', pointerEvents.some(event => event.type === 'touch-start'
+      && event.target.uuid === uuid && event.currentTarget.uuid === uuid));
+    check('短屏拖动由ScrollView取消按钮点击', pointerEvents.some(event => event.type === 'touch-cancel'
+      && event.target.uuid === uuid) && !pointerEvents.some(event => event.type === 'touch-end'));
+  }
   return { before: geometry, after };
 }
 
@@ -443,15 +502,48 @@ try {
   await reveal(shortButton.uuid);
   const beforeScroll = await nodeGeometry(shortButton.uuid);
   check('短屏名册确有可滚动正文', beforeScroll.maxOffset > 5);
-  const scroll = await drag(shortButton.uuid, true);
+  const scroll = await drag(shortButton.uuid, true, true);
   check('短屏真实拖动确实改变滚动偏移', scroll.after.offset > scroll.before.offset + 1);
   await selectedEquals('短屏拖动后没有误选或改变名单顺序', expectedHeroes);
   await saveSnapshot('short-scrolled', 'short-heroes-scrolled.png');
   await tap({ name: '武将下一页', within: 'MarchHeroPicker' });
   await tap({ name: '武将下一页', within: 'MarchHeroPicker' });
-  await wait('短屏末页第7名仍可达', scene, state => state.heroPage === 2
+  const shortLast = await wait('短屏真实到达第7名所在末页', scene, state => state.heroPage === 2
     && state.nodes.some(node => node.name === 'heroName' && node.parent === 'heroOption0'
       && node.text === namesById.get(expectedHeroes[0])), 10000);
+  const lastName = shortLast.nodes.find(node => node.name === 'heroName' && node.parent === 'heroOption0'
+    && node.ancestors.includes('MarchHeroPicker'));
+  const lastButton = shortLast.nodes.find(node => node.name === '武将选择' && node.parent === 'heroOption0'
+    && node.ancestors.includes('MarchHeroPicker'));
+  const lastPrimary = shortLast.nodes.find(node => node.name === '武将设主将' && node.parent === 'heroOption0'
+    && node.ancestors.includes('MarchHeroPicker'));
+  check('短屏末页姓名与两个真实动作节点均存在', Boolean(lastName && lastButton && lastPrimary));
+  const reachability = { kind: 'short-last-page-reachability', heroId: expectedHeroes[0],
+    heroName: namesById.get(expectedHeroes[0]), selectedBefore: shortLast.view.heroes.selectedIds };
+  requests.push(reachability);
+  await reveal(lastName.uuid);
+  reachability.nameGeometry = await nodeGeometry(lastName.uuid);
+  check('短屏末页第7名姓名完整显示于滚动净区', fullyVisibleInScroll(reachability.nameGeometry));
+  await reveal(lastButton.uuid);
+  reachability.buttonGeometry = await nodeGeometry(lastButton.uuid);
+  check('短屏末页第7名选择按钮完整显示于滚动净区', fullyVisibleInScroll(reachability.buttonGeometry));
+  await heroButton(0);
+  reachability.selectedAfterRemove = (await selectedEquals('短屏末页真实移除第7名',
+    expectedHeroes.slice(1))).view.heroes.selectedIds;
+  await heroButton(0);
+  reachability.selectedAfterReselect = (await selectedEquals('短屏末页真实重选第7名追加尾部',
+    [...expectedHeroes.slice(1), expectedHeroes[0]])).view.heroes.selectedIds;
+  await reveal(lastPrimary.uuid);
+  reachability.primaryGeometry = await nodeGeometry(lastPrimary.uuid);
+  check('短屏末页第7名主将按钮完整显示于滚动净区', fullyVisibleInScroll(reachability.primaryGeometry));
+  await heroButton(0, true);
+  reachability.selectedAfterRestore = (await wait('短屏末页第7名仍可达', scene,
+    state => state.heroPage === 2 && isDeepStrictEqual(state.view?.heroes?.selectedIds, expectedHeroes)
+      && state.nodes.some(node => node.uuid === lastName.uuid
+        && node.text === namesById.get(expectedHeroes[0])), 10000)).view.heroes.selectedIds;
+  await reveal(lastButton.uuid);
+  reachability.finalButtonGeometry = await nodeGeometry(lastButton.uuid);
+  check('短屏末页恢复原名单后选择入口仍完整可见', fullyVisibleInScroll(reachability.finalButtonGeometry));
   await saveSnapshot('short-last-page', 'short-heroes-last-page.png');
   await tap({ name: '武将返回', within: 'MarchHeroPicker' });
   await page.setViewportSize({ width: 1440, height: 900 });
