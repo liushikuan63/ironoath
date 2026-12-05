@@ -53,6 +53,7 @@ import com.ironoath.web.dto.generated.ArmyListResp;
 import com.ironoath.web.dto.generated.BuildingView;
 import com.ironoath.web.dto.generated.CityListResp;
 import com.ironoath.web.dto.generated.CityUpgradeReq;
+import com.ironoath.web.dto.generated.HeroRarity;
 import com.ironoath.web.dto.generated.HeroView;
 import com.ironoath.web.dto.generated.ItemUseReq;
 import com.ironoath.web.dto.generated.LevelRewardClaimReq;
@@ -70,6 +71,7 @@ import com.ironoath.web.dto.generated.SquadCreateReq;
 import com.ironoath.web.dto.generated.SquadIdReq;
 import com.ironoath.web.dto.generated.TrainReq;
 import com.ironoath.web.dto.generated.TreatReq;
+import com.ironoath.web.dto.generated.UnitType;
 import com.ironoath.web.dto.generated.UnitView;
 import com.ironoath.web.dto.generated.ViewportReq;
 import com.ironoath.web.dto.generated.WorldEntity;
@@ -152,7 +154,7 @@ class G01ProductionReachabilityTest {
     private String squadId;
 
     @Test
-    @DisplayName("G01 五类普通新号以真实成本和有限目标推进180日并输出30/90/180日净资产")
+    @DisplayName("G01 五类普通新号以真实成本和有限目标推进180日并输出7/30/90/180日画像")
     void recordsReachabilityThroughProductionServicesWithoutGrantingFixtureAssets() throws Exception {
         String configuredDirectory = System.getProperty("ironoath.g01.evidenceDir");
         Path directory = configuredDirectory == null || configuredDirectory.isBlank()
@@ -193,7 +195,9 @@ class G01ProductionReachabilityTest {
             assertThat(accounts).hasSize(5);
             for (Account account : accounts) {
                 assertConservation(account);
-                assertThat(account.snapshots.keySet()).containsExactly(30, 90, 180);
+                assertThat(account.snapshots.keySet())
+                        .as("day-seven production profile is required before B09 uses the same legal account")
+                        .containsExactly(7, 30, 90, 180);
                 for (var milestone : account.snapshots.entrySet()) {
                     int milestoneDay = milestone.getKey();
                     var snapshot = milestone.getValue();
@@ -201,6 +205,15 @@ class G01ProductionReachabilityTest {
                     assertThat((Long) snapshot.get("asOf"))
                             .isBetween(START + (milestoneDay - 1L) * DAY, START + milestoneDay * DAY - 1);
                     assertThat(snapshot.get("sessions")).isEqualTo(expectedSessions(account.strategy, milestoneDay));
+                    assertThat(snapshot).as("complete production profile for " + account.strategy.name())
+                            .containsKeys("sourceRevision", "configFingerprint", "capturedAt", "heroes", "lineups",
+                                    "marchHeroes", "army", "bag", "tech", "marches", "exploration", "consumption", "capabilities");
+                    assertThat(snapshot.get("sourceRevision"))
+                            .isEqualTo(System.getProperty("ironoath.g01.revision", "UNSPECIFIED"));
+                    assertThat(snapshot.get("configFingerprint")).isEqualTo(configs.fingerprint());
+                    assertThat((Long) snapshot.get("capturedAt"))
+                            .as("profile is captured during the account's last real session")
+                            .isBetween((Long) snapshot.get("lastSessionAt"), (Long) snapshot.get("asOf"));
                 }
                 assertThat(account.sessions).isEqualTo(expectedSessions(account.strategy, 180));
                 if (account.strategy.cityTarget() > 1) {
@@ -210,6 +223,10 @@ class G01ProductionReachabilityTest {
             }
             assertThat(accounts.stream().mapToLong(account -> account.wins).sum())
                     .as("at least one actual monster victory, never a pre-booked victory income").isPositive();
+            assertThat(accounts.stream().filter(account -> account.strategy.buyIron())
+                    .mapToLong(account -> -account.goldByOperation.getOrDefault("cost:shop:iron", 0L)).sum())
+                    .as("declared consumption strategy must observe an actual ordinary-account GOLD debit")
+                    .isPositive();
             complete = true;
         } finally {
             Map<String, Object> summary = fields("runId", runId, "completed", complete,
@@ -222,6 +239,138 @@ class G01ProductionReachabilityTest {
                     json.writerWithDefaultPrettyPrinter().writeValueAsString(summary), StandardCharsets.UTF_8);
             System.out.println("G01_PRODUCTION_EVIDENCE=" + directory.toAbsolutePath().normalize());
         }
+    }
+
+    // These fixtures exercise the selectors used by the production experiment. They do not grant account assets.
+    @Test
+    @DisplayName("G01 fixture 保留真实拥有的多将，不固定只选主将")
+    void fixtureLineupKeepsEarnedDistinctHeroes() {
+        List<HeroView> owned = List.of(heroFixture("hero-a", 120), heroFixture("hero-b", 100));
+
+        assertThat(selectLineupHeroes(owned)).containsExactly("hero-a", "hero-b");
+    }
+
+    @Test
+    @DisplayName("G01 fixture 同一武将不占用多个上阵槽位")
+    void fixtureLineupDoesNotRepeatSameHero() {
+        HeroView first = heroFixture("hero-a", 120);
+
+        assertThat(selectLineupHeroes(List.of(first, first, heroFixture("hero-b", 100))))
+                .containsExactly("hero-a", "hero-b");
+    }
+
+    @Test
+    @DisplayName("G01 fixture 已解锁高阶步兵可成为真实训练候选")
+    void fixtureTrainingAcceptsUnlockedHigherTier() {
+        UnitView higherTier = unitFixture("unit_infantry_t2", UnitType.INFANTRY, 2, 0, 0, 0, true);
+
+        assertThat(selectTrainingUnit(List.of(higherTier))).isEqualTo(higherTier);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 已解锁其他类型可成为真实训练候选")
+    void fixtureTrainingAcceptsUnlockedOtherType() {
+        UnitView archer = unitFixture("unit_archer_t1", UnitType.ARCHER, 1, 0, 0, 0, true);
+
+        assertThat(selectTrainingUnit(List.of(archer))).isEqualTo(archer);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 不选择未解锁或已在训的兵种")
+    void fixtureTrainingSkipsLockedOrAlreadyTraining() {
+        UnitView locked = unitFixture("unit_infantry_t1", UnitType.INFANTRY, 1, 0, 0, 0, false);
+        UnitView busy = unitFixture("unit_infantry_t1", UnitType.INFANTRY, 1, 0, 0, 5, true);
+
+        assertThat(selectTrainingUnit(List.of(locked, busy))).isNull();
+    }
+
+    @Test
+    @DisplayName("G01 fixture 从实际库存部署多兵种，合计不超策略兵力预算")
+    void fixtureDeploymentKeepsMultipleActualUnitsWithinBudget() {
+        UnitView infantry = unitFixture("unit_infantry_t1", UnitType.INFANTRY, 1, 40, 0, 0, true);
+        UnitView archer = unitFixture("unit_archer_t1", UnitType.ARCHER, 1, 35, 0, 0, true);
+        List<MarchUnit> selected = selectMarchUnits(List.of(infantry, archer), 60);
+
+        assertThat(selected).extracting(MarchUnit::unitId).containsExactly("unit_infantry_t1", "unit_archer_t1");
+        assertThat(selected).extracting(MarchUnit::count).containsExactly(40L, 20L);
+        assertThat(selected.stream().mapToLong(MarchUnit::count).sum()).isEqualTo(60L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 伤兵与未结算训练不成为可部署库存")
+    void fixtureDeploymentDoesNotUseWoundedOrTrainingCounts() {
+        UnitView unavailable = unitFixture("unit_infantry_t1", UnitType.INFANTRY, 1, 0, 60, 40, true);
+
+        assertThat(selectMarchUnits(List.of(unavailable), 100)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("G01 fixture 首个探索点为家园时继续检查后续候选")
+    void fixtureScoutSkipsHomeRatherThanExhausting() {
+        Coord home = Coord.of(4, 4);
+        Coord unexplored = Coord.of(8, 4);
+        ScoutSelection selected = selectScoutDestination(List.of(home, unexplored), 0, home, List.of(home));
+
+        assertThat(selected.destination()).isEqualTo(unexplored);
+        assertThat(selected.nextIndex()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 首个探索点已访问时继续检查后续候选")
+    void fixtureScoutSkipsVisitedRatherThanExhausting() {
+        Coord home = Coord.of(0, 0);
+        Coord visited = Coord.of(4, 4);
+        Coord unexplored = Coord.of(8, 4);
+        ScoutSelection selected = selectScoutDestination(List.of(visited, unexplored), 0, home, List.of(home, visited));
+
+        assertThat(selected.destination()).isEqualTo(unexplored);
+        assertThat(selected.nextIndex()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 候选末尾才耗尽且不循环重新检查")
+    void fixtureScoutExhaustsWithoutCycling() {
+        Coord destination = Coord.of(4, 4);
+        ScoutSelection selected = selectScoutDestination(List.of(destination), 1, Coord.of(0, 0), List.of());
+
+        assertThat(selected.destination()).isNull();
+        assertThat(selected.nextIndex()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 小地图与非整除分块的探索坐标合法且不重复")
+    void fixtureScoutCandidatesStayUniqueWithinWorld() {
+        List<Coord> candidates = scoutCandidates(9, 4);
+
+        assertThat(candidates).isNotEmpty().doesNotHaveDuplicates();
+        assertThat(candidates).allSatisfy(candidate -> {
+            assertThat(candidate.x()).isBetween(0, 8);
+            assertThat(candidate.y()).isBetween(0, 8);
+        });
+    }
+
+    @Test
+    @DisplayName("G01 fixture 已声明消费策略从首次合法会话尝试，不等待每周缺铁")
+    void fixtureIronConsumptionStartsAtFirstDeclaredSession() {
+        assertThat(shouldAttemptIronPurchase(STRATEGIES.get(3), 1, Map.of("IRON", 10_000L))).isTrue();
+    }
+
+    @Test
+    @DisplayName("G01 fixture 未声明消费的策略不额外购买")
+    void fixtureDisabledIronConsumptionStaysDisabled() {
+        assertThat(shouldAttemptIronPurchase(STRATEGIES.get(0), 7, Map.of("IRON", 0L))).isFalse();
+    }
+
+    private static HeroView heroFixture(String id, long power) {
+        return new HeroView(id, "夹具武将", HeroRarity.R, 1, 0, 100, 40, 1, 5, 0, 1,
+                "main", "主技能", 1, "sub", "副技能", 1, 10, List.of(), null, null, power, null);
+    }
+
+    private static UnitView unitFixture(String id, UnitType type, int tier, long available,
+                                        long wounded, long training, boolean unlocked) {
+        return new UnitView(id, "夹具兵种", type, tier, available, wounded, training,
+                training > 0 ? START + DAY : null, training > 0 ? DAY / 1000 : null,
+                unlocked, unlocked ? null : "前置未满足", 60, List.of());
     }
 
     private int expectedSessions(Strategy strategy, int throughDay) {
@@ -326,17 +475,22 @@ class G01ProductionReachabilityTest {
     }
 
     private void arrangeLineup(Account account) {
-        List<HeroView> owned = heroes.list(account.uid).heroes().stream()
-                .sorted(Comparator.comparingLong(HeroView::power).reversed().thenComparing(HeroView::heroId)).toList();
-        if (owned.isEmpty()) {
+        List<String> selected = selectLineupHeroes(heroes.list(account.uid).heroes());
+        if (selected.isEmpty()) {
             block(account, "no-earned-hero", "main quest has not granted a hero");
             return;
         }
-        String main = owned.get(0).heroId();
+        String main = selected.get(0);
         if (!main.equals(account.hero)) {
             audit(account, "lineup", () -> heroes.setLineup(account.uid, new SetLineupReq(rid(), 0, main, null, null)));
             account.hero = main;
         }
+    }
+
+    private static List<String> selectLineupHeroes(List<HeroView> owned) {
+        return owned.stream()
+                .sorted(Comparator.comparingLong(HeroView::power).reversed().thenComparing(HeroView::heroId))
+                .limit(1).map(HeroView::heroId).toList();
     }
 
     private void buildWithinBudget(Account account, long deadline) {
@@ -442,7 +596,7 @@ class G01ProductionReachabilityTest {
     }
 
     private void buyNeededIron(Account account) {
-        if (!account.strategy.buyIron() || day % 7 != 0 || assets(account).getOrDefault("IRON", 0L) >= 3000L) {
+        if (!shouldAttemptIronPurchase(account.strategy, day, assets(account))) {
             return;
         }
         var shelf = audit(account, "shop:list", () -> shop.list(account.uid, ShopCurrency.GOLD));
@@ -454,6 +608,10 @@ class G01ProductionReachabilityTest {
         var bought = audit(account, "cost:shop:iron", () -> shop.buy(account.uid,
                 new ShopBuyReq(rid(), ShopCurrency.GOLD, selected.get().rowId(), 1)));
         audit(account, "item:iron-box", () -> bag.useItem(account.uid, new ItemUseReq(rid(), bought.itemId(), bought.count(), null)));
+    }
+
+    private static boolean shouldAttemptIronPurchase(Strategy strategy, int currentDay, Map<String, Long> balance) {
+        return strategy.buyIron() && currentDay % 7 == 0 && balance.getOrDefault("IRON", 0L) < 3000L;
     }
 
     private void prepareArmy(Account account, long deadline) {
@@ -478,12 +636,11 @@ class G01ProductionReachabilityTest {
         }
         long wanted = Math.min(account.strategy.troopTarget(), view.troopCap())
                 - view.troopsInUse() - view.trainingInUse();
-        var unit = view.units().stream().filter(row -> row.unlocked() && row.tier() == 1 && row.training() == 0)
-                .filter(row -> row.unitId().equals("unit_infantry_t1")).findFirst();
-        if (wanted > 0 && unit.isPresent() && view.queueSlots() < view.queueSlotsMax()) {
+        UnitView unit = selectTrainingUnit(view.units());
+        if (wanted > 0 && unit != null && view.queueSlots() < view.queueSlotsMax()) {
             long count = Math.min(Math.min(wanted, 40L), configs.longParam("TRAIN_BATCH_MAX"));
             Map<String, Long> balance = assets(account);
-            for (var cost : unit.get().trainCost()) {
+            for (var cost : unit.trainCost()) {
                 if (cost.amount() > 0) {
                     count = Math.min(count, balance.getOrDefault(cost.type().name(), 0L) / cost.amount());
                 }
@@ -491,7 +648,7 @@ class G01ProductionReachabilityTest {
             if (count > 0) {
                 long batch = count;
                 var trained = audit(account, "cost:train", () -> army.train(account.uid,
-                        new TrainReq(rid(), unit.get().unitId(), batch)));
+                        new TrainReq(rid(), unit.unitId(), batch)));
                 account.trained += trained.count();
                 account.declaredCosts.merge("train", amountMap(trained.cost()), G01ProductionReachabilityTest::sumAmounts);
                 if (trained.finishAt() <= deadline) {
@@ -503,18 +660,24 @@ class G01ProductionReachabilityTest {
         }
     }
 
+    private static UnitView selectTrainingUnit(List<UnitView> units) {
+        return units.stream().filter(row -> row.unlocked() && row.tier() == 1 && row.training() == 0)
+                .filter(row -> row.unitId().equals("unit_infantry_t1")).findFirst().orElse(null);
+    }
+
     private boolean huntOnce(Account account, long deadline) {
         ArmyListResp view = audit(account, "army:list", () -> army.list(account.uid));
         if (account.hero == null || view.hospital().treating() || !marches.findByPlayerId(account.uid).isEmpty()) {
             block(account, "hunt-not-ready", "hero, treatment or an existing real march prevents a new hunt");
             return false;
         }
-        UnitView unit = view.units().stream().filter(row -> row.unitId().equals("unit_infantry_t1") && row.count() >= 20L)
-                .findFirst().orElse(null);
-        if (unit == null) {
+        List<MarchUnit> selectedUnits = selectMarchUnits(view.units(), account.strategy.troopTarget());
+        if (selectedUnits.isEmpty()) {
             block(account, "hunt-troops", "fewer than twenty trained infantry available");
             return false;
         }
+        UnitView unit = view.units().stream().filter(row -> row.unitId().equals(selectedUnits.get(0).unitId()))
+                .findFirst().orElseThrow();
         List<WorldEntity> visible = visibleMonsters(account);
         int allowedLevel = Math.min(account.strategy.monsterTarget(), Math.max(1, account.highestWin + 1));
         Coord home = world.homeOf(account.uid);
@@ -536,12 +699,11 @@ class G01ProductionReachabilityTest {
             return false;
         }
         WorldEntity selected = target;
-        long sentCount = Math.min(unit.count(), account.strategy.troopTarget());
         Set<String> oldReports = new LinkedHashSet<>(account.seenReports);
         MarchResp sent;
         try {
             sent = audit(account, "march:attack", () -> marchService.send(account.uid, new MarchReq(rid(),
-                    selected.x(), selected.y(), List.of(new MarchUnit(unit.unitId(), sentCount)), List.of(account.hero), MarchAction.ATTACK)));
+                    selected.x(), selected.y(), selectedUnits, List.of(account.hero), MarchAction.ATTACK)));
         } catch (BizException rejected) {
             if (rejected.errorCode() != ErrorCode.RATE_LIMITED && rejected.errorCode() != ErrorCode.RESOURCE_NOT_ENOUGH) {
                 throw rejected;
@@ -567,6 +729,11 @@ class G01ProductionReachabilityTest {
         return marches.findByPlayerId(account.uid).isEmpty();
     }
 
+    private static List<MarchUnit> selectMarchUnits(List<UnitView> units, long troopTarget) {
+        return units.stream().filter(row -> row.unitId().equals("unit_infantry_t1") && row.count() >= 20L)
+                .limit(1).map(row -> new MarchUnit(row.unitId(), Math.min(row.count(), troopTarget))).toList();
+    }
+
     private List<WorldEntity> visibleMonsters(Account account) {
         Map<String, WorldEntity> monsters = new LinkedHashMap<>();
         for (Coord center : account.viewCenters) {
@@ -587,14 +754,16 @@ class G01ProductionReachabilityTest {
     private boolean scoutNextArea(Account account, UnitView unit, long deadline) {
         int size = (int) configs.longParam("WORLD_SIZE");
         int chunk = (int) configs.longParam("WORLD_CHUNK_SIZE");
-        int step = account.scoutIndex++;
-        int x = Math.max(0, Math.min(size - 1, size / 2 + (step % 5 - 2) * chunk));
-        int y = Math.max(0, Math.min(size - 1, size / 2 + (step / 5 % 5 - 2) * chunk));
-        Coord destination = Coord.of(x, y);
-        if (destination.equals(world.homeOf(account.uid)) || account.viewCenters.contains(destination)) {
+        ScoutSelection selection = selectScoutDestination(scoutCandidates(size, chunk), account.scoutIndex,
+                world.homeOf(account.uid), account.viewCenters);
+        account.scoutIndex = selection.nextIndex();
+        Coord destination = selection.destination();
+        if (destination == null) {
             block(account, "bounded-exploration", "twenty-five real scout destinations already considered");
             return false;
         }
+        int x = destination.x();
+        int y = destination.y();
         MarchResp sent;
         try {
             sent = audit(account, "march:scout", () -> marchService.send(account.uid, new MarchReq(rid(), x, y,
@@ -620,6 +789,26 @@ class G01ProductionReachabilityTest {
         }
         block(account, "scout-return-budget", "scout return remains a real pending march");
         return false;
+    }
+
+    private static List<Coord> scoutCandidates(int size, int chunk) {
+        List<Coord> candidates = new ArrayList<>();
+        for (int step = 0; step < 25; step++) {
+            int x = Math.max(0, Math.min(size - 1, size / 2 + (step % 5 - 2) * chunk));
+            int y = Math.max(0, Math.min(size - 1, size / 2 + (step / 5 - 2) * chunk));
+            candidates.add(Coord.of(x, y));
+        }
+        return candidates;
+    }
+
+    private static ScoutSelection selectScoutDestination(List<Coord> candidates, int cursor,
+                                                         Coord home, List<Coord> visited) {
+        if (candidates.isEmpty()) {
+            return new ScoutSelection(null, cursor);
+        }
+        Coord candidate = candidates.get(cursor % candidates.size());
+        Coord selected = candidate.equals(home) || visited.contains(candidate) ? null : candidate;
+        return new ScoutSelection(selected, cursor + 1);
     }
 
     private void advanceAndSettle(Account account, long time) {
@@ -840,6 +1029,8 @@ class G01ProductionReachabilityTest {
     private record Strategy(String name, Set<DayOfWeek> weekdays, int minutes, int cityTarget,
                             long troopTarget, int monsterTarget, int huntsPerSession,
                             boolean cooperative, boolean buyIron) { }
+
+    private record ScoutSelection(Coord destination, int nextIndex) { }
 
     private static final class Account {
         private final Strategy strategy;
