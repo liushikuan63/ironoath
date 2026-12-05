@@ -1873,6 +1873,8 @@ export class GameBootstrap extends Component {
       if (!this.destroyed && this.guide?.isValid) this.guide.setOverlaySuppressed('marchCompose', visible)
     }
     this.marchCompose.onPick = (unitId, count) => this.root?.pickMarchUnit(unitId, count)
+    this.marchCompose.onToggleHero = heroId => this.root?.toggleMarchHero(heroId)
+    this.marchCompose.onSetPrimaryHero = heroId => this.root?.setMarchPrimaryHero(heroId)
       // 出征 / 发起集结 的切换（B26 S12）：编成与目标都不变，只换命令种类
     this.marchCompose.onToggleMode = () => { void this.root?.toggleComposeRally() }
       // 出征 / 侦察 也是换命令种类（B26 S18）：同一份兵、同一个目标

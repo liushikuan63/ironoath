@@ -15,7 +15,7 @@
 
 import { Color, EventTouch, Graphics, Label, Node, Size, UITransform, Vec3, view } from 'cc'
 import type { MarchComposeView } from '../game/session/AppRoot'
-import type { RallyField, RallyNumberRow, RallyScope, RallyScopeRow } from '../game/world/MarchCompose'
+import type { ComposeHeroOption, RallyField, RallyNumberRow, RallyScope, RallyScopeRow } from '../game/world/MarchCompose'
 import { dialogLayout } from '../game/ui/DialogLayout'
 import { applySystemUiFont } from './UiFont'
 import { applyContainedSprite, applySlicedSprite } from './ArtCatalog'
@@ -50,6 +50,7 @@ const ROW_MINUS_X = ROW_PLUS_X - 38 - 6
 /** 数量右对齐，落在「−」的左边 */
 const ROW_COUNT_X = ROW_MINUS_X - 19 - 12
 const VISIBLE_ROWS = 5
+const HERO_PAGE_SIZE = 3
 /** 一次点 ＋/− 走多少：10 是"来回点几下就能调到位"与"点一下不心疼"之间的取中值。 */
 const STEP = 10
 /**
@@ -98,6 +99,21 @@ export class MarchComposeOverlay {
   private readonly rowCountLabels: Label[] = []
   private readonly rowPlusNodes: Node[] = []
   private readonly rowMinusNodes: Node[] = []
+  private readonly heroEntry: Node
+  private readonly heroEntryLabel: Label
+  private readonly heroPicker: Node
+  private readonly heroSummary: Label
+  private readonly heroNotice: Label
+  private readonly heroPageLabel: Label
+  private readonly heroPrev: Node
+  private readonly heroNext: Node
+  private readonly heroPrevLabel: Label
+  private readonly heroNextLabel: Label
+  private readonly heroRows: {
+    node: Node; name: Label; detail: Label; toggle: Node; toggleLabel: Label; primary: Node; primaryLabel: Label
+  }[] = []
+  private heroPage = 0
+  private readonly layoutHeroes: (reset?: boolean) => void
   private readonly confirmNode: Node
   private readonly confirmLabel: Label
   private readonly toggleLabel!: Label
@@ -116,6 +132,9 @@ export class MarchComposeOverlay {
   /** 勾选意图（unitId 与它要变成的数量）；由编排层夹取后再回来重画。 */
   onPick: ((unitId: string, count: number) => void) | null = null
   onConfirm: (() => void) | null = null
+  /** 选择顺序与主将身份由编排层维护，弹层只回抛当前名册中的点击意图。 */
+  onToggleHero: ((heroId: string) => void) | null = null
+  onSetPrimaryHero: ((heroId: string) => void) | null = null
   /** 在出征与发起集结之间来回切（B26 S12）。**换种类不是下命令**，所以它不打埋点 */
   onToggleMode: (() => void) | null = null
   /** 在出征与侦察之间切（同一条理由：换的是命令种类，不是下命令） */
@@ -239,6 +258,17 @@ export class MarchComposeOverlay {
     }
     this.bandNode.active = false
 
+    const heroEntry = this.createButton('编成武将', '随军武将', 0, bottom + 90, ROW_WIDTH,
+      COLOR_ROW, COLOR_TEXT, () => this.openHeroPicker(), 'touch-end')
+    this.heroEntry = heroEntry.node
+    this.heroEntryLabel = heroEntry.label
+    this.heroEntryLabel.fontSize = 17
+    this.heroEntryLabel.lineHeight = 23
+    this.heroEntryLabel.node.getComponent(UITransform)!.setContentSize(ROW_WIDTH - 24, 36)
+    this.heroEntryLabel.overflow = Label.Overflow.SHRINK
+    this.heroEntryLabel.enableWrapText = false
+    this.heroEntry.active = false
+
     // 页脚四颗键各 140 宽、间距 143：面板净宽 572，四颗正好排开且互不重叠。
     // 旧版是三颗 180 宽摆在 -140/0/140 —— 盒子彼此压了 40px（加侦察这颗时才量出来）
     const footY = -PANEL_HEIGHT / 2 + 28
@@ -252,7 +282,7 @@ export class MarchComposeOverlay {
       COLOR_ROW, COLOR_TEXT, () => this.onToggleMode?.())
     this.toggleLabel = toggle.label
     const confirm = this.createButton('编成出征', '出征', 214, footY, 140,
-      COLOR_GOLD, COLOR_MASK, () => this.onConfirm?.())
+      COLOR_GOLD, COLOR_MASK, () => { if (this.canConfirm()) this.onConfirm?.() })
     this.confirmNode = confirm.node
     this.confirmLabel = confirm.label
 
@@ -266,7 +296,7 @@ export class MarchComposeOverlay {
     })
     const applyLayout = fitExistingDialog(this.node, plate,
       [this.crestNode, this.titleLabel.node, this.coordLabel.node, ...this.rowNodes, this.bandNode,
-        this.totalLabel.node, this.noticeLabel.node], footer, 'ui.panel.iron', width, PANEL_HEIGHT,
+        this.heroEntry, this.totalLabel.node, this.noticeLabel.node], footer, 'ui.panel.iron', width, PANEL_HEIGHT,
       { flow: true })
     this.layoutDialog = () => {
       const area = dialogContentRect(this.node)
@@ -284,6 +314,47 @@ export class MarchComposeOverlay {
     }
     observeDialogSize(this.node, () => this.layoutDialog())
 
+    // 选将单独占一层，正文可滚动、分页可达所有名册项，兵种与集结行沿用原来的行池。
+    this.heroPicker = new Node('MarchHeroPicker')
+    this.heroPicker.layer = this.node.layer
+    this.node.addChild(this.heroPicker)
+    this.heroPicker.addComponent(UITransform).setContentSize(screen.width, screen.height)
+    this.heroPicker.on('touch-start', () => {}, this)
+    const scrim = new Node('scrim')
+    this.heroPicker.addChild(scrim)
+    scrim.addComponent(UITransform).setContentSize(screen.width, screen.height)
+    scrim.on('touch-start', () => {}, this)
+    const shade = scrim.addComponent(Graphics)
+    shade.fillColor = COLOR_SCRIM
+    const heroPlate = new Node('plate')
+    this.heroPicker.addChild(heroPlate)
+    heroPlate.addComponent(UITransform).setContentSize(width, PANEL_HEIGHT)
+    const heroTitle = this.childLabel(this.heroPicker, 0, 0, 22, COLOR_GOLD)
+    heroTitle.node.name = 'title'
+    heroTitle.string = '随军武将'
+    this.heroSummary = this.childLabel(this.heroPicker, 0, 0, 17, COLOR_TEXT)
+    this.heroSummary.node.name = 'heroSummary'
+    this.heroNotice = this.childLabel(this.heroPicker, 0, 0, 15, COLOR_WARN)
+    this.heroNotice.node.name = 'heroNotice'
+    this.heroPageLabel = this.childLabel(this.heroPicker, 0, 0, 15, COLOR_DIM)
+    this.heroPageLabel.node.name = 'heroPage'
+    for (let index = 0; index < HERO_PAGE_SIZE; index++) this.heroRows.push(this.createHeroRow(index))
+    const previous = this.heroButton(this.heroPicker, '武将上一页', '上一页', -120, 0, 100,
+      () => this.turnHeroPage(-1))
+    const next = this.heroButton(this.heroPicker, '武将下一页', '下一页', 0, 0, 100,
+      () => this.turnHeroPage(1))
+    const close = this.heroButton(this.heroPicker, '武将返回', '返回编成', 120, 0, 100,
+      () => { this.heroPicker.active = false })
+    this.heroPrev = previous.node
+    this.heroNext = next.node
+    this.heroPrevLabel = previous.label
+    this.heroNextLabel = next.label
+    this.layoutHeroes = fitExistingDialog(this.heroPicker, heroPlate,
+      [heroTitle.node, this.heroSummary.node, this.heroNotice.node, this.heroPageLabel.node,
+        ...this.heroRows.map(row => row.node)], [previous.node, next.node, close.node],
+      'ui.panel.iron', width, PANEL_HEIGHT, { flow: true })
+    observeDialogSize(this.heroPicker, () => this.renderHeroPicker(false))
+    this.heroPicker.active = false
     this.node.active = false
   }
 
@@ -292,8 +363,13 @@ export class MarchComposeOverlay {
    * 空面板会让人以为"点了出征但没生效"）。
    */
   render(view: MarchComposeView): void {
+    if (view.targetId !== this.view?.targetId) {
+      this.heroPage = 0
+      this.heroPicker.active = false
+    }
     this.view = view
     if (view.targetId.length === 0) {
+      this.heroPicker.active = false
       this.node.active = false
       this.onVisibilityChanged?.(false)
       return
@@ -310,8 +386,10 @@ export class MarchComposeOverlay {
     const hidden = Math.max(0, view.compose.options.length - visibleRows)
     this.totalLabel.string = `共派 ${view.compose.totalText} 兵`
       + (hidden === 0 ? '' : ` · 另有 ${hidden} 种兵这一屏画不下`)
-    this.noticeLabel.string = view.notice ?? ''
-    this.noticeLabel.color = view.notice === null ? COLOR_DIM : COLOR_WARN
+    this.noticeLabel.string = view.notice ?? view.compose.blockedReason ?? view.heroes?.blockedReason ?? ''
+    this.noticeLabel.color = this.noticeLabel.string.length === 0 ? COLOR_DIM : COLOR_WARN
+    this.heroEntry.active = view.heroes !== undefined
+    this.heroEntryLabel.string = view.heroes === undefined ? '' : `随军武将 · ${view.heroes.summaryText}`
 
     const options = view.compose.options.slice(0, visibleRows)
     this.rowNodes.forEach((row, index) => {
@@ -344,10 +422,154 @@ export class MarchComposeOverlay {
     this.scoutLabel.string = '侦察'
     this.scoutLabel.node.parent!.active = view.targetKind === undefined
     this.scoutLabel.color = view.mode === 'SCOUT' ? COLOR_GOLD : COLOR_TEXT
-    this.confirmLabel.color = view.submitting ? COLOR_DIM : COLOR_MASK
-    this.confirmNode.active = !view.submitting
-    this.confirmLabel.color = view.submitting ? COLOR_DIM : COLOR_TEXT
+    this.confirmNode.active = true
+    const enabled = !view.submitting && view.compose.canSubmit && (view.heroes?.canSubmit ?? true)
+    this.confirmLabel.color = enabled ? COLOR_TEXT : COLOR_DIM
+    applyDialogButton(this.confirmNode, enabled, 100, 38)
     this.layoutDialog()
+    this.renderHeroPicker(false)
+  }
+
+  private canConfirm(): boolean {
+    const current = this.view
+    return this.node.active && !this.heroPicker.active && current !== null && current.targetId.length > 0
+      && !current.submitting && current.compose.canSubmit && (current.heroes?.canSubmit ?? true)
+  }
+
+  private openHeroPicker(): void {
+    if (!this.node.active || this.view?.heroes === undefined || this.view.targetId.length === 0) return
+    this.heroPicker.active = true
+    this.heroPicker.setSiblingIndex(this.node.children.length - 1)
+    this.renderHeroPicker(false)
+  }
+
+  private turnHeroPage(direction: number): void {
+    const heroes = this.view?.heroes
+    if (!this.node.active || !this.heroPicker.active || heroes === undefined) return
+    const lastPage = Math.max(0, Math.ceil(heroes.options.length / HERO_PAGE_SIZE) - 1)
+    const nextPage = Math.max(0, Math.min(lastPage, this.heroPage + direction))
+    if (nextPage === this.heroPage) return
+    this.heroPage = nextPage
+    this.renderHeroPicker(true)
+  }
+
+  /** 每次触摸再读最新视图，异步重拉与处理中禁止动作的结论不缓存到旧闭包。 */
+  private tapHero(index: number, primary: boolean): void {
+    const current = this.view
+    if (!this.node.active || !this.heroPicker.active || current === null || current.submitting) return
+    const hero = current.heroes?.options[this.heroPage * HERO_PAGE_SIZE + index]
+    if (hero === undefined) return
+    if (primary) {
+      if (hero.canSetPrimary) this.onSetPrimaryHero?.(hero.heroId)
+    } else if (hero.canToggle) this.onToggleHero?.(hero.heroId)
+  }
+
+  private renderHeroPicker(reset: boolean): void {
+    const current = this.view
+    const heroes = current?.heroes
+    if (heroes === undefined || current === null || current.targetId.length === 0) {
+      this.heroPicker.active = false
+      return
+    }
+    if (!this.heroPicker.active) return
+    const pages = Math.max(1, Math.ceil(heroes.options.length / HERO_PAGE_SIZE))
+    this.heroPage = Math.min(this.heroPage, pages - 1)
+    const ordered = heroes.options.filter(hero => hero.selected).slice().sort((a, b) => a.order - b.order)
+    const names = ordered.map(hero => `${hero.primary ? '主将' : '副将'} ${this.heroName(hero)}`)
+    this.heroSummary.string = `${heroes.summaryText}\n${names.length > 0 ? names.join('、') : '当前不带武将'}`
+    const notices = [current.notice, heroes.notice, heroes.blockedReason]
+      .filter((text): text is string => text !== null && text !== undefined && text.length > 0)
+    if (current.submitting) notices.unshift('请求处理中，请稍候再编辑随军武将')
+    if (heroes.options.length === 0) notices.push('暂无可选武将，可不带武将出征')
+    this.heroNotice.string = [...new Set(notices)].join('\n')
+    this.heroPageLabel.string = `第 ${this.heroPage + 1} / ${pages} 页`
+    const area = dialogContentRect(this.heroPicker)
+    const rowWidth = Math.min(ROW_WIDTH, dialogLayout(area, ROW_WIDTH,
+      PANEL_HEIGHT - PANEL_IRON_INSET.top - PANEL_IRON_INSET.bottom).innerWidth)
+    this.heroRows.forEach((row, index) => {
+      const hero = heroes.options[this.heroPage * HERO_PAGE_SIZE + index]
+      row.node.active = hero !== undefined
+      if (hero === undefined) return
+      row.name.string = this.heroName(hero)
+      const selected = hero.selected ? `${hero.primary ? '主将' : '副将'} · 第 ${hero.order} 位` : '未选择'
+      row.detail.string = hero.blockedReason === null ? selected : `${selected} · ${hero.blockedReason}`
+      const textWidth = rowWidth - 24
+      for (const label of [row.name, row.detail]) {
+        label.node.getComponent(UITransform)!.setContentSize(textWidth, label.lineHeight)
+        label.node.setPosition(new Vec3(-rowWidth / 2 + 12, 0, 0))
+        label.overflow = Label.Overflow.RESIZE_HEIGHT
+        label.enableWrapText = true
+        label.updateRenderData(true)
+      }
+      const nameHeight = row.name.node.getComponent(UITransform)!.height
+      const detailHeight = row.detail.node.getComponent(UITransform)!.height
+      const height = 12 + nameHeight + 4 + detailHeight + 8 + 36 + 10
+      row.node.getComponent(UITransform)!.setContentSize(rowWidth, height)
+      row.name.node.setPosition(new Vec3(-rowWidth / 2 + 12, height / 2 - 12 - nameHeight / 2, 0))
+      row.detail.node.setPosition(new Vec3(-rowWidth / 2 + 12,
+        height / 2 - 12 - nameHeight - 4 - detailHeight / 2, 0))
+      row.toggle.setPosition(new Vec3(-78, -height / 2 + 28, 0))
+      row.primary.setPosition(new Vec3(78, -height / 2 + 28, 0))
+      row.toggleLabel.string = hero.selected ? '移除' : '选择'
+      row.toggleLabel.color = !current.submitting && hero.canToggle ? COLOR_TEXT : COLOR_DIM
+      row.primaryLabel.color = !current.submitting && hero.canSetPrimary ? COLOR_TEXT : COLOR_DIM
+      applyDialogButton(row.toggle, !current.submitting && hero.canToggle, 140, 36, hero.selected)
+      applyDialogButton(row.primary, !current.submitting && hero.canSetPrimary, 140, 36)
+      const graphics = row.node.getComponent(Graphics)!
+      graphics.clear()
+      graphics.fillColor = COLOR_ROW
+      graphics.roundRect(-rowWidth / 2, -height / 2, rowWidth, height, 6)
+      graphics.fill()
+    })
+    applyDialogButton(this.heroPrev, this.heroPage > 0, 100, 36)
+    applyDialogButton(this.heroNext, this.heroPage + 1 < pages, 100, 36)
+    this.heroPrevLabel.color = this.heroPage > 0 ? COLOR_TEXT : COLOR_DIM
+    this.heroNextLabel.color = this.heroPage + 1 < pages ? COLOR_TEXT : COLOR_DIM
+    const size = view.getVisibleSize()
+    this.heroPicker.getComponent(UITransform)!.setContentSize(size.width, size.height)
+    this.layoutHeroes(reset)
+  }
+
+  private heroName(hero: ComposeHeroOption): string {
+    const name = hero.name.trim()
+    return name.length > 0 && name !== hero.heroId ? name : '未知武将'
+  }
+
+  private createHeroRow(index: number): {
+    node: Node; name: Label; detail: Label; toggle: Node; toggleLabel: Label; primary: Node; primaryLabel: Label
+  } {
+    const node = new Node(`heroOption${index}`)
+    this.heroPicker.addChild(node)
+    node.addComponent(UITransform).setContentSize(ROW_WIDTH, 120)
+    node.addComponent(Graphics)
+    const name = this.childLabel(node, 0, 0, 18, COLOR_TEXT, 0)
+    name.node.name = 'heroName'
+    const detail = this.childLabel(node, 0, 0, 15, COLOR_DIM, 0)
+    detail.node.name = 'heroDetail'
+    const toggle = this.heroButton(node, '武将选择', '选择', -78, 0, 140,
+      () => this.tapHero(index, false))
+    const primary = this.heroButton(node, '武将设主将', '设为主将', 78, 0, 140,
+      () => this.tapHero(index, true))
+    return { node, name, detail, toggle: toggle.node, toggleLabel: toggle.label,
+      primary: primary.node, primaryLabel: primary.label }
+  }
+
+  /** 滚动中的动作在touch-end执行，ScrollView取消拖动时不会顺手改名单。 */
+  private heroButton(parent: Node, name: string, text: string, x: number, y: number, width: number,
+                     onTap: () => void): { node: Node; label: Label } {
+    const node = new Node(name)
+    parent.addChild(node)
+    node.addComponent(UITransform).setContentSize(width, 36)
+    node.setPosition(new Vec3(x, y, 0))
+    const label = this.childLabel(node, 0, 0, 17, COLOR_TEXT)
+    label.node.name = 'Caption'
+    label.node.getComponent(UITransform)!.setContentSize(width - 12, 36)
+    label.overflow = Label.Overflow.SHRINK
+    label.enableWrapText = false
+    label.string = text
+    applyDialogButton(node, true, width, 36)
+    node.on('touch-end', () => onTap(), this)
+    return { node, label }
   }
 
   /** 标题固定在首屏；目标名过长时由省略号明确提示，避免标题被正文滚动窗裁掉。 */
@@ -497,7 +719,7 @@ export class MarchComposeOverlay {
 
   private createButton(name: string, text: string, x: number, y: number, width: number,
     background: Color,
-    foreground: Color, onTap: () => void): { node: Node; label: Label } {
+    foreground: Color, onTap: () => void, touchEvent: 'touch-start' | 'touch-end' = 'touch-start'): { node: Node; label: Label } {
     const node = new Node(name)
     this.node.addChild(node)
     node.setPosition(new Vec3(x, y, 0))
@@ -508,7 +730,7 @@ export class MarchComposeOverlay {
     graphics.fill()
     const label = this.childLabel(node, 0, 0, 19, foreground)
     label.string = text
-    node.on('touch-start', (_event: EventTouch) => onTap(), this)
+    node.on(touchEvent, (_event: EventTouch) => onTap(), this)
     return { node, label }
   }
 }
