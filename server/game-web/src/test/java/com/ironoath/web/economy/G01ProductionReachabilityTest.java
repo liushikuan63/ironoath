@@ -34,6 +34,8 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ironoath.battle.BattleResult;
+import com.ironoath.battle.Winner;
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
 import com.ironoath.config.ConfigRegistry;
@@ -384,6 +386,19 @@ class G01ProductionReachabilityTest {
     @DisplayName("G01 fixture 未声明消费的策略不额外购买")
     void fixtureDisabledIronConsumptionStaysDisabled() {
         assertThat(shouldAttemptIronPurchase(STRATEGIES.get(0), 7, Map.of("IRON", 0L))).isFalse();
+    }
+
+    @Test
+    @DisplayName("G01 fixture 医院溢出已包含于死亡总数，统计只累计一次")
+    void fixtureReportedDeathsCountHospitalOverflowOnce() {
+        BattleResult result = new BattleResult(Winner.ATTACKER, List.of(), 0, Map.of(), Map.of(),
+                7L, 3L, 5L, 0L, 0L, 0L, Map.of(), 0L, 1L, List.of());
+
+        assertThat(reportedDeaths(result)).as("atkDead includes five overflow deaths").isEqualTo(7L);
+    }
+
+    private static long reportedDeaths(BattleResult result) {
+        return result.atkDead();
     }
 
     private static HeroView heroFixture(String id, long power) {
@@ -1209,7 +1224,7 @@ class G01ProductionReachabilityTest {
                     assertThat(account.consumedTargets.add(target.id()))
                             .as("a consumed finite monster cannot pay twice").isTrue();
                 }
-                account.reportedDead += report.result().atkDead() + report.result().atkOverflowDead();
+                account.reportedDead += reportedDeaths(report.result());
                 account.reportedWounded += report.result().atkWounded();
                 event("battle", fields("strategy", account.strategy.name(), "reportId", report.reportId(),
                         "createdAt", report.createdAt(), "won", report.won(), "monsterLevel", level,

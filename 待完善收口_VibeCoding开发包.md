@@ -9370,3 +9370,6 @@ TEST_EXIT=0
 
 
 | #2607 关卡内核使用医院剩余床位 | 本格生产修复、四回归与设计原子提交 | StageEndpointTest真实RED30条3失败0错误0跳过，GREEN30/0/0/0；满院、最后床位及历史OR、连续扫荡、零容量已有伤兵均覆盖 | D:/tmp/ironoath-noloss-evidence-20261206/red-01与green-01；战报死亡与逐兵种实际守恒核验，修正无损星误授 | 首轮包装脚本因env.sh的errexit未自动收尾，随后从实际exit1与JUnit保留原RED。七日同号30关累计三星、完整门及新产物运行继续 |
+
+
+| #2608 G01死亡统计避免重复累计医院溢出 | 本格量具修复与fixture原子提交 | RED1条1失败，GREEN14条fixture全过且0失败错误跳过；固定7死亡含5溢出，旧值12修正为7 | D:/tmp/ironoath-reported-dead-evidence-20261206/red-01、green-01；生产统计调用同一helper，G01设计同步字段语义 | 原真实180日记录未出现overflow大于0，本格为明确fixture分支验证。B09同day7及新合法成长策略仍待运行 |
