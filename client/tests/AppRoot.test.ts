@@ -5073,7 +5073,7 @@ test('服务端拒绝时：提示原文、编成不收起（玩家能改完再�
   assert.equal(h.http.countOf('/world/march'), 1, '一次确认只发一枪')
 })
 
-test('再次出征：把上一次成功的队伍原样重发，且兵力不足时明确拒绝而不是改小', async () => {
+test('B25 repeat RED 再次出征：明确确认后原样重发，兵种缺失或不足时明确拒绝', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')
   h.http.overrides.set('/world/searchTargets', {
@@ -5086,50 +5086,59 @@ test('再次出征：把上一次成功的队伍原样重发，且兵力不足�
   await h.root.refresh('army')
   await h.root.searchTargets(64)
 
-  // 还没出征过：再次出征给的是"没有可以重复的队伍"，且一个请求都不发
   const before = h.http.countOf('/world/march')
   await h.root.repeatLastMarch()
   assert.equal(h.http.countOf('/world/march'), before, '没有上一次就不该发请求')
-  assert.ok(h.hintReceipts.some(text => text.includes('还没有成功出征过')), '无历史原因必须走玩家可见回执口，空编成会被视图隐藏')
+  assert.ok(h.hintReceipts.some(text => text.includes('还没有成功出征过')),
+    '无历史原因必须走玩家可见回执口，空编成会被视图隐藏')
 
-  // 先成功出征一次，再重复
   h.root.beginMarchCompose('P9')
   h.root.pickMarchUnit('unit_infantry_t1', 30)
   await h.root.confirmMarch()
   await h.root.repeatLastMarch()
+  assert.equal(h.http.countOf('/world/march'), before + 1, '打开重复确认不派兵')
+  await repeatDraftControls(h.root).confirmRepeatMarch()
 
   const repeats = h.http.calls.filter(c => c.path === '/world/march')
-  assert.equal(repeats.length, 2, '确认一次 + 重复一次 = 两枪')
+  assert.equal(repeats.length, 2, '普通确认一次与重复确认一次共发两支')
   const first = repeats[0]!.body
   const second = repeats[1]!.body
   assert.deepEqual(second.units, first.units, '重复的是同一支队伍（业务字段照搬）')
+  assert.deepEqual(second.heroes, first.heroes)
   assert.equal(second.toX, first.toX)
   assert.equal(second.toY, first.toY)
   assert.equal(second.action, first.action)
-  assert.notEqual(second.requestId, first.requestId, '每次点都是新键：复用旧键会被 REQUEST_DUPLICATED 拒')
-  assert.ok(h.hintReceipts.some(text => text.includes('已再次出征')), '成功回执必须在收起编成后仍可见')
+  assert.notEqual(second.requestId, first.requestId, '新的明确确认产生新键')
+  assert.ok(h.hintReceipts.some(text => text.includes('已再次出征')),
+    '成功回执必须在收起编成后仍可见')
 
-  h.http.bizFailNext = { code: 6004, msg: '战力圈层校验未通过', detail: '对方实力远弱于你' }
   await h.root.repeatLastMarch()
+  assert.equal(h.http.countOf('/world/march'), 2, '打开下一次重复确认仍不派兵')
+  h.http.bizFailNext = { code: 6004, msg: '战力圈层校验未通过', detail: '对方实力远弱于你' }
+  await repeatDraftControls(h.root).confirmRepeatMarch()
   assert.equal(h.hintReceipts.at(-1), '对方实力远弱于你', '重复请求被服务端拒绝时理由也必须可见')
   assert.equal(h.http.countOf('/world/march'), 3, '一次拒绝只发一枪')
+  repeatDraftControls(h.root).cancelRepeatMarch()
 
   h.http.overrides.set('/army/list', { ...ARMY_FOR_MARCH, units: [] })
   await h.root.refresh('army')
   await h.root.repeatLastMarch()
+  await repeatDraftControls(h.root).confirmRepeatMarch()
   assert.equal(h.http.countOf('/world/march'), 3, '缓存兵种缺失时不派遣')
   assert.match(h.hintReceipts.at(-1) ?? '', /兵种/)
-  assert.equal((h.hintReceipts.at(-1) ?? '').includes('unit_infantry_t1'), false, '缺失兵种回退不能暴露裸ID')
+  assert.equal((h.hintReceipts.at(-1) ?? '').includes('unit_infantry_t1'), false,
+    '缺失兵种回退不能暴露裸ID')
 
-  // 兵力不够了：说清差多少，且不发第三枪
   const shrunk = { ...ARMY_FOR_MARCH, units: [{ ...ARMY_FOR_MARCH.units[0]!, count: 5 },
     ARMY_FOR_MARCH.units[1]!] }
   h.http.overrides.set('/army/list', shrunk)
   await h.root.refresh('army')
   const beforeShrunk = h.http.countOf('/world/march')
   await h.root.repeatLastMarch()
+  await repeatDraftControls(h.root).confirmRepeatMarch()
   assert.equal(h.http.countOf('/world/march'), beforeShrunk, '凑不齐就不发')
-  assert.ok(h.hintReceipts.some(text => text.includes('30') && text.includes('现在只剩 5')), '兵力不足说明也必须走玩家可见回执口')
+  assert.ok(h.hintReceipts.some(text => text.includes('30') && text.includes('现在只剩 5')),
+    '兵力不足说明也必须走玩家可见回执口')
 })
 
 async function refillHarness() {
@@ -6178,3 +6187,203 @@ test('公告每次点击都取权威列表，同内容仍交付打开意图但�
   await h.root.openNotice()
   assert.deepEqual(deliveries[2], { version: 'content-b', changed: true })
 })
+
+interface RepeatDraftControls {
+  confirmRepeatMarch(): Promise<void>
+  cancelRepeatMarch(): void
+}
+
+function repeatDraftControls(root: AppRoot): RepeatDraftControls {
+  return root as unknown as RepeatDraftControls
+}
+
+async function repeatDraftHarness() {
+  const h = harness()
+  await h.root.start('repeat-owned-unit', '君')
+  h.http.overrides.set('/world/searchTargets', {
+    targets: [{ id: 'P9', name: '邻居', coord: { x: 60, y: 60 }, matchPower: 12,
+      powerRatio: 12000, distanceBand: 'NEAR', resourceHint: 'NORMAL', isShielded: false,
+      tyrannyLevel: null }],
+    selfMatchPower: 10, lowerBound: 5, upperBound: 20, serverNow: SERVER_NOW,
+  })
+  h.http.overrides.set('/army/list', ARMY_FOR_MARCH)
+  await h.root.refresh('army')
+  await h.root.searchTargets(64)
+  h.root.beginMarchCompose('P9')
+  h.root.pickMarchUnit('unit_infantry_t1', 30)
+  await h.root.confirmMarch()
+  return h
+}
+
+test('B25 repeat RED opens confirmation and cancel sends zero marches', async () => {
+  const h = await repeatDraftHarness()
+  const views: unknown[] = []
+  Object.assign(h.targets, { repeatMarch: (view: unknown) => views.push(view) })
+  const before = h.http.countOf('/world/march')
+  await h.root.repeatLastMarch()
+  assert.equal(h.http.countOf('/world/march'), before, 'opening requires no new march intent')
+  assert.ok(views.at(-1), 'confirmation must become visible')
+  repeatDraftControls(h.root).cancelRepeatMarch()
+  assert.equal(h.http.countOf('/world/march'), before, 'cancel must not send')
+  assert.equal(views.at(-1), null)
+})
+
+test('B25 repeat RED one explicit confirmation and rapid double click create one new key', async () => {
+  const h = await repeatDraftHarness()
+  const first = h.http.calls.find(call => call.path === '/world/march')!.body
+  await h.root.repeatLastMarch()
+  const before = h.http.countOf('/world/march')
+  const release = h.http.hold('/world/march')
+  let pending = Promise.resolve()
+  try {
+    pending = repeatDraftControls(h.root).confirmRepeatMarch()
+    await new Promise<void>(resolve => setImmediate(resolve))
+    await repeatDraftControls(h.root).confirmRepeatMarch()
+    await h.root.repeatLastMarch()
+    assert.equal(h.http.countOf('/world/march'), before + 1)
+  } finally { release(); await pending }
+  const sent = h.http.calls.filter(call => call.path === '/world/march').at(-1)!.body
+  assert.deepEqual(sent.units, first.units)
+  assert.deepEqual(sent.heroes, first.heroes)
+  assert.equal(sent.toX, first.toX)
+  assert.equal(sent.toY, first.toY)
+  assert.equal(sent.action, first.action)
+  assert.notEqual(sent.requestId, first.requestId)
+})
+
+test('B25 repeat RED confirmation rechecks all original troops without clamping', async () => {
+  const h = await repeatDraftHarness()
+  await h.root.repeatLastMarch()
+  h.http.overrides.set('/army/list', { ...ARMY_FOR_MARCH,
+    units: [{ ...ARMY_FOR_MARCH.units[0]!, count: 5 }, ARMY_FOR_MARCH.units[1]!] })
+  await h.root.refresh('army')
+  const before = h.http.countOf('/world/march')
+  await repeatDraftControls(h.root).confirmRepeatMarch()
+  assert.equal(h.http.countOf('/world/march'), before)
+  assert.ok(h.hintReceipts.some(text => text.includes('30') && text.includes('5')))
+})
+
+test('B25 repeat RED successful history belongs only to its account', async () => {
+  const h = await repeatDraftHarness()
+  h.http.overrides.set('/player/init', { ...(ROUTES['/player/init'] as Record<string, unknown>),
+    playerId: 'REPEAT_OTHER_ACCOUNT' })
+  await h.root.start('repeat-other-owned', '乙')
+  const before = h.http.countOf('/world/march')
+  await h.root.repeatLastMarch()
+  assert.equal(h.http.countOf('/world/march'), before)
+})
+
+for (const firstEntry of ['ordinary', 'repeat'] as const) {
+  test(`B25 repeat RED ${firstEntry} owner lock blocks both entries after A to B to A relogin`, async () => {
+    const h = await repeatDraftHarness()
+    const initial = ROUTES['/player/init'] as Record<string, unknown>
+    const before = h.http.countOf('/world/march')
+    const release = h.http.hold('/world/march')
+    let pending = Promise.resolve()
+    try {
+      if (firstEntry === 'ordinary') {
+        h.root.beginMarchCompose('P9')
+        h.root.pickMarchUnit('unit_infantry_t1', 30)
+        pending = h.root.confirmMarch()
+      } else {
+        await h.root.repeatLastMarch()
+        assert.equal(h.http.countOf('/world/march'), before, 'opening remains read only')
+        pending = repeatDraftControls(h.root).confirmRepeatMarch()
+      }
+      await new Promise<void>(resolve => setImmediate(resolve))
+      assert.equal(h.http.countOf('/world/march'), before + 1,
+        'the owned request must be in flight before the relogin sequence')
+      h.http.overrides.set('/player/init', { ...initial, playerId: 'REPEAT_OTHER_ACCOUNT' })
+      await h.root.start('repeat-other-owned', '乙')
+      h.http.overrides.set('/player/init', { ...initial })
+      await h.root.start('repeat-original-owned', '甲')
+      await h.root.searchTargets(64)
+      h.root.beginMarchCompose('P9')
+      h.root.pickMarchUnit('unit_infantry_t1', 10)
+      await h.root.confirmMarch()
+      await h.root.repeatLastMarch()
+      await repeatDraftControls(h.root).confirmRepeatMarch()
+      assert.equal(h.http.countOf('/world/march'), before + 1,
+        'either in-flight entry blocks ordinary and repeat confirmation under the same owner')
+    } finally { release(); await pending }
+  })
+}
+
+for (const newIntent of ['ordinary', 'repeat'] as const) {
+  test(`B25 repeat RED late old repeat cannot close the new account ${newIntent} intent`, async () => {
+    const h = await repeatDraftHarness()
+    const views: unknown[] = []
+    Object.assign(h.targets, { repeatMarch: (view: unknown) => views.push(view) })
+    await h.root.repeatLastMarch()
+    const before = h.http.countOf('/world/march')
+    const release = h.http.hold('/world/march')
+    const pending = repeatDraftControls(h.root).confirmRepeatMarch()
+    try {
+      await new Promise<void>(resolve => setImmediate(resolve))
+      assert.equal(h.http.countOf('/world/march'), before + 1)
+      h.http.overrides.set('/player/init', {
+        ...(ROUTES['/player/init'] as Record<string, unknown>), playerId: 'REPEAT_NEW_INTENT_OWNER',
+      })
+      await h.root.start('repeat-new-intent-owned', '乙')
+      await h.root.refresh('army')
+      await h.root.searchTargets(64)
+
+      // The first hold is consumed by A. B must be able to complete its own ordinary march.
+      h.root.beginMarchCompose('P9')
+      h.root.pickMarchUnit('unit_infantry_t1', 10)
+      await h.root.confirmMarch()
+      assert.equal(h.http.countOf('/world/march'), before + 2,
+        'an in-flight order for A cannot block independent owner B')
+      if (newIntent === 'ordinary') {
+        h.root.beginMarchCompose('P9')
+        h.root.pickMarchUnit('unit_infantry_t1', 15)
+      } else {
+        await h.root.repeatLastMarch()
+        assert.ok(views.at(-1), 'B must have its own visible repeat confirmation')
+      }
+      const compose = h.lastCompose
+      const repeat = views.at(-1)
+      const reads = h.http.countOf('/world/marches')
+      h.resetHints()
+
+      release()
+      await pending
+
+      assert.equal(h.lastCompose, compose, 'a stale repeat cannot publish a close over the new compose')
+      assert.equal(views.at(-1), repeat, 'a stale repeat cannot close or replace B repeat confirmation')
+      assert.equal(h.hintReceipts.length, 0, 'A completion cannot announce success or failure to B')
+      assert.equal(h.http.countOf('/world/marches'), reads, 'a stale completion cannot start a new-owner refresh')
+      assert.equal(h.http.countOf('/world/march'), before + 2)
+    } finally { release(); await pending }
+  })
+}
+
+for (const outcome of ['unknown', 'duplicated'] as const) {
+  test(`B25 repeat RED ${outcome} result only reads back and never creates another key`, async () => {
+    const h = await repeatDraftHarness()
+    await h.root.repeatLastMarch()
+    const before = h.http.countOf('/world/march')
+    const armyBefore = h.http.countOf('/army/list')
+    const marchesBefore = h.http.countOf('/world/marches')
+    const originalPost = h.http.post.bind(h.http)
+    h.http.post = async (url, body, headers) => {
+      const response = await originalPost(url, body, headers)
+      if (new URL(url).pathname !== '/world/march') return response
+      if (outcome === 'unknown') throw new Error('owned fixture lost acknowledgement')
+      return { status: 200, bodyText: JSON.stringify({ code: 1002, msg: '请求重复提交',
+        detail: 'requestId=repeat-private-intent', data: null, serverNow: SERVER_NOW }) }
+    }
+    await repeatDraftControls(h.root).confirmRepeatMarch()
+    const after = h.http.countOf('/world/march')
+    assert.ok(after > before)
+    const attempts = h.http.calls.filter(call => call.path === '/world/march').slice(before)
+    assert.equal(new Set(attempts.map(call => call.body.requestId)).size, 1,
+      'NetModule retries retain the same intent key')
+    assert.ok(h.http.countOf('/army/list') > armyBefore)
+    assert.ok(h.http.countOf('/world/marches') > marchesBefore)
+    await repeatDraftControls(h.root).confirmRepeatMarch()
+    assert.equal(h.http.countOf('/world/march'), after, 'the unresolved dialog cannot send another intent')
+    assert.ok(h.hintReceipts.some(text => /结果|确认|行军/.test(text)))
+    assert.equal(h.hintReceipts.some(text => text.includes('repeat-private-intent')), false)
+  })
+}
