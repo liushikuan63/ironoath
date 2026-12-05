@@ -139,7 +139,7 @@ probe_env_names() {
   local source_file="$1"
   # 自起后端的 *_BACKEND_PORT 是数字，不能接收后端 URL，也不能占用预览端口。
   backend_env="$(grep -oE 'process\.env\.[A-Z0-9_]*BACKEND[A-Z0-9_]*' "$source_file" | sed 's/process\.env\.//' | grep -vE '(^|_)PORT($|_)' | head -1 || true)"
-  port_env="$(grep -oE 'process\.env\.[A-Z0-9_]*PORT[A-Z0-9_]*' "$source_file" | sed 's/process\.env\.//' | grep -vE '(^|_)BACKEND($|_)' | head -1 || true)"
+  port_env="$(grep -oE 'process\.env\.[A-Z0-9_]*PORT[A-Z0-9_]*' "$source_file" | sed 's/process\.env\.//' | grep -E '(^|_)PORT($|_)' | grep -vE '(^|_)BACKEND($|_)' | head -1 || true)"
   [ -n "$backend_env" ] || backend_env="BACKEND_ORIGIN"
   [ -n "$port_env" ] || port_env="PROBE_PORT"
 }
@@ -164,6 +164,10 @@ process.env.NATION_BACKEND_PORT; process.env.NATION_BACKEND; process.env.NATION_
 process.env.NATION_PORT; process.env.NATION_BACKEND	NATION_BACKEND	NATION_PORT
 process.env.PORT; process.env.BACKEND_ORIGIN	BACKEND_ORIGIN	PORT
 const unused = true	BACKEND_ORIGIN	PROBE_PORT
+process.env.GIFT_SUPPORT_OUT; process.env.GIFT_SUPPORT_PORT	BACKEND_ORIGIN	GIFT_SUPPORT_PORT
+process.env.SUPPORT; process.env.PORTAL; process.env.TRANSPORT	BACKEND_ORIGIN	PROBE_PORT
+process.env.AUDIT_SUPPORT_OUT; process.env.PORTAL_URL; process.env.TRANSPORT_MODE; process.env.NATION_PORT_V2	BACKEND_ORIGIN	NATION_PORT_V2
+process.env.AUDIT_BACKEND_PORT; process.env.GIFT_SUPPORT_OUT	BACKEND_ORIGIN	PROBE_PORT
 ENV_ROUTING_CASES
   probe_env_names tools/verify-notice-hotupdate.mjs
   [ "$backend_env" = "BACKEND_ORIGIN" ] && [ "$port_env" = "NOTICE_HOTUPDATE_PORT" ] || {
@@ -173,7 +177,11 @@ ENV_ROUTING_CASES
   [ "$backend_env" = "BACKEND_ORIGIN" ] && [ "$port_env" = "NATION_S2_PORT" ] || {
     echo "[runtime-probes][FAIL] nation-s2 env=$backend_env / $port_env" >&2; exit 1;
   }
-  echo "[runtime-probes] env-routing self-test passed ($env_checks fixtures / 2 probes)."
+  probe_env_names tools/verify-gift-support-runtime.mjs
+  [ "$backend_env" = "BACKEND_ORIGIN" ] && [ "$port_env" = "GIFT_SUPPORT_PORT" ] || {
+    echo "[runtime-probes][FAIL] gift-support env=$backend_env / $port_env" >&2; exit 1;
+  }
+  echo "[runtime-probes] env-routing self-test passed ($env_checks fixtures / 3 probes)."
   exit 0
 fi
 
