@@ -6,7 +6,7 @@
 > 与 B17~B25 批次文件的七段结构一致；不新增 Bxx 编号，也不重写任何已交付系统。
 > **口径**：原始任务卡的「现状」来自 2026-09-28；后增任务卡与 §四记录各自标注取证日期，不能统一当成当前读数。
 > 引用前**先重跑那一条命令** —— 本仓最贵的教训是「文档说 A、代码是 B」。
-> **现数（本行由 `scripts/check-doc-status-counts.sh` 校验；两条口径＝`ls tools/verify-*.mjs` 与 `node tools/report-client-send-paths.mjs` 打出的那行）**：探针 108 份 / GameApi 157 个发送口
+> **现数（本行由 `scripts/check-doc-status-counts.sh` 校验；两条口径＝`ls tools/verify-*.mjs` 与 `node tools/report-client-send-paths.mjs` 打出的那行）**：探针 109 份 / GameApi 157 个发送口
 
 ---
 
@@ -9379,3 +9379,5 @@ TEST_EXIT=0
 
 
 | #2610 集成门拦截Cocos迭代器展开差异 | 本格两处Set转换与首红记录原子提交 | 完整check首红两处Set spread；替换为Array.from后迭代器展开门退出0，保持名册和提示去重顺序 | D:/tmp/ironoath-manual-integrated-evidence-20261206/full/check.log；节点测试经tsc不能证明Cocos对iterable spread转译，复用仓库现有门捕获 | 首轮完整门退出1而未继续构建，无旧产物冒充新输入。下一轮完整check/build/headless与真实选将继续 |
+
+| #2611 新探针工程计数随量具同步 | 本格声明与首红记录原子提交 | full-02真实check退出1，声明108与实际109不符，GameApi仍157；头部同步109 | D:/tmp/ironoath-manual-integrated-evidence-20261206/full-02/check.log；保留首红及此前Set转译首红 | full-02未构建，完整门与新产物真实操作继续，不能引用旧产物验本轮UI |
