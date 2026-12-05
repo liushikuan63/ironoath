@@ -508,11 +508,11 @@ class StageEndpointTest {
         assertThat(first.lockedReason()).isNull();
         assertThat(second.unlocked()).isFalse();
         assertThat(second.lockedReason()).as("必须说清楚卡在哪一关，灰掉的关卡不说明原因会被当成 bug")
-                .isEqualTo("需要先通关 " + stageOf(STAGE_1).name())
+                .isEqualTo("先通关" + stageOf(STAGE_1).name())
                 .doesNotContain("stage_", "chapter_");
         assertThat(chapter2.lockedReason())
                 .as("第二章要求主城 5 级（夹具已满足），所以挡住它的应当是「上一章未通关」")
-                .isEqualTo("需要先通关 " + stageOf(BOSS_1).name())
+                .isEqualTo("先通关" + stageOf(BOSS_1).name())
                 .doesNotContain("stage_", "chapter_");
         entries.stream().filter(e -> e.lockedReason() != null).forEach(e ->
                 assertThat(e.lockedReason()).as("所有未解锁原因都不得向玩家显示内部关卡或章节 id")
@@ -523,7 +523,7 @@ class StageEndpointTest {
                         List.of(new StageUnit(UNIT, 5000L)), List.of())))
                 .isInstanceOf(BizException.class)
                 .satisfies(e -> assertThat(((BizException) e).detail())
-                        .isEqualTo("需要先通关 " + stageOf(STAGE_1).name())
+                        .isEqualTo("先通关" + stageOf(STAGE_1).name())
                         .doesNotContain("stage_", "chapter_"))
                 .extracting(e -> ((BizException) e).errorCode())
                 .isEqualTo(ErrorCode.STAGE_LOCKED);
@@ -533,6 +533,28 @@ class StageEndpointTest {
         assertThat(stageAppService.list(playerId).stages().stream()
                 .filter(e -> e.stageId().equals(STAGE_2)).findFirst().orElseThrow().unlocked())
                 .as("通关第一关后第二关应当解锁").isTrue();
+    }
+
+    @Test
+    @DisplayName("紧凑等级提示仍给出所需等级与当前等级，列表与挑战拒绝一致")
+    void compactLevelLockReasonRetainsBothLevels() {
+        String playerId = newPlayer();
+        PlayerSave save = players.findByPlayerId(playerId).orElseThrow();
+        save.setCityLevel(1);
+        players.save(save);
+        var stage = stageOf(STAGE_1);
+        var chapter = configs.all(com.ironoath.config.cfg.ChapterCfg.class).stream()
+                .filter(row -> row.id().equals(stage.chapterId())).findFirst().orElseThrow();
+        String reason = "需主城" + chapter.requireMainLevel() + "级，当前1级";
+        StageEntry first = stageAppService.list(playerId).stages().stream()
+                .filter(entry -> entry.stageId().equals(STAGE_1)).findFirst().orElseThrow();
+        assertThat(first.unlocked()).isFalse();
+        assertThat(first.lockedReason()).isEqualTo(reason).doesNotContain("stage_", "chapter_");
+        assertThatThrownBy(() -> stageAppService.challenge(playerId,
+                new ChallengeStageReq(newRequestId(), STAGE_1,
+                        List.of(new StageUnit(UNIT, 1L)), List.of())))
+                .isInstanceOf(BizException.class)
+                .satisfies(error -> assertThat(((BizException) error).detail()).isEqualTo(reason));
     }
 
     @Test

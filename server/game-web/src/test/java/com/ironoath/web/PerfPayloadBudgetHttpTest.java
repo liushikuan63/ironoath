@@ -87,6 +87,7 @@ class PerfPayloadBudgetHttpTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private ConfigRegistry configs;
     @Autowired private PlayerInitService playerInitService;
+    @Autowired private com.ironoath.core.player.PlayerRepository players;
     @Autowired private InMemoryMarchStore marches;
     @Autowired private InMemoryNationStore nations;
     @Autowired private InMemoryWarStore wars;
@@ -213,6 +214,40 @@ class PerfPayloadBudgetHttpTest {
         assertThat(data.path("stages").get(0).path("stageId").asText())
                 .as("每关必须带自己的 id，客户端据此下发挑战请求")
                 .isNotEmpty();
+    }
+
+    @Test
+    @DisplayName("历史条件随完整列表下发，各章节等级门槛前后均满足响应预算")
+    void stageConditionsStayWithinBudgetAtEveryChapterLevelBoundary() throws Exception {
+        String playerId = newPlayer();
+        Set<Integer> levels = new TreeSet<>();
+        levels.add(1);
+        for (var chapter : configs.all(com.ironoath.config.cfg.ChapterCfg.class)) {
+            int required = Math.toIntExact(chapter.requireMainLevel());
+            levels.add(Math.max(1, required - 1));
+            levels.add(required);
+        }
+        long budget = configs.longParam("PERF_PAYLOAD_MAX_BYTES");
+        int stageCount = configs.all(com.ironoath.config.cfg.StageCfg.class).size();
+        for (int level : levels) {
+            var save = players.findByPlayerId(playerId).orElseThrow();
+            save.setCityLevel(level);
+            players.save(save);
+            byte[] body = getBody("/stage/list", playerId);
+            JsonNode root = JsonUtils.readTree(new String(body, StandardCharsets.UTF_8));
+            assertThat(root.path("code").asInt()).isZero();
+            JsonNode stages = root.path("data").path("stages");
+            assertThat(stages).hasSize(stageCount);
+            for (JsonNode stage : stages) {
+                JsonNode progress = stage.path("progress");
+                assertThat(progress.path("stageId").asText()).isEqualTo(stage.path("stageId").asText());
+                for (String condition : List.of("cleared", "noLoss", "withinRounds")) {
+                    assertThat(progress.path(condition).isBoolean()).as(condition).isTrue();
+                }
+            }
+            LOG.info("stage/list 主城等级={} 字节={} 预算={}", level, body.length, budget);
+            assertWithinBudget("/stage/list level=" + level, body.length, budget);
+        }
     }
 
     @Test

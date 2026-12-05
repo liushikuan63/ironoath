@@ -560,11 +560,12 @@ public class StageAppService {
     private String lockedReason(StageCfg stage, ChapterCfg chapter, StageProgress progress,
                                 int cityLevel) {
         if (cityLevel < chapter.requireMainLevel()) {
-            return "需要主城 " + chapter.requireMainLevel() + " 级（当前 " + cityLevel + " 级）";
+            // 列表逐关携带原因，紧凑文案仍须保留门槛与现值，给历史条件留出响应预算。
+            return "需主城" + chapter.requireMainLevel() + "级，当前" + cityLevel + "级";
         }
         String previous = previousStageId(stage);
         if (previous != null && !progress.cleared(previous)) {
-            return "需要先通关 " + requireStage(previous).name();
+            return "先通关" + requireStage(previous).name();
         }
         return null;
     }
