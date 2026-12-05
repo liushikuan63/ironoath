@@ -336,7 +336,7 @@ class PayOrderStoreEquivalenceTest {
             assertThat(reread.snapshot().failureReason()).isEqualTo("支付平台未确认收款");
             assertThat(describe(reread)).as("逐字段串起来比：任何一侧少一个字段都会在这里红")
                     .isEqualTo("o-all|P-all|skin_legendary|3|1999|5000|FAILED|txn=null|cb=1|fa=0"
-                            + "|paid=0|ful=0|reason=支付平台未确认收款");
+                            + "|paid=0|ful=0|reason=支付平台未确认收款|plan=null");
         }
     }
 

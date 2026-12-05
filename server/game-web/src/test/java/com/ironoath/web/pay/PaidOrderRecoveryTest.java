@@ -235,7 +235,7 @@ class PaidOrderRecoveryTest {
                 original.protectedAmount(), 0L, NOW));
         players.save(partial);
         var paidBefore = player(purchase.playerId()).paid();
-        var heroesBefore = heroes.findByPlayerId(purchase.playerId()).orElseThrow().snapshot();
+        var heroesBefore = heroes.findByPlayerId(purchase.playerId()).map(HeroRoster::snapshot);
         var bagBefore = inventories.findByPlayerId(purchase.playerId()).map(Inventory::snapshot);
 
         rebuilt().retry(purchase.playerId(), new PayRetryReq(id(), purchase.orderId()));
@@ -249,7 +249,7 @@ class PaidOrderRecoveryTest {
         assertThat(debt.failureReason()).contains("历史部分发放状态未知", "人工核验");
         assertThat(gold(purchase.playerId())).isEqualTo(purchase.goldBefore() + 1L);
         assertThat(player(purchase.playerId()).paid()).isEqualTo(paidBefore);
-        assertThat(heroes.findByPlayerId(purchase.playerId()).orElseThrow().snapshot()).isEqualTo(heroesBefore);
+        assertThat(heroes.findByPlayerId(purchase.playerId()).map(HeroRoster::snapshot)).isEqualTo(heroesBefore);
         assertThat(inventories.findByPlayerId(purchase.playerId()).map(Inventory::snapshot)).isEqualTo(bagBefore);
         assertThat(orderMails(purchase, NOW)).isEmpty();
     }
