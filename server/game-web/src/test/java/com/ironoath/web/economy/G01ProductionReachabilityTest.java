@@ -37,6 +37,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
 import com.ironoath.config.ConfigRegistry;
+import com.ironoath.config.cfg.HeroRarityCfg;
+import com.ironoath.config.cfg.ItemCfg;
+import com.ironoath.config.cfg.UnitCfg;
 import com.ironoath.core.army.ArmyRepository;
 import com.ironoath.core.army.ArmyState;
 import com.ironoath.core.march.March;
@@ -51,10 +54,16 @@ import com.ironoath.web.dto.generated.ActivityClaimReq;
 import com.ironoath.web.dto.generated.ActivityState;
 import com.ironoath.web.dto.generated.ArmyListResp;
 import com.ironoath.web.dto.generated.BuildingView;
+import com.ironoath.web.dto.generated.BagListResp;
 import com.ironoath.web.dto.generated.CityListResp;
 import com.ironoath.web.dto.generated.CityUpgradeReq;
 import com.ironoath.web.dto.generated.HeroRarity;
+import com.ironoath.web.dto.generated.HeroGrowResp;
+import com.ironoath.web.dto.generated.HeroIdReq;
+import com.ironoath.web.dto.generated.HeroLevelUpReq;
 import com.ironoath.web.dto.generated.HeroView;
+import com.ironoath.web.dto.generated.GachaDrawReq;
+import com.ironoath.web.dto.generated.ItemCount;
 import com.ironoath.web.dto.generated.ItemUseReq;
 import com.ironoath.web.dto.generated.LevelRewardClaimReq;
 import com.ironoath.web.dto.generated.MarchAction;
@@ -71,6 +80,7 @@ import com.ironoath.web.dto.generated.SquadCreateReq;
 import com.ironoath.web.dto.generated.SquadIdReq;
 import com.ironoath.web.dto.generated.TrainReq;
 import com.ironoath.web.dto.generated.TreatReq;
+import com.ironoath.web.dto.generated.TechResearchReq;
 import com.ironoath.web.dto.generated.UnitType;
 import com.ironoath.web.dto.generated.UnitView;
 import com.ironoath.web.dto.generated.ViewportReq;
@@ -82,11 +92,13 @@ import com.ironoath.web.service.ArmyAppService;
 import com.ironoath.web.service.BagAppService;
 import com.ironoath.web.service.CityAppService;
 import com.ironoath.web.service.HeroAppService;
+import com.ironoath.web.service.GachaAppService;
 import com.ironoath.web.service.MarchAppService;
 import com.ironoath.web.service.PlayerInitService;
 import com.ironoath.web.service.ShopAppService;
 import com.ironoath.web.service.SocialAppService;
 import com.ironoath.web.service.WorldAppService;
+import com.ironoath.web.tech.TechAppService;
 
 /**
  * G01 的有限生产路径实验。五个普通新号共用一个隔离内存世界，只替换权威时间源。
@@ -95,7 +107,8 @@ import com.ironoath.web.service.WorldAppService;
  *
  * <p>输出目录可用 {@code -Dironoath.g01.evidenceDir=...} 指定，默认使用独立临时目录，
  * 避免 Maven target 清理丢失唯一证据。JSONL 保留逐次请求、收据、拒绝和全账号资产差额。
- * 本实验不包含微信客户端、Mongo 重启、关卡、抽卡、邮件领取、战令和完整 Bot 调度。
+ * 每个活跃策略最多真实抽三次且每会话最多一次，不指定 seed，不保证抽出不同武将。
+ * 本实验不包含微信客户端、Mongo 重启、关卡、邮件领取、战令和完整 Bot 调度。
  */
 @ActiveProfiles("test")
 @SpringBootTest(properties = {
@@ -111,6 +124,11 @@ class G01ProductionReachabilityTest {
     private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Shanghai");
     private static final long START = Instant.parse("2026-10-31T20:00:00Z").toEpochMilli();
     private static final long DAY = Duration.ofDays(1).toMillis();
+    private static final int MAX_GACHA_DRAWS = 3;
+    private static final int MAX_SCOUT_ATTEMPTS = 8;
+    private static final List<String> CAPABILITIES = List.of("gacha", "hero-compose", "hero-level", "hero-star",
+            "lineup", "multi-hero", "training", "higher-tier-training", "other-type-training",
+            "multi-unit-deployment", "scout", "tech", "iron-purchase", "iron-use");
     private static final List<String> RESOURCE_BUILDINGS =
             List.of("lumber_camp", "quarry", "farm", "iron_mine");
     private static final Set<ErrorCode> BUILD_BLOCKERS = Set.of(
@@ -134,6 +152,8 @@ class G01ProductionReachabilityTest {
     @Autowired private CityAppService city;
     @Autowired private ArmyAppService army;
     @Autowired private HeroAppService heroes;
+    @Autowired private GachaAppService gacha;
+    @Autowired private TechAppService tech;
     @Autowired private QuestAppService quests;
     @Autowired private ActivityAppService activities;
     @Autowired private LevelRewardAppService levelRewards;
@@ -170,8 +190,12 @@ class G01ProductionReachabilityTest {
                     "world", "shared isolated in-memory world, finite consumed targets, no season reset",
                     "clock", "monotonic production ClockSource, time advances only between bounded sessions",
                     "scope", "production application services and test-profile repositories",
+                    "strategyLimits", fields("gachaDrawsPerAccount", MAX_GACHA_DRAWS,
+                            "gachaDrawsPerSession", 1, "scoutRequestsPerSearch", MAX_SCOUT_ATTEMPTS,
+                            "heroGrowthActionsPerSession", 4, "trainBatchStrategyMax", 40,
+                            "armyAllocation", "reserve planned tier/type quotas, retain twenty T1 infantry for the main quest"),
                     "excluded", List.of("WeChat/native UI", "Mongo/restart", "stages/sweeps", "mail claims",
-                            "gacha", "battle pass", "payments", "full controller Bot tick", "all-source exhaustiveness")));
+                            "battle pass", "payments", "full controller Bot tick", "all-source exhaustiveness")));
             for (day = 1; day <= 180; day++) {
                 for (int slot = 0; slot < STRATEGIES.size(); slot++) {
                     Strategy strategy = STRATEGIES.get(slot);
@@ -184,7 +208,7 @@ class G01ProductionReachabilityTest {
                     Account account = accountFor(strategy);
                     playSession(account, sessionStart + Duration.ofMinutes(strategy.minutes()).toMillis());
                 }
-                if (day == 30 || day == 90 || day == 180) {
+                if (day == 7 || day == 30 || day == 90 || day == 180) {
                     for (Account account : accounts) {
                         Map<String, Object> snapshot = snapshot(account);
                         account.snapshots.put(day, snapshot);
@@ -234,7 +258,7 @@ class G01ProductionReachabilityTest {
                     "sourceRevision", System.getProperty("ironoath.g01.revision", "UNSPECIFIED"),
                     "eventCount", eventSequence, "accounts", accounts.stream().map(this::summary).toList(),
                     "interpretation", "observed strategy outcomes, unmet targets and blockers remain explicit",
-                    "snapshotBasis", "persisted credited assets at last active session, uncollected future output excluded");
+                    "snapshotBasis", "production DTOs cached inside last active session; persisted aggregates and ledgers at milestone freeze include shared due processing; uncollected future output excluded");
             Files.writeString(directory.resolve("summary.json"),
                     json.writerWithDefaultPrettyPrinter().writeValueAsString(summary), StandardCharsets.UTF_8);
             System.out.println("G01_PRODUCTION_EVIDENCE=" + directory.toAbsolutePath().normalize());
@@ -397,10 +421,15 @@ class G01ProductionReachabilityTest {
         Account account = new Account(strategy, created.playerId(), device);
         accounts.add(account);
         account.initial.putAll(assets(account));
+        account.initialItems.putAll(itemCounts(account));
         account.initialTroops = accountedTroops(account);
         assertThat(created.cityLevel()).as("ordinary initial city, no dev boost").isEqualTo(1);
         Coord home = world.homeOf(account.uid);
         account.viewCenters.add(home);
+        account.scoutCandidates.addAll(scoutCandidates((int) configs.longParam("WORLD_SIZE"),
+                (int) configs.longParam("WORLD_CHUNK_SIZE")).stream()
+                .sorted(Comparator.comparingInt((Coord target) -> home.distanceTo(target))
+                        .thenComparingInt(Coord::x).thenComparingInt(Coord::y)).toList());
         event("ordinary-init", fields("strategy", strategy.name(), "uid", account.uid, "home", home,
                 "receipt", safeReceipt(created), "initialAssets", account.initial, "initialTroops", account.initialTroops));
         return account;
@@ -421,9 +450,12 @@ class G01ProductionReachabilityTest {
                     + Duration.ofMinutes(Math.max(3, account.strategy.minutes() / 4)).toMillis());
             buildWithinBudget(account, buildDeadline);
             claimEarnedRewards(account);
-            arrangeLineup(account);
-            cooperate(account);
             buyNeededIron(account);
+            recruitWithEarnedBalance(account);
+            growEarnedHeroes(account);
+            arrangeLineup(account);
+            researchWithinBudget(account, deadline);
+            cooperate(account);
             prepareArmy(account, deadline);
             for (int hunt = 0; hunt < account.strategy.huntsPerSession() && clock.nowMillis() < deadline; hunt++) {
                 if (!huntOnce(account, deadline)) {
@@ -434,6 +466,7 @@ class G01ProductionReachabilityTest {
             }
         }
         claimEarnedRewards(account);
+        captureProfile(account);
         assertThat(clock.nowMillis()).as("session budget is never extended to manufacture wins").isLessThanOrEqualTo(deadline);
         assertConservation(account);
         event("session-end", fields("strategy", account.strategy.name(), "snapshot", snapshot(account)));
@@ -449,6 +482,11 @@ class G01ProductionReachabilityTest {
                     String choice = row.heroChoices().isEmpty() ? null : row.heroChoices().get(0).heroId();
                     audit(account, "quest:" + row.type() + ":" + row.questId(),
                             () -> quests.claim(account.uid, new QuestClaimReq(rid(), row.questId(), choice)));
+                    if (row.goalType().name().equals("EXPLORE_CHUNK")) {
+                        account.explorationClaims++;
+                        event("exploration-reward", fields("strategy", account.strategy.name(),
+                                "questId", row.questId(), "actualProgressAtClaim", row.current()));
+                    }
                     claimed++;
                 }
             }
@@ -481,16 +519,164 @@ class G01ProductionReachabilityTest {
             return;
         }
         String main = selected.get(0);
-        if (!main.equals(account.hero)) {
-            audit(account, "lineup", () -> heroes.setLineup(account.uid, new SetLineupReq(rid(), 0, main, null, null)));
-            account.hero = main;
+        if (!selected.equals(account.marchHeroes)) {
+            attempt(account, "lineup");
+            audit(account, "lineup", () -> heroes.setLineup(account.uid,
+                    new SetLineupReq(rid(), 0, main, selected.size() > 1 ? selected.get(1) : null,
+                            selected.size() > 2 ? selected.get(2) : null)));
+            accepted(account, "lineup");
+            var stored = heroes.list(account.uid).lineups().stream().filter(row -> row.presetIndex() == 0)
+                    .findFirst().orElseThrow();
+            List<String> actual = new ArrayList<>();
+            if (stored.main() != null) actual.add(stored.main());
+            if (stored.sub1() != null) actual.add(stored.sub1());
+            if (stored.sub2() != null) actual.add(stored.sub2());
+            assertThat(actual).as("production lineup readback").containsExactlyElementsOf(selected);
+            account.marchHeroes = List.copyOf(selected);
+            observed(account, "lineup");
         }
+        if (selected.size() < 2) unavailable(account, "multi-hero", "only one legally owned hero is available");
     }
 
-    private static List<String> selectLineupHeroes(List<HeroView> owned) {
+    private List<String> selectLineupHeroes(List<HeroView> owned) {
         return owned.stream()
                 .sorted(Comparator.comparingLong(HeroView::power).reversed().thenComparing(HeroView::heroId))
-                .limit(1).map(HeroView::heroId).toList();
+                .map(HeroView::heroId).distinct().limit(configs.longParam("LINEUP_HERO_COUNT")).toList();
+    }
+
+    private void recruitWithEarnedBalance(Account account) {
+        if (account.gachaDraws >= MAX_GACHA_DRAWS) {
+            unavailable(account, "gacha", "declared account draw budget consumed");
+            return;
+        }
+        Map<String, Long> resources = assets(account);
+        Map<String, Long> items = itemCounts(account);
+        var pool = gacha.pools(account.uid).pools().stream()
+                .filter(row -> row.lifetimeLimit() == 0 || row.lifetimeDraws() < row.lifetimeLimit())
+                .filter(row -> row.costItemId() == null
+                        ? resources.getOrDefault(row.costResource(), 0L) >= row.costCount()
+                        : items.getOrDefault(row.costItemId(), 0L) >= row.costCount())
+                .sorted(Comparator.comparingInt(row -> "NEWBIE".equals(row.poolType()) ? 0
+                        : row.costItemId() != null ? 1 : 2)).findFirst().orElse(null);
+        if (pool == null) {
+            unavailable(account, "gacha", "no eligible pool affordable from actual earned balances");
+            return;
+        }
+        attempt(account, "gacha");
+        var receipt = audit(account, "cost:gacha:" + pool.poolId(), () -> gacha.draw(account.uid,
+                new GachaDrawReq(rid(), pool.poolId(), 1)));
+        accepted(account, "gacha");
+        assertThat(receipt.costCount()).isEqualTo(pool.costCount());
+        assertThat(receipt.costResource()).isEqualTo(pool.costResource());
+        assertThat(receipt.costItemId()).isEqualTo(pool.costItemId());
+        if (pool.costItemId() == null) {
+            assertThat(resources.getOrDefault(pool.costResource(), 0L)
+                    - assets(account).getOrDefault(pool.costResource(), 0L)).isEqualTo(receipt.costCount());
+        } else {
+            assertThat(items.getOrDefault(pool.costItemId(), 0L)
+                    - itemCounts(account).getOrDefault(pool.costItemId(), 0L)).isEqualTo(receipt.costCount());
+        }
+        var owned = heroes.list(account.uid).heroes();
+        assertThat(receipt.results()).hasSize(1);
+        receipt.results().forEach(result -> assertThat(owned).extracting(HeroView::heroId).contains(result.heroId()));
+        account.gachaDraws++;
+        observed(account, "gacha");
+    }
+
+    private void growEarnedHeroes(Account account) {
+        for (int action = 0; action < 2; action++) {
+            var fragment = heroes.list(account.uid).fragments().stream()
+                    .filter(row -> row.count() >= row.composeFragment() && !row.candidates().isEmpty())
+                    .findFirst().orElse(null);
+            if (fragment == null) {
+                unavailable(account, "hero-compose", "earned fragments do not cover an unowned candidate");
+                break;
+            }
+            String heroId = fragment.candidates().get(0).heroId();
+            growAndVerify(account, "hero-compose", () -> heroes.compose(account.uid, new HeroIdReq(rid(), heroId)));
+            assertThat(heroes.list(account.uid).heroes()).extracting(HeroView::heroId).contains(heroId);
+        }
+        var owned = heroes.list(account.uid).heroes();
+        HeroView growing = owned.stream().filter(row -> row.level() < row.maxLevel())
+                .max(Comparator.comparingLong(HeroView::power)).orElse(null);
+        var book = bag.list(account.uid, null).items().stream()
+                .filter(row -> "GRANT_HERO_EXP".equals(row.effectKind()) && row.count() > 0)
+                .findFirst().orElse(null);
+        if (growing != null && book != null) {
+            ItemCfg cfg = configs.get(ItemCfg.class, book.itemId());
+            long needed = Math.max(1L, (growing.expToNext() + cfg.effectValue() - 1) / cfg.effectValue());
+            long count = Math.min(book.count(), needed);
+            HeroGrowResp receipt = growAndVerify(account, "hero-level", () -> heroes.levelUp(account.uid,
+                    new HeroLevelUpReq(rid(), growing.heroId(), List.of(new ItemCount(book.itemId(), count)))));
+            assertThat(receipt.hero().level() > growing.level() || receipt.hero().exp() > growing.exp()).isTrue();
+        } else {
+            unavailable(account, "hero-level", "no earned experience book or eligible owned hero");
+        }
+        for (HeroView hero : heroes.list(account.uid).heroes()) {
+            if (hero.star() >= hero.maxStar()) continue;
+            HeroRarityCfg economy = configs.get(HeroRarityCfg.class, hero.rarity().name());
+            var fragment = bag.list(account.uid, null).items().stream()
+                    .filter(row -> "COMPOSE_HERO".equals(row.effectKind()))
+                    .filter(row -> hero.rarity().name().equals(row.effectTarget()))
+                    .filter(row -> row.count() >= economy.starUpFragment()).findFirst().orElse(null);
+            if (fragment != null) {
+                HeroGrowResp receipt = growAndVerify(account, "hero-star", () -> heroes.starUp(account.uid,
+                        new HeroIdReq(rid(), hero.heroId())));
+                assertThat(receipt.hero().star()).isEqualTo(hero.star() + 1);
+                return;
+            }
+        }
+        unavailable(account, "hero-star", "earned rarity fragments do not cover a non-max-star owned hero");
+    }
+
+    private HeroGrowResp growAndVerify(Account account, String capability, Supplier<HeroGrowResp> action) {
+        Map<String, Long> before = itemCounts(account);
+        attempt(account, capability);
+        HeroGrowResp receipt = audit(account, "cost:" + capability, action);
+        accepted(account, capability);
+        Map<String, Long> consumed = new LinkedHashMap<>();
+        receipt.consumed().forEach(row -> consumed.merge(row.itemId(), row.count(), Math::addExact));
+        Map<String, Long> after = itemCounts(account);
+        Set<String> all = new LinkedHashSet<>(before.keySet());
+        all.addAll(after.keySet());
+        for (String item : all) {
+            assertThat(before.getOrDefault(item, 0L) - after.getOrDefault(item, 0L))
+                    .as(capability + " exact declared item debit " + item).isEqualTo(consumed.getOrDefault(item, 0L));
+        }
+        assertThat(heroes.list(account.uid).heroes()).contains(receipt.hero());
+        observed(account, capability);
+        return receipt;
+    }
+
+    private void researchWithinBudget(Account account, long deadline) {
+        var view = audit(account, "tech:list", () -> tech.list(account.uid));
+        if (view.queue() != null) {
+            if (view.queue().finishAt() <= deadline) advanceAndSettle(account, view.queue().finishAt());
+            view = audit(account, "tech:list", () -> tech.list(account.uid));
+        }
+        if (clock.nowMillis() >= deadline || view.queue() != null) {
+            unavailable(account, "tech", "research queue or ordinary session time is occupied");
+            return;
+        }
+        var next = view.techs().stream().filter(row -> row.canResearch())
+                .min(Comparator.comparingInt(com.ironoath.web.dto.generated.TechView::level)
+                        .thenComparing(com.ironoath.web.dto.generated.TechView::techId)).orElse(null);
+        if (next == null) {
+            unavailable(account, "tech", "production academy, resource or prerequisite gate");
+            return;
+        }
+        attempt(account, "tech");
+        var researched = audit(account, "cost:tech", () -> tech.research(account.uid,
+                new TechResearchReq(rid(), next.techId())));
+        account.declaredCosts.merge("tech", amountMap(researched.cost()), G01ProductionReachabilityTest::sumAmounts);
+        accepted(account, "tech");
+        if (researched.finishAt() <= deadline) advanceAndSettle(account, researched.finishAt());
+        var after = audit(account, "tech:list", () -> tech.list(account.uid));
+        if (after.techs().stream().anyMatch(row -> row.techId().equals(next.techId()) && row.level() >= researched.level())) {
+            observed(account, "tech");
+        } else {
+            unavailable(account, "tech", "accepted research remains in a real ordinary-time queue");
+        }
     }
 
     private void buildWithinBudget(Account account, long deadline) {
@@ -540,8 +726,16 @@ class G01ProductionReachabilityTest {
             return List.of("main_city");
         }
         List<String> result = new ArrayList<>();
-        List<String> infrastructure = List.of("barracks", "lumber_camp", "quarry", "farm", "iron_mine", "warehouse", "hospital");
+        List<String> infrastructure = List.of("barracks", "lumber_camp", "quarry", "farm", "iron_mine",
+                "warehouse", "hospital", "stable", "archery_range", "siege_workshop", "academy");
         infrastructure.stream().filter(id -> !levels.containsKey(id)).forEach(result::add);
+        Map<String, Long> armyBuildings = new LinkedHashMap<>();
+        plannedUnits(account).forEach(unit -> armyBuildings.merge(unit.unlockBuilding(),
+                Math.min((long) main, unit.unlockBuildingLevel()), Math::max));
+        armyBuildings.forEach((id, target) -> {
+            if (levels.getOrDefault(id, 0) < target) result.add(id);
+        });
+        if (levels.getOrDefault("academy", 0) < Math.min(main, account.strategy.cityTarget())) result.add("academy");
         List<String> production = new ArrayList<>(RESOURCE_BUILDINGS);
         production.add("warehouse");
         production.sort(Comparator.comparingInt(id -> levels.getOrDefault(id, 0)));
@@ -553,10 +747,12 @@ class G01ProductionReachabilityTest {
         if (levels.getOrDefault("hospital", 0) < Math.min(main, 8)) {
             result.add("hospital");
         }
-        if (levels.getOrDefault("barracks", 0) < Math.min(main, 5)) {
-            result.add("barracks");
-        }
         return new ArrayList<>(new LinkedHashSet<>(result));
+    }
+
+    private List<UnitCfg> plannedUnits(Account account) {
+        return configs.all(UnitCfg.class).stream()
+                .filter(row -> row.unlockBuildingLevel() <= account.strategy.cityTarget()).toList();
     }
 
     private Coord freeCityCell(CityListResp view) {
@@ -596,22 +792,69 @@ class G01ProductionReachabilityTest {
     }
 
     private void buyNeededIron(Account account) {
-        if (!shouldAttemptIronPurchase(account.strategy, day, assets(account))) {
+        if (!shouldAttemptIronPurchase(account.strategy, day, assets(account)) || account.ironUsed) {
             return;
         }
-        var shelf = audit(account, "shop:list", () -> shop.list(account.uid, ShopCurrency.GOLD));
-        var selected = shelf.rows().stream().filter(row -> row.rowId().equals("shop_res_iron_5k") && row.purchasable()).findFirst();
-        if (selected.isEmpty()) {
-            block(account, "iron-shop-gate", "weekly optional iron box is not purchasable");
-            return;
+        if (account.pendingIronItem == null) {
+            attempt(account, "iron-purchase");
+            var shelf = audit(account, "shop:list", () -> shop.list(account.uid, ShopCurrency.GOLD));
+            var selected = shelf.rows().stream().filter(row -> row.itemId() != null && row.purchasable())
+                    .filter(row -> {
+                        ItemCfg item = configs.get(ItemCfg.class, row.itemId());
+                        return item.type() == ItemCfg.Type.RESOURCE
+                                && item.effectKind() == ItemCfg.EffectKind.GRANT_RESOURCE
+                                && "IRON".equals(item.effectTarget());
+                    }).min(Comparator.comparingLong(com.ironoath.web.dto.generated.ShopRowView::price)
+                            .thenComparing(com.ironoath.web.dto.generated.ShopRowView::rowId)).orElse(null);
+            if (selected == null) {
+                unavailable(account, "iron-purchase", "no production iron-resource row is currently purchasable");
+                return;
+            }
+            BagListResp bagBefore = bag.list(account.uid, null);
+            long beforeCount = itemCounts(account).getOrDefault(selected.itemId(), 0L);
+            ItemCfg cfg = configs.get(ItemCfg.class, selected.itemId());
+            if ((beforeCount == 0 && bagBefore.capacityUsed() >= bagBefore.capacityMax()) || beforeCount >= cfg.stackMax()) {
+                unavailable(account, "iron-purchase", "purchased item would not fit in the actual bag");
+                return;
+            }
+            long goldBefore = assets(account).getOrDefault("GOLD", 0L);
+            var bought = audit(account, "cost:shop:iron", () -> shop.buy(account.uid,
+                    new ShopBuyReq(rid(), ShopCurrency.GOLD, selected.rowId(), 1)));
+            accepted(account, "iron-purchase");
+            assertThat(bought.spent()).isEqualTo(selected.price());
+            assertThat(goldBefore - assets(account).getOrDefault("GOLD", 0L)).isEqualTo(bought.spent());
+            assertThat(bought.balance()).isEqualTo(assets(account).getOrDefault("GOLD", 0L));
+            assertThat(itemCounts(account).getOrDefault(bought.itemId(), 0L) - beforeCount).isEqualTo(bought.count());
+            account.pendingIronItem = bought.itemId();
+            account.pendingIronCount = bought.count();
+            account.ironGoldSpent += bought.spent();
+            observed(account, "iron-purchase");
         }
-        var bought = audit(account, "cost:shop:iron", () -> shop.buy(account.uid,
-                new ShopBuyReq(rid(), ShopCurrency.GOLD, selected.get().rowId(), 1)));
-        audit(account, "item:iron-box", () -> bag.useItem(account.uid, new ItemUseReq(rid(), bought.itemId(), bought.count(), null)));
+        attempt(account, "iron-use");
+        Map<String, Long> resourcesBefore = assets(account);
+        long itemBefore = itemCounts(account).getOrDefault(account.pendingIronItem, 0L);
+        var used = audit(account, "item:iron-box", () -> bag.useItem(account.uid,
+                new ItemUseReq(rid(), account.pendingIronItem, account.pendingIronCount, null)));
+        accepted(account, "iron-use");
+        assertThat(used.consumed()).isEqualTo(account.pendingIronCount);
+        assertThat(itemBefore - itemCounts(account).getOrDefault(account.pendingIronItem, 0L)).isEqualTo(used.consumed());
+        Map<String, Long> granted = amountMap(used.granted());
+        Map<String, Long> resourcesAfter = assets(account);
+        resourcesAfter.forEach((resource, amount) -> assertThat(amount - resourcesBefore.getOrDefault(resource, 0L))
+                .as("iron box exact resource receipt " + resource).isEqualTo(granted.getOrDefault(resource, 0L)));
+        ItemCfg iron = configs.get(ItemCfg.class, account.pendingIronItem);
+        assertThat(granted.getOrDefault("IRON", 0L) + amountMap(used.overflow()).getOrDefault("IRON", 0L))
+                .isEqualTo(iron.effectValue() * used.consumed());
+        if (!used.overflow().isEmpty()) assertThat(used.mailId()).isNotBlank();
+        account.ironUsed = true;
+        account.ironUseReceipt = used;
+        account.pendingIronItem = null;
+        account.pendingIronCount = 0;
+        observed(account, "iron-use");
     }
 
     private static boolean shouldAttemptIronPurchase(Strategy strategy, int currentDay, Map<String, Long> balance) {
-        return strategy.buyIron() && currentDay % 7 == 0 && balance.getOrDefault("IRON", 0L) < 3000L;
+        return strategy.buyIron() && currentDay >= 1;
     }
 
     private void prepareArmy(Account account, long deadline) {
@@ -631,14 +874,25 @@ class G01ProductionReachabilityTest {
             }
         }
         view = audit(account, "army:list", () -> army.list(account.uid));
-        if (account.hero == null || clock.nowMillis() >= deadline) {
+        if (account.marchHeroes.isEmpty() || clock.nowMillis() >= deadline) {
             return;
         }
-        long wanted = Math.min(account.strategy.troopTarget(), view.troopCap())
-                - view.troopsInUse() - view.trainingInUse();
-        UnitView unit = selectTrainingUnit(view.units());
+        long wanted = Math.min(account.strategy.troopTarget(), view.troopCap()) - accountedTroops(account);
+        List<UnitCfg> planned = plannedUnits(account);
+        long quota = Math.max(0, account.strategy.troopTarget() - 20) / Math.max(1, planned.size());
+        Map<String, Long> held = new LinkedHashMap<>();
+        view.units().forEach(row -> held.put(row.unitId(), row.count() + row.wounded() + row.training()));
+        marches.findByPlayerId(account.uid).forEach(march -> march.units().forEach((id, count) -> held.merge(id, count, Math::addExact)));
+        boolean needsQuestInfantry = held.getOrDefault("unit_infantry_t1", 0L) < 20;
+        Set<String> plannedIds = new LinkedHashSet<>();
+        planned.forEach(row -> plannedIds.add(row.id()));
+        UnitView unit = selectTrainingUnit(view.units().stream().filter(row -> plannedIds.contains(row.unitId()))
+                .filter(row -> !needsQuestInfantry || row.unitId().equals("unit_infantry_t1"))
+                .filter(row -> held.getOrDefault(row.unitId(), 0L) < quota + (row.unitId().equals("unit_infantry_t1") ? 20 : 0))
+                .toList());
         if (wanted > 0 && unit != null && view.queueSlots() < view.queueSlotsMax()) {
-            long count = Math.min(Math.min(wanted, 40L), configs.longParam("TRAIN_BATCH_MAX"));
+            long unitWanted = quota + (unit.unitId().equals("unit_infantry_t1") ? 20 : 0) - held.getOrDefault(unit.unitId(), 0L);
+            long count = Math.min(Math.min(Math.min(wanted, unitWanted), 40L), configs.longParam("TRAIN_BATCH_MAX"));
             Map<String, Long> balance = assets(account);
             for (var cost : unit.trainCost()) {
                 if (cost.amount() > 0) {
@@ -647,33 +901,49 @@ class G01ProductionReachabilityTest {
             }
             if (count > 0) {
                 long batch = count;
+                attempt(account, "training");
+                if (unit.tier() > 1) attempt(account, "higher-tier-training");
+                if (unit.type() != UnitType.INFANTRY) attempt(account, "other-type-training");
                 var trained = audit(account, "cost:train", () -> army.train(account.uid,
                         new TrainReq(rid(), unit.unitId(), batch)));
+                accepted(account, "training");
+                if (unit.tier() > 1) accepted(account, "higher-tier-training");
+                if (unit.type() != UnitType.INFANTRY) accepted(account, "other-type-training");
                 account.trained += trained.count();
                 account.declaredCosts.merge("train", amountMap(trained.cost()), G01ProductionReachabilityTest::sumAmounts);
                 if (trained.finishAt() <= deadline) {
                     advanceAndSettle(account, trained.finishAt());
                 }
+                if (audit(account, "army:training-readback", () -> army.list(account.uid)).units().stream()
+                        .anyMatch(row -> row.unitId().equals(unit.unitId()) && row.count() > unit.count())) {
+                    observed(account, "training");
+                    if (unit.tier() > 1) observed(account, "higher-tier-training");
+                    if (unit.type() != UnitType.INFANTRY) observed(account, "other-type-training");
+                }
             } else {
-                block(account, "train-resources", "ordinary iron/grain cannot afford one unlocked infantry");
+                unavailable(account, "training", "actual resources cannot afford one selected unlocked unit");
             }
+        } else {
+            unavailable(account, "training", "declared tier/type quotas, actual capacity, unlocks or queue prevent training");
         }
     }
 
     private static UnitView selectTrainingUnit(List<UnitView> units) {
-        return units.stream().filter(row -> row.unlocked() && row.tier() == 1 && row.training() == 0)
-                .filter(row -> row.unitId().equals("unit_infantry_t1")).findFirst().orElse(null);
+        return units.stream().filter(row -> row.unlocked() && row.training() == 0)
+                .min(Comparator.comparingLong((UnitView row) -> row.count() + row.wounded())
+                        .thenComparing(Comparator.comparingInt(UnitView::tier).reversed())
+                        .thenComparing(UnitView::unitId)).orElse(null);
     }
 
     private boolean huntOnce(Account account, long deadline) {
         ArmyListResp view = audit(account, "army:list", () -> army.list(account.uid));
-        if (account.hero == null || view.hospital().treating() || !marches.findByPlayerId(account.uid).isEmpty()) {
+        if (account.marchHeroes.isEmpty() || view.hospital().treating() || !marches.findByPlayerId(account.uid).isEmpty()) {
             block(account, "hunt-not-ready", "hero, treatment or an existing real march prevents a new hunt");
             return false;
         }
-        List<MarchUnit> selectedUnits = selectMarchUnits(view.units(), account.strategy.troopTarget());
-        if (selectedUnits.isEmpty()) {
-            block(account, "hunt-troops", "fewer than twenty trained infantry available");
+        List<MarchUnit> selectedUnits = selectMarchUnits(view.units(), Math.min(account.strategy.troopTarget(), view.troopCap()));
+        if (selectedUnits.stream().mapToLong(MarchUnit::count).sum() < 20) {
+            block(account, "hunt-troops", "fewer than twenty actual trained units available");
             return false;
         }
         UnitView unit = view.units().stream().filter(row -> row.unitId().equals(selectedUnits.get(0).unitId()))
@@ -701,9 +971,11 @@ class G01ProductionReachabilityTest {
         WorldEntity selected = target;
         Set<String> oldReports = new LinkedHashSet<>(account.seenReports);
         MarchResp sent;
+        if (selectedUnits.size() > 1) attempt(account, "multi-unit-deployment");
+        if (account.marchHeroes.size() > 1) attempt(account, "multi-hero");
         try {
             sent = audit(account, "march:attack", () -> marchService.send(account.uid, new MarchReq(rid(),
-                    selected.x(), selected.y(), selectedUnits, List.of(account.hero), MarchAction.ATTACK)));
+                    selected.x(), selected.y(), selectedUnits, account.marchHeroes, MarchAction.ATTACK)));
         } catch (BizException rejected) {
             if (rejected.errorCode() != ErrorCode.RATE_LIMITED && rejected.errorCode() != ErrorCode.RESOURCE_NOT_ENOUGH) {
                 throw rejected;
@@ -712,6 +984,16 @@ class G01ProductionReachabilityTest {
             return false;
         }
         account.attacks++;
+        if (selectedUnits.size() > 1) {
+            accepted(account, "multi-unit-deployment");
+            assertThat(sent.march().units()).containsExactlyInAnyOrderElementsOf(selectedUnits);
+            observed(account, "multi-unit-deployment");
+        }
+        if (account.marchHeroes.size() > 1) {
+            accepted(account, "multi-hero");
+            assertThat(sent.march().heroes()).containsExactlyElementsOf(account.marchHeroes);
+            observed(account, "multi-hero");
+        }
         account.seenTargets.add(selected.id());
         account.marchTargets.put(sent.march().marchId(), selected);
         if (sent.march().arriveAt() > deadline) {
@@ -730,8 +1012,16 @@ class G01ProductionReachabilityTest {
     }
 
     private static List<MarchUnit> selectMarchUnits(List<UnitView> units, long troopTarget) {
-        return units.stream().filter(row -> row.unitId().equals("unit_infantry_t1") && row.count() >= 20L)
-                .limit(1).map(row -> new MarchUnit(row.unitId(), Math.min(row.count(), troopTarget))).toList();
+        List<MarchUnit> selected = new ArrayList<>();
+        long remaining = Math.max(0, troopTarget);
+        for (UnitView row : units) {
+            long count = Math.min(row.count(), remaining);
+            if (count > 0) {
+                selected.add(new MarchUnit(row.unitId(), count));
+                remaining -= count;
+            }
+        }
+        return selected;
     }
 
     private List<WorldEntity> visibleMonsters(Account account) {
@@ -752,63 +1042,75 @@ class G01ProductionReachabilityTest {
     }
 
     private boolean scoutNextArea(Account account, UnitView unit, long deadline) {
-        int size = (int) configs.longParam("WORLD_SIZE");
-        int chunk = (int) configs.longParam("WORLD_CHUNK_SIZE");
-        ScoutSelection selection = selectScoutDestination(scoutCandidates(size, chunk), account.scoutIndex,
-                world.homeOf(account.uid), account.viewCenters);
-        account.scoutIndex = selection.nextIndex();
-        Coord destination = selection.destination();
-        if (destination == null) {
-            block(account, "bounded-exploration", "twenty-five real scout destinations already considered");
+        if (unit.count() < 1 || !marches.findByPlayerId(account.uid).isEmpty()) {
+            unavailable(account, "scout", "no available actual scout unit or another march is still active");
             return false;
         }
-        int x = destination.x();
-        int y = destination.y();
-        MarchResp sent;
-        try {
-            sent = audit(account, "march:scout", () -> marchService.send(account.uid, new MarchReq(rid(), x, y,
-                    List.of(new MarchUnit(unit.unitId(), 1)), List.of(), MarchAction.SCOUT)));
-        } catch (BizException rejected) {
-            if (rejected.errorCode() != ErrorCode.WORLD_TARGET_INVALID) {
-                throw rejected;
+        for (int attemptIndex = 0; attemptIndex < MAX_SCOUT_ATTEMPTS; attemptIndex++) {
+            if (clock.nowMillis() >= deadline) {
+                unavailable(account, "scout", "ordinary session time exhausted before dispatch");
+                return false;
             }
-            block(account, "scout-target-rejected", rejected.getMessage());
+            ScoutSelection selection = selectScoutDestination(account.scoutCandidates, account.scoutIndex,
+                    world.homeOf(account.uid), account.viewCenters);
+            account.scoutIndex = selection.nextIndex();
+            Coord destination = selection.destination();
+            if (destination == null) {
+                unavailable(account, "scout", "all " + account.scoutCandidates.size() + " unique world chunk candidates considered");
+                return false;
+            }
+            MarchResp sent;
+            attempt(account, "scout");
+            try {
+                sent = audit(account, "march:scout", () -> marchService.send(account.uid, new MarchReq(rid(),
+                        destination.x(), destination.y(), List.of(new MarchUnit(unit.unitId(), 1)), List.of(), MarchAction.SCOUT)));
+            } catch (BizException rejected) {
+                if (rejected.errorCode() != ErrorCode.WORLD_TARGET_INVALID) throw rejected;
+                account.scoutRejected++;
+                unavailable(account, "scout", "production target rejected " + rejected.getMessage());
+                continue;
+            }
+            accepted(account, "scout");
+            account.scouts++;
+            account.scoutIds.add(sent.march().marchId());
+            account.viewCenters.add(destination);
+            if (sent.march().arriveAt() > deadline) {
+                unavailable(account, "scout", "accepted outbound scout remains beyond this session deadline");
+                return false;
+            }
+            advanceAndSettle(account, sent.march().arriveAt());
+            var returning = marches.findById(sent.march().marchId());
+            if (returning.isPresent() && returning.get().returnArriveAt() != null && returning.get().returnArriveAt() <= deadline) {
+                advanceAndSettle(account, returning.get().returnArriveAt());
+                return true;
+            }
+            unavailable(account, "scout", "accepted scout return remains beyond this session deadline");
             return false;
         }
-        account.scouts++;
-        account.viewCenters.add(destination);
-        if (sent.march().arriveAt() > deadline) {
-            block(account, "scout-session-budget", "outbound scout consumes the remaining session");
-            return false;
-        }
-        advanceAndSettle(account, sent.march().arriveAt());
-        var returning = marches.findById(sent.march().marchId());
-        if (returning.isPresent() && returning.get().returnArriveAt() != null && returning.get().returnArriveAt() <= deadline) {
-            advanceAndSettle(account, returning.get().returnArriveAt());
-            return true;
-        }
-        block(account, "scout-return-budget", "scout return remains a real pending march");
+        unavailable(account, "scout", "bounded production target-request budget consumed, candidates remain");
         return false;
     }
 
     private static List<Coord> scoutCandidates(int size, int chunk) {
         List<Coord> candidates = new ArrayList<>();
-        for (int step = 0; step < 25; step++) {
-            int x = Math.max(0, Math.min(size - 1, size / 2 + (step % 5 - 2) * chunk));
-            int y = Math.max(0, Math.min(size - 1, size / 2 + (step / 5 - 2) * chunk));
-            candidates.add(Coord.of(x, y));
+        if (size <= 0 || chunk <= 0) throw new IllegalArgumentException("positive world and chunk sizes required");
+        for (int originY = 0; originY < size; originY += chunk) {
+            for (int originX = 0; originX < size; originX += chunk) {
+                candidates.add(Coord.of(Math.min(size - 1, originX + chunk / 2),
+                        Math.min(size - 1, originY + chunk / 2)));
+            }
         }
         return candidates;
     }
 
     private static ScoutSelection selectScoutDestination(List<Coord> candidates, int cursor,
                                                          Coord home, List<Coord> visited) {
-        if (candidates.isEmpty()) {
-            return new ScoutSelection(null, cursor);
+        int next = Math.max(0, Math.min(cursor, candidates.size()));
+        while (next < candidates.size()) {
+            Coord candidate = candidates.get(next++);
+            if (!candidate.equals(home) && !visited.contains(candidate)) return new ScoutSelection(candidate, next);
         }
-        Coord candidate = candidates.get(cursor % candidates.size());
-        Coord selected = candidate.equals(home) || visited.contains(candidate) ? null : candidate;
-        return new ScoutSelection(selected, cursor + 1);
+        return new ScoutSelection(null, next);
     }
 
     private void advanceAndSettle(Account account, long time) {
@@ -820,9 +1122,14 @@ class G01ProductionReachabilityTest {
         Map<String, Long> beforeTroops = new LinkedHashMap<>();
         Map<String, Long> beforeWounded = new LinkedHashMap<>();
         Map<String, WorldEntity> dueTargets = new LinkedHashMap<>();
+        Map<String, Map<String, March.Snapshot>> beforeScouts = new LinkedHashMap<>();
         for (Account account : accounts) {
             beforeTroops.put(account.uid, accountedTroops(account));
             beforeWounded.put(account.uid, armies.findByPlayerId(account.uid).map(ArmyState::totalWounded).orElse(0L));
+            Map<String, March.Snapshot> scouts = new LinkedHashMap<>();
+            marches.findByPlayerId(account.uid).stream().filter(march -> march.action() == March.Action.SCOUT)
+                    .forEach(march -> scouts.put(march.id(), march.snapshot()));
+            beforeScouts.put(account.uid, scouts);
             for (March march : marches.findByPlayerId(account.uid)) {
                 if (march.status() == March.Status.MARCHING && march.action() == March.Action.ATTACK
                         && march.arriveAt() <= clock.nowMillis()) {
@@ -835,6 +1142,20 @@ class G01ProductionReachabilityTest {
         // processDue drains the shared due queue. Audit every existing account, including offline owners.
         audit(actor, "march:process-due", () -> marchService.processDue(actor.uid, clock.nowMillis()));
         for (Account account : accounts) {
+            beforeScouts.get(account.uid).forEach((id, previous) -> {
+                var current = marches.findById(id);
+                if (previous.status() == March.Status.MARCHING && previous.arriveAt() <= clock.nowMillis()
+                        && (current.isEmpty() || current.get().status() == March.Status.RETURNING)) {
+                    if (account.arrivedScoutIds.add(id)) {
+                        observed(account, "scout");
+                        event("scout-arrived", fields("strategy", account.strategy.name(), "marchId", id,
+                                "destination", previous.to(), "scheduledArrival", previous.arriveAt()));
+                    }
+                }
+                if (current.isEmpty() && account.returnedScoutIds.add(id)) {
+                    event("scout-returned", fields("strategy", account.strategy.name(), "marchId", id));
+                }
+            });
             long actualDead = beforeTroops.get(account.uid) - accountedTroops(account);
             assertThat(actualDead).as("due processing cannot mint soldiers").isGreaterThanOrEqualTo(0L);
             var newReports = reports.reportsOf(account.uid).stream()
@@ -881,16 +1202,18 @@ class G01ProductionReachabilityTest {
 
     private <T> T audit(Account actor, String operation, Supplier<T> action) {
         Map<String, Map<String, Long>> before = new LinkedHashMap<>();
+        Map<String, Map<String, Long>> beforeItems = new LinkedHashMap<>();
         accounts.forEach(account -> before.put(account.uid, assets(account)));
+        accounts.forEach(account -> beforeItems.put(account.uid, itemCounts(account)));
         T receipt;
         try {
             receipt = action.get();
         } catch (RuntimeException failure) {
-            recordChanges(actor, operation, before, fields("status", "rejected", "error", failure.getClass().getSimpleName(),
+            recordChanges(actor, operation, before, beforeItems, fields("status", "rejected", "error", failure.getClass().getSimpleName(),
                     "detail", failure.getMessage()));
             throw failure;
         }
-        recordChanges(actor, operation, before, fields("status", "accepted", "receipt", safeReceipt(receipt)));
+        recordChanges(actor, operation, before, beforeItems, fields("status", "accepted", "receipt", safeReceipt(receipt)));
         return receipt;
     }
 
@@ -903,8 +1226,9 @@ class G01ProductionReachabilityTest {
     }
 
     private void recordChanges(Account actor, String operation, Map<String, Map<String, Long>> before,
-                               Map<String, Object> outcome) {
+                               Map<String, Map<String, Long>> beforeItems, Map<String, Object> outcome) {
         List<Object> changes = new ArrayList<>();
+        List<Object> itemChanges = new ArrayList<>();
         for (Account account : accounts) {
             Map<String, Long> after = assets(account);
             Map<String, Long> delta = new LinkedHashMap<>();
@@ -924,8 +1248,23 @@ class G01ProductionReachabilityTest {
             if (!delta.isEmpty()) {
                 changes.add(fields("strategy", account.strategy.name(), "delta", delta, "after", after));
             }
+            Map<String, Long> afterItems = itemCounts(account);
+            Map<String, Long> itemDelta = new LinkedHashMap<>();
+            Set<String> itemIds = new LinkedHashSet<>(beforeItems.get(account.uid).keySet());
+            itemIds.addAll(afterItems.keySet());
+            for (String itemId : itemIds) {
+                long difference = afterItems.getOrDefault(itemId, 0L) - beforeItems.get(account.uid).getOrDefault(itemId, 0L);
+                if (difference != 0) {
+                    itemDelta.put(itemId, difference);
+                    (difference > 0 ? account.itemsCredited : account.itemsDebited)
+                            .merge(itemId, Math.abs(difference), Math::addExact);
+                }
+                assertThat(afterItems.getOrDefault(itemId, 0L)).as("nonnegative bag count " + itemId).isGreaterThanOrEqualTo(0L);
+            }
+            if (!itemDelta.isEmpty()) itemChanges.add(fields("strategy", account.strategy.name(), "delta", itemDelta, "after", afterItems));
         }
-        event("request", fields("strategy", actor.strategy.name(), "operation", operation, "outcome", outcome, "assetChanges", changes));
+        event("request", fields("strategy", actor.strategy.name(), "operation", operation, "outcome", outcome,
+                "assetChanges", changes, "itemChanges", itemChanges));
     }
 
     private void assertConservation(Account account) {
@@ -937,11 +1276,47 @@ class G01ProductionReachabilityTest {
         }
         assertThat(account.initialTroops + account.trained).as(account.strategy.name() + " trained troop conservation")
                 .isEqualTo(accountedTroops(account) + account.actualDead);
+        Map<String, Long> items = itemCounts(account);
+        Set<String> itemIds = new LinkedHashSet<>(account.initialItems.keySet());
+        itemIds.addAll(account.itemsCredited.keySet());
+        itemIds.addAll(account.itemsDebited.keySet());
+        itemIds.addAll(items.keySet());
+        for (String item : itemIds) {
+            assertThat(account.initialItems.getOrDefault(item, 0L) + account.itemsCredited.getOrDefault(item, 0L)
+                    - account.itemsDebited.getOrDefault(item, 0L)).as(account.strategy.name() + " item ledger " + item)
+                    .isEqualTo(items.getOrDefault(item, 0L));
+        }
+    }
+
+    private void captureProfile(Account account) {
+        // Both readers settle production queues. Run and audit them inside the account's bounded session.
+        var armyView = audit(account, "profile:army", () -> army.list(account.uid));
+        var techView = audit(account, "profile:tech", () -> tech.list(account.uid));
+        var heroView = heroes.list(account.uid);
+        for (UnitView unit : armyView.units()) {
+            long actual = unit.count() + unit.wounded();
+            if (actual > account.observedUnits.getOrDefault(unit.unitId(), 0L)) {
+                observed(account, "training");
+                if (unit.tier() > 1) observed(account, "higher-tier-training");
+                if (unit.type() != UnitType.INFANTRY) observed(account, "other-type-training");
+            }
+            account.observedUnits.put(unit.unitId(), actual);
+        }
+        techView.techs().forEach(row -> {
+            if (row.level() > account.observedTech.getOrDefault(row.techId(), 0)) observed(account, "tech");
+            account.observedTech.put(row.techId(), row.level());
+        });
+        account.profile = fields("sourceRevision", System.getProperty("ironoath.g01.revision", "UNSPECIFIED"),
+                "configFingerprint", configs.fingerprint(), "capturedAt", clock.nowMillis(),
+                "heroes", heroView.heroes(), "lineups", heroView.lineups(), "fragments", heroView.fragments(),
+                "marchHeroes", List.copyOf(account.marchHeroes), "army", armyView,
+                "bag", bag.list(account.uid, null), "tech", techView,
+                "marches", marches.findByPlayerId(account.uid).stream().map(March::snapshot).toList());
     }
 
     private Map<String, Object> snapshot(Account account) {
         var state = armies.findByPlayerId(account.uid);
-        return fields("day", Math.min(day, 180), "asOf", clock.nowMillis(), "lastActiveDay", account.lastActiveDay,
+        Map<String, Object> result = fields("day", Math.min(day, 180), "asOf", clock.nowMillis(), "lastActiveDay", account.lastActiveDay,
                 "lastSessionAt", account.lastSessionAt, "sessions", account.sessions,
                 "cityLevel", save(account).cityLevel(), "cityTarget", account.strategy.cityTarget(),
                 "cityTargetReached", save(account).cityLevel() >= account.strategy.cityTarget(),
@@ -959,15 +1334,32 @@ class G01ProductionReachabilityTest {
                 "monsterTargetReached", account.highestWin >= account.strategy.monsterTarget(),
                 "scouts", account.scouts, "helped", account.helps,
                 "uniqueAttackTargets", account.seenTargets.size(), "consumedFiniteTargets", account.consumedTargets.size(),
-                "visibleMonsterSamples", account.visibleSamples, "blockers", new LinkedHashMap<>(account.blockers));
+                "visibleMonsterSamples", account.visibleSamples, "blockers", new LinkedHashMap<>(account.blockers),
+                "itemLedger", fields("initial", new LinkedHashMap<>(account.initialItems),
+                        "credited", new LinkedHashMap<>(account.itemsCredited), "debited", new LinkedHashMap<>(account.itemsDebited)),
+                "exploration", fields("candidateCount", account.scoutCandidates.size(), "nextCandidate", account.scoutIndex,
+                        "allCandidatesConsidered", account.scoutIndex == account.scoutCandidates.size(),
+                        "dispatched", account.scoutIds.size(), "arrived", account.arrivedScoutIds.size(),
+                        "returned", account.returnedScoutIds.size(), "targetRejected", account.scoutRejected,
+                        "explorationRewardsClaimed", account.explorationClaims,
+                        "viewCenters", List.copyOf(account.viewCenters), "visionBasis", "send prelight and actual arrival recorded separately"),
+                "consumption", fields("actualIronGoldSpent", account.ironGoldSpent, "ironUsed", account.ironUsed,
+                        "pendingIronItem", account.pendingIronItem, "pendingIronCount", account.pendingIronCount,
+                        "useReceipt", account.ironUseReceipt, "actualGachaDraws", account.gachaDraws),
+                "capabilities", capabilities(account));
+        result.putAll(account.profile);
+        return result;
     }
 
     private Map<String, Object> summary(Account account) {
+        List<String> unverified = new ArrayList<>(List.of("full-source gold income", "mature starting roster",
+                "real-player retention", "WeChat and Mongo persistence", "all activity target reachability"));
+        CAPABILITIES.stream().filter(name -> account.observed.getOrDefault(name, 0L) == 0)
+                .forEach(name -> unverified.add("capability not observed: " + name));
         return fields("strategy", account.strategy, "uid", account.uid, "milestones", account.snapshots,
                 "final", snapshot(account), "goldClassification",
                 "permanent level and quest operation keys, recurring daily/weekly quests and activity keys, purchase debits retained separately",
-                "unverified", List.of("full-source gold income", "mature starting roster", "hero growth and higher-tier army strategy",
-                        "real-player retention", "WeChat and Mongo persistence", "all activity target reachability"));
+                "unverified", unverified);
     }
 
     private PlayerSave save(Account account) {
@@ -978,6 +1370,45 @@ class G01ProductionReachabilityTest {
         Map<String, Long> values = new LinkedHashMap<>();
         save(account).resources().forEach((type, resource) -> values.put(type, resource.current()));
         return values;
+    }
+
+    private Map<String, Long> itemCounts(Account account) {
+        Map<String, Long> result = new LinkedHashMap<>();
+        bag.list(account.uid, null).items().forEach(row -> result.put(row.itemId(), row.count()));
+        return result;
+    }
+
+    private void attempt(Account account, String name) {
+        account.attempted.merge(name, 1L, Math::addExact);
+    }
+
+    private void accepted(Account account, String name) {
+        account.accepted.merge(name, 1L, Math::addExact);
+    }
+
+    private void observed(Account account, String name) {
+        account.observed.merge(name, 1L, Math::addExact);
+    }
+
+    private void unavailable(Account account, String name, String reason) {
+        account.unavailable.computeIfAbsent(name, ignored -> new LinkedHashMap<>()).merge(reason, 1L, Math::addExact);
+        block(account, name, reason);
+    }
+
+    private Map<String, Object> capabilities(Account account) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        for (String name : CAPABILITIES) {
+            Map<String, Long> reasons = new LinkedHashMap<>(account.unavailable.getOrDefault(name, Map.of()));
+            if (account.observed.getOrDefault(name, 0L) == 0 && reasons.isEmpty()) {
+                reasons.put(account.strategy.cityTarget() == 1 ? "login-only strategy does not schedule this action"
+                        : "no eligible production candidate observed within declared prerequisites and action budgets", 1L);
+            }
+            result.put(name, fields("attempted", account.attempted.getOrDefault(name, 0L),
+                    "accepted", account.accepted.getOrDefault(name, 0L), "observed", account.observed.getOrDefault(name, 0L),
+                    "unavailableReasons", reasons,
+                    "observationsCount", "successful readback or receipt observations, including later queue completion"));
+        }
+        return result;
     }
 
     private long accountedTroops(Account account) {
@@ -1037,6 +1468,9 @@ class G01ProductionReachabilityTest {
         private final String uid;
         private final String device;
         private final Map<String, Long> initial = new LinkedHashMap<>();
+        private final Map<String, Long> initialItems = new LinkedHashMap<>();
+        private final Map<String, Long> itemsCredited = new LinkedHashMap<>();
+        private final Map<String, Long> itemsDebited = new LinkedHashMap<>();
         private final Map<String, Long> credited = new LinkedHashMap<>();
         private final Map<String, Long> debited = new LinkedHashMap<>();
         private final Map<String, Long> goldByOperation = new LinkedHashMap<>();
@@ -1047,8 +1481,27 @@ class G01ProductionReachabilityTest {
         private final Set<String> seenTargets = new LinkedHashSet<>();
         private final Set<String> consumedTargets = new LinkedHashSet<>();
         private final List<Coord> viewCenters = new ArrayList<>();
+        private final List<Coord> scoutCandidates = new ArrayList<>();
+        private final Set<String> scoutIds = new LinkedHashSet<>();
+        private final Set<String> arrivedScoutIds = new LinkedHashSet<>();
+        private final Set<String> returnedScoutIds = new LinkedHashSet<>();
         private final Map<String, WorldEntity> marchTargets = new LinkedHashMap<>();
-        private String hero;
+        private final Map<String, Long> attempted = new LinkedHashMap<>();
+        private final Map<String, Long> accepted = new LinkedHashMap<>();
+        private final Map<String, Long> observed = new LinkedHashMap<>();
+        private final Map<String, Map<String, Long>> unavailable = new LinkedHashMap<>();
+        private final Map<String, Long> observedUnits = new LinkedHashMap<>();
+        private final Map<String, Integer> observedTech = new LinkedHashMap<>();
+        private Map<String, Object> profile = Map.of();
+        private List<String> marchHeroes = List.of();
+        private String pendingIronItem;
+        private long pendingIronCount;
+        private long ironGoldSpent;
+        private boolean ironUsed;
+        private Object ironUseReceipt;
+        private int gachaDraws;
+        private long scoutRejected;
+        private long explorationClaims;
         private int sessions;
         private int lastActiveDay;
         private long lastSessionAt;
