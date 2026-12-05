@@ -1191,13 +1191,15 @@ const ROUTES: Record<string, unknown> = {
     results: [], totalRewards: [], staminaCost: 6, staminaCharged: 6,
     // executed 故意小于请求的 10：视图那条「只扫了 7 次」的解释要靠它
     executed: 3,
-    progress: { stageId: 's1', stars: 3, bestRounds: 2, clearedAt: 1, sweepCount: 3 },
+    progress: { stageId: 's1', stars: 3, cleared: true, noLoss: true, withinRounds: true,
+      bestRounds: 2, clearedAt: 1, sweepCount: 3 },
     serverNow: SERVER_NOW,
   },
   '/stage/challenge': {
     reportId: 'r1', stars: { cleared: true, noLoss: true, withinRounds: true, total: 3 },
     starsEarned: 3, newBest: true, rewards: [], losses: [], staminaCost: 6,
-    staminaCharged: 6, progress: { stageId: 's1', stars: 3, bestRounds: 2, clearedAt: 1, sweepCount: 0 },
+    staminaCharged: 6, progress: { stageId: 's1', stars: 3, cleared: true, noLoss: true, withinRounds: true,
+      bestRounds: 2, clearedAt: 1, sweepCount: 0 },
     serverNow: SERVER_NOW,
   },
   '/social/help': { helped: 1, skipped: 0, helpRemainingToday: 5, pendingHelps: 0, speedupGranted: 0, serverNow: SERVER_NOW },

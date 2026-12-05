@@ -22,6 +22,7 @@ import com.ironoath.web.dto.generated.ChallengeStageReq;
 import com.ironoath.web.dto.generated.ChallengeStageResp;
 import com.ironoath.web.dto.generated.PlayerInitReq;
 import com.ironoath.web.dto.generated.StageEntry;
+import com.ironoath.web.dto.generated.StageProgressView;
 import com.ironoath.web.dto.generated.StageUnit;
 import com.ironoath.web.dto.generated.SweepReq;
 import com.ironoath.web.dto.generated.SweepResp;
@@ -45,6 +46,7 @@ import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
@@ -133,6 +135,7 @@ class StageEndpointTest {
                 .as("限时三星：压倒性兵力应当在上限回合内取胜").isTrue();
         assertThat(won.stars().total()).as("三星应当全部拿到").isEqualTo(3);
         assertThat(won.progress().stars()).isEqualTo(3);
+        assertHistoryConditions(won.progress(), true, true, true);
         assertThat(won.starsEarned()).isEqualTo(3);
         // 损失行是**直接画给玩家看**的：客户端没有 unit 表数据（B00 铁律），服务端不给名字，
         // 界面就只能印 `unit_infantry_t1 −1` —— #255 建筑名 / #268 资源名 / #278 技能名 /
@@ -191,6 +194,7 @@ class StageEndpointTest {
                 .filter(entry -> entry.stageId().equals(STAGE_1)).findFirst().orElseThrow();
         assertThat(before.attempted()).as("真正没打过的关卡").isFalse();
         assertThat(before.progress().stars()).isZero();
+        assertHistoryConditions(before.progress(), false, false, false);
 
         ChallengeStageResp lost = stageAppService.challenge(playerId,
                 new ChallengeStageReq(newRequestId(), STAGE_1,
@@ -198,6 +202,7 @@ class StageEndpointTest {
         assertThat(lost.stars().cleared()).as("夹具必须真的输：1 兵打第一关").isFalse();
         assertThat(lost.starsEarned()).isZero();
         assertThat(lost.progress().stars()).isZero();
+        assertHistoryConditions(lost.progress(), false, false, false);
 
         List<StageEntry> entries = stageAppService.list(playerId).stages();
         StageEntry failed = entries.stream().filter(entry -> entry.stageId().equals(STAGE_1))
@@ -230,11 +235,85 @@ class StageEndpointTest {
                         List.of(new StageUnit(UNIT, 1L)), List.of()));
         assertThat(lost.stars().cleared()).as("重试必须真的输，不能再跑一场胜利").isFalse();
         assertThat(lost.starsEarned()).isZero();
+        assertThat(lost.stars().noLoss()).isFalse();
+        assertThat(lost.stars().withinRounds()).isFalse();
+        assertHistoryConditions(lost.progress(), true, true, true);
         StageEntry retried = stageAppService.list(playerId).stages().stream()
                 .filter(entry -> entry.stageId().equals(STAGE_1)).findFirst().orElseThrow();
         assertThat(retried.attempted()).isTrue();
         assertThat(retried.progress()).as("最好成绩所有字段都保留，而非只保总星数")
                 .isEqualTo(won.progress());
+    }
+
+    @Test
+    @DisplayName("历史二星保留独立条件，通关加无损与通关加限时不能混为同一种成绩")
+    void historicalTwoStarConditionsAreIndependent() {
+        for (boolean noLoss : List.of(false, true)) {
+            String playerId = newPlayer();
+            stageAppService.list(playerId);
+            var progress = progressRepo.findByPlayerId(playerId).orElseThrow();
+            int rounds = (int) stageOf(STAGE_1).roundLimit() + (noLoss ? 1 : 0);
+            // 本用例显式构造两种已持久化历史，验证下发映射，不以随机战果构造二星前提。
+            progress.recordResult(STAGE_1, true, noLoss, !noLoss, rounds, 1_700_000_000_000L);
+            progressRepo.save(playerId, progress, progress.version());
+
+            StageEntry entry = stageAppService.list(playerId).stages().stream()
+                    .filter(row -> row.stageId().equals(STAGE_1)).findFirst().orElseThrow();
+            assertThat(entry.attempted()).isTrue();
+            assertThat(entry.progress().stars()).isEqualTo(2);
+            assertHistoryConditions(entry.progress(), true, noLoss, !noLoss);
+        }
+    }
+
+    @Test
+    @DisplayName("不同挑战分别达成无损和限时，历史条件按 OR 累计为三星")
+    void historicalConditionsAccumulateAcrossAttempts() {
+        String playerId = newPlayer();
+        stageAppService.list(playerId);
+        var progress = progressRepo.findByPlayerId(playerId).orElseThrow();
+        int limit = (int) stageOf(STAGE_1).roundLimit();
+        long firstClear = 1_700_000_000_000L;
+        assertThat(progress.recordResult(STAGE_1, true, false, true, limit, firstClear)).isEqualTo(2);
+        progressRepo.save(playerId, progress, progress.version());
+        StageEntry first = stageAppService.list(playerId).stages().stream()
+                .filter(row -> row.stageId().equals(STAGE_1)).findFirst().orElseThrow();
+        assertHistoryConditions(first.progress(), true, false, true);
+
+        progress = progressRepo.findByPlayerId(playerId).orElseThrow();
+        assertThat(progress.recordResult(STAGE_1, true, true, false, limit + 1, firstClear + 1)).isEqualTo(2);
+        progressRepo.save(playerId, progress, progress.version());
+        StageEntry accumulated = stageAppService.list(playerId).stages().stream()
+                .filter(row -> row.stageId().equals(STAGE_1)).findFirst().orElseThrow();
+        assertThat(accumulated.progress().stars()).isEqualTo(3);
+        assertHistoryConditions(accumulated.progress(), true, true, true);
+        assertThat(accumulated.progress().bestRounds()).isEqualTo(limit);
+        assertThat(accumulated.progress().clearedAt()).isEqualTo(firstClear);
+    }
+
+    @Test
+    @DisplayName("列表、挑战与扫荡 HTTP 响应均下发历史条件布尔值")
+    void allStageRoutesPublishHistoricalConditions() {
+        String playerId = newPlayer();
+        giveTroops(playerId, Map.of(UNIT, 50_000L));
+        giveHospital(playerId, 5);
+        JsonNode before = getData("/stage/list", playerId).path("stages");
+        for (JsonNode entry : before) {
+            assertJsonConditions(entry.path("progress"), false, false, false);
+        }
+        assertThat(before.size()).as("必须实际检查列表行，不能空集合通过").isPositive();
+
+        JsonNode challenged = postData("/stage/challenge", playerId,
+                new ChallengeStageReq(newRequestId(), STAGE_1,
+                        List.of(new StageUnit(UNIT, 50_000L)), List.of()));
+        assertThat(challenged.path("stars").path("total").asInt()).isEqualTo(3);
+        assertJsonConditions(challenged.path("progress"), true, true, true);
+
+        JsonNode swept = postData("/stage/sweep", playerId, new SweepReq(newRequestId(), STAGE_1, 1));
+        assertThat(swept.path("executed").asInt()).isEqualTo(1);
+        assertJsonConditions(swept.path("progress"), true, true, true);
+        StageEntry listed = stageAppService.list(playerId).stages().stream()
+                .filter(row -> row.stageId().equals(STAGE_1)).findFirst().orElseThrow();
+        assertHistoryConditions(listed.progress(), true, true, true);
     }
 
     @Test
@@ -471,6 +550,23 @@ class StageEndpointTest {
 
     // ---------- 夹具 ----------
 
+    private static void assertHistoryConditions(StageProgressView progress,
+                                                boolean cleared, boolean noLoss, boolean withinRounds) {
+        assertThat(progress.cleared()).isEqualTo(cleared);
+        assertThat(progress.noLoss()).isEqualTo(noLoss);
+        assertThat(progress.withinRounds()).isEqualTo(withinRounds);
+    }
+
+    private static void assertJsonConditions(JsonNode progress,
+                                             boolean cleared, boolean noLoss, boolean withinRounds) {
+        for (var condition : Map.of("cleared", cleared, "noLoss", noLoss,
+                "withinRounds", withinRounds).entrySet()) {
+            JsonNode field = progress.path(condition.getKey());
+            assertThat(field.isBoolean()).as("历史条件 %s 必须作为 boolean 下发", condition.getKey()).isTrue();
+            assertThat(field.booleanValue()).isEqualTo(condition.getValue());
+        }
+    }
+
     /** 把某关的进度直接写成三星，用于测试扫荡这条路径本身（不依赖战斗能否真的无损）。 */
     private void forceThreeStars(String playerId, String stageId) {
         var progress = progressRepo.findByPlayerId(playerId).orElseThrow();
@@ -623,6 +719,18 @@ class StageEndpointTest {
         headers.setContentType(MediaType.APPLICATION_JSON);
         ResponseEntity<String> response = http.postForEntity("http://127.0.0.1:" + serverPort + path,
                 new HttpEntity<>(JsonUtils.toJson(request), headers), String.class);
+        assertThat(response.getStatusCode().value()).as("HTTP 路由应返回 200：%s", response.getBody()).isEqualTo(200);
+        JsonNode root = JsonUtils.readTree(response.getBody());
+        assertThat(root.path("code").isIntegralNumber()).as("成功回执必须包含整数业务码：%s", root).isTrue();
+        assertThat(root.path("code").asInt()).as("接口应返回业务成功 envelope：%s", root).isZero();
+        return root.path("data");
+    }
+
+    private JsonNode getData(String path, String playerId) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("X-Player-Id", playerId);
+        ResponseEntity<String> response = http.exchange("http://127.0.0.1:" + serverPort + path,
+                HttpMethod.GET, new HttpEntity<>(headers), String.class);
         assertThat(response.getStatusCode().value()).as("HTTP 路由应返回 200：%s", response.getBody()).isEqualTo(200);
         JsonNode root = JsonUtils.readTree(response.getBody());
         assertThat(root.path("code").isIntegralNumber()).as("成功回执必须包含整数业务码：%s", root).isTrue();

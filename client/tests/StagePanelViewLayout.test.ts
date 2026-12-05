@@ -95,7 +95,8 @@ function setup(height: number): Harness {
   stage.attach({ stamina: 110, serverNow: 1, stages: Array.from({ length: 10 }, (_, i) => ({
     stageId: 'stage_' + i, chapterId: 'chapter_01', stageNo: i + 1, name: '边境哨站' + i,
     staminaCost: 1, roundLimit: 6, unitRestriction: 'NONE', bossMechanic: 'NONE', unlocked: true,
-    lockedReason: null, attempted: false, progress: { stageId: 'stage_' + i, stars: 0, bestRounds: 0, clearedAt: 0, sweepCount: 0 },
+    lockedReason: null, attempted: false, progress: { stageId: 'stage_' + i, stars: 0,
+      cleared: false, noLoss: false, withinRounds: false, bestRounds: 0, clearedAt: 0, sweepCount: 0 },
   })) })
   return stage
 }

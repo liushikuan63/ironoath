@@ -713,9 +713,11 @@ public class StageAppService {
         return new StageStars(cleared, cleared && noLoss, cleared && withinRounds, total);
     }
 
+    /** 三个响应共用历史映射。条件来自域记录的跨次累计，单次结算仍从本次 Attempt 组装。 */
     private static com.ironoath.web.dto.generated.StageProgressView view(
             String stageId, StageProgress.Record record) {
         return new com.ironoath.web.dto.generated.StageProgressView(stageId, record.stars(),
+                record.cleared(), record.noLoss(), record.withinRounds(),
                 record.bestRounds(), record.clearedAt(), record.sweepCount());
     }
 

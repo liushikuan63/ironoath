@@ -22,8 +22,11 @@ import type {
   BossMechanic, ChallengeStageResp, StageEntry, StageListResp, StageReward, SweepResp, UnitRestriction,
 } from '../assets/scripts/net/generated/StageProtocol'
 
-function progress(stars: number, bestRounds: number, clearedAt: number): StageEntry['progress'] {
-  return { stageId: 'stage_01_01', stars, bestRounds, clearedAt, sweepCount: 0 }
+function progress(stars: number, bestRounds: number, clearedAt: number,
+  conditions: Pick<StageEntry['progress'], 'cleared' | 'noLoss' | 'withinRounds'> = {
+    cleared: false, noLoss: false, withinRounds: false,
+  }): StageEntry['progress'] {
+  return { stageId: 'stage_01_01', stars, ...conditions, bestRounds, clearedAt, sweepCount: 0 }
 }
 
 function entry(overrides: Partial<StageEntry> = {}): StageEntry {
@@ -62,7 +65,7 @@ function challengeResp(overrides: Partial<ChallengeStageResp> = {}): ChallengeSt
     losses: [{ unitId: 'unit_infantry_t1', name: '重步兵', count: 3 }],
     staminaCost: 6,
     staminaCharged: 6,
-    progress: progress(2, 5, 1700000000000),
+    progress: progress(2, 5, 1700000000000, { cleared: true, noLoss: false, withinRounds: true }),
     serverNow: 1700000000000,
     ...overrides,
   }
@@ -79,7 +82,7 @@ function sweepResp(executed: number, overrides: Partial<SweepResp> = {}): SweepR
     staminaCost: 6 * executed,
     staminaCharged: 6 * executed,
     executed,
-    progress: progress(2, 5, 1700000000000),
+    progress: progress(3, 5, 1700000000000, { cleared: true, noLoss: true, withinRounds: true }),
     serverNow: 1700000000000,
     ...overrides,
   }
@@ -110,22 +113,61 @@ test('「未挑战」「打过但 0 星」「N 星」三态必须能区分', () 
   const failed = buildStageRow(entry({ attempted: true, progress: progress(0, 0, 0) }))
   assert.notEqual(never.starText, failed.starText)
   assert.notEqual(never.conditionText, failed.conditionText)
+  assert.equal(never.conditionText, '三星条件：通关 / 无损 / 限时')
+  assert.match(failed.conditionText, /✗通关 ✗无损 ✗限时/)
 })
 
-test('星数一律取服务端下发的总数，不从三个布尔值反推、也不从总数反推达成情况', () => {
-  // 2 星可能是「通关 + 限时」而没有无损。列表页拿不到三个布尔值（StageProgressView 只有 stars），
-  // 所以它绝不能声称知道差的是哪一条
+test('两种二星历史按服务端条件分别展示，不能从总数反推缺哪颗星', () => {
+  for (const conditions of [
+    { cleared: true, noLoss: false, withinRounds: true },
+    { cleared: true, noLoss: true, withinRounds: false },
+  ]) {
+    const row = buildStageRow(entry({
+      attempted: true,
+      progress: progress(2, 5, 1700000000000, conditions),
+      roundLimit: 8,
+    }))
+    assert.equal(row.starText, '2 星')
+    assert.match(row.conditionText, /已得 2\/3 星/)
+    assert.ok(row.conditionText.includes(starConditionText(
+      conditions.cleared, conditions.noLoss, conditions.withinRounds)))
+    assert.match(row.conditionText, /历史最少 5 回合/)
+    assert.match(row.conditionText, /上限 8 回合/)
+  }
+})
+
+test('星数取服务端总数，条件只用于展示，不在客户端重新计星', () => {
+  // 故意让总数与布尔值不一致，展示层仍分别信任两个服务端字段，不自行纠正。
   const row = buildStageRow(entry({
     attempted: true,
-    progress: progress(2, 5, 1700000000000),
-    roundLimit: 8,
+    progress: progress(2, 5, 1700000000000, { cleared: true, noLoss: true, withinRounds: true }),
   }))
+  assert.equal(row.starText, '2 星')
   assert.match(row.conditionText, /已得 2\/3 星/)
-  assert.match(row.conditionText, /历史最少 5 回合/)
-  assert.match(row.conditionText, /上限 8 回合/)
-  assert.doesNotMatch(row.conditionText, /无损/, '列表页不得声称知道无损这一条达成没有')
-  assert.doesNotMatch(row.conditionText, /[✓✗]/, '打勾打叉只在有布尔值可用的结算页出现')
+  assert.match(row.conditionText, /✓通关 ✓无损 ✓限时/)
 })
+
+for (const field of ['cleared', 'noLoss', 'withinRounds'] as const) {
+  for (const invalid of ['missing', undefined, null] as const) {
+    test(`历史条件 ${field}=${String(invalid)} 时整组回退旧总星说明`, () => {
+      const legacy: Record<string, unknown> = {
+        ...progress(2, 5, 1700000000000, { cleared: true, noLoss: false, withinRounds: true }),
+      }
+      if (invalid === 'missing') {
+        delete legacy[field]
+      } else {
+        legacy[field] = invalid
+      }
+      const row = buildStageRow(entry({
+        attempted: true,
+        progress: legacy as unknown as StageEntry['progress'],
+      }))
+      assert.equal(row.starText, '2 星')
+      assert.equal(row.conditionText, '已得 2/3 星 · 历史最少 5 回合 · 上限 8 回合')
+      assert.doesNotMatch(row.conditionText, /[✓✗]/)
+    })
+  }
+}
 
 test('结算页有三个布尔值，逐条打勾；三条互相独立，不从总数推', () => {
   // 通关 + 限时，但没有无损 ⇒ total=2。若按 total>=2 反推「无损达成」就会给出假消息
@@ -137,6 +179,18 @@ test('结算页有三个布尔值，逐条打勾；三条互相独立，不从�
     stars: { cleared: true, noLoss: false, withinRounds: true, total: 2 },
   }))
   assert.equal(summary.conditionText, '✓通关 ✗无损 ✓限时')
+})
+
+test('跨次累计的历史三星不覆盖本次二星或失败的条件', () => {
+  const history = progress(3, 5, 1700000000000, { cleared: true, noLoss: true, withinRounds: true })
+  for (const stars of [
+    { cleared: true, noLoss: false, withinRounds: true, total: 2 },
+    { cleared: false, noLoss: false, withinRounds: false, total: 0 },
+  ]) {
+    const summary = buildChallengeSummary(challengeResp({ progress: history, stars }))
+    assert.equal(summary.starsText, '3 星（历史最好）')
+    assert.equal(summary.conditionText, starConditionText(stars.cleared, stars.noLoss, stars.withinRounds))
+  }
 })
 
 // ---------- 解锁与门槛 ----------
