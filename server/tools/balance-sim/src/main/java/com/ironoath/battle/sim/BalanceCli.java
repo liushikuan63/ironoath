@@ -78,6 +78,8 @@ public final class BalanceCli {
                     "f2p-days",
                     "f2p-stages",
                     "f2p7d",
+                    "gold-economy",
+                    "gold-scenario",
                     "matrix",
                     "out-exponent",
                     "population",
@@ -125,6 +127,22 @@ public final class BalanceCli {
         warnUnknownSwitches(options);
         ConfigRegistry configs = ConfigRegistry.loadFromDirectory(
                 Path.of(options.getOrDefault("config", "contract/config")));
+        if (options.containsKey("gold-economy") && options.containsKey("gold-scenario")) {
+            throw new IllegalArgumentException("--gold-economy 与 --gold-scenario 只能选择一个");
+        }
+        if (options.containsKey("gold-economy")) {
+            new GoldEconomy(configs).printConditionalModels();
+            return;
+        }
+        if (options.containsKey("gold-scenario")) {
+            GoldEconomy economy = new GoldEconomy(configs);
+            try {
+                economy.printScenario(GoldEconomy.readScenario(Path.of(options.get("gold-scenario"))));
+            } catch (java.io.IOException exception) {
+                throw new IllegalArgumentException("无法读取金币情景文件", exception);
+            }
+            return;
+        }
         BattleParamsResolver resolver = new BattleParamsResolver(configs);
         BattleRules rules = resolver.rules();
         int tier = Integer.parseInt(options.getOrDefault("tier", "1"));
@@ -205,6 +223,8 @@ public final class BalanceCli {
         System.err.println("                            两个数**量纲不同**，别混用。");
             System.err.println();
             System.err.println("【其它】");
+            System.err.println("  --gold-economy                         按当前配置打印五类条件金币情景（胜利/领取为条件假设）");
+            System.err.println("  --gold-scenario=PATH                   重放 JSON 金币事件账本，输出分类净额与每日末余额");
             System.err.println("  --f2p-stages --terrain=... --cases=...   历史简化诊断（不构成 B09-4 验收）");
             System.err.println("  --determinism --runs=N --seed-base=N       同输入同输出的确定性自检");
             System.err.println("  --config=PATH                            指定配置目录（默认 contract/config）");

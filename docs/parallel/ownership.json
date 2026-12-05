@@ -53,6 +53,31 @@
     ]
   },
   "tasks": {
+    "G01": {
+      "title": "现行金币来源与消费离线模型",
+      "card": "docs/免费金币经济基线_G01.md",
+      "activation_dependencies": ["COORD在当前候选队列登记唯一写入者与基线"],
+      "existing_paths": [
+        "server/tools/balance-sim/src/main/java/com/ironoath/battle/sim/BalanceCli.java",
+        "docs/免费金币经济基线_G01.md"
+      ],
+      "proposed_new_paths": [
+        "server/tools/balance-sim/src/main/java/com/ironoath/battle/sim/GoldEconomy.java",
+        "server/tools/balance-sim/src/test/java/com/ironoath/battle/sim/GoldEconomyTest.java"
+      ],
+      "shared_change_requests": ["总台账与队列由COORD串行留档；不改生产数值、契约与玩家状态"]
+    },
+    "G07-DOCS": {
+      "title": "邮件附件恢复范围事实同步",
+      "card": "docs/免费金币与长期游玩设计.md",
+      "activation_dependencies": ["COORD在当前候选队列登记唯一写入者与基线"],
+      "existing_paths": [
+        "docs/免费金币与长期游玩设计.md",
+        "server/game-web/src/main/java/com/ironoath/web/mail/MailAppService.java"
+      ],
+      "proposed_new_paths": [],
+      "shared_change_requests": ["不改邮件生产逻辑；总台账与队列由COORD串行留档"]
+    },
     "A": {
       "title": "国战奖分恢复与成员有效时长分摊",
       "card": "docs/parallel/A-war-awards.md",
