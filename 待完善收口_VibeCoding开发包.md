@@ -9373,3 +9373,6 @@ TEST_EXIT=0
 
 
 | #2608 G01死亡统计避免重复累计医院溢出 | 本格量具修复与fixture原子提交 | RED1条1失败，GREEN14条fixture全过且0失败错误跳过；固定7死亡含5溢出，旧值12修正为7 | D:/tmp/ironoath-reported-dead-evidence-20261206/red-01、green-01；生产统计调用同一helper，G01设计同步字段语义 | 原真实180日记录未出现overflow大于0，本格为明确fixture分支验证。B09同day7及新合法成长策略仍待运行 |
+
+
+| #2609 手动选将真实流程量具准备 | 本格新增真实UI探针原子提交 | Node20语法检查0；外置runner的AST、50必需检查唯一性、可信Job helper字节及patch重建已核，当前尚未运行真实流程 | D:/tmp/ironoath-manual-heroes-runtime-prep-20261206；probe覆盖7人三页、主副顺序、短屏真实拖动、SCOUT回切及两次非空派遣，finally保留输入冻结和端口释放 | 下一步完整门和新产物冻结后实跑，9图需逐张查看。自有dev memory与ops获将fixture，普通1x获将、微信原生和实际侦察派遣边界保留 |
