@@ -3,7 +3,6 @@ package com.ironoath.web.service;
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
 import com.ironoath.common.log.TraceContext;
-import com.ironoath.common.num.FixedPoint;
 import com.ironoath.common.time.TimeService;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.ConfigException;
@@ -178,10 +177,10 @@ public class GachaAppService {
             if (candidates.isEmpty()) {
                 continue;
             }
-            // UP 武将在自己那一档单列，占该档的 upShare；其余同档武将平分剩下的部分。
+            // UP 武将在自己那一档单列，综合份额包含强保；其余同档武将平分剩下的部分。
             // 这样面板上每一行都是「抽到这个具体武将的概率」，加总恰好等于该档公示概率
             boolean isUpTier = tier == upTier;
-            long upShare = isUpTier ? FixedPoint.mul(tierRate, enginePool.upShareFixed()) : 0L;
+            long upShare = isUpTier ? GachaPoolFactory.disclosedUpRate(enginePool, tierRate) : 0L;
             long restRate = tierRate - upShare;
             int restCount = isUpTier ? candidates.size() - 1 : candidates.size();
             long each = restCount > 0 ? restRate / restCount : 0L;

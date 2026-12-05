@@ -9299,3 +9299,9 @@ TEST_EXIT=0
 | 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
 |---|---|---|---|---|
 | #2586 重复出征及手动选将真缺口 | 本格只读发现记录，后续按新基线分两格串行实现 | 已核B25手动兵种/数量/英雄及再次显式确认原裁决；AppRoot.confirmMarch仍发heroes空数组，repeatLastMarch直接POST且无在途/owner/session保护；网络已有同键自动重试及账号绑定，不能把REQUEST_DUPLICATED当成功回执 | B25_减负三件套.md对应S1c与④(b)；AppRoot.repeatLastMarch/confirmMarch/start；NetModule/GameApi生产路径 | 尚未实现；先重复确认、防重、账号归属与不明结果查回，再同新基线手动选将。SC1–3、G02及BOSS已有生产接线，旧索引需追注；资源摘要精确口径仍待裁，微信/性能实机未验 |
+
+### UP强保综合份额精确公示（2026-12-06）
+
+| 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
+|---|---|---|---|---|
+| #2587 UP综合公示计入强保并保留整数精度 | 本格原子提交，阶段门禁后批推 | 首红12跑5失败0错误0跳过，包含阈值1应300实0及默认应171实150。修复为档位综合率乘含强保的UP长期份额后统一向下取整，19条边界及两档各20万次真实引擎抽取通过；13类定向合计291/0/0/0，客户端1477全过；独立算术1434例零差异 | D:/tmp/ironoath-sgm-20261206-evidence/up-disclosure-red.log、targeted-green-02-summary.json、client-green-02.log；GachaPoolFactory.disclosedUpRate | 完整check/build/Cocos及新产物真后端探针待阶段收口；保留当前配置数值与抽取规则，微信真机与真实付款未验 |

@@ -168,7 +168,8 @@ class HeroGachaEndpointTest {
         assertThat(ups.get(0).heroId()).isEqualTo("hero_ssr_01");
         long ssrTier = resp.tierRates().stream()
                 .filter(t -> t.rarity().name().equals("SSR")).findFirst().orElseThrow().rateFixed();
-        assertThat(ups.get(0).rateFixed()).as("UP 占 SSR 档的 50%").isEqualTo(ssrTier / 2);
+        assertThat(ups.get(0).rateFixed()).as("50%基础份额加第三次强保，综合份额为4/7")
+                .isEqualTo(ssrTier * 4L / 7L);
     }
 
     // ---------- 抽卡链路 ----------

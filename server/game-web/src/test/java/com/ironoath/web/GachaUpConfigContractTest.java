@@ -36,6 +36,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -85,7 +86,7 @@ class GachaUpConfigContractTest {
             assertThat(cfg.upGuaranteeAfter()).isEqualTo(3L);
             assertThat(factory.pool(cfg).upShareFixed()).isEqualTo(cfg.upShare());
             assertThat(factory.pool(cfg).upGuaranteeAfter()).isEqualTo(cfg.upGuaranteeAfter());
-            assertDisclosure(configs, cfg, factory, id.equals(NEWBIE) ? Tier.SR : Tier.SSR);
+            assertDisclosure(configs, cfg, factory, id.equals(NEWBIE) ? Tier.SR : Tier.SSR, 4L, 7L);
         }
         GachaCfg standard = configs.get(GachaCfg.class, STANDARD);
         GachaEngine.Pool engine = factory.pool(standard);
@@ -104,6 +105,76 @@ class GachaUpConfigContractTest {
         return Stream.of(Arguments.of(LIMITED, Tier.SSR), Arguments.of(NEWBIE, Tier.SR));
     }
 
+    static Stream<Arguments> comprehensiveUpRates() {
+        return Stream.of(
+                Arguments.of("0.0001", 0L, 300L, 0L),
+                Arguments.of("0.0001", 1L, 300L, 300L),
+                Arguments.of("0.50", 3L, 300L, 171L),
+                Arguments.of("0.25", 4L, 300L, 109L),
+                Arguments.of("0.25", 4L, 174L, 63L),
+                Arguments.of("0.25", 4L, 175L, 64L),
+                Arguments.of("0.25", 4L, 176L, 64L),
+                Arguments.of("0.50", 3L, 7L, 4L),
+                Arguments.of("0.50", 13L, 8_191L, 4_096L),
+                Arguments.of("0.50", 14L, 10_000L, 5_000L),
+                Arguments.of("0.50", 2L, 3L, 2L),
+                Arguments.of("0.0001", 2L, 10_000L, 5_000L),
+                Arguments.of("0.0001", 3L, 10_000L, 3_333L),
+                Arguments.of("1", 3L, 300L, 300L),
+                Arguments.of("0.50", 3L, 0L, 0L),
+                Arguments.of("0.9999", 270_000L, 9_999L, 9_998L),
+                Arguments.of("0.0001", 269_999L, 10_000L, 1L),
+                Arguments.of("0.0001", 270_000L, 10_000L, 1L),
+                Arguments.of("0.0001", Long.MAX_VALUE, 300L, 0L));
+    }
+
+    @ParameterizedTest
+    @MethodSource("comprehensiveUpRates")
+    @DisplayName("逐武将综合公示包含强保，独立有理数反例覆盖舍入与极大阈值")
+    void individualDisclosureIncludesUpGuarantee(String share, long guarantee, long tierRate, long expected) {
+        ObjectNode table = gacha();
+        ObjectNode configured = row(table, LIMITED);
+        configured.put("upShare", share).put("upGuaranteeAfter", guarantee);
+        configured.put("ssrChance", java.math.BigDecimal.valueOf(tierRate, 4).toPlainString());
+        configured.put("srChance", "0").put("rChance", "0")
+                .put("nChance", java.math.BigDecimal.valueOf(10_000L - tierRate, 4).toPlainString());
+        ConfigRegistry configs = registry(table);
+        GachaCfg cfg = configs.get(GachaCfg.class, LIMITED);
+        GachaProbResp response = service(configs, new GachaPoolFactory(configs)).probability(LIMITED);
+        assertThat(response.items()).filteredOn(GachaProbItem::isUp).singleElement()
+                .extracting(GachaProbItem::rateFixed).isEqualTo(expected);
+        assertTierTotals(cfg, response);
+    }
+
+    @Test
+    @DisplayName("该档只有UP武将时，引擎回退与综合公示均把整个档位分给UP")
+    void onlyCandidateGetsTheWholeTier() {
+        ConfigRegistry configs = ConfigRegistry.loadFromJson(sourceTables);
+        GachaEngine.Pool original = new GachaPoolFactory(configs).pool(configs.get(GachaCfg.class, LIMITED));
+        Map<Tier, List<String>> heroes = new LinkedHashMap<>(original.heroesByTier());
+        heroes.put(Tier.SSR, List.of(original.upHeroId()));
+        GachaEngine.Pool single = new GachaEngine.Pool(original.poolId(), original.baseChances(),
+                original.ssrPity(), original.srPity(), heroes, original.upHeroId(), 1L, 0L);
+        assertThat(GachaPoolFactory.disclosedUpRate(single, 300L)).isEqualTo(300L);
+        assertThat(GachaEngine.draw(single, 42L, 10_000, new GachaEngine.Counters(0L, 0L, 0L)).draws())
+                .filteredOn(draw -> draw.tier() == Tier.SSR)
+                .allMatch(draw -> draw.heroId().equals(original.upHeroId()));
+    }
+
+    @ParameterizedTest
+    @MethodSource("upPools")
+    @DisplayName("默认50%及第三次强保的真实引擎长期UP份额接近4/7")
+    void actualEngineIncludesTheGuaranteeInItsUpShare(String id, Tier tier) {
+        ConfigRegistry configs = ConfigRegistry.loadFromJson(sourceTables);
+        GachaEngine.Pool pool = new GachaPoolFactory(configs).pool(configs.get(GachaCfg.class, id));
+        GachaEngine.Batch batch = GachaEngine.draw(pool, 42_424_242L, 200_000,
+                new GachaEngine.Counters(0L, 0L, 0L));
+        long tierCount = batch.draws().stream().filter(draw -> draw.tier() == tier).count();
+        long upCount = batch.draws().stream().filter(draw -> draw.heroId().equals(pool.upHeroId())).count();
+        assertThat(tierCount).isGreaterThan(1_000L);
+        assertThat(Math.abs(upCount * 7L - tierCount * 4L)).isLessThan(tierCount / 7L);
+    }
+
     @ParameterizedTest
     @MethodSource("upPools")
     @DisplayName("隔离 25%/4 配置同时驱动实际池与逐武将公示，UP 档位不写死 SSR")
@@ -117,7 +188,7 @@ class GachaUpConfigContractTest {
         assertThat(engine.upShareFixed()).isEqualTo(FixedPoint.parse("0.25"));
         assertThat(engine.upGuaranteeAfter()).isEqualTo(4L);
         assertThat(engine.upTier()).isEqualTo(tier);
-        assertDisclosure(configs, cfg, factory, tier);
+        assertDisclosure(configs, cfg, factory, tier, 64L, 175L);
     }
 
     @ParameterizedTest
@@ -241,13 +312,13 @@ class GachaUpConfigContractTest {
     }
 
     private static void assertDisclosure(ConfigRegistry configs, GachaCfg cfg,
-                                         GachaPoolFactory factory, Tier tier) {
+                                         GachaPoolFactory factory, Tier tier, long numerator, long denominator) {
         GachaProbResp response = service(configs, factory).probability(cfg.id());
         assertThat(response.items()).filteredOn(GachaProbItem::isUp).singleElement().satisfies(item -> {
             assertThat(item.heroId()).isEqualTo(cfg.upHeroId());
             assertThat(item.rarity().name()).isEqualTo(tier.name());
-            assertThat(item.rateFixed()).isEqualTo(FixedPoint.mul(
-                    GachaPoolFactory.disclosedRate(cfg, tier), cfg.upShare()));
+            assertThat(item.rateFixed()).isEqualTo(
+                    GachaPoolFactory.disclosedRate(cfg, tier) * numerator / denominator);
         });
         assertThat(response.pityRule().ssrUpGuarantee()).isEqualTo(cfg.upGuaranteeAfter());
         assertThat(response.disclosureText()).isEqualTo(cfg.disclosureText());
