@@ -1693,6 +1693,9 @@ interface Harness {
   /** 长连接实例。用例要靠它按下"服务端完成了握手"（见 {@link RecordingSocket}）。 */
   readonly sockets: RecordingSocket[]
   readonly store: Store
+  readonly net: NetModule
+  readonly session: GameSession
+  readonly timeSync: TimeSync
   readonly errors: Array<[string, string]>
   readonly blockedLoginMessages: readonly string[]
   readonly attached: string[]
@@ -1748,7 +1751,7 @@ test('教学读取失败使用既有错误回执，下一次打开重新读取�
 })
 
 function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolean, resourceTeaching?: boolean,
-  delay?: NetDeps['delay'] } = {}): Harness {
+  delay?: NetDeps['delay'], notifyNetwork?: NetDeps['notifyNetwork'] } = {}): Harness {
   resetWorld()
   const http = new RoutingHttp()
   const sockets: RecordingSocket[] = []
@@ -1783,6 +1786,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
       await options.delay?.(ms)
     },
     rng: Prng.of(1),
+    ...(options.notifyNetwork ? { notifyNetwork: options.notifyNetwork } : {}),
     newRequestId: () => `req-${++seq}`,
     newTraceId: () => `trace-${seq}`,
   }
@@ -2225,7 +2229,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
       }
     },
 
-    root, http, sockets, store, errors, attached, events, targets,
+    root, http, sockets, store, net, session, timeSync, errors, attached, events, targets,
   }
 }
 
@@ -6968,3 +6972,237 @@ for (const command of ['MARCH', 'SCOUT', 'SQUAD', 'ALLIANCE', 'NATION', 'JOIN'] 
     } finally { releaseLogin(); await pending; await login }
   })
 }
+
+
+/** 每份登录按 deviceId 持有自己的响应，释放后也不重新读取共享 overrides。 */
+function holdConcurrentLogin(h: Harness, deviceId: string, response: HttpResponse | Error) {
+  const post = h.http.post.bind(h.http)
+  let release!: () => void
+  let started!: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  const waiting = new Promise<void>(resolve => { started = resolve })
+  h.http.post = async (url, bodyText, headers = {}) => {
+    const parsed = new URL(url)
+    const body = JSON.parse(bodyText) as Record<string, unknown>
+    if (parsed.pathname !== '/player/init' || body.deviceId !== deviceId) {
+      return post(url, bodyText, headers)
+    }
+    h.http.calls.push({ method: 'POST', path: parsed.pathname, query: parsed.searchParams, body, headers })
+    started()
+    await gate
+    if (response instanceof Error) throw response
+    return response
+  }
+  return { waiting, release }
+}
+
+function concurrentLoginReply(kind: 'ok' | 'biz' | 'network', playerId: string,
+                              quantity: number): HttpResponse | Error {
+  if (kind === 'network') return new Error('concurrent-login-fixture-disconnect')
+  const serverNow = SERVER_NOW + quantity
+  const data = {
+    ...(ROUTES['/player/init'] as Record<string, unknown>),
+    playerId, profile: { nickName: playerId }, authToken: `concurrent-ticket-${playerId}`,
+    cityLevel: quantity, serverNow,
+    resources: { WOOD: { current: quantity, cap: 10000, protectedAmount: 0,
+      perHour: 0, lastSettle: serverNow } },
+  }
+  return { status: 200, bodyText: JSON.stringify({
+    code: kind === 'biz' ? 15013 : 0,
+    msg: kind === 'biz' ? '并发登录夹具的当前业务拒绝' : '成功',
+    detail: null, data: kind === 'biz' ? null : data, serverNow,
+  }) }
+}
+
+for (const currentKind of ['ok', 'biz', 'network'] as const) {
+  for (const obsoleteKind of ['ok', 'biz', 'network'] as const) {
+    test(`独立并发登录：B ${currentKind} 先完成，A ${obsoleteKind} 迟到不覆盖身份、在线与首屏`, async () => {
+      const signals: string[] = []
+      const h = harness({ notifyNetwork: signal => signals.push(signal.kind) })
+      const { gameBus } = await import('../assets/scripts/core/EventBus')
+      const players: string[] = []
+      const offReady = gameBus.on('playerReady', event => players.push(event.playerId))
+      const offNetwork = h.session.bindNetworkEvents()
+      const previous = holdConcurrentLogin(h, 'concurrent-device-A',
+        concurrentLoginReply(obsoleteKind, 'CONCURRENT_A', 101))
+      const current = holdConcurrentLogin(h, 'concurrent-device-B',
+        concurrentLoginReply(currentKind, 'CONCURRENT_B', 202))
+      const bResources = { WOOD: { current: 202, cap: 10000, protectedAmount: 0,
+        perHour: 0, lastSettle: SERVER_NOW + 202 } }
+      h.http.overrides.set('/city/list', {
+        ...(ROUTES['/city/list'] as Record<string, unknown>), resources: bResources,
+      })
+      const a = h.root.start('concurrent-device-A', '甲')
+      await previous.waiting
+      const b = h.root.start('concurrent-device-B', '乙')
+      await current.waiting
+      try {
+        assert.deepEqual(h.http.calls.map(call => call.body.deviceId),
+          ['concurrent-device-A', 'concurrent-device-B'], '两份 init 必须独立进入真实网络层')
+        assert.notEqual(h.http.calls[0]?.body.requestId, h.http.calls[1]?.body.requestId)
+        assert.equal(h.store.getState().playerId, null, 'A/B 均挂起时不提前换身份')
+        current.release()
+        assert.equal(await b, currentKind === 'ok', '仅当前 B 决定本次登录返回值')
+        assert.equal(h.store.getState().playerId, currentKind === 'ok' ? 'CONCURRENT_B' : null)
+        assert.equal(h.store.getState().online, currentKind !== 'biz', '保留当前登录既有在线语义')
+        assert.equal(h.net.isOnline(), currentKind !== 'network')
+        assert.deepEqual(players, currentKind === 'ok' ? ['CONCURRENT_B'] : [])
+        assert.equal(h.http.countOf('/city/list'), currentKind === 'ok' ? 1 : 0)
+        if (currentKind === 'ok') assert.deepEqual(h.store.getState().resources, bResources)
+        const state = h.store.getState()
+        const online = h.net.isOnline()
+        const samples = h.timeSync.acceptedSamples()
+        const offset = h.timeSync.offsetMs()
+        const calls = h.http.calls.length
+        const sockets = [...h.sockets]
+        const notices = [...signals]
+        const errors = [...h.errors]
+        const blocked = [...h.blockedLoginMessages]
+        previous.release()
+        assert.equal(await a, false, '旧 A 不返回成功，也不进入预取')
+        assert.equal(h.store.getState(), state, '迟到结果不能改写 Store 身份、资源、时钟或 online')
+        assert.equal(h.net.isOnline(), online, '迟到网错不能把 B 的网络状态设离线')
+        assert.equal(h.timeSync.acceptedSamples(), samples, '旧登录不采纳时钟样本')
+        assert.equal(h.timeSync.offsetMs(), offset)
+        assert.equal(h.http.calls.length, calls, '旧网错不得用 B 的身份重投 init，也不得预取')
+        assert.deepEqual(signals, notices, '过期回执不发 recovered/givenUp，不再退避')
+        assert.deepEqual(h.sockets, sockets, '旧登录不能创建第二条 socket')
+        assert.deepEqual(players, currentKind === 'ok' ? ['CONCURRENT_B'] : [])
+        assert.deepEqual(h.errors, errors, '旧拒绝或网错不盖掉当前登录提示')
+        assert.deepEqual(h.blockedLoginMessages, blocked)
+        for (const socket of h.sockets) {
+          const query = new URL(socket.url).searchParams
+          assert.equal(query.get('playerId'), 'CONCURRENT_B')
+          assert.equal(query.get('token'), 'concurrent-ticket-CONCURRENT_B')
+          socket.simulateOpen()
+          assert.equal((JSON.parse(socket.sent[0] ?? '{}') as Record<string, unknown>).playerId,
+            'CONCURRENT_B', '握手完成后的真实 bind 同样保持 B 身份')
+        }
+        const requestStart = h.http.calls.length
+        await h.root.refresh('army')
+        const reads = h.http.calls.slice(requestStart)
+        assert.ok(reads.length > 0, '通过生产 refresh 入口读回后续身份头')
+        for (const call of reads) {
+          assert.equal(call.headers['X-Player-Id'], currentKind === 'ok' ? 'CONCURRENT_B' : undefined)
+          assert.equal(call.headers.Authorization,
+            currentKind === 'ok' ? 'Bearer concurrent-ticket-CONCURRENT_B' : undefined)
+        }
+      } finally {
+        previous.release()
+        current.release()
+        await a
+        await b
+        offNetwork()
+        offReady()
+      }
+    })
+  }
+}
+
+for (const sameAccount of [false, true]) {
+  test(`直接 GameSession ${sameAccount ? '同 UID 同票据' : '不同 UID'} 登录只接收 B，旧 A 返回失效结果`, async () => {
+    const h = harness()
+    const latestPlayer = sameAccount ? 'SESSION_SHARED' : 'SESSION_B'
+    if (sameAccount) {
+      const seed = concurrentLoginReply('ok', latestPlayer, 10)
+      assert.ok(!(seed instanceof Error))
+      h.http.overrides.set('/player/init', (JSON.parse(seed.bodyText) as { data: unknown }).data)
+      assert.equal((await h.session.login('session-device-seed', '原账号')).kind, 'ok')
+      h.sockets[0]!.simulateOpen()
+    }
+    const { gameBus } = await import('../assets/scripts/core/EventBus')
+    const players: string[] = []
+    const offReady = gameBus.on('playerReady', event => players.push(event.playerId))
+    const offNetwork = h.session.bindNetworkEvents()
+    const previous = holdConcurrentLogin(h, 'session-device-A',
+      concurrentLoginReply('ok', sameAccount ? latestPlayer : 'SESSION_A', 101))
+    const current = holdConcurrentLogin(h, 'session-device-B', concurrentLoginReply('ok', latestPlayer, 202))
+    const a = h.session.login('session-device-A', '甲')
+    await previous.waiting
+    const b = h.session.login('session-device-B', '乙')
+    await current.waiting
+    try {
+      current.release()
+      assert.equal((await b).kind, 'ok')
+      const state = h.store.getState()
+      const samples = h.timeSync.acceptedSamples()
+      previous.release()
+      const obsolete = await a
+      assert.equal(obsolete.kind, 'network', '直接调用方也不能把过期成功当作当前登录')
+      if (obsolete.kind === 'network') assert.equal(obsolete.queued, false)
+      assert.equal(h.store.getState(), state)
+      assert.equal(h.timeSync.acceptedSamples(), samples)
+      assert.equal(h.net.isOnline(), true)
+      assert.deepEqual(players, [latestPlayer])
+      assert.equal(h.sockets.length, 1)
+      assert.equal(new URL(h.sockets[0]!.url).searchParams.get('playerId'), latestPlayer)
+      await h.root.refresh('army')
+      const read = h.http.calls.at(-1)
+      assert.equal(read?.headers['X-Player-Id'], latestPlayer)
+      assert.equal(read?.headers.Authorization, `Bearer concurrent-ticket-${latestPlayer}`)
+    } finally {
+      previous.release()
+      current.release()
+      await a
+      await b
+      offNetwork()
+      offReady()
+    }
+  })
+}
+
+test('AppRoot 双层登录失效后当前同 UID init 仍按原幂等键重试并正常完成', async () => {
+  const h = harness()
+  assert.equal(await h.root.start('same-account-seed', '君'), true)
+  const post = h.http.post.bind(h.http)
+  let attempts = 0
+  h.http.post = async (url, bodyText, headers = {}) => {
+    const parsed = new URL(url)
+    const body = JSON.parse(bodyText) as Record<string, unknown>
+    if (parsed.pathname === '/player/init' && body.deviceId === 'same-account-current' && ++attempts === 1) {
+      h.http.calls.push({ method: 'POST', path: parsed.pathname, query: parsed.searchParams, body, headers })
+      throw new Error('current-login-first-attempt-disconnect')
+    }
+    return post(url, bodyText, headers)
+  }
+  assert.equal(await h.root.start('same-account-current', '君'), true)
+  const calls = h.http.calls.filter(call => call.path === '/player/init'
+    && call.body.deviceId === 'same-account-current')
+  assert.equal(calls.length, 2, 'beginSession 与 GameSession 同步失效不取消当前 init 重试')
+  assert.equal(calls[0]?.body.requestId, calls[1]?.body.requestId)
+  assert.notEqual(calls[0]?.body.requestId, undefined)
+  for (const call of calls) {
+    assert.equal(call.headers['X-Player-Id'], 'P1')
+    assert.equal(call.headers.Authorization, 'Bearer session-token-1')
+  }
+  assert.equal(h.store.getState().playerId, 'P1')
+  assert.equal(h.net.isOnline(), true)
+})
+
+test('完整 AppRoot 登录开始仍保留未绑定原始 init 的重试与原幂等键', async () => {
+  let currentLogin: Promise<boolean> | null = null
+  const h = harness({ delay: async () => {
+    if (currentLogin === null) currentLogin = h.root.start('unbound-current-login', '乙')
+    await currentLogin
+  } })
+  const post = h.http.post.bind(h.http)
+  let attempts = 0
+  h.http.post = async (url, bodyText, headers = {}) => {
+    const parsed = new URL(url)
+    const body = JSON.parse(bodyText) as Record<string, unknown>
+    if (parsed.pathname === '/player/init' && body.deviceId === 'unbound-raw-init' && ++attempts === 1) {
+      h.http.calls.push({ method: 'POST', path: parsed.pathname, query: parsed.searchParams, body, headers })
+      throw new Error('unbound-init-first-attempt-disconnect')
+    }
+    return post(url, bodyText, headers)
+  }
+  const outcome = await h.net.post('/player/init', { deviceId: 'unbound-raw-init' }, { idempotent: true })
+  assert.equal(outcome.kind, 'ok', '原始未绑定请求保留既有重试语义')
+  assert.equal(await currentLogin, true)
+  const calls = h.http.calls.filter(call => call.path === '/player/init'
+    && call.body.deviceId === 'unbound-raw-init')
+  assert.equal(calls.length, 2)
+  assert.equal(calls[0]?.body.requestId, calls[1]?.body.requestId)
+  assert.notEqual(calls[0]?.body.requestId, undefined)
+  assert.equal(h.store.getState().playerId, 'P1')
+})
