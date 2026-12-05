@@ -5004,7 +5004,7 @@ test('V02-S1：给集结编队后确认 → POST /rally/join 带 rallyId 与承�
   assert.equal(sent?.body.rallyId, 'r-1', '带的是那一支集结的 id')
   assert.deepEqual(sent?.body.troops, [{ unitId: 'unit_infantry_t1', count: 30 }],
     '承诺的兵力来自编队勾选（形状与出征一致）')
-  assert.equal(sent?.body.heroes, null, '武将位留给服务端按加入顺序抢，客户端不预占')
+  assert.deepEqual(sent?.body.heroes, [], '空选择提交空候选名单，由服务端决定集结站位')
   assert.equal(h.lastRallies?.notice, '已加入集结：承诺的兵力已锁定')
   assert.equal(h.http.countOf('/rally/list') > 1, true, '成功之后重拉列表（人数变了）')
 })
@@ -6395,5 +6395,576 @@ for (const outcome of ['unknown', 'duplicated'] as const) {
     assert.equal(h.http.countOf('/world/march'), after, 'the unresolved dialog cannot send another intent')
     assert.ok(h.hintReceipts.some(text => /结果|确认|行军/.test(text)))
     assert.equal(h.hintReceipts.some(text => text.includes('repeat-private-intent')), false)
+  })
+}
+
+
+async function manualFlowDraftHarness(options: Parameters<typeof harness>[0] = {}) {
+  const h = harness(options)
+  await h.root.start('manual-owned-unit', '君')
+  h.http.overrides.set('/world/searchTargets', {
+    targets: [{ id: 'P9', name: '邻居', coord: { x: 60, y: 60 }, matchPower: 12,
+      powerRatio: 12000, distanceBand: 'NEAR', resourceHint: 'NORMAL', isShielded: false,
+      tyrannyLevel: null }],
+    selfMatchPower: 10, lowerBound: 5, upperBound: 20, serverNow: SERVER_NOW,
+  })
+  h.http.overrides.set('/army/list', ARMY_FOR_MARCH)
+  await h.root.refresh('army')
+  await h.root.searchTargets(64)
+  return h
+}
+
+test('加入编成取消后打开玩家城，确认必须走当前世界出征路径', async () => {
+  const h = await manualFlowDraftHarness()
+  await h.root.refresh('rallies')
+  await h.root.beginRallyCompose('r-1')
+  h.root.cancelMarchCompose()
+  h.root.beginMarchCompose('P9')
+  h.root.pickMarchUnit('unit_infantry_t1', 30)
+  await h.root.confirmMarch()
+  assert.equal(h.http.countOf('/world/march'), 1)
+  assert.equal(h.http.countOf('/rally/join'), 0, '取消后的旧集结路由必须失效')
+})
+
+test('加入编成遭业务拒绝后再次明确确认，仍提交当前集结加入意图', async () => {
+  const h = await manualFlowDraftHarness()
+  await h.root.refresh('rallies')
+  await h.root.beginRallyCompose('r-1')
+  h.root.pickMarchUnit('unit_infantry_t1', 30)
+  h.http.bizFailNext = { code: 6004, msg: '暂时不能加入', detail: '请调整承诺兵力' }
+  await h.root.confirmMarch()
+  assert.equal(h.lastCompose?.targetId, 'r-1')
+  await h.root.confirmMarch()
+  assert.equal(h.http.countOf('/rally/join'), 2)
+  assert.equal(h.http.countOf('/world/march'), 0, '业务拒绝仍保留加入语义')
+})
+
+
+const MANUAL_ROOT_HEROES = {
+  heroes: [
+    { heroId: 'manual-one', name: '第一武将' },
+    { heroId: 'manual-two', name: '第二武将' },
+    { heroId: 'manual-three', name: '第三武将' },
+  ], lineups: [], marchHeroLimit: 2, serverNow: SERVER_NOW,
+}
+
+async function selectedManualFlowHarness(options: Parameters<typeof harness>[0] = {}) {
+  const h = await manualFlowDraftHarness(options)
+  h.http.overrides.set('/hero/list', MANUAL_ROOT_HEROES)
+  await h.root.refresh('hero')
+  h.root.beginMarchCompose('P9')
+  h.root.pickMarchUnit('unit_infantry_t1', 30)
+  h.root.toggleMarchHero('manual-two')
+  h.root.toggleMarchHero('manual-one')
+  return h
+}
+
+type ManualCommand = 'MARCH' | 'SCOUT' | 'SQUAD' | 'ALLIANCE' | 'NATION' | 'JOIN'
+
+function manualCommandPath(command: ManualCommand): string {
+  if (command === 'MARCH') return '/world/march'
+  if (command === 'SCOUT') return '/world/scout'
+  if (command === 'JOIN') return '/rally/join'
+  return `/rally/${command.toLowerCase()}`
+}
+
+async function prepareManualCommand(h: Awaited<ReturnType<typeof selectedManualFlowHarness>>,
+                                    command: ManualCommand): Promise<void> {
+  if (command === 'JOIN') {
+    await h.root.refresh('rallies')
+    await h.root.beginRallyCompose('r-1')
+    h.root.pickMarchUnit('unit_infantry_t1', 30)
+    h.root.toggleMarchHero('manual-two')
+    h.root.toggleMarchHero('manual-one')
+  } else if (command === 'SCOUT') {
+    h.http.overrides.set('/world/scout', ROUTES['/world/march'])
+    h.root.toggleComposeScout()
+  } else if (command !== 'MARCH') {
+    h.http.overrides.set('/social/permissions', {
+      scope: 'ALLIANCE', role: 'LEADER', permissions: ['START_RALLY'], serverNow: SERVER_NOW,
+    })
+    h.http.overrides.set(manualCommandPath(command), { rally: rallyShape(), serverNow: SERVER_NOW })
+    await h.root.loadSocialGates()
+    await h.root.toggleComposeRally()
+    h.root.setComposeRallyScope(command)
+  }
+}
+
+for (const command of ['MARCH', 'SQUAD', 'ALLIANCE', 'NATION', 'JOIN'] as const) {
+  test(`手动选将 ${command} 确认沿真实写口提交有序英雄并清理当前草稿`, async () => {
+    const h = await selectedManualFlowHarness()
+    await prepareManualCommand(h, command)
+    assert.deepEqual(h.lastCompose?.heroes?.selectedIds, ['manual-two', 'manual-one'])
+    await h.root.confirmMarch()
+    const sent = h.http.calls.filter(call => call.path === manualCommandPath(command))
+    assert.equal(sent.length, 1)
+    assert.deepEqual(sent[0]?.body.heroes, ['manual-two', 'manual-one'])
+    assert.equal(h.lastCompose?.targetId, '')
+    assert.deepEqual(h.lastCompose?.heroes?.selectedIds, [])
+    assert.equal(h.http.countOf('/hero/lineup'), 0, '本次编成不写持久阵容预设')
+  })
+}
+
+test('手动名单在侦察切换中保留，侦察请求保持既有协议字段', async () => {
+  const h = await selectedManualFlowHarness()
+  h.root.toggleComposeScout()
+  assert.equal(h.lastCompose?.heroes?.applicable, false)
+  h.root.toggleMarchHero('manual-two')
+  h.root.setMarchPrimaryHero('manual-one')
+  assert.deepEqual(h.lastCompose?.heroes?.selectedIds, ['manual-two', 'manual-one'])
+  h.root.toggleComposeScout()
+  assert.equal(h.lastCompose?.heroes?.applicable, true)
+  assert.deepEqual(h.lastCompose?.heroes?.selectedIds, ['manual-two', 'manual-one'])
+  h.http.overrides.set('/world/scout', ROUTES['/world/march'])
+  h.root.toggleComposeScout()
+  await h.root.confirmMarch()
+  const sent = h.http.calls.find(call => call.path === '/world/scout')
+  assert.ok(sent)
+  assert.equal(Object.prototype.hasOwnProperty.call(sent.body, 'heroes'), false)
+  assert.deepEqual(h.lastCompose?.heroes?.selectedIds, [])
+})
+
+test('名册刷新移除已选者和上限下降时不裁名单，非空草稿禁止提交且仍能移除', async () => {
+  const h = await selectedManualFlowHarness()
+  h.http.overrides.set('/hero/list', { ...MANUAL_ROOT_HEROES,
+    heroes: [MANUAL_ROOT_HEROES.heroes[0]!], marchHeroLimit: 1 })
+  await h.root.refresh('hero')
+  assert.deepEqual(h.lastCompose?.heroes?.selectedIds, ['manual-two', 'manual-one'])
+  assert.equal(h.lastCompose?.compose.canSubmit, false)
+  await h.root.confirmMarch()
+  assert.equal(h.http.countOf('/world/march'), 0)
+  h.root.toggleMarchHero('manual-two')
+  assert.equal(h.lastCompose?.compose.canSubmit, true)
+  await h.root.confirmMarch()
+  assert.deepEqual(h.http.calls.find(call => call.path === '/world/march')?.body.heroes, ['manual-one'])
+})
+
+test('旧响应无上限时禁止增选，空名单保持出征兼容', async () => {
+  const h = await manualFlowDraftHarness()
+  h.root.beginMarchCompose('P9')
+  h.root.pickMarchUnit('unit_infantry_t1', 30)
+  h.root.toggleMarchHero('manual-one')
+  assert.deepEqual(h.lastCompose?.heroes?.selectedIds, [])
+  assert.equal(h.lastCompose?.heroes?.limit, null)
+  await h.root.confirmMarch()
+  assert.deepEqual(h.http.calls.find(call => call.path === '/world/march')?.body.heroes, [])
+})
+
+test('成功出征快照独立于后续本次草稿，重复确认保留原英雄顺序及新请求键', async () => {
+  const h = await selectedManualFlowHarness()
+  await h.root.confirmMarch()
+  const first = h.http.calls.find(call => call.path === '/world/march')!.body
+  h.root.beginMarchCompose('P9')
+  h.root.toggleMarchHero('manual-three')
+  h.root.setMarchPrimaryHero('manual-three')
+  await h.root.repeatLastMarch()
+  await h.root.confirmRepeatMarch()
+  const second = h.http.calls.filter(call => call.path === '/world/march').at(-1)!.body
+  assert.deepEqual(second.heroes, ['manual-two', 'manual-one'])
+  assert.deepEqual(second.units, first.units)
+  assert.notEqual(second.requestId, first.requestId)
+})
+
+for (const command of ['MARCH', 'SCOUT', 'SQUAD', 'ALLIANCE', 'NATION', 'JOIN'] as const) {
+  test(`${command} 提交中冻结全部编辑入口，共用 owner 锁阻止新编成发送`, async () => {
+    const h = await selectedManualFlowHarness()
+    await prepareManualCommand(h, command)
+    const path = manualCommandPath(command)
+    const release = h.http.hold(path)
+    const pending = h.root.confirmMarch()
+    try {
+      await new Promise<void>(resolve => setImmediate(resolve))
+      const before = h.lastCompose
+      h.root.pickMarchUnit('unit_infantry_t1', 1)
+      h.root.toggleMarchHero('manual-one')
+      h.root.setMarchPrimaryHero('manual-one')
+      h.root.toggleComposeScout()
+      await h.root.toggleComposeRally()
+      h.root.setComposeRallyScope('NATION')
+      h.root.adjustComposeRallyNumber('maxMembers', -1)
+      assert.equal(h.lastCompose, before, '提交中本次意图保持冻结')
+      h.root.cancelMarchCompose()
+      h.root.beginMarchCompose('P9')
+      h.root.pickMarchUnit('unit_infantry_t1', 15)
+      h.root.toggleMarchHero('manual-three')
+      const newDraft = h.lastCompose
+      const beforeMarch = h.http.countOf('/world/march')
+      await h.root.confirmMarch()
+      await h.root.repeatLastMarch()
+      assert.equal(h.http.countOf('/world/march'), beforeMarch)
+      assert.equal(h.http.countOf(path), 1)
+      h.resetHints()
+      const reads = h.http.calls.length
+      release()
+      await pending
+      assert.equal(h.lastCompose, newDraft, '旧回执不能清理同账号的新草稿')
+      assert.equal(h.hintReceipts.length, 0, '旧回执不能发布新草稿的提示')
+      assert.equal(h.http.calls.length, reads, '迟到回执不能刷新新意图')
+    } finally { release(); await pending }
+  })
+}
+
+for (const result of ['biz', 'network', 'duplicated'] as const) {
+  test(`加入集结 ${result} 迟到回执不改写同账号新目标及英雄`, async () => {
+    const h = await selectedManualFlowHarness()
+    await prepareManualCommand(h, 'JOIN')
+    const release = h.http.hold('/rally/join')
+    const post = h.http.post.bind(h.http)
+    h.http.post = async (url, body, headers) => {
+      const response = await post(url, body, headers)
+      if (new URL(url).pathname !== '/rally/join') return response
+      if (result === 'network') throw new Error('owned fixture lost response')
+      return { status: 200, bodyText: JSON.stringify({ code: result === 'duplicated' ? 1002 : 6004,
+        msg: '暂时不能加入', detail: null, data: null, serverNow: SERVER_NOW }) }
+    }
+    const pending = h.root.confirmMarch()
+    try {
+      await new Promise<void>(resolve => setImmediate(resolve))
+      h.root.cancelMarchCompose()
+      h.root.beginMarchCompose('P9')
+      h.root.toggleMarchHero('manual-three')
+      const before = h.lastCompose
+      h.resetHints()
+      release()
+      await pending
+      assert.equal(h.lastCompose, before)
+      assert.equal(h.hintReceipts.length, 0)
+    } finally { release(); await pending }
+  })
+}
+
+for (const cancel of ['cancel', 'new-target', 'relogin', 'ended'] as const) {
+  test(`慢加入入口遇到 ${cancel} 后不重新打开旧目标`, async () => {
+    const h = await manualFlowDraftHarness()
+    await h.root.refresh('rallies')
+    // 仅制造未就绪读前提，实际入口和传输均走生产代码。
+    Object.assign(h.root, { armyResp: null })
+    const release = h.http.hold('/army/list')
+    const pending = h.root.beginRallyCompose('r-1')
+    try {
+      await new Promise<void>(resolve => setImmediate(resolve))
+      if (cancel === 'cancel') h.root.cancelMarchCompose()
+      else if (cancel === 'new-target') {
+        await h.root.refresh('army')
+        h.root.beginMarchCompose('P9')
+      } else if (cancel === 'relogin') {
+        h.http.overrides.set('/player/init', { ...(ROUTES['/player/init'] as Record<string, unknown>),
+          playerId: 'MANUAL_NEW_OWNER' })
+        await h.root.start('manual-new-owner', '乙')
+      } else {
+        h.http.overrides.set('/rally/list', { rallies: [], serverNow: SERVER_NOW })
+        await h.root.refresh('rallies')
+      }
+      const before = h.lastCompose
+      release()
+      await pending
+      assert.equal(h.lastCompose, before)
+      assert.notEqual(h.lastCompose?.targetId, 'r-1')
+    } finally { release(); await pending }
+  })
+}
+
+test('登录开始立即清英雄名册和本次名单，旧英雄响应不能填入新登录', async () => {
+  const h = await selectedManualFlowHarness()
+  const releaseHero = h.http.hold('/hero/list')
+  const oldHero = h.root.refresh('hero')
+  await new Promise<void>(resolve => setImmediate(resolve))
+  const releaseLogin = h.http.hold('/player/init')
+  const login = h.root.start('manual-new-login', '乙')
+  try {
+    assert.deepEqual(h.lastCompose?.heroes?.selectedIds, [])
+    assert.equal(h.lastCompose?.heroes?.limit, null)
+    releaseHero()
+    await oldHero
+    assert.equal(h.lastCompose?.heroes?.limit, null)
+  } finally { releaseLogin(); releaseHero(); await login; await oldHero }
+})
+
+
+test('资源采集首次及重复均携带实际本次有序名单', async () => {
+  const h = await selectedManualFlowHarness()
+  initializeWorld({ worldSize: 512, chunkSize: 32, maxChunks: 9 }, 0, { x: 16, y: 16 })
+  feedViewport({ serverNow: SERVER_NOW, staleChunks: [], exploredChunks: ['0:0'], fogChunks: [],
+    chunks: [{ key: '0:0', version: 1, truncated: false, entities: [{
+      id: 'manual-resource', type: 'RESOURCE', x: 17, y: 16, level: null,
+      ownerName: null, allianceTag: null, marchStatus: null, resourceType: 'STONE', load: null,
+      displayName: null, terrainName: null,
+    }] }] })
+  try {
+    h.root.beginResourceMarchCompose('RESOURCE:manual-resource')
+    assert.deepEqual(h.lastCompose?.heroes?.selectedIds, [], '新目标从空名单开始')
+    h.root.toggleMarchHero('manual-two')
+    h.root.toggleMarchHero('manual-one')
+    h.root.pickMarchUnit('unit_infantry_t1', 30)
+    await h.root.confirmMarch()
+    await h.root.repeatLastMarch()
+    await h.root.confirmRepeatMarch()
+    const sent = h.http.calls.filter(call => call.path === '/world/march')
+    assert.equal(sent.length, 2)
+    for (const call of sent) {
+      assert.equal(call.body.action, 'GATHER')
+      assert.deepEqual(call.body.heroes, ['manual-two', 'manual-one'])
+    }
+  } finally { resetWorld() }
+})
+
+for (const command of ['SCOUT', 'SQUAD', 'ALLIANCE', 'NATION', 'JOIN'] as const) {
+  test(`${command} owner 锁跨 A-B-A 重登保留，B 可独立出征且迟到 A 不发布`, async () => {
+    const h = await selectedManualFlowHarness()
+    await prepareManualCommand(h, command)
+    const path = manualCommandPath(command)
+    const release = h.http.hold(path)
+    const pending = h.root.confirmMarch()
+    try {
+      await new Promise<void>(resolve => setImmediate(resolve))
+      const original = ROUTES['/player/init'] as Record<string, unknown>
+      h.http.overrides.set('/player/init', { ...original, playerId: 'MANUAL_B_OWNER' })
+      await h.root.start('manual-b-owner', '乙')
+      await h.root.searchTargets(64)
+      h.root.beginMarchCompose('P9')
+      h.root.pickMarchUnit('unit_infantry_t1', 10)
+      await h.root.confirmMarch()
+      assert.equal(h.http.countOf('/world/march'), 1, 'B 使用独立 owner 锁')
+      h.http.overrides.set('/player/init', { ...original })
+      await h.root.start('manual-a-owner', '甲')
+      await h.root.searchTargets(64)
+      h.root.beginMarchCompose('P9')
+      h.root.pickMarchUnit('unit_infantry_t1', 15)
+      h.root.toggleMarchHero('manual-three')
+      const draft = h.lastCompose
+      await h.root.confirmMarch()
+      assert.equal(h.http.countOf('/world/march'), 1, 'A 在途锁不能由重登释放')
+      h.resetHints()
+      const reads = h.http.calls.length
+      release()
+      await pending
+      assert.equal(h.lastCompose, draft)
+      assert.equal(h.hintReceipts.length, 0)
+      assert.equal(h.http.calls.length, reads)
+      await h.root.confirmMarch()
+      assert.equal(h.http.countOf('/world/march'), 2, '原请求 finally 正常释放 A 锁')
+    } finally { release(); await pending }
+  })
+}
+
+for (const command of ['MARCH', 'SCOUT', 'SQUAD', 'ALLIANCE', 'NATION', 'JOIN'] as const) {
+  for (const result of ['network', 'duplicated', 'retry-duplicated'] as const) {
+    test(`${command} ${result} 结果未知保留名单并只读查回，重复明确确认不换键重发`, async () => {
+      const h = await selectedManualFlowHarness()
+      await prepareManualCommand(h, command)
+      const path = manualCommandPath(command)
+      const post = h.http.post.bind(h.http)
+      let attempt = 0
+      h.http.post = async (url, body, headers) => {
+        const response = await post(url, body, headers)
+        if (new URL(url).pathname !== path) return response
+        attempt++
+        if (result === 'network' || (result === 'retry-duplicated' && attempt === 1)) {
+          throw new Error('owned fixture lost response')
+        }
+        return { status: 200, bodyText: JSON.stringify({ code: 1002, msg: '请求重复提交',
+          detail: 'manual-private-request-key', data: null, serverNow: SERVER_NOW }) }
+      }
+      const armyReads = h.http.countOf('/army/list')
+      const marchReads = h.http.countOf('/world/marches')
+      const rallyReads = h.http.countOf('/rally/list')
+      await h.root.confirmMarch()
+      const sent = h.http.countOf(path)
+      assert.equal(sent, result === 'network' ? 3 : result === 'retry-duplicated' ? 2 : 1)
+      const attempts = h.http.calls.filter(call => call.path === path)
+      assert.equal(new Set(attempts.map(call => call.body.requestId)).size, 1,
+        '真实 NetModule 退避始终重投同一次已冻结请求')
+      for (const call of attempts) {
+        if (command === 'SCOUT') assert.equal(Object.prototype.hasOwnProperty.call(call.body, 'heroes'), false)
+        else assert.deepEqual(call.body.heroes, ['manual-two', 'manual-one'])
+      }
+      assert.deepEqual(h.lastCompose?.heroes?.selectedIds, ['manual-two', 'manual-one'])
+      assert.equal(h.lastCompose?.compose.canSubmit, false)
+      assert.ok(h.http.countOf('/army/list') > armyReads)
+      assert.ok(h.http.countOf('/world/marches') > marchReads)
+      if (command !== 'MARCH' && command !== 'SCOUT') assert.ok(h.http.countOf('/rally/list') > rallyReads)
+      h.root.toggleMarchHero('manual-one')
+      h.root.pickMarchUnit('unit_infantry_t1', 1)
+      h.root.toggleComposeScout()
+      await h.root.toggleComposeRally()
+      await h.root.confirmMarch()
+      assert.equal(h.http.countOf(path), sent)
+      assert.deepEqual(h.lastCompose?.heroes?.selectedIds, ['manual-two', 'manual-one'])
+      assert.equal(h.hintReceipts.some(text => text.includes('manual-private-request-key')), false)
+    })
+  }
+}
+
+test('repeat 在途时打开新草稿使旧视图失效，完成后不覆盖同账号新草稿', async () => {
+  const h = await selectedManualFlowHarness()
+  await h.root.confirmMarch()
+  await h.root.repeatLastMarch()
+  const release = h.http.hold('/world/march')
+  const pending = h.root.confirmRepeatMarch()
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    h.root.beginMarchCompose('P9')
+    h.root.toggleMarchHero('manual-three')
+    const draft = h.lastCompose
+    h.resetHints()
+    const reads = h.http.calls.length
+    release()
+    await pending
+    assert.equal(h.lastCompose, draft)
+    assert.equal(h.hintReceipts.length, 0)
+    assert.equal(h.http.calls.length, reads)
+  } finally { release(); await pending }
+})
+
+test('已失效编成的政策读取不占用新意图，旧 finally 不清新 flight', async () => {
+  const h = await selectedManualFlowHarness()
+  h.http.overrides.set('/social/permissions', {
+    scope: 'ALLIANCE', role: 'LEADER', permissions: ['START_RALLY'], serverNow: SERVER_NOW,
+  })
+  const releaseOld = h.http.hold('/rally/policy')
+  const old = h.root.toggleComposeRally()
+  await new Promise<void>(resolve => setImmediate(resolve))
+  h.root.cancelMarchCompose()
+  h.root.beginMarchCompose('P9')
+  const releaseNew = h.http.hold('/rally/policy')
+  const pending = h.root.toggleComposeRally()
+  await new Promise<void>(resolve => setImmediate(resolve))
+  const draft = h.lastCompose
+  let shared: Promise<void> = Promise.resolve()
+  try {
+    assert.equal(h.http.countOf('/rally/policy'), 2, '新意图独立读取政策，不能借用失效 guard 的 flight')
+    releaseOld()
+    await old
+    assert.equal(h.lastCompose, draft, '旧政策不能重画当前编成')
+    shared = h.root.loadSocialGates()
+    assert.equal(h.http.countOf('/rally/policy'), 2, '旧 finally 不能清掉新 flight，活跃调用继续合并')
+    releaseNew()
+    await pending
+    await shared
+    h.root.setComposeRallyScope('ALLIANCE')
+    assert.deepEqual(h.lastCompose?.rallyNumbers?.map(row => row.value), [12, 30])
+  } finally { releaseOld(); releaseNew(); await old; await pending; await shared }
+})
+
+
+for (const exit of ['cancel', 'new-target'] as const) {
+  test(`政策共享后首个编成 ${exit} 失效，公共调用仍接收权限与政策`, async () => {
+    const h = await selectedManualFlowHarness()
+    h.http.overrides.set('/social/permissions', {
+      scope: 'ALLIANCE', role: 'LEADER', permissions: ['START_RALLY'], serverNow: SERVER_NOW,
+    })
+    h.http.overrides.set('/social/createPolicy', createPolicyBody())
+    const release = h.http.hold('/rally/policy')
+    const compose = h.root.toggleComposeRally()
+    await new Promise<void>(resolve => setImmediate(resolve))
+    const shared = h.root.loadSocialGates()
+    h.root.cancelMarchCompose()
+    if (exit === 'new-target') h.root.beginMarchCompose('P9')
+    try {
+      assert.equal(h.http.countOf('/rally/policy'), 1, '仍有效时加入的公共调用共享同一次读取')
+      release()
+      await compose
+      await shared
+      assert.equal(h.lastPermissions?.loaded, true, '存活的公共调用必须收到完整权限')
+      assert.equal(h.lastCompose?.targetId, exit === 'cancel' ? '' : 'P9')
+      assert.deepEqual(h.lastCompose?.heroes?.selectedIds, [], '迟到政策不恢复旧英雄草稿')
+      assert.equal(h.lastCompose?.mode, 'MARCH', '迟到政策不恢复已取消的集结模式')
+      if (exit === 'cancel') h.root.beginMarchCompose('P9')
+      await h.root.toggleComposeRally()
+      h.root.setComposeRallyScope('ALLIANCE')
+      assert.deepEqual(h.lastCompose?.rallyNumbers?.map(row => row.value), [12, 30])
+      assert.equal(h.http.countOf('/rally/policy'), 1, '公共调用应当已经接收政策，无需重新读取')
+    } finally { release(); await compose; await shared }
+  })
+}
+
+test('共享政策的全部调用者均失效时不发布权限或迟到重画', async () => {
+  const h = await selectedManualFlowHarness()
+  h.http.overrides.set('/social/permissions', permissionBody())
+  h.http.overrides.set('/social/createPolicy', createPolicyBody())
+  let firstCurrent = true
+  let secondCurrent = true
+  const release = h.http.hold('/rally/policy')
+  const first = h.root.loadSocialGates(() => firstCurrent)
+  const second = h.root.loadSocialGates(() => secondCurrent)
+  const permissions = h.lastPermissions
+  const compose = h.lastCompose
+  firstCurrent = false
+  secondCurrent = false
+  try {
+    release()
+    await first
+    await second
+    assert.equal(h.http.countOf('/rally/policy'), 1)
+    assert.equal(h.lastPermissions, permissions)
+    assert.equal(h.lastCompose, compose)
+  } finally { release(); await first; await second }
+})
+
+test('旧登录的公共政策 flight 迟到不发布，也不清除新登录的在途 flight', async () => {
+  const h = await selectedManualFlowHarness()
+  h.http.overrides.set('/social/permissions', permissionBody())
+  h.http.overrides.set('/social/createPolicy', createPolicyBody())
+  const releaseOld = h.http.hold('/rally/policy')
+  const old = h.root.loadSocialGates()
+  await new Promise<void>(resolve => setImmediate(resolve))
+  const releaseLogin = h.http.hold('/player/init')
+  const login = h.root.start('manual-policy-new-login', '乙')
+  let pending: Promise<void> = Promise.resolve()
+  let shared: Promise<void> = Promise.resolve()
+  let releaseNew = () => {}
+  try {
+    releaseLogin()
+    await login
+    releaseNew = h.http.hold('/rally/policy')
+    pending = h.root.loadSocialGates()
+    await new Promise<void>(resolve => setImmediate(resolve))
+    const permissions = h.lastPermissions
+    const compose = h.lastCompose
+    releaseOld()
+    await old
+    assert.equal(h.lastPermissions, permissions, '旧会话的公共 guard 也不能发布')
+    assert.equal(h.lastCompose, compose)
+    const calls = h.http.countOf('/rally/policy')
+    shared = h.root.loadSocialGates()
+    assert.equal(h.http.countOf('/rally/policy'), calls, '旧 finally 不清新会话的 flight')
+    releaseNew()
+    await pending
+    await shared
+    assert.equal(h.lastPermissions?.loaded, true)
+  } finally {
+    releaseOld(); releaseLogin(); releaseNew()
+    await old; await login; await pending; await shared
+  }
+})
+
+for (const command of ['MARCH', 'SCOUT', 'SQUAD', 'ALLIANCE', 'NATION', 'JOIN'] as const) {
+  test(`${command} 真实退避中开始登录，登录未返回时立即停止旧编成重投`, async () => {
+    let beginLogin = false
+    let login: Promise<boolean> | null = null
+    const h = await selectedManualFlowHarness({ delay: async () => {
+      if (beginLogin && login === null) login = h.root.start('manual-retry-login', '乙')
+    } })
+    await prepareManualCommand(h, command)
+    const originalPlayer = h.store.getState().playerId
+    const path = manualCommandPath(command)
+    const post = h.http.post.bind(h.http)
+    let attempts = 0
+    h.http.post = async (url, body, headers) => {
+      if (new URL(url).pathname === path && ++attempts === 1) {
+        throw new Error('manual retry before pending login')
+      }
+      return post(url, body, headers)
+    }
+    const releaseLogin = h.http.hold('/player/init')
+    beginLogin = true
+    const pending = h.root.confirmMarch()
+    try {
+      await pending
+      assert.notEqual(login, null, '必须真实进入 AppRoot.start 并挂起登录响应')
+      assert.equal(h.store.getState().playerId, originalPlayer, '登录尚未返回，Store 保留原身份')
+      assert.equal(attempts, 1, '登录开始即失效旧绑定请求，无须等待新身份成功写入')
+      assert.equal(h.lastCompose?.targetId, '')
+    } finally { releaseLogin(); await pending; await login }
   })
 }

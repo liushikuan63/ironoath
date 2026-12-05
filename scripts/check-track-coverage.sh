@@ -79,6 +79,9 @@ const SKIP = new Set([
   // 两处都打会把一次加入记成两次
   "beginRallyCompose",
   "pickMarchUnit",
+  // 随军武将选择与设主将只改本次草稿，派遣事件由 confirmMarch 按命令种类唯一记录。
+  "toggleMarchHero",
+  "setMarchPrimaryHero",
   "cancelMarchCompose",
   // 补兵开窗和取消只准备确认，不开启策略；唯一请求意图在 confirmAutoRefill 记 auto_train。
   "requestAutoRefill",

@@ -47,11 +47,12 @@ import type { ChatPanelData } from '../social/ChatPanel'
 import { buildRankBoard, buildRankSnapshotView } from '../power/RankBoard'
 import { buildStaminaBoard } from '../stage/StaminaBoard'
 import {
-  adjustRallyNumber, buildCompose, marchUnitsOf, rallyFormBlocked, rallyFormOf, rallyNumbersOf,
+  adjustRallyNumber, buildCompose, buildComposeHeroes, marchUnitsOf, rallyFormBlocked, rallyFormOf, rallyNumbersOf,
   rallySwitchBlocked, rallyTakesNumbers, rememberMarch, repeatBlockedReason, repeatConfirmation, setPick,
+  setComposePrimaryHero, toggleComposeHero,
 } from '../world/MarchCompose'
 import type {
-  ComposeView, MarchSpec, RallyField, RallyForm, RallyNumberRow, RallyScope, RallyScopeRow,
+  ComposeHeroesView, ComposeView, MarchSpec, RallyField, RallyForm, RallyNumberRow, RallyScope, RallyScopeRow,
   RepeatMarchConfirmationView,
 } from '../world/MarchCompose'
 import type { RankBoardView, RankSnapshotView, RankTabKey } from '../power/RankBoard'
@@ -111,7 +112,7 @@ import type { NationPolicyRoundView, WarCooldownsResp, WarStatusResp } from '../
 import { buildPolicyPanel } from '../nation/NationPolicyPanel'
 import type { PolicyPanel } from '../nation/NationPolicyPanel'
 import { gameBus } from '../../core/EventBus'
-import type { MarchUnit, SearchTargetsResp } from '../../net/generated/WorldProtocol'
+import type { MarchResp, SearchTargetsResp } from '../../net/generated/WorldProtocol'
 import { worldModel } from '../world/WorldContext'
 import { selectedVisibleMonster, selectedVisibleResource } from '../world/WorldViewModel'
 import { applyResourceNames, resourceName } from '../ui/ResourceNames'
@@ -154,7 +155,7 @@ import { buildAvatarFramePanel, wearBodyOf, wearResultText } from '../avatar/Ava
 import type { AvatarFramePanelView } from '../avatar/AvatarFramePanel'
 import type { AvatarFrameListResp } from '../../net/generated/Protocol'
 import type { BattlePassStatusResp, BattlePassTrack } from '../../net/generated/BattlePassProtocol'
-import type { RallyListResp } from '../../net/generated/SocialProtocol'
+import type { RallyListResp, RallyResp } from '../../net/generated/SocialProtocol'
 import { buildBattlePassPanel, claimBodyOf, claimResultText } from '../battlePass/BattlePassPanel'
 // 等级奖励（收口清单 #829）。`claimBodyOf` / `claimResultText` 与战令那两个同名，所以带域前缀引入 ——
 // 同名不同物是本仓反复出现过的形状（两个 remainTextOf 一个给词一个给空串），不给别名就会静默覆盖。
@@ -194,6 +195,8 @@ export interface MarchComposeView {
   readonly targetName: string
   readonly coordText: string
   readonly compose: ComposeView
+  /** 本次有序武将草稿，旧表现层可渐进接入。 */
+  readonly heroes?: ComposeHeroesView
   /** 提交失败/成功后的提示行；没有时为 null */
   readonly notice: string | null
   /** 正在提交（面板据此禁用确认键，防双击发两份） */
@@ -649,6 +652,9 @@ export class AppRoot {
   private composeTarget: { id: string; name: string; x: number; y: number; kind?: 'MONSTER' | 'RESOURCE' } | null = null
   /** 编成的勾选表（unitId → 数量）。**由本层持有**：面板重画时不能丢，也不该由表现层记 */
   private composePicks: Record<string, number> = {}
+  private composeHeroes: string[] = []
+  /** 慢加入入口在取消、新目标和登录开始时失效。 */
+  private composeOpenVersion = 0
   private composeNotice: string | null = null
   private composeSubmitting = false
   /** 最后一次**成功**出征的参数（裁决②(a)）；「再次出征」重发它 */
@@ -660,6 +666,7 @@ export class AppRoot {
     session: number
     target: NonNullable<AppRoot['composeTarget']>
     unresolved: boolean
+    completed: boolean
   } | null = null
   private repeatIntent: {
     owner: string
@@ -736,7 +743,7 @@ export class AppRoot {
   private permissions: PermissionState = EMPTY_PERMISSIONS
   private permissionsLoaded = false
   /** 正在飞的那一次权限拉取（并发调用共享同一份，见 loadSocialGates） */
-  private gatesFlight: Promise<void> | null = null
+  private gatesFlight: { session: number; callers: Array<() => boolean>; promise: Promise<void> } | null = null
   /** 创建小队/联盟的门槛与消耗（B26 S2），一份回两个层级；没读到就是 null（行上写「读取中」） */
   private createPolicy: SocialCreatePolicyResp | null = null
   /** 创建表单开着时的输入态（null = 没开）。打字只改这里，一条请求都不发。 */
@@ -914,6 +921,14 @@ export class AppRoot {
     this.composeSubmitting = false
     this.composeTarget = null
     this.composePicks = {}
+    this.composeHeroes = []
+    this.heroResp = null
+    this.composeOpenVersion++
+    this.composeRallyId = null
+    this.composeRally = false
+    this.composeScout = false
+    this.composeRallyScope = 'SQUAD'
+    this.rallyForm = null
     this.composeNotice = null
     if (hadCompose) this.deliverCompose()
     this.nickName = nickName
@@ -1046,7 +1061,8 @@ export class AppRoot {
     }
   }
 
-  private async refreshOne(key: PanelKey): Promise<void> {
+  private async refreshOne(key: PanelKey, current: () => boolean = () => true): Promise<void> {
+    if (!current()) return
     const offsetMs = this.timeSync.offsetMs()
     switch (key) {
       case 'city':
@@ -1063,12 +1079,18 @@ export class AppRoot {
           this.targets.army?.(r, offsetMs, this.lastTrain)
         })
         return
-      case 'hero':
-        this.deliver('hero', await this.api.heroList(), r => {
+      case 'hero': {
+        const owner = this.playerId
+        const session = this.refillSession
+        const outcome = await this.api.heroList()
+        if (!current() || owner !== this.playerId || session !== this.refillSession) return
+        this.deliver('hero', outcome, r => {
           this.heroResp = r
           this.targets.hero?.(r)
+          if (this.composeTarget !== null) this.deliverCompose()
         })
         return
+      }
       case 'bag':
         this.deliver('bag', await this.api.bagList(), r => {
           // 存一份给升级弹层用（V03-d）：它按 effectKind 筛候选，不额外发请求
@@ -1096,6 +1118,7 @@ export class AppRoot {
         return
       case 'social': {
         const summary = await this.api.socialSummary()
+        if (!current()) return
         if (summary.kind !== 'ok') {
           this.say('social', summary)
           return
@@ -1112,6 +1135,7 @@ export class AppRoot {
           this.clearMemberSync()
         } else {
           const sync = await this.api.allianceSync({ version: this.memberVersion, wantMembers: true })
+          if (!current()) return
           if (sync.kind === 'ok') {
             this.applyMemberDiff(sync.data)
           } else {
@@ -1120,6 +1144,7 @@ export class AppRoot {
         }
         // 互助列表与徽标由服务端同一次遍历给出，客户端只转手，不自己数
         const help = await this.api.socialHelpList()
+        if (!current()) return
         if (help.kind === 'ok') {
           this.helpRequests = help.data.requests
         } else {
@@ -1137,7 +1162,8 @@ export class AppRoot {
         // 挂在这里等于给每一个新玩家的首屏多加两条他还没点开的请求（实测：那条预算门从 14 变 15）。
         // 只在玩家真进过社交页之后，才跟着社交页一起刷（与上面的权限门同一条纪律）。
         if (this.socialVisited) {
-          await this.loadSocialDiscovery()
+          await this.loadSocialDiscovery(current)
+          if (!current()) return
         } else {
           this.deliverDiscovery(EMPTY_DISCOVERY, EMPTY_SQUAD_DISCOVERY)
         }
@@ -1148,7 +1174,8 @@ export class AppRoot {
         // 而一旦拉过，之后的每次 `refresh('social')`（踢人、捐献、退盟之后）都顺手刷新 ——
         // 职位变了权限就变了，缓存会让"刚刚被降职的人还能看到能点的按钮"。
         if (this.permissionsLoaded) {
-          await this.loadSocialGates()
+          await this.loadSocialGates(current)
+          if (!current()) return
         }
         if (degraded.length > 0) {
           this.targets.error?.('social', `${degraded.join('、')}，稍后会自动重试`)
@@ -2045,66 +2072,47 @@ export class AppRoot {
   }
 
   /**
-   * 交上去：把编好的队伍作为**加入集结的承诺兵力**（服务端按这份锁兵）。
-   *
-   * <p>与出征只差三处：路径不同、带 `rallyId`、武将位留空（集结的武将位按加入顺序抢，
-   * 那一点由服务端判，客户端不预占）。
-   */
-  private async confirmRallyJoin(rallyId: string, units: readonly MarchUnit[]): Promise<void> {
-    this.composeSubmitting = true
-    this.composeNotice = null
-    this.deliverCompose()
-    this.track(TRACK_EVENTS.rallyJoin, {
-      rallyId,
-      troops: trackParam(units.reduce((sum, unit) => sum + unit.count, 0)),
-    })
-    const troops = units.map((unit) => ({ unitId: unit.unitId, count: unit.count }))
-    const outcome = await this.api.rallyJoin({ rallyId, troops, heroes: null })
-    this.composeSubmitting = false
-    this.composeRallyId = null
-    if (outcome.kind === 'ok') {
-      // 回执里就是这一支的最新样子：先就地并进本地列表并立刻重画（玩家这一刻要看到"我加进去了"），
-      // 再在后台跟服务端对一次齐 —— 只依赖那次网络往返的话，提示行要等它回来才出现
-      this.rallyResp = {
-        rallies: this.replaceRally(outcome.data.rally),
-        serverNow: outcome.data.serverNow,
-      }
-      this.rallyNotice = '已加入集结：承诺的兵力已锁定'
-      this.composeTarget = null
-      this.composePicks = {}
-      this.composeNotice = '已加入集结'
-      this.deliverCompose()
-      this.deliverRallies()
-      void this.refresh('rallies')
-      return
-    }
-    this.composeNotice = outcome.kind === 'biz'
-      ? (outcome.detail ?? outcome.msg)
-      : AppRoot.reason(outcome)
-    this.say('rallies', outcome)
-    this.deliverCompose()
-  }
-
-  /**
    * 为「加入集结」编队：复用出征那套编成面板（同一个 `composeTarget` 与同一份勾选表）。
    *
    * <p><b>为什么加入要先编队</b>：`/rally/join` 要带 `troops`（服务端要按这份承诺锁兵），
    * 所以"点一下加入"在协议上根本不成立 —— 那是另一支队伍的兵力构成，不能空手加入。
    */
   async beginRallyCompose(rallyId: string): Promise<void> {
-    const rally = this.rallyResp?.rallies.find((it) => it.rallyId === rallyId) ?? null
+    const version = ++this.composeOpenVersion
+    const owner = this.playerId
+    const session = this.refillSession
+    const current = (): boolean => version === this.composeOpenVersion
+      && owner === this.playerId && session === this.refillSession && !this.refillLoginPending
+    if (!current()) return
+    const findRally = () => this.rallyResp?.rallies.find(it => it.rallyId === rallyId
+      && it.status === 'PREPARING') ?? null
+    if (findRally() === null) {
+      this.rejectNeeds('rallies', '这一支集结已经结束了')
+      return
+    }
+    this.cancelRepeatMarch(true)
+    this.marchIntent = null
+    this.clearComposeDraft()
+    this.deliverCompose()
+    if (this.armyResp === null) {
+      const army = await this.api.armyList()
+      if (!current()) return
+      if (army.kind !== 'ok') {
+        this.say('army', army)
+        this.rejectNeeds('rallies', '军队信息尚未就绪，请稍后再试')
+        return
+      }
+      this.armyResp = army.data
+      this.targets.army?.(army.data, this.timeSync.offsetMs(), this.lastTrain)
+    }
+    if (!current()) return
+    const rally = findRally()
     if (rally === null) {
       this.rejectNeeds('rallies', '这一支集结已经结束了')
       return
     }
-    // 编成面板要军队列表才画得出来。玩家可能是**先点集结、还没进过军队面板**才来加入的，
-    // 那一刻 armyResp 还是 null —— 少了这一句，点「加入」什么都不弹（探针首跑抓到的真缺陷）
-    if (this.armyResp === null) {
-      await this.refresh('army')
-    }
     this.composeRallyId = rallyId
     this.composeTarget = { id: rallyId, name: '集结目标', x: rally.targetCoord.x, y: rally.targetCoord.y }
-    this.composeNotice = null
     this.deliverCompose()
   }
 
@@ -2314,21 +2322,32 @@ export class AppRoot {
    * <p>权限两份都到齐才把 `loaded` 置 true：只拿到一半就放开按钮，等于拿缺的那一半去猜。
    * 失败时保持原样并说一句"暂时拉不到"—— 灰着的按钮比一个点了会被拒的按钮诚实。
    */
-  loadSocialGates(): Promise<void> {
-    if (this.gatesFlight !== null) {
-      return this.gatesFlight
+  loadSocialGates(current: () => boolean = () => true): Promise<void> {
+    if (!current()) return Promise.resolve()
+    const previous = this.gatesFlight
+    if (previous !== null && previous.session === this.refillSession
+      && previous.callers.some(isCurrent => isCurrent())) {
+      previous.callers.push(current)
+      return previous.promise
     }
     this.permissionsLoaded = true
-    this.gatesFlight = this.pullSocialGates().finally(() => {
-      this.gatesFlight = null
+    // 并发调用各有生存期。取消编成后，仍在等待的公共社交页继续接收同会话政策。
+    const flight = { session: this.refillSession, callers: [current], promise: Promise.resolve() }
+    flight.promise = this.pullSocialGates(() => flight.callers.some(isCurrent => isCurrent())).finally(() => {
+      if (this.gatesFlight === flight) this.gatesFlight = null
     })
-    return this.gatesFlight
+    this.gatesFlight = flight
+    return flight.promise
   }
 
-  private async pullSocialGates(): Promise<void> {    const [squad, alliance, create, rally] = await Promise.all([
+  private async pullSocialGates(current: () => boolean): Promise<void> {
+    const owner = this.playerId
+    const session = this.refillSession
+    const [squad, alliance, create, rally] = await Promise.all([
       this.api.socialPermissions('SQUAD'), this.api.socialPermissions('ALLIANCE'),
       this.api.socialCreatePolicy(), this.api.rallyPolicy(),
     ])
+    if (!current() || owner !== this.playerId || session !== this.refillSession) return
     let state = EMPTY_PERMISSIONS
     if (squad.kind === 'ok') {
       state = withPermissionScope(state, 'SQUAD', squad.data.permissions, squad.data.role, false)
@@ -2483,8 +2502,9 @@ export class AppRoot {
    * 拉可申请联盟列表（B26 S6）。读不到就写「读取中」，不把空表当成"没有联盟可加"——
    * 那是两件事：前者过一会儿会自己好，后者会让人放弃找队。
    */
-  private async loadAllianceDiscovery(): Promise<void> {
+  private async loadAllianceDiscovery(current: () => boolean = () => true): Promise<void> {
     const outcome = await this.api.allianceList()
+    if (!current()) return
     if (outcome.kind === 'ok') {
       this.discovery = buildDiscovery(outcome.data)
       return
@@ -2504,13 +2524,15 @@ export class AppRoot {
    * 摘要说 squad / alliance 为 null 就是权威答案，只拉缺的那一份 —— 已经有队的人
    * 一次请求都不该为别人家的名单发。
    */
-  async loadSocialDiscovery(): Promise<void> {
+  async loadSocialDiscovery(current: () => boolean = () => true): Promise<void> {
+    if (!current()) return
     this.socialVisited = true
     // 门要先于名单：社交页打开时 loadSocialGates 与这一条是并发跑的，权限还没回来就把
     // APPROVE_APPLICATION 判成"不能"，结果是那一问一次都不发、而屏上安静得像"没人申过"。
     // 实测踩过：探针 G 相六条全红，而三条"不该出现"的断言反而全绿 —— 那是空转，不是通过。
     if (!this.permissions.loaded) {
-      await this.loadSocialGates()
+      await this.loadSocialGates(current)
+      if (!current()) return
     }
     const summary = this.lastSocialSummary
     if (summary === null) {
@@ -2518,19 +2540,22 @@ export class AppRoot {
       return
     }
     if (summary.alliance === null) {
-      await this.loadAllianceDiscovery()
+      await this.loadAllianceDiscovery(current)
+      if (!current()) return
     } else {
       this.discovery = EMPTY_DISCOVERY
     }
     if (summary.squad === null) {
-      await this.loadSquadDiscovery()
+      await this.loadSquadDiscovery(current)
+      if (!current()) return
     } else {
       this.squadDiscoveryView = EMPTY_SQUAD_DISCOVERY
     }
     // 入盟申请（B26 S8）：能不能审由服务端那份权限码说，客户端不自己按职位推。
     // 没有这一问的时候 `/alliance/review` 是玩家永远打不到的端点 —— 名单读不出来，批谁？
     if (gate(this.permissions, 'ALLIANCE', 'APPROVE_APPLICATION').allowed) {
-      await this.loadApplications()
+      await this.loadApplications(current)
+      if (!current()) return
     } else {
       this.applications = EMPTY_APPLICATIONS
     }
@@ -2543,8 +2568,9 @@ export class AppRoot {
    * 拉本盟待审申请（B26 S8）。读不到写「读取中」，不把空表当成"没人申" ——
    * 盟主据此决定要不要去喊人，写错一句就会让人去做一件本来不必要的事。
    */
-  private async loadApplications(): Promise<void> {
+  private async loadApplications(current: () => boolean = () => true): Promise<void> {
     const outcome = await this.api.allianceApplications()
+    if (!current()) return
     if (outcome.kind === 'ok') {
       this.applications = buildApplications(outcome.data)
       return
@@ -2594,8 +2620,9 @@ export class AppRoot {
     this.targets.squadDiscovery?.(squad)
   }
 
-  private async loadSquadDiscovery(): Promise<void> {
+  private async loadSquadDiscovery(current: () => boolean = () => true): Promise<void> {
     const outcome = await this.api.squadList()
+    if (!current()) return
     if (outcome.kind === 'ok') {
       this.squadDiscoveryView = buildSquadDiscovery(outcome.data)
       return
@@ -4802,6 +4829,7 @@ export class AppRoot {
    * 见 `TargetSearchService.briefOf`），所以行动恒为 ATTACK —— 客户端不需要猜目标类型。
    */
   beginMarchCompose(targetId: string): void {
+    this.composeOpenVersion++
     const brief = this.searchResp?.targets.find(candidate => candidate.id === targetId)
     if (brief === undefined) {
       this.say('targets', {
@@ -4813,62 +4841,44 @@ export class AppRoot {
       this.composeNotice = '军队信息还没拉到，先等一下'
       return
     }
-    this.cancelRepeatMarch()
+    this.cancelRepeatMarch(true)
     this.marchIntent = null
-    this.composeSubmitting = false
+    this.clearComposeDraft()
     this.composeTarget = { id: brief.id, name: brief.name, x: brief.coord.x, y: brief.coord.y }
-    this.composeRally = false
-    this.composeScout = false
-    this.composeRallyScope = 'SQUAD'
-    this.rallyForm = null
-    this.composePicks = {}
-    this.composeNotice = null
     this.deliverCompose()
   }
 
   /** 野怪来自当前探索视野；确认前只编成，坐标与可攻击性仍由出征服务裁定。 */
   beginMonsterMarchCompose(entityKey: string): void {
+    this.composeOpenVersion++
     const monster = selectedVisibleMonster(worldModel()?.frame(Date.now()) ?? null, entityKey)
     if (monster === null || this.armyResp === null) {
       this.receipt(monster === null ? '附近地图目标已变化，请重新选择' : '军队信息尚未就绪，请稍后再试')
       return
     }
-    this.cancelRepeatMarch()
+    this.cancelRepeatMarch(true)
     this.marchIntent = null
-    this.composeSubmitting = false
+    this.clearComposeDraft()
     this.composeTarget = { id: monster.id, name: monster.level === null ? '野怪' : `野怪 ${monster.level}级`,
       x: monster.x, y: monster.y, kind: 'MONSTER' }
-    this.composeRallyId = null
-    this.composeRally = false
-    this.composeScout = false
-    this.composeRallyScope = 'SQUAD'
-    this.rallyForm = null
-    this.composePicks = {}
-    this.composeNotice = null
     this.deliverCompose()
   }
 
   /** 从当前视野准备资源采集；确认前不扣兵，资源种类/容量/可占用性由服务端裁决。 */
   beginResourceMarchCompose(entityKey: string): void {
+    this.composeOpenVersion++
     const resource = selectedVisibleResource(worldModel()?.frame(Date.now()) ?? null, entityKey)
     if (resource === null || this.armyResp === null) {
       this.receipt(resource === null ? '附近资源点已变化，请重新选择' : '军队信息尚未就绪，请稍后再试')
       return
     }
     const caption = resourceName(resource.resourceType ?? '')
-    this.cancelRepeatMarch()
+    this.cancelRepeatMarch(true)
     this.marchIntent = null
-    this.composeSubmitting = false
+    this.clearComposeDraft()
     this.composeTarget = { id: resource.id,
       name: caption && caption !== resource.resourceType ? caption : '资源点',
       x: resource.x, y: resource.y, kind: 'RESOURCE' }
-    this.composeRallyId = null
-    this.composeRally = false
-    this.composeScout = false
-    this.composeRallyScope = 'SQUAD'
-    this.rallyForm = null
-    this.composePicks = {}
-    this.composeNotice = null
     this.deliverCompose()
   }
 
@@ -4884,9 +4894,15 @@ export class AppRoot {
    * 真发出去由服务端裁决并回一句人话。
    */
   async toggleComposeRally(): Promise<void> {
-    if (this.composeTarget === null || this.composeTarget.kind !== undefined) {
+    if (!this.canEditCompose() || this.composeTarget?.kind !== undefined || this.composeRallyId !== null) {
       return
     }
+    const target = this.composeTarget
+    const version = this.composeOpenVersion
+    const owner = this.playerId
+    const session = this.refillSession
+    const current = (): boolean => target === this.composeTarget && version === this.composeOpenVersion
+      && owner === this.playerId && session === this.refillSession
     if (!this.composeRally) {
       const blocked = this.rallyBlockedReason()
       if (blocked !== null) {
@@ -4910,7 +4926,7 @@ export class AppRoot {
     // 「没有层级可切、两个数一行都不画」的集结面板，而缺的那一样看起来像功能坏了。
     // 放在切完之后：被门挡住的那一下不该预拉（与上面 rallyBlockedReason 同一条预算）。
     if (this.composeRally && this.rallyPolicy === null) {
-      await this.loadSocialGates()
+      await this.loadSocialGates(current)
     }
   }
 
@@ -4941,7 +4957,7 @@ export class AppRoot {
    * 由服务端按自己的配置定，客户端没有可填的字段。
    */
   setComposeRallyScope(scope: RallyScope): void {
-    if (this.composeTarget === null || !this.composeRally || scope === this.composeRallyScope) {
+    if (!this.canEditCompose() || !this.composeRally || scope === this.composeRallyScope) {
       return
     }
     const blocked = rallySwitchBlocked(this.rallyPolicyOf(scope))
@@ -4958,7 +4974,7 @@ export class AppRoot {
 
   /** 把人数上限 / 等待时长调一档。夹取在纯逻辑里按政策的界做，表现层不自己算。 */
   adjustComposeRallyNumber(field: RallyField, direction: number): void {
-    if (!this.composeRally || !rallyTakesNumbers(this.composeRallyScope)) {
+    if (!this.canEditCompose() || !this.composeRally || !rallyTakesNumbers(this.composeRallyScope)) {
       return
     }
     this.rallyForm = adjustRallyNumber(this.rallyForm, this.rallyPolicyOf(this.composeRallyScope),
@@ -4995,7 +5011,7 @@ export class AppRoot {
    * 这里不判"能不能侦察"（体力、目标合法性都在服务端），点下去由服务端裁决并回一句人话。
    */
   toggleComposeScout(): void {
-    if (this.composeTarget === null || this.composeTarget.kind !== undefined) {
+    if (!this.canEditCompose() || this.composeTarget?.kind !== undefined || this.composeRallyId !== null) {
       return
     }
     this.composeScout = !this.composeScout
@@ -5008,232 +5024,64 @@ export class AppRoot {
     this.deliverCompose()
   }
 
-  /**
-   * 派侦察（B26 S18）。交出去的仍是这一份编成 —— 侦察队会被打，打光了就是打光了，
-   * 所以"随手派个侦察"在数值上和派一支小队出去是一回事，不能当成免费的看一眼。
-   */
-  private async confirmScout(target: { x: number, y: number, name: string },
-                             units: readonly { unitId: string, count: number }[]): Promise<void> {
-    this.track(TRACK_EVENTS.scoutSend, {
-      troops: trackParam(units.reduce((sum, unit) => sum + unit.count, 0)),
-    })
-    this.composeSubmitting = true
-    this.composeNotice = null
-    this.deliverCompose()
-    const outcome = await this.api.worldScout({
-      toX: target.x, toY: target.y, units: units.map(unit => ({ ...unit })),
-    })
-    this.composeSubmitting = false
-    if (outcome.kind === 'ok') {
-      this.composeScout = false
-      this.composeNotice = `侦察队已出发：${target.name}`
-      this.deliverCompose()
-      void this.refresh('army')
-      return
-    }
-    this.composeNotice = outcome.kind === 'biz'
-      ? (outcome.detail ?? outcome.msg)
-      : AppRoot.reason(outcome)
-    this.say('targets', outcome)
-    this.deliverCompose()
-  }
-
-  /**
-   * 发起小队集结（B26 S12）。目标与兵力用的是与出征同一份编成，只是命令种类不同：
-   * 出征是"我打他"，集结是"我打他，等人一起"。发起人自己的兵在这一枪里就交出去
-   * （服务端把发起人算作第一个参与者，之后他不能再 join 自己的集结），所以缺了这份兵
-   * 一次集结永远只能带别人的兵出发。
-   */
-  private async confirmSquadRally(target: { x: number, y: number, name: string },
-                                  units: readonly { unitId: string, count: number }[]): Promise<void> {
-    this.track(TRACK_EVENTS.rallyInitiate, {
-      scope: trackParam('SQUAD'),
-      troops: trackParam(units.reduce((sum, unit) => sum + unit.count, 0)),
-    })
-    this.composeSubmitting = true
-    this.composeNotice = null
-    this.deliverCompose()
-    const outcome = await this.api.squadRally({
-      targetCoord: { x: target.x, y: target.y }, targetType: 'PLAYER_CITY',
-      troops: units.map(unit => ({ ...unit })), heroes: [],
-    })
-    this.composeSubmitting = false
-    if (outcome.kind === 'ok') {
-      this.composeRally = false
-      this.composeTarget = null
-      this.composePicks = {}
-      this.composeNotice = null
-      this.receipt(`已发起集结：${target.name}`)
-      this.deliverCompose()
-      void this.refresh('social')
-      return
-    }
-    this.composeNotice = outcome.kind === 'biz'
-      ? (outcome.detail ?? outcome.msg)
-      : AppRoot.reason(outcome)
-    this.say('targets', outcome)
-    this.deliverCompose()
-  }
-
-  /**
-   * 发起联盟集结（B26 S14）。与小队那条的唯一差别是请求多带两个数，而那两个数的界
-   * 来自 `/rally/policy`：客户端不抄 global 表，也不自己挑默认值（挑出来的数会真的发出去，
-   * 玩家以为自己设了 30 人而服务端夹成 4 人）。
-   *
-   * <p>政策还没拉到时**不猜**：拦成一句人话，确认键按不下去。
-   */
-  private async confirmAllianceRally(target: { x: number, y: number, name: string },
-                                     units: readonly { unitId: string, count: number }[]): Promise<void> {
-    const form = this.rallyForm
-    if (form === null) {
-      this.composeNotice = rallyFormBlocked(form)
-      this.deliverCompose()
-      return
-    }
-    this.track(TRACK_EVENTS.rallyInitiate, {
-      scope: trackParam('ALLIANCE'),
-      troops: trackParam(units.reduce((sum, unit) => sum + unit.count, 0)),
-    })
-    this.composeSubmitting = true
-    this.composeNotice = null
-    this.deliverCompose()
-    const outcome = await this.api.allianceRally({
-      targetCoord: { x: target.x, y: target.y }, targetType: 'PLAYER_CITY',
-      maxMembers: form.maxMembers, prepareMinutes: form.prepareMinutes,
-      troops: units.map(unit => ({ ...unit })), heroes: [],
-    })
-    this.composeSubmitting = false
-    if (outcome.kind === 'ok') {
-      this.composeRally = false
-      this.composeScout = false
-      this.composeRallyScope = 'SQUAD'
-      this.rallyForm = null
-      this.composeTarget = null
-      this.composePicks = {}
-      this.composeNotice = null
-      this.receipt(`已发起联盟集结：${target.name}`)
-      this.deliverCompose()
-      void this.refresh('social')
-      return
-    }
-    this.composeNotice = outcome.kind === 'biz'
-      ? (outcome.detail ?? outcome.msg)
-      : AppRoot.reason(outcome)
-    this.say('targets', outcome)
-    this.deliverCompose()
-  }
-
-  /**
-   * 发起国家层集结（V22-b，B13 §46 大将军「发起国战、调动集结」）。
-   *
-   * <p>与联盟那条的差别只有一处：走 `POST /rally/nation`。那两个数的界**照旧只来自
-   * `/rally/policy` 的 nation 视图**（服务端把它折成 min(配置上限, 本国实有人数)，V24 还要在这个
-   * 折叠点上叠科技与已购格）⇒ 这里一个数字都不许写死，也不许退回联盟那一份。
-   *
-   * <p>「能不能发起」同样不在这里判：政策说不能时层级根本切不过来（{@link setComposeRallyScope}），
-   * 真发出去被服务端拒了就走同一句人话回显。
-   */
-  private async confirmNationRally(target: { x: number, y: number, name: string },
-                                   units: readonly { unitId: string, count: number }[]): Promise<void> {
-    const form = this.rallyForm
-    if (form === null) {
-      this.composeNotice = rallyFormBlocked(form)
-      this.deliverCompose()
-      return
-    }
-    this.track(TRACK_EVENTS.rallyInitiate, {
-      scope: trackParam('NATION'),
-      troops: trackParam(units.reduce((sum, unit) => sum + unit.count, 0)),
-    })
-    this.composeSubmitting = true
-    this.composeNotice = null
-    this.deliverCompose()
-    const outcome = await this.api.nationRally({
-      targetCoord: { x: target.x, y: target.y }, targetType: 'PLAYER_CITY',
-      maxMembers: form.maxMembers, prepareMinutes: form.prepareMinutes,
-      troops: units.map(unit => ({ ...unit })), heroes: [],
-    })
-    this.composeSubmitting = false
-    if (outcome.kind === 'ok') {
-      this.composeRally = false
-      this.composeScout = false
-      this.composeRallyScope = 'SQUAD'
-      this.rallyForm = null
-      this.composeTarget = null
-      this.composePicks = {}
-      this.composeNotice = null
-      this.receipt(`已发起国家集结：${target.name}`)
-      this.deliverCompose()
-      void this.refresh('social')
-      return
-    }
-    this.composeNotice = outcome.kind === 'biz'
-      ? (outcome.detail ?? outcome.msg)
-      : AppRoot.reason(outcome)
-    this.say('targets', outcome)
-    this.deliverCompose()
-  }
-
   /** 勾选/改数量。夹取在纯逻辑里做（表现层不做夹取，也不做判定）。 */
   pickMarchUnit(unitId: string, count: number): void {
-    if (this.armyResp === null || this.composeTarget === null || this.composeSubmitting) {
+    if (this.armyResp === null || !this.canEditCompose()) {
       return
     }
     this.composePicks = setPick(this.armyResp, this.composePicks, unitId, count)
     this.deliverCompose()
   }
 
-  /** 关掉编成面板（不扣兵、不发请求）。 */
-  cancelMarchCompose(): void {
-    this.marchIntent = null
+  /** 选将只编辑当前草稿，不改持久阵容预设。 */
+  toggleMarchHero(heroId: string): void {
+    if (!this.canEditCompose() || this.composeScout) return
+    this.composeHeroes = toggleComposeHero(this.heroResp, this.composeHeroes, heroId)
+    this.deliverCompose()
+  }
+
+  setMarchPrimaryHero(heroId: string): void {
+    if (!this.canEditCompose() || this.composeScout) return
+    this.composeHeroes = setComposePrimaryHero(this.composeHeroes, heroId)
+    this.deliverCompose()
+  }
+
+  private canEditCompose(): boolean {
+    return this.composeTarget !== null && !this.composeSubmitting
+      && !(this.marchIntent?.target === this.composeTarget && this.marchIntent.unresolved)
+  }
+
+  /** 保留在途 owner 锁，清理本次路由、模式、兵力和有序英雄。 */
+  private clearComposeDraft(): void {
     this.composeSubmitting = false
     this.composeTarget = null
+    this.composeRallyId = null
     this.composeRally = false
     this.composeScout = false
     this.composeRallyScope = 'SQUAD'
     this.rallyForm = null
     this.composePicks = {}
+    this.composeHeroes = []
     this.composeNotice = null
+  }
+
+  /** 取消会失效慢打开意图和旧回执，在途请求的锁由捕获 owner 的 finally 释放。 */
+  cancelMarchCompose(): void {
+    this.composeOpenVersion++
+    this.marchIntent = null
+    this.clearComposeDraft()
     this.deliverCompose()
   }
 
-  /**
-   * 确认出征：把编成拼成 `MarchReq` 交给服务端。
-   *
-   * <p><b>requestId 由 GameApi 每次新生成</b>，本层不碰 —— 一次确认 = 一次新意图；**成功之后才记**
-   * 「上一次」，失败不记（记了会让「再次出征」重发一支本来就发不出去的队伍，第二次失败是纯噪声）。
-   */
+  /** 所有耗兵确认共享身份锁与不变快照，写请求的幂等键由 GameApi 创建一次。 */
   async confirmMarch(): Promise<void> {
-    if (this.composeTarget === null || this.armyResp === null || this.composeSubmitting
+    if (this.composeTarget === null || this.armyResp === null || !this.canEditCompose()
       || this.refillLoginPending) return
-    if (this.marchIntent?.target === this.composeTarget && this.marchIntent.unresolved) return
     const compose = buildCompose(this.armyResp, this.composePicks)
-    if (!compose.canSubmit) {
-      this.composeNotice = compose.blockedReason
+    const heroView = buildComposeHeroes(this.heroResp, this.composeHeroes, !this.composeScout)
+    if (!compose.canSubmit || !heroView.canSubmit) {
+      this.composeNotice = compose.blockedReason ?? heroView.blockedReason
       this.deliverCompose()
-      return
-    }
-    const units = marchUnitsOf(compose)
-    const target = this.composeTarget
-    const action = target.kind === 'RESOURCE' ? 'GATHER' : 'ATTACK'
-    // 编队的目的地决定这条命令发给谁：给集结编队就发 join（承诺的兵力由服务端锁），
-    // 否则还是普通出征。两条路的入参形状一样（unitId + count），但语义完全不同
-    if (this.composeRallyId !== null) {
-      await this.confirmRallyJoin(this.composeRallyId, units)
-      return
-    }
-    if (this.composeScout) {
-      await this.confirmScout(target, units)
-      return
-    }
-    if (this.composeRally) {
-      if (this.composeRallyScope === 'NATION') {
-        await this.confirmNationRally(target, units)
-      } else if (this.composeRallyScope === 'ALLIANCE') {
-        await this.confirmAllianceRally(target, units)
-      } else {
-        await this.confirmSquadRally(target, units)
-      }
       return
     }
     const owner = this.playerId
@@ -5241,51 +5089,113 @@ export class AppRoot {
       this.receipt(owner === null ? '请先登录，再确认出征' : '上次出征请求仍在处理中，请稍候再确认')
       return
     }
-    const intent = { owner, session: this.refillSession, target, unresolved: false }
+    const target = this.composeTarget
+    const rallyId = this.composeRallyId
+    const command = rallyId !== null ? 'JOIN'
+      : this.composeScout ? 'SCOUT' : this.composeRally ? this.composeRallyScope : 'MARCH'
+    const form = this.rallyForm === null ? null : { ...this.rallyForm }
+    if ((command === 'ALLIANCE' || command === 'NATION') && form === null) {
+      this.composeNotice = rallyFormBlocked(form)
+      this.deliverCompose()
+      return
+    }
+    const units = marchUnitsOf(compose)
+    const action = target.kind === 'RESOURCE' ? 'GATHER' : 'ATTACK'
+    const spec = rememberMarch(null, { toX: target.x, toY: target.y, units,
+      heroes: command === 'SCOUT' ? [] : [...this.composeHeroes], action })
+    const intent = { owner, session: this.refillSession, target, unresolved: false, completed: false }
     this.marchIntent = intent
     this.marchInFlightOwners.add(owner)
     const current = (): boolean => this.marchIntent === intent
       && intent.session === this.refillSession && intent.owner === this.playerId
-    const spec = rememberMarch(null, { toX: target.x, toY: target.y, units, heroes: [], action })
-    this.track(TRACK_EVENTS.marchSend, {
-      action,
-      troops: trackParam(units.reduce((sum, unit) => sum + unit.count, 0)),
-    })
+      && (this.composeTarget === target || (intent.completed && this.composeTarget === null))
+    const troops = trackParam(units.reduce((sum, unit) => sum + unit.count, 0))
+    if (command === 'JOIN') this.track(TRACK_EVENTS.rallyJoin, { rallyId: rallyId!, troops })
+    else if (command === 'SCOUT') this.track(TRACK_EVENTS.scoutSend, { troops })
+    else if (command === 'MARCH') this.track(TRACK_EVENTS.marchSend, { action, troops })
+    else this.track(TRACK_EVENTS.rallyInitiate, { scope: trackParam(command), troops })
     this.composeSubmitting = true
     this.composeNotice = null
     this.deliverCompose()
     try {
-      const outcome = await this.api.worldMarch({ ...spec,
-        units: spec.units.map(unit => ({ ...unit })), heroes: [...spec.heroes] })
-      if (!current() || this.composeTarget !== target) return
+      const rallyReq = { targetCoord: { x: target.x, y: target.y }, targetType: 'PLAYER_CITY' as const,
+        troops: spec.units.map(unit => ({ ...unit })), heroes: [...spec.heroes] }
+      let outcome: NetOutcome<MarchResp | RallyResp>
+      switch (command) {
+        case 'JOIN':
+          outcome = await this.api.rallyJoin({ rallyId: rallyId!, troops: rallyReq.troops, heroes: rallyReq.heroes })
+          break
+        case 'SCOUT':
+          outcome = await this.api.worldScout({ toX: spec.toX, toY: spec.toY, units: rallyReq.troops })
+          break
+        case 'SQUAD':
+          outcome = await this.api.squadRally(rallyReq)
+          break
+        case 'ALLIANCE':
+          outcome = await this.api.allianceRally({ ...rallyReq, ...form! })
+          break
+        case 'NATION':
+          outcome = await this.api.nationRally({ ...rallyReq, ...form! })
+          break
+        default:
+          outcome = await this.api.worldMarch({ ...spec,
+            units: spec.units.map(unit => ({ ...unit })), heroes: [...spec.heroes] })
+      }
+      if (!current()) return
       this.composeSubmitting = false
       if (outcome.kind === 'ok') {
-        this.lastMarch = rememberMarch(this.lastMarch, spec)
-        this.lastMarchOwner = owner
-        this.composeTarget = null
-        this.composePicks = {}
-        this.composeNotice = null
-        this.receipt(`${action === 'GATHER' ? '采集队已出发' : '已出征'}：${target.name}`)
+        if (command === 'MARCH') {
+          this.lastMarch = rememberMarch(this.lastMarch, spec)
+          this.lastMarchOwner = owner
+        }
+        if (command === 'JOIN' && 'rally' in outcome.data) {
+          this.rallyResp = { rallies: this.replaceRally(outcome.data.rally), serverNow: outcome.data.serverNow }
+          this.rallyNotice = '已加入集结：承诺的兵力已锁定'
+        }
+        intent.completed = true
+        this.clearComposeDraft()
+        const receipt = command === 'JOIN' ? '已加入集结：承诺的兵力已锁定'
+          : command === 'SCOUT' ? `侦察队已出发：${target.name}`
+            : command === 'SQUAD' ? `已发起集结：${target.name}`
+              : command === 'ALLIANCE' ? `已发起联盟集结：${target.name}`
+                : command === 'NATION' ? `已发起国家集结：${target.name}`
+                  : `${action === 'GATHER' ? '采集队已出发' : '已出征'}：${target.name}`
+        this.receipt(receipt)
         this.deliverCompose()
+        if (command === 'JOIN') this.deliverRallies()
         await this.refreshMarchState(current)
+        if (!current()) return
+        if (command === 'JOIN') await this.refreshComposeRallies(current)
+        else if (command !== 'MARCH' && command !== 'SCOUT') await this.refreshOne('social', current)
         if (current()) this.marchIntent = null
         return
       }
       if (outcome.kind === 'network' || outcome.code === 1002) {
         intent.unresolved = true
-        this.composeNotice = '出征结果尚待确认，请查看行军与兵力状态后再决定下一次出征'
+        this.composeNotice = '编成请求结果尚待确认，请查看行军、集结与兵力状态后再决定下一次操作'
         this.receipt(this.composeNotice)
         this.deliverCompose()
         await this.refreshMarchState(current)
+        if (current() && command !== 'MARCH' && command !== 'SCOUT') await this.refreshComposeRallies(current)
         return
       }
       this.marchIntent = null
       this.composeNotice = outcome.detail ?? outcome.msg
-      this.say('targets', outcome)
+      this.say(command === 'JOIN' ? 'rallies' : 'targets', outcome)
       this.deliverCompose()
     } finally {
       this.marchInFlightOwners.delete(owner)
     }
+  }
+
+  private async refreshComposeRallies(current: () => boolean): Promise<void> {
+    if (!current()) return
+    const outcome = await this.api.rallyList()
+    if (!current()) return
+    this.deliver('rallies', outcome, data => {
+      this.rallyResp = data
+      this.deliverRallies()
+    })
   }
 
   /** 打开最后一次成功出征的独立快照，明确确认前不创建派遣请求。 */
@@ -5318,8 +5228,8 @@ export class AppRoot {
     this.targets.repeatMarch?.(this.repeatIntent.view)
   }
 
-  cancelRepeatMarch(): void {
-    if (this.repeatIntent?.view.submitting) return
+  cancelRepeatMarch(invalidatePending = false): void {
+    if (this.repeatIntent?.view.submitting && !invalidatePending) return
     this.repeatIntent = null
     this.targets.repeatMarch?.(null)
   }
@@ -5382,17 +5292,23 @@ export class AppRoot {
       this.armyResp = army.data
       this.targets.army?.(army.data, this.timeSync.offsetMs(), this.lastTrain)
     }
+    if (!current()) return
     await this.api.marches()
   }
 
   /** 把编成整块推给面板。**没有编成目标时也推一次**，面板据此收起。 */
   private deliverCompose(): void {
-    const base = buildCompose(this.armyResp ?? EMPTY_ARMY, this.composePicks)
+    const troops = buildCompose(this.armyResp ?? EMPTY_ARMY, this.composePicks)
+    const heroDraft = buildComposeHeroes(this.heroResp, this.composeHeroes, !this.composeScout)
+    const heroes = this.canEditCompose() ? heroDraft : { ...heroDraft,
+      options: heroDraft.options.map(hero => ({ ...hero, canToggle: false, canSetPrimary: false })) }
+    const base = !heroes.canSubmit
+      ? { ...troops, canSubmit: false, blockedReason: troops.blockedReason ?? heroes.blockedReason } : troops
     const compose = this.marchIntent?.target === this.composeTarget && this.marchIntent?.unresolved
       ? { ...base, canSubmit: false, blockedReason: this.composeNotice } : base
     if (this.composeTarget === null) {
       this.targets.marchCompose?.({
-        targetId: '', targetName: '', coordText: '', compose,
+        targetId: '', targetName: '', coordText: '', compose, heroes,
         notice: this.composeNotice, submitting: false,
         mode: 'MARCH', submitLabel: '出征', rallyBlocked: null,
       })
@@ -5403,14 +5319,14 @@ export class AppRoot {
       targetName: this.composeTarget.name,
       ...(this.composeTarget.kind !== undefined ? { targetKind: this.composeTarget.kind } : {}),
       coordText: `${this.composeTarget.x}, ${this.composeTarget.y}`,
-      compose,
+      compose, heroes,
       notice: this.composeNotice,
       submitting: this.composeSubmitting,
       mode: this.composeScout ? 'SCOUT' : this.composeRally ? 'RALLY' : 'MARCH',
       // display-name-exempt: 客户端**自己**的动作词文案，与 role_permission 表的 permissionName 撞词
       // （表里 SQUAD|START_RALLY 也叫「发起集结」）。**它不是翻表**：证据见 NationPanelView.ts 里
       // 同一条豁免的说明（客户端另外 4 处权限词与表里的值不同 ⇒ 客户端写的是自己的产品文案）。
-      submitLabel: this.composeScout ? '派侦察' : this.composeRally ? '发起集结'
+      submitLabel: this.composeRallyId !== null ? '加入集结' : this.composeScout ? '派侦察' : this.composeRally ? '发起集结'
         : this.composeTarget.kind === 'RESOURCE' ? '采集' : '出征',
       rallyBlocked: this.rallyBlockedReason(),
       rallyScope: this.composeRallyScope,

@@ -605,3 +605,106 @@ test('B25 repeat RED late marches cannot feed or calibrate a reentered world', a
   assert.equal(model.frame(5_000).marches.length, 0)
   assert.equal(h.timeSync.acceptedSamples(), samples, 'discard before global time calibration')
 })
+
+
+type ComposeWriteAction = 'scout' | 'squad' | 'alliance' | 'nation' | 'join'
+
+function sendComposeWrite(api: GameApi, action: ComposeWriteAction) {
+  const units = [{ unitId: 'unit_infantry_t1', count: 30 }]
+  const heroes = ['manual-hero-two', 'manual-hero-one']
+  if (action === 'scout') return api.worldScout({ toX: 60, toY: 60, units })
+  if (action === 'join') return api.rallyJoin({ rallyId: 'manual-owned-rally', troops: units, heroes })
+  const req = { targetCoord: { x: 60, y: 60 }, targetType: 'PLAYER_CITY' as const,
+    troops: units, heroes }
+  if (action === 'squad') return api.squadRally(req)
+  if (action === 'alliance') return api.allianceRally({ ...req, maxMembers: 2, prepareMinutes: 10 })
+  return api.nationRally({ ...req, maxMembers: 2, prepareMinutes: 10 })
+}
+
+for (const action of ['scout', 'squad', 'alliance', 'nation', 'join'] as const) {
+  test(`手动编成 ${action} 真实写口退避切号后停止原意图重投`, async () => {
+    const h = createHarness({ delay: async () => {
+      h.net.setPlayer('MANUAL_OTHER_ACCOUNT')
+      h.net.setAuthToken('manual-other-ticket')
+    } })
+    h.net.setPlayer('MANUAL_ORIGINAL_ACCOUNT')
+    h.net.setAuthToken('manual-original-ticket')
+    h.http.script = [new Error('temporary disconnect'), envelope({})]
+    assert.equal((await sendComposeWrite(h.api, action)).kind, 'network')
+    assert.equal(h.http.calls.length, 1, '原账号编成意图不能以新账号身份再次发送')
+  })
+}
+
+
+for (const action of ['scout', 'squad', 'alliance', 'nation', 'join'] as const) {
+  test(`手动编成 ${action} 同身份断网重试复用同一请求键及有序名单`, async () => {
+    const h = createHarness()
+    h.net.setPlayer('MANUAL_ORIGINAL_ACCOUNT')
+    h.net.setAuthToken('manual-original-ticket')
+    h.http.script = [new Error('temporary disconnect'), envelope({})]
+    assert.equal((await sendComposeWrite(h.api, action)).kind, 'ok')
+    assert.equal(h.http.calls.length, 2)
+    const bodies = h.http.calls.map(call => JSON.parse(call.body) as Record<string, unknown>)
+    assert.equal(bodies[0]?.requestId, bodies[1]?.requestId)
+    assert.equal(typeof bodies[0]?.requestId, 'string')
+    for (const body of bodies) {
+      if (action === 'scout') assert.equal(Object.prototype.hasOwnProperty.call(body, 'heroes'), false)
+      else assert.deepEqual(body.heroes, ['manual-hero-two', 'manual-hero-one'])
+    }
+  })
+}
+
+
+for (const action of ['march', 'scout', 'squad', 'alliance', 'nation', 'join'] as const) {
+  test(`登录开始使 ${action} 的真实 NetModule 退避失效，同 UID 新意图仍能重试`, async () => {
+    let startLogin = true
+    const h = createHarness({ delay: async () => {
+      if (startLogin) {
+        startLogin = false
+        h.api.beginSession()
+      }
+    } })
+    h.net.setPlayer('MANUAL_SAME_ACCOUNT')
+    h.net.setAuthToken('manual-same-ticket')
+    h.store.patch({ playerId: 'MANUAL_SAME_ACCOUNT' })
+    const state = h.store.getState()
+    const headers: Array<Readonly<Record<string, string>>> = []
+    const post = h.http.post.bind(h.http)
+    h.http.post = (url, body, requestHeaders) => {
+      headers.push({ ...requestHeaders })
+      return post(url, body, requestHeaders)
+    }
+    const send = () => action === 'march'
+      ? h.api.worldMarch({ toX: 60, toY: 60,
+        units: [{ unitId: 'unit_infantry_t1', count: 30 }], heroes: [], action: 'ATTACK' })
+      : sendComposeWrite(h.api, action)
+    h.http.script = [new Error('temporary disconnect before login'), envelope({})]
+    assert.equal((await send()).kind, 'network')
+    assert.equal(h.http.calls.length, 1, '仅开始登录也必须停止旧请求退避重投')
+    assert.equal(h.store.getState(), state, 'beginSession 不提前改写已有 Store')
+    assert.equal(h.net.hasAuthToken(), true, '保留现有登录前身份行为')
+    const previousKey = h.http.lastBody().requestId
+    h.http.calls.length = 0
+    headers.length = 0
+    h.http.script = [new Error('new same-account intent retries'), envelope({})]
+    assert.equal((await send()).kind, 'ok', '新请求捕获新 revision，同 UID 也能正常重试')
+    assert.equal(h.http.calls.length, 2)
+    const bodies = h.http.calls.map(call => JSON.parse(call.body) as Record<string, unknown>)
+    assert.notEqual(bodies[0]?.requestId, previousKey)
+    assert.equal(bodies[0]?.requestId, bodies[1]?.requestId)
+    assert.ok(headers.every(value => value['X-Player-Id'] === 'MANUAL_SAME_ACCOUNT'))
+    assert.ok(headers.every(value => value.Authorization === 'Bearer manual-same-ticket'))
+  })
+}
+
+test('登录开始保留未绑定请求的既有重试行为', async () => {
+  const h = createHarness({ delay: async () => h.api.beginSession() })
+  h.net.setPlayer('MANUAL_SAME_ACCOUNT')
+  h.net.setAuthToken('manual-same-ticket')
+  h.http.script = [new Error('init temporarily disconnected'), envelope({ playerId: 'new-player' })]
+  const outcome = await h.net.post('/player/init', { deviceId: 'manual-next-login' }, { idempotent: true })
+  assert.equal(outcome.kind, 'ok')
+  assert.equal(h.http.calls.length, 2)
+  const bodies = h.http.calls.map(call => JSON.parse(call.body) as Record<string, unknown>)
+  assert.equal(bodies[0]?.requestId, bodies[1]?.requestId)
+})

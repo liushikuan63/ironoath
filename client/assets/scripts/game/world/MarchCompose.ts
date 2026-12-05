@@ -3,9 +3,10 @@
  * 依赖：生成的协议类型（`ArmyProtocol` / `WorldProtocol` / `SocialProtocol` 的集结政策）。
  *
  * <p><b>本模块不做任何"能不能打"的判定</b>（B08 禁止项：客户端不做战力校验）：圈层、目标合法性、
- * 负载、体力、武将是否可用——全部由服务端在 `MarchAppService.send` 里判。这里只做两件**纯展示**的事：
+ * 负载、体力、武将是否可用——全部由服务端在 `MarchAppService.send` 里判。这里只组装玩家可编辑的展示与成功快照：
  * ① 把服务端下发的可用兵力摊成"可勾选的编成"（数量夹在 [0, 可用] 之内）；
- * ② 记住**最后一次成功**出征的业务参数，供「再次出征」重发。
+ * ② 根据服务端名册和人数上限组装有序主副将选择；
+ * ③ 记住**最后一次成功**出征的业务参数，供「再次出征」重发。
  *
  * <p><b>裁决④(b) 的落点：不自动勾选全军</b>。默认全军看起来省事，但打野时倾巢而出会把家底一次性押在一场
  * 不划算的仗上——那不是"减负"，是给玩家挖坑。所以 `picked` 由调用方给，本模块只负责夹取与汇总。
@@ -47,6 +48,96 @@ export interface ComposeView {
   readonly canSubmit: boolean
   /** 不能提交的原因（人话）；能提交时为 null。**必须给原因**：一个灰按钮会让玩家以为坏了 */
   readonly blockedReason: string | null
+}
+
+
+/** 当前名册与人数上限都取自英雄响应，兼容旧后端尚未提供上限的响应。 */
+export interface MarchHeroRoster {
+  readonly heroes: readonly { readonly heroId: string; readonly name: string }[]
+  readonly marchHeroLimit?: number | null
+}
+
+export interface ComposeHeroOption {
+  readonly heroId: string
+  readonly name: string
+  readonly selected: boolean
+  /** 选择顺序从 1 开始，0 表示未选。第一名为主将。 */
+  readonly order: number
+  readonly primary: boolean
+  readonly canToggle: boolean
+  readonly canSetPrimary: boolean
+  readonly blockedReason: string | null
+}
+
+export interface ComposeHeroesView {
+  readonly options: readonly ComposeHeroOption[]
+  readonly selectedIds: readonly string[]
+  readonly limit: number | null
+  readonly summaryText: string
+  readonly applicable: boolean
+  /** 空名单保持合法，失效的非空草稿保留并要求玩家显式调整。 */
+  readonly canSubmit: boolean
+  readonly blockedReason: string | null
+  readonly notice: string | null
+}
+
+function marchHeroLimit(roster: MarchHeroRoster | null): number | null {
+  const limit = roster?.marchHeroLimit
+  return typeof limit === 'number' && Number.isSafeInteger(limit) && limit > 0 ? limit : null
+}
+
+function marchHeroName(heroId: string, name: string | undefined): string {
+  const trimmed = name?.trim()
+  return trimmed && trimmed !== heroId ? trimmed : '未知武将'
+}
+
+/** 已选失效项也留在候选区，允许玩家移除，避免重拉后静默丢掉编成。 */
+export function buildComposeHeroes(roster: MarchHeroRoster | null, picked: readonly string[],
+                                   applicable = true): ComposeHeroesView {
+  const limit = marchHeroLimit(roster)
+  const heroes = new Map((roster?.heroes ?? []).map(hero => [hero.heroId, hero]))
+  const selectedIds = [...picked]
+  const missing = picked.some(id => !heroes.has(id))
+  const duplicated = new Set(picked).size !== picked.length
+  const blockedReason = picked.length === 0 ? null
+    : limit === null ? '随军武将人数上限尚未就绪，请等待刷新或移除已选武将'
+      : missing ? '已选武将已不在当前名册，请移除后再确认'
+        : duplicated ? '已选武将重复，请移除重复项后再确认'
+          : picked.length > limit ? `已选武将超过当前 ${limit} 人上限，请调整后再确认` : null
+  const ids = [...new Set([...(roster?.heroes ?? []).map(hero => hero.heroId), ...picked])]
+  const options = ids.map(heroId => {
+    const order = picked.indexOf(heroId) + 1
+    const selected = order > 0
+    const reason = !applicable ? '侦察命令不携带武将'
+      : selected ? null
+        : !heroes.has(heroId) ? '武将已不在当前名册'
+          : limit === null ? '随军武将人数上限尚未就绪'
+            : picked.length >= limit ? `已达到 ${limit} 人上限，先移除一名武将` : null
+    return { heroId, name: marchHeroName(heroId, heroes.get(heroId)?.name), selected,
+      order, primary: order === 1, canToggle: reason === null,
+      canSetPrimary: applicable && selected && order > 1, blockedReason: reason }
+  })
+  return {
+    options, selectedIds, limit, applicable,
+    summaryText: limit === null ? `已选 ${picked.length} 人，上限读取中` : `已选 ${picked.length}/${limit} 人`,
+    canSubmit: !applicable || blockedReason === null,
+    blockedReason: applicable ? blockedReason : null,
+    notice: !applicable ? '侦察命令不携带武将，切回出征可继续编辑本次名单'
+      : limit === null ? '随军武将人数上限尚未就绪，可先不带武将出征' : null,
+  }
+}
+
+/** 重复点击取消，追加按点击顺序，移除保持其余顺序。 */
+export function toggleComposeHero(roster: MarchHeroRoster | null, picked: readonly string[],
+                                  heroId: string): string[] {
+  if (picked.includes(heroId)) return picked.filter(id => id !== heroId)
+  const option = buildComposeHeroes(roster, picked).options.find(hero => hero.heroId === heroId)
+  return option?.canToggle ? [...picked, heroId] : [...picked]
+}
+
+/** 仅将已选武将移到首位，其余位置保持原顺序。 */
+export function setComposePrimaryHero(picked: readonly string[], heroId: string): string[] {
+  return picked.includes(heroId) ? [heroId, ...picked.filter(id => id !== heroId)] : [...picked]
 }
 
 /** 一次出征的业务参数。<b>刻意不含 requestId</b>：键属于"这一次提交"，不属于"这支队伍"。 */

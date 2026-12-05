@@ -9,8 +9,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  adjustRallyNumber, buildCompose, marchUnitsOf, rallyFormBlocked, rallyFormOf, rallyNumbersOf,
+  adjustRallyNumber, buildCompose, buildComposeHeroes, marchUnitsOf, rallyFormBlocked, rallyFormOf, rallyNumbersOf,
   rallySwitchBlocked, rallyTakesNumbers, rememberMarch, repeatBlockedReason, repeatRequestOf, setPick,
+  setComposePrimaryHero, toggleComposeHero,
 } from '../assets/scripts/game/world/MarchCompose'
 import type { MarchSpec, RallyForm } from '../assets/scripts/game/world/MarchCompose'
 import type { RallyPolicyView } from '../assets/scripts/net/generated/SocialProtocol'
@@ -193,4 +194,91 @@ test('B25 repeat RED remembers an independent successful composition snapshot', 
   const request = repeatRequestOf(remembered, 'repeat-owned-fresh-key')
   assert.deepEqual(request.units, [{ unitId: 'unit_infantry_t1', count: 30 }])
   assert.deepEqual(request.heroes, ['repeat-owned-hero'])
+})
+
+
+const MANUAL_HEROES = {
+  heroes: [
+    { heroId: 'manual-one', name: '第一武将' },
+    { heroId: 'manual-two', name: '第二武将' },
+    { heroId: 'manual-three', name: '第三武将' },
+  ],
+  marchHeroLimit: 2,
+}
+
+test('手动选将默认空名单，选择顺序与主将只影响本次草稿', () => {
+  const empty = buildComposeHeroes(MANUAL_HEROES, [])
+  assert.deepEqual(empty.selectedIds, [])
+  assert.deepEqual(empty.options.map(hero => hero.selected), [false, false, false])
+  assert.equal(empty.limit, 2)
+  assert.equal(empty.canSubmit, true)
+  const source: string[] = []
+  let picked = toggleComposeHero(MANUAL_HEROES, source, 'manual-two')
+  picked = toggleComposeHero(MANUAL_HEROES, picked, 'manual-one')
+  assert.deepEqual(picked, ['manual-two', 'manual-one'])
+  assert.deepEqual(source, [])
+  assert.deepEqual(toggleComposeHero(MANUAL_HEROES, picked, 'manual-three'), picked)
+  assert.match(buildComposeHeroes(MANUAL_HEROES, picked).options[2]?.blockedReason ?? '', /上限/)
+  const primary = setComposePrimaryHero(picked, 'manual-one')
+  assert.deepEqual(primary, ['manual-one', 'manual-two'])
+  assert.deepEqual(picked, ['manual-two', 'manual-one'])
+  assert.deepEqual(setComposePrimaryHero(primary, 'not-owned'), primary)
+  assert.deepEqual(toggleComposeHero(MANUAL_HEROES, primary, 'manual-one'), ['manual-two'])
+  assert.deepEqual(toggleComposeHero(MANUAL_HEROES, [], 'not-owned'), [])
+})
+
+test('取消中间武将及设主将保留其余顺序，模型与提交快照均独立复制', () => {
+  const roster = { ...MANUAL_HEROES, marchHeroLimit: 3 }
+  const picked = ['manual-one', 'manual-two', 'manual-three']
+  assert.deepEqual(toggleComposeHero(roster, picked, 'manual-two'), ['manual-one', 'manual-three'])
+  assert.deepEqual(setComposePrimaryHero(picked, 'manual-three'), ['manual-three', 'manual-one', 'manual-two'])
+  const view = buildComposeHeroes(roster, picked)
+  picked[0] = 'changed-after-view'
+  assert.deepEqual(view.selectedIds, ['manual-one', 'manual-two', 'manual-three'])
+  assert.deepEqual(view.options.map(hero => [hero.order, hero.primary]), [[1, true], [2, false], [3, false]])
+})
+
+for (const limit of [undefined, null, 0, -1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+  test(`随军人数上限 ${String(limit)} 未就绪时空队可发且禁止增加，旧草稿可移除`, () => {
+    const roster = limit === undefined ? { heroes: MANUAL_HEROES.heroes }
+      : { ...MANUAL_HEROES, marchHeroLimit: limit }
+    assert.deepEqual(toggleComposeHero(roster, [], 'manual-one'), [])
+    assert.equal(buildComposeHeroes(roster, []).canSubmit, true)
+    const selected = buildComposeHeroes(roster, ['manual-one'])
+    assert.equal(selected.canSubmit, false)
+    assert.deepEqual(selected.selectedIds, ['manual-one'])
+    assert.equal(selected.options[0]?.canToggle, true)
+    assert.deepEqual(toggleComposeHero(roster, selected.selectedIds, 'manual-one'), [])
+  })
+}
+
+test('名册移除和人数上限下降保留失效草稿，移除后恢复合法', () => {
+  const picked = ['manual-two', 'manual-one']
+  const missing = { heroes: [MANUAL_HEROES.heroes[0]!], marchHeroLimit: 2 }
+  const view = buildComposeHeroes(missing, picked)
+  assert.deepEqual(view.selectedIds, picked)
+  assert.equal(view.canSubmit, false)
+  assert.match(view.blockedReason ?? '', /名册/)
+  const ghost = view.options.find(hero => hero.heroId === 'manual-two')
+  assert.equal(ghost?.name, '未知武将')
+  assert.equal(ghost?.canToggle, true)
+  assert.equal(buildComposeHeroes({ ...MANUAL_HEROES, marchHeroLimit: 1 }, picked).canSubmit, false)
+  assert.deepEqual(toggleComposeHero(missing, picked, 'manual-two'), ['manual-one'])
+  assert.equal(buildComposeHeroes(missing, ['manual-one']).canSubmit, true)
+})
+
+test('缺少中文名、空白名和裸内部标识都回退，侦察保留名单并禁用编辑', () => {
+  const roster = { heroes: [
+    { heroId: 'internal-one', name: 'internal-one' },
+    { heroId: 'internal-two', name: '   ' },
+    { heroId: 'internal-three', name: undefined as unknown as string },
+  ], marchHeroLimit: 3 }
+  assert.deepEqual(buildComposeHeroes(roster, []).options.map(hero => hero.name),
+    ['未知武将', '未知武将', '未知武将'])
+  const view = buildComposeHeroes(MANUAL_HEROES, ['manual-two', 'manual-one'], false)
+  assert.deepEqual(view.selectedIds, ['manual-two', 'manual-one'])
+  assert.equal(view.applicable, false)
+  assert.equal(view.canSubmit, true)
+  assert.ok(view.options.every(hero => !hero.canToggle && !hero.canSetPrimary))
+  assert.match(view.notice ?? '', /侦察/)
 })

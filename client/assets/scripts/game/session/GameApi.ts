@@ -144,6 +144,7 @@ export class GameApi {
   /** 登录开始即失效旧请求，先于新身份和新世界写入。 */
   beginSession(): void {
     this.sessionGeneration++
+    this.deps.net.invalidatePlayerRequests()
     this.leaveWorld()
   }
 
@@ -790,7 +791,7 @@ export class GameApi {
   }
 
   worldScout(req: Omit<ScoutReq, 'requestId'>): Promise<NetOutcome<MarchResp>> {
-    return this.mutate<ScoutReq, MarchResp>('/world/scout', req)
+    return this.mutate<ScoutReq, MarchResp>('/world/scout', req, false, true)
   }
 
   worldRecall(req: Omit<MarchIdReq, 'requestId'>): Promise<NetOutcome<RecallResp>> {
@@ -1105,7 +1106,7 @@ export class GameApi {
 
   /** POST /rally/squad（真路径见 `RallyController`，台账 #788）。人数上限由服务端按 global.RALLY_MAX_SIZE_SQUAD 夹，客户端不自己夹。 */
   squadRally(req: Omit<SquadRallyReq, 'requestId'>): Promise<NetOutcome<RallyResp>> {
-    return this.mutate<SquadRallyReq, RallyResp>('/rally/squad', req)
+    return this.mutate<SquadRallyReq, RallyResp>('/rally/squad', req, false, true)
   }
 
   allianceCreate(req: Omit<AllianceCreateReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
@@ -1165,7 +1166,7 @@ export class GameApi {
   }
 
   allianceRally(req: Omit<AllianceRallyReq, 'requestId'>): Promise<NetOutcome<RallyResp>> {
-    return this.mutate<AllianceRallyReq, RallyResp>('/rally/alliance', req)
+    return this.mutate<AllianceRallyReq, RallyResp>('/rally/alliance', req, false, true)
   }
 
   /**
@@ -1176,12 +1177,12 @@ export class GameApi {
    * 界只在 `/rally/policy` 的 nation 视图里，抄进客户端就是留第二个真源。
    */
   nationRally(req: Omit<NationRallyReq, 'requestId'>): Promise<NetOutcome<RallyResp>> {
-    return this.mutate<NationRallyReq, RallyResp>('/rally/nation', req)
+    return this.mutate<NationRallyReq, RallyResp>('/rally/nation', req, false, true)
   }
 
   /** POST /rally/join。承诺的兵力会被锁定，所以必须幂等。 */
   rallyJoin(req: Omit<RallyJoinReq, 'requestId'>): Promise<NetOutcome<RallyResp>> {
-    return this.mutate<RallyJoinReq, RallyResp>('/rally/join', req)
+    return this.mutate<RallyJoinReq, RallyResp>('/rally/join', req, false, true)
   }
 
   rallyQuit(req: Omit<RallyJoinReq, 'requestId'>): Promise<NetOutcome<RallyResp>> {

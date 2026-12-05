@@ -259,6 +259,11 @@ export class NetModule {
 
   // ---------- 身份 ----------
 
+  /** 登录开始即停止旧的身份绑定请求重试，现有 player/token 由登录流程继续管理。 */
+  invalidatePlayerRequests(): void {
+    this.identityRevision++
+  }
+
   /** 设置后续请求自动携带的 token。 */
   setToken(token: string | null): void {
     if (this.token !== token) this.identityRevision++
