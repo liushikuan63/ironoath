@@ -6286,8 +6286,10 @@ for (const firstEntry of ['ordinary', 'repeat'] as const) {
         h.root.pickMarchUnit('unit_infantry_t1', 30)
         pending = h.root.confirmMarch()
       } else {
-        await h.root.repeatLastMarch()
+        pending = h.root.repeatLastMarch()
+        await new Promise<void>(resolve => setImmediate(resolve))
         assert.equal(h.http.countOf('/world/march'), before, 'opening remains read only')
+        await pending
         pending = repeatDraftControls(h.root).confirmRepeatMarch()
       }
       await new Promise<void>(resolve => setImmediate(resolve))
