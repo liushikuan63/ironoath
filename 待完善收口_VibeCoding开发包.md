@@ -9390,3 +9390,6 @@ TEST_EXIT=0
 
 
 | #2614 SCOUT禁编辑负控补真实触摸证据 | 本格量具与独立审查发现原子提交 | 保留鼠标真实输入，要求原生产接收器已存在才加capture观察；记录target与currentTarget UUID，finally移除；通用点击文案改为执行 | D:/tmp/ironoath-manual-runtime-failure-review-20261206；独立审查发现被遮挡点击可让名单不变假绿，限定SCOUT按钮补证而非全量观察重构 | 尚未实际运行补后量具；原首红64/1和完整构建证据保留，第二轮来源关联与9图及11探针继续 |
+
+
+| #2615 资源量具按业务键重解析回收节点 | 本格资源点击量具及第二轮首红原子提交 | manual-heroes-02已185通过1失败；资源旧UUID在tap两次读取之间被重绘回收，helper无实际点击并返回node-not-found；玩家城三页主副顺序与SCOUT触达均已通过 | D:/tmp/ironoath-manual-integrated-evidence-20261206/manual-heroes-02；固定同resource.key三次有限no-input重解析，每次记录真实point，输入一次后只读selectedKey确认 | 旧两轮首红保留；第二轮尚未采集编成或发派遣，不算完整流程通过；新目录第三轮与11相关探针继续，构建源不变且需重核关联 |

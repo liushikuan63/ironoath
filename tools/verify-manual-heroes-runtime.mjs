@@ -522,7 +522,20 @@ try {
   await tap({ name: 'Nav-world' });
   const map = await wait('采集前真实地图资源可选', scene, state => state.resources.length > 0);
   const resource = map.resources[0];
-  await tap({ uuid: resource.uuid });
+  let resourcePoint;
+  // Map refreshes recycle marker nodes. Re-resolve the same business target only before any input.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const currentMap = await wait('同一采集资源仍在真实地图', scene,
+      state => state.resources.some(candidate => candidate.key === resource.key), 10000);
+    const currentResource = currentMap.resources.find(candidate => candidate.key === resource.key);
+    resourcePoint = await clickNodeViaCocos(page, { uuid: currentResource.uuid });
+    requests.push({ kind: 'resource-pointer-attempt', key: resource.key,
+      uuid: currentResource.uuid, attempt, point: resourcePoint });
+    if (resourcePoint.clicked) break;
+    check('资源重解析仅允许尚未输入的失效节点', resourcePoint.clicked === false
+      && ['node-not-found', 'node-inactive'].includes(resourcePoint.reason));
+  }
+  check('同一资源通过真实引擎鼠标输入选择', resourcePoint?.clicked === true);
   await wait('真实选中资源目标', scene, state => state.selectedKey === resource.key, 10000);
   await tap({ name: 'MarchButton' });
   await wait('采集新草稿为空名单', scene, state => state.view?.targetKind === 'RESOURCE'
