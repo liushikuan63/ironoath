@@ -194,10 +194,18 @@ class G01ProductionReachabilityTest {
             for (Account account : accounts) {
                 assertConservation(account);
                 assertThat(account.snapshots.keySet()).containsExactly(30, 90, 180);
-                assertThat(account.sessions).isPositive();
+                for (var milestone : account.snapshots.entrySet()) {
+                    int milestoneDay = milestone.getKey();
+                    var snapshot = milestone.getValue();
+                    assertThat(snapshot.get("day")).isEqualTo(milestoneDay);
+                    assertThat((Long) snapshot.get("asOf"))
+                            .isBetween(START + (milestoneDay - 1L) * DAY, START + milestoneDay * DAY - 1);
+                    assertThat(snapshot.get("sessions")).isEqualTo(expectedSessions(account.strategy, milestoneDay));
+                }
+                assertThat(account.sessions).isEqualTo(expectedSessions(account.strategy, 180));
                 if (account.strategy.cityTarget() > 1) {
                     assertThat(save(account).cityLevel()).as(account.strategy.name() + " ordinary construction").isGreaterThan(1);
-                    assertThat(account.trained).as(account.strategy.name() + " paid ordinary training").isPositive();
+                    assertThat(account.trained).as(account.strategy.name() + " resource-funded training").isPositive();
                 }
             }
             assertThat(accounts.stream().mapToLong(account -> account.wins).sum())
@@ -214,6 +222,19 @@ class G01ProductionReachabilityTest {
                     json.writerWithDefaultPrettyPrinter().writeValueAsString(summary), StandardCharsets.UTF_8);
             System.out.println("G01_PRODUCTION_EVIDENCE=" + directory.toAbsolutePath().normalize());
         }
+    }
+
+    private int expectedSessions(Strategy strategy, int throughDay) {
+        int slot = STRATEGIES.indexOf(strategy);
+        int expected = 0;
+        for (int scheduledDay = 1; scheduledDay <= throughDay; scheduledDay++) {
+            long sessionStart = START + (scheduledDay - 1L) * DAY + Duration.ofHours(slot * 4L).toMillis();
+            DayOfWeek weekday = Instant.ofEpochMilli(sessionStart).atZone(BUSINESS_ZONE).getDayOfWeek();
+            if (strategy.weekdays().isEmpty() || strategy.weekdays().contains(weekday)) {
+                expected++;
+            }
+        }
+        return expected;
     }
 
     private Account accountFor(Strategy strategy) {

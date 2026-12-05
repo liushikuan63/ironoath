@@ -9269,3 +9269,9 @@ TEST_EXIT=0
 | 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
 |---|---|---|---|---|
 | #2581 接受与发奖中断恢复 | 43c5c267（源2072a01b）；本格文档提交 | 首红2/2/0/0；green-03合计278/0/0/0退出0，四入口恢复、资产保存丢回执、配置变更删除及隔离Mongo；独立源码复核完成，v2 READY_FOR_REVIEW后按精确SHA集成且tree=a5a910000bdcdbae7f70787b7b5306d9fb2b1b68 | D:/tmp/ironoath-paid-20261206-evidence/red.log与green-03.log；D:/tmp/ironoath-wave-20261206-run-v2/run.json；PaidClaimPlan/PaidClaimRecovery | 普通订单发货恢复仍待实施；新paid_claim溢出邮件后续领取缺整封接受计划，下一格补；真实付款、玩家数据与同UID微信未验，完整门禁和阶段推送待本批收口 |
+
+### G01 有限生产实验与仓库容量修复（2026-12-06）
+
+| 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
+|---|---|---|---|---|
+| #2582 仓库升级容量与五普通账号生产实验 | 本格原子提交，阶段验收后及时推送 | 首红4跑1失败2错误，定向40/0/0/0；check及build退出0，服务端3916/0/0/0、客户端1465/0失败/0跳过；新增里程碑日与精确会话断言已执行；新Cocos产物退出0；自有三后端六探针全通过、未验证0，已按owner清理 | D:/tmp/ironoath-capacity-20261206-evidence/red.log、green01.log及full/；完整构建G摘要sourceRevision未嵌入，以source-and-junit.json源码SHA和构建输出路径关联；初次JAVA_TOOL_OPTIONS版本识别错误留check-env-red | G01仍须高阶阵容与训练、探索扩展、金币消费和全部来源覆盖；首轮47805事件与完整轮47138事件分别留存，完整轮662场胜利及每日档3阵亡补兵，目标Lv8与Lv40仍未达；paid_claim邮件领取及普通订单恢复接续；真实付款、玩家库和微信原生未验 |

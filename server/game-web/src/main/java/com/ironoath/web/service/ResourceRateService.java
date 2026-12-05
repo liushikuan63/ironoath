@@ -185,9 +185,10 @@ public class ResourceRateService {
                                 cfg.name() + " Lv" + b.level(), perHour));
                     }
                 }
-                // 仓库容量：capBase 走与产量同一条曲线，使「能囤几小时」与等级无关（见 building.json designNote）
-                if (cfg.capBase() > 0L && res.kind() == ResourceCfg.Kind.BASE && b.level() > 0
-                        && !b.isUpgrading()) {
+                // 容量沿用已完成等级，升级/暂停不能撤回已有仓储而令存货超过上限。
+                // level 在完工时才递增，0 级新建尚无容量。只有产率需要按升级状态暂停。
+                // capBase 与产量共用曲线，使可储时长不随等级改变（见 building.json designNote）。
+                if (cfg.capBase() > 0L && res.kind() == ResourceCfg.Kind.BASE && b.level() > 0) {
                     capacity += FixedPoint.round(Formula.buildingOutput(
                             FixedPoint.of(cfg.capBase()), b.level(), outputExponent));
                 }
