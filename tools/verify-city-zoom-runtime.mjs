@@ -77,7 +77,7 @@ page.on('console', (message) => {
 
 const url = new URL(`${preview.origin}/`)
 url.searchParams.set('panel', 'city')
-const openCity = async () => {
+const openCity = async ({ dismissOfflineReport = true } = {}) => {
   await page.goto(url.toString(), { waitUntil: 'networkidle' })
   await page.waitForFunction(() => window.cc?.director?.getScene?.() != null, null, { timeout: 25_000 })
     .catch(() => {})
@@ -101,7 +101,7 @@ const openCity = async () => {
     }
     return !visible(window.cc.director.getScene())
   }
-  if ((await page.evaluate(offlineReportHidden)) === false) {
+  if (dismissOfflineReport && (await page.evaluate(offlineReportHidden)) === false) {
     const dismissed = await clickNodeViaCocos(page, { name: '离线汇总知道了', within: 'OfflineReport' })
     if (dismissed.clicked !== true) {
       throw new Error(`离线汇总关闭点未通过引擎命中自检：${dismissed.reason ?? 'unknown'}`)
@@ -778,7 +778,8 @@ await page.screenshot({ path: path.join(OUT, 'city-zoom-wheel.png') })
 // 微信844x390的系统安全区和实际输入另由原生开发者工具验收，不在本Web量具中伪装平台。
 const viewportEvidence = []
 await page.setViewportSize({ width: 844, height: 390 })
-await openCity()
+// 这一相只验真实 Web 窄窗提示，DOM 遮罩期间保留离线弹窗，宽屏相再走真实关闭按钮。
+await openCity({ dismissOfflineReport: false })
 const narrowGuardState = () => page.evaluate(() => {
   const overlay = [...document.body.children].find(node => node.style.position === 'fixed'
     && node.textContent?.includes('窗口太窄，画面会小到看不清'))
