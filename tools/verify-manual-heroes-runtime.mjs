@@ -282,9 +282,10 @@ async function tap(options, revealTarget = true) {
       const game = window.cc.director.getScene().getChildByName('Canvas').getChildByName('Game');
       const node = game.getComponent('PanelNav').buttonNodes.get(name.slice(4));
       return { uuid: node?.uuid, valid: node && window.cc.isValid(node, true),
+        active: node?.activeInHierarchy,
         listening: node?.hasEventListener('touch-start') };
     }, options.name);
-    check('导航使用当前有效按钮映射', mapped.valid && mapped.listening);
+    check('导航使用当前有效按钮映射', mapped.valid && mapped.active && mapped.listening);
     target = { uuid: mapped.uuid };
   } else {
     const state = await scene();
@@ -443,6 +444,9 @@ try {
   await wait('真实地图资源绘出', scene, state => state.resources.length > 0);
   await saveSnapshot('map-prepared', 'map-prepared.png');
 
+  await tap({ name: 'Nav-more' });
+  await wait('真实展开更多后搜索入口可见', scene,
+    state => state.nodes.some(node => node.name === 'Nav-targets'));
   await tap({ name: 'Nav-targets' });
   const searchResponse = responseWait('/world/searchTargets');
   await tap({ name: 'SearchButton', within: 'targets' });

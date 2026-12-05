@@ -9384,3 +9384,6 @@ TEST_EXIT=0
 
 
 | #2612 选将按钮拖动与短屏第7名真实可达量具补强 | 本格量具与本轮完整门读数原子提交 | 构建源5ed49cc0，check/build/headless各0；服务端4118/0/0/0、客户端1600全过；量具从实际按钮拖动核取消而非误选，第7名完整矩形及移除重选设主将恢复顺序 | D:/tmp/ironoath-manual-runtime-review-20261206；D:/tmp/ironoath-manual-integrated-evidence-20261206/full-03/full-summary.actual.json及candidate/inputs.json | 当前仅量具静态通过，尚未实际选将与相关11探针；构建源与执行源仅量具台账差异将独立核验，9张新图需目视，dev和ops获将fixture不代普通1×或微信原生验收 |
+
+
+| #2613 真实量具首红暴露搜索入口抽屉前置 | 本格量具前置修正与首红证据原子提交 | manual-heroes-01为64通过1失败，Nav-targets真实点击拒绝node-inactive；当前PanelNav将搜索放更多抽屉，补真实展开及active前检 | D:/tmp/ironoath-manual-integrated-evidence-20261206/manual-heroes-01/result.actual.json及failure.png，独立图已查看；runner清理和冻结字节核验均通过 | 首轮未进入选将或两次采集，9图不齐；保持首红与原账号归属，不重放旧业务；新自有fixture完整重跑及11探针后再批推 |
