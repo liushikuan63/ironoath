@@ -9293,3 +9293,9 @@ TEST_EXIT=0
 | 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
 |---|---|---|---|---|
 | #2585 UP参数迁表及强保公示反例 | 19ab5ae7；本格提交生成类型及发现记录 | 真实表v4保持三池0.50/3、0/0、0.50/3；新增两列required及跨列校验，加载/生成/两种热更拒非法。13类相关测试269/0/0/0含UP契约23及validator13；客户端1477全过 | D:/tmp/ironoath-sgm-20261206-evidence/gen.log、targeted-green-01-summary.json；独立复核定位GachaAppService.probability | 独立复核发现逐武将综合公示仍按基础upShare相乘，忽略强保；share0.0001/guarantee1实际每SSR都UP而公示0，为确定性P1，根继续补反例并修复；完整门禁/运行探针/推送待修复后执行 |
+
+### B25 剩余生产接线核验（2026-12-06）
+
+| 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
+|---|---|---|---|---|
+| #2586 重复出征及手动选将真缺口 | 本格只读发现记录，后续按新基线分两格串行实现 | 已核B25手动兵种/数量/英雄及再次显式确认原裁决；AppRoot.confirmMarch仍发heroes空数组，repeatLastMarch直接POST且无在途/owner/session保护；网络已有同键自动重试及账号绑定，不能把REQUEST_DUPLICATED当成功回执 | B25_减负三件套.md对应S1c与④(b)；AppRoot.repeatLastMarch/confirmMarch/start；NetModule/GameApi生产路径 | 尚未实现；先重复确认、防重、账号归属与不明结果查回，再同新基线手动选将。SC1–3、G02及BOSS已有生产接线，旧索引需追注；资源摘要精确口径仍待裁，微信/性能实机未验 |
