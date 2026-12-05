@@ -392,11 +392,14 @@ public class StageAppService {
         CityState city = cities.findByPlayerId(playerId).orElse(null);
         long hospitalCapacity = city == null ? 0L
                 : armyAppService.hospitalCapacity(playerId, city, knownSave);
+        ArmyState army = armies.findByPlayerId(playerId).orElseGet(ArmyState::new);
+        // 原有伤兵继续占床。内核和落账必须使用同一剩余空间，否则溢出死亡会被误记为无损。
+        long availableHospitalCapacity = Math.max(0L, hospitalCapacity - army.totalWounded());
         BattleArmyFactory.Folded attackerFold = armyFactory.fold(units);
         var attacker = armyFactory.toSide(playerId, attackerFold,
                 heroMapper.snapshots(playerId, heroIds, roster), 0L,
                 techBonuses.forPlayer(playerId, knownSave == null ? null : knownSave.tech()),
-                hospitalCapacity);
+                availableHospitalCapacity);
         var defender = armyFactory.toSide(stage.id(), armyFactory.fold(enemyArmy(stage)),
                 List.of(), 0L, com.ironoath.battle.TechBonus.none(), 0L);
 

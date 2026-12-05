@@ -165,3 +165,10 @@ public record StaminaResp(long current, long cap, long recoverPerMin, long nextP
 `--f2p-stages` 现在把关卡声明的机制真正传入 BattleInput，并按实际 RoundSnapshot.skills 的 boss 来源记录累计触发次数；触发次数可为0，声明机制不等于机制已触发。非法玩家编队仍在装配/模拟前拒绝，守方完整性及原历史输入说明保留。合成反证仅在临时配置副本把反射比例设为1.0以避免小兵量整数取整归零；未改生产 global。
 
 本片只关闭机制参数/接线差异。敌方阶级、合法七天可部署军队/武将/科技/医院输入和实际累计三星仍未齐备，原B09-4完整验收保持未通过；原生设备/平台也未以本地CLI替代。
+
+
+### 医院剩余床位与无损星一致性（2026-12-06）
+
+StageAppService.execute 传给战斗内核的攻方医院空间使用总床位扣除现有伤兵后的非负值，与ArmyState.admitWounded的实际入院条件一致。满院与容量降至零时的新伤兵溢出计入永久阵亡及战报死亡，不能获得本次无损星。已有累计星级继续按历史条件OR保留，每次连续扫荡重新读取当前剩余床位。
+
+四条关联回归覆盖满院真实challenge、最后空床与历史累计、连续sweep及容量为零但已有伤兵。修复前StageEndpointTest 30条3失败、0错误跳过，修复后30全过。证据在 D:/tmp/ironoath-noloss-evidence-20261206/red-01 与 green-01。RED实际Maven进程exit1，因env.sh启用errexit使包装脚本未继续收集，随后已保留exit和JUnit原报告。B09七日真实账号前三章30关累计三星仍另行验收。

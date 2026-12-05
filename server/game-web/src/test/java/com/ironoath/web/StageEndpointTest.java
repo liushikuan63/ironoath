@@ -186,6 +186,134 @@ class StageEndpointTest {
     }
 
     @Test
+    @DisplayName("医院已满时真实永久阵亡不能获得无损星，战报死亡与实际军队守恒一致")
+    void fullHospitalCannotAwardNoLossStar() {
+        String playerId = newPlayer();
+        giveTroops(playerId, Map.of(UNIT, SENT));
+        giveHospital(playerId, 5);
+        long capacity = armyAppService.hospitalCapacity(playerId, cities.findByPlayerId(playerId).orElseThrow());
+        occupyHospitalBeds(playerId, capacity, capacity);
+        ArmyState before = armies.findByPlayerId(playerId).orElseThrow();
+
+        ChallengeStageResp receipt = stageAppService.challenge(playerId,
+                new ChallengeStageReq(newRequestId(), STAGE_1, List.of(new StageUnit(UNIT, SENT)), List.of()));
+
+        ArmyState after = armies.findByPlayerId(playerId).orElseThrow();
+        long actualDead = before.countOf(UNIT) + before.totalWounded()
+                - after.countOf(UNIT) - after.totalWounded();
+        assertThat(receipt.stars().cleared()).isTrue();
+        assertThat(actualDead).as("必须触发真实永久死亡，防止无损失的空判").isPositive();
+        assertThat(after.totalWounded()).as("满院不能再收入新伤兵").isEqualTo(capacity);
+        assertThat(receipt.stars().noLoss()).as("医院没有空床时，溢出阵亡应计入无损条件").isFalse();
+        assertThat(receipt.progress().noLoss()).isFalse();
+        assertThat(receipt.stars().total()).isEqualTo(2);
+        assertThat(receipt.progress().stars()).isEqualTo(2);
+        var report = battleReports.open(playerId, receipt.reportId()).result();
+        assertThat(report.attackerDead()).isEqualTo(actualDead);
+        assertThat(report.attackerWounded()).isZero();
+        assertThat(report.attackerOverflowDead()).isEqualTo(actualDead);
+        assertThat(stageAppService.list(playerId).stages().stream()
+                .filter(row -> row.stageId().equals(STAGE_1)).findFirst().orElseThrow().progress())
+                .isEqualTo(receipt.progress());
+        assertThatThrownBy(() -> stageAppService.sweep(playerId,
+                new SweepReq(newRequestId(), STAGE_1, 1)))
+                .isInstanceOf(BizException.class)
+                .extracting(error -> ((BizException) error).errorCode())
+                .isEqualTo(ErrorCode.STAGE_NOT_SWEEPABLE);
+    }
+
+    @Test
+    @DisplayName("最后一张空床允许无损，下一次满院挑战仅本次失星，历史三星继续保留")
+    void oneRemainingBedAndHistoricalStarsUseActualHospitalSpace() {
+        String playerId = newPlayer();
+        giveTroops(playerId, Map.of(UNIT, SENT));
+        giveHospital(playerId, 5);
+        long capacity = armyAppService.hospitalCapacity(playerId, cities.findByPlayerId(playerId).orElseThrow());
+        occupyHospitalBeds(playerId, capacity - 1L, capacity);
+
+        ChallengeStageResp first = stageAppService.challenge(playerId,
+                new ChallengeStageReq(newRequestId(), STAGE_1, List.of(new StageUnit(UNIT, SENT)), List.of()));
+        ArmyState full = armies.findByPlayerId(playerId).orElseThrow();
+        assertThat(full.totalWounded()).as("真实第一仗填满最后一张床").isEqualTo(capacity);
+        assertThat(first.stars().total()).isEqualTo(3);
+        assertThat(battleReports.open(playerId, first.reportId()).result().attackerDead()).isZero();
+
+        ChallengeStageResp second = stageAppService.challenge(playerId,
+                new ChallengeStageReq(newRequestId(), STAGE_1,
+                        List.of(new StageUnit(UNIT, full.countOf(UNIT))), List.of()));
+        ArmyState after = armies.findByPlayerId(playerId).orElseThrow();
+        long actualDead = full.countOf(UNIT) + full.totalWounded() - after.countOf(UNIT) - after.totalWounded();
+        assertThat(actualDead).isPositive();
+        assertThat(second.stars().noLoss()).isFalse();
+        assertThat(second.stars().total()).isEqualTo(2);
+        assertThat(second.progress()).as("历史条件按 OR 累计，后续损失不能抹除真实已有三星")
+                .isEqualTo(first.progress());
+        assertThat(battleReports.open(playerId, second.reportId()).result().attackerDead()).isEqualTo(actualDead);
+    }
+
+    @Test
+    @DisplayName("真实三星解锁后的连续扫荡逐次使用剩余床位，死亡战报与实际扣兵一致")
+    void sweepsUseRemainingHospitalSpaceForEveryBattle() {
+        String playerId = newPlayer();
+        giveTroops(playerId, Map.of(UNIT, SENT));
+        giveHospital(playerId, 5);
+        long capacity = armyAppService.hospitalCapacity(playerId, cities.findByPlayerId(playerId).orElseThrow());
+        occupyHospitalBeds(playerId, capacity - 1L, capacity);
+        ChallengeStageResp first = stageAppService.challenge(playerId,
+                new ChallengeStageReq(newRequestId(), STAGE_1, List.of(new StageUnit(UNIT, SENT)), List.of()));
+        assertThat(first.stars().total()).as("扫荡资格必须来自真实三星挑战").isEqualTo(3);
+        ArmyState before = armies.findByPlayerId(playerId).orElseThrow();
+        assertThat(before.totalWounded()).isEqualTo(capacity);
+
+        SweepResp swept = stageAppService.sweep(playerId, new SweepReq(newRequestId(), STAGE_1, 2));
+
+        assertThat(swept.executed()).isEqualTo(2);
+        assertThat(swept.results()).hasSize(2).allSatisfy(one -> {
+            assertThat(one.stars().cleared()).isTrue();
+            assertThat(one.stars().noLoss()).isFalse();
+            var result = battleReports.open(playerId, one.reportId()).result();
+            assertThat(result.attackerDead()).isPositive();
+            assertThat(result.attackerOverflowDead()).isEqualTo(result.attackerDead());
+            assertThat(result.attackerWounded()).isZero();
+        });
+        ArmyState after = armies.findByPlayerId(playerId).orElseThrow();
+        long actualDead = before.countOf(UNIT) + before.totalWounded() - after.countOf(UNIT) - after.totalWounded();
+        long reportDeaths = swept.results().stream()
+                .mapToLong(one -> battleReports.open(playerId, one.reportId()).result().attackerDead()).sum();
+        assertThat(reportDeaths).isEqualTo(actualDead);
+        assertThat(swept.progress().stars()).isEqualTo(3);
+        assertThat(swept.progress().noLoss()).isTrue();
+        assertThat(swept.progress().sweepCount()).isEqualTo(2L);
+    }
+
+    @Test
+    @DisplayName("现有伤兵超过当前医院容量时可用床位归零，战斗输入不出现负容量")
+    void unavailableHospitalClampsRemainingBedsToZero() {
+        String playerId = newPlayer();
+        giveTroops(playerId, Map.of(UNIT, SENT));
+        cityAppService.list(playerId);
+        // 升级中的医院同样不提供容量。这里用无医院和既有伤兵固定覆盖零容量边界。
+        assertThat(armyAppService.hospitalCapacity(playerId, cities.findByPlayerId(playerId).orElseThrow())).isZero();
+        occupyHospitalBeds(playerId, 1L, 1L);
+
+        StageAppService.Attempt attempt = stageAppService.execute(stageOf(STAGE_1), playerId,
+                Map.of(UNIT, SENT), List.of(), 20260907L, System.currentTimeMillis());
+
+        assertThat(attempt.won()).isTrue();
+        assertThat(attempt.result().atkTotalLoss()).isPositive();
+        assertThat(attempt.result().atkWounded()).isZero();
+        assertThat(attempt.result().atkDead()).isEqualTo(attempt.result().atkTotalLoss());
+        assertThat(attempt.noLoss()).isFalse();
+    }
+
+    private void occupyHospitalBeds(String playerId, long count, long fixtureCapacity) {
+        ArmyState army = armies.findByPlayerId(playerId).orElseThrow();
+        long version = armies.versionOf(playerId);
+        assertThat(army.admitWounded(Map.of(UNIT, count), fixtureCapacity)).isZero();
+        armies.save(playerId, army, version);
+    }
+
+    @Test
     @DisplayName("没打过与打输 0 星必须区分：首次真实失败后列表 attempted=true")
     void failedFirstChallengeIsAttemptedWithZeroStars() {
         String playerId = newPlayer();
