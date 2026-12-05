@@ -9387,3 +9387,6 @@ TEST_EXIT=0
 
 
 | #2613 真实量具首红暴露搜索入口抽屉前置 | 本格量具前置修正与首红证据原子提交 | manual-heroes-01为64通过1失败，Nav-targets真实点击拒绝node-inactive；当前PanelNav将搜索放更多抽屉，补真实展开及active前检 | D:/tmp/ironoath-manual-integrated-evidence-20261206/manual-heroes-01/result.actual.json及failure.png，独立图已查看；runner清理和冻结字节核验均通过 | 首轮未进入选将或两次采集，9图不齐；保持首红与原账号归属，不重放旧业务；新自有fixture完整重跑及11探针后再批推 |
+
+
+| #2614 SCOUT禁编辑负控补真实触摸证据 | 本格量具与独立审查发现原子提交 | 保留鼠标真实输入，要求原生产接收器已存在才加capture观察；记录target与currentTarget UUID，finally移除；通用点击文案改为执行 | D:/tmp/ironoath-manual-runtime-failure-review-20261206；独立审查发现被遮挡点击可让名单不变假绿，限定SCOUT按钮补证而非全量观察重构 | 尚未实际运行补后量具；原首红64/1和完整构建证据保留，第二轮来源关联与9图及11探针继续 |

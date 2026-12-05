@@ -295,18 +295,56 @@ async function tap(options, revealTarget = true) {
     target = { uuid: node.uuid };
     if (revealTarget && node.ancestors.includes('MarchCompose')) await reveal(node.uuid);
   }
-  const point = await clickNodeViaCocos(page, target);
-  requests.push({ kind: 'click', options, point });
-  check('真实引擎鼠标点击已送达' + (options.name ?? options.uuid), point.clicked);
+  const observer = options.observeTouchStart ? await page.evaluateHandle(uuid => {
+    const pending = [window.cc.director.getScene()];
+    let node;
+    while (pending.length > 0) {
+      const current = pending.pop();
+      if (current.uuid === uuid) { node = current; break; }
+      pending.push(...current.children);
+    }
+    if (!node?.activeInHierarchy || !window.cc.isValid(node, true)) {
+      throw Error('The observed tap target is no longer active');
+    }
+    // Require an existing production touch receiver before adding an observer.
+    if (!node.hasEventListener('touch-end')) throw Error('The observed button has no production touch-end listener');
+    const events = [];
+    const record = event => events.push({ type: event.type, phase: event.eventPhase,
+      target: { name: event.target?.name, uuid: event.target?.uuid },
+      currentTarget: { name: event.currentTarget?.name, uuid: event.currentTarget?.uuid } });
+    // Target capture runs before a production listener can close or destroy the node.
+    node.on('touch-start', record, undefined, true);
+    return { node, record, events };
+  }, target.uuid) : null;
+  let point = null;
+  let pointerEvents = null;
+  try {
+    point = await clickNodeViaCocos(page, target);
+  } finally {
+    try {
+      if (observer) pointerEvents = await observer.evaluate(observation => {
+        observation.node.off('touch-start', observation.record, undefined, true);
+        return observation.events;
+      });
+    } finally {
+      requests.push({ kind: 'click', options, target, point, pointerEvents });
+      if (observer) await observer.dispose();
+    }
+  }
+  check('真实引擎鼠标点击已执行' + (options.name ?? options.uuid), point.clicked);
+  if (options.observeTouchStart) {
+    check('SCOUT禁编辑按钮收到真实触摸起始', pointerEvents.some(event => event.type === 'touch-start'
+      && event.target.uuid === target.uuid && event.currentTarget.uuid === target.uuid));
+  }
 }
 
-async function heroButton(index, primary = false) {
+async function heroButton(index, primary = false, { observeTouchStart = false } = {}) {
   const state = await scene();
   const name = primary ? '武将设主将' : '武将选择';
   const node = state.nodes.find(node => node.name === name && node.parent === 'heroOption' + index
     && node.ancestors.includes('MarchHeroPicker'));
   check('当前分页武将按钮存在', Boolean(node));
-  await tap({ uuid: node.uuid });
+  await tap({ uuid: node.uuid, observeTouchStart });
 }
 
 async function selectedEquals(label, ids) {
@@ -469,7 +507,7 @@ try {
   check('SCOUT名册明确禁编辑', scoutState.view.heroes.options.every(hero => !hero.canToggle && !hero.canSetPrimary));
   await openPicker();
   await saveSnapshot('scout-retained', 'scout-heroes-retained.png');
-  await heroButton(0);
+  await heroButton(0, false, { observeTouchStart: true });
   await selectedEquals('SCOUT真实点击禁用选择仍保留草稿', scoutHeroes);
   await tap({ name: '武将返回', within: 'MarchHeroPicker' });
   await tap({ name: '编成侦察', within: 'MarchCompose' });
