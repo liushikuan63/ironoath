@@ -92,6 +92,23 @@ const openCity = async () => {
     visit(scene)
   })
   await page.waitForTimeout(180)
+  // 同号重载可能出现真实离线汇总。先点玩家出口并核对收起，再验城景输入。
+  const offlineReportHidden = () => {
+    const visible = node => {
+      if (!node?.activeInHierarchy) return false
+      if (node.name === 'OfflineReport') return true
+      return (node.children ?? []).some(visible)
+    }
+    return !visible(window.cc.director.getScene())
+  }
+  if ((await page.evaluate(offlineReportHidden)) === false) {
+    const dismissed = await clickNodeViaCocos(page, { name: '离线汇总知道了', within: 'OfflineReport' })
+    if (dismissed.clicked !== true) {
+      throw new Error(`离线汇总关闭点未通过引擎命中自检：${dismissed.reason ?? 'unknown'}`)
+    }
+    await page.waitForFunction(offlineReportHidden, null, { timeout: 5000 })
+    await hideGuideOverlay(page)
+  }
 }
 await openCity()
 
