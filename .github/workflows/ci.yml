@@ -72,16 +72,24 @@ jobs:
           java-version: '17'
           cache: maven
 
-      # 客户端工具链只有 typescript + @types/node；有 package-lock.json 所以用 ci 而不是 install。
+      # 仓库级门使用根 package-lock.json（Playwright 测试），客户端使用自己的 package-lock.json。
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: npm
-          cache-dependency-path: client/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+
+      - name: Install repository gate toolchain
+        run: npm ci
 
       - name: Install client toolchain
         run: npm ci
         working-directory: client
+
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium --with-deps
 
       # `check-icon-legibility` 是 Python + Pillow（它把每张图标缩到 26px 逐对算像素差）。
       # 缺 Pillow 时那一门**故意退 2（前置不满足）而不是退 0** —— 那是"没验"不是"通过"，
