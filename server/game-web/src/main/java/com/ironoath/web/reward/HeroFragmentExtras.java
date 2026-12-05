@@ -58,8 +58,29 @@ public final class HeroFragmentExtras implements RewardPorts.Extras {
     @Override
     public HeroGrant grantQuestHeroOnce(String playerId, com.ironoath.core.reward.FrozenQuestReward reward,
             com.ironoath.core.reward.RewardContext ctx, long now) {
-        if (ctx == null || !ctx.durableQuest() || reward.reward().type() != RewardType.HERO)
+        if (ctx == null || !ctx.durableQuest() || reward == null || reward.reward().type() != RewardType.HERO)
             throw new IllegalArgumentException("普通任务整卡收据来源无效");
+        return grantHeroOnce(playerId, reward, ctx, now);
+    }
+
+    @Override
+    public HeroGrant grantPaidOrderHeroOnce(String playerId, com.ironoath.core.reward.FrozenQuestReward reward,
+            com.ironoath.core.reward.RewardContext ctx, long now) {
+        if (ctx == null || !ctx.durablePaidOrder() || !ctx.sourceRef().startsWith("paid_order:")
+                || !ctx.traceId().startsWith(ctx.sourceRef() + ":part:")
+                || reward == null || reward.reward().type() != RewardType.HERO)
+            throw new IllegalArgumentException("普通付费订单整卡收据来源无效");
+        return grantHeroOnce(playerId, reward, ctx, now);
+    }
+
+    @Override
+    public long grantPaidOrderPrivilegeOnce(String playerId, com.ironoath.core.pay.PaidOrderPlan.Entry reward,
+            com.ironoath.core.reward.RewardContext ctx, long now) {
+        return privileges.grantPaidOrderOnce(playerId, reward, ctx, now);
+    }
+
+    private HeroGrant grantHeroOnce(String playerId, com.ironoath.core.reward.FrozenQuestReward reward,
+            com.ironoath.core.reward.RewardContext ctx, long now) {
         var roster = loadOrCreateRoster(playerId);
         var previous = roster.rewardClaims().get(ctx.traceId());
         if (previous != null) {

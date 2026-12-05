@@ -266,4 +266,59 @@ class PlayerPaidEquivalenceTest {
         assertThat(new MongoPlayerStore(db.template()).findByPlayerId(uid).orElseThrow().paid()).isEqualTo(fullPaid());
     }
 
+
+    @Test
+    void ordinaryOrderPrivilegeReceiptSurvivesAllPaidCopiesAndBoundedHistoryEviction() {
+        assertThat(db).as("real isolated Mongo required for permanent paid-order receipts").isNotNull();
+        var receipt = new PlayerPaid.OrderPrivilegeReceipt("paid_order:original-order:part:0",
+                new com.ironoath.core.reward.RewardItem(com.ironoath.core.reward.RewardType.PRIVILEGE, "battle_pass", 1),
+                new com.ironoath.core.pay.PaidOrderPlan.Privilege(com.ironoath.core.pay.PaidOrderPlan.Kind.BATTLE_PASS,
+                        new com.ironoath.core.pay.PaidOrderPlan.BattlePassTerms("original-season", "original-frame")), NOW);
+        var terms = new com.ironoath.core.pay.MonthlyCardTerms("金币月卡", 30, 300,
+                List.of(new com.ironoath.core.reward.RewardItem(com.ironoath.core.reward.RewardType.RESOURCE, "GOLD", 90)),
+                false, 0, false);
+        var purchase = new com.ironoath.core.pay.MonthlyCardPurchase("later-card", "monthly_gold_card", terms,
+                NOW, NOW + 30 * DAY, 1, 0);
+        var claim = new com.ironoath.core.pay.PaidClaimPlan("fund:growth_fund:pr_fund_t3",
+                com.ironoath.core.pay.PaidClaimPlan.Kind.FUND, "growth_fund", "pr_fund_t3", 1, null,
+                List.of(new com.ironoath.core.reward.FrozenMailReward(
+                        new com.ironoath.core.reward.RewardItem(com.ironoath.core.reward.RewardType.RESOURCE, "GOLD", 1), false, 0)),
+                NOW, NOW + 7 * DAY);
+        var paid = PlayerPaid.empty().withOrderPrivilege(receipt).withFulfilledOrder("original-order");
+        paid = paid.withCardExtended(NOW, DAY).withCardSettledThrough(NOW).withFundPurchased(NOW)
+                .withFundTierClaimed("pr_fund_t1").withFirstCharged(NOW).withMonthlyPurchase(purchase)
+                .withPendingClaim(claim).withoutPendingClaim(claim.businessKey());
+        for (int index = 0; index < PlayerPaid.FULFILL_LEDGER_MAX + 2; index++)
+            paid = paid.withFulfilledOrder("later-order-" + index);
+        assertThat(paid.fulfilled("original-order")).isFalse();
+        assertThat(paid.orderPrivileges()).containsOnlyKeys(receipt.businessKey());
+        assertThat(paid.withOrderPrivilege(receipt)).isEqualTo(paid);
+        var accepted = paid;
+        assertThatThrownBy(() -> accepted.withOrderPrivilege(new PlayerPaid.OrderPrivilegeReceipt(
+                receipt.businessKey(), receipt.reward(), receipt.privilege(), NOW + 1)))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> accepted.orderPrivileges().clear()).isInstanceOf(UnsupportedOperationException.class);
+        for (PlayerRepository store : bothStores()) {
+            String uid = "P-ordinary-privilege-" + java.util.UUID.randomUUID();
+            store.insertIfAbsent(saveWithPaid(uid, PlayerPaid.empty()));
+            var save = store.findByPlayerId(uid).orElseThrow();
+            save.setPaid(paid);
+            store.save(save);
+            assertThat(store.findByPlayerId(uid).orElseThrow().paid()).isEqualTo(paid);
+            if (store instanceof MongoPlayerStore)
+                assertThat(new MongoPlayerStore(db.template()).findByPlayerId(uid).orElseThrow().paid()).isEqualTo(paid);
+        }
+    }
+
+    @Test
+    void oldMongoPaidDocumentMissingOrderPrivilegesPreservesAllExistingFields() {
+        assertThat(db).isNotNull();
+        String uid = "P-old-ordinary-privileges-" + java.util.UUID.randomUUID();
+        var store = new MongoPlayerStore(db.template());
+        store.insertIfAbsent(saveWithPaid(uid, fullPaid()));
+        db.template().getCollection(PlayerDocument.COLLECTION).updateOne(new org.bson.Document("_id", uid),
+                new org.bson.Document("$unset", new org.bson.Document("paid.orderPrivileges", "")));
+        assertThat(new MongoPlayerStore(db.template()).findByPlayerId(uid).orElseThrow().paid()).isEqualTo(fullPaid());
+    }
+
 }

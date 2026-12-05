@@ -127,6 +127,14 @@ public class PayAppService {
          */
         Result deliver(String playerId, String orderId, PayOrder.Line line, long now);
 
+        /** Pure context capture. Payment and its basic envelope are saved even if config reads fail here. */
+        default void prepareAcceptance(PayOrder order, long now) {}
+
+        /** Preserves four-argument lambdas while production operates on the same locked order instance. */
+        default Result deliver(PayOrder order, long now) {
+            return deliver(order.playerId(), order.orderId(), order.line(), now);
+        }
+
         /**
          * 发货结果。
          *
@@ -453,10 +461,28 @@ public class PayAppService {
                 "verified-game-item-event", true), order);
     }
 
-    private OrderStatusResp completeVerifiedCallback(PayCallbackReq req, PayOrder order) {
+    private OrderStatusResp completeVerifiedCallback(PayCallbackReq req, PayOrder verifiedOrder) {
+        return playerLock.runLocked(verifiedOrder.playerId(), LOCK_TIMEOUT_MS, () -> {
+            PayOrder current = requireOwnOrder(verifiedOrder.playerId(), req.orderId());
+            if (!current.line().equals(verifiedOrder.line()))
+                throw new IllegalStateException("支付验签与锁内重读的订单商品身份不一致");
+            return completeVerifiedCallbackLocked(req, current);
+        });
+    }
+
+    private OrderStatusResp completeVerifiedCallbackLocked(PayCallbackReq req, PayOrder order) {
         long now = timeService.serverNow();
         PayOrder.CallbackOutcome outcome = order.confirmCallback(req.transactionId(),
                 req.success() == null || req.success(), now);
+        if (outcome.firstTime() && order.paymentConfirmed()) {
+            // No config lookup may prevent payment and this new-path identity from being saved together.
+            order.acceptDelivery(now);
+            try {
+                fulfiller.prepareAcceptance(order, now);
+            } catch (RuntimeException e) {
+                order.recordDeliveryFailure("发货接受上下文暂不可冻结：" + e.getMessage());
+            }
+        }
         // 写回是义务，不是可选项：confirmCallback 会改状态、交易号与 paidAt，也会让 callbackCount
         // 前进（连"重复回调被忽略"这条路径都要记次数，那是渠道在超时重试的唯一信号）。
         // 内存登记簿里 get() 返回的就是活对象，漏掉这一次 save 也看不出问题；
@@ -583,20 +609,44 @@ public class PayAppService {
             return PaidProducts.fromProtocolRows(order.rewards());
         }
         final List<com.ironoath.core.reward.RewardItem> delivered = new ArrayList<>();
+        final RuntimeException[] planReadbackFailure = { null };
         PayOrder.FulfillOutcome outcome = order.fulfill(() -> {
-            // 玩家锁：发货要写玩家存档（权益位、钱包、背包），而回调路径上没有别的锁。
-            // 拿不到锁时 LockTimeoutException 会一路冒到 PayOrder.fulfill 的捕获里，
-            // 结果是"这次没发出去、留在补单队列"—— 正确的方向：宁可晚发，不可并发覆盖
-            ProductFulfiller.Result result = playerLock.runLocked(order.playerId(), LOCK_TIMEOUT_MS,
-                    () -> fulfiller.deliver(order.playerId(), order.orderId(), order.line(), now));
+            // Both callback and manual retry hold the player lock through the final order save.
+            ProductFulfiller.Result result;
+            try {
+                result = fulfiller.deliver(order, now);
+            } finally {
+                // A four-argument wrapper may have accepted context or frozen a separate Mongo snapshot.
+                // Preserve that durable decision before this outer instance saves its outcome.
+                try {
+                    PayOrder persisted = orders.get(order.orderId());
+                    if (persisted == null)
+                        throw new IllegalStateException("发货后无法查回付费订单，保留持久计划待恢复");
+                    if (order.deliveryPlan() != null) {
+                        if (persisted.deliveryPlan() == null)
+                            throw new IllegalStateException("发货后查回的付费订单缺少原接受计划，保留持久状态待恢复");
+                        order.updateDeliveryPlan(order.deliveryPlan().reconcile(persisted.deliveryPlan()));
+                    } else if (persisted.deliveryPlan() != null) {
+                        throw new IllegalStateException("发货后查回的付费订单接受身份与原订单不一致");
+                    }
+                } catch (RuntimeException e) {
+                    planReadbackFailure[0] = e;
+                    throw e;
+                }
+            }
             if (result.delivered()) {
                 delivered.addAll(result.rewards());
                 return true;
             }
+            String reason = result.reason() == null || result.reason().isBlank() ? "发货返回失败" : result.reason();
+            order.recordDeliveryFailure(reason);
             LOG.warn("发货失败 orderId={} playerId={} 商品={} 原因={}：订单进补单队列",
-                    order.orderId(), order.playerId(), order.line().productId(), result.reason());
+                    order.orderId(), order.playerId(), order.line().productId(), reason);
             return false;
         }, maxAttempts, now);
+        // fulfill records ordinary delivery failures. An unverified readback must escape it,
+        // otherwise saving this older instance could erase the inner fulfiller's frozen plan.
+        if (planReadbackFailure[0] != null) throw planReadbackFailure[0];
         if (outcome.delivered()) {
             // 记下这一单发了什么：查单端点据此回放，客服据此对账（B19 §一.1 最后一条纪律）
             order.recordRewards(PaidProducts.toOrderRows(delivered));

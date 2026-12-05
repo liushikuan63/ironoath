@@ -483,13 +483,13 @@ class PayOrderStoreEquivalenceTest {
         return s.orderId() + "|" + s.playerId() + "|" + s.productId() + "|" + s.count()
                 + "|" + s.unitPriceCents() + "|" + s.createdAt() + "|" + s.status()
                 + "|txn=" + s.transactionId() + "|cb=" + s.callbackCount() + "|fa=" + s.fulfillAttempts()
-                + "|paid=" + s.paidAt() + "|ful=" + s.fulfilledAt() + "|reason=" + s.failureReason();
+                + "|paid=" + s.paidAt() + "|ful=" + s.fulfilledAt() + "|reason=" + s.failureReason() + "|plan=" + s.deliveryPlan();
     }
 
     /** 手写的一份期望值：只从内存侧比对的话，两边一起漏同一个字段照样绿。 */
     private static String describeMemoryReference() {
         return "o-debt|P-debt|pack_monthly|1|600|" + T0 + "|PAID_UNFULFILLED|txn=txn-debt|cb=1|fa=0"
-                + "|paid=" + (T0 + 1_000L) + "|ful=0|reason=null";
+                + "|paid=" + (T0 + 1_000L) + "|ful=0|reason=null|plan=null";
     }
 
     @Test void monthlyTermsSurviveOrderSaveAndRealMongoRestarts() {
@@ -503,6 +503,89 @@ class PayOrderStoreEquivalenceTest {
             assertThat(store.get(id).line().cardTerms()).isEqualTo(terms);
             if(store instanceof MongoPayOrderStore)assertThat(newMongoStore().get(id).line().cardTerms()).isEqualTo(terms);
         }
+    }
+
+
+    @Test
+    void ordinaryOrderEnvelopeAndFullPlanSurviveUpdatesAndMongoRecreation() {
+        requireMongo();
+        for (PayOrderStore store : bothStores()) {
+            String id = "ordinary-order-plan-" + java.util.UUID.randomUUID();
+            var order = order(id, "P-ordinary-plan", "first_charge", 600, T0, 1);
+            store.insert(order);
+            order = store.get(id);
+            order.confirmCallback("ordinary-plan-txn", true, T0 + 1_000);
+            order.acceptDelivery(T0 + 1_000);
+            store.save(order);
+            var envelope = order.deliveryPlan();
+            assertThat(store.get(id).deliveryPlan()).isEqualTo(envelope);
+            assertThat(store.get(id).deliveryPlan().frozen()).isFalse();
+            if (store instanceof MongoPayOrderStore)
+                assertThat(newMongoStore().get(id).deliveryPlan()).isEqualTo(envelope);
+
+            var privilegeReward = new com.ironoath.core.reward.RewardItem(
+                    com.ironoath.core.reward.RewardType.PRIVILEGE, "first_charge", 1);
+            var heroReward = new com.ironoath.core.reward.RewardItem(
+                    com.ironoath.core.reward.RewardType.HERO, "hero_sr_01", 1);
+            var itemReward = new com.ironoath.core.reward.RewardItem(
+                    com.ironoath.core.reward.RewardType.ITEM, "eq_iron_sword", 1);
+            var frozen = envelope.withContext(com.ironoath.core.pay.PaidOrderPlan.Kind.FIRST_CHARGE, null)
+                    .freeze(List.of(
+                            new com.ironoath.core.pay.PaidOrderPlan.Entry(privilegeReward, null, null,
+                                    new com.ironoath.core.pay.PaidOrderPlan.Privilege(
+                                            com.ironoath.core.pay.PaidOrderPlan.Kind.FIRST_CHARGE, null)),
+                            new com.ironoath.core.pay.PaidOrderPlan.Entry(heroReward, null,
+                                    new com.ironoath.core.reward.FrozenQuestReward(heroReward,
+                                            new com.ironoath.core.reward.FrozenQuestReward.ItemConversion(
+                                                    "item_mat_hero_frag_sr", 7, 999)), null),
+                            new com.ironoath.core.pay.PaidOrderPlan.Entry(itemReward,
+                                    new com.ironoath.core.reward.FrozenMailReward(itemReward, true, 1), null, null)),
+                            T0 + 1_000 + 7 * TTL);
+            order = store.get(id);
+            order.updateDeliveryPlan(frozen);
+            store.save(order);
+            assertThat(store.get(id).deliveryPlan()).isEqualTo(frozen);
+            if (store instanceof MongoPayOrderStore)
+                assertThat(newMongoStore().get(id).deliveryPlan()).isEqualTo(frozen);
+        }
+    }
+
+    @Test
+    void explicitSaveAcceptsDetachedSnapshotWithoutChangingLiveGetCompatibility() {
+        requireMongo();
+        for (PayOrderStore store : bothStores()) {
+            String id = "detached-order-save-" + java.util.UUID.randomUUID();
+            var order = order(id, "P-detached-save", "growth_fund", 9800, T0, 1);
+            store.insert(order);
+            var detached = PayOrder.fromSnapshot(store.get(id).snapshot());
+            detached.confirmCallback("detached-paid-txn", true, T0 + 1_000);
+            store.save(detached);
+            assertThat(store.get(id).status()).isEqualTo(PayOrder.Status.PAID_UNFULFILLED);
+            assertThat(store.get(id).transactionId()).isEqualTo("detached-paid-txn");
+            if (store instanceof PayOrder.Registry) {
+                var live = store.get(id);
+                live.confirmCallback("repeated-txn", true, T0 + 2_000);
+                assertThat(store.get(id).callbackCount()).isEqualTo(2);
+            }
+        }
+    }
+
+    @Test
+    void actualOldMongoOrderWithNoDeliveryPlanRemainsLegacyDebt() {
+        requireMongo();
+        String id = "legacy-plan-missing-" + java.util.UUID.randomUUID();
+        var store = newMongoStore();
+        var order = order(id, "P-legacy-plan", "growth_fund", 9800, T0, 1);
+        order.confirmCallback("old-paid-txn", true, T0 + 1_000);
+        order.acceptDelivery(T0 + 1_000);
+        store.insert(order);
+        db.template().getCollection(com.ironoath.web.store.mongo.PayOrderDocument.COLLECTION)
+                .updateOne(new org.bson.Document("_id", id),
+                        new org.bson.Document("$unset", new org.bson.Document("state.deliveryPlan", "")));
+        var restored = newMongoStore().get(id);
+        assertThat(restored.status()).isEqualTo(PayOrder.Status.PAID_UNFULFILLED);
+        assertThat(restored.paidAt()).isEqualTo(T0 + 1_000);
+        assertThat(restored.deliveryPlan()).isNull();
     }
 
 }

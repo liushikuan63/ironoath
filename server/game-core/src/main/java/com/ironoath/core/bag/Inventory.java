@@ -118,7 +118,9 @@ public final class Inventory {
                 ||ctx.durableBattlePass()&&!ctx.claimFacts().contains("battlepass-plan-owned")
                 ||ctx.durableMailAttachments()&&!ctx.sourceRef().startsWith("mail:")
                 ||ctx.durableBattlePass()&&!ctx.sourceRef().startsWith("battlepass:")
-                ||ctx.durablePaid()&&(!ctx.claimFacts().contains("paid-plan-owned")||!ctx.sourceRef().startsWith("paid:")))
+                ||ctx.durablePaid()&&!ctx.claimFacts().contains("paid-plan-owned")
+                ||ctx.durablePaidClaim()&&!ctx.sourceRef().startsWith("paid:")
+                ||ctx.durablePaidOrder()&&!ctx.sourceRef().startsWith("paid_order:"))
             throw new IllegalArgumentException("背包附件需要稳定接受计划");
         var items = new LinkedHashMap<String,Long>(); var equipment = new LinkedHashMap<String,Long>();
         for (var frozen : attachments) {

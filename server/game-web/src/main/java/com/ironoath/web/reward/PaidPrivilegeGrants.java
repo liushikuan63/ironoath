@@ -111,6 +111,66 @@ public final class PaidPrivilegeGrants {
         return count;
     }
 
+    /** The caller holds the player lock. The accepted action remains replayable after any save acknowledgement loss. */
+    public long grantPaidOrderOnce(String playerId, com.ironoath.core.pay.PaidOrderPlan.Entry entry,
+            com.ironoath.core.reward.RewardContext ctx, long acceptedAt) {
+        if (playerId == null || playerId.isBlank() || entry == null || entry.privilege() == null
+                || ctx == null || !ctx.durablePaidOrder() || !ctx.sourceRef().startsWith("paid_order:")
+                || !ctx.traceId().startsWith(ctx.sourceRef() + ":part:"))
+            throw new IllegalArgumentException("普通付费订单权益来源无效");
+        var wanted = new com.ironoath.core.player.PlayerPaid.OrderPrivilegeReceipt(ctx.traceId(),
+                entry.reward(), entry.privilege(), acceptedAt);
+        PlayerSave save = players.findByPlayerId(playerId).orElseThrow();
+        var paid = save.paid();
+        var previous = paid.orderPrivileges().get(wanted.businessKey());
+        if (previous != null && !previous.equals(wanted))
+            throw new IllegalStateException("普通付费订单权益不能改变原冻结条款");
+        var kind = entry.privilege().kind();
+        var originalSeason = entry.privilege().battlePass();
+        long count = entry.reward().count();
+        if (previous == null) {
+            switch (kind) {
+                case MONTHLY_CARD -> {
+                    long duration = Math.multiplyExact(count, MILLIS_PER_DAY);
+                    long base = Math.max(acceptedAt, paid.cardExpireAt() == null ? acceptedAt : paid.cardExpireAt());
+                    Math.addExact(base, duration);
+                    paid = paid.withCardExtended(acceptedAt, duration);
+                }
+                case FIRST_CHARGE -> {
+                    requireSingleOrder(entry.reward());
+                    if (paid.firstCharged()) throw new IllegalStateException("本账号首充已由另一订单登记，需人工核验此笔收款");
+                    paid = paid.withFirstCharged(acceptedAt);
+                }
+                case GROWTH_FUND -> {
+                    requireSingleOrder(entry.reward());
+                    if (paid.fundPurchased()) throw new IllegalStateException("本账号基金已由另一订单登记，需人工核验此笔收款");
+                    paid = paid.withFundPurchased(acceptedAt);
+                }
+                case BATTLE_PASS -> {
+                    requireSingleOrder(entry.reward());
+                    boolean acceptedByAnother = paid.orderPrivileges().values().stream()
+                            .anyMatch(receipt -> receipt.privilege().kind() == kind
+                                && originalSeason.seasonId().equals(receipt.privilege().battlePass().seasonId()));
+                    if (acceptedByAnother || battlePassStore.load(originalSeason.seasonId(), playerId).paidUnlocked())
+                        throw new IllegalStateException("本季战令已由另一订单登记，需人工核验此笔收款");
+                    if (originalSeason.frameId() != null) save.ownAvatarFrame(originalSeason.frameId());
+                }
+                default -> throw new IllegalArgumentException("礼包没有账号权益位");
+            }
+            // For battle pass this is a durable promise to finish the original-season unlock.
+            save.setPaid(paid.withOrderPrivilege(wanted));
+            players.save(save);
+        }
+        if (kind == com.ironoath.core.pay.PaidOrderPlan.Kind.BATTLE_PASS)
+            battlePassStore.update(originalSeason.seasonId(), playerId,
+                    current -> current.paidUnlocked() ? current : current.withPaidUnlocked());
+        return count;
+    }
+
+    private static void requireSingleOrder(com.ironoath.core.reward.RewardItem reward) {
+        if (reward.count() != 1) throw new IllegalArgumentException("登记类付费权益一次只能登记一份");
+    }
+
     /** 特权 id 必须是 pay_product 的行 id：换一个字符串就是往第二个家写。 */
     private PayProductCfg productOf(String privilegeId) {
         if (privilegeId == null || privilegeId.isBlank()) {

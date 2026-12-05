@@ -31,15 +31,33 @@ import com.ironoath.common.time.DayKey;
  * @param fundClaimedTiers 已领掉的基金档位，存的是 {@code product_reward} 的行 id（不是序号：
  *                         表里插一行会让序号整体错位，而错位的后果是玩家领到别档的钱）
  * @param firstChargedAt 首充时刻；null = 还没有首充。<b>这一位同时是「首充只发一次」的凭据</b>
- * @param fulfilledOrderIds 已发过货的订单号（有界，见 {@link #FULFILL_LEDGER_MAX}）。
- *                          B19 §一.1 的「幂等键 = orderId，实现自审」就落在这里：
- *                          订单状态机只挡状态迁移，挡不住补单把同一份奖励发两遍
+ * @param fulfilledOrderIds 已发过货的近期订单号投影（有界，见 {@link #FULFILL_LEDGER_MAX}）。
+ *                          普通订单恢复依靠各资产收据与 orderPrivileges 永久回执，不能依靠近期投影
  */
 public record PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fundPurchasedAt,
                          Set<String> fundClaimedTiers, Long firstChargedAt,
                          Set<String> fulfilledOrderIds,
                           java.util.Map<String, com.ironoath.core.pay.MonthlyCardPurchase> monthlyPurchases,
-                         java.util.List<com.ironoath.core.pay.PaidClaimPlan> pendingClaims) {
+                          java.util.List<com.ironoath.core.pay.PaidClaimPlan> pendingClaims,
+                          java.util.Map<String, OrderPrivilegeReceipt> orderPrivileges) {
+
+    /** Accepted ordinary-order privileges are permanent receipts, independent of the bounded display ledger. */
+    public record OrderPrivilegeReceipt(String businessKey, com.ironoath.core.reward.RewardItem reward,
+            com.ironoath.core.pay.PaidOrderPlan.Privilege privilege, long acceptedAt) {
+        public OrderPrivilegeReceipt {
+            if (businessKey == null || !businessKey.startsWith("paid_order:") || reward == null
+                    || reward.type() != com.ironoath.core.reward.RewardType.PRIVILEGE || privilege == null || acceptedAt <= 0)
+                throw new IllegalArgumentException("付费订单权益回执无效");
+        }
+    }
+
+    public PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fundPurchasedAt,
+                      Set<String> fundClaimedTiers, Long firstChargedAt, Set<String> fulfilledOrderIds,
+                      java.util.Map<String, com.ironoath.core.pay.MonthlyCardPurchase> monthlyPurchases,
+                      java.util.List<com.ironoath.core.pay.PaidClaimPlan> pendingClaims) {
+        this(cardExpireAt, cardClaimedThroughAt, fundPurchasedAt, fundClaimedTiers, firstChargedAt,
+                fulfilledOrderIds, monthlyPurchases, pendingClaims, java.util.Map.of());
+    }
 
     public PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fundPurchasedAt,
                       Set<String> fundClaimedTiers, Long firstChargedAt, Set<String> fulfilledOrderIds) {
@@ -56,12 +74,17 @@ public record PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fund
     /**
      * 发货幂等账本最多记几笔。
      *
-     * <p>补单窗口只有一笔订单重试几次那么长（{@code PAY_FULFILL_MAX_ATTEMPTS}），
-     * 32 笔远大于它；不封顶的话这就是一条随付费次数无限长大的存档字段。
+     * <p>该集合只保留近期展示和旧订单兼容所需的投影。
+     * 普通订单的权益回执与资产收据独立持久保留，历史投影淘汰不会重新开放发放资格。
      */
     public static final int FULFILL_LEDGER_MAX = 32;
 
     public PlayerPaid {
+        orderPrivileges = orderPrivileges == null ? java.util.Map.of()
+                : Collections.unmodifiableMap(new java.util.LinkedHashMap<>(orderPrivileges));
+        for (var receipt : orderPrivileges.entrySet())
+            if (receipt.getValue() == null || !receipt.getKey().equals(receipt.getValue().businessKey()))
+                throw new IllegalArgumentException("付费订单权益回执键无效");
         pendingClaims = pendingClaims == null ? java.util.List.of() : java.util.List.copyOf(pendingClaims);
         var claimKeys = new java.util.HashSet<String>();
         for (var plan : pendingClaims)
@@ -142,13 +165,13 @@ public record PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fund
         Long cursor = cardClaimedThroughAt != null
                 ? cardClaimedThroughAt : DayKey.startOfDayPlusDays(now, -1);
         return new PlayerPaid(base + durationMillis, cursor, fundPurchasedAt,
-                fundClaimedTiers, firstChargedAt, fulfilledOrderIds, monthlyPurchases, pendingClaims);
+                fundClaimedTiers, firstChargedAt, fulfilledOrderIds, monthlyPurchases, pendingClaims, orderPrivileges);
     }
 
     /** 把日包结清到某个自然日（传 {@code DayKey.startOfDayPlusDays(now, 0)} 即"结到今天")。 */
     public PlayerPaid withCardSettledThrough(long dayStartMillis) {
         return new PlayerPaid(cardExpireAt, dayStartMillis, fundPurchasedAt,
-                fundClaimedTiers, firstChargedAt, fulfilledOrderIds, monthlyPurchases, pendingClaims);
+                fundClaimedTiers, firstChargedAt, fulfilledOrderIds, monthlyPurchases, pendingClaims, orderPrivileges);
     }
 
     /** 登记买过基金；重复登记返回自身，好让「再买一次基金」不会改写第一笔的时刻。 */
@@ -157,7 +180,7 @@ public record PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fund
             return this;
         }
         return new PlayerPaid(cardExpireAt, cardClaimedThroughAt, now,
-                fundClaimedTiers, firstChargedAt, fulfilledOrderIds, monthlyPurchases, pendingClaims);
+                fundClaimedTiers, firstChargedAt, fulfilledOrderIds, monthlyPurchases, pendingClaims, orderPrivileges);
     }
 
     /** 记一档基金已领。调用方必须先用 {@link #fundTierClaimed} 挡过重复。 */
@@ -165,7 +188,7 @@ public record PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fund
         Set<String> next = new LinkedHashSet<>(fundClaimedTiers);
         next.add(tierId);
         return new PlayerPaid(cardExpireAt, cardClaimedThroughAt, fundPurchasedAt,
-                next, firstChargedAt, fulfilledOrderIds, monthlyPurchases, pendingClaims);
+                next, firstChargedAt, fulfilledOrderIds, monthlyPurchases, pendingClaims, orderPrivileges);
     }
 
     /** 记下首充时刻；已有首充时返回自身，于是「只发一次」在类型层面就是成立的。 */
@@ -174,7 +197,7 @@ public record PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fund
             return this;
         }
         return new PlayerPaid(cardExpireAt, cardClaimedThroughAt, fundPurchasedAt,
-                fundClaimedTiers, now, fulfilledOrderIds, monthlyPurchases, pendingClaims);
+                fundClaimedTiers, now, fulfilledOrderIds, monthlyPurchases, pendingClaims, orderPrivileges);
     }
 
     /**
@@ -192,7 +215,7 @@ public record PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fund
             oldest.remove();
         }
         return new PlayerPaid(cardExpireAt, cardClaimedThroughAt, fundPurchasedAt,
-                fundClaimedTiers, firstChargedAt, next, monthlyPurchases, pendingClaims);
+                fundClaimedTiers, firstChargedAt, next, monthlyPurchases, pendingClaims, orderPrivileges);
     }
 
     private static Set<String> immutableOrdered(Set<String> values) {
@@ -235,7 +258,7 @@ public record PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fund
         var map = new java.util.LinkedHashMap<>(monthlyPurchases);
         map.put(purchase.orderId(), purchase);
         return new PlayerPaid(cardExpireAt, cardClaimedThroughAt, fundPurchasedAt,
-                fundClaimedTiers, firstChargedAt, fulfilledOrderIds, map, pendingClaims);
+                fundClaimedTiers, firstChargedAt, fulfilledOrderIds, map, pendingClaims, orderPrivileges);
     }
 
 
@@ -248,12 +271,24 @@ public record PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fund
         var next = new java.util.ArrayList<>(pendingClaims);
         next.add(plan);
         return new PlayerPaid(cardExpireAt, cardClaimedThroughAt, fundPurchasedAt, fundClaimedTiers,
-                firstChargedAt, fulfilledOrderIds, monthlyPurchases, next);
+                firstChargedAt, fulfilledOrderIds, monthlyPurchases, next, orderPrivileges);
     }
 
     public PlayerPaid withoutPendingClaim(String key) {
         return new PlayerPaid(cardExpireAt, cardClaimedThroughAt, fundPurchasedAt, fundClaimedTiers,
                 firstChargedAt, fulfilledOrderIds, monthlyPurchases,
-                pendingClaims.stream().filter(plan -> !plan.businessKey().equals(key)).toList());
+                pendingClaims.stream().filter(plan -> !plan.businessKey().equals(key)).toList(), orderPrivileges);
+    }
+
+    public PlayerPaid withOrderPrivilege(OrderPrivilegeReceipt receipt) {
+        var previous = orderPrivileges.get(receipt.businessKey());
+        if (previous != null) {
+            if (!previous.equals(receipt)) throw new IllegalStateException("付费订单权益回执不可改写");
+            return this;
+        }
+        var next = new java.util.LinkedHashMap<>(orderPrivileges);
+        next.put(receipt.businessKey(), receipt);
+        return new PlayerPaid(cardExpireAt, cardClaimedThroughAt, fundPurchasedAt, fundClaimedTiers,
+                firstChargedAt, fulfilledOrderIds, monthlyPurchases, pendingClaims, next);
     }
 }

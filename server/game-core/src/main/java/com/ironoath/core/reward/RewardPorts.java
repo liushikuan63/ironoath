@@ -166,6 +166,13 @@ public final class RewardPorts {
     /** 特权与碎片等非资源非道具的奖励落地口。 */
     public interface Extras {
         record HeroGrant(HeroClaimReceipt receipt, boolean acceptedNow) {}
+        default HeroGrant grantPaidOrderHeroOnce(String playerId, FrozenQuestReward reward, RewardContext ctx, long now) {
+            throw new UnsupportedOperationException("武将未实现普通付费订单收据");
+        }
+        default long grantPaidOrderPrivilegeOnce(String playerId, com.ironoath.core.pay.PaidOrderPlan.Entry reward,
+                RewardContext ctx, long now) {
+            throw new UnsupportedOperationException("权益未实现普通付费订单收据");
+        }
         default HeroGrant grantQuestHeroOnce(String playerId, FrozenQuestReward reward, RewardContext ctx, long now) {
             throw new UnsupportedOperationException("武将未实现任务收据");
         }

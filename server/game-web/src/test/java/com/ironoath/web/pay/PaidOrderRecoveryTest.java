@@ -15,8 +15,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -46,6 +49,7 @@ import com.ironoath.core.hero.HeroRepository;
 import com.ironoath.core.hero.HeroRoster;
 import com.ironoath.core.idempotency.IdempotencyStore;
 import com.ironoath.core.lock.PlayerLock;
+import com.ironoath.core.pay.PaidOrderPlan;
 import com.ironoath.core.pay.PayOrder;
 import com.ironoath.core.pay.PayOrderStore;
 import com.ironoath.core.pay.PopupThrottle;
@@ -71,7 +75,6 @@ import com.ironoath.web.service.PlayerInitService;
  * Synthetic ordinary-order fault cuts through the real payment application service.
  * Rebuilding PayAppService exercises stored-state reload, while the Mongo subclass uses
  * production repositories in its own random database. No merchant callback is sent.
- * Baseline-compatible RED draft. This file has not been compiled or executed.
  */
 @SpringBootTest
 @ActiveProfiles("test")
@@ -108,6 +111,491 @@ class PaidOrderRecoveryTest {
     void resetFaults() {
         reset(players, heroes, inventories, mails, configs, time, battlePassRules);
         doReturn(NOW).when(time).serverNow();
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void paymentAndAcceptanceEnvelopeSurviveOnlyAnAcknowledgedOrAcceptedSave(boolean saveAccepted) {
+        Purchase purchase = firstCharge();
+        var detached = new SnapshotOrders(orders);
+        AtomicBoolean armed = detached.cutSave(saveAccepted, order -> order.orderId().equals(purchase.orderId())
+                && order.deliveryPlan() != null && !order.deliveryPlan().frozen());
+        PayAppService interrupted = rebuilt(detached);
+
+        assertThatThrownBy(() -> interrupted.callback(callback(purchase.orderId())))
+                .isInstanceOf(Interrupted.class);
+        assertThat(armed).isFalse();
+        PayOrder persisted = orders.get(purchase.orderId());
+        assertNoFirstChargeAssets(purchase);
+        if (saveAccepted) {
+            assertThat(persisted.paymentConfirmed()).isTrue();
+            assertThat(persisted.status()).isEqualTo(PayOrder.Status.PAID_UNFULFILLED);
+            assertThat(persisted.deliveryPlan()).isNotNull();
+            assertThat(persisted.deliveryPlan().frozen()).isFalse();
+            assertThat(persisted.deliveryPlan().acceptedAt()).isEqualTo(NOW);
+            assertThat(persisted.transactionId()).isEqualTo("fixture-txn-" + purchase.orderId());
+        } else {
+            assertThat(persisted.status()).isEqualTo(PayOrder.Status.PENDING);
+            assertThat(persisted.paymentConfirmed()).isFalse();
+            assertThat(persisted.deliveryPlan()).isNull();
+            assertThat(persisted.transactionId()).isNull();
+        }
+
+        doReturn(NOW + DAY).when(time).serverNow();
+        if (saveAccepted) {
+            retryAndAssertComplete(purchase, rebuilt(detached));
+            assertThat(orders.get(purchase.orderId()).deliveryPlan().acceptedAt()).isEqualTo(NOW);
+        } else {
+            rebuilt(detached).callback(callback(purchase.orderId()));
+            assertThat(orders.get(purchase.orderId()).status()).isEqualTo(PayOrder.Status.SUCCESS);
+            assertThat(orders.get(purchase.orderId()).deliveryPlan().acceptedAt()).isEqualTo(NOW + DAY);
+        }
+        assertThat(gold(purchase.playerId())).isEqualTo(purchase.goldBefore() + purchase.goldReward());
+        assertThat(heroCount(purchase.playerId())).isEqualTo(purchase.heroCountBefore() + 1);
+        assertThat(fragments(purchase.playerId())).isEqualTo(purchase.fragmentsBefore());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"acceptance-context", "reward-plan"})
+    void freezeFailureKeepsPaidEnvelopeAndSpecificReasonUntilConfigurationCanBeReadAgain(String unavailable) {
+        Purchase purchase = firstCharge();
+        String reason = "fixture reward plan temporarily unavailable";
+        if (unavailable.equals("acceptance-context")) {
+            doThrow(new IllegalStateException(reason)).when(configs).get(PayProductCfg.class, purchase.productId());
+        } else {
+            doThrow(new ConfigException(reason)).when(configs).all(ProductRewardCfg.class);
+        }
+
+        pay.callback(callback(purchase.orderId()));
+
+        PayOrder accepted = orders.get(purchase.orderId());
+        assertThat(accepted.status()).isEqualTo(PayOrder.Status.PAID_UNFULFILLED);
+        assertThat(accepted.paymentConfirmed()).isTrue();
+        assertThat(accepted.deliveryPlan()).isNotNull();
+        assertThat(accepted.deliveryPlan().acceptedAt()).isEqualTo(NOW);
+        assertThat(accepted.deliveryPlan().frozen()).isFalse();
+        assertThat(accepted.failureReason()).contains(reason);
+        assertNoFirstChargeAssets(purchase);
+        reset(configs);
+        doReturn(NOW + DAY).when(time).serverNow();
+
+        retryAndAssertComplete(purchase);
+        assertThat(orders.get(purchase.orderId()).deliveryPlan().acceptedAt()).isEqualTo(NOW);
+        assertThat(gold(purchase.playerId())).isEqualTo(purchase.goldBefore() + purchase.goldReward());
+        assertThat(fragments(purchase.playerId())).isEqualTo(purchase.fragmentsBefore());
+    }
+
+    @Test
+    void completePlanSaveRejectedBeforeAcceptanceLeavesOnlyEnvelopeAndTouchesNoAssets() {
+        Purchase purchase = firstCharge();
+        var detached = new SnapshotOrders(orders);
+        AtomicBoolean armed = detached.cutSave(false, order -> order.orderId().equals(purchase.orderId())
+                && order.deliveryPlan() != null && order.deliveryPlan().frozen());
+
+        assertInterruptedCallback(rebuilt(detached), purchase, armed);
+        assertThat(orders.get(purchase.orderId()).deliveryPlan().frozen()).isFalse();
+        assertNoFirstChargeAssets(purchase);
+
+        retryAndAssertComplete(purchase, rebuilt(detached));
+        assertThat(gold(purchase.playerId())).isEqualTo(purchase.goldBefore() + purchase.goldReward());
+        assertThat(fragments(purchase.playerId())).isEqualTo(purchase.fragmentsBefore());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"changed-rewards", "removed-product"})
+    void acceptedCompletePlanRecoversBeforeFirstAssetEvenAfterConfigurationChange(String change) {
+        Purchase purchase = firstCharge();
+        var detached = new SnapshotOrders(orders);
+        AtomicBoolean armed = detached.cutSave(true, order -> order.orderId().equals(purchase.orderId())
+                && order.deliveryPlan() != null && order.deliveryPlan().frozen());
+
+        assertInterruptedCallback(rebuilt(detached), purchase, armed);
+        var originalPlan = orders.get(purchase.orderId()).deliveryPlan();
+        assertThat(originalPlan.frozen()).isTrue();
+        assertNoFirstChargeAssets(purchase);
+        changeProductConfiguration(purchase, change);
+        doReturn(NOW + DAY).when(time).serverNow();
+
+        retryAndAssertComplete(purchase, rebuilt(detached));
+        assertThat(orders.get(purchase.orderId()).deliveryPlan()).isEqualTo(originalPlan);
+        assertThat(gold(purchase.playerId())).isEqualTo(purchase.goldBefore() + purchase.goldReward());
+        assertThat(fragments(purchase.playerId())).isEqualTo(purchase.fragmentsBefore());
+    }
+
+    @Test
+    void legacyPaidOrderWithoutAcceptancePlanKeepsDebtAndUnknownPartialAssetsForManualReview() {
+        Purchase purchase = firstCharge();
+        PayOrder legacy = orders.get(purchase.orderId());
+        legacy.confirmCallback("fixture-txn-" + purchase.orderId(), true, NOW);
+        orders.save(legacy);
+        assertThat(orders.get(purchase.orderId()).deliveryPlan()).isNull();
+        PlayerSave partial = player(purchase.playerId());
+        PlayerResourceState original = partial.resource("GOLD");
+        partial.putResource("GOLD", new PlayerResourceState(original.current() + 1L, original.cap(),
+                original.protectedAmount(), 0L, NOW));
+        players.save(partial);
+        var paidBefore = player(purchase.playerId()).paid();
+        var heroesBefore = heroes.findByPlayerId(purchase.playerId()).orElseThrow().snapshot();
+        var bagBefore = inventories.findByPlayerId(purchase.playerId()).map(Inventory::snapshot);
+
+        rebuilt().retry(purchase.playerId(), new PayRetryReq(id(), purchase.orderId()));
+        rebuilt().callback(callback(purchase.orderId()));
+
+        PayOrder debt = orders.get(purchase.orderId());
+        assertThat(debt.status()).isEqualTo(PayOrder.Status.PAID_UNFULFILLED);
+        assertThat(debt.paymentConfirmed()).isTrue();
+        assertThat(debt.deliveryPlan()).isNull();
+        assertThat(debt.rewards()).isEmpty();
+        assertThat(debt.failureReason()).contains("历史部分发放状态未知", "人工核验");
+        assertThat(gold(purchase.playerId())).isEqualTo(purchase.goldBefore() + 1L);
+        assertThat(player(purchase.playerId()).paid()).isEqualTo(paidBefore);
+        assertThat(heroes.findByPlayerId(purchase.playerId()).orElseThrow().snapshot()).isEqualTo(heroesBefore);
+        assertThat(inventories.findByPlayerId(purchase.playerId()).map(Inventory::snapshot)).isEqualTo(bagBefore);
+        assertThat(orderMails(purchase, NOW)).isEmpty();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"accepted-envelope,true", "accepted-envelope,false", "frozen-plan,true", "privilege-save,true"})
+    void battlePassRecoveryKeepsAcceptedOriginalSeasonAndFrame(String cut, boolean hasOriginalFrame) {
+        String uid = newPlayer();
+        var originalFrames = player(uid).ownedAvatarFrames();
+        String originalSeason = "fixture-original-" + id();
+        String nextSeason = "fixture-next-" + id();
+        String configuredFrame = configs.all(BattlePassSeasonCfg.class).stream().map(BattlePassSeasonCfg::frameId)
+                .filter(frame -> frame != null && !originalFrames.contains(frame)).findFirst()
+                .orElseThrow(() -> new IllegalStateException("fixture needs an unowned configured paid-season frame"));
+        String originalFrame = hasOriginalFrame ? configuredFrame : null;
+        String nextFrame = "fixture-next-frame-" + id();
+        doReturn(originalSeason).when(battlePassRules).seasonId();
+        doReturn(hasOriginalFrame ? List.of(new BattlePassSeasonCfg(originalSeason, originalFrame)) : List.of())
+                .when(configs).all(BattlePassSeasonCfg.class);
+        PayProductCfg product = catalog.requireKind(PayProductCfg.Kind.BATTLE_PASS);
+        String orderId = pay.createOrder(uid, new CreateOrderReq(id(), product.id(), 1, null)).orderId();
+        var detached = new SnapshotOrders(orders);
+        AtomicBoolean armed;
+        if (cut.equals("privilege-save")) {
+            armed = new AtomicBoolean(true);
+            doAnswer(call -> {
+                Object result = call.callRealMethod();
+                PlayerSave written = call.getArgument(0);
+                if (written.playerId().equals(uid)
+                        && written.paid().orderPrivileges().keySet().stream()
+                                .anyMatch(key -> key.startsWith("paid_order:" + orderId + ":part:"))
+                        && armed.compareAndSet(true, false)) {
+                    throw new Interrupted();
+                }
+                return result;
+            }).when(players).save(any(PlayerSave.class));
+        } else {
+            boolean frozen = cut.equals("frozen-plan");
+            armed = detached.cutSave(true, order -> order.orderId().equals(orderId)
+                    && order.deliveryPlan() != null && order.deliveryPlan().frozen() == frozen);
+        }
+        assertThatThrownBy(() -> rebuilt(detached).callback(callback(orderId))).isInstanceOf(Interrupted.class);
+        assertThat(armed).isFalse();
+        var accepted = orders.get(orderId).deliveryPlan();
+        assertThat(accepted.battlePass().seasonId()).isEqualTo(originalSeason);
+        assertThat(accepted.battlePass().frameId()).isEqualTo(originalFrame);
+        reset(players);
+        doReturn(nextSeason).when(battlePassRules).seasonId();
+        doReturn(List.of(new BattlePassSeasonCfg(nextSeason, nextFrame)))
+                .when(configs).all(BattlePassSeasonCfg.class);
+        doReturn(NOW + 100 * DAY).when(time).serverNow();
+
+        rebuilt(detached).retry(uid, new PayRetryReq(id(), orderId));
+
+        PayOrder recovered = orders.get(orderId);
+        assertThat(recovered.status()).isEqualTo(PayOrder.Status.SUCCESS);
+        assertThat(recovered.deliveryPlan().acceptedAt()).isEqualTo(NOW);
+        assertThat(recovered.deliveryPlan().battlePass()).isEqualTo(accepted.battlePass());
+        assertThat(battlePassStore.load(originalSeason, uid).paidUnlocked()).isTrue();
+        assertThat(battlePassStore.load(nextSeason, uid).paidUnlocked()).isFalse();
+        if (hasOriginalFrame) {
+            var expectedFrames = new java.util.HashSet<>(originalFrames);
+            expectedFrames.add(originalFrame);
+            assertThat(player(uid).ownedAvatarFrames()).isEqualTo(expectedFrames);
+        } else {
+            assertThat(player(uid).ownedAvatarFrames()).isEqualTo(originalFrames);
+        }
+        assertThat(player(uid).ownedAvatarFrames()).doesNotContain(nextFrame);
+        assertThat(player(uid).paid().orderPrivileges().values()).hasSize(1).allSatisfy(receipt -> {
+            assertThat(receipt.acceptedAt()).isEqualTo(NOW);
+            assertThat(receipt.privilege().battlePass()).isEqualTo(accepted.battlePass());
+        });
+        var originalProgress = battlePassStore.load(originalSeason, uid);
+        var paid = player(uid).paid();
+        rebuilt(detached).callback(callback(orderId));
+        assertThat(battlePassStore.load(originalSeason, uid)).isEqualTo(originalProgress);
+        assertThat(battlePassStore.load(nextSeason, uid).paidUnlocked()).isFalse();
+        assertThat(player(uid).paid()).isEqualTo(paid);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void fourArgumentBattlePassWrapperKeepsOriginalContextWhenRewardPlanningCannotReadProduct(
+            boolean hasOriginalFrame) {
+        String uid = newPlayer();
+        var originalFrames = player(uid).ownedAvatarFrames();
+        String originalSeason = "fixture-original-" + id();
+        String nextSeason = "fixture-next-" + id();
+        String configuredFrame = configs.all(BattlePassSeasonCfg.class).stream().map(BattlePassSeasonCfg::frameId)
+                .filter(frame -> frame != null && !originalFrames.contains(frame)).findFirst()
+                .orElseThrow(() -> new IllegalStateException("fixture needs an unowned configured paid-season frame"));
+        String originalFrame = hasOriginalFrame ? configuredFrame : null;
+        String nextFrame = "fixture-next-frame-" + id();
+        doReturn(originalSeason).when(battlePassRules).seasonId();
+        doReturn(hasOriginalFrame ? List.of(new BattlePassSeasonCfg(originalSeason, originalFrame)) : List.of())
+                .when(configs).all(BattlePassSeasonCfg.class);
+        PayProductCfg product = catalog.requireKind(PayProductCfg.Kind.BATTLE_PASS);
+        String orderId = pay.createOrder(uid, new CreateOrderReq(id(), product.id(), 1, null)).orderId();
+        var detached = new SnapshotOrders(orders);
+        var production = new ProductFulfilment(catalog, rewardService, players, detached, configs,
+                battlePassRules);
+        var productReads = new AtomicInteger();
+        var productReadFaults = new AtomicInteger();
+        var faultArmed = new AtomicBoolean(true);
+        PayAppService.ProductFulfiller wrapper = (playerId, wrapperOrderId, line, now) -> {
+            doAnswer(call -> {
+                if (productReads.incrementAndGet() == 2 && faultArmed.compareAndSet(true, false)) {
+                    productReadFaults.incrementAndGet();
+                    throw new IllegalStateException("fixture product read failed after original battle-pass context");
+                }
+                return call.callRealMethod();
+            }).when(configs).get(PayProductCfg.class, product.id());
+            return production.deliver(playerId, wrapperOrderId, line, now);
+        };
+
+        var response = rebuilt(detached, wrapper).callback(callback(orderId));
+
+        assertThat(response.retryQueued()).isTrue();
+        assertThat(productReads.get()).isEqualTo(2);
+        assertThat(productReadFaults.get()).isEqualTo(1);
+        assertThat(faultArmed).isFalse();
+        PayOrder interrupted = orders.get(orderId);
+        assertThat(interrupted.status()).isEqualTo(PayOrder.Status.PAID_UNFULFILLED);
+        assertThat(interrupted.rewards()).isEmpty();
+        assertThat(interrupted.failureReason()).contains("fixture product read failed after original battle-pass context");
+        var accepted = interrupted.deliveryPlan();
+        assertThat(accepted).isNotNull();
+        assertThat(accepted.frozen()).isFalse();
+        assertThat(accepted.acceptedAt()).isEqualTo(NOW);
+        assertThat(accepted.kind()).isEqualTo(PaidOrderPlan.Kind.BATTLE_PASS);
+        assertThat(accepted.battlePass()).isEqualTo(new PaidOrderPlan.BattlePassTerms(originalSeason, originalFrame));
+        assertThat(battlePassStore.load(originalSeason, uid).paidUnlocked()).isFalse();
+        assertThat(player(uid).paid().orderPrivileges()).isEmpty();
+        assertThat(player(uid).ownedAvatarFrames()).isEqualTo(originalFrames);
+
+        reset(configs);
+        doReturn(nextSeason).when(battlePassRules).seasonId();
+        doReturn(List.of(new BattlePassSeasonCfg(nextSeason, nextFrame)))
+                .when(configs).all(BattlePassSeasonCfg.class);
+        doReturn(NOW + DAY).when(time).serverNow();
+
+        var recoveredResponse = rebuilt(detached).retry(uid, new PayRetryReq(id(), orderId));
+
+        assertThat(recoveredResponse.retryQueued()).isFalse();
+        assertThat(productReadFaults.get()).isEqualTo(1);
+        PayOrder recovered = orders.get(orderId);
+        assertThat(recovered.status()).isEqualTo(PayOrder.Status.SUCCESS);
+        assertThat(recovered.rewards()).containsExactlyElementsOf(PaidProducts.toOrderRows(
+                List.of(new RewardItem(RewardType.PRIVILEGE, product.id(), 1L))));
+        assertThat(recovered.deliveryPlan().frozen()).isTrue();
+        assertThat(recovered.deliveryPlan().acceptedAt()).isEqualTo(NOW);
+        assertThat(recovered.deliveryPlan().kind()).isEqualTo(PaidOrderPlan.Kind.BATTLE_PASS);
+        assertThat(recovered.deliveryPlan().battlePass()).isEqualTo(accepted.battlePass());
+        assertThat(battlePassStore.load(originalSeason, uid).paidUnlocked()).isTrue();
+        assertThat(battlePassStore.load(nextSeason, uid).paidUnlocked()).isFalse();
+        if (hasOriginalFrame) {
+            var expectedFrames = new java.util.HashSet<>(originalFrames);
+            expectedFrames.add(originalFrame);
+            assertThat(player(uid).ownedAvatarFrames()).isEqualTo(expectedFrames);
+        } else {
+            assertThat(player(uid).ownedAvatarFrames()).isEqualTo(originalFrames);
+        }
+        assertThat(player(uid).ownedAvatarFrames()).doesNotContain(nextFrame);
+        assertThat(player(uid).paid().orderPrivileges().values()).hasSize(1).allSatisfy(receipt -> {
+            assertThat(receipt.acceptedAt()).isEqualTo(NOW);
+            assertThat(receipt.privilege().battlePass()).isEqualTo(accepted.battlePass());
+        });
+        var originalProgress = battlePassStore.load(originalSeason, uid);
+        var paid = player(uid).paid();
+        rebuilt(detached).callback(callback(orderId));
+        assertThatThrownBy(() -> rebuilt(detached).retry(uid, new PayRetryReq(id(), orderId)))
+                .isInstanceOf(BizException.class);
+        assertThat(battlePassStore.load(originalSeason, uid)).isEqualTo(originalProgress);
+        assertThat(battlePassStore.load(nextSeason, uid).paidUnlocked()).isFalse();
+        assertThat(player(uid).paid()).isEqualTo(paid);
+    }
+
+    @Test
+    void thirtyTwoNewerHistoryEntriesCannotErasePermanentReceiptsOfAnInterruptedOrder() {
+        Purchase purchase = firstCharge();
+        var detached = new SnapshotOrders(orders);
+        AtomicBoolean armed = detached.cutSave(false, order -> order.orderId().equals(purchase.orderId())
+                && order.status() == PayOrder.Status.SUCCESS);
+        assertInterruptedCallback(rebuilt(detached), purchase, armed);
+        assertThat(player(purchase.playerId()).paid().fulfilled(purchase.orderId())).isTrue();
+        assertThat(gold(purchase.playerId())).isEqualTo(purchase.goldBefore() + purchase.goldReward());
+        var privilegeReceipts = player(purchase.playerId()).paid().orderPrivileges();
+        var goldReceipts = player(purchase.playerId()).goldClaims();
+        var heroesBefore = heroes.findByPlayerId(purchase.playerId()).orElseThrow().snapshot();
+        var bagBefore = inventories.findByPlayerId(purchase.playerId()).map(Inventory::snapshot);
+        assertThat(privilegeReceipts).isNotEmpty();
+        assertThat(goldReceipts).isNotEmpty();
+        PlayerSave saved = player(purchase.playerId());
+        PlayerPaid paid = saved.paid();
+        for (int index = 0; index < PlayerPaid.FULFILL_LEDGER_MAX; index++) {
+            paid = paid.withFulfilledOrder("fixture-newer-" + index + "-" + id());
+        }
+        saved.setPaid(paid);
+        players.save(saved);
+        assertThat(player(purchase.playerId()).paid().fulfilledOrderIds()).hasSize(32);
+        assertThat(player(purchase.playerId()).paid().fulfilled(purchase.orderId())).isFalse();
+        assertThat(player(purchase.playerId()).paid().orderPrivileges()).isEqualTo(privilegeReceipts);
+
+        retryAndAssertComplete(purchase, rebuilt(detached));
+
+        assertThat(gold(purchase.playerId())).isEqualTo(purchase.goldBefore() + purchase.goldReward());
+        assertThat(player(purchase.playerId()).goldClaims()).isEqualTo(goldReceipts);
+        assertThat(player(purchase.playerId()).paid().orderPrivileges()).isEqualTo(privilegeReceipts);
+        assertThat(heroes.findByPlayerId(purchase.playerId()).orElseThrow().snapshot()).isEqualTo(heroesBefore);
+        assertThat(inventories.findByPlayerId(purchase.playerId()).map(Inventory::snapshot)).isEqualTo(bagBefore);
+        assertThat(fragments(purchase.playerId())).isEqualTo(purchase.fragmentsBefore());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"result-failure,changed-rewards", "result-failure,removed-product",
+            "exception,removed-product", "success,removed-product"})
+    void fourArgumentWrapperCannotOverwritePersistedCompletePlanWithItsStaleEnvelope(
+            String wrapperResult, String change) {
+        Purchase purchase = firstCharge();
+        var detached = new SnapshotOrders(orders);
+        var production = new ProductFulfilment(catalog, rewardService, players, detached, configs,
+                battlePassRules);
+        PayAppService.ProductFulfiller wrapper = (uid, orderId, line, now) -> {
+            var result = production.deliver(uid, orderId, line, now);
+            assertThat(result.delivered()).isTrue();
+            if (wrapperResult.equals("exception")) {
+                throw new IllegalStateException("fixture wrapper interrupted after real delivery");
+            }
+            return wrapperResult.equals("result-failure")
+                    ? PayAppService.ProductFulfiller.Result.failure("fixture wrapper lost delivery acknowledgement")
+                    : result;
+        };
+
+        rebuilt(detached, wrapper).callback(callback(purchase.orderId()));
+
+        PayOrder afterWrapper = orders.get(purchase.orderId());
+        var fullPlan = afterWrapper.deliveryPlan();
+        assertThat(fullPlan).isNotNull();
+        assertThat(fullPlan.frozen()).as("outer service must retain the inner fulfiller's accepted plan").isTrue();
+        assertThat(fullPlan.acceptedAt()).isEqualTo(NOW);
+        assertThat(gold(purchase.playerId())).isEqualTo(purchase.goldBefore() + purchase.goldReward());
+        var goldReceipts = player(purchase.playerId()).goldClaims();
+        var privilegeReceipts = player(purchase.playerId()).paid().orderPrivileges();
+        var heroesBefore = heroes.findByPlayerId(purchase.playerId()).orElseThrow().snapshot();
+        changeProductConfiguration(purchase, change);
+        doReturn(NOW + DAY).when(time).serverNow();
+        if (wrapperResult.equals("success")) {
+            assertThat(afterWrapper.status()).isEqualTo(PayOrder.Status.SUCCESS);
+            assertThat(afterWrapper.rewards()).containsExactlyElementsOf(PaidProducts.toOrderRows(purchase.rewards()));
+            rebuilt(detached).callback(callback(purchase.orderId()));
+            assertThatThrownBy(() -> rebuilt(detached).retry(purchase.playerId(),
+                    new PayRetryReq(id(), purchase.orderId()))).isInstanceOf(BizException.class);
+        } else {
+            assertThat(afterWrapper.status()).isEqualTo(PayOrder.Status.PAID_UNFULFILLED);
+            assertThat(afterWrapper.rewards()).isEmpty();
+            assertThat(afterWrapper.failureReason()).contains("fixture wrapper");
+            retryAndAssertComplete(purchase, rebuilt(detached));
+        }
+        assertThat(orders.get(purchase.orderId()).deliveryPlan()).isEqualTo(fullPlan);
+        assertThat(gold(purchase.playerId())).isEqualTo(purchase.goldBefore() + purchase.goldReward());
+        assertThat(player(purchase.playerId()).goldClaims()).isEqualTo(goldReceipts);
+        assertThat(player(purchase.playerId()).paid().orderPrivileges()).isEqualTo(privilegeReceipts);
+        assertThat(heroes.findByPlayerId(purchase.playerId()).orElseThrow().snapshot()).isEqualTo(heroesBefore);
+        assertThat(fragments(purchase.playerId())).isEqualTo(purchase.fragmentsBefore());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"runtime-exception", "missing-order", "missing-plan"})
+    void fourArgumentWrapperKeepsFrozenPlanWhenPostDeliveryReadbackCannotBeVerified(String readbackFailure) {
+        addFirstChargeAsset("item_res_wood_10k");
+        Purchase purchase = firstCharge();
+        long itemBefore = itemCount(purchase.playerId(), "item_res_wood_10k");
+        var detached = new SnapshotOrders(orders);
+        var production = new ProductFulfilment(catalog, rewardService, players, detached, configs,
+                battlePassRules);
+        var readbackArmed = new AtomicBoolean(false);
+        var realDeliveryCompleted = new AtomicBoolean(false);
+        var frozenBeforeReadback = new AtomicReference<PaidOrderPlan>();
+        var lookupFailure = new IllegalStateException("fixture frozen-plan readback unavailable");
+        detached.afterGet = persisted -> {
+            if (persisted == null || !persisted.orderId().equals(purchase.orderId())
+                    || !readbackArmed.compareAndSet(true, false)) {
+                return persisted;
+            }
+            if (readbackFailure.equals("runtime-exception")) throw lookupFailure;
+            if (readbackFailure.equals("missing-order")) return null;
+            var state = persisted.snapshot();
+            return PayOrder.fromSnapshot(new PayOrder.Snapshot(state.orderId(), state.playerId(),
+                    state.productId(), state.count(), state.unitPriceCents(), state.createdAt(), state.status(),
+                    state.transactionId(), state.callbackCount(), state.fulfillAttempts(), state.paidAt(),
+                    state.fulfilledAt(), state.failureReason(), state.heroChoice(), state.rewards(),
+                    state.cardTerms(), state.quote()));
+        };
+        PayAppService.ProductFulfiller wrapper = (uid, orderId, line, now) -> {
+            var result = production.deliver(uid, orderId, line, now);
+            assertThat(result.delivered()).isTrue();
+            var persistedPlan = orders.get(orderId).deliveryPlan();
+            assertThat(persistedPlan.frozen()).isTrue();
+            frozenBeforeReadback.set(persistedPlan);
+            realDeliveryCompleted.set(true);
+            readbackArmed.set(true);
+            return result;
+        };
+        PayAppService interrupted = rebuilt(detached, wrapper);
+
+        if (readbackFailure.equals("runtime-exception")) {
+            assertThatThrownBy(() -> interrupted.callback(callback(purchase.orderId()))).isSameAs(lookupFailure);
+        } else {
+            assertThatThrownBy(() -> interrupted.callback(callback(purchase.orderId())))
+                    .isInstanceOf(IllegalStateException.class);
+        }
+
+        assertThat(realDeliveryCompleted).isTrue();
+        assertThat(readbackArmed).isFalse();
+        PayOrder afterReadbackFailure = orders.get(purchase.orderId());
+        assertThat(afterReadbackFailure.status()).isEqualTo(PayOrder.Status.PAID_UNFULFILLED);
+        assertThat(afterReadbackFailure.rewards()).isEmpty();
+        var fullPlan = afterReadbackFailure.deliveryPlan();
+        assertThat(fullPlan).isEqualTo(frozenBeforeReadback.get());
+        assertThat(fullPlan.frozen()).isTrue();
+        assertThat(fullPlan.acceptedAt()).isEqualTo(NOW);
+        assertThat(gold(purchase.playerId())).isEqualTo(purchase.goldBefore() + purchase.goldReward());
+        assertThat(heroCount(purchase.playerId())).isEqualTo(purchase.heroCountBefore() + 1);
+        assertThat(itemCount(purchase.playerId(), "item_res_wood_10k")).isEqualTo(itemBefore + 1L);
+        var goldReceipts = player(purchase.playerId()).goldClaims();
+        var privilegeReceipts = player(purchase.playerId()).paid().orderPrivileges();
+        var heroesBeforeRetry = heroes.findByPlayerId(purchase.playerId()).orElseThrow().snapshot();
+        var bagBeforeRetry = inventories.findByPlayerId(purchase.playerId()).map(Inventory::snapshot);
+        var equipmentBeforeRetry = inventories.findByPlayerId(purchase.playerId()).map(Inventory::equipSnapshot);
+        assertThat(goldReceipts).isNotEmpty();
+        assertThat(privilegeReceipts).isNotEmpty();
+        changeProductConfiguration(purchase, "removed-product");
+        doReturn(NOW + DAY).when(time).serverNow();
+
+        retryAndAssertComplete(purchase, rebuilt(detached));
+
+        assertThat(orders.get(purchase.orderId()).deliveryPlan()).isEqualTo(fullPlan);
+        assertThat(orders.get(purchase.orderId()).deliveryPlan().acceptedAt()).isEqualTo(NOW);
+        assertThat(gold(purchase.playerId())).isEqualTo(purchase.goldBefore() + purchase.goldReward());
+        assertThat(player(purchase.playerId()).goldClaims()).isEqualTo(goldReceipts);
+        assertThat(player(purchase.playerId()).paid().orderPrivileges()).isEqualTo(privilegeReceipts);
+        assertThat(heroes.findByPlayerId(purchase.playerId()).orElseThrow().snapshot()).isEqualTo(heroesBeforeRetry);
+        assertThat(inventories.findByPlayerId(purchase.playerId()).map(Inventory::snapshot)).isEqualTo(bagBeforeRetry);
+        assertThat(inventories.findByPlayerId(purchase.playerId()).map(Inventory::equipSnapshot))
+                .isEqualTo(equipmentBeforeRetry);
+        assertThat(fragments(purchase.playerId())).isEqualTo(purchase.fragmentsBefore());
     }
 
     @Test
@@ -369,7 +857,16 @@ class PaidOrderRecoveryTest {
                 "普通支付恢复合成夹具", NOW, "")).playerId();
     }
 
-
+    private void assertNoFirstChargeAssets(Purchase purchase) {
+        assertThat(player(purchase.playerId()).paid().firstCharged()).isFalse();
+        assertThat(gold(purchase.playerId())).isEqualTo(purchase.goldBefore());
+        assertThat(owns(purchase.playerId(), purchase.heroId())).isFalse();
+        assertThat(heroCount(purchase.playerId())).isEqualTo(purchase.heroCountBefore());
+        assertThat(fragments(purchase.playerId())).isEqualTo(purchase.fragmentsBefore());
+        assertThat(orderMails(purchase, NOW)).isEmpty();
+        assertThat(player(purchase.playerId()).paid().orderPrivileges()).isEmpty();
+        assertThat(player(purchase.playerId()).goldClaims()).isEmpty();
+    }
 
     private void changeProductConfiguration(Purchase purchase, String change) {
         if (change.equals("removed-product")) {
@@ -388,6 +885,11 @@ class PaidOrderRecoveryTest {
 
     private PayAppService rebuilt() {
         return rebuilt(orders, fulfiller);
+    }
+
+    private PayAppService rebuilt(SnapshotOrders detached) {
+        return rebuilt(detached, new ProductFulfilment(catalog, rewardService, players, detached, configs,
+                battlePassRules));
     }
 
     private PayAppService rebuilt(PayOrderStore store, PayAppService.ProductFulfiller productFulfiller) {
@@ -441,6 +943,79 @@ class PaidOrderRecoveryTest {
 
     private String id() {
         return UUID.randomUUID().toString();
+    }
+
+    /** Every boundary has persistence semantics even when the wrapped implementation keeps live objects. */
+    private static final class SnapshotOrders implements PayOrderStore {
+        private final PayOrderStore delegate;
+        private Consumer<PayOrder> beforeSave = order -> {};
+        private Consumer<PayOrder> afterSave = order -> {};
+        private UnaryOperator<PayOrder> afterGet = order -> order;
+
+        private SnapshotOrders(PayOrderStore delegate) {
+            this.delegate = delegate;
+        }
+
+        private AtomicBoolean cutSave(boolean accepted, Predicate<PayOrder> boundary) {
+            var armed = new AtomicBoolean(true);
+            Consumer<PayOrder> cut = order -> {
+                if (boundary.test(order) && armed.compareAndSet(true, false)) throw new Interrupted();
+            };
+            if (accepted) afterSave = cut;
+            else beforeSave = cut;
+            return armed;
+        }
+
+        private static PayOrder detached(PayOrder order) {
+            return order == null ? null : PayOrder.fromSnapshot(order.snapshot());
+        }
+
+        @Override
+        public PayOrder get(String orderId) {
+            return afterGet.apply(detached(delegate.get(orderId)));
+        }
+
+        @Override
+        public PayOrder findByOutTradeNo(String outTradeNo) {
+            return detached(delegate.findByOutTradeNo(outTradeNo));
+        }
+
+        @Override
+        public void insert(PayOrder order) {
+            delegate.insert(detached(order));
+        }
+
+        @Override
+        public void save(PayOrder order) {
+            beforeSave.accept(order);
+            delegate.save(detached(order));
+            afterSave.accept(order);
+        }
+
+        @Override
+        public List<PayOrder> retryQueue(int limit) {
+            return delegate.retryQueue(limit).stream().map(SnapshotOrders::detached).toList();
+        }
+
+        @Override
+        public long unfulfilledCents() {
+            return delegate.unfulfilledCents();
+        }
+
+        @Override
+        public long unfulfilledOrderCount() {
+            return delegate.unfulfilledOrderCount();
+        }
+
+        @Override
+        public long paidCentsSince(String playerId, long sinceMillis) {
+            return delegate.paidCentsSince(playerId, sinceMillis);
+        }
+
+        @Override
+        public int expireUnpaid(long ttlMillis, long now) {
+            return delegate.expireUnpaid(ttlMillis, now);
+        }
     }
 
     private record Purchase(String playerId, String orderId, String productId, String heroId,

@@ -46,7 +46,9 @@ public record RewardContext(String source, String sourceRef, String traceId, boo
     /** 新金币领取以traceId承载稳定业务key；外层HTTP requestId不参与资格唯一性。 */
     public boolean durableItems() { return "paid_item".equals(source) || "paid_items".equals(source) || "free_item".equals(source) || "quest_item".equals(source); }
     public boolean durableQuest() { return "quest_claim".equals(source); }
-    public boolean durablePaid() { return "paid_claim".equals(source); }
+    public boolean durablePaidClaim() { return "paid_claim".equals(source); }
+    public boolean durablePaidOrder() { return "paid_order".equals(source); }
+    public boolean durablePaid() { return durablePaidClaim() || durablePaidOrder(); }
     public boolean durableBattlePass() { return "battlepass_claim".equals(source); }
     public boolean ownsFrozenAssets() { return claimFacts.contains("mail-plan-owned") || claimFacts.contains("battlepass-plan-owned") || claimFacts.contains("paid-plan-owned"); }
     public String frozenItemKey() { return durableBattlePass() || durablePaid() ? traceId+":items" : "mail_item:"+sourceRef.substring(5); }

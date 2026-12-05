@@ -166,12 +166,50 @@ public final class RewardGrantor implements RewardService {
         return grantFrozenAttachments(playerId,rewards,ctx);
     }
     @Override public GrantResult grantPaid(String playerId, List<FrozenMailReward> rewards, RewardContext ctx) {
-        if (playerId == null || playerId.isBlank() || ctx == null || !ctx.durablePaid() || !ctx.overflowToMail()
+        if (playerId == null || playerId.isBlank() || ctx == null || !ctx.durablePaidClaim() || !ctx.overflowToMail()
                 || !ctx.sourceRef().startsWith("paid:") || !ctx.claimFacts().contains("paid-plan-owned")
                 || rewards == null || rewards.isEmpty())
             throw new IllegalArgumentException("付费奖励需要独立冻结计划身份");
         return grantFrozenAttachments(playerId, rewards, ctx);
     }
+    @Override
+    public GrantResult grantPaidOrder(String playerId, com.ironoath.core.pay.PaidOrderPlan plan, RewardContext ctx) {
+        if (playerId == null || playerId.isBlank() || plan == null || !plan.frozen() || ctx == null
+                || !ctx.durablePaidOrder() || !ctx.overflowToMail()
+                || !plan.businessKey().equals(ctx.sourceRef()) || !plan.businessKey().equals(ctx.traceId())
+                || !ctx.claimFacts().contains("paid-plan-owned"))
+            throw new IllegalArgumentException("普通付费订单需要独立的完整冻结计划身份");
+        var assets = new ArrayList<FrozenMailReward>();
+        var cumulative = new ArrayList<RewardItem>();
+        for (int index = 0; index < plan.entries().size(); index++) {
+            var entry = plan.entries().get(index);
+            var part = new RewardContext(ctx.source(), ctx.sourceRef(), ctx.traceId() + ":part:" + index,
+                    true, ctx.claimFacts());
+            if (entry.privilege() != null) {
+                extras.grantPaidOrderPrivilegeOnce(playerId, entry, part, plan.acceptedAt());
+                cumulative.add(entry.reward());
+            } else if (entry.hero() != null) {
+                var frozen = entry.hero();
+                boolean obtained = frozen.reward().type() == RewardType.HERO
+                        && extras.grantPaidOrderHeroOnce(playerId, frozen, part, plan.acceptedAt()).receipt().obtained();
+                if (obtained) {
+                    cumulative.add(entry.reward());
+                } else if (frozen.itemConversion() != null) {
+                    var conversion = frozen.itemConversion();
+                    assets.add(new FrozenMailReward(conversion.reward(), false, conversion.stackMax()));
+                    cumulative.add(conversion.reward());
+                }
+            } else {
+                assets.add(entry.asset());
+                cumulative.add(entry.reward());
+            }
+        }
+        var delivery = assets.isEmpty() ? new GrantResult(List.of(), List.of(), null, null)
+                : grantFrozenAttachments(playerId, assets, ctx);
+        // Asset methods report this attempt's delta. Order history needs every accepted line on recovery.
+        return new GrantResult(List.copyOf(cumulative), delivery.overflow(), delivery.mailId(), null);
+    }
+
     private GrantResult grantFrozenAttachments(String playerId,List<FrozenMailReward> rewards,RewardContext ctx) {
         long now=clock.getAsLong();
         var granted=new ArrayList<RewardItem>();var overflow=new ArrayList<RewardItem>();

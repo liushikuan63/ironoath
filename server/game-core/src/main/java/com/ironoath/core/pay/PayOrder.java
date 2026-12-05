@@ -191,6 +191,8 @@ public final class PayOrder {
     private String failureReason;
     /** 本次发货实际发出的奖励；空 = 还没发出去（不是"发了一份空奖励"）。 */
     private List<RewardRow> rewards = List.of();
+    /** Null belongs to an old order whose partial delivery cannot be inferred safely. */
+    private PaidOrderPlan deliveryPlan;
 
     private PayOrder(String orderId, String playerId, Line line) {
         this.orderId = orderId;
@@ -405,6 +407,28 @@ public final class PayOrder {
         return rewards;
     }
 
+    /** Called only for the first successful payment confirmation, before the very same order save. */
+    public void acceptDelivery(long now) {
+        if (status != Status.PAID_UNFULFILLED)
+            throw new IllegalStateException("只有已确认收款的未发货订单可以接受发货");
+        if (deliveryPlan == null) deliveryPlan = PaidOrderPlan.accepted(orderId, line.productId(), now);
+    }
+
+    public void updateDeliveryPlan(PaidOrderPlan plan) {
+        if (status != Status.PAID_UNFULFILLED || deliveryPlan == null)
+            throw new IllegalStateException("付费订单必须先持久接受收款身份");
+        deliveryPlan.requireEvolution(plan);
+        deliveryPlan = plan;
+    }
+
+    public PaidOrderPlan deliveryPlan() { return deliveryPlan; }
+
+    public void recordDeliveryFailure(String reason) {
+        if (status != Status.PAID_UNFULFILLED || reason == null || reason.isBlank())
+            throw new IllegalArgumentException("只有未履行的收款订单可以记录具体发货失败原因");
+        failureReason = reason;
+    }
+
     // ---------- 只读访问 ----------
 
     public String orderId() {
@@ -465,7 +489,16 @@ public final class PayOrder {
                            long unitPriceCents, long createdAt, Status status, String transactionId,
                            int callbackCount, int fulfillAttempts, long paidAt, long fulfilledAt,
                            String failureReason, String heroChoice, List<RewardRow> rewards,
-                           MonthlyCardTerms cardTerms, Quote quote) {
+                           MonthlyCardTerms cardTerms, Quote quote, PaidOrderPlan deliveryPlan) {
+        public Snapshot(String orderId, String playerId, String productId, int count,
+                        long unitPriceCents, long createdAt, Status status, String transactionId,
+                        int callbackCount, int fulfillAttempts, long paidAt, long fulfilledAt,
+                        String failureReason, String heroChoice, List<RewardRow> rewards,
+                        MonthlyCardTerms cardTerms, Quote quote) {
+            this(orderId, playerId, productId, count, unitPriceCents, createdAt, status, transactionId,
+                    callbackCount, fulfillAttempts, paidAt, fulfilledAt, failureReason, heroChoice, rewards,
+                    cardTerms, quote, null);
+        }
         public Snapshot(String orderId, String playerId, String productId, int count,
                         long unitPriceCents, long createdAt, Status status, String transactionId,
                         int callbackCount, int fulfillAttempts, long paidAt, long fulfilledAt,
@@ -487,7 +520,7 @@ public final class PayOrder {
         return new Snapshot(orderId, playerId, line.productId(), line.count(),
                 line.unitPriceCents(), line.createdAt(), status, transactionId, callbackCount,
                 fulfillAttempts, paidAt, fulfilledAt, failureReason, line.heroChoice(), rewards,
-                line.cardTerms(), line.quote());
+                line.cardTerms(), line.quote(), deliveryPlan);
     }
 
     /**
@@ -517,6 +550,10 @@ public final class PayOrder {
         order.fulfilledAt = s.fulfilledAt();
         order.failureReason = s.failureReason();
         order.rewards = s.rewards() == null ? List.of() : List.copyOf(s.rewards());
+        order.deliveryPlan = s.deliveryPlan();
+        if (order.deliveryPlan != null && (!order.orderId.equals(order.deliveryPlan.orderId())
+                || !order.line.productId().equals(order.deliveryPlan.productId())))
+            throw new IllegalArgumentException("订单快照中的发货计划身份不一致");
         return order;
     }
 
@@ -584,7 +621,7 @@ public final class PayOrder {
         }
 
         /**
-         * 内存版里 this map 存的就是调用方改过的那个实例，所以这里只做存在性检查。
+         * get 返回活对象，但显式 save 也必须接受从持久快照重建的副本。
          *
          * <p>但调用方<b>必须照样调它</b>：这条写回在内存版是免费的，在真存储版是全部。
          * 少调一次的结果不是报错而是"那笔已付款订单从未被记录"，而唯一能发现它的地方是
@@ -599,6 +636,7 @@ public final class PayOrder {
                 throw new IllegalStateException("订单不存在，无法更新：orderId=" + order.orderId()
                         + "。先 insert 再 save —— 静默插进去会让重复幂等键绕过唯一性检查");
             }
+            orders.put(order.orderId(), order);
         }
 
         @Override

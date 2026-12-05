@@ -148,7 +148,15 @@ public record PlayerDocument(
                           Long firstChargedAt,
                           java.util.List<String> fulfilledOrderIds,
                           Map<String, com.ironoath.core.pay.MonthlyCardPurchase> monthlyPurchases,
-                          java.util.List<com.ironoath.core.pay.PaidClaimPlan> pendingClaims) {
+                           java.util.List<com.ironoath.core.pay.PaidClaimPlan> pendingClaims,
+                          Map<String, com.ironoath.core.player.PlayerPaid.OrderPrivilegeReceipt> orderPrivileges) {
+        public PaidDoc(Long cardExpireAt, Long cardClaimedThroughAt, Long fundPurchasedAt,
+                       java.util.List<String> fundClaimedTiers, Long firstChargedAt, java.util.List<String> fulfilledOrderIds,
+                       Map<String, com.ironoath.core.pay.MonthlyCardPurchase> monthlyPurchases,
+                       java.util.List<com.ironoath.core.pay.PaidClaimPlan> pendingClaims) {
+            this(cardExpireAt, cardClaimedThroughAt, fundPurchasedAt, fundClaimedTiers, firstChargedAt,
+                    fulfilledOrderIds, monthlyPurchases, pendingClaims, null);
+        }
         public PaidDoc(Long cardExpireAt, Long cardClaimedThroughAt, Long fundPurchasedAt,
                        java.util.List<String> fundClaimedTiers, Long firstChargedAt, java.util.List<String> fulfilledOrderIds,
                        Map<String, com.ironoath.core.pay.MonthlyCardPurchase> monthlyPurchases) {
