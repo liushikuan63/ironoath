@@ -6219,6 +6219,7 @@ async function repeatDraftHarness() {
 
 test('B25 repeat RED opens confirmation and cancel sends zero marches', async () => {
   const h = await repeatDraftHarness()
+  const sendsBefore = h.events.filter(event => event.name === 'march_send').length
   const views: unknown[] = []
   Object.assign(h.targets, { repeatMarch: (view: unknown) => views.push(view) })
   const before = h.http.countOf('/world/march')
@@ -6228,10 +6229,13 @@ test('B25 repeat RED opens confirmation and cancel sends zero marches', async ()
   repeatDraftControls(h.root).cancelRepeatMarch()
   assert.equal(h.http.countOf('/world/march'), before, 'cancel must not send')
   assert.equal(views.at(-1), null)
+  assert.equal(h.events.filter(event => event.name === 'march_send').length, sendsBefore,
+    'opening and cancelling cannot record dispatch intent')
 })
 
 test('B25 repeat RED one explicit confirmation and rapid double click create one new key', async () => {
   const h = await repeatDraftHarness()
+  const sendsBefore = h.events.filter(event => event.name === 'march_send').length
   const first = h.http.calls.find(call => call.path === '/world/march')!.body
   await h.root.repeatLastMarch()
   const before = h.http.countOf('/world/march')
@@ -6251,6 +6255,8 @@ test('B25 repeat RED one explicit confirmation and rapid double click create one
   assert.equal(sent.toY, first.toY)
   assert.equal(sent.action, first.action)
   assert.notEqual(sent.requestId, first.requestId)
+  assert.equal(h.events.filter(event => event.name === 'march_send').length, sendsBefore + 1,
+    'explicit confirmation records one dispatch intent even with rapid clicks')
 })
 
 test('B25 repeat RED confirmation rechecks all original troops without clamping', async () => {

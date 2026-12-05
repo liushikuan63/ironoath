@@ -9333,3 +9333,5 @@ TEST_EXIT=0
 | #2591 重复出征先确认及会话在途归属 | 1e827d2c与a51d4bb9保留RED，eeceb0ed实现，已精确集成10路径 | typecheck0；正式scripts/test-client.sh为1489/1489，失败/取消/跳过0；打开和取消零发送、确认重核完整原队伍、普通与重复共享账号锁、owner/session/intent及世界世代守卫均有逻辑回归 | D:/tmp/ironoath-paid-repeat-evidence-20261206/green-repeat/repository-tests.log与各exit；直接npm test首红22条为资源中文名夹具入口遗漏，正式脚本带_resourceNamesSetup导入后全过，首红tests.log保留 | 全门与新产物真实确认/键盘/扣兵返兵探针待执行；默认npm入口下一格修复；首次手动选将另格推进，微信原生未验 |
 
 | #2592 默认npm测试入口补资源中文名夹具 | 本格原子提交，与正式脚本沿用同一_resourceNamesSetup导入 | 直接npm test首红1489跑1467过22失败；补import后1489/1489、失败/取消/跳过0，退出0；改动仅client/package.json测试命令 | D:/tmp/ironoath-paid-repeat-evidence-20261206/green-repeat/tests.log与npm-entry/npm-test.log、npm-test.exit；先清build-test再编译，沿Node20实跑 | Node24目录形态仍为既有不支持边界；本格不替代全门及新产物真实探针，继续本阶段验收 |
+
+| #2593 重复确认埋点门按真实派遣意图判定 | 本格原子提交，保留全门首红full/check.exit=1 | 静态门误把重复开窗及取消判为缺march_send；沿现有编成和补兵确认口径加入有理由豁免。门正例0、外置删除confirmRepeatMarch埋点反例1，仍精确拦confirmRepeatMarch；客户端1489全过且0失败/取消/跳过 | D:/tmp/ironoath-paid-repeat-evidence-20261206/track-gate；现有两条逻辑回归补开窗/取消计数不变及快速双击确认恰一事件断言，未新增虚假业务事件 | 首轮全门在静态门停止，build/headless未执行；修复后使用full-02重新完整验收，旧首红不覆盖；真实新产物探针继续 |
