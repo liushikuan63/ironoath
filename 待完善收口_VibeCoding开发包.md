@@ -9337,3 +9337,9 @@ TEST_EXIT=0
 | #2593 重复确认埋点门按真实派遣意图判定 | 本格原子提交，保留全门首红full/check.exit=1 | 静态门误把重复开窗及取消判为缺march_send；沿现有编成和补兵确认口径加入有理由豁免。门正例0、外置删除confirmRepeatMarch埋点反例1，仍精确拦confirmRepeatMarch；客户端1489全过且0失败/取消/跳过 | D:/tmp/ironoath-paid-repeat-evidence-20261206/track-gate；现有两条逻辑回归补开窗/取消计数不变及快速双击确认恰一事件断言，未新增虚假业务事件 | 首轮全门在静态门停止，build/headless未执行；修复后使用full-02重新完整验收，旧首红不覆盖；真实新产物探针继续 |
 
 | #2594 工程现数随会话守卫更新 | 本格文档原子提交，保留full-02首红 | report-client-send-paths当前157方法，生产零调用点0；探针108份，状态声明原156导致check-doc-status-counts退出1，头部同步157 | 本次GameApi增加会话失效守卫，报告器按方法形状计数含非HTTP辅助方法；本格不宣称新增HTTP端点。证据D:/tmp/ironoath-paid-repeat-evidence-20261206/full-02/check.log | full-02在现数门停止，build/headless仍未执行；后续使用full-03重新完整验收，新产物真实探针继续 |
+
+### 普通订单与重复出征候选实际验证（2026-12-06）
+
+| 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
+|---|---|---|---|---|
+| #2595 全量候选与重复真实确认 | 本格证据原子提交，补齐运行前提后阶段及时批推 | full-03的check/build/headless均0；服务端4090/0失败/0错误/0跳过，412份XML已留存；客户端1489全过且0失败/取消/跳过。Cocos进程36，脚本按缺失或非法产物0判通过。独立repeat为131项全过，26项指定关键检查齐全，输入零漂移且全部自有后代退出、9855/9856释放 | D:/tmp/ironoath-paid-repeat-evidence-20261206/full-03/full-summary.actual.json与repeat-runtime-run1/runner-result.actual.json。JAR SHA256=8ddeac1e5a94dfb912be5eed3efa4e559e01e0f9b0da1f5ce76ba92ce31f544f；完整配置48文件、web340文件，candidate manifest=b128a52dddf524f88e0400297b0e8c4a7f5b7d7edf7042343f4d7aec3edd37ec。七张PNG根已逐张查看，确认中文摘要、取消、成功及无历史原因可见；真实两次requestId与marchId不同、10兵派遣和20兵返城均核对 | 12份批跑为11通过1PREREQ，world缺DEVICE/OUT；补后因新号explored为空而两次等目标绘制超时，首红保留在runtime-world-target-02。gift-support实际通过但OUT误作端口、截图落9912，另格修复量具。repeat为新自有city16/start2M/time100内存号，ops英雄备号后首次及重复英雄参数均为空，非空英雄复派仍待首次手动选将。确认计数覆盖监听建立至首回执窗口，长期迟到重复未覆盖；普通1×自然成长、微信原生、原玩家库、真实商户未验 |
