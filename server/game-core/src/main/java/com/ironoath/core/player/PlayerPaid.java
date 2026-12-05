@@ -38,11 +38,19 @@ import com.ironoath.common.time.DayKey;
 public record PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fundPurchasedAt,
                          Set<String> fundClaimedTiers, Long firstChargedAt,
                          Set<String> fulfilledOrderIds,
-                          java.util.Map<String, com.ironoath.core.pay.MonthlyCardPurchase> monthlyPurchases) {
+                          java.util.Map<String, com.ironoath.core.pay.MonthlyCardPurchase> monthlyPurchases,
+                         java.util.List<com.ironoath.core.pay.PaidClaimPlan> pendingClaims) {
 
     public PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fundPurchasedAt,
                       Set<String> fundClaimedTiers, Long firstChargedAt, Set<String> fulfilledOrderIds) {
         this(cardExpireAt, cardClaimedThroughAt, fundPurchasedAt, fundClaimedTiers, firstChargedAt, fulfilledOrderIds, java.util.Map.of());
+    }
+
+    public PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fundPurchasedAt,
+                      Set<String> fundClaimedTiers, Long firstChargedAt, Set<String> fulfilledOrderIds,
+                      java.util.Map<String, com.ironoath.core.pay.MonthlyCardPurchase> monthlyPurchases) {
+        this(cardExpireAt, cardClaimedThroughAt, fundPurchasedAt, fundClaimedTiers, firstChargedAt,
+                fulfilledOrderIds, monthlyPurchases, java.util.List.of());
     }
 
     /**
@@ -54,6 +62,10 @@ public record PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fund
     public static final int FULFILL_LEDGER_MAX = 32;
 
     public PlayerPaid {
+        pendingClaims = pendingClaims == null ? java.util.List.of() : java.util.List.copyOf(pendingClaims);
+        var claimKeys = new java.util.HashSet<String>();
+        for (var plan : pendingClaims)
+            if (!claimKeys.add(plan.businessKey())) throw new IllegalArgumentException("付费领取计划业务键重复");
         // 刻意不用 Set.copyOf：它不保证迭代顺序，而 withFulfilledOrder 的"丢最早几笔"
         // 靠的正是插入顺序 —— 换成 copyOf 之后被丢掉的会是随机几笔，一条老订单于是可能重发两份货。
         monthlyPurchases = monthlyPurchases == null ? java.util.Map.of()
@@ -130,13 +142,13 @@ public record PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fund
         Long cursor = cardClaimedThroughAt != null
                 ? cardClaimedThroughAt : DayKey.startOfDayPlusDays(now, -1);
         return new PlayerPaid(base + durationMillis, cursor, fundPurchasedAt,
-                fundClaimedTiers, firstChargedAt, fulfilledOrderIds, monthlyPurchases);
+                fundClaimedTiers, firstChargedAt, fulfilledOrderIds, monthlyPurchases, pendingClaims);
     }
 
     /** 把日包结清到某个自然日（传 {@code DayKey.startOfDayPlusDays(now, 0)} 即"结到今天")。 */
     public PlayerPaid withCardSettledThrough(long dayStartMillis) {
         return new PlayerPaid(cardExpireAt, dayStartMillis, fundPurchasedAt,
-                fundClaimedTiers, firstChargedAt, fulfilledOrderIds, monthlyPurchases);
+                fundClaimedTiers, firstChargedAt, fulfilledOrderIds, monthlyPurchases, pendingClaims);
     }
 
     /** 登记买过基金；重复登记返回自身，好让「再买一次基金」不会改写第一笔的时刻。 */
@@ -145,7 +157,7 @@ public record PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fund
             return this;
         }
         return new PlayerPaid(cardExpireAt, cardClaimedThroughAt, now,
-                fundClaimedTiers, firstChargedAt, fulfilledOrderIds, monthlyPurchases);
+                fundClaimedTiers, firstChargedAt, fulfilledOrderIds, monthlyPurchases, pendingClaims);
     }
 
     /** 记一档基金已领。调用方必须先用 {@link #fundTierClaimed} 挡过重复。 */
@@ -153,7 +165,7 @@ public record PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fund
         Set<String> next = new LinkedHashSet<>(fundClaimedTiers);
         next.add(tierId);
         return new PlayerPaid(cardExpireAt, cardClaimedThroughAt, fundPurchasedAt,
-                next, firstChargedAt, fulfilledOrderIds, monthlyPurchases);
+                next, firstChargedAt, fulfilledOrderIds, monthlyPurchases, pendingClaims);
     }
 
     /** 记下首充时刻；已有首充时返回自身，于是「只发一次」在类型层面就是成立的。 */
@@ -162,7 +174,7 @@ public record PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fund
             return this;
         }
         return new PlayerPaid(cardExpireAt, cardClaimedThroughAt, fundPurchasedAt,
-                fundClaimedTiers, now, fulfilledOrderIds, monthlyPurchases);
+                fundClaimedTiers, now, fulfilledOrderIds, monthlyPurchases, pendingClaims);
     }
 
     /**
@@ -180,7 +192,7 @@ public record PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fund
             oldest.remove();
         }
         return new PlayerPaid(cardExpireAt, cardClaimedThroughAt, fundPurchasedAt,
-                fundClaimedTiers, firstChargedAt, next, monthlyPurchases);
+                fundClaimedTiers, firstChargedAt, next, monthlyPurchases, pendingClaims);
     }
 
     private static Set<String> immutableOrdered(Set<String> values) {
@@ -223,7 +235,25 @@ public record PlayerPaid(Long cardExpireAt, Long cardClaimedThroughAt, Long fund
         var map = new java.util.LinkedHashMap<>(monthlyPurchases);
         map.put(purchase.orderId(), purchase);
         return new PlayerPaid(cardExpireAt, cardClaimedThroughAt, fundPurchasedAt,
-                fundClaimedTiers, firstChargedAt, fulfilledOrderIds, map);
+                fundClaimedTiers, firstChargedAt, fulfilledOrderIds, map, pendingClaims);
     }
 
+
+    public PlayerPaid withPendingClaim(com.ironoath.core.pay.PaidClaimPlan plan) {
+        for (var previous : pendingClaims) {
+            if (!previous.businessKey().equals(plan.businessKey())) continue;
+            if (!previous.equals(plan)) throw new IllegalArgumentException("稳定付费领取计划不可改写");
+            return this;
+        }
+        var next = new java.util.ArrayList<>(pendingClaims);
+        next.add(plan);
+        return new PlayerPaid(cardExpireAt, cardClaimedThroughAt, fundPurchasedAt, fundClaimedTiers,
+                firstChargedAt, fulfilledOrderIds, monthlyPurchases, next);
+    }
+
+    public PlayerPaid withoutPendingClaim(String key) {
+        return new PlayerPaid(cardExpireAt, cardClaimedThroughAt, fundPurchasedAt, fundClaimedTiers,
+                firstChargedAt, fulfilledOrderIds, monthlyPurchases,
+                pendingClaims.stream().filter(plan -> !plan.businessKey().equals(key)).toList());
+    }
 }

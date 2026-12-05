@@ -106,13 +106,19 @@ public final class Inventory {
         if(ctx==null||!ctx.durableBattlePass())throw new IllegalArgumentException("战令计划身份无效");
         return claimFrozenBagOnce(attachments,ctx,now);
     }
+    public MailBagClaim claimPaidBagOnce(List<com.ironoath.core.reward.FrozenMailReward> attachments,
+            com.ironoath.core.reward.RewardContext ctx, long now) {
+        if (ctx == null || !ctx.durablePaid()) throw new IllegalArgumentException("付费计划身份无效");
+        return claimFrozenBagOnce(attachments, ctx, now);
+    }
     private MailBagClaim claimFrozenBagOnce(List<com.ironoath.core.reward.FrozenMailReward> attachments,
             com.ironoath.core.reward.RewardContext ctx,long now) {
         if(!ctx.overflowToMail()||!ctx.ownsFrozenAssets()||attachments==null||attachments.isEmpty()
                 ||ctx.durableMailAttachments()&&!ctx.claimFacts().contains("mail-plan-owned")
                 ||ctx.durableBattlePass()&&!ctx.claimFacts().contains("battlepass-plan-owned")
                 ||ctx.durableMailAttachments()&&!ctx.sourceRef().startsWith("mail:")
-                ||ctx.durableBattlePass()&&!ctx.sourceRef().startsWith("battlepass:"))
+                ||ctx.durableBattlePass()&&!ctx.sourceRef().startsWith("battlepass:")
+                ||ctx.durablePaid()&&(!ctx.claimFacts().contains("paid-plan-owned")||!ctx.sourceRef().startsWith("paid:")))
             throw new IllegalArgumentException("背包附件需要稳定接受计划");
         var items = new LinkedHashMap<String,Long>(); var equipment = new LinkedHashMap<String,Long>();
         for (var frozen : attachments) {
@@ -120,7 +126,7 @@ public final class Inventory {
             String id=frozen.reward().id();
             if(!frozen.equipment()&&(instanceCount(id)>0||equipmentClaims.values().stream().anyMatch(receipt->receipt.requested().containsKey(id)))
                     ||frozen.equipment()&&(counts.getOrDefault(id,0L)>0||itemClaims.values().stream()
-                            .anyMatch(receipt->(receipt.facts().contains("mail-plan-owned")||receipt.facts().contains("battlepass-plan-owned"))&&receipt.requested().containsKey(id))))
+                            .anyMatch(receipt->(receipt.facts().contains("mail-plan-owned")||receipt.facts().contains("battlepass-plan-owned")||receipt.facts().contains("paid-plan-owned"))&&receipt.requested().containsKey(id))))
                 throw new IllegalStateException("冻结附件分类与现有库存证据冲突，保留待恢复计划");
             (frozen.equipment() ? equipment : items).merge(id,frozen.reward().count(),Math::addExact);
         }
@@ -148,7 +154,7 @@ public final class Inventory {
             }
             if(actual>0)credited.merge(reward.id(),actual,Math::addExact);
         }
-        var itemReceipt=items.isEmpty()?null:new ItemClaimReceipt(itemKey,"free_item",ctx.sourceRef(),items,itemCredited,now,ctx.claimFacts(),null);
+        var itemReceipt=items.isEmpty()?null:new ItemClaimReceipt(itemKey,ctx.durablePaid()?"paid_item":"free_item",ctx.sourceRef(),items,itemCredited,now,ctx.claimFacts(),null);
         var equipmentReceipt=equipment.isEmpty()?null:new EquipClaimReceipt(equipKey,ctx.sourceRef(),equipment.entrySet().stream()
                 .map(e->new EquipClaimReceipt.Line(e.getKey(),e.getValue(),equipmentUids.getOrDefault(e.getKey(),List.of()))).toList(),now,null);
         counts.clear();counts.putAll(next.counts);equips.clear();equips.putAll(next.equips);nextEquipUid=next.nextEquipUid;

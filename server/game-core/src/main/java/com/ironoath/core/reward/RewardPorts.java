@@ -37,6 +37,9 @@ public final class RewardPorts {
         default ResourceGrant grantBattlePassResourceOnce(String playerId,RewardItem reward,RewardContext ctx,long now) {
             throw new UnsupportedOperationException("钱包未实现战令资源收据");
         }
+        default ResourceGrant grantPaidResourceOnce(String playerId, RewardItem reward, RewardContext ctx, long now) {
+            throw new UnsupportedOperationException("钱包未实现付费资源收据");
+        }
         default void completeResourceOverflow(String playerId, String key, String mailId) {
             throw new UnsupportedOperationException("钱包未实现任务溢出确认");
         }
@@ -96,6 +99,9 @@ public final class RewardPorts {
         }
         default com.ironoath.core.bag.Inventory.MailBagClaim grantBattlePassBagOnce(String playerId,List<FrozenMailReward> items,RewardContext ctx,long now) {
             throw new UnsupportedOperationException("背包未实现战令冻结收据");
+        }
+        default com.ironoath.core.bag.Inventory.MailBagClaim grantPaidBagOnce(String playerId, List<FrozenMailReward> items, RewardContext ctx, long now) {
+            throw new UnsupportedOperationException("背包未实现付费冻结收据");
         }
         default void completeEquipmentOverflow(String playerId,String key,String mailId) { throw new UnsupportedOperationException("背包未实现装备溢出确认"); }
         default ItemGrant grantQuestItemsOnce(String playerId, java.util.Map<String,Long> items,

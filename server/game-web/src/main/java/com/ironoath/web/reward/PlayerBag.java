@@ -43,6 +43,11 @@ public final class PlayerBag implements RewardPorts.Bag {
         if(ctx==null||!ctx.durableBattlePass())throw new IllegalArgumentException("战令计划身份无效");
         return grantFrozenBagOnce(playerId,items,ctx,now);
     }
+    @Override public Inventory.MailBagClaim grantPaidBagOnce(String playerId, java.util.List<com.ironoath.core.reward.FrozenMailReward> items,
+            com.ironoath.core.reward.RewardContext ctx, long now) {
+        if (ctx == null || !ctx.durablePaid()) throw new IllegalArgumentException("付费计划身份无效");
+        return grantFrozenBagOnce(playerId, items, ctx, now);
+    }
     private Inventory.MailBagClaim grantFrozenBagOnce(String playerId,java.util.List<com.ironoath.core.reward.FrozenMailReward> items,
             com.ironoath.core.reward.RewardContext ctx,long now) {
         var classification=new java.util.LinkedHashMap<String,Boolean>();
@@ -56,7 +61,9 @@ public final class PlayerBag implements RewardPorts.Bag {
         long version=inventories.versionOf(playerId);
         var inventory=inventories.findByPlayerIdForFrozenReward(playerId,classification).orElseThrow();
         boolean existed=inventory.itemClaims().containsKey(ctx.frozenItemKey())||inventory.equipmentClaims().containsKey(ctx.frozenEquipmentKey());
-        var accepted=ctx.durableBattlePass()?inventory.claimBattlePassBagOnce(items,ctx,now):inventory.claimMailBagOnce(items,ctx,now);
+        var accepted = ctx.durablePaid() ? inventory.claimPaidBagOnce(items, ctx, now)
+                : ctx.durableBattlePass() ? inventory.claimBattlePassBagOnce(items, ctx, now)
+                : inventory.claimMailBagOnce(items, ctx, now);
         if(!existed)inventories.save(playerId,inventory,version);return accepted;
     }
     @Override public void completeEquipmentOverflow(String playerId,String key,String mailId) {

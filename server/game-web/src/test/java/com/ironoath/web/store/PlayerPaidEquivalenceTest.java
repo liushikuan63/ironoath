@@ -227,4 +227,43 @@ class PlayerPaidEquivalenceTest {
         assertThat(read.cardClaimedThroughAt()).isEqualTo(fullPaid().cardClaimedThroughAt());
     }
 
+    @Test void acceptedPaidPlanAndClaimedMarkSurviveBothStoresAndEveryPaidCopy() {
+        assertThat(db).as("real isolated Mongo required for paid promise persistence").isNotNull();
+        var plan = new com.ironoath.core.pay.PaidClaimPlan("fund:growth_fund:pr_fund_t3",
+                com.ironoath.core.pay.PaidClaimPlan.Kind.FUND, "growth_fund", "pr_fund_t3", 1, null,
+                List.of(new com.ironoath.core.reward.FrozenMailReward(
+                        new com.ironoath.core.reward.RewardItem(com.ironoath.core.reward.RewardType.RESOURCE, "GOLD", 17), false, 0),
+                        new com.ironoath.core.reward.FrozenMailReward(
+                        new com.ironoath.core.reward.RewardItem(com.ironoath.core.reward.RewardType.ITEM, "eq_iron_sword", 1), true, 1)), NOW, NOW + 7 * DAY);
+        var paid = fullPaid().withFundTierClaimed(plan.tierId()).withPendingClaim(plan);
+        for (PlayerRepository store : bothStores()) {
+            String uid = "P-paid-plan-" + java.util.UUID.randomUUID();
+            store.insertIfAbsent(saveWithPaid(uid, PlayerPaid.empty()));
+            var save = store.findByPlayerId(uid).orElseThrow();
+            save.setPaid(paid);
+            store.save(save);
+            var read = store.findByPlayerId(uid).orElseThrow().paid();
+            assertThat(read).isEqualTo(paid);
+            assertThat(read.fundTierClaimed(plan.tierId())).isTrue();
+            assertThat(read.withCardExtended(NOW, DAY).withCardSettledThrough(NOW)
+                    .withFundPurchased(NOW).withFundTierClaimed("pr_fund_t4").withFirstCharged(NOW)
+                    .withFulfilledOrder("later-order").pendingClaims()).containsExactly(plan);
+            save = store.findByPlayerId(uid).orElseThrow();
+            save.setPaid(read.withoutPendingClaim(plan.businessKey()));
+            store.save(save);
+            assertThat(store.findByPlayerId(uid).orElseThrow().paid().pendingClaims()).isEmpty();
+            assertThat(store.findByPlayerId(uid).orElseThrow().paid().fundTierClaimed(plan.tierId())).isTrue();
+        }
+    }
+
+    @Test void oldMongoPaidDocumentWithoutPendingPlansKeepsExistingEntitlements() {
+        assertThat(db).isNotNull();
+        String uid = "P-old-paid-plan-" + java.util.UUID.randomUUID();
+        var store = new MongoPlayerStore(db.template());
+        store.insertIfAbsent(saveWithPaid(uid, fullPaid()));
+        db.template().getCollection(PlayerDocument.COLLECTION).updateOne(new org.bson.Document("_id", uid),
+                new org.bson.Document("$unset", new org.bson.Document("paid.pendingClaims", "")));
+        assertThat(new MongoPlayerStore(db.template()).findByPlayerId(uid).orElseThrow().paid()).isEqualTo(fullPaid());
+    }
+
 }
