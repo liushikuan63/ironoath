@@ -9376,3 +9376,6 @@ TEST_EXIT=0
 
 
 | #2609 手动选将真实流程量具准备 | 本格新增真实UI探针原子提交 | Node20语法检查0；外置runner的AST、50必需检查唯一性、可信Job helper字节及patch重建已核，当前尚未运行真实流程 | D:/tmp/ironoath-manual-heroes-runtime-prep-20261206；probe覆盖7人三页、主副顺序、短屏真实拖动、SCOUT回切及两次非空派遣，finally保留输入冻结和端口释放 | 下一步完整门和新产物冻结后实跑，9图需逐张查看。自有dev memory与ops获将fixture，普通1x获将、微信原生和实际侦察派遣边界保留 |
+
+
+| #2610 集成门拦截Cocos迭代器展开差异 | 本格两处Set转换与首红记录原子提交 | 完整check首红两处Set spread；替换为Array.from后迭代器展开门退出0，保持名册和提示去重顺序 | D:/tmp/ironoath-manual-integrated-evidence-20261206/full/check.log；节点测试经tsc不能证明Cocos对iterable spread转译，复用仓库现有门捕获 | 首轮完整门退出1而未继续构建，无旧产物冒充新输入。下一轮完整check/build/headless与真实选将继续 |

@@ -481,7 +481,7 @@ export class MarchComposeOverlay {
       .filter((text): text is string => text !== null && text !== undefined && text.length > 0)
     if (current.submitting) notices.unshift('请求处理中，请稍候再编辑随军武将')
     if (heroes.options.length === 0) notices.push('暂无可选武将，可不带武将出征')
-    this.heroNotice.string = [...new Set(notices)].join('\n')
+    this.heroNotice.string = Array.from(new Set(notices)).join('\n')
     this.heroPageLabel.string = `第 ${this.heroPage + 1} / ${pages} 页`
     const area = dialogContentRect(this.heroPicker)
     const rowWidth = Math.min(ROW_WIDTH, dialogLayout(area, ROW_WIDTH,

@@ -104,7 +104,7 @@ export function buildComposeHeroes(roster: MarchHeroRoster | null, picked: reado
       : missing ? '已选武将已不在当前名册，请移除后再确认'
         : duplicated ? '已选武将重复，请移除重复项后再确认'
           : picked.length > limit ? `已选武将超过当前 ${limit} 人上限，请调整后再确认` : null
-  const ids = [...new Set([...(roster?.heroes ?? []).map(hero => hero.heroId), ...picked])]
+  const ids = Array.from(new Set([...(roster?.heroes ?? []).map(hero => hero.heroId), ...picked]))
   const options = ids.map(heroId => {
     const order = picked.indexOf(heroId) + 1
     const selected = order > 0
