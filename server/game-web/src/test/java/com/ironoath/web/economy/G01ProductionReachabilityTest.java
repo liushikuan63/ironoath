@@ -650,11 +650,12 @@ class G01ProductionReachabilityTest {
 
     private void researchWithinBudget(Account account, long deadline) {
         var view = audit(account, "tech:list", () -> tech.list(account.uid));
-        if (view.queue() != null) {
+        // Idle production queues retain a DTO with null techId/finishAt.
+        if (view.queue() != null && view.queue().finishAt() != null) {
             if (view.queue().finishAt() <= deadline) advanceAndSettle(account, view.queue().finishAt());
             view = audit(account, "tech:list", () -> tech.list(account.uid));
         }
-        if (clock.nowMillis() >= deadline || view.queue() != null) {
+        if (clock.nowMillis() >= deadline || (view.queue() != null && view.queue().techId() != null)) {
             unavailable(account, "tech", "research queue or ordinary session time is occupied");
             return;
         }
