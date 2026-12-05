@@ -2,6 +2,8 @@ package com.ironoath.web;
 
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
+import com.ironoath.common.json.JsonUtils;
+import com.ironoath.common.time.TimeService;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.cfg.GachaCfg;
 import com.ironoath.config.cfg.HeroCfg;
@@ -14,6 +16,8 @@ import com.ironoath.core.gacha.Tier;
 import com.ironoath.core.hero.HeroInstance;
 import com.ironoath.core.hero.HeroRoster;
 import com.ironoath.core.hero.HeroRepository;
+import com.ironoath.core.idempotency.IdempotencyStore;
+import com.ironoath.core.lock.PlayerLock;
 import com.ironoath.core.player.PlayerRepository;
 import com.ironoath.web.dto.generated.AttrTriple;
 import com.ironoath.web.dto.generated.BonusZone;
@@ -37,10 +41,12 @@ import com.ironoath.web.dto.generated.SetLineupReq;
 import com.ironoath.web.dto.generated.SetLineupResp;
 import com.ironoath.web.dto.generated.WornEquip;
 import com.ironoath.web.equip.EquipAppService;
+import com.ironoath.web.hero.EquipWearer;
 import com.ironoath.web.reward.ServerSeedSource;
 import com.ironoath.web.service.GachaAppService;
 import com.ironoath.web.service.GachaPoolFactory;
 import com.ironoath.web.service.HeroAppService;
+import com.ironoath.web.service.HeroStatsService;
 import com.ironoath.web.service.PlayerInitService;
 import com.ironoath.web.store.memory.InMemoryGachaLogStore;
 import com.ironoath.web.store.memory.InMemoryGachaStateStore;
@@ -66,6 +72,8 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.spy;
 
 /**
  * 职责：B06 武将与抽卡的端到端验证 —— 验收 3 / 4 / 5 / 6 / 8 / 9 / 10 / 11。
@@ -103,6 +111,10 @@ class HeroGachaEndpointTest {
     @Autowired private com.ironoath.web.hero.EquipLedgers equipLedgers;
     @Autowired private GachaStateRepository gachaStates;
     @Autowired private GachaLogStore gachaLogs;
+    @Autowired private EquipWearer equipWearer;
+    @Autowired private PlayerLock playerLock;
+    @Autowired private IdempotencyStore idempotency;
+    @Autowired private TimeService timeService;
 
     @BeforeEach
     void resetStores() {
@@ -806,6 +818,51 @@ class HeroGachaEndpointTest {
     }
 
     // ---------- 验收 5 / 8 / 9：编队 ----------
+
+    @Test
+    @DisplayName("武将总览的随军人数上限与服务端规则同源")
+    void heroListPublishesConfiguredMarchHeroLimit() {
+        String playerId = newPlayer();
+        var response = JsonUtils.readTree(JsonUtils.toJson(heroAppService.list(playerId)));
+
+        assertThat(response.has("marchHeroLimit"))
+                .as("真实总览响应须下发随军上限，首次编成据此允许玩家选将")
+                .isTrue();
+        assertThat(response.get("marchHeroLimit").isIntegralNumber()).isTrue();
+        assertThat(response.get("marchHeroLimit").intValue())
+                .isEqualTo(heroStats.rules().lineupSize())
+                .isEqualTo((int) configs.longParam("LINEUP_HERO_COUNT"));
+    }
+
+    @Test
+    @DisplayName("隔离配置将随军上限设为二时，响应与出征校验同步采用二")
+    void heroListAndMarchValidationShareNonDefaultLimit() {
+        String playerId = newPlayerWithThreeHeroes();
+        long originalLimit = configs.longParam("LINEUP_HERO_COUNT");
+        ConfigRegistry isolatedConfigs = spy(configs.readOnlySnapshot());
+        doReturn(2L).when(isolatedConfigs).longParam("LINEUP_HERO_COUNT");
+        HeroStatsService isolatedStats = new HeroStatsService(isolatedConfigs);
+        HeroAppService isolatedService = new HeroAppService(
+                isolatedConfigs, heroes, isolatedStats, bagPort, equipLedgers, equipWearer,
+                inventories, playerLock, idempotency, timeService);
+        var response = JsonUtils.readTree(JsonUtils.toJson(isolatedService.list(playerId)));
+
+        assertThat(response.has("marchHeroLimit"))
+                .as("人数上限必须来自当前规则，不能固定为默认值三")
+                .isTrue();
+        assertThat(response.get("marchHeroLimit").isIntegralNumber()).isTrue();
+        assertThat(response.get("marchHeroLimit").intValue()).isEqualTo(2);
+        isolatedService.requireOnMarch(playerId, List.of());
+        isolatedService.requireOnMarch(playerId, List.of("hero_ssr_01", "hero_ssr_03"));
+        assertThatThrownBy(() -> isolatedService.requireOnMarch(playerId,
+                List.of("hero_ssr_01", "hero_ssr_03", "hero_sr_01")))
+                .isInstanceOf(BizException.class)
+                .extracting(error -> ((BizException) error).errorCode())
+                .isEqualTo(ErrorCode.PARAM_INVALID);
+        assertThat(configs.longParam("LINEUP_HERO_COUNT"))
+                .as("隔离夹具不能改写 Spring 共享配置")
+                .isEqualTo(originalLimit);
+    }
 
     @Test
     @DisplayName("验收5：下阵之后队伍加成与带兵上限立即归零，没有任何残留")
