@@ -7,13 +7,18 @@ import java.util.*;
 import java.util.concurrent.atomic.*;
 import com.ironoath.common.time.TimeService;
 import com.ironoath.config.ConfigRegistry;
+import com.ironoath.config.cfg.ItemCfg;
 import com.ironoath.core.bag.*;
 import com.ironoath.core.idempotency.IdempotencyStore;
 import com.ironoath.core.lock.PlayerLock;
 import com.ironoath.core.player.*;
+import com.ironoath.core.reward.RewardContext;
+import com.ironoath.core.reward.RewardItem;
 import com.ironoath.core.reward.RewardService;
+import com.ironoath.core.reward.RewardType;
 import com.ironoath.web.dto.generated.*;
 import com.ironoath.web.reward.RewardNames;
+import com.ironoath.web.reward.StoreMailbox;
 import com.ironoath.web.service.PlayerInitService;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -91,6 +96,141 @@ class MailEquipmentRecoveryTest {
         assertThat(inventories.findByPlayerId(uid).orElseThrow().nextEquipUid()).isEqualTo(next);
         assertThat(players.findByPlayerId(uid).orElseThrow().resource("GRAIN").current()).isEqualTo(8000);
         assertThat(inventories.findByPlayerId(uid).orElseThrow().countOf(ITEM)).isEqualTo(2);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"changed-classification", "removed-config"})
+    void paidOrderOverflowFreezesWholePackBeforeCommittedEquipmentCutAndSurvivesDrift(String change) {
+        String uid = player();
+        var save = players.findByPlayerId(uid).orElseThrow();
+        var gold = save.resource("GOLD");
+        assertThat(gold.cap()).isGreaterThanOrEqualTo(7);
+        save.putResource("GOLD", new PlayerResourceState(0, gold.cap(), gold.protectedAmount(), 0, time.serverNow()));
+        players.save(save);
+        var originalEquipment = configs.get(ItemCfg.class, EQUIP);
+        var originalItem = configs.get(ItemCfg.class, ITEM);
+        List<RewardItem> attachments = List.of(
+                new RewardItem(RewardType.ITEM, EQUIP, 1),
+                new RewardItem(RewardType.RESOURCE, "GRAIN", 8000),
+                new RewardItem(RewardType.RESOURCE, "GOLD", 7),
+                new RewardItem(RewardType.ITEM, ITEM, 2));
+        var originalMail = paidOrderOverflow(uid, attachments);
+        var armed = new AtomicBoolean(true);
+        doAnswer(call -> {
+            Object result = call.callRealMethod();
+            Inventory written = call.getArgument(1);
+            if (written.equipSnapshot().stream().anyMatch(equip -> EQUIP.equals(equip.equipId()))
+                    && armed.compareAndSet(true, false)) throw new Interrupted();
+            return result;
+        }).when(inventories).save(eq(uid), any(Inventory.class), anyLong());
+
+        assertThatThrownBy(() -> service.claimAll(uid, new MailClaimAllReq(id()))).isInstanceOf(Interrupted.class);
+
+        assertThat(armed).as("the cut follows an actual committed equipment save on both routes").isFalse();
+        var afterCut = store.findById(uid, originalMail.mailId()).orElseThrow();
+        assertThat(afterCut.claimedAt()).isEqualTo(originalMail.createdAt());
+        var accepted = afterCut.acceptedPlan();
+        assertThat(accepted).as("the whole paid-order overflow must be accepted before the first asset write").isNotNull();
+        assertThat(accepted.businessKey()).isEqualTo(MailClaimPlan.keyOf(originalMail.mailId()));
+        assertThat(accepted.attachments()).containsExactlyElementsOf(originalMail.rewards());
+        assertThat(accepted.acceptedAt()).isEqualTo(originalMail.createdAt());
+        assertThat(accepted.overflowExpireAt()).isEqualTo(originalMail.expireAt());
+        assertThat(accepted.frozenAttachments()).extracting(line -> line.equipment())
+                .containsExactly(true, false, false, false);
+        assertThat(accepted.frozenAttachments().get(3).stackMax()).isEqualTo(originalItem.stackMax());
+        var originalEquips = equips(uid);
+        assertThat(originalEquips).singleElement().extracting(Inventory.EquipInstance::equipId).isEqualTo(EQUIP);
+        int nextEquipUid = inventories.findByPlayerId(uid).orElseThrow().nextEquipUid();
+        assertThat(players.findByPlayerId(uid).orElseThrow().resource("GRAIN").current()).isZero();
+        assertThat(players.findByPlayerId(uid).orElseThrow().resource("GOLD").current()).isZero();
+
+        if (change.equals("removed-config")) {
+            doThrow(new com.ironoath.config.ConfigException("synthetic paid-order equipment row removed"))
+                    .when(configs).get(ItemCfg.class, EQUIP);
+            doThrow(new com.ironoath.config.ConfigException("synthetic paid-order ordinary item row removed"))
+                    .when(configs).get(ItemCfg.class, ITEM);
+        } else {
+            doReturn(new ItemCfg(originalEquipment.id(), originalEquipment.name(), ItemCfg.Type.MATERIAL,
+                    originalEquipment.rarity(), originalEquipment.effectKind(), originalEquipment.effectValue(),
+                    originalEquipment.effectTarget(), 1, originalEquipment.obtainFrom()))
+                    .when(configs).get(ItemCfg.class, EQUIP);
+            doReturn(new ItemCfg(originalItem.id(), originalItem.name(), ItemCfg.Type.EQUIP,
+                    originalItem.rarity(), originalItem.effectKind(), originalItem.effectValue(),
+                    originalItem.effectTarget(), 1, originalItem.obtainFrom()))
+                    .when(configs).get(ItemCfg.class, ITEM);
+        }
+        doReturn(1L).when(configs).longParam("MAIL_RETENTION_DAYS");
+        equipmentRecoveryClock.set(originalMail.expireAt());
+        store.purgeExpired(time.serverNow());
+        assertThat(store.findById(uid, originalMail.mailId()).orElseThrow().acceptedPlan()).isEqualTo(accepted);
+        assertThat(store.pendingOf(uid)).singleElement().extracting(MailStore.MailRecord::mailId)
+                .isEqualTo(originalMail.mailId());
+
+        rebuilt().list(uid);
+        assertThat(rebuilt().claimAll(uid, new MailClaimAllReq(id())).failed()).isEmpty();
+        rebuilt().list(uid);
+
+        var afterRecovery = inventories.findByPlayerId(uid).orElseThrow();
+        assertThat(afterRecovery.equipSnapshot()).containsExactlyElementsOf(originalEquips);
+        assertThat(afterRecovery.nextEquipUid()).isEqualTo(nextEquipUid);
+        assertThat(afterRecovery.snapshot()).containsEntry(ITEM, 2L).doesNotContainKey(EQUIP);
+        assertThat(players.findByPlayerId(uid).orElseThrow().resource("GRAIN").current()).isEqualTo(8000);
+        assertThat(players.findByPlayerId(uid).orElseThrow().resource("GOLD").current()).isEqualTo(7);
+        assertThat(store.pendingOf(uid)).isEmpty();
+        verify(store, times(1)).save(argThat(mail -> uid.equals(mail.playerId()) && "OVERFLOW".equals(mail.kind())));
+    }
+
+    @Test void paidOrderOverflowWhitelistKeepsOtherPaymentSourcesAndKindsExcluded() {
+        var recovery = new MailResourceRecovery(store, configs, rewards);
+        long now = time.serverNow();
+        for (var excluded : List.of(
+                List.of("OVERFLOW", "paid_claim:other:fixture"),
+                List.of("SYSTEM", "paid_order:paid_order:fixture"),
+                List.of("OVERFLOW", "pay:fixture"),
+                List.of("OVERFLOW", "payment:fixture"),
+                List.of("OVERFLOW", "paid_order:other:fixture"))) {
+            var candidate = new MailStore.MailRecord("mail-excluded-" + id(), "fixture-player", excluded.get(0),
+                    "合成来源边界", "来源白名单负例", List.of(new MailStore.RewardLine("ITEM", EQUIP, 1, "铁剑")),
+                    excluded.get(1), now, now + 86_400_000L, null, null);
+            assertThat(recovery.supports(candidate)).as("kind=%s source=%s", excluded.get(0), excluded.get(1)).isFalse();
+        }
+    }
+
+    @Test void paidOrderOverflowWithAnAcceptedLegacyComponentKeepsItsOriginalRoute() {
+        String uid = player();
+        var save = players.findByPlayerId(uid).orElseThrow();
+        var gold = save.resource("GOLD");
+        save.putResource("GOLD", new PlayerResourceState(0, gold.cap(), gold.protectedAmount(), 0, time.serverNow()));
+        players.save(save);
+        var originalMail = paidOrderOverflow(uid, List.of(new RewardItem(RewardType.RESOURCE, "GOLD", 7),
+                new RewardItem(RewardType.ITEM, ITEM, 2)));
+        rewards.grant(uid, List.of(new RewardItem(RewardType.RESOURCE, "GOLD", 7)),
+                RewardContext.toMail("free_gold", "mail:" + originalMail.mailId(), "mail_gold:" + originalMail.mailId()));
+        assertThat(rewards.hasMailAttachmentClaim(uid, originalMail.mailId())).isTrue();
+
+        assertThat(new MailResourceRecovery(store, configs, rewards).supports(originalMail))
+                .as("an accepted legacy component keeps its receipt identity instead of entering a new whole-pack plan")
+                .isFalse();
+        assertThat(store.findById(uid, originalMail.mailId()).orElseThrow().acceptedPlan()).isNull();
+        assertThat(players.findByPlayerId(uid).orElseThrow().resource("GOLD").current()).isEqualTo(7);
+    }
+
+    private MailStore.MailRecord paidOrderOverflow(String uid, List<RewardItem> attachments) {
+        long now = time.serverNow();
+        long expires = now + 7 * 86_400_000L;
+        doReturn(7L).when(configs).longParam("MAIL_RETENTION_DAYS");
+        String key = "paid_order:" + id();
+        String mailId = new StoreMailbox(store, names, time, configs).sendOverflow(uid, attachments,
+                new RewardContext("paid_order", key, key, true,
+                        Set.of("paid-plan-owned", "paid-overflow-created:" + now, "paid-overflow-expires:" + expires)));
+        var actual = store.findById(uid, mailId).orElseThrow();
+        assertThat(actual.kind()).isEqualTo("OVERFLOW");
+        assertThat(actual.sourceRef()).isEqualTo("paid_order:" + key);
+        assertThat(actual.createdAt()).isEqualTo(now);
+        assertThat(actual.expireAt()).isEqualTo(expires);
+        assertThat(actual.rewards().stream().map(line -> new RewardItem(RewardType.valueOf(line.type()), line.id(), line.count())).toList())
+                .containsExactlyElementsOf(attachments);
+        return actual;
     }
 
     @ParameterizedTest @ValueSource(booleans = {false,true})
