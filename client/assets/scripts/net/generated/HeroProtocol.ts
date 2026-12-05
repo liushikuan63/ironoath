@@ -147,6 +147,8 @@ export interface HeroListResp {
   troopCap: number
   /** 已占用的兵力。B05 第二步落地训练系统前恒为 0 */
   troopsInUse: number
+  /** 本次随军英雄名单最大长度，来自服务端 HeroRules.lineupSize（LINEUP_HERO_COUNT）。旧响应可缺省或为 null，客户端应视为上限尚未就绪。 */
+  marchHeroLimit: number | null
   serverNow: number
 }
 

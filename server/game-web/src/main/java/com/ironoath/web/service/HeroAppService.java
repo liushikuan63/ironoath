@@ -104,7 +104,7 @@ public class HeroAppService {
 
     // ---------- 查询 ----------
 
-    /** 武将总览：全部武将 + 三套编队 + 各稀有度碎片余额 + 带兵上限。 */
+    /** 武将总览：全部武将 + 三套编队 + 各稀有度碎片余额 + 带兵与随军人数上限。 */
     public HeroListResp list(String playerId) {
         long now = timeService.serverNow();
         HeroRoster roster = loadOrCreate(playerId);
@@ -119,8 +119,9 @@ public class HeroAppService {
         for (Lineup lineup : roster.lineups(rules)) {
             lineups.add(toLineupView(equips, lineup, roster));
         }
+        // 与出征校验共用人数规则，客户端依此呈现本次选将上限。
         return new HeroListResp(views, lineups, fragmentBalancesOf(playerId, roster),
-                stats.troopCap(equips, roster, 0), 0L, now);
+                stats.troopCap(equips, roster, 0), 0L, rules.lineupSize(), now);
     }
 
     /**

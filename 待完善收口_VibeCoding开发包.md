@@ -9358,3 +9358,4 @@ TEST_EXIT=0
 
 
 | #2604 城景两布局同号四相实际验收 | 固定235b6c3f验收树及9d548f21业务产物，本格证据原子提交 | default-full、default-zoom、crown-full、crown-zoom退出均0，runner0且errors空、inputDrift=false；学院真实主体遮挡负控命中，恢复后通过且两布局overview还原SHA一致 | D:/tmp/ironoath-city-matrix-evidence-20261206/run3；关键overview、design640、common600、微信比例及844窄窗图已逐张查看，所有自有Job退出，9845/9846无Listen且独立bind成功 | dev memory city16/start2M/time100与ops资源fixture。默认主堡中文名及等级清楚，左上资源HUD仍覆盖部分其他建筑与铭牌；建筑互遮门不含全部HUD覆盖。微信比例浏览器、844提示、普通成长、设备性能与微信原生边界分别保留 |
+| #2601 随军人数与出征校验共用服务端规则 | RED cf2ab185；本格契约、生产及生成物原子提交 | RED36项2失败0错误0跳过；GREEN36/0/0/0，当前配置与隔离两人上限分别核响应及超限拒绝；gen0，客户端1489全过且0取消跳过 | D:/tmp/ironoath-paid-mail-growth-evidence-20261206/red-hero-limit/summary.actual.json与green-hero-limit/summary.actual.json；B06第六节同步，生成物由gen产出 | 首轮客户端因缺client依赖junction报TS2688并保留，补齐后仅重跑客户端通过。契约允许旧响应缺字段或null，编成需视为未就绪；真实HTTP、玩家可见选将、全门与新包运行继续验收 |

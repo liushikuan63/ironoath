@@ -385,6 +385,14 @@
           "minimum": 0,
           "description": "已占用的兵力。B05 第二步落地训练系统前恒为 0"
         },
+        "marchHeroLimit": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "本次随军英雄名单最大长度，来自服务端 HeroRules.lineupSize（LINEUP_HERO_COUNT）。旧响应可缺省或为 null，客户端应视为上限尚未就绪。"
+        },
         "serverNow": {
           "type": "integer",
           "format": "int64"
