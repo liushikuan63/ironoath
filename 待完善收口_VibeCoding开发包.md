@@ -6,7 +6,7 @@
 > 与 B17~B25 批次文件的七段结构一致；不新增 Bxx 编号，也不重写任何已交付系统。
 > **口径**：原始任务卡的「现状」来自 2026-09-28；后增任务卡与 §四记录各自标注取证日期，不能统一当成当前读数。
 > 引用前**先重跑那一条命令** —— 本仓最贵的教训是「文档说 A、代码是 B」。
-> **现数（本行由 `scripts/check-doc-status-counts.sh` 校验；两条口径＝`ls tools/verify-*.mjs` 与 `node tools/report-client-send-paths.mjs` 打出的那行）**：探针 108 份 / GameApi 156 个发送口
+> **现数（本行由 `scripts/check-doc-status-counts.sh` 校验；两条口径＝`ls tools/verify-*.mjs` 与 `node tools/report-client-send-paths.mjs` 打出的那行）**：探针 108 份 / GameApi 157 个发送口
 
 ---
 
@@ -9335,3 +9335,5 @@ TEST_EXIT=0
 | #2592 默认npm测试入口补资源中文名夹具 | 本格原子提交，与正式脚本沿用同一_resourceNamesSetup导入 | 直接npm test首红1489跑1467过22失败；补import后1489/1489、失败/取消/跳过0，退出0；改动仅client/package.json测试命令 | D:/tmp/ironoath-paid-repeat-evidence-20261206/green-repeat/tests.log与npm-entry/npm-test.log、npm-test.exit；先清build-test再编译，沿Node20实跑 | Node24目录形态仍为既有不支持边界；本格不替代全门及新产物真实探针，继续本阶段验收 |
 
 | #2593 重复确认埋点门按真实派遣意图判定 | 本格原子提交，保留全门首红full/check.exit=1 | 静态门误把重复开窗及取消判为缺march_send；沿现有编成和补兵确认口径加入有理由豁免。门正例0、外置删除confirmRepeatMarch埋点反例1，仍精确拦confirmRepeatMarch；客户端1489全过且0失败/取消/跳过 | D:/tmp/ironoath-paid-repeat-evidence-20261206/track-gate；现有两条逻辑回归补开窗/取消计数不变及快速双击确认恰一事件断言，未新增虚假业务事件 | 首轮全门在静态门停止，build/headless未执行；修复后使用full-02重新完整验收，旧首红不覆盖；真实新产物探针继续 |
+
+| #2594 工程现数随会话守卫更新 | 本格文档原子提交，保留full-02首红 | report-client-send-paths当前157方法，生产零调用点0；探针108份，状态声明原156导致check-doc-status-counts退出1，头部同步157 | 本次GameApi增加会话失效守卫，报告器按方法形状计数含非HTTP辅助方法；本格不宣称新增HTTP端点。证据D:/tmp/ironoath-paid-repeat-evidence-20261206/full-02/check.log | full-02在现数门停止，build/headless仍未执行；后续使用full-03重新完整验收，新产物真实探针继续 |
