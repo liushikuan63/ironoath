@@ -9468,3 +9468,6 @@ TEST_EXIT=0
 
 
 | #2640 装备量具生产来源说明校正 | 本格原子提交，仅改过期注释及两台账 | 现查生产StageEquipDrop和首章竹符配置；node --check为0，功能断言未改；不将静态可行路径称普通通章通过 | tools/verify-equip-runtime.mjs与外置ordinary-chapter-equip-plan.equipment.md，SHA521e3f4d | 普通1倍合法通章/取装/穿戴/首强仍待实际执行，首抽与战损存在不确定性；同次列表只有一件可强化装备时灰键对照仍未覆盖，全门/UI/推送待本批收口 |
+
+
+| #2641 本轮完整门与实际UI发现 | 本格提交 | check/build/headless0；JUnit4140/0/0/0、413新鲜报告；runtime5/18后主动停止错误前置，source零漂移和自有资源释放已查 | full-01/full-summary.actual.json、label-runtime-20261206-01及supplement-v2/v3/v4证据保留；P2/P4原图已实查 | 外置helper误设零铁产量前置须按lastSettle真实自然产量修正。P2/P4布局待修，普通装备首强与余13项待新冻结产物；B09七日目标仍失败，套装与科技候选未正式集成 |
