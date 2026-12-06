@@ -9496,3 +9496,5 @@ TEST_EXIT=0
 | #2650 背包公开错误详情与重试不变 | 本格原子提交，随后完整门与新产物运行验收 | 有效RED63中28断言失败且错误跳过0；GREEN63全过且失败错误跳过0，源码diff在有效两轮均不变，三轮sweeper均0 | D:/tmp/ironoath-bag-safe-errors-20261206；sealed候选bag-safe-errors-01，root修captureBagState对未初始化城建军队的版本读取；DEVELOPMENT同步可下发detail和生产剥离边界 | 首次RED九条fixture错误与中途修正git add路径造成diff来源变化保原报告，不算有效首红；固定msg与剥detail策略未扩全局改动，完整check/build/headless及Bag实际pointer尚待新产物 |
 
 | #2651 资源分段零头重估首红与生产修复 | 本格原子提交，随后完成City窄格并完整验收及时推送 | full-01新鲜XML4172/1失败/0错误跳过，唯一G01同clock多1石料；有效RED9/2失败，历史RED4/4失败，GREEN37全过；各轮异步sweeper0 | D:/tmp/ironoath-resource-rate-boundary-20261206含源码与XML；历史反证仅恢复两个结算调用点旧游标行为以保helper测试编译，finally逐字节恢复GREEN源；full-01失败报告独审保留 | 首次RED资源键与首次GREEN非法超仓fixture错误均保留且未算有效反证；整数毫秒精度与零率丢零头已写DEVELOPMENT；City主动边界及漏存另格，完整check/build/headless与新产物runtime待执行 |
+
+| #2652 City主动产率边界及真实副本仓储回归 | 本格原子提交，完成下一漏存窄格后立即完整验收与批推 | RED4/3失败/0错误跳过，反例1通过；GREEN99全过且失败错误跳过0，含CityEndpoint/Selected/Concurrency/Snapshot与资源历史五族，sweeper两轮0 | D:/tmp/ironoath-resource-rate-boundary-20261206；4个Spring真实服务测试，旧320→200开始丢零头及200→320取消同clock造整量均有反证；DEVELOPMENT写明确调用前置和兼容边界 | 仅明确动作边界换算，正率毫秒舍入和零率清零头沿#2651；pause/resume本身不改变产率但load修改PlayerSave未存另格修；G01严格资产/full/headless及新产物runtime待执行 |

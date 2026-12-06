@@ -332,6 +332,22 @@ public class ResourceRateService {
     }
 
     /**
+     * Refresh cached rates after a city action whose old side was already settled to {@code now}.
+     * The caller holds the player lock and persists both player and city after the state change.
+     * This boundary is explicit, so earned fractions can be rebased without guessing from old saves.
+     */
+    public void refreshAfterSettledCityChange(PlayerSave player, CityState city, long now) {
+        Rates rates = compute(city, player.tech(), player.playerId(), now);
+        for (Map.Entry<String, PlayerResourceState> entry : player.resources().entrySet()) {
+            String id = entry.getKey();
+            PlayerResourceState state = entry.getValue();
+            long perHour = rates.perHour(id);
+            player.putResource(id, new PlayerResourceState(state.current(), rates.cap(id),
+                    protectedAmountOf(id, rates), perHour, rebaseSettlementCursor(state, perHour, now)));
+        }
+    }
+
+    /**
      * 只读地把存档里的资源结算到 {@code now}，返回视图用的状态表。
      *
      * <p><b>与 {@link #settle} 的三点差别：不收割到点的升级、不写回存档、不加锁。</b>

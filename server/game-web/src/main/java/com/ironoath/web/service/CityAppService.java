@@ -281,6 +281,7 @@ public class CityAppService {
         int availableQueues = rules.availableQueues(isInNewbieProtect(player, now), city.extraQueues());
         long finishAt = city.startUpgrade(instance.instanceId(), durationSeconds, availableQueues, now);
 
+        resourceRates.refreshAfterSettledCityChange(player, city, now);
         players.save(player);
         // 第三道防线：乐观锁。锁失效时（多实例 + JVM 内锁）这里是最后一道网
         cities.save(playerId, city, ctx.cityVersion());
@@ -1178,6 +1179,7 @@ public class CityAppService {
             city.removeUnbuilt(req.buildingId());
             slotFreed = true;
         }
+        resourceRates.refreshAfterSettledCityChange(player, city, now);
         players.save(player);
         cities.save(playerId, city, ctx.cityVersion());
         // 取消之后目标就不在了，请求也不能留在别人的可帮列表里 ——
