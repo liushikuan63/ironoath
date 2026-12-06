@@ -1418,15 +1418,16 @@ export class GameBootstrap extends Component {
       // console.warn 保留（那是开发者通路），同时把话送到**该面板已有的那条文案带**上 ——
       // #356 实测：玩家按「挑战」被挡下时屏幕上一个字都不改，而 `AppRoot.say` 上方的注释
       // 自己就写着"只有开发者看得见"。
-      // 只接已有带子的两块（关卡、内城）：其余 13 个面板的提示要么没有瞬时带、
-      // 要么那个 `notice` 是随数据重算的（写进去下一次 attach 就没了），逐块都要按 #354
-      // 那条「别被自己触发的刷新抹掉」重新判一遍，不是一行分流能顺手带过的。
+      // 背包复用已有说明行，失败状态独立保存，列表刷新与翻页不会抹掉原因。
+      // 其他面板仍须逐块核对提示状态与 attach 的投递顺序（#354）。
       error: (panel, message) => {
         console.warn(`[${panel}] ${message}`)
         if (panel === 'stage') {
           stage?.showBlocked(message)
         } else if (panel === 'city') {
           city?.showBlocked(message)
+        } else if (panel === 'bag') {
+          bag?.showBlocked(message)
         }
       },
       loginBlocked: message => this.showMinorCurfewNotice(message),
@@ -1684,8 +1685,14 @@ export class GameBootstrap extends Component {
     if (bag !== null) {
       out.bag = resp => bag.attachBag(resp)
       out.resources = resp => bag.attachResources(resp)
-      bag.onUseItem = (itemId, needsTarget) => { void this.root?.useItem(itemId, needsTarget) }
-      bag.onOpenBatch = (itemId, count) => { void this.root?.openChestBatch(itemId, count) }
+      bag.onUseItem = (itemId, needsTarget) => {
+        bag.clearBlocked()
+        void this.root?.useItem(itemId, needsTarget)
+      }
+      bag.onOpenBatch = (itemId, count) => {
+        bag.clearBlocked()
+        void this.root?.openChestBatch(itemId, count)
+      }
       out.speedupTargetChoice = (options, onPick) => bag.showTargetPicker(options, onPick)
       out.chestOpenChoice = (options, onPick) => bag.showChestOpenPicker(options, onPick)
       out.chestOpened = resp => bag.showChestReceipt(resp)

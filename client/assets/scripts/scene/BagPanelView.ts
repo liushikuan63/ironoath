@@ -97,6 +97,8 @@ export class BagPanelView extends Component {
   private openPicker: ChoiceOverlay | null = null
   /** 最近一次开箱的回执。切页签或换类型页就丢掉（那时它已经从"刚才那一下"变成过期信息） */
   private receipt: string | null = null
+  /** 最近一次失败。列表刷新与翻页保留，下一次操作或切换内容时清除。 */
+  private blocked: string | null = null
   /** 玩家自己点过页签没有。点过之后，资源明细的再挂载就不许把面板切回那一页 */
   private tabChosen = false
 
@@ -189,6 +191,7 @@ export class BagPanelView extends Component {
     this.tabChosen = true
     this.page = 0
     this.receipt = null
+    this.blocked = null
     this.render()
   }
 
@@ -213,11 +216,22 @@ export class BagPanelView extends Component {
    * 颜色换成绿：同一行既报"背包已满"也报"开出了什么"时，玩家靠颜色分得清是好是坏。
    */
   showChestReceipt(resp: OpenBatchResp): void {
+    this.blocked = null
     this.receipt = chestReceiptText(resp)
-    if (this.warningLabel !== null) {
-      // 同一行既报"背包已满"也报"开出了什么"时，玩家靠颜色分得清是好是坏
-      this.warningLabel.color = COLOR_PERCENT
-    }
+    this.render()
+  }
+
+  /** 统一报错出口的背包落点。保存在状态里，避免随后的列表刷新抹掉原因。 */
+  showBlocked(message: string): void {
+    this.blocked = message
+    this.receipt = null
+    this.render()
+  }
+
+  /** 玩家开始下一次使用或开箱时，上一条失败已不再属于当前操作。 */
+  clearBlocked(): void {
+    if (this.blocked === null) return
+    this.blocked = null
     this.render()
   }
 
@@ -395,6 +409,8 @@ export class BagPanelView extends Component {
     this.canPrev = this.page > 0
     this.canNext = this.page < pages - 1
     if (this.warningLabel !== null) {
+      this.warningLabel.color = this.blocked === null && this.receipt !== null && this.tab === 'bag'
+        ? COLOR_PERCENT : COLOR_WARNING
       // 说明行被开箱回执占着时**并列**写页码，不是不写：只写回执会让玩家以为这一屏就是全部
       this.warningLabel.string = !paged ? warning
         : (warning === '' ? `${pageNotice(this.page, pages)} · 共 ${total} 项`
@@ -530,6 +546,7 @@ export class BagPanelView extends Component {
   }
 
   private warningText(): string {
+    if (this.blocked !== null) return this.blocked
     // 开箱回执优先占这一行：`render()` 每次都会重算说明行，直接写 Label 会被下一次渲染抹掉
     // （实测：开完 5 个箱，那行字变成了资源页的「STAMINA 已满仓」）
     if (this.receipt !== null && this.tab === 'bag') {
@@ -693,6 +710,7 @@ export class BagPanelView extends Component {
     // 换道具类别 = 换一份列表，页号留着会停在错位的地方
     this.page = 0
     this.receipt = null
+    this.blocked = null
     this.render()
   }
 }

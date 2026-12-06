@@ -506,3 +506,5 @@ B09子类以覆盖方法固定严格开关。第7日逐关状态和目标结果�
 `BagAppService.useBuffItem` 对多余目标和暂未开放的增益效果返回中文原因。`BagHttpTest` 通过 MockMvc 验证同一 requestId 重试仍返回原错误码，库存和完整保护状态均保持原值。该覆盖使用 test profile，包含完整 MVC 响应包装。生产配置仍按 `game.expose-detail` 控制 detail 是否下发。
 
 `RALLY_ATTACK_BONUS_FIXED` 已用于天然集结攻击加成。旧两小时集结道具的额外效果、叠加和生效对象尚无批准规则，因此继续拒绝使用。天然集结参数不构成开放该道具的依据。
+
+背包的统一失败出口由 `GameBootstrap` 投递至 `BagPanelView.showBlocked`。失败状态替换旧开箱回执，在列表刷新和翻页后继续显示。切换主页签或道具类别、开始下一次使用或开箱时清除，成功开箱恢复绿色回执。`BagPanelViewLayout.test` 执行生产渲染、节点池和从源码取得的回调，Cocos 节点为显式桩。`verify-speedup-picker-runtime.mjs` 的新增失败相使用传输夹具与引擎核验的真实 pointer，回读两帧后的提示并保存截图。该相须关联本次重建产物，历史 emit 相保留其原验证边界。

@@ -5,10 +5,11 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
-import { buildBagPanel } from '../assets/scripts/game/bag/BagPanel'
+import { buildBagPanel, buildResourcePanel, chestReceiptText } from '../assets/scripts/game/bag/BagPanel'
 import type { BagPanelView as BagData } from '../assets/scripts/game/bag/BagPanel'
-import type { BagItem, BagListResp } from '../assets/scripts/net/generated/BagProtocol'
-import { pageNotice } from '../assets/scripts/game/ui/PanelPaging'
+import type { BagItem, BagListResp, OpenBatchResp, ResourceDetailResp } from '../assets/scripts/net/generated/BagProtocol'
+import { clampPage, contentPerPage, pageCount, pageNotice, pageWindow } from '../assets/scripts/game/ui/PanelPaging'
+import { resourceName } from '../assets/scripts/game/ui/ResourceNames'
 
 class Vec3 { constructor(public x = 0, public y = 0, public z = 0) {} }
 class Size { constructor(public width: number, public height: number) {} }
@@ -17,18 +18,20 @@ class UITransform {
   width = 100
   height = 100
   setContentSize(size: Size): void { this.width = size.width; this.height = size.height }
+  setAnchorPoint(_x: number, _y: number): void {}
 }
 class Graphics {
   fillColor: unknown
   strokeColor: unknown
   lineWidth = 0
+  clear(): void {}
   roundRect(..._values: number[]): void {}
   rect(..._values: number[]): void {}
   fill(): void {}
   stroke(): void {}
 }
 class Label {
-  static HorizontalAlign = { CENTER: 1 }
+  static HorizontalAlign = { LEFT: 0, CENTER: 1, RIGHT: 2 }
   static VerticalAlign = { CENTER: 1 }
   static Overflow = { NONE: 0, SHRINK: 2 }
   node!: Node
@@ -66,13 +69,18 @@ class Node {
     this.listeners.set(event, [...this.listeners.get(event) ?? [], listener])
   }
   emit(event: string): void { for (const listener of this.listeners.get(event) ?? []) listener() }
+  off(event: string): void { this.listeners.delete(event) }
+  removeFromParent(): void {
+    if (this.parent) this.parent.children.splice(this.parent.children.indexOf(this), 1)
+    this.parent = null
+  }
   destroy(): void {
     if (this.parent) this.parent.children.splice(this.parent.children.indexOf(this), 1)
     this.parent = null
   }
 }
 class Component { node = new Node('host') }
-class Color { constructor(..._values: number[]) {} }
+class Color { constructor(readonly r: number, readonly g: number, readonly b: number, readonly a: number) {} }
 
 interface Rect { x: number; y: number; width: number; height: number }
 interface BagScene {
@@ -82,6 +90,19 @@ interface BagScene {
   bagPageType: string | null
   page: number
   receipt: string | null
+  rowPool: { acquire(): Node; releaseAll(nodes: Iterable<Node>): void } | null
+  drawnRows: Node[]
+  onUseItem: ((itemId: string, needsTarget: boolean) => void) | null
+  onOpenBatch: ((itemId: string, count: number) => void) | null
+  attachBag(resp: BagListResp): void
+  attachResources(resp: ResourceDetailResp): void
+  switchTab(tab: 'resource' | 'bag'): void
+  selectBagPage(type: string | null): void
+  showBlocked(message: string): void
+  clearBlocked(): void
+  showChestReceipt(resp: OpenBatchResp): void
+  createRow(): Node
+  render(): void
   buildHeader(height: number): void
   buildBagPages(height: number): void
   renderBagPages(): void
@@ -112,7 +133,11 @@ function response(types: string[]): BagListResp {
 function setup(themed: boolean, types = ['FUTURE_ITEM_TYPE_0', 'FUTURE_ITEM_TYPE_1']): BagScene {
   const font = exportsFor('UiFont', {})
   const Bag = exportsFor('BagPanelView', { ...font,
-    pageNotice,
+    clampPage, contentPerPage, pageCount, pageNotice, pageWindow,
+    buildBagPanel, buildResourcePanel, chestReceiptText, resourceName,
+    view: { getVisibleSize: () => new Size(1920, 1080) },
+    applyAnyIconSprite: () => false,
+    resourceIconKey: () => null,
     applyCommandButton: () => themed,
     applySlicedSprite: () => themed,
     itemArtKeyForConfig: (id: string) => 'item:' + id,
@@ -125,6 +150,60 @@ function setup(themed: boolean, types = ['FUTURE_ITEM_TYPE_0', 'FUTURE_ITEM_TYPE
   scene.renderBagPages()
   return scene
 }
+/** 执行生产 render / renderRow / NodePool。只有 Cocos 节点与美术加载是桩。 */
+function setupRendering(themed: boolean, types = Array.from({ length: 12 }, () => 'CHEST')): BagScene {
+  const scene = setup(themed, types)
+  const Pool = exportsFor('NodePool', {}).NodePool as new (parent: Node, factory: () => Node) => NonNullable<BagScene['rowPool']>
+  scene.rowPool = new Pool(scene.node, () => scene.createRow())
+  scene.switchTab('resource')
+  scene.switchTab('bag')
+  scene.render()
+  return scene
+}
+
+/** 从生产 AST 读取回调再执行，防止测试自行复制一条永远接通的错误分流。 */
+function bootstrapBagCallbacks(scene: BagScene, onDispatch: (action: string) => void): {
+  error: (panel: string, message: string) => void
+  use: (itemId: string, needsTarget: boolean) => void
+  open: (itemId: string, count: number) => void
+} {
+  const source = readFileSync(path.join(process.cwd(), 'assets/scripts/scene/GameBootstrap.ts'), 'utf8')
+  const ast = ts.createSourceFile('GameBootstrap.ts', source, ts.ScriptTarget.ES2020, true)
+  const callbacks = new Map<string, string>()
+  const visit = (node: ts.Node): void => {
+    if (ts.isPropertyAssignment(node) && node.name.getText(ast) === 'error' && ts.isArrowFunction(node.initializer)) {
+      callbacks.set('error', node.initializer.getText(ast))
+    }
+    if (ts.isBinaryExpression(node) && ts.isArrowFunction(node.right)) {
+      const name = node.left.getText(ast)
+      if (name === 'bag.onUseItem' || name === 'bag.onOpenBatch') callbacks.set(name, node.right.getText(ast))
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(ast)
+  const load = (name: string): unknown => {
+    const callback = callbacks.get(name)
+    assert.ok(callback, 'Missing production callback ' + name)
+    const code = ts.transpileModule('return (' + callback + ')', { compilerOptions: {
+      target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.None,
+    } }).outputText
+    return runInNewContext('(function () {' + code + '}).call(host)', {
+      bag: scene, city: null, stage: null, console: { warn: () => undefined },
+      host: { root: { useItem: () => onDispatch('use'), openChestBatch: () => onDispatch('open') } },
+    })
+  }
+  return { error: load('error'), use: load('bag.onUseItem'), open: load('bag.onOpenBatch') } as {
+    error: (panel: string, message: string) => void
+    use: (itemId: string, needsTarget: boolean) => void
+    open: (itemId: string, count: number) => void
+  }
+}
+
+function receiptResponse(): OpenBatchResp {
+  return { consumed: 1, results: [{ type: 'RESOURCE', id: 'WOOD', count: 1000, name: '木材' }],
+    overflow: [], mailId: null, seed: 1, serverNow: 1000 }
+}
+
 function child(node: Node, name: string): Node {
   const found = node.getChildByName(name)
   assert.ok(found, 'Missing production node ' + name)
@@ -236,6 +315,66 @@ for (const themed of [true, false]) {
     assert.equal(scene.receipt, null)
     assert.deepEqual(Array.from(scene.bagRows(), row => [row.itemId, row.title, row.count]),
       [['server-item-1', '服务端物品1 ×2', 2]])
+  })
+  test(art + '生产报错回调把背包失败替换到真实提示Label，不沿用上一条开箱成功', () => {
+    const scene = setupRendering(themed, ['CHEST'])
+    const warning = child(scene.node, 'Warning').getComponent(Label)!
+    scene.showChestReceipt(receiptResponse())
+    const previous = warning.string
+    assert.match(previous, /开了 1 个/)
+    bootstrapBagCallbacks(scene, () => undefined).error('bag', '该道具暂不能使用')
+    assert.notEqual(warning.string, previous)
+    assert.equal(warning.string, '该道具暂不能使用')
+    assert.equal(scene.receipt, null)
+    assert.deepEqual(warning.color, new Color(200, 96, 64, 255))
+    assert.ok(inside(own(warning.node), own(child(scene.node, 'WarningPlate'))))
+  })
+  test(art + '失败原因经真实attach与翻页保持，切换主或类型页签才清除', () => {
+    const scene = setupRendering(themed)
+    const warning = child(scene.node, 'Warning').getComponent(Label)!
+    scene.showBlocked('本次操作暂不可用')
+    scene.attachBag(response(Array.from({ length: 12 }, () => 'CHEST')))
+    scene.attachResources({ resources: [], serverNow: 1000 })
+    assert.equal(scene.tab, 'bag')
+    assert.equal(warning.string, '本次操作暂不可用 · ' + pageNotice(0, 2))
+    child(scene.node, 'NextPageButton').emit('touch-start')
+    assert.equal(scene.page, 1)
+    assert.equal(warning.string, '本次操作暂不可用 · ' + pageNotice(1, 2))
+    scene.selectBagPage('CHEST')
+    assert.equal(scene.page, 0)
+    assert.equal(warning.string.includes('本次操作暂不可用'), false)
+    scene.showBlocked('第二次操作暂不可用')
+    scene.switchTab('resource')
+    assert.equal(warning.string, '')
+  })
+  test(art + '真实使用与全开按钮进入生产动作回调时清除上一条失败', () => {
+    const scene = setupRendering(themed, ['CHEST'])
+    const warning = child(scene.node, 'Warning').getComponent(Label)!
+    const dispatched: string[] = []
+    const callbacks = bootstrapBagCallbacks(scene, action => dispatched.push(action + ':' + warning.string))
+    scene.onUseItem = callbacks.use
+    scene.onOpenBatch = callbacks.open
+    scene.showBlocked('上一次使用失败')
+    child(scene.drawnRows[0]!, 'UseButton').emit('touch-start')
+    assert.deepEqual(dispatched, ['use:'])
+    scene.showBlocked('上一次全开失败')
+    child(scene.drawnRows[0]!, 'OpenBatchButton').emit('touch-start')
+    assert.deepEqual(dispatched, ['use:', 'open:'])
+  })
+  test(art + '失败后的成功开箱恢复绿色回执，后续attach保留并在切页后恢复警示色', () => {
+    const scene = setupRendering(themed, ['CHEST'])
+    const warning = child(scene.node, 'Warning').getComponent(Label)!
+    scene.showBlocked('旧失败')
+    scene.showChestReceipt(receiptResponse())
+    const text = warning.string
+    assert.match(text, /开了 1 个/)
+    assert.deepEqual(warning.color, new Color(120, 176, 96, 255))
+    scene.attachBag(response(['CHEST']))
+    scene.attachResources({ resources: [], serverNow: 1000 })
+    assert.equal(warning.string, text)
+    scene.switchTab('resource')
+    assert.equal(warning.string, '')
+    assert.deepEqual(warning.color, new Color(200, 96, 64, 255))
   })
   test(art + '切回资源页及空/单类型保持页签条隐藏，重画不留旧页签', () => {
     const scene = setup(themed), holder = child(scene.node, 'BagPages')

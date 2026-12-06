@@ -31,6 +31,7 @@ import path from 'node:path'
 import { chromium } from 'playwright'
 import { startPreviewServer } from './lib/preview-server.mjs'
 import { hideGuideOverlay } from './lib/guide-overlay.mjs'
+import { clickNodeViaCocos } from './lib/cocos-click.mjs'
 
 // 必须显式给后端：静默回落到 http://localhost:8080 等于"打到另一台机器上读数"，
 // 而读数错得像产品缺陷（2026-09-21 实测：变量名传错时一份量具红了 13 条，客户端与夹具都没错）。
@@ -96,12 +97,22 @@ await context.route('**/bag/list*', async (route) => {
   })
 })
 const opened = []
+let rejectOpening = false
+const OPEN_FAILURE = '本次开箱暂不可用，请稍后重试'
 await context.route('**/item/openBatch*', async (route) => {
   if (route.request().method() === 'OPTIONS') {
     await route.fulfill({ status: 204, headers: cors(route.request()) })
     return
   }
   opened.push(JSON.parse(route.request().postData() ?? '{}'))
+  if (rejectOpening) {
+    await route.fulfill({ status: 200,
+      headers: { ...cors(route.request()), 'content-type': 'application/json' },
+      body: JSON.stringify({ code: 4004, msg: '该道具当前不可使用', detail: OPEN_FAILURE,
+        data: null, serverNow: Date.now() }),
+    })
+    return
+  }
   await reply(route, {
     consumed: 5,
     results: [{ type: 'RESOURCE', id: 'WOOD', count: 5000, name: '木材' },
@@ -533,6 +544,135 @@ checkTrue('回执把"开了几个 / 开出什么 / 装不下的已转邮件"三�
     && receipt.includes('加速道具（1 小时） ×2 装不下，已转邮件'))
 await page.screenshot({ path: path.join(OUT, 'chest-receipt.png') })
 console.log(`  截图：${path.join(OUT, 'chest-receipt.png')}`)
+
+// 本相使用显式失败传输夹具，真实 pointer 经引擎命中并核对实际触摸目标。
+// 前面的历史相仍以 emit 派发，不能据此把整份探针都称作 pointer 验收。
+async function clickCurrentChestTarget(kind) {
+  await page.evaluate(() => new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve))))
+  const observer = await page.evaluateHandle(kind => {
+    const cc = window.cc
+    const game = cc.director.getScene()?.getChildByName('Canvas')?.getChildByName('Game')
+    const panels = (game?.children ?? []).filter(node => node.name === 'bag'
+      && node.activeInHierarchy && cc.isValid(node, true))
+    if (panels.length !== 1) throw Error('Expected one current active bag panel')
+    const panel = panels[0]
+    const owner = panel.getComponent('BagPanelView')
+    if (!owner || owner.node !== panel) throw Error('Bag view does not own the active panel')
+    const overlays = panel.children.filter(node => node.name === 'ChoiceOverlay'
+      && node.activeInHierarchy && cc.isValid(node, true))
+    let matches = []
+    if (kind === 'use') {
+      if (overlays.length !== 0) throw Error('Chest use button is covered by an active choice overlay')
+      const rows = panel.children.filter(node => node.name === 'Row' && node.activeInHierarchy
+        && node.children.some(child => (child.getComponent('cc.Label')?.string ?? '').includes('宝箱')))
+      matches = rows.flatMap(row => row.children.filter(node => node.name === 'UseButton'
+        && node.activeInHierarchy && cc.isValid(node, true)))
+    } else {
+      const picker = owner.openPicker?.node
+      if (overlays.length !== 1 || overlays[0] !== picker) {
+        throw Error('Expected the current bag view to own the only active chest picker')
+      }
+      matches = picker.children.filter(node => node.name.startsWith('Choice-')
+        && node.activeInHierarchy && cc.isValid(node, true)
+        && node.children.some(child => child.getComponent('cc.Label')?.string === '开 5 个'))
+    }
+    if (matches.length !== 1) throw Error('Expected one current active chest pointer target')
+    const node = matches[0]
+    const productionEvent = kind === 'use' ? 'touch-start' : 'touch-end'
+    if (!node.hasEventListener(productionEvent)) throw Error('Chest target lacks its production touch handler')
+    const events = []
+    const record = event => events.push({ type: event.type,
+      target: { name: event.target?.name, uuid: event.target?.uuid },
+      currentTarget: { name: event.currentTarget?.name, uuid: event.currentTarget?.uuid } })
+    node.on('touch-start', record, undefined, true)
+    return { node, record, events, target: { uuid: node.uuid, name: node.name,
+      bagUuid: panel.uuid, pickerUuid: kind === 'choice' ? owner.openPicker.node.uuid : null,
+      activeCandidates: matches.length, productionEvent } }
+  }, kind)
+  let point = null
+  let observed = null
+  try {
+    const target = await observer.evaluate(value => value.target)
+    point = await clickNodeViaCocos(page, { uuid: target.uuid, within: 'bag' })
+  } finally {
+    try {
+      observed = await observer.evaluate(value => {
+        value.node.off('touch-start', value.record, undefined, true)
+        return { target: value.target, pointerEvents: value.events }
+      })
+    } finally {
+      await observer.dispose()
+    }
+  }
+  return { ...observed, point, receivedByTarget: observed.pointerEvents.some(event =>
+    event.type === 'touch-start' && event.target.uuid === observed.target.uuid
+      && event.currentTarget.uuid === observed.target.uuid) }
+}
+rejectOpening = true
+const failedUsePointer = await clickCurrentChestTarget('use')
+checkTrue('失败相唯一活动宝箱使用键收到引擎命中的pointer',
+  failedUsePointer.point?.clicked === true && failedUsePointer.receivedByTarget)
+await page.waitForFunction(() => {
+  const game = window.cc?.director.getScene()?.getChildByName('Canvas')?.getChildByName('Game')
+  const owner = game?.getChildByName('bag')?.getComponent('BagPanelView')
+  return owner?.openPicker?.node?.activeInHierarchy === true
+})
+const failedResponse = page.waitForResponse(response => response.request().method() === 'POST'
+  && new URL(response.url()).pathname === '/item/openBatch')
+// 挂好响应等待再点击，避免快夹具响应先于监听器。
+failedResponse.catch(() => {})
+const failedChoicePointer = await clickCurrentChestTarget('choice')
+checkTrue('失败相当前开箱弹层唯一开5个收到引擎命中的pointer',
+  failedChoicePointer.point?.clicked === true && failedChoicePointer.receivedByTarget)
+await (await failedResponse).finished()
+async function readBagWarningAfterDraw() {
+  const cc = window.cc
+  const director = cc.director
+  const event = cc.Director.EVENT_AFTER_DRAW
+  return new Promise(resolve => {
+    let frames = 0
+    const afterDraw = () => {
+      if (++frames < 2) return
+      director.off(event, afterDraw)
+      const scene = director.getScene()
+      const game = scene?.getChildByName('Canvas')?.getChildByName('Game')
+      const panel = game?.getChildByName('bag')
+      const owner = panel?.getComponent('BagPanelView')
+      const node = panel?.getChildByName('Warning')
+      const label = node?.getComponent('cc.Label')
+      const box = node?.getComponent('cc.UITransform')
+      const plate = panel?.getChildByName('WarningPlate')?.getComponent('cc.UITransform')
+      const cameras = scene?.getComponentsInChildren('cc.Camera') ?? []
+      resolve({ text: label?.string ?? '', frames,
+        owned: owner?.warningLabel === label && label?.node === node,
+        active: node?.activeInHierarchy === true && label?.enabled === true,
+        drawable: node?._uiProps?.uiComp === label && cameras.some(camera => camera.enabled
+          && camera.node.activeInHierarchy && (camera.visibility & node.layer) !== 0),
+        color: label ? [label.color.r, label.color.g, label.color.b, label.color.a] : [],
+        fitsPlate: box != null && plate != null && box.width <= plate.width && box.height <= plate.height,
+      })
+    }
+    director.on(event, afterDraw)
+  })
+}
+const failedWarning = await page.evaluate(readBagWarningAfterDraw)
+check('失败相总计恰好两条开箱请求', opened.length, 2)
+checkTrue('失败原因替换旧成功回执', failedWarning.text !== receipt && failedWarning.text === OPEN_FAILURE)
+checkTrue('失败原因来自真实背包Warning且经两帧实绘', failedWarning.owned && failedWarning.active
+  && failedWarning.drawable && failedWarning.frames === 2 && failedWarning.fitsPlate)
+check('失败提示恢复警示色', failedWarning.color.join(','), '200,96,64,255')
+await page.screenshot({ path: path.join(OUT, 'chest-failure.png') })
+await page.evaluate(async () => {
+  const game = window.cc.director.getScene().getChildByName('Canvas')?.getChildByName('Game')
+  await game.getComponent('GameBootstrap').root.refresh('bag')
+})
+const refreshedWarning = await page.evaluate(readBagWarningAfterDraw)
+check('真实刷新背包后失败原因保持', refreshedWarning.text, OPEN_FAILURE)
+writeFileSync(path.join(OUT, 'chest-failure.actual.json'), JSON.stringify({
+  evidence: 'explicit failure transport fixture; only the new failure phase uses verified engine pointer and observed touch target',
+  failedUsePointer, failedChoicePointer, before: receipt, failedWarning, refreshedWarning, opened,
+}, null, 2))
 
 check('运行期零 error（页面级报错）', errors.length, 0)
 if (errors.length > 0) {
