@@ -9512,3 +9512,6 @@ TEST_EXIT=0
 
 
 | #2657 外置回执落盘恢复独审 | 本格证据原子提交 | 真实Win32 reader锁和loopback HTTP回归14项，继承23项及timestamp pyc负控3项全过，超时保留旧回执和pending，成功HTTP后落盘失败不重放请求且不误标responseUnknown | D:/tmp/ironoath-runtime-recorder-fix-20261206-01/REVIEW.md，完整runner SHAec08af3ca814159732809c46f06c356f33cfa99d5de283ad1fc94d2e59cd50bf，独审总报告SHA7546efd2bf20297a8aa5031c41976edd90646a977102d015463e7726a54f44cc | 仅外置候选和自有fixture验证，不据此关闭自然装备、穿戴、首强、精确扣费或灰键。原版本与失败证据完整保留，新探针修改后适配器须另冻新候选 |
+
+
+| #2658 同源九项runtime首红封存 | 本格首红证据原子提交后修量具并复验 | 真实native exit1，9项全执行且输入无漂移。speedup与equip各首复跑1，其余7进程0。stage无英雄未执行8项挑战判据，必须保留PARTIAL。6项仅在声明fixture范围通过 | D:/tmp/ironoath-equip-tech-runtime-full03-recovered-prep-20261206/runtime-01，summary SHA99a62e4f7a2676d101f0825729cb53dbb6f91bb5f7f08647b4e5e848e987cad1。源码7976与6318源码305依赖及JAR48配置340网页逐hash独审PASS，报告SHA24eed687a9672fea3073b235166a0ed27fb654c13796d14d3d5ece3d27e784ef | 宝箱失败相第二pointer目标未形成，失败两帧与刷新保持未验。装备请求0派生uid和幂等键失败，灰键旧emit零请求不能续期。原始首红不覆盖，实际修后另记，尚不代表自然装备或微信原生平台验收 |
