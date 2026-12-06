@@ -9396,3 +9396,6 @@ TEST_EXIT=0
 
 
 | #2616 返回世界先等初始化与真实更新帧再点击 | 本格量具同步修复及第三轮首红原子提交 | manual-heroes-03为186通过1失败，第一次实际输入后只读确认失败而未补点；新量具钉同generation世界ready、新请求viewport成功及AFTER_UPDATE新帧，语法0与17项外置负控通过 | D:/tmp/ironoath-manual-integrated-evidence-20261206/manual-heroes-03/visual-review.actual.json；D:/tmp/ironoath-manual-runtime-sync-review-20261206/world-reentry-sync.patch；构建仍固定5ed49cc0 | 原三轮首红保留；完整7人采集编成、短屏拖动及两次有序派遣未验完；11相关探针在独立自有后端执行，之后及时批推；微信原生与普通1倍获将仍未验 |
+
+
+| #2617 本批完整门与11相关探针收口批推 | 本格验收证据原子提交后立即批推 | check/build/headless各0，412套服务端4118/0/0/0、客户端1600全过；社交权限/创建/排行、行军、训练队列、联盟与小队集结、邮件已读、月卡、战令、礼包11份全0且无超时或跳过 | D:/tmp/ironoath-manual-integrated-evidence-20261206/full-03/full-summary.actual.json及runtime/summary.actual.json；三台自有memory后端端口监听为空且socket绑定通过；构建输入冻结清单保留 | 手动7人编成专项保留前三轮首红，第三轮未派遣，#2616新同步待完整实跑；相关探针含各自声明夹具相位，不能替代微信原生、普通1倍获将及真实付费验收；继续HUD、B09/G01与索引候选 |
