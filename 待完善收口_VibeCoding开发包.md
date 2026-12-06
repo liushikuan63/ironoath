@@ -9408,3 +9408,6 @@ TEST_EXIT=0
 
 
 | #2620 当前实现索引及独立验收补证 | 本格文档及两处注释原子提交，随HUD新验收批及时推 | 六路径候选before/after hash一致，保留历史并核本地链接；manual独立69/69且exit0，原始launcherExit=1留存 | D:/tmp/ironoath-current-docs-execution-20261206与D:/tmp/ironoath-manual-integrated-review-20261206/manual-heroes-04-review.actual.json | 新HUD完整构建/四相运行尚待执行，B09/G01与材料投放待裁决边界保留；未扩大七将夹具为原生或普通获将通过 |
+
+
+| #2621 HUD实际输入与模态原始证据量具 | 本格单probe及台账原子提交，完整批验后及时推 | 177行增量经manifest精确物化，node --check0；取消全屏模态后点击HUD，资源板同点正反例不挂额外监听，resize记录文档/节点身份 | D:/tmp/ironoath-city-hud-final-review-20261206/patch-manifest.actual.json与hud-raw-evidence.patch；patch SHA537a30eb879ec51183287b14cb29f4aa7482f758ede3ce9d6ae9553d73af842d | 尚未运行新的Cocos产物，满城号已建齐配置无建造选项，额外新部分城号承担真实建造取消流程；不将静态准备称运行通过 |

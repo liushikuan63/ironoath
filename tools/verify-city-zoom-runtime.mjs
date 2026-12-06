@@ -17,7 +17,7 @@ import path from 'node:path'
 import { chromium } from 'playwright'
 import { startPreviewServer } from './lib/preview-server.mjs'
 import { hideGuideOverlay } from './lib/guide-overlay.mjs'
-import { clickNodeViaCocos } from './lib/cocos-click.mjs'
+import { clickNodeViaCocos, resolveCocosClickPoint } from './lib/cocos-click.mjs'
 
 const ROOT = 'client/build/web-mobile'
 const BACKEND = process.env.BACKEND_ORIGIN ?? 'http://localhost:8080'
@@ -77,6 +77,7 @@ page.on('console', (message) => {
 
 const url = new URL(`${preview.origin}/`)
 url.searchParams.set('panel', 'city')
+const modalExitEvidence = []
 const openCity = async ({ dismissOfflineReport = true } = {}) => {
   await page.goto(url.toString(), { waitUntil: 'networkidle' })
   await page.waitForFunction(() => window.cc?.director?.getScene?.() != null, null, { timeout: 25_000 })
@@ -101,14 +102,19 @@ const openCity = async ({ dismissOfflineReport = true } = {}) => {
     }
     return !visible(window.cc.director.getScene())
   }
-  if (dismissOfflineReport && (await page.evaluate(offlineReportHidden)) === false) {
-    const dismissed = await clickNodeViaCocos(page, { name: '离线汇总知道了', within: 'OfflineReport' })
-    if (dismissed.clicked !== true) {
-      throw new Error(`离线汇总关闭点未通过引擎命中自检：${dismissed.reason ?? 'unknown'}`)
+  const modalExit = { navigation: modalExitEvidence.length + 1, viewport: page.viewportSize(),
+    dismissOfflineReport, beforeVisible: !(await page.evaluate(offlineReportHidden)),
+    point: null, afterVisible: null }
+  modalExitEvidence.push(modalExit)
+  if (dismissOfflineReport && modalExit.beforeVisible) {
+    modalExit.point = await clickNodeViaCocos(page, { name: '离线汇总知道了', within: 'OfflineReport' })
+    if (modalExit.point.clicked !== true) {
+      throw new Error(`离线汇总关闭点未通过引擎命中自检：${modalExit.point.reason ?? 'unknown'}`)
     }
     await page.waitForFunction(offlineReportHidden, null, { timeout: 5000 })
     await hideGuideOverlay(page)
   }
+  modalExit.afterVisible = !(await page.evaluate(offlineReportHidden))
 }
 await openCity()
 
@@ -346,6 +352,14 @@ const readView = (options = {}) => page.evaluate(({ keepName, moveResourcePlate 
       expectedResources: (cityView?.panel?.resourceLines ?? []).slice(0, 6).map(line => line.text),
       resourceToggle: hudControl('ResourceToggleButton'), returnMain: hudControl('ReturnMainCityButton'),
       guide: { box: screenBox(guideBubble), active: guideBubble?.activeInHierarchy === true } },
+    identity: { documentTimeOrigin: performance.timeOrigin, cityUuid: city?.uuid, cardUuid: cityView?.card?.uuid },
+    buildState: { optionIds: (cityView?.panel?.buildOptions ?? []).map(option => option.configId),
+      pickerActive: cityView?.buildPicker?.node?.activeInHierarchy === true,
+      pickerOptionIds: (cityView?.buildPicker?.options ?? []).map(option => option.id),
+      pickerCancelUuid: cityView?.buildPicker?.node?.getChildByName('ChoiceCancel')?.uuid ?? null,
+      emptyTiles: (cityView?.gridTiles ?? []).filter(tile => !(cityView?.panel?.rows ?? []).some(row =>
+        row.gridX === tile.plate.gridX && row.gridY === tile.plate.gridY)).map(tile => ({
+          name: tile.node.name, gridX: tile.plate.gridX, gridY: tile.plate.gridY })) },
     selectionState: { selectedId: cityView?.selectedId ?? null, buildMode: cityView?.buildMode,
       barActive: selectionBar?.active, backgroundActive: selectionBackground?.active,
       title: cityView?.selectedTitle?.string, titleActive: cityView?.selectedTitle?.node.active,
@@ -769,27 +783,78 @@ report('缩到 1 倍时舞台回到居中（不露底图外的深色底）',
 await page.screenshot({ path: path.join(OUT, 'city-zoom-full.png') })
 // 满城真实号必须有资源板后方的目标，用原名称点击验证收起后的玩家出口。
 const plateBox = zoomedOut.hud.resourcePlate?.box
+// 体力资源行本身有合法点击入口；使用服务端资源顺序排除该行，量具只验证资源板的拦截。
+const staminaIndexes = await page.evaluate(() => {
+  const cityView = window.cc.director.getScene().getComponentInChildren('CityPanelView')
+  return (cityView?.panel?.resourceLines ?? []).flatMap((line, index) => line.type === 'STAMINA' ? [index] : [])
+})
+const staminaBoxes = staminaIndexes.map(index => zoomedOut.hud.resources[index]?.box).filter(Boolean)
 const resourceCoveredTarget = plateBox && zoomedOut.buildings.find(building => building.configId !== 'main_city'
-  && building.nameBox?.verified && building.nameBox.x > plateBox.x - plateBox.width / 2
-  && building.nameBox.x < plateBox.x + plateBox.width / 2
-  && building.nameBox.y > plateBox.y - plateBox.height / 2 && building.nameBox.y < plateBox.y + plateBox.height / 2)
+  && building.id !== zoomedOut.selectionState.selectedId
+  && building.nameBox?.verified && building.nameBox.x > plateBox.x - plateBox.width / 2 + 2
+  && building.nameBox.x < plateBox.x + plateBox.width / 2 - 2
+  && building.nameBox.y > plateBox.y - plateBox.height / 2 + 2
+  && building.nameBox.y < plateBox.y + plateBox.height / 2 - 2
+  && staminaBoxes.every(box => building.nameBox.x < box.x - box.width / 2 - 2
+    || building.nameBox.x > box.x + box.width / 2 + 2
+    || building.nameBox.y < box.y - box.height / 2 - 2
+    || building.nameBox.y > box.y + box.height / 2 + 2))
 if (EXPECT_BUILDINGS >= 15) report('满城资源覆盖出口前置：实际资源板后方有真实已建建筑铭牌', !!resourceCoveredTarget)
 if (resourceCoveredTarget) {
+  const readInputModals = () => page.evaluate(() => {
+    const names = []
+    const walk = node => {
+      if (!node?.activeInHierarchy) return
+      if (['OfflineReport', 'StaminaDetail', 'ChoiceOverlay', 'ResourceTutorialPanel', 'giftPopup'].includes(node.name)) names.push(node.name)
+      for (const child of node.children ?? []) walk(child)
+    }
+    walk(window.cc.director.getScene())
+    return names.sort()
+  })
+  const expandedModalsBefore = await readInputModals()
+  report('资源拦截前置：真实资源展开、目标尚未选中且无活动模态', resourceStateFailures(zoomedOut, true).length === 0
+    && zoomedOut.selectionState.selectedId !== resourceCoveredTarget.id && expandedModalsBefore.length === 0)
+  // 不增加触摸监听，也不改生产分发；由展开与收起后的同点实际行为构成正反例。
+  const expandedPointer = await clickNodeViaCocos(page, { labelPrefix: resourceCoveredTarget.name, within: 'CityNameplates' })
+  await page.waitForTimeout(180)
+  const expandedAfter = await readView()
+  const expandedModalsAfter = await readInputModals()
+  report('资源展开时同坐标真实点击由实底拦截且不误选或平移缩放', expandedPointer.clicked === true
+    && expandedPointer.verified === true && resourceStateFailures(expandedAfter, true).length === 0
+    && expandedAfter.selectionState.selectedId === zoomedOut.selectionState.selectedId
+    && near(expandedAfter.zoom, zoomedOut.zoom)
+    && near(expandedAfter.stageX, zoomedOut.stageX) && near(expandedAfter.stageY, zoomedOut.stageY)
+    && JSON.stringify(expandedModalsAfter) === JSON.stringify(expandedModalsBefore),
+    JSON.stringify({ point: expandedPointer, expandedModalsBefore, expandedModalsAfter,
+      selectedId: expandedAfter.selectionState.selectedId }))
   report('全城真点击收起资源以查看被覆盖建筑', await tapNode('ResourceToggleButton'))
   const hidden = await readView()
-  const clicked = await clickNodeViaCocos(page, { labelPrefix: resourceCoveredTarget.name, within: 'CityNameplates' })
+  const hiddenPoint = await page.evaluate(resolveCocosClickPoint,
+    { labelPrefix: resourceCoveredTarget.name, within: 'CityNameplates' })
+  const samePoint = expandedPointer?.verified === true && hiddenPoint.verified === true
+    && near(hiddenPoint.x, expandedPointer.x, 0.5) && near(hiddenPoint.y, expandedPointer.y, 0.5)
+  const clicked = { ...hiddenPoint, clicked: false }
+  if (samePoint) {
+    await page.mouse.click(expandedPointer.x, expandedPointer.y)
+    clicked.clicked = true
+    clicked.x = expandedPointer.x
+    clicked.y = expandedPointer.y
+  }
   const selected = await readView()
-  report('收起资源后真点击原被覆盖建筑名称选中对应生产行', resourceStateFailures(hidden, false).length === 0
+  report('收起资源后同一真实坐标点击原被覆盖建筑名称选中对应生产行', samePoint
+    && resourceStateFailures(hidden, false).length === 0
     && clicked.clicked === true && selected.selectionState.selectedId === resourceCoveredTarget.id,
-    JSON.stringify({ target: resourceCoveredTarget.name, click: clicked.clicked, selectedId: selected.selectionState.selectedId }))
+    JSON.stringify({ target: resourceCoveredTarget.name, click: clicked, selectedId: selected.selectionState.selectedId }))
   await page.screenshot({ path: path.join(OUT, 'city-zoom-covered-building-selected.png') })
   report('原被覆盖建筑选中后资源可实际重新展开', await tapNode('ResourceToggleButton'))
   const restored = await readView()
   report('恢复资源后保持真实选中且资源槽完整', resourceStateFailures(restored, true).length === 0
     && restored.selectionState.selectedId === resourceCoveredTarget.id)
-  resourceControlEvidence.push({ phase: '全城资源板后方真实建筑出口', target: resourceCoveredTarget, hidden, selected, restored })
+  resourceControlEvidence.push({ phase: '全城资源板后方真实建筑出口', target: resourceCoveredTarget,
+    staminaIndexes, staminaBoxes, expandedBefore: zoomedOut, expandedPointer, expandedAfter, expandedModalsBefore, expandedModalsAfter,
+    hidden, hiddenPoint, clicked, selected, restored })
 } else {
-  resourceControlEvidence.push({ phase: '全城资源板后方真实建筑出口', notExecuted: '本号不存在资源板后的已建建筑铭牌', expectedBuildings: EXPECT_BUILDINGS })
+  resourceControlEvidence.push({ phase: '全城资源板后方真实建筑出口', notExecuted: '本号不存在资源板后且避开体力入口的未选中已建建筑铭牌', expectedBuildings: EXPECT_BUILDINGS })
 }
 
 // ---------- 第 3 相：玩家动过镜头之后，数据刷新不许抢回去 ----------
@@ -999,9 +1064,107 @@ for (const [label, width, height] of [
     await page.screenshot({ path: path.join(OUT, `city-zoom-${label}-returned-main.png`) })
   }
 }
+const buildCancelEvidence = []
+const buildBefore = await readView()
+if (buildBefore.buildState.optionIds.length > 0) {
+  if (buildBefore.hud.resourcesExpanded) report('建造模态前真实收起资源板', await tapNode('ResourceToggleButton'))
+  for (let i = 0; i < Math.ceil((buildBefore.zoom - ZOOM_MIN) / ZOOM_STEP) + 1; i++) await tapNode('ZoomOutButton')
+  const before = await readView()
+  const buildPoint = await clickNodeViaCocos(page, { name: 'DetailBuildButton', within: 'city' })
+  await page.waitForTimeout(180)
+  const choosing = await readView()
+  report('真实建造入口进入选空地且保留生产建造选项', buildPoint.clicked === true
+    && choosing.selectionState.buildMode === true && choosing.selectionState.selectedId === null
+    && choosing.buildState.pickerActive === false && choosing.buildState.optionIds.length > 0)
+  const candidates = []
+  for (const tile of choosing.buildState.emptyTiles) {
+    const point = await page.evaluate(resolveCocosClickPoint, { name: tile.name, within: 'CityGrid' })
+    if (point.verified !== true) continue
+    const blocked = [choosing.hud.header.box, choosing.hud.queue.box, choosing.hud.selectionBar.box,
+      choosing.hud.resourceToggle.box, choosing.hud.returnMain.box,
+      ...choosing.buildings.flatMap(building => [building.frame, building.nameBox, building.levelBox])]
+      .filter(Boolean).some(box => point.x >= box.x - box.width / 2 - 2 && point.x <= box.x + box.width / 2 + 2
+        && point.y >= box.y - box.height / 2 - 2 && point.y <= box.y + box.height / 2 + 2)
+    if (!blocked) candidates.push({ tile, point })
+  }
+  const viewport = page.viewportSize()
+  candidates.sort((a, b) => Math.hypot(a.point.x - viewport.width / 2, a.point.y - viewport.height / 2)
+    - Math.hypot(b.point.x - viewport.width / 2, b.point.y - viewport.height / 2))
+  const empty = candidates[0] ?? null
+  report('建造空地前置：实际空格中心在画布内且避开HUD与已有建筑铭牌', empty !== null)
+  if (empty !== null) await page.mouse.click(empty.point.x, empty.point.y)
+  await page.waitForTimeout(180)
+  const picker = await readView()
+  report('真实空地点击打开生产ChoiceOverlay并隐藏选择栏', empty !== null
+    && picker.buildState.pickerActive === true && picker.selectionState.barActive === false
+    && JSON.stringify(picker.buildState.pickerOptionIds) === JSON.stringify(picker.buildState.optionIds))
+  const cancelPoint = picker.buildState.pickerCancelUuid
+    ? await clickNodeViaCocos(page, { uuid: picker.buildState.pickerCancelUuid, within: 'city' }) : { clicked: false, verified: false }
+  await page.waitForTimeout(180)
+  const cancelled = await readView()
+  report('真实ChoiceCancel退出模态并恢复原建筑选择', cancelPoint.clicked === true && cancelPoint.verified === true
+    && cancelled.buildState.pickerActive === false && cancelled.selectionState.buildMode === false
+    && cancelled.selectionState.barActive === true && cancelled.selectionState.selectedId === before.selectionState.selectedId)
+  const returnPoint = await clickNodeViaCocos(page, { name: 'ReturnMainCityButton', within: 'city' })
+  await page.waitForTimeout(220)
+  const returned = await readView()
+  const mainId = returned.buildings.find(building => building.configId === 'main_city')?.id
+  report('取消建造模态后回主堡真实可达且恢复默认镜头', returnPoint.clicked === true && returnPoint.verified === true
+    && returned.buildState.pickerActive === false && returned.selectionState.buildMode === false
+    && returned.selectionState.selectedId === mainId && near(returned.zoom, ZOOM_DEFAULT)
+    && defaultHudFailures(returned).length === 0)
+  if (buildBefore.hud.resourcesExpanded) report('建造模态流程后真实恢复资源展开', await tapNode('ResourceToggleButton'))
+  buildCancelEvidence.push({ before, buildPoint, choosing, candidateCount: candidates.length, empty, picker,
+    cancelPoint, cancelled, returnPoint, returned, restored: await readView() })
+} else {
+  console.log('[city-zoom][PREREQ] 当前生产号无可建造选项，ChoiceCancel真实流程未执行')
+  if (EXPECT_BUILDINGS < 15) report('新号必须具备真实建造模态前提', false, '实际建造选项为0')
+  buildCancelEvidence.push({ notExecuted: '当前生产号无可建造选项', before: buildBefore })
+}
+
+// 同一页面真实收起再resize，记录文档与节点身份以区分重载和原组件重建。
+const samePageResizeEvidence = []
+const resizeViewport = page.viewportSize()
+const resizeInitial = await readView()
+if (resizeInitial.hud.resourcesExpanded) report('同页resize前实际收起资源', await tapNode('ResourceToggleButton'))
+const resizeBefore = await readView()
+await page.setViewportSize({ width: 960, height: 640 })
+await page.waitForFunction(previousCard => {
+  const view = window.cc.director.getScene().getComponentInChildren('CityPanelView')
+  return Math.abs(window.cc.view.getVisibleSize().height - 640) < 0.1 && view?.card?.uuid !== previousCard
+}, resizeBefore.identity.cardUuid, { timeout: 5000 })
+const resized = await readView()
+report('同页resize重建资源板后保留收起且六槽退出绘制', resourceStateFailures(resized, false).length === 0
+  && resized.identity.documentTimeOrigin === resizeBefore.identity.documentTimeOrigin
+  && resized.identity.cityUuid === resizeBefore.identity.cityUuid && resized.identity.cardUuid !== resizeBefore.identity.cardUuid
+  && resized.selectionState.selectedId === resizeBefore.selectionState.selectedId)
+await page.screenshot({ path: path.join(OUT, 'city-zoom-same-page-resize-hidden.png') })
+const expandPoint = await clickNodeViaCocos(page, { name: 'ResourceToggleButton', within: 'city' })
+await page.waitForTimeout(220)
+const expanded = await readView()
+report('同页resize后真实重新展开资源且逐槽对应当前生产文本', expandPoint.clicked === true && expandPoint.verified === true
+  && resourceStateFailures(expanded, true).length === 0)
+await page.setViewportSize(resizeViewport)
+await page.waitForFunction(({ width, height, previousCard }) => {
+  const actual = window.cc.view.getVisibleSize()
+  const view = window.cc.director.getScene().getComponentInChildren('CityPanelView')
+  return Math.abs(actual.width - 960) < 0.1 && Math.abs(actual.height - 960 * height / width) < 0.1
+    && view?.card?.uuid !== previousCard
+}, { ...resizeViewport, previousCard: expanded.identity.cardUuid }, { timeout: 5000 })
+const resizeRestored = await readView()
+report('同页恢复原尺寸后资源展开与原选择保持', resourceStateFailures(resizeRestored, true).length === 0
+  && resizeRestored.identity.documentTimeOrigin === resizeBefore.identity.documentTimeOrigin
+  && resizeRestored.selectionState.selectedId === resizeBefore.selectionState.selectedId)
+samePageResizeEvidence.push({ originalViewport: resizeViewport, resizeInitial, before: resizeBefore,
+  resized, expandPoint, expanded, restored: resizeRestored })
+
+report('同号重入至少一次实际关闭离线汇总并记录真实命中与关闭状态', modalExitEvidence.some(item => item.beforeVisible
+  && item.dismissOfflineReport && item.point?.clicked === true && item.point.verified === true && item.afterVisible === false))
+report('每次要求关闭的离线汇总均真实退出后才验城景输入', modalExitEvidence.every(item => !item.dismissOfflineReport
+  || item.afterVisible === false))
 writeFileSync(path.join(OUT, 'city-nameplate-follow.json'), JSON.stringify({
   backend: BACKEND, deviceId, expectedBuildings: EXPECT_BUILDINGS, initial: first,
-  hudEvidence, resourceControlEvidence, captionEvidence, followEvidence, viewportEvidence, errors,
+  hudEvidence, resourceControlEvidence, modalExitEvidence, buildCancelEvidence, samePageResizeEvidence, captionEvidence, followEvidence, viewportEvidence, errors,
 }, null, 2))
 
 await browser.close()
