@@ -9456,3 +9456,6 @@ TEST_EXIT=0
 
 
 | #2636 G01完整观测与B09严格专项双入口 | 本格原子提交，普通源码SHA8ad69422与IT9d1b4fa1冻结于各相 | 普通19/0/0/0完成180日，24画像及196154事件全关联守恒；严格19/1/0/0在day7三十关硬目标中止，12348事件与逐关状态保留 | D:/tmp/ironoath-b09-execution-20261206/g01-observation-entry-v4-01和b09-strict-entry-v4-01；独审D:/tmp/ironoath-b09-independent-review-20261206两份raw-review.actual.json | B09目标未达；严格后续三时点未执行。普通观测通过不代替专项，默认Surefire不发现IT，DEVELOPMENT及AGENTS补真实命令与新鲜XML检查；未改产品数值/玩家库，v5调度及全门待下一格 |
+
+
+| #2637 败关会话隔离与治疗调度v5 | 本格原子提交，最终源码SHA7743f1bfd7436d5988ea8e38111ac392479fa7abfa80486f3cdb92986b411706 | 四fixture RED4/2失败到GREEN4全过；deadline负控1/1明确失败再恢复4过；严格23/1失败/0错误/0跳过且完整源/配置/runId关联通过 | D:/tmp/ironoath-b09-execution-20261206各scheduling-v5相，B09共10903事件312次真实挑战；首轮构造器编译NO-RUN完整保留并修正目标树差异 | 第七日三十关目标仍失败，30/90/180未执行；六档三星0/6/14/9/9/0，单轮随机结果不作改善幅度；未改产品数值，普通180日将在本阶段完整build重跑，Redis修复及整批真实UI待后续 |

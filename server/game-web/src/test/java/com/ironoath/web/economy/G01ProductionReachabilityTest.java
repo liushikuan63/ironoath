@@ -522,6 +522,180 @@ class G01ProductionReachabilityTest {
         assertThat(selectTrainingUnit(List.of(siege), StageUnitRule.NONE, balance)).isNull();
     }
 
+    @Test
+    @DisplayName("G01 fixture 同会话战败关只试一次且下一日恢复候选")
+    void fixtureDefeatedStageDefersOnlyCurrentSession() {
+        G01ProductionReachabilityTest scenario = org.mockito.Mockito.spy(fixtureSchedulingScenario());
+        Account account = new Account(STRATEGIES.get(2), "fixture-stage-schedule", "fixture-device");
+        account.marchHeroes = List.of("fixture-hero");
+        StageCfg configured = scenario.sevenDayStages().get(0);
+        List<StageEntry> entries = scenario.sevenDayStages().stream().map(stage -> new StageEntry(
+                stage.id(), stage.chapterId(), stage.stageNo(), stage.name(), stage.staminaCost(), stage.roundLimit(),
+                com.ironoath.web.dto.generated.UnitRestriction.valueOf(stage.unitRestriction().name()),
+                com.ironoath.web.dto.generated.BossMechanic.valueOf(stage.bossMechanic().name()),
+                stage.id().equals(configured.id()), null, true,
+                new com.ironoath.web.dto.generated.StageProgressView(stage.id(), 0, false, false, false, 0, 0, 0))).toList();
+        org.mockito.Mockito.when(scenario.stages.list(account.uid)).thenAnswer(invocation ->
+                new com.ironoath.web.dto.generated.StageListResp(entries, 100, scenario.clock.nowMillis()));
+        org.mockito.Mockito.when(scenario.army.list(account.uid)).thenAnswer(invocation ->
+                fixtureSchedulingArmy(scenario.clock.nowMillis(), 1, 0, 0, null));
+        Map<Integer, Integer> callsByDay = new LinkedHashMap<>();
+        org.mockito.Mockito.doAnswer(invocation -> {
+            callsByDay.merge(scenario.day, 1, Math::addExact);
+            return false;
+        }).when(scenario).verifyStageChallenge(org.mockito.ArgumentMatchers.same(account),
+                org.mockito.ArgumentMatchers.any(StageCfg.class), org.mockito.ArgumentMatchers.anyList(),
+                org.mockito.ArgumentMatchers.any(ArmyListResp.class));
+
+        scenario.day = 1;
+        scenario.challengeStagesWithinBudget(account, START + Duration.ofMinutes(2).toMillis());
+        scenario.clock.advanceTo(START + DAY);
+        scenario.day = 2;
+        scenario.challengeStagesWithinBudget(account, START + DAY + Duration.ofMinutes(2).toMillis());
+
+        assertThat(callsByDay).as("failed stage is deferred in each session and eligible again next day")
+                .hasSize(2).containsEntry(1, 1).containsEntry(2, 1);
+        assertThat(scenario.clock.nowMillis()).isLessThanOrEqualTo(START + DAY + Duration.ofMinutes(2).toMillis());
+    }
+
+    @Test
+    @DisplayName("G01 fixture 首次资源拒绝的治疗在训练结算后重试并先于下一批")
+    void fixtureTreatmentRetriesAfterTrainingSettlement() {
+        G01ProductionReachabilityTest scenario = fixtureSchedulingScenario();
+        Account account = new Account(STRATEGIES.get(2), "fixture-treat-retry", "fixture-device");
+        account.marchHeroes = List.of("fixture-hero");
+        account.trainingBatches = MAX_TRAIN_BATCHES_PER_SESSION - 1;
+        scenario.day = 8;
+        java.util.concurrent.atomic.AtomicLong trainingFinish = new java.util.concurrent.atomic.AtomicLong();
+        java.util.concurrent.atomic.AtomicLong treatmentFinish = new java.util.concurrent.atomic.AtomicLong();
+        java.util.concurrent.atomic.AtomicInteger treatmentAttempts = new java.util.concurrent.atomic.AtomicInteger();
+        org.mockito.Mockito.when(scenario.army.list(account.uid)).thenAnswer(invocation -> {
+            long now = scenario.clock.nowMillis();
+            long trained = trainingFinish.get() > 0 && trainingFinish.get() <= now ? 40 : 0;
+            long training = trainingFinish.get() > now ? 40 : 0;
+            long wounded = treatmentFinish.get() > 0 && treatmentFinish.get() <= now ? 0 : 10;
+            return fixtureSchedulingArmy(now, trained, training, wounded,
+                    treatmentFinish.get() > now ? treatmentFinish.get() : null);
+        });
+        org.mockito.Mockito.when(scenario.army.treat(org.mockito.ArgumentMatchers.eq(account.uid),
+                org.mockito.ArgumentMatchers.any(TreatReq.class))).thenAnswer(invocation -> {
+            if (treatmentAttempts.incrementAndGet() == 1) {
+                throw new BizException(ErrorCode.RESOURCE_NOT_ENOUGH, "fixture first settled balance is insufficient");
+            }
+            long finish = scenario.clock.nowMillis() + Duration.ofSeconds(30).toMillis();
+            treatmentFinish.set(finish);
+            return new com.ironoath.web.dto.generated.TreatResp(10, true, finish, 30, List.of(), List.of(), scenario.clock.nowMillis());
+        });
+        org.mockito.Mockito.when(scenario.army.train(org.mockito.ArgumentMatchers.eq(account.uid),
+                org.mockito.ArgumentMatchers.any(TrainReq.class))).thenAnswer(invocation -> {
+            TrainReq request = invocation.getArgument(1);
+            long finish = scenario.clock.nowMillis() + request.count() * 1000L;
+            trainingFinish.set(finish);
+            return new com.ironoath.web.dto.generated.TrainResp(request.unitId(), request.count(), finish,
+                    request.count(), 0, List.of(), 0, 800, scenario.clock.nowMillis());
+        });
+        long deadline = START + Duration.ofMinutes(2).toMillis();
+
+        scenario.prepareArmy(account, deadline);
+
+        assertThat(treatmentAttempts.get()).as("a new settled balance gets a new real treatment request").isEqualTo(2);
+        assertThat(account.trainingBatches).as("original eight-batch bound remains authoritative").isEqualTo(MAX_TRAIN_BATCHES_PER_SESSION);
+        assertThat(scenario.clock.nowMillis()).isEqualTo(START + Duration.ofSeconds(70).toMillis()).isLessThanOrEqualTo(deadline);
+        var order = org.mockito.Mockito.inOrder(scenario.army);
+        order.verify(scenario.army).treat(org.mockito.ArgumentMatchers.eq(account.uid), org.mockito.ArgumentMatchers.any(TreatReq.class));
+        order.verify(scenario.army).train(org.mockito.ArgumentMatchers.eq(account.uid), org.mockito.ArgumentMatchers.any(TrainReq.class));
+        order.verify(scenario.army).treat(org.mockito.ArgumentMatchers.eq(account.uid), org.mockito.ArgumentMatchers.any(TreatReq.class));
+    }
+
+    @Test
+    @DisplayName("G01 fixture 治疗到达会话截止时不得继续下单训练")
+    void fixtureTreatmentFinishingAtDeadlineLeavesNoTrainingClick() {
+        G01ProductionReachabilityTest scenario = fixtureSchedulingScenario();
+        Account account = new Account(STRATEGIES.get(2), "fixture-treat-deadline", "fixture-device");
+        account.marchHeroes = List.of("fixture-hero");
+        scenario.day = 8;
+        long deadline = START + Duration.ofSeconds(60).toMillis();
+        org.mockito.Mockito.when(scenario.army.list(account.uid)).thenAnswer(invocation ->
+                fixtureSchedulingArmy(scenario.clock.nowMillis(), 0, 0, 10, null));
+        org.mockito.Mockito.when(scenario.army.treat(org.mockito.ArgumentMatchers.eq(account.uid),
+                org.mockito.ArgumentMatchers.any(TreatReq.class))).thenReturn(
+                new com.ironoath.web.dto.generated.TreatResp(10, true, deadline, 60, List.of(), List.of(), START));
+        org.mockito.Mockito.doAnswer(invocation -> {
+            throw new AssertionError("training request has no remaining interaction budget after treatment");
+        }).when(scenario.army).train(org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.any(TrainReq.class));
+
+        scenario.prepareArmy(account, deadline);
+
+        org.mockito.Mockito.verify(scenario.army, org.mockito.Mockito.never()).train(
+                org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.any(TrainReq.class));
+        assertThat(scenario.clock.nowMillis()).isEqualTo(deadline);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 真实治疗完成晚于截止时保留跨会话队列")
+    void fixtureTreatmentBeyondDeadlineDoesNotExtendSession() {
+        G01ProductionReachabilityTest scenario = fixtureSchedulingScenario();
+        Account account = new Account(STRATEGIES.get(2), "fixture-treat-future", "fixture-device");
+        scenario.day = 8;
+        long deadline = START + Duration.ofSeconds(60).toMillis();
+        long finish = deadline + Duration.ofSeconds(30).toMillis();
+        org.mockito.Mockito.when(scenario.army.list(account.uid)).thenAnswer(invocation ->
+                fixtureSchedulingArmy(scenario.clock.nowMillis(), 0, 0, 10, null));
+        org.mockito.Mockito.when(scenario.army.treat(org.mockito.ArgumentMatchers.eq(account.uid),
+                org.mockito.ArgumentMatchers.any(TreatReq.class))).thenReturn(
+                new com.ironoath.web.dto.generated.TreatResp(10, true, finish, 90, List.of(), List.of(), START));
+
+        scenario.prepareArmy(account, deadline);
+
+        assertThat(scenario.clock.nowMillis()).isEqualTo(START + TRAIN_INTERACTION_MILLIS).isLessThanOrEqualTo(deadline);
+        org.mockito.Mockito.verify(scenario.army, org.mockito.Mockito.times(1)).treat(
+                org.mockito.ArgumentMatchers.eq(account.uid), org.mockito.ArgumentMatchers.any(TreatReq.class));
+        org.mockito.Mockito.verify(scenario.army, org.mockito.Mockito.never()).train(
+                org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.any(TrainReq.class));
+    }
+
+    private G01ProductionReachabilityTest fixtureSchedulingScenario() {
+        // These isolated mock-service fixtures test the actual scheduling methods only.
+        // They do not add accounts, balances, troops or time to the production experiment.
+        G01ProductionReachabilityTest scenario = new G01ProductionReachabilityTest();
+        scenario.clock = new ScenarioClock();
+        scenario.configs = configs;
+        scenario.json = json;
+        scenario.timeline = new BufferedWriter(new java.io.StringWriter());
+        scenario.army = org.mockito.Mockito.mock(ArmyAppService.class);
+        scenario.stages = org.mockito.Mockito.mock(StageAppService.class);
+        scenario.city = org.mockito.Mockito.mock(CityAppService.class);
+        scenario.marchService = org.mockito.Mockito.mock(MarchAppService.class);
+        scenario.players = org.mockito.Mockito.mock(PlayerRepository.class);
+        scenario.armies = org.mockito.Mockito.mock(ArmyRepository.class);
+        scenario.marches = org.mockito.Mockito.mock(MarchRepository.class);
+        scenario.quests = org.mockito.Mockito.mock(QuestAppService.class);
+        scenario.levelRewards = org.mockito.Mockito.mock(LevelRewardAppService.class);
+        scenario.activities = org.mockito.Mockito.mock(ActivityAppService.class);
+        org.mockito.Mockito.when(scenario.players.findByPlayerId(org.mockito.ArgumentMatchers.anyString()))
+                .thenReturn(java.util.Optional.of(new PlayerSave()));
+        org.mockito.Mockito.when(scenario.armies.findByPlayerId(org.mockito.ArgumentMatchers.anyString()))
+                .thenReturn(java.util.Optional.of(new ArmyState()));
+        org.mockito.Mockito.when(scenario.marches.findByPlayerId(org.mockito.ArgumentMatchers.anyString())).thenReturn(List.of());
+        org.mockito.Mockito.when(scenario.quests.list(org.mockito.ArgumentMatchers.anyString())).thenReturn(
+                new com.ironoath.web.dto.generated.QuestListResp(List.of(), 0, START));
+        org.mockito.Mockito.when(scenario.levelRewards.list(org.mockito.ArgumentMatchers.anyString())).thenReturn(
+                new com.ironoath.web.dto.generated.LevelRewardListResp(List.of(), 0, 1, START));
+        org.mockito.Mockito.when(scenario.activities.list(org.mockito.ArgumentMatchers.anyString())).thenReturn(
+                new com.ironoath.web.dto.generated.ActivityListResp(List.of(), START, 0));
+        return scenario;
+    }
+
+    private static ArmyListResp fixtureSchedulingArmy(long now, long available, long training, long wounded, Long treatmentFinish) {
+        UnitView unit = new UnitView("unit_infantry_t1", "夹具兵种", UnitType.INFANTRY, 1,
+                available, wounded, training, training > 0 ? now + 1 : null,
+                training > 0 ? 1L : null, true, null, 1, List.of());
+        var hospital = new com.ironoath.web.dto.generated.HospitalView(200, wounded, treatmentFinish != null,
+                treatmentFinish, treatmentFinish == null ? 0 : Math.max(0, (treatmentFinish - now) / 1000), 6, 3000);
+        return new ArmyListResp(List.of(unit), 800, available, training, training > 0 ? 1 : 0, 1, hospital, null, now);
+    }
+
     private static long reportedDeaths(BattleResult result) {
         return result.atkDead();
     }
@@ -706,7 +880,7 @@ class G01ProductionReachabilityTest {
                     .toList();
             if (candidates.isEmpty()) {
                 event("stage-frontier", fields("strategy", account.strategy.name(), "stages", listed.stages(),
-                        "attemptedThisSession", attempted, "deadline", deadline));
+                        "attemptedThisSession", attempted, "deferredThisSession", unavailableStages, "deadline", deadline));
                 return;
             }
             StageEntry selected = candidates.stream().filter(row -> !row.progress().cleared()).findFirst()
@@ -729,7 +903,12 @@ class G01ProductionReachabilityTest {
                 continue;
             }
             attempted.merge(selected.stageId(), 1, Math::addExact);
-            verifyStageChallenge(account, config, units, available);
+            boolean won = verifyStageChallenge(account, config, units, available);
+            if (!won) {
+                // Defer this failed stage until the next session can bring new growth or troops.
+                unavailableStages.add(selected.stageId());
+                block(account, "stage-defeat", selected.stageId() + " deferred for the rest of this session");
+            }
             advanceAndSettle(account, clock.nowMillis() + STAGE_INTERACTION_MILLIS);
             claimEarnedRewards(account);
             equipEarnedChapterItems(account);
@@ -737,7 +916,7 @@ class G01ProductionReachabilityTest {
         block(account, "stage-attempts", "declared per-session maximum reached");
     }
 
-    private void verifyStageChallenge(Account account, StageCfg config, List<StageUnit> units, ArmyListResp armyView) {
+    boolean verifyStageChallenge(Account account, StageCfg config, List<StageUnit> units, ArmyListResp armyView) {
         long now = clock.nowMillis();
         StageProgress beforeProgress = stageProgress.findByPlayerId(account.uid).orElseGet(StageProgress::new);
         StageProgress.Record old = beforeProgress.of(config.id());
@@ -879,6 +1058,7 @@ class G01ProductionReachabilityTest {
         assertThat(actualRewards).as("configured rewards must reach actual wallets, equipment/stack inventory or new overflow mail")
                 .isEqualTo(expectedRewards);
         assertConservation(account);
+        return won;
     }
 
     private Map<String, Long> stageInventoryCounts(Account account) {
@@ -1715,29 +1895,30 @@ class G01ProductionReachabilityTest {
     }
 
     private void prepareArmy(Account account, long deadline) {
-        ArmyListResp view = audit(account, "army:list", () -> army.list(account.uid));
-        if (view.hospital().used() > 0 && !view.hospital().treating()
-                && clock.nowMillis() + TRAIN_INTERACTION_MILLIS <= deadline) {
-            try {
-                var treated = audit(account, "cost:treat", () -> army.treat(account.uid, new TreatReq(rid())));
-                account.declaredCosts.merge("treat", amountMap(treated.cost()), G01ProductionReachabilityTest::sumAmounts);
-                advanceAndSettle(account, clock.nowMillis() + TRAIN_INTERACTION_MILLIS);
-                if (treated.treatFinishAt() != null && treated.treatFinishAt() <= deadline) {
-                    advanceAndSettle(account, Math.max(clock.nowMillis(), treated.treatFinishAt()));
-                }
-            } catch (BizException rejected) {
-                if (rejected.errorCode() != ErrorCode.RESOURCE_NOT_ENOUGH && rejected.errorCode() != ErrorCode.CITY_RESOURCE_LOW) {
-                    throw rejected;
-                }
-                block(account, "treat-resources", rejected.detail());
-            }
-        }
-        if (account.marchHeroes.isEmpty()) return;
         Set<String> plannedIds = new LinkedHashSet<>();
         plannedUnits(account).forEach(row -> plannedIds.add(row.id()));
-        // Each accepted request consumes an explicit click budget. A queued batch may outlive this session.
-        while (account.trainingBatches < MAX_TRAIN_BATCHES_PER_SESSION
-                && clock.nowMillis() + TRAIN_INTERACTION_MILLIS <= deadline) {
+        // A training settlement can make a previously resource-rejected treatment affordable.
+        // Recheck treatment before the next batch, retaining its real cost, finishAt and deadline.
+        while (clock.nowMillis() + TRAIN_INTERACTION_MILLIS <= deadline) {
+            ArmyListResp view = audit(account, "army:list", () -> army.list(account.uid));
+            if (view.hospital().used() > 0 && !view.hospital().treating()
+                    && clock.nowMillis() + TRAIN_INTERACTION_MILLIS <= deadline) {
+                try {
+                    var treated = audit(account, "cost:treat", () -> army.treat(account.uid, new TreatReq(rid())));
+                    account.declaredCosts.merge("treat", amountMap(treated.cost()), G01ProductionReachabilityTest::sumAmounts);
+                    advanceAndSettle(account, clock.nowMillis() + TRAIN_INTERACTION_MILLIS);
+                    if (treated.treatFinishAt() != null && treated.treatFinishAt() <= deadline) {
+                        advanceAndSettle(account, Math.max(clock.nowMillis(), treated.treatFinishAt()));
+                    }
+                } catch (BizException rejected) {
+                    if (rejected.errorCode() != ErrorCode.RESOURCE_NOT_ENOUGH && rejected.errorCode() != ErrorCode.CITY_RESOURCE_LOW) {
+                        throw rejected;
+                    }
+                    block(account, "treat-resources", rejected.detail());
+                }
+            }
+            if (account.marchHeroes.isEmpty() || account.trainingBatches >= MAX_TRAIN_BATCHES_PER_SESSION
+                    || clock.nowMillis() + TRAIN_INTERACTION_MILLIS > deadline) return;
             view = audit(account, "army:list", () -> army.list(account.uid));
             if (view.queueSlots() >= view.queueSlotsMax()) {
                 Long finish = view.units().stream().filter(row -> row.training() > 0 && row.finishAt() != null)
