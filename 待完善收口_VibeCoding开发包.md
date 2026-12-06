@@ -9414,3 +9414,6 @@ TEST_EXIT=0
 
 
 | #2622 HUD headless类型首红 | 本格原子提交，父99b3d925 | full-01 check=2两处TS2339；真实Creator3.8.7 Event源码核对后补最小声明；客户端typecheck=0 | D:/tmp/ironoath-city-hud-final-20261206/full-01；shim-typecheck.log及.exit | 完整构建/Cocos与新五相HUD验收尚未执行，旧full-03不能证明新HUD；原生与普通成长边界保留 |
+
+
+| #2623 HUD五相与11相关探针收口批推 | 本格证据原子提交后立即fetch核behind0并批推 | full-02 check/build/headless各0，412 XML服务端4118/0/0/0，客户端1603全过；五相全0，独立488全过，11runtime全0且未验证0 | D:/tmp/ironoath-city-hud-final-20261206/full-02/full-summary.actual.json、run1/runner-result.actual.json及三份visual-review，独审17671981f7c2d961d33e7e7207e97c95d199bd2549a30b6c6ce37d3c9967e170；候选JAR7a5b8842，零漂移与归属清理通过 | 部分城板后目标与两个满城建造取消各PREREQ，互补路径实际执行不记跳过为通过；后端清理终止exit1照留；保留full-01首红，继续B09/G01与P1-P7回退族，普通1倍/微信原生/性能未验 |
