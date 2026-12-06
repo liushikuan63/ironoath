@@ -792,3 +792,18 @@ test('历史已结束战事仍可看，下一王城窗口开放时宣战入口�
   assert.equal(buildWarSection(null).windowOpen, null)
 })
 
+
+
+test('国家科技复用个人科技的未知学派和效果回退，原始编号与研究权限保留', () => {
+  const source = techRow({ techId: 'nation_tech_future', name: '服务端国家科技名',
+    school: 'FUTURE_INTERNAL_SCHOOL' as never, effectAttr: 'FUTURE_INTERNAL_EFFECT' as never,
+    canResearch: false, blockedReason: 'NOT_OFFICER' })
+  const row = buildNationTechSection(techResp({ techs: [source] })).rows[0]
+  assert.equal(row?.key, 'nation_tech_future')
+  assert.equal(row?.titleText, '服务端国家科技名 · 未知学派')
+  assert.equal(row?.effectText, '未知科技效果 +4%/级')
+  assert.equal(row?.enabled, false)
+  assert.equal(row?.reason, '你没有研究国家科技的权限')
+  assert.doesNotMatch(`${row?.titleText} ${row?.effectText}`, /FUTURE_INTERNAL/)
+  assert.equal(source.school, 'FUTURE_INTERNAL_SCHOOL')
+})
