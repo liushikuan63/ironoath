@@ -9500,3 +9500,6 @@ TEST_EXIT=0
 | #2652 City主动产率边界及真实副本仓储回归 | 本格原子提交，完成下一漏存窄格后立即完整验收与批推 | RED4/3失败/0错误跳过，反例1通过；GREEN99全过且失败错误跳过0，含CityEndpoint/Selected/Concurrency/Snapshot与资源历史五族，sweeper两轮0 | D:/tmp/ironoath-resource-rate-boundary-20261206；4个Spring真实服务测试，旧320→200开始丢零头及200→320取消同clock造整量均有反证；DEVELOPMENT写明确调用前置和兼容边界 | 仅明确动作边界换算，正率毫秒舍入和零率清零头沿#2651；pause/resume本身不改变产率但load修改PlayerSave未存另格修；G01严格资产/full/headless及新产物runtime待执行 |
 
 | #2653 暂停恢复的玩家结算持久化 | 本格原子提交，立即固定HEAD运行full-02及本阶段运行验收后推送 | 真实Spring与InMemoryPlayerStore深copy仓储RED2/2断言失败→GREEN93全过且失败错误跳过0，动作后的首次玩家读取已验证version+1、WOOD1001、pending产出和礼包时刻，sweeper两轮0 | D:/tmp/ironoath-resource-rate-boundary-20261206；生产仅两处players.save，原城建状态与幂等路径沿用；DEVELOPMENT说明暂停恢复不变产率和load调用方持久化责任 | 定向Spring测试不替代socket、完整G01或真实玩家；full-01首红保留，下一固定源码全门并取得新JAR/web/config与runtime；旧6ff十八项仍在独立普通1x自然前置中 |
+
+
+| #2654 资源修复后严格七日目标保持失败 | 本格证据原子提交，随当前验收批次及时推送 | 严格入口41项仅原B09-4目标1条失败，0错误跳过，15054事件全解析且序号时钟守恒及源码配置绑定均独审通过。七策略day7累计三星0/6/9/12/10/11/10。City主动边界GREEN99与暂停恢复存档GREEN93的四阶段23XML、源码diff及四清理退出0均独审通过 | D:/tmp/ironoath-equip-tech-full-independent-review-20261206-01/b09-rate-boundary-final-review.md与city-followups-review.actual.json。严格源码7976be7d，额外post-B09清理有独立退出0回执，无删除或失败。full-01生产首红与full-02缓存前置首红均保留 | 严格summary.completed=false，日30/90/180未运行。有限策略失败不足以证明普遍不可达，保留原七日目标。普通180日全门与新JAR网页运行另行记录。规则和外部环境待项沿现有清单保留 |
