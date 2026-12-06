@@ -9554,3 +9554,6 @@ TEST_EXIT=0
 
 
 | #2671 d814同源full05完整工程验收 | 本格证据原子提交，父d814d6b1；新产物已冻结至独立detached副本，运行与集成台账写入互不共享输入 | 426套4277测试零失败错误跳过、客户端1676全过、11阶段waited child全0；独审1868/1868，G01独审32/32，1049笔研究扣费逐笔精确，180日完整结束 | D:/tmp/ironoath-equip-tech-final-20261206/full-05；完整独审SHA c7bb1c6aeaa9353b64c39486d8a2f1e5102509df30dccd797d887161e9effad0；冻结输入D:/tmp/ironoath-equip-tech-runtime-full05-prep-20261206-01/candidate/inputs.json，SHA4855efc6626596d3f3162d7e831035ca28463df4874888cf70ec66ead996744a | headless原生36与脚本0分别保留；本轮只证明普通G01观测回归，七日30关未达且严格专项未跑。新产物九项运行尚未终态，门齐立即fetch核behind0后批推；自然装备及平台实体边界单列 |
+
+
+| #2672 full05九项运行终态与669项独审 | 本格证据原子提交，父a05e6cc3；实际运行输入固定d814d6b1和full05新JAR、48配置、340网页、6323源码及305依赖文件 | 九项首跑进程全0且无retry，七项夹具范围通过、装备及A8未验；实际Process2与final2分别保留，21端口无监听，独审669/669，root实看宝箱失败图 | D:/tmp/ironoath-equip-tech-runtime-full05-prep-20261206-01/process-exit.actual.json；summary SHA9314c7d08cd8128448ceb23ac7e63a528191e8166eb158de4217492981784b03；独审SHA40fb95a5870c5877127bffde1ef3b66113a06afd34d6451712c27ee791c3d14a | 保留装备内部1SKIP、EQUIP_STUB=1与A8零调用；自然装备首强、真实A8、设备和真实支付仍待独立验收。九项覆盖未全绿不阻止已完整验过的资源科技修复及时批推，后续剩余需求继续按原队列推进 |
