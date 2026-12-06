@@ -31,10 +31,11 @@ declare module 'cc' {
   }
 
   /**
-   * 触摸事件的最小面。地图拖动只用 getDelta，点击只用 getUILocation。
-   * 双指缩放需要 getAllTouches，桩里刻意不声明 —— 手势识别应在编辑器里接，见 WorldMap 的说明。
+   * 触摸事件的最小面，覆盖点击、地图拖动与双指缩放。
    */
   export class EventTouch {
+    /** 继承自真实 Event；HUD 实底用它阻止触摸继续传到城景。 */
+    propagationStopped: boolean
     getUILocation(): Vec2
     getDelta(): Vec2
     /** 当前仍在屏幕上的全部触点；用于区分单指拖动与双指缩放。 */

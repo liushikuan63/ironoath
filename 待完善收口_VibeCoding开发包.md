@@ -9411,3 +9411,6 @@ TEST_EXIT=0
 
 
 | #2621 HUD实际输入与模态原始证据量具 | 本格单probe及台账原子提交，完整批验后及时推 | 177行增量经manifest精确物化，node --check0；取消全屏模态后点击HUD，资源板同点正反例不挂额外监听，resize记录文档/节点身份 | D:/tmp/ironoath-city-hud-final-review-20261206/patch-manifest.actual.json与hud-raw-evidence.patch；patch SHA537a30eb879ec51183287b14cb29f4aa7482f758ede3ce9d6ae9553d73af842d | 尚未运行新的Cocos产物，满城号已建齐配置无建造选项，额外新部分城号承担真实建造取消流程；不将静态准备称运行通过 |
+
+
+| #2622 HUD headless类型首红 | 本格原子提交，父99b3d925 | full-01 check=2两处TS2339；真实Creator3.8.7 Event源码核对后补最小声明；客户端typecheck=0 | D:/tmp/ironoath-city-hud-final-20261206/full-01；shim-typecheck.log及.exit | 完整构建/Cocos与新五相HUD验收尚未执行，旧full-03不能证明新HUD；原生与普通成长边界保留 |
