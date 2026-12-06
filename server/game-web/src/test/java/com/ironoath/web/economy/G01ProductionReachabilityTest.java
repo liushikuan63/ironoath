@@ -150,6 +150,7 @@ import com.ironoath.web.tech.TechAppService;
  * 新增档领取已达免费战令与真实邮件，使用实际资源箱、建造令及章节装备。
  * 第七档默认保留普通总三抽，单列每会话最多八次、每次十五秒的军科优先研究实验。
  * 显式组合子类仅为第七档接入上述既有有限余额成长能力，并在证据中记录独立策略标识。
+ * 独立治疗子类在关卡缺少合法兵时，按真实全院费用和截止预留恢复伤兵，保留原对照档。
  * 原六档偏移不变，第七档在实验日起点后二十二小时开始，九十分钟内结束。
  * 本实验不包含微信客户端、Mongo 重启、扫荡、付费、经验书投放和完整 Bot 调度。
  */
@@ -257,11 +258,17 @@ class G01ProductionReachabilityTest {
         return false;
     }
 
+    // A separate experiment may recover legal wounded troops within the existing stage window.
+    boolean usesStageTreatmentRecovery() {
+        return false;
+    }
+
     int observationDays() {
         return 180;
     }
 
     private String policyVariant() {
+        if (usesStageTreatmentRecovery()) return "tech-earned-treatment-seven-day-v1";
         return usesTechEarnedPolicy() ? "tech-earned-seven-day-v1" : "original-seven-strategy-control";
     }
 
@@ -312,6 +319,9 @@ class G01ProductionReachabilityTest {
                             "stageDays", "1-7", "stageAttemptsPerSession", MAX_STAGE_ATTEMPTS_PER_SESSION,
                             "stageRetriesPerStagePerSession", MAX_STAGE_ATTEMPTS_PER_STAGE_PER_SESSION,
                             "stageInteractionMillis", STAGE_INTERACTION_MILLIS,
+                            "stageTreatmentRecoveryStrategies", usesStageTreatmentRecovery()
+                                    ? List.of(PRIORITY_RESEARCH_STRATEGY) : List.of(),
+                            "stageTreatmentPolicy", "whole observed hospital, exact production debit, existing growth budget, original challenge reserve",
                             "stageWindow", "last quarter of each session, at most ten minutes, within original deadline",
                             "armyAllocation", "current unlocked tier/type quotas, first uncleared unlocked restriction priority, retain twenty T1 infantry for the main quest"),
                     "excluded", List.of("WeChat/native UI", "Mongo/restart", "sweeps", "paid battle pass",
@@ -1238,6 +1248,390 @@ class G01ProductionReachabilityTest {
         assertThat(original.observationDays()).isEqualTo(180);
     }
 
+    @Test
+    @DisplayName("G01 fixture 治疗恢复仅由独立七日入口为科技优先档启用")
+    void fixtureStageTreatmentHasIndependentPolicySwitch() {
+        G01ProductionReachabilityTest control = new G01ProductionReachabilityTest();
+        G01ProductionReachabilityTest combined = new B09TechEarnedSevenDayReachabilityIT();
+        G01ProductionReachabilityTest recovery = new B09TechEarnedTreatmentSevenDayReachabilityIT();
+        assertThat(control.usesStageTreatmentRecovery()).isFalse();
+        assertThat(combined.usesStageTreatmentRecovery()).isFalse();
+        assertThat(combined.policyVariant()).isEqualTo("tech-earned-seven-day-v1");
+        assertThat(recovery.requiresSevenDayStageGoal()).isTrue();
+        assertThat(recovery.usesTechEarnedPolicy()).isTrue();
+        assertThat(recovery.usesStageTreatmentRecovery()).isTrue();
+        assertThat(recovery.observationDays()).isEqualTo(7);
+        assertThat(recovery.policyVariant()).isEqualTo("tech-earned-treatment-seven-day-v1");
+        for (int slot = 0; slot < STRATEGIES.size(); slot++) {
+            Account account = new Account(STRATEGIES.get(slot), "fixture-treatment-policy-" + slot, "fixture-device");
+            assertThat(recovery.stageTreatmentRecoveryEnabled(account)).isEqualTo(slot == 6);
+        }
+    }
+
+    @Test
+    @DisplayName("G01 fixture 单名合法伤兵即时治疗实扣铁粮并保留一次失败关递延")
+    void fixtureStageTreatmentRecoversSmallWoundsWithExactDebit() {
+        TreatmentFixture fixture = fixtureStageTreatment(1L);
+
+        fixture.scenario.challengeStagesWithinBudget(fixture.account, START + Duration.ofSeconds(60).toMillis());
+
+        assertThat(fixture.requestTimes).containsExactly(START);
+        assertThat(fixture.challengeTimes).containsExactly(START + GROWTH_INTERACTION_MILLIS);
+        assertThat(fixture.balance("IRON")).isEqualTo(99_991L);
+        assertThat(fixture.balance("GRAIN")).isEqualTo(99_994L);
+        assertThat(fixture.account.declaredCosts.get("treat")).isEqualTo(Map.of("IRON", 9L, "GRAIN", 6L));
+        assertThat(fixture.account.growthActions).isEqualTo(1);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + Duration.ofSeconds(30).toMillis());
+        assertThat(fixture.challengeTimes).as("failed stage stays deferred in the same window").hasSize(1);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 无伤兵时不下治疗单且不推进时间")
+    void fixtureStageTreatmentSkipsEmptyHospital() {
+        TreatmentFixture fixture = fixtureStageTreatment(0L);
+
+        fixture.scenario.challengeStagesWithinBudget(fixture.account, START + Duration.ofSeconds(60).toMillis());
+
+        assertThat(fixture.requestTimes).isEmpty();
+        assertThat(fixture.challengeTimes).isEmpty();
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 不符合本关兵种限制的伤兵不触发治疗")
+    void fixtureStageTreatmentSkipsIllegalWoundKind() {
+        TreatmentFixture fixture = fixtureStageTreatment(1L);
+
+        boolean recovered = fixture.recover(StageUnitRule.CAVALRY_ONLY,
+                START + Duration.ofSeconds(60).toMillis(), new LinkedHashSet<>());
+
+        assertThat(recovered).isFalse();
+        assertThat(fixture.requestTimes).isEmpty();
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 零部署上限或零目标兵数均不做无收益治疗")
+    void fixtureStageTreatmentSkipsZeroDeploymentCapacity() {
+        TreatmentFixture noCap = fixtureStageTreatment(1L);
+        noCap.troopCap = 0L;
+        TreatmentFixture noTarget = fixtureStageTreatment(1L, 0L);
+
+        for (TreatmentFixture fixture : List.of(noCap, noTarget)) {
+            assertThat(fixture.recover(StageUnitRule.NONE,
+                    START + Duration.ofSeconds(60).toMillis(), new LinkedHashSet<>())).isFalse();
+            assertThat(fixture.requestTimes).isEmpty();
+            assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+        }
+    }
+
+    @Test
+    @DisplayName("G01 fixture 治疗操作和挑战共需三十秒且截止等号可执行")
+    void fixtureStageTreatmentRetainsExactChallengeReserve() {
+        TreatmentFixture tooTight = fixtureStageTreatment(1L);
+        TreatmentFixture exact = fixtureStageTreatment(1L);
+
+        tooTight.scenario.challengeStagesWithinBudget(tooTight.account, START + Duration.ofSeconds(29).toMillis());
+        exact.scenario.challengeStagesWithinBudget(exact.account, START + Duration.ofSeconds(30).toMillis());
+
+        assertThat(tooTight.requestTimes).isEmpty();
+        assertThat(tooTight.challengeTimes).isEmpty();
+        assertThat(tooTight.scenario.clock.nowMillis()).isEqualTo(START);
+        assertThat(exact.requestTimes).containsExactly(START);
+        assertThat(exact.challengeTimes).containsExactly(START + GROWTH_INTERACTION_MILLIS);
+        assertThat(exact.scenario.clock.nowMillis()).isEqualTo(START + Duration.ofSeconds(30).toMillis());
+    }
+
+    @Test
+    @DisplayName("G01 fixture 五百五十五秒窗口拒绝二百三十名全院伤兵")
+    void fixtureStageTreatmentSkipsOversizedHospitalForRemainingWindow() {
+        TreatmentFixture fixture = fixtureStageTreatment(230L);
+
+        fixture.scenario.challengeStagesWithinBudget(fixture.account, START + Duration.ofSeconds(555).toMillis());
+
+        assertThat(fixture.requestTimes).isEmpty();
+        assertThat(fixture.challengeTimes).isEmpty();
+        assertThat(fixture.balance("IRON")).isEqualTo(100_000L);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 已有治疗晚于挑战预留边界时不越界等候")
+    void fixtureStageTreatmentSkipsExistingQueueBeyondReserve() {
+        TreatmentFixture fixture = fixtureStageTreatment(1L);
+        fixture.finishAt = START + Duration.ofSeconds(46).toMillis();
+
+        fixture.scenario.challengeStagesWithinBudget(fixture.account, START + Duration.ofSeconds(60).toMillis());
+
+        assertThat(fixture.requestTimes).isEmpty();
+        assertThat(fixture.challengeTimes).isEmpty();
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+        assertThat(fixture.finishAt).isEqualTo(START + Duration.ofSeconds(46).toMillis());
+    }
+
+    @Test
+    @DisplayName("G01 fixture 十六次写预算耗尽仍可等候已有真实治疗队列")
+    void fixtureStageTreatmentWaitsExistingQueueWithoutNewWriteBudget() {
+        TreatmentFixture fixture = fixtureStageTreatment(1L);
+        fixture.account.growthActions = MAX_GROWTH_ACTIONS_PER_SESSION;
+        fixture.finishAt = START + Duration.ofSeconds(45).toMillis();
+
+        fixture.scenario.challengeStagesWithinBudget(fixture.account, START + Duration.ofSeconds(60).toMillis());
+
+        assertThat(fixture.requestTimes).isEmpty();
+        assertThat(fixture.challengeTimes).containsExactly(START + Duration.ofSeconds(45).toMillis());
+        assertThat(fixture.account.growthActions).isEqualTo(MAX_GROWTH_ACTIONS_PER_SESSION);
+        assertThat(fixture.balance("IRON")).isEqualTo(100_000L);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + Duration.ofSeconds(60).toMillis());
+    }
+
+    @Test
+    @DisplayName("G01 fixture 十六次写预算耗尽不再新建治疗队列")
+    void fixtureStageTreatmentHonorsExhaustedNewWriteBudget() {
+        TreatmentFixture fixture = fixtureStageTreatment(1L);
+        fixture.account.growthActions = MAX_GROWTH_ACTIONS_PER_SESSION;
+
+        fixture.scenario.challengeStagesWithinBudget(fixture.account, START + Duration.ofSeconds(60).toMillis());
+
+        assertThat(fixture.requestTimes).isEmpty();
+        assertThat(fixture.challengeTimes).isEmpty();
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 实际铁不足时不请求且无关木材变化不重开同签名")
+    void fixtureStageTreatmentSkipsInsufficientActualCostBalances() {
+        TreatmentFixture fixture = fixtureStageTreatment(1L);
+        fixture.putBalance("IRON", 8L);
+        Set<String> attempted = new LinkedHashSet<>();
+
+        assertThat(fixture.recover(StageUnitRule.NONE, START + Duration.ofSeconds(60).toMillis(), attempted)).isFalse();
+        fixture.putBalance("WOOD", 999L);
+        assertThat(fixture.recover(StageUnitRule.NONE, START + Duration.ofSeconds(60).toMillis(), attempted)).isFalse();
+
+        assertThat(fixture.requestTimes).isEmpty();
+        assertThat(attempted).hasSize(1);
+        assertThat(fixture.balance("IRON")).isEqualTo(8L);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 资源拒绝同伤兵余额签名最多请求一次且不保留扣费")
+    void fixtureStageTreatmentBoundsRepeatedResourceRejection() {
+        TreatmentFixture fixture = fixtureStageTreatment(1L);
+        fixture.rejectResources = true;
+        Set<String> attempted = new LinkedHashSet<>();
+
+        assertThat(fixture.recover(StageUnitRule.NONE, START + Duration.ofSeconds(60).toMillis(), attempted)).isFalse();
+        assertThat(fixture.recover(StageUnitRule.NONE, START + Duration.ofSeconds(60).toMillis(), attempted)).isFalse();
+
+        assertThat(fixture.requestTimes).containsExactly(START);
+        assertThat(attempted).hasSize(1);
+        assertThat(fixture.account.growthActions).isEqualTo(1);
+        assertThat(fixture.balance("IRON")).isEqualTo(100_000L);
+        assertThat(fixture.balance("GRAIN")).isEqualTo(100_000L);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + GROWTH_INTERACTION_MILLIS);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 已过期未结算时间戳不形成无进展等待")
+    void fixtureStageTreatmentRejectsStaleQueueWithoutClockProgress() {
+        TreatmentFixture fixture = fixtureStageTreatment(1L);
+        fixture.finishAt = START;
+        fixture.collectAtDue = false;
+
+        fixture.scenario.challengeStagesWithinBudget(fixture.account, START + Duration.ofSeconds(60).toMillis());
+
+        assertThat(fixture.requestTimes).isEmpty();
+        assertThat(fixture.challengeTimes).isEmpty();
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 到期回读没有合法兵时有限退出")
+    void fixtureStageTreatmentStopsWhenDueQueueReturnsNoTroops() {
+        TreatmentFixture fixture = fixtureStageTreatment(1L);
+        fixture.finishAt = START + Duration.ofSeconds(10).toMillis();
+        fixture.discardAtDue = true;
+
+        fixture.scenario.challengeStagesWithinBudget(fixture.account, START + Duration.ofSeconds(60).toMillis());
+
+        assertThat(fixture.requestTimes).isEmpty();
+        assertThat(fixture.challengeTimes).isEmpty();
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + Duration.ofSeconds(10).toMillis());
+    }
+
+    @Test
+    @DisplayName("G01 fixture 已接受扣费却无队列无归兵时同伤兵只尝试一次")
+    void fixtureStageTreatmentStopsAfterAcceptedButStalledReadback() {
+        TreatmentFixture fixture = fixtureStageTreatment(1L);
+        fixture.keepWoundsAtDue = true;
+        Set<String> attempted = new LinkedHashSet<>();
+
+        assertThat(fixture.recover(StageUnitRule.NONE, START + Duration.ofSeconds(60).toMillis(), attempted)).isFalse();
+        assertThat(fixture.recover(StageUnitRule.NONE, START + Duration.ofSeconds(60).toMillis(), attempted)).isFalse();
+
+        assertThat(fixture.requestTimes).containsExactly(START);
+        assertThat(fixture.balance("IRON")).isEqualTo(99_991L);
+        assertThat(fixture.wounded).isEqualTo(1L);
+        assertThat(fixture.finishAt).isNull();
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + GROWTH_INTERACTION_MILLIS);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 治疗回执虚报扣费会在时间推进前被真实余额断言拦下")
+    void fixtureStageTreatmentRejectsReceiptWithoutActualWalletDebit() {
+        TreatmentFixture fixture = fixtureStageTreatment(1L);
+        fixture.applyDebit = false;
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> fixture.recover(
+                StageUnitRule.NONE, START + Duration.ofSeconds(60).toMillis(), new LinkedHashSet<>()))
+                .isInstanceOf(AssertionError.class).hasMessageContaining("exact treatment debit");
+
+        assertThat(fixture.requestTimes).containsExactly(START);
+        assertThat(fixture.balance("IRON")).isEqualTo(100_000L);
+        assertThat(fixture.account.growthActions).isZero();
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 实际治疗回执比预估晚时保留扣费与队列且不越界等待")
+    void fixtureStageTreatmentKeepsLateReceiptWithoutCrossingDeadline() {
+        TreatmentFixture fixture = fixtureStageTreatment(1L);
+        fixture.receiptDelayMillis = Duration.ofSeconds(60).toMillis();
+
+        fixture.scenario.challengeStagesWithinBudget(fixture.account, START + Duration.ofSeconds(60).toMillis());
+
+        assertThat(fixture.requestTimes).containsExactly(START);
+        assertThat(fixture.challengeTimes).isEmpty();
+        assertThat(fixture.balance("IRON")).isEqualTo(99_991L);
+        assertThat(fixture.finishAt).isEqualTo(START + Duration.ofSeconds(66).toMillis());
+        assertThat(fixture.account.declaredCosts.get("treat")).isEqualTo(Map.of("IRON", 9L, "GRAIN", 6L));
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + GROWTH_INTERACTION_MILLIS);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 治疗费用先按各兵种舍入再合并并保留零费用资源键")
+    void fixtureStageTreatmentRoundsPerUnitBeforeMergingResources() {
+        List<UnitView> units = List.of(UnitType.INFANTRY, UnitType.CAVALRY).stream().map(type ->
+                new UnitView("fixture-" + type.name(), "夹具兵种", type, 1,
+                        0L, 1L, 0L, null, null, true, null, 1L,
+                        List.of(new ResourceAmount(ResourceType.IRON, 1L)))).toList();
+        var hospital = new com.ironoath.web.dto.generated.HospitalView(800L, 2L, false, null, 0L, 6L, 3_000L);
+        ArmyListResp view = new ArmyListResp(units, 800L, 0L, 0L, 0, 1, hospital, null, START);
+
+        assertThat(stageTreatmentCost(view)).isEqualTo(Map.of("IRON", 0L));
+    }
+
+    private TreatmentFixture fixtureStageTreatment(long wounded) {
+        return fixtureStageTreatment(wounded, STRATEGIES.get(6).troopTarget());
+    }
+
+    private TreatmentFixture fixtureStageTreatment(long wounded, long troopTarget) {
+        G01ProductionReachabilityTest scenario = org.mockito.Mockito.spy(fixtureSchedulingScenario());
+        org.mockito.Mockito.doReturn(true).when(scenario).usesStageTreatmentRecovery();
+        Strategy original = STRATEGIES.get(6);
+        Strategy strategy = new Strategy(original.name(), original.weekdays(), original.minutes(), original.cityTarget(),
+                troopTarget, original.monsterTarget(), original.huntsPerSession(), original.cooperative(), original.buyIron());
+        TreatmentFixture fixture = new TreatmentFixture(scenario, strategy, wounded);
+        fixtureStageWaitList(scenario, fixture.account);
+        return fixture;
+    }
+
+    private static final class TreatmentFixture {
+        private final G01ProductionReachabilityTest scenario;
+        private final Account account;
+        private final PlayerSave wallet;
+        private final List<Long> requestTimes = new ArrayList<>();
+        private final List<Long> challengeTimes = new ArrayList<>();
+        private long wounded;
+        private long available;
+        private long troopCap = 800L;
+        private Long finishAt;
+        private long receiptDelayMillis;
+        private boolean collectAtDue = true;
+        private boolean discardAtDue;
+        private boolean keepWoundsAtDue;
+        private boolean rejectResources;
+        private boolean applyDebit = true;
+
+        private TreatmentFixture(G01ProductionReachabilityTest scenario, Strategy strategy, long wounded) {
+            // Isolated service doubles and a real in-memory wallet prove scheduling and debit assertions only.
+            // The separate seven-day production-service experiment supplies reachability evidence.
+            this.scenario = scenario;
+            this.account = new Account(strategy, "fixture-stage-treatment", "fixture-device");
+            this.account.marchHeroes = List.of("fixture-hero");
+            this.wounded = wounded;
+            this.wallet = PlayerSave.createNew(account.uid, "fixture-device", "治疗调度夹具", 0,
+                    scenario.clock.nowMillis(), 1,
+                    Map.of("IRON", new com.ironoath.core.player.PlayerResourceState(
+                                    100_000L, 1_000_000L, 0L, 0L, scenario.clock.nowMillis()),
+                            "GRAIN", new com.ironoath.core.player.PlayerResourceState(
+                                    100_000L, 1_000_000L, 0L, 0L, scenario.clock.nowMillis()),
+                            "WOOD", new com.ironoath.core.player.PlayerResourceState(
+                                    0L, 1_000_000L, 0L, 0L, scenario.clock.nowMillis())),
+                    com.ironoath.core.player.PlayerPower.zero(), null);
+            org.mockito.Mockito.when(scenario.players.findByPlayerId(account.uid)).thenReturn(java.util.Optional.of(wallet));
+            org.mockito.Mockito.when(scenario.army.list(account.uid)).thenAnswer(invocation -> view());
+            org.mockito.Mockito.when(scenario.army.treat(org.mockito.ArgumentMatchers.eq(account.uid),
+                    org.mockito.ArgumentMatchers.any(TreatReq.class))).thenAnswer(invocation -> treat());
+            org.mockito.Mockito.doAnswer(invocation -> {
+                challengeTimes.add(scenario.clock.nowMillis());
+                return false;
+            }).when(scenario).verifyStageChallenge(org.mockito.ArgumentMatchers.same(account),
+                    org.mockito.ArgumentMatchers.any(StageCfg.class), org.mockito.ArgumentMatchers.anyList(),
+                    org.mockito.ArgumentMatchers.any(ArmyListResp.class));
+        }
+
+        private long balance(String resource) {
+            return wallet.resources().get(resource).current();
+        }
+
+        private void putBalance(String resource, long value) {
+            wallet.putResource(resource, new com.ironoath.core.player.PlayerResourceState(
+                    value, 1_000_000L, 0L, 0L, scenario.clock.nowMillis()));
+        }
+
+        private ArmyListResp view() {
+            long now = scenario.clock.nowMillis();
+            if (finishAt != null && finishAt <= now && collectAtDue) {
+                if (!keepWoundsAtDue) {
+                    if (!discardAtDue) available += wounded;
+                    wounded = 0L;
+                }
+                finishAt = null;
+            }
+            UnitView unit = new UnitView("unit_infantry_t1", "夹具步兵", UnitType.INFANTRY, 1,
+                    available, wounded, 0L, null, null, true, null, 1L,
+                    List.of(new ResourceAmount(ResourceType.IRON, 30L), new ResourceAmount(ResourceType.GRAIN, 20L)));
+            var hospital = new com.ironoath.web.dto.generated.HospitalView(800L, wounded, finishAt != null,
+                    finishAt, finishAt == null ? 0L : Math.max(0L, (finishAt - now + 999L) / 1_000L), 6L, 3_000L);
+            return new ArmyListResp(List.of(unit), troopCap, available, 0L, 0, 1, hospital, null, now);
+        }
+
+        private com.ironoath.web.dto.generated.TreatResp treat() {
+            long now = scenario.clock.nowMillis();
+            requestTimes.add(now);
+            if (rejectResources) throw new BizException(ErrorCode.RESOURCE_NOT_ENOUGH, "fixture rejects current settled balance");
+            // The two exact integer costs are independent fixture expectations for 30/20 at ratio 0.3.
+            long iron = wounded * 9L;
+            long grain = wounded * 6L;
+            if (applyDebit) {
+                putBalance("IRON", balance("IRON") - iron);
+                putBalance("GRAIN", balance("GRAIN") - grain);
+            }
+            finishAt = now + wounded * 6_000L + receiptDelayMillis;
+            return new com.ironoath.web.dto.generated.TreatResp(wounded, true, finishAt,
+                    (finishAt - now + 999L) / 1_000L,
+                    List.of(new ResourceAmount(ResourceType.IRON, iron), new ResourceAmount(ResourceType.GRAIN, grain)),
+                    List.of(), now);
+        }
+
+        private boolean recover(StageUnitRule rule, long deadline, Set<String> attempted) {
+            return scenario.recoverStageTroopsWithinBudget(account, rule, view(), deadline, attempted);
+        }
+    }
+
     private static long sessionOffsetMillis(Strategy strategy) {
         int slot = STRATEGIES.indexOf(strategy);
         assertThat(slot).as("a scheduled strategy must be declared").isGreaterThanOrEqualTo(0);
@@ -1411,6 +1805,7 @@ class G01ProductionReachabilityTest {
         List<StageCfg> required = sevenDayStages();
         Map<String, Integer> attempted = new LinkedHashMap<>();
         Set<String> unavailableStages = new LinkedHashSet<>();
+        Set<String> attemptedTreatments = new LinkedHashSet<>();
         for (int attempt = 0; attempt < MAX_STAGE_ATTEMPTS_PER_SESSION; attempt++) {
             if (clock.nowMillis() + STAGE_INTERACTION_MILLIS > deadline) {
                 block(account, "stage-time", "reserved interaction budget exhausted at " + clock.nowMillis());
@@ -1447,6 +1842,7 @@ class G01ProductionReachabilityTest {
                 units = selectMarchUnits(legal, Math.min(account.strategy.troopTarget(), available.troopCap()))
                         .stream().map(row -> new StageUnit(row.unitId(), row.count())).toList();
                 if (!units.isEmpty()) break;
+                if (recoverStageTroopsWithinBudget(account, rule, available, deadline, attemptedTreatments)) continue;
                 long now = clock.nowMillis();
                 Long nextDue = marches.findByPlayerId(account.uid).stream()
                         .filter(march -> march.status() == March.Status.MARCHING
@@ -1478,6 +1874,119 @@ class G01ProductionReachabilityTest {
             equipEarnedChapterItems(account);
         }
         block(account, "stage-attempts", "declared per-session maximum reached");
+    }
+
+    private boolean stageTreatmentRecoveryEnabled(Account account) {
+        return usesStageTreatmentRecovery() && PRIORITY_RESEARCH_STRATEGY.equals(account.strategy.name());
+    }
+
+    private boolean recoverStageTroopsWithinBudget(Account account, StageUnitRule rule, ArmyListResp beforeView,
+            long deadline, Set<String> attemptedTreatments) {
+        if (!stageTreatmentRecoveryEnabled(account)
+                || Math.min(account.strategy.troopTarget(), beforeView.troopCap()) <= 0L) return false;
+        long legalBefore = legalStageTroops(beforeView, rule, false);
+        if (legalBefore > 0L || legalStageTroops(beforeView, rule, true) <= 0L) return false;
+        String woundSignature = stageTreatmentWounds(beforeView);
+        if (attemptedTreatments.contains("stalled/" + woundSignature)) return false;
+        long now = clock.nowMillis();
+        long lastReadyAt = deadline - STAGE_INTERACTION_MILLIS;
+        var hospital = beforeView.hospital();
+        Long finishAt = hospital.treatFinishAt();
+        boolean requested = false;
+        if (hospital.treating()) {
+            if (finishAt == null || finishAt <= now || finishAt > lastReadyAt) return false;
+        } else {
+            if (!growthActionAvailable(account, lastReadyAt) || hospital.used() <= 0L) return false;
+            long perWoundedMillis = Math.multiplyExact(hospital.treatSecondsPerWounded(), 1_000L);
+            if (perWoundedMillis <= 0L || hospital.used() > (lastReadyAt - now) / perWoundedMillis) {
+                block(account, "stage-treat-time", "whole-hospital treatment cannot retain the original challenge reserve");
+                return false;
+            }
+            long predictedFinish = Math.addExact(now, Math.multiplyExact(hospital.used(), perWoundedMillis));
+            if (Math.max(now + GROWTH_INTERACTION_MILLIS, predictedFinish) > lastReadyAt) return false;
+            Map<String, Long> expectedCost = stageTreatmentCost(beforeView);
+            Map<String, Long> balanceBefore = assets(account);
+            Map<String, Long> costBalances = new LinkedHashMap<>();
+            expectedCost.keySet().forEach(resource -> costBalances.put(resource, balanceBefore.getOrDefault(resource, 0L)));
+            String signature = woundSignature + "/" + costBalances;
+            if (!attemptedTreatments.add(signature)) return false;
+            if (expectedCost.entrySet().stream()
+                    .anyMatch(cost -> balanceBefore.getOrDefault(cost.getKey(), 0L) < cost.getValue())) {
+                block(account, "stage-treat-resources", "actual settled resources cannot afford whole-hospital treatment");
+                return false;
+            }
+            try {
+                var treated = audit(account, "cost:stage-treat", () -> army.treat(account.uid, new TreatReq(rid())));
+                assertThat(treated.woundedCount()).as("treatment uses the observed complete hospital").isEqualTo(hospital.used());
+                assertThat(treated.serverNow()).as("treatment uses the current production clock").isEqualTo(now);
+                assertThat(treated.treating()).isTrue();
+                assertThat(treated.treatFinishAt()).isNotNull().isGreaterThan(now);
+                assertThat(amountMap(treated.cost())).as("treatment preserves per-unit production rounding").isEqualTo(expectedCost);
+                Map<String, Long> balanceAfter = assets(account);
+                Set<String> resources = new LinkedHashSet<>(balanceBefore.keySet());
+                resources.addAll(balanceAfter.keySet());
+                resources.addAll(expectedCost.keySet());
+                for (String resource : resources) {
+                    assertThat(balanceBefore.getOrDefault(resource, 0L) - balanceAfter.getOrDefault(resource, 0L))
+                            .as("exact treatment debit before time advances for " + resource)
+                            .isEqualTo(expectedCost.getOrDefault(resource, 0L));
+                }
+                account.declaredCosts.merge("treat", expectedCost, G01ProductionReachabilityTest::sumAmounts);
+                finishAt = treated.treatFinishAt();
+                requested = true;
+            } catch (BizException rejected) {
+                if (rejected.errorCode() != ErrorCode.RESOURCE_NOT_ENOUGH
+                        && rejected.errorCode() != ErrorCode.CITY_RESOURCE_LOW) throw rejected;
+                assertThat(assets(account)).as("rejected treatment cannot retain a resource debit").isEqualTo(balanceBefore);
+                block(account, "stage-treat-resources", rejected.detail());
+                finishAt = null;
+            }
+            // Every actual request, including a resource rejection, has a bounded interaction cost.
+            finishGrowthAction(account);
+        }
+        if (finishAt != null && finishAt > clock.nowMillis() && finishAt <= lastReadyAt) {
+            event("stage-await-treatment", fields("strategy", account.strategy.name(), "nextDue", finishAt,
+                    "deadline", deadline, "requestedInThisWindow", requested));
+            advanceAndSettle(account, finishAt);
+        }
+        // A late receipt keeps its real debit and queue. Never wait beyond the original reserve.
+        ArmyListResp afterView = audit(account, "stage:treatment-readback", () -> army.list(account.uid));
+        long legalAfter = legalStageTroops(afterView, rule, false);
+        if (legalAfter <= legalBefore && !afterView.hospital().treating() && (requested || hospital.treating())) {
+            // An accepted or already-running treatment with no queue and no returned legal troops must not be paid again.
+            attemptedTreatments.add("stalled/" + stageTreatmentWounds(afterView));
+        }
+        event("stage-treatment-recovery", fields("strategy", account.strategy.name(), "rule", rule,
+                "requestedInThisWindow", requested, "legalBefore", legalBefore, "legalAfter", legalAfter,
+                "woundedBefore", hospital.used(), "woundedAfter", afterView.hospital().used(),
+                "finishAt", finishAt, "deadline", deadline));
+        return legalAfter > legalBefore;
+    }
+
+    private static String stageTreatmentWounds(ArmyListResp view) {
+        return view.units().stream().filter(row -> row.wounded() > 0L)
+                .map(row -> row.unitId() + "=" + row.wounded()).sorted().toList().toString();
+    }
+
+    private static long legalStageTroops(ArmyListResp view, StageUnitRule rule, boolean wounded) {
+        return view.units().stream().filter(row -> rule.allows(UnitKind.valueOf(row.type().name())))
+                .mapToLong(row -> wounded ? row.wounded() : row.count()).sum();
+    }
+
+    private static Map<String, Long> stageTreatmentCost(ArmyListResp view) {
+        Map<String, Long> result = new LinkedHashMap<>();
+        for (UnitView unit : view.units()) {
+            if (unit.wounded() <= 0L) continue;
+            for (ResourceAmount price : unit.trainCost()) {
+                if (price.amount() <= 0L) continue;
+                long base = Math.multiplyExact(price.amount(), unit.wounded());
+                long cost = com.ironoath.common.num.FixedPoint.round(com.ironoath.common.num.FixedPoint.mul(
+                        com.ironoath.common.num.FixedPoint.of(base), view.hospital().treatCostRatio()));
+                result.merge(price.type().name(), cost, Math::addExact);
+            }
+        }
+        assertThat(result).as("positive production wounds have configured treatment costs").isNotEmpty();
+        return result;
     }
 
     boolean verifyStageChallenge(Account account, StageCfg config, List<StageUnit> units, ArmyListResp armyView) {

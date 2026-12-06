@@ -9536,3 +9536,6 @@ TEST_EXIT=0
 
 
 | #2665 同SHA双CI终态 | 本格证据原子提交，绑定已推送1285185e三提交 | selfhosted及build两run实际success，verify/probes成功，selfhosted客户端1676和工具603全过；监视502及日志超时照实保留 | D:/tmp/ironoath-b09-stage-push-20261206-01/ci-terminal-summary.actual.json与六份带SHA证据，远端精确1285185e38f0b436cd9ca77fbefb8f738793d1ad | 微信与网页产物静态门内部SKIPPED；托管测试数量未独立提取；此结论不覆盖未提交治疗候选及自然装备首强 |
+
+
+| #2666 有界关卡治疗接线及严格目标反证 | 本格原子提交新增IT、父类fixture/恢复接线与DEVELOPMENT | 接线有效RED3/3至GREEN3/0，全18/0，停滞RED1/1至GREEN1/0；七日62总61通过1严格目标失败，Maven及wrapper1，零错误跳过；本轮check0 | treatment-v3/runtime-fixture-independent-review-01与seven-day-independent-review-01双独审；源码SHA d3f66bc97015f0007dbc63c80aff5c7839e2e3f4a1979b088df0de2e3564b0fa，七日15728事件46会话，原始首红不改 | day7三星0/6/9/9/10/9/10未达30；新增恢复实际0请求，time28/resources1；普通治疗费用与守恒已独审。夹具成功不替代真实七日成功恢复，无种子成对对照，不将跨轮差异归因治疗；180日新源码尚未重跑，继续合法调度核验 |

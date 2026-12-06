@@ -468,7 +468,7 @@ B09子类以覆盖方法固定严格开关。第7日逐关状态和目标结果�
 
 科技优先实验新增第七档 `squad-tech-priority`，保留原六档相对实验日起点的 0、4、8、12、16、20 小时偏移。第七档在 22 小时开始，持续 90 分钟，普通总三抽，每会话最多八次研究请求，每次预留完整十五秒操作。研究优先集合先补低等级，同级按训练速度、单位攻击、单位防御、医院容量排序，受阻时继续读取普通可研项。余额、学院、配置费用和真实队列均经生产 `TechAppService`，队列超过会话截止时保留到下一会话。
 
-该策略的十五条 fixture 使用显式 mock 资源与科技服务，只验证有界调度。正式实验以普通新号的生产初始化和同钟结算、扣费回执为据，记录研究候选、费用、开始与完成时刻及回读等级。增加共享有限世界中的一个账号会影响后续可用目标，单次输出不用于归因改善幅度。本轮严格入口实际执行 44 项，含新增三项策略隔离 fixture。每次执行均须读取本轮 XML 的实际数量及失败、错误、跳过数，原七日目标继续适用。
+该策略的十五条 fixture 使用显式 mock 资源与科技服务，只验证有界调度。正式实验以普通新号的生产初始化和同钟结算、扣费回执为据，记录研究候选、费用、开始与完成时刻及回读等级。增加共享有限世界中的一个账号会影响后续可用目标，单次输出不用于归因改善幅度。当前严格入口包含 62 项测试，涵盖三项组合策略隔离 fixture 和十八项治疗恢复 fixture。每次执行均须读取本轮 XML 的实际数量及失败、错误、跳过数，原七日目标继续适用。
 
 `B09TechEarnedSevenDayReachabilityIT` 为独立七日组合实验。它仅对第七档接入成熟成长档已有的免费战令、邮件、资源箱、建造令、章节装备和有限余额抽取能力，沿用各项真实费用、动作次数及会话截止。原 G01 与原 B09 的七档策略和 180 日窗口继续作为原始对照。组合实验固定观察 7 日，要求同一项 30 关累计三星目标，不能通过参数关闭。`experiment`、`summary` 和账号画像另写 `policyVariant=tech-earned-seven-day-v1` 与 `observationDays=7`。运行前一并保存新 IT 源码字节及 SHA256。
 
@@ -479,6 +479,16 @@ mvn -f server/pom.xml -pl game-web -am -Dtest=B09TechEarnedSevenDayReachabilityI
 ```
 
 组合实验的通过或失败只适用于声明的有限策略与输入，分别读取七档账号画像、实际费用、逐关目标及本次 JUnit。免费能力接线 fixture 单独标记为 fixture，不代替生产服务七日目标。不同策略版本的既有读数需保留各自标识。
+
+`B09TechEarnedTreatmentSevenDayReachabilityIT` 在同一生产服务实验与测试时钟上，单独启用 `tech-earned-treatment-seven-day-v1`。第七档没有合法可部署兵且有合法伤兵时，可按真实全院费用和队列治疗。新治疗占用现有十六次成长写预算中的一次和十五秒交互，治疗完成后还须保留十五秒关卡挑战。已有队列仅在 finishAt 不晚于原截止减十五秒时等待，实际回执过晚时保留扣费及队列并停止等待。原 G01、B09 与组合实验的新增关卡治疗恢复开关默认关闭，既有日常治疗流程继续适用。
+
+费用按生产逐兵种舍入后合并，保留舍入为零的资源键，并在时间推进前核验精确钱包差额。资源拒绝按伤兵与费用相关余额去重。已受理治疗结束后既无归兵也无队列时，同窗口禁止再次对同一伤兵付费。十八项显式 fixture 覆盖预算等号、已有队列、实际余额、零费用键、迟到回执与停滞保护，生产服务七日目标继续单独验收。
+
+```bash
+source scripts/env.sh
+REVISION="$(git rev-parse HEAD)"
+mvn -f server/pom.xml -pl game-web -am -Dtest=B09TechEarnedTreatmentSevenDayReachabilityIT -Dsurefire.failIfNoSpecifiedTests=false "-Dironoath.g01.revision=$REVISION" -Dironoath.g01.evidenceDir=D:/tmp/ironoath-b09-tech-earned-treatment-seven-day/timeline test
+```
 
 当前只配置Surefire，默认 `mvn test` 发现G01，`*IT`须显式指定，`mvn verify`也不会自动补跑。`surefire.failIfNoSpecifiedTests=false`服务于reactor前置模块，也可能掩盖拼错目标名，所以必须读取本次game-web中对应类的JUnit XML，确认tests大于0、skipped为0及`recordsReachabilityThroughProductionServicesWithoutGrantingFixtureAssets`实际存在，并核对本次revision、evidenceDir、父类与所选入口的源码SHA256清单及timeline的runId、配置指纹和连续事件数。读取旧报告或其他suite不算执行。普通门禁、G01观测、B09专项分别记录实际结果，专项未执行或失败都不能宣称七日目标通过。
 
