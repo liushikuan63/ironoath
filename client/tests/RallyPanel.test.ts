@@ -119,3 +119,28 @@ test('多支集结一次全出来，顺序按服务端给的来', () => {
   assert.equal(view.rows[1]?.scopeText, '联盟集结')
   assert.equal(view.emptyText, null)
 })
+
+test('未知集结范围保留列表各行和原动作，只把范围标签回退成中文', () => {
+  const scope = 'FUTURE_SCOPE' as RallyView['scope']
+  assert.equal(scopeLabel(scope), '未知集结范围')
+  const rallies = [
+    rally({ rallyId: 'future-join', scope }),
+    rally({ rallyId: 'future-quit', scope, members: ['P-leader', ME] }),
+    rally({ rallyId: 'future-cancel', scope, initiatorId: ME, members: [ME] }),
+    rally({ rallyId: 'future-full', scope, joinedCount: 10, maxMembers: 10 }),
+  ]
+  const panel = buildRallyPanel({ rallies, serverNow: NOW }, ME)
+  assert.equal(panel.rows.length, 4)
+  assert.deepEqual(panel.rows.map(row => row.rallyId), rallies.map(item => item.rallyId))
+  assert.deepEqual(panel.rows.map(row => row.scopeText), Array(4).fill('未知集结范围'))
+  assert.deepEqual(panel.rows.map(row => row.action), ['join', 'quit', 'cancel', null])
+  assert.deepEqual(panel.rows.map(row => actionPath(row.action)), [
+    '/rally/join', '/rally/quit', '/rally/cancel', null,
+  ])
+  assert.equal(panel.rows[3]?.blockedReason, '已满 10 人')
+  assert.equal(panel.rows[0]?.targetText, '目标：野外怪 (433,95)')
+  assert.equal(panel.rows[0]?.partyText, '已加入 3/10 人 · 兵力 12400')
+  assert.equal(panel.rows[0]?.remainText, '准备还剩 2 分 35 秒')
+  assert.deepEqual(rallies.map(item => item.scope), Array(4).fill(scope))
+  assert.doesNotMatch(panel.rows.map(row => row.scopeText).join(' '), /FUTURE_SCOPE/)
+})

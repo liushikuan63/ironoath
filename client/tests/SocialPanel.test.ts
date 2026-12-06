@@ -19,8 +19,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   buildAllianceSection, buildEventRow, buildHelpRow, buildSocialPanel, buildSquadSection,
-  canDo, capHint, channelText, eventTypeText, rallyText, speedupText,
+  allianceRoleText, canDo, capHint, channelText, eventTypeText, rallyText, speedupText,
 } from '../assets/scripts/game/social/SocialPanel'
+import { buildChatPanel } from '../assets/scripts/game/social/ChatPanel'
+import { roleChoices } from '../assets/scripts/game/social/AllianceRoles'
+import type { ChatViewInput } from '../assets/scripts/game/social/ChatPanel'
 import type {
   AllianceMember, AllianceView, HelpRequestView, SocialEventView, SocialSummaryResp, SquadMember, SquadView,
 } from '../assets/scripts/net/generated/SocialProtocol'
@@ -337,4 +340,75 @@ test('空汇总也能组装（刚建号、什么都没加入）', () => {
 
 test('国家 id 下发时才显示国家区块（B13 接入前恒为 null）', () => {
   assert.equal(buildSocialPanel(summary({ nationId: 'n1' }), [], [], 0, 0).nationText, '国家 n1')
+})
+
+test('未知频道显示中文回退，聊天组装仍保留原频道、消息与发送资格', () => {
+  const channel = 'FUTURE_CHANNEL' as ChatViewInput['channel']
+  assert.equal(channelText(channel), '未知频道')
+  const input: ChatViewInput = {
+    channel, peerId: null, messages: [], events: [], myPlayerId: 'me',
+    peerNames: new Map<string, string>(), offsetMs: 0, localNow: 10_000,
+    sentSeq: 3, notice: null, blockedCount: 0, friends: [], page: 0, hasMoreOlder: false,
+  }
+  const empty = buildChatPanel(input)
+  assert.equal(empty.channel, channel, '发送仍使用原频道值')
+  assert.equal(empty.canSend, true, '频道资格继续由服务端裁决')
+  assert.equal(empty.mode, 'messages')
+  assert.equal(empty.hintText, '未知频道')
+  assert.match(empty.emptyText ?? '', /未知频道/)
+  assert.deepEqual(empty.channelTabs.map(tab => [tab.key, tab.text]), [
+    ['WORLD', '世界'], ['ALLIANCE', '联盟'], ['SQUAD', '小队'], ['PRIVATE', '私聊'],
+  ])
+  assert.equal(empty.channelTabs.length, 4)
+  assert.doesNotMatch(`${empty.hintText} ${empty.emptyText}`, /FUTURE_CHANNEL/)
+
+  const messages = [
+    { messageId: 'future-1', channel, senderId: 'other', senderName: '张三', content: '第一条', sentAt: 100 },
+    { messageId: 'future-2', channel, senderId: 'me', senderName: '我自己', content: '第二条', sentAt: 200 },
+  ]
+  const populated = buildChatPanel({ ...input, messages })
+  assert.equal(populated.channel, channel)
+  assert.equal(populated.totalMessages, 2)
+  assert.deepEqual(populated.messages.map(row => [row.messageId, row.content]), [
+    ['future-1', '第一条'], ['future-2', '第二条'],
+  ])
+  assert.equal(input.channel, channel)
+  assert.deepEqual(messages.map(message => message.channel), [channel, channel])
+})
+
+test('未知联盟职位在自己与成员行显示中文，成员原职位和权限列表保持原值', () => {
+  const role = 'FUTURE_ROLE' as AllianceMember['role']
+  const members = [allianceMember('future', { role }), allianceMember('known', { role: 'ELDER' })]
+  const panel = buildSocialPanel(summary({ alliance: alliance({ myRole: role }) }),
+    [help()], members, 0, 10_000)
+  assert.equal(allianceRoleText(role), '未知职位')
+  assert.equal(panel.alliance.myRoleText, '未知职位')
+  assert.equal(panel.alliance.members.length, 2)
+  assert.deepEqual(panel.alliance.members.map(member => member.id), ['future', 'known'])
+  assert.deepEqual(panel.alliance.members.map(member => member.roleText), ['未知职位', '长老'])
+  assert.deepEqual(panel.alliance.members.map(member => member.role), [role, 'ELDER'])
+  assert.equal(panel.alliance.members[0]?.name, '盟友future')
+  assert.equal(panel.alliance.members[0]?.powerText, '战力 5000')
+  assert.equal(panel.alliance.members[0]?.contributionText, '贡献 60')
+  assert.deepEqual(panel.alliance.donateTiersAvailable, [1, 2])
+  assert.equal(panel.helpRows.length, 1)
+  assert.doesNotMatch(JSON.stringify([
+    panel.alliance.myRoleText, ...panel.alliance.members.map(member => member.roleText),
+  ]), /FUTURE_ROLE/)
+  assert.equal(members[0]?.role, role)
+  assert.equal(canDo(['KICK_MEMBER'], 'KICK_MEMBER'), true)
+  assert.equal(canDo([], 'KICK_MEMBER'), false)
+})
+
+test('四种已知联盟职位与任命候选词、原请求职位和数量保持一致', () => {
+  assert.deepEqual(
+    ['LEADER', 'OFFICER', 'ELDER', 'MEMBER'].map(role => allianceRoleText(role)),
+    ['盟主', '副盟主', '长老', '成员'],
+  )
+  const choices = roleChoices('FUTURE_ROLE')
+  assert.deepEqual(choices.map(choice => [choice.id, choice.label]), [
+    ['OFFICER', '副盟主'], ['ELDER', '长老'], ['MEMBER', '成员'],
+  ])
+  assert.equal(choices.length, 3)
+  assert.deepEqual(choices.map(choice => choice.current), [false, false, false])
 })

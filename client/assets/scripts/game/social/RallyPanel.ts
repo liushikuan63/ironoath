@@ -52,7 +52,7 @@ export interface RallyPanelView {
   readonly noticeText: string | null
 }
 
-/** 发起层级的中文名。表里没有的取值退回枚举名（不显示空白）。 */
+/** 发起层级的中文名。未知范围显示中性中文说明。 */
 export function scopeLabel(scope: RallyView['scope']): string {
   switch (scope) {
     case 'SQUAD':
@@ -62,7 +62,7 @@ export function scopeLabel(scope: RallyView['scope']): string {
     case 'NATION':
       return '国家集结'
     default:
-      return String(scope)
+      return '未知集结范围'
   }
 }
 

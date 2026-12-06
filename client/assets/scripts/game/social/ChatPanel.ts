@@ -475,9 +475,10 @@ export function buildChatPanel(input: ChatViewInput): ChatPanelData {
     // 私聊没选对象时发送在结构上就缺一个必需字段（service 端的 requireChannelKey 会回 10046），
     // 这里不让它发出去；其余频道的资格由服务端裁决，客户端不预判
     canSend: input.channel !== 'PRIVATE' || input.peerId !== null,
+    // 未知回退标签自带“频道”，拼接前去掉这个后缀，避免重复。
     emptyText: conversationsMode
       ? '还没有人给你发过私信'
-      : `还没有${channelText(input.channel)}频道的消息`,
+      : `还没有${channelText(input.channel).replace(/频道$/, '')}频道的消息`,
   }
 }
 

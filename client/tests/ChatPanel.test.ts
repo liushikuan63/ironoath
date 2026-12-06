@@ -22,7 +22,7 @@ import {
   CHAT_LOCAL_HISTORY_FALLBACK_MAX, CHAT_PAGE_ROWS, mergeChatHistory,
   parseSharedReport, SOCIAL_CHAT_RATE_LIMITED,
 } from '../assets/scripts/game/social/ChatPanel'
-import type { ChatMessageView, SocialEventView } from '../assets/scripts/net/generated/SocialProtocol'
+import type { ChatChannel, ChatMessageView, SocialEventView } from '../assets/scripts/net/generated/SocialProtocol'
 
 function message(messageId: string, sentAt: number, overrides: Partial<ChatMessageView> = {}): ChatMessageView {
   return {
@@ -140,6 +140,35 @@ test('页面数据：私聊未选会话画会话列表，选中后画消息，�
   const world = buildChatPanel({ ...base, channel: 'WORLD', peerId: null })
   assert.equal(world.canSend, true)
   assert.equal(world.hintText, '世界频道 · 所有人可见')
+})
+
+test('频道空态：已知频道沿用文案，未知频道只显示一次频道且保留原频道值', () => {
+  const base = {
+    peerId: null, messages: [], events: [], myPlayerId: 'me',
+    peerNames: new Map<string, string>(), offsetMs: 0, localNow: 0, sentSeq: 0, notice: null,
+    blockedCount: 0, friends: [], page: 0, hasMoreOlder: false,
+  }
+  const knownChannels = [
+    ['WORLD', '还没有世界频道的消息'],
+    ['ALLIANCE', '还没有联盟频道的消息'],
+    ['SQUAD', '还没有小队频道的消息'],
+    ['PRIVATE', '还没有人给你发过私信'],
+  ] as const
+  for (const [channel, emptyText] of knownChannels) {
+    const panel = buildChatPanel({ ...base, channel })
+    assert.equal(panel.emptyText, emptyText)
+    assert.equal(panel.channel, channel)
+  }
+  const privateChat = buildChatPanel({ ...base, channel: 'PRIVATE', peerId: 'p1' })
+  assert.equal(privateChat.emptyText, '还没有私聊频道的消息')
+
+  const channel = 'FUTURE_CHANNEL' as ChatChannel
+  const unknown = buildChatPanel({ ...base, channel })
+  assert.equal(unknown.emptyText, '还没有未知频道的消息')
+  assert.equal(unknown.hintText, '未知频道')
+  assert.equal(unknown.channel, channel)
+  assert.deepEqual(unknown.messages, [])
+  assert.equal(unknown.canSend, true)
 })
 
 test('页面数据：notice 进提示行且按告警色画（失败原因是玩家唯一看得见的落点）', () => {

@@ -331,7 +331,7 @@ export function channelText(channel: ChatChannel): string {
     case 'ALLIANCE': return '联盟'
     case 'SQUAD': return '小队'
     case 'PRIVATE': return '私聊'
-    default: return channel
+    default: return '未知频道'
   }
 }
 
@@ -373,7 +373,7 @@ export function allianceRoleText(role: AllianceRole | string): string {
     case 'OFFICER': return '副盟主'
     case 'ELDER': return '长老'
     case 'MEMBER': return '成员'
-    default: return String(role)
+    default: return '未知职位'
   }
 }
 
