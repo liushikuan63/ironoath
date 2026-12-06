@@ -6,7 +6,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  actionForStatus, buildMarchPanel, formatDuration, marchActionText, marchRemainingText,
+  actionForStatus, buildMarchPanel, formatDuration, marchActionText, marchRemainingText, marchStatusText,
 } from '../assets/scripts/game/world/MarchPanel'
 import type { MarchRender } from '../assets/scripts/game/world/WorldViewModel'
 
@@ -76,8 +76,48 @@ test('列表最多展示请求上限，不把面板撑出屏幕', () => {
   assert.deepEqual(buildMarchPanel([], 3), [])
 })
 
-test('动作与状态文案保留未知枚举，不静默变成空白', () => {
-  assert.equal(marchActionText('UNKNOWN' as never), 'UNKNOWN')
+test('已知行军状态与动作保留现有中文文案', () => {
+  assert.deepEqual(
+    (['MARCHING', 'STATIONED', 'GATHERING', 'RETURNING', 'FIGHTING'] as const).map(marchStatusText),
+    ['行军中', '已驻扎', '采集中', '返程中', '交战中'],
+  )
+  assert.deepEqual(
+    (['ATTACK', 'GATHER', 'STATION', 'SCOUT', 'GARRISON'] as const).map(marchActionText),
+    ['进攻', '采集', '驻扎', '侦查', '驻防'],
+  )
+})
+
+test('未知行军状态与动作使用中文回退', () => {
+  assert.equal(marchStatusText('FUTURE_INTERNAL_STATUS' as never), '未知行军状态')
+  assert.equal(marchActionText('FUTURE_INTERNAL_ACTION' as never), '未知行军动作')
+})
+
+test('真实组装对未知状态和动作保留行军信息，显示回退文案并关闭未知状态的操作', () => {
+  const source = march({
+    marchId: 'march_original',
+    status: 'FUTURE_INTERNAL_STATUS' as never,
+    action: 'FUTURE_INTERNAL_ACTION' as never,
+  })
+  const row = buildMarchPanel([source])[0]
+  assert.deepEqual(row, {
+    marchId: 'march_original',
+    title: '未知行军动作 · 目标 (40, 50)',
+    detail: '未知行军状态 · 当前 (20, 30) · 载重 20/200',
+    remainingText: '',
+    action: null,
+    actionText: null,
+  })
+  assert.doesNotMatch(`${row?.title} ${row?.detail}`, /FUTURE_INTERNAL/)
+  assert.equal(source.status, 'FUTURE_INTERNAL_STATUS')
+  assert.equal(source.action, 'FUTURE_INTERNAL_ACTION')
+
+  const marching = buildMarchPanel([march({ action: 'FUTURE_INTERNAL_ACTION' as never })])[0]
+  assert.equal(marching?.action, 'recall')
+  assert.equal(marching?.actionText, '召回')
+  assert.equal(marching?.remainingText, '2分5秒后到达')
+})
+
+test('行军时长按已有单位格式化，负数归零', () => {
   assert.equal(formatDuration(3_661_000), '1小时1分')
   assert.equal(formatDuration(-1), '0秒')
 })

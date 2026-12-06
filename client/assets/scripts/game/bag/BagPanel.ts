@@ -245,7 +245,7 @@ export function buildItemRow(item: BagItem): BagItemRow {
  *
  * <p>协议只给了英文枚举值（SPEEDUP / RESOURCE / CHEST / MATERIAL / BUFF），
  * 而道具<b>名字</b>是服务端下发的中文。页签名属于界面外壳文案而不是配置数据，
- * 所以在这里翻译；不认识的类型原样显示 —— 静默变成空白页会让玩家以为道具丢了。
+ * 所以在这里翻译；未知类型使用中文回退，仍保留该类型页签及其物品。
  */
 export function itemTypeText(type: string): string {
   switch (type) {
@@ -254,7 +254,7 @@ export function itemTypeText(type: string): string {
     case 'CHEST': return '宝箱'
     case 'MATERIAL': return '材料'
     case 'BUFF': return '增益'
-    default: return type
+    default: return '未知物品类型'
   }
 }
 

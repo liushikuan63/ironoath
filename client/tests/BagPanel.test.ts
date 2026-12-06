@@ -179,13 +179,29 @@ test('背包容量与满包提示', () => {
   assert.equal(buildBagPanel(bagResp([], 100, 100)).capacityFull, true)
 })
 
-test('道具类型页签名：认识的翻译成中文，不认识的原样显示（静默变成空白页会让玩家以为道具丢了）', () => {
+test('道具类型页签名保留已知中文，未知类型使用中文回退', () => {
   assert.equal(itemTypeText('SPEEDUP'), '加速')
   assert.equal(itemTypeText('RESOURCE'), '资源')
   assert.equal(itemTypeText('CHEST'), '宝箱')
   assert.equal(itemTypeText('MATERIAL'), '材料')
   assert.equal(itemTypeText('BUFF'), '增益')
-  assert.equal(itemTypeText('SOMETHING_NEW'), 'SOMETHING_NEW')
+  assert.equal(itemTypeText('SOMETHING_NEW'), '未知物品类型')
+})
+
+test('真实背包组装保留未知类型页签、原始类型和物品顺序', () => {
+  const panel = buildBagPanel(bagResp([
+    item({ itemId: 'future_a1', type: 'FUTURE_INTERNAL_TYPE_A', name: '服务端物品甲' }),
+    item({ itemId: 'known', type: 'CHEST', name: '服务端宝箱' }),
+    item({ itemId: 'future_b', type: 'FUTURE_INTERNAL_TYPE_B', name: '服务端物品乙' }),
+    item({ itemId: 'future_a2', type: 'FUTURE_INTERNAL_TYPE_A', name: '服务端物品丙' }),
+  ]))
+  assert.deepEqual(panel.pages.map((page) => page.type),
+    ['FUTURE_INTERNAL_TYPE_A', 'CHEST', 'FUTURE_INTERNAL_TYPE_B'])
+  assert.deepEqual(panel.pages.map((page) => page.typeText), ['未知物品类型', '宝箱', '未知物品类型'])
+  assert.deepEqual(panel.pages.map((page) => page.items.map((row) => row.itemId)),
+    [['future_a1', 'future_a2'], ['known'], ['future_b']])
+  assert.deepEqual(panel.pages[0]?.items.map((row) => row.title), ['服务端物品甲 ×3', '服务端物品丙 ×3'])
+  assert.doesNotMatch(panel.pages.map((page) => page.typeText).join(' '), /FUTURE_INTERNAL/)
 })
 
 test('空背包也能组装（新号第一次打开面板）', () => {
