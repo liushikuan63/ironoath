@@ -9542,3 +9542,6 @@ TEST_EXIT=0
 
 
 | #2667 离线汇总真实出口及装备入口激活 | 本格原子提交probe与最小DEVELOPMENT说明，源码SHA f146f66f764c1d4086197046b6327076f232ca9dcc93c06771ac8348c45cd090 | 双相各14/0另3SKIP，两个probe native退出0，当前check0，node语法0。natural modal true至false，知道了touch-start后Armory start/end实际送达并激活空页，独审33/33 | D:/tmp/ironoath-equip-offline-probe-regression-20261206-01/independent-review-01/review.final.actual.json SHA248c4f925e463339ee7225ef062a9a1ebed45d282a5fc351a5cf514e1dca6bd9，root实看新before及entry-after，实际余额抽取200至50，无ops或响应fixture，619.006秒来自服务端登录字段 | 同类遮挡可复现，原v5现场根因仍未证。空库逐行强化灰键SKIP继续未验，natural首强及扣费待v6。wrapper realIdleSeconds含probe时间。preflight首轮锚点失败与独审首版CRLF文本hash误判均保留，后修正，完整full04与本阶段推送继续推进 |
+
+
+| #2668 full04普通研究扣费首红 | 本格失败证据原子提交，当前阶段代码待修因及完整门禁后及时批推 | 冻结73a34445，clean/check及collector/provenance实际0，417份新鲜XML为4207总1失败0错误跳过；G01为62总61通过1失败，研究IRON期望扣0而余额增1；build和外层native均实际1 | D:/tmp/ironoath-equip-tech-final-20261206/full-04与D:/tmp/ironoath-full04-launch-20261206-01，普通G01 run535dad0c-fa71-4e70-88bd-15e04168a743，103117事件，隔离Mongo27184与Redis16384均按owner移除、Job全退出且无清理错误 | 180日未完成，headless和新产物未运行。正在核G01取前余额时点、资源零头与研究结算，不提前裁决为量具或生产缺陷，不放宽精确扣费断言。summary19问题含派生缺件，客户端check已过与build后客户端未运行分别保留，修复后再执行本阶段完整验收与推送 |
