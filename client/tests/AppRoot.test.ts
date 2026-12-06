@@ -1644,6 +1644,7 @@ interface Harness {
   readonly lastRank: RankBoardView | null
   readonly lastSeason: SeasonPanelView | null
   readonly lastTech: TechPanelView | null
+  readonly techReveals: Array<boolean | undefined>
   readonly lastEquip: EquipPanelView | null
   readonly lastExpPick: { readonly view: ExpPickView, readonly heroName: string } | null
   readonly lastAwakenPick: { readonly view: AwakenPickView, readonly heroName: string } | null
@@ -1799,6 +1800,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
   const errors: Array<[string, string]> = []
   const blockedLoginMessages: string[] = []
   const attached: string[] = []
+  const techReveals: Array<boolean | undefined> = []
   let socialMembers: string[] = []
   let socialHelps: string[] = []
   let lastChat: ChatPanelData | null = null
@@ -1907,9 +1909,10 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
       attached.push('season')
       lastSeason = view
     },
-    tech: (view) => {
+    tech: (view, reveal?: boolean) => {
       attached.push('tech')
       lastTech = view
+      techReveals.push(reveal)
     },
     equip: (view) => {
       attached.push('equip')
@@ -2078,6 +2081,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
     get lastTech() {
       return lastTech
     },
+    techReveals,
     get lastEquip() {
       return lastEquip
     },
@@ -3505,6 +3509,7 @@ test('研究页：打开才拉 /tech/list、上报 tech_view，判定字段原�
   h.events.length = 0
   await h.root.openTech()
   assert.equal(h.http.countOf('/tech/list'), 1)
+  assert.deepEqual(h.techReveals, [true], '学院入口明确打开研究面板')
   assert.deepEqual(h.events.map(e => e.name), ['tech_view'], '打开研究页要上报')
   assert.equal(h.lastTech?.rows.length, 2, '行数与服务端给的条数一致（未解锁的也画）')
   assert.equal(h.lastTech?.academyText, '学院 2 级')
@@ -7263,6 +7268,7 @@ for (const needsTarget of [false, true]) {
       assert.ok(typeof calls[0]?.body.requestId === 'string' && calls[0].body.requestId.length > 0)
       assert.deepEqual(h.speedupOptions, [])
       assert.deepEqual(paths.map(route => h.http.countOf(route)), reads.map(count => count + 1))
+      assert.deepEqual(h.techReveals, [false], '背包后台回读科技不能打开研究面板')
     })
   }
 }

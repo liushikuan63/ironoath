@@ -351,7 +351,7 @@ export interface PanelTargets {
    * 研究页（V03-a-S1）。入口在内城「学院」：学院等级就是科技的前置，
    * 玩家问"我这学院能研究什么"的地方就在那儿。
    */
-  tech?(view: TechPanelView): void
+  tech?(view: TechPanelView, reveal: boolean): void
   /**
    * 装备实例页（V03-b-S1）。入口在武将页：装备穿在武将身上，需要它的人就在那一页。
    */
@@ -3010,7 +3010,7 @@ export class AppRoot {
    */
   async openTech(): Promise<void> {
     this.track(TRACK_EVENTS.techView)
-    await this.loadTech()
+    await this.loadTech(true)
   }
 
   /**
@@ -3019,7 +3019,7 @@ export class AppRoot {
    * <p>失败时把服务端的理由原样放到说明行，**不清空手里那份**：研究进度不会因为一次限流就消失
    * （与榜/赛季同一条纪律）。"能不能研究"的判定全部来自响应，本方法不自己判一遍。
    */
-  private async loadTech(): Promise<void> {
+  private async loadTech(reveal = false): Promise<void> {
     const outcome = await this.api.techList()
     if (outcome.kind === 'ok') {
       this.techResp = outcome.data
@@ -3030,15 +3030,16 @@ export class AppRoot {
         : AppRoot.reason(outcome)
       this.say('tech', outcome)
     }
-    this.deliverTech()
+    this.deliverTech(reveal)
   }
 
   /**
    * 组装并递一次科技面板。**纯重递、不发请求** —— 被拒的说明要走这条路
    * （`showNeedsInPanel`），一次拒绝不该变成一次读放大。
    */
-  private deliverTech(): void {
-    this.targets.tech?.(buildTechPanel(this.techResp, this.techNotice))
+  private deliverTech(reveal = false): void {
+    // 背包使用研究令也要更新科技数据，显示意图只由打开学院的入口携带。
+    this.targets.tech?.(buildTechPanel(this.techResp, this.techNotice), reveal)
   }
 
   /**

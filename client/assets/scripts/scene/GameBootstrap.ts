@@ -1452,7 +1452,7 @@ export class GameBootstrap extends Component {
     }
     if (tech !== null) {
       // 打开由编排层发起（`AppRoot.openTech`，入口在内城「学院」）；这里只把"画"接上
-      out.tech = view => tech.render(view)
+      out.tech = (view, reveal) => tech.render(view, reveal)
       tech.onResearch = techId => { void this.root?.researchTech(techId) }
       tech.onCancelResearch = () => { void this.root?.cancelResearch() }
       tech.onSpeedUpResearch = () => this.root?.requestResearchSpeedUp()

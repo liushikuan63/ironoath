@@ -8,7 +8,7 @@
  * <p><b>锚点显式给</b>：Label 的框按文字长度自己长，默认中心锚点会让左/右对齐的每一行
  * 随句子长短漂（收口清单 #199 与 #262 是同一个根因的两次），所以这里一律先 setAnchorPoint。
  *
- * <p>占位美术用 Graphics 画纯色块（与战力页同一套做法）：正式美术到位只换绘制部分。
+ * <p>底板与按钮复用现有铁框主题，分页正文保留短屏的完整访问路径。
  */
 import { _decorator, Color, Component, Graphics, Label, Node, Size, UITransform, Vec3, view } from 'cc'
 import { techCancelText, techSpeedUpText } from '../game/tech/TechPanel'
@@ -16,12 +16,13 @@ import type { TechPanelView as TechViewData, TechRow } from '../game/tech/TechPa
 import type { TechCancelResp, TechSpeedUpResp } from '../net/generated/TechProtocol'
 import type { ResearchSpeedupChoice } from '../game/session/Choices'
 import { ChoiceOverlay } from './ChoiceOverlay'
-import { applySystemUiFont } from './UiFont'
+import { applySystemUiFont, capWidth } from './UiFont'
 import { clampPage, pageCount, pageNotice, pageWindow } from '../game/ui/PanelPaging'
+import { PANEL_IRON_INSET } from '../game/art/ArtFamilies'
+import { applyDialogButton, DIALOG_SCRIM, observeDialogSize, paintCompactDialogFrame } from './DialogStyle'
 
 const { ccclass } = _decorator
 
-const COLOR_SCRIM = new Color(0, 0, 0, 170)
 const COLOR_BACKGROUND = new Color(24, 20, 18, 255)
 const COLOR_ROW = new Color(40, 33, 28, 255)
 const COLOR_ROW_ALT = new Color(48, 39, 33, 255)
@@ -33,10 +34,13 @@ const COLOR_TEXT_DIM = new Color(150, 140, 124, 255)
 const COLOR_HINT = new Color(120, 168, 196, 255)
 const COLOR_GOOD = new Color(120, 176, 96, 255)
 
-const CARD_WIDTH = 560
+const CARD_WIDTH = 620
 const CARD_HEIGHT = 600
+/** 矮屏优先留出正文，覆盖层可占用原先为底部导航预留的高度。 */
+const MIN_CARD_HEIGHT = 300
+const CONTENT_WIDTH = CARD_WIDTH - PANEL_IRON_INSET.left - PANEL_IRON_INSET.right
 /** 两行正文的高度；完整科技树通过分页可达，不按当前配置行数挤小字体。 */
-const ROW_HEIGHT = 34
+const ROW_HEIGHT = 40
 const GROUP_HEIGHT = 20
 const PADDING = 16
 /** 页码说明与关闭/翻页按钮各占一行，正文不能覆盖它们。 */
@@ -85,7 +89,8 @@ export class TechPanelView extends Component {
   }
 
   private nameOf(techId: string): string {
-    return this.viewData?.rows.find((row) => row.techId === techId)?.name ?? techId
+    const name = this.viewData?.rows.find((row) => row.techId === techId)?.name
+    return typeof name === 'string' && name.trim() !== '' ? name : '未知科技'
   }
   /** 取消之后那句回执。占的是队列那一行的位置（取消完就没有在研项了），关掉这一页才清 */
   private receipt: string | null = null
@@ -98,10 +103,11 @@ export class TechPanelView extends Component {
     this.redraw()
   }
 
-  /** 下发一份视图即显示。**每次都重画**：队列剩余时间会走，复用旧值会显示过期数字。 */
-  render(view: TechViewData): void {
+  /** 可见时每次重画；后台回读保存新数据，只有显式入口会打开隐藏面板。 */
+  render(view: TechViewData, reveal = true): void {
     this.viewData = view
-    this.node.active = true
+    if (reveal) this.node.active = true
+    if (!this.node.active) return
     this.redraw()
   }
 
@@ -112,9 +118,12 @@ export class TechPanelView extends Component {
   }
 
   private redraw(): void {
-    // 卡片按实际可视高布局，整体上移半个导航保留区，使底部动作始终在导航之上。
-    this.cardHeight = Math.min(CARD_HEIGHT, view.getVisibleSize().height - PADDING * 2 - NAV_RESERVED)
-    this.node.setPosition(new Vec3(0, NAV_RESERVED / 2, 0))
+    // 矮屏缩减导航留白，给队列、回执、失败说明与至少一项科技保留完整空间。
+    const height = view.getVisibleSize().height
+    const navReserved = Math.min(NAV_RESERVED, Math.max(0, height - PADDING * 2 - MIN_CARD_HEIGHT))
+    this.cardHeight = Math.min(CARD_HEIGHT, height - PADDING * 2 - navReserved)
+    this.node.setPosition(new Vec3(0, navReserved / 2, 0))
+    observeDialogSize(this.node, () => this.redraw())
     this.clearRows()
     this.drawScrim()
     this.drawCard()
@@ -131,30 +140,34 @@ export class TechPanelView extends Component {
     const size = view.getVisibleSize()
     const node = new Node('scrim')
     this.node.addChild(node)
-    node.addComponent(UITransform)
+    node.setPosition(new Vec3(0, -this.node.position.y, 0))
+    node.addComponent(UITransform).setContentSize(size.width, size.height)
     const graphics = node.addComponent(Graphics)
-    graphics.fillColor = COLOR_SCRIM
-    graphics.rect(-size.width / 2, -size.height / 2 - NAV_RESERVED / 2, size.width, size.height)
+    graphics.fillColor = DIALOG_SCRIM
+    graphics.rect(-size.width / 2, -size.height / 2, size.width, size.height)
     graphics.fill()
+    node.on('touch-start', () => {})
     this.rows.push(node)
   }
 
   private drawCard(): void {
     const node = new Node('card')
     this.node.addChild(node)
-    node.addComponent(UITransform)
+    node.addComponent(UITransform).setContentSize(CARD_WIDTH, this.cardHeight)
     const graphics = node.addComponent(Graphics)
     graphics.fillColor = COLOR_BACKGROUND
     graphics.rect(-CARD_WIDTH / 2, -this.cardHeight / 2, CARD_WIDTH, this.cardHeight)
     graphics.fill()
+    paintCompactDialogFrame(node, CARD_WIDTH, this.cardHeight)
+    node.on('touch-start', () => {})
     this.rows.push(node)
   }
 
   private drawTitle(y: number): number {
     const view = this.viewData
-    this.label('研 究', COLOR_COPPER_GOLD, 26, -CARD_WIDTH / 2 + PADDING, y - 12, 'left')
+    this.label('研 究', COLOR_COPPER_GOLD, 26, -CONTENT_WIDTH / 2 + PADDING, y - 12, 'left')
     if (view !== null && view.academyText !== '') {
-      this.label(view.academyText, COLOR_TEXT_DIM, 18, CARD_WIDTH / 2 - PADDING, y - 12, 'right')
+      this.label(view.academyText, COLOR_TEXT_DIM, 18, CONTENT_WIDTH / 2 - PADDING, y - 12, 'right')
     }
     return y - 34
   }
@@ -165,17 +178,21 @@ export class TechPanelView extends Component {
     if (text === null) {
       // 没有在研项时这一行留给"刚刚取消了什么、退回多少"—— 那是玩家按完最需要立刻看到的一句
       if (this.receipt !== null) {
-        this.label(this.receipt, COLOR_GOOD, 16, -CARD_WIDTH / 2 + PADDING, y - 10, 'left')
+        capWidth(this.label(this.receipt, COLOR_GOOD, 16, -CONTENT_WIDTH / 2 + PADDING, y - 10, 'left'),
+          CONTENT_WIDTH - PADDING * 2)
         return y - 26
       }
       return y
     }
-    this.label(text, COLOR_HINT, 18, -CARD_WIDTH / 2 + PADDING, y - 10, 'left')
+    // 单队列与动作共用一行，长科技名按真实按钮边界限宽，短屏仍留出至少一项科技。
+    capWidth(this.label(text, COLOR_HINT, 18, -CONTENT_WIDTH / 2 + PADDING, y - 10, 'left'),
+      CONTENT_WIDTH - PADDING * 2 - 208 - 12)
     // 队列还在跑时回执画在它**下面一行** —— 抢掉队列那一行会让"还剩多久"看不见，
     // 而玩家刚用完一张加速，两件事都要看（清空只在 hide 时做）
     let consumed = 26
     if (this.receipt !== null) {
-      this.label(this.receipt, COLOR_GOOD, 15, -CARD_WIDTH / 2 + PADDING, y - 30, 'left')
+      capWidth(this.label(this.receipt, COLOR_GOOD, 15, -CONTENT_WIDTH / 2 + PADDING, y - 30, 'left'),
+        CONTENT_WIDTH - PADDING * 2)
       // 多占一行：回执下面紧接着是学派分组标题，不挪的话两者叠在同一处（截图抓到）
       consumed = 46
     }
@@ -183,27 +200,29 @@ export class TechPanelView extends Component {
     const speed = new Node('SpeedUpResearchButton')
     this.node.addChild(speed)
     speed.addComponent(UITransform).setContentSize(new Size(96, 26))
-    speed.setPosition(new Vec3(CARD_WIDTH / 2 - PADDING - 152, y - 10, 0))
+    speed.setPosition(new Vec3(CONTENT_WIDTH / 2 - PADDING - 152, y - 10, 0))
     const speedGraphics = speed.addComponent(Graphics)
     speedGraphics.fillColor = COLOR_BUTTON
     speedGraphics.rect(-48, -13, 96, 26)
     speedGraphics.fill()
+    applyDialogButton(speed, true, 96, 26)
     speed.on('touch-start', () => this.onSpeedUpResearch?.())
     this.rows.push(speed)
-    this.label('加速', COLOR_TEXT, 14, CARD_WIDTH / 2 - PADDING - 152, y - 10, 'center')
+    this.label('加速', COLOR_TEXT, 14, CONTENT_WIDTH / 2 - PADDING - 152, y - 10, 'center')
     // 队列一占就再也动不了是这一页原来最大的坑（服务端有 `/tech/cancel`，客户端连方法都没有）。
     // 键放在队列那一行右侧：它取消的就是这一行说的那件事，位置要跟着那行出现与消失
     const button = new Node('CancelResearchButton')
     this.node.addChild(button)
     button.addComponent(UITransform).setContentSize(new Size(96, 26))
-    button.setPosition(new Vec3(CARD_WIDTH / 2 - PADDING - 48, y - 10, 0))
+    button.setPosition(new Vec3(CONTENT_WIDTH / 2 - PADDING - 48, y - 10, 0))
     const graphics = button.addComponent(Graphics)
     graphics.fillColor = COLOR_BUTTON
     graphics.rect(-48, -13, 96, 26)
     graphics.fill()
+    applyDialogButton(button, true, 96, 26)
     button.on('touch-start', () => this.onCancelResearch?.())
     this.rows.push(button)
-    this.label('取消研究', COLOR_TEXT, 14, CARD_WIDTH / 2 - PADDING - 48, y - 10, 'center')
+    this.label('取消研究', COLOR_TEXT, 14, CONTENT_WIDTH / 2 - PADDING - 48, y - 10, 'center')
     return y - consumed
   }
 
@@ -218,7 +237,9 @@ export class TechPanelView extends Component {
       this.label(view?.noticeText ?? '正在载入…', COLOR_HINT, 18, 0, startY - 12, 'center')
       return startY - 30
     }
-    const floor = -this.cardHeight / 2 + BOTTOM_RESERVED
+    const footerTop = -this.cardHeight / 2 + BOTTOM_RESERVED
+    // 失败说明独占正文下方一行，不能覆盖最后一项的效果与耗时。
+    const floor = footerTop + (view.noticeText === null ? 0 : 32)
     const perPage = Math.max(1, Math.floor((startY - floor) / (ROW_HEIGHT + GROUP_HEIGHT)))
     this.page = clampPage(this.page, view.rows.length, perPage)
     const pages = pageCount(view.rows.length, perPage)
@@ -234,24 +255,25 @@ export class TechPanelView extends Component {
       }
       if (needsGroup) {
         school = row.schoolText
-        this.label(school, COLOR_COPPER_GOLD, 16, -CARD_WIDTH / 2 + PADDING, y - 8, 'left')
+        this.label(school, COLOR_COPPER_GOLD, 16, -CONTENT_WIDTH / 2 + PADDING, y - 8, 'left')
         y -= GROUP_HEIGHT
       }
       this.drawRow(row, y, drawn)
       y -= ROW_HEIGHT
       drawn += 1
     }
-    this.label(pageNotice(this.page, pages), COLOR_TEXT_DIM, 15, 0, floor - 22, 'center')
+    this.label(pageNotice(this.page, pages), COLOR_TEXT_DIM, 15, 0, footerTop - 10, 'center')
     if (this.page > 0) this.drawPageButton('TechPrevPageButton', '上一页', -188, -1)
     if (this.page < pages - 1) this.drawPageButton('TechNextPageButton', '下一页', 188, 1)
     if (view.noticeText !== null && drawn > 0) {
-      this.label(view.noticeText, COLOR_HINT, 15, -CARD_WIDTH / 2 + PADDING, floor + 14, 'left')
+      capWidth(this.label(view.noticeText, COLOR_HINT, 15, -CONTENT_WIDTH / 2 + PADDING, footerTop + 14, 'left'),
+        CONTENT_WIDTH - PADDING * 2)
     }
     return y
   }
 
   private drawRow(row: TechRow, y: number, index: number): void {
-    const usable = CARD_WIDTH - PADDING * 2
+    const usable = CONTENT_WIDTH - PADDING * 2
     const node = new Node(`tech-${row.techId}`)
     this.node.addChild(node)
     const transform = node.addComponent(UITransform)
@@ -274,13 +296,13 @@ export class TechPanelView extends Component {
     const second = row.effectText === null
       ? (row.timeText === null ? '' : `耗时 ${row.timeText}`)
       : `${row.effectText}${row.timeText === null ? '' : ` · 耗时 ${row.timeText}`}`
-    this.label(second, COLOR_TEXT_DIM, 14, left, y - 25, 'left')
+    this.label(second, COLOR_TEXT_DIM, 14, left, y - 28, 'left')
     if (row.canResearch) {
       // 「可研究」以前只是一句字 —— 玩家看得见这一行能做，但点下去什么都没有发生。
       // 现在它是一颗键，按下去发 POST /tech/research
       this.drawResearch(row.techId, right, y - 10)
     } else if (row.reasonText !== null) {
-      this.label(row.reasonText, COLOR_TEXT_DIM, 15, right, y - 25, 'right')
+      this.label(row.reasonText, COLOR_TEXT_DIM, 15, right, y - 28, 'right')
     }
   }
 
@@ -294,13 +316,14 @@ export class TechPanelView extends Component {
     graphics.fillColor = COLOR_BUTTON
     graphics.rect(-38, -12, 76, 24)
     graphics.fill()
+    applyDialogButton(node, true, 76, 24)
     node.on('touch-start', () => this.onResearch?.(techId))
     this.rows.push(node)
     this.label('研究', COLOR_COPPER_GOLD, 15, right - 38, y, 'center')
   }
 
   private drawClose(): void {
-    const bottom = -this.cardHeight / 2 + 28
+    const bottom = -this.cardHeight / 2 + PANEL_IRON_INSET.bottom + 18
     const node = new Node('close')
     this.node.addChild(node)
     const transform = node.addComponent(UITransform)
@@ -310,13 +333,14 @@ export class TechPanelView extends Component {
     graphics.fillColor = COLOR_BUTTON
     graphics.rect(-80, -18, 160, 36)
     graphics.fill()
+    applyDialogButton(node, true, 160, 36)
     node.on('touch-start', () => this.hide())
     this.rows.push(node)
     this.label('关闭', COLOR_COPPER_GOLD, 18, 0, bottom, 'center')
   }
 
   private drawPageButton(name: string, text: string, x: number, delta: number): void {
-    const y = -this.cardHeight / 2 + 28
+    const y = -this.cardHeight / 2 + PANEL_IRON_INSET.bottom + 18
     const node = new Node(name)
     this.node.addChild(node)
     node.addComponent(UITransform).setContentSize(120, 36)
@@ -325,6 +349,7 @@ export class TechPanelView extends Component {
     graphics.fillColor = COLOR_BUTTON
     graphics.rect(-60, -18, 120, 36)
     graphics.fill()
+    applyDialogButton(node, true, 120, 36)
     node.on('touch-start', () => { this.page += delta; this.redraw() })
     this.rows.push(node)
     this.label(text, COLOR_COPPER_GOLD, 18, x, y, 'center')
