@@ -9450,3 +9450,6 @@ TEST_EXIT=0
 
 
 | #2634 训练接续与缺兵关重选 | 本格原子提交，完整源码SHA4f427a20144f0fb539a6280fd0600c67f02fd81d6336c8d140281dfa13d1d41e | 选择器RED7/3失败，完整19/1失败/0错误/0跳过，唯一day7目标失败；第六档城级10兵208三星11/30 | D:/tmp/ironoath-b09-execution-20261206/g01-training-v4-red-01与g01-training-v4-full-01；独审v4-static-review.actual.json | 后续三时点未执行；尚无满足三十关目标的声明策略，不改配置或缩目标，不据有限样本判所有策略不可达；普通G01与严格B09入口仍待下一格 |
+
+
+| #2635 Redis永久及赛季额度TTL真实消费缺陷发现 | 本格仅追加发现并原子提交，非实现通过 | 当前源码只读审查；尚未RED、未运行Redis、未修复；精确生产调用与旧键反例见D:/tmp/ironoath-g01-b09-entrypoints-20261206/remaining-actionable.actual.md | 生产路径RedissonDailyCounter.tryConsume与PlayerCityBattleService.accumulateTyranny、MonsterBattleService.resolve、ShopAppService.periodOf现查 | 外置准备保键兼容、旧存活键去TTL、日周回收、并发上限与退款回归后由root串行实跑修复；已自然过期的历史配对不能凭缺键可靠还原；当前玩家库/实例未操作 |
