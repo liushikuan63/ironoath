@@ -9435,3 +9435,6 @@ TEST_EXIT=0
 
 
 | #2629 聊天联盟与集结未知枚举中文回退 | 本格原子提交，精确源码SHA见p3-actual.json | TypeScript两相编译退出0；RED405项/4失败；GREEN405全过，失败取消跳过todo均0 | D:/tmp/ironoath-label-execution-20261206/p3-red-01与p3-green-01保留原始日志及源码差异 | 本格逻辑回归已验；统一Cocos构建、实际未知响应fixture、普通服务相关批跑与截图仍待本阶段完成，不续期旧HUD证据；微信原生未验 |
+
+
+| #2630 关卡与装备未知枚举中文回退 | 本格原子提交，精确源码SHA见p4-actual.json | TypeScript两相编译退出0；RED384项/5失败；GREEN384全过，失败取消跳过todo均0 | D:/tmp/ironoath-label-execution-20261206/p4-red-01与p4-green-01保留原始日志及源码差异 | 本格逻辑回归已验；统一Cocos构建、实际未知响应fixture、普通服务相关批跑与截图仍待本阶段完成，不续期旧HUD证据；微信原生未验 |

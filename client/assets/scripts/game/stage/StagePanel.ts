@@ -174,7 +174,7 @@ export function restrictionText(restriction: UnitRestriction): string | null {
     case 'NO_SIEGE': return '禁带攻城器'
     case 'CAVALRY_ONLY': return '仅限骑兵'
     case 'RANGED_ONLY': return '仅限远程'
-    default: return restriction
+    default: return '未知出战限制'
   }
 }
 
@@ -191,7 +191,7 @@ export function mechanicText(mechanic: BossMechanic): string | null {
     case 'REINFORCEMENT': return 'BOSS 机制：增援'
     case 'SHIELD_PHASE': return 'BOSS 机制：护盾阶段'
     case 'COUNTER_STRIKE': return 'BOSS 机制：反击'
-    default: return mechanic
+    default: return 'BOSS 机制：未知机制'
   }
 }
 

@@ -317,3 +317,39 @@ test('空列表也能组装（新号第一次打开面板）', () => {
   assert.deepEqual(list.rows, [])
   assert.equal(list.lockedCountText, null)
 })
+
+test('未知出战限制和机制显示中文回退，NONE 仍不占说明行', () => {
+  assert.equal(restrictionText('FUTURE_RESTRICTION' as UnitRestriction), '未知出战限制')
+  assert.equal(mechanicText('FUTURE_MECHANIC' as BossMechanic), 'BOSS 机制：未知机制')
+  assert.equal(restrictionText('NONE'), null)
+  assert.equal(mechanicText('NONE'), null)
+  assert.deepEqual(
+    (['REINFORCEMENT', 'SHIELD_PHASE', 'COUNTER_STRIKE'] as BossMechanic[]).map(mechanicText),
+    ['BOSS 机制：增援', 'BOSS 机制：护盾阶段', 'BOSS 机制：反击'],
+  )
+})
+
+test('未知规则不丢关卡行，组装保留关卡标识、服务端顺序、锁定原因与门槛', () => {
+  const unitRestriction = 'FUTURE_RESTRICTION' as UnitRestriction
+  const bossMechanic = 'FUTURE_MECHANIC' as BossMechanic
+  const stages = [
+    entry({ stageId: 'future-open', stageNo: 3, unitRestriction, bossMechanic }),
+    entry({ stageId: 'known-none', stageNo: 1 }),
+    entry({ stageId: 'future-locked', stageNo: 2, unitRestriction, bossMechanic,
+      unlocked: false, lockedReason: '先通关前一关' }),
+  ]
+  const original = JSON.stringify(stages)
+  const view = buildStageList(listResp(stages, 42))
+  assert.equal(view.rows.length, 3)
+  assert.deepEqual(view.rows.map(row => row.stageId), ['future-open', 'known-none', 'future-locked'])
+  assert.deepEqual(view.rows.map(row => row.restrictionText), ['未知出战限制', null, '未知出战限制'])
+  assert.deepEqual(view.rows.map(row => row.mechanicText), ['BOSS 机制：未知机制', null, 'BOSS 机制：未知机制'])
+  assert.deepEqual(view.rows.map(row => row.tappable), [true, true, false])
+  assert.deepEqual(view.rows.map(row => row.lockedReason), [null, null, '先通关前一关'])
+  assert.equal(view.rows[0]?.title, '第 3 关 边境哨站')
+  assert.equal(view.rows[0]?.costText, '体力 6 · 限 8 回合')
+  assert.equal(view.staminaText, '体力 42')
+  assert.equal(view.lockedCountText, '1 个关卡尚未解锁')
+  assert.doesNotMatch(JSON.stringify(view), /FUTURE_RESTRICTION|FUTURE_MECHANIC/)
+  assert.equal(JSON.stringify(stages), original, '请求仍以原关卡和规则为依据')
+})
