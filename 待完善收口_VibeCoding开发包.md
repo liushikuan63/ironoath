@@ -9486,3 +9486,5 @@ TEST_EXIT=0
 
 
 | #2646 G01科技优先第七档与有界研究 | 本格原子提交后立即串行严格实验，阶段门齐及时推送 | 集成RED15/11断言失败/0错误跳过→GREEN15/0/0/0；15精确方法、源字节和新鲜XML匹配；原六档时序不变，第七档22小时至23.5小时 | D:/tmp/ironoath-b09-execution-20261206/tech-priority-v3-integrated-red-01、tech-priority-v3-integrated-green-01与tech-priority-v3-integrated-fixture-readback-01；外置独审integration-review.md保留 | mock只证明调度，正式同钟费用/队列与七日目标须新严格41项实跑；完整G01普通180日、完整门与新JAR运行验收待本阶段，不据单次策略样本判断普遍可达性 |
+
+| #2647 科技优先严格实验与独审 | 本格原子留档，阶段验收齐后及时推送 | 严格Maven1，41/1失败/0错误/0跳过；30请求全完成且日次数0/0/3/8/6/7/6；day7累计三星0/6/9/9/9/11/9；独审78940判定0失败 | D:/tmp/ironoath-b09-execution-20261206/b09-tech-priority-v3-strict-01；独审tech-strict-independent-01/review.manifest.json SHA47df12ea055468501a4e02ad09238a43d1d9f5698f43573e23a91c37ee0b9bad，原XML和JSONL保留 | 七日三十关目标仍false，唯一failure为原硬断言，30/90/180日未跑；源码捕获与Git blob一致及相对mtime/JVM时序已核，编译class和独立调用回执未验；test profile内存及替换时钟不替代真实墙钟、微信或Mongo持久化；不继续盲换策略或数值 |
