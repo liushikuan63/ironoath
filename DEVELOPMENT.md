@@ -537,6 +537,8 @@ mvn -f server/pom.xml -pl game-web -am -Dtest=B09TechEarnedTreatmentSevenDayReac
 
 当前五字段模型只存整数毫秒，换算向下取整，每次正产率切换损失小于一个新产率毫秒对应的产出。零产率切换沿用核心结算的丢弃零头语义，满仓不累计潜在产出。`ResourceSettlementRateReadCountTest` 覆盖完成时同钟不增产、后续兑现、满仓与整数乘法溢出，`StrategicFortressOutputRemainderTest` 对照要塞增减和成员加入离开的历史分段，并验证只读视图不改源存档。城建开始和取消的主动状态边界另由调用方明确封存后切换。
 
+核心 `ResourceSettlement` 将已入账产量的耗时向上取整到首个足够的整毫秒，其余整毫秒继续结转。若向下取整，每小时产量 978、经过 7361 毫秒的首次结算入账 1 单位后，同一时刻重读还会再入账 1 单位。`ResourceSettlementIdempotenceTest` 覆盖该反例、后续 1 毫秒兑现、整除与未产出、满仓、时钟倒退及溢出分支。整数毫秒精度使每次正产出结算最多舍弃不足 1 毫秒的余量，产率切换的零头换算仍向下取整。
+
 `CityAppService` 开始升级或取消时先由 `load` 结算旧侧，改变城建状态后调用 `refreshAfterSettledCityChange` 换算零头并缓存新率，再保存玩家与城建。该入口要求持有玩家锁并已结算到同一动作时刻。`CityActionRateBoundaryTest` 使用真实服务与副本仓储，覆盖已建资源建筑开工降率、运行或暂停升级取消后的升率，以及取消 Lv0 首建时基准产率不变。取消后同钟读取不增产，旧零头在后续足够时间才兑现。
 
 暂停和恢复均继续占用升级队列，也均停止该建筑产出，因此这两个动作无需另换产率。它们仍须保存 `load` 修改的玩家资源、待确认手动产出和其他建筑完成时的礼包标记，再保存城建。`CityPauseResumeSettlementPersistenceTest` 在任何后续 `list` 前直接读取副本仓储，验证版本精确增加一次及上述字段已持久化，再同钟重读防止重复入账。

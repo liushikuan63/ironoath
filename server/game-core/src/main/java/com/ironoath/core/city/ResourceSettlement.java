@@ -106,8 +106,8 @@ public final class ResourceSettlement {
 
         long output = theoreticalOutput(perHour, elapsedMs);
         if (output <= room) {
-            // lastSettle 只推进到「已入账产量对应的那一刻」，不足 1 单位的时间零头留到下次结算。
-            // 这是零成本的：lastSettle 本身就是那个亚单位累加器，不需要额外字段。
+            // lastSettle 推进到足以产生已入账产量的首个整毫秒，剩余整毫秒留到下次结算。
+            // 向上取整最多消耗不足 1 毫秒的余量，防止同钟重读把已入账产量再结算一次。
             // 若直接推进到 now，损失是「每次结算不到 1 单位」而不是「每小时不到 1 单位」——
             // 客户端每 30 秒拉一次面板就是每小时 120 次结算，能吃掉 5%~10% 的产量。
             // 对体力这类 perHour 很小的资源更是致命的：每 6 分钟恢复 1 点，
@@ -130,8 +130,8 @@ public final class ResourceSettlement {
      * <p>向下取整是刻意的：不足 1 单位的产量不给，否则「反复读取」会变成刷资源的手段
      * （每次读取都四舍五入进位 1 单位，读一万次就多出一万资源）。
      *
-     * <p><b>零头不会丢失</b>：调用方把 lastSettle 只推进到已入账产量对应的那一刻
-     * （见 {@link #millisProducing}），剩下的时间差自然结转进下一次结算。
+     * <p><b>剩余整毫秒会结转</b>：调用方把 lastSettle 推进到足以产生已入账产量的首个整毫秒
+     * （见 {@link #millisProducing}），不足 1 毫秒的余量受时间精度约束，其余时间差结转到下一次结算。
      * 这里曾经把 lastSettle 直接推到 now，理由写的是「保留零头需要额外存一个亚单位累加器」——
      * 那个理由是错的，不推进 lastSettle 就是零成本的累加器；
      * 而代价也被低估了：损失是<b>每次结算</b>不到 1 单位，不是每小时不到 1 单位。
@@ -149,24 +149,26 @@ public final class ResourceSettlement {
     }
 
     /**
-     * 反推产出 output 单位用了多少毫秒，<b>向下取整</b>。
+     * 反推产出 output 单位需要多少毫秒，<b>向上取整</b>到足够产出这些单位的首个整毫秒。
      *
-     * <p>方向必须与 {@link #millisToFill} 相反：那个向上取整（宁可晚报满也不要提前报满），
-     * 这个向下取整（宁可少结转一点时间也不要多结转）。
-     * 多结转 1 毫秒意味着凭空多算了一点产量，反复结算就会累积成可刷的漏洞；
-     * 少结转则只是把零头留到下一次，总量守恒。
+     * <p>向下取整会把已入账产量的一部分耗时留在未结算区间，同钟重读可能重复入账。
+     * 向上取整最多消耗不足 1 毫秒的余量，其余整毫秒继续结转。
      */
     private static long millisProducing(long output, long perHour) {
         if (perHour <= 0L || output <= 0L) {
             return 0L;
         }
         try {
-            return Math.multiplyExact(output, MILLIS_PER_HOUR) / perHour;
+            long numerator = Math.multiplyExact(output, MILLIS_PER_HOUR);
+            long quotient = numerator / perHour;
+            return quotient + (numerator % perHour == 0L ? 0L : 1L);
         } catch (ArithmeticException overflow) {
-            return java.math.BigInteger.valueOf(output)
+            java.math.BigInteger[] division = java.math.BigInteger.valueOf(output)
                     .multiply(java.math.BigInteger.valueOf(MILLIS_PER_HOUR))
-                    .divide(java.math.BigInteger.valueOf(perHour))
-                    .longValueExact();
+                    .divideAndRemainder(java.math.BigInteger.valueOf(perHour));
+            java.math.BigInteger rounded = division[0].add(division[1].signum() == 0
+                    ? java.math.BigInteger.ZERO : java.math.BigInteger.ONE);
+            return rounded.longValueExact();
         }
     }
 

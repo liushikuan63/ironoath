@@ -176,7 +176,7 @@ class ResourceSettlementRateReadCountTest {
         assertThat(result.states().get(ResourceIds.STONE).current()).isEqualTo(101L);
         assertThat(result.credited().get(ResourceIds.STONE)).isEqualTo(1L);
         assertThat(result.states().get(ResourceIds.STONE).lastSettle())
-                .isEqualTo(START - remainingMillis + 3_600_000L / newRate);
+                .isEqualTo(START - remainingMillis + (3_600_000L + newRate - 1L) / newRate);
     }
 
     @Test void cursorConversionCoversFallingZeroUnchangedAndOverflowingRates() {
