@@ -9503,3 +9503,6 @@ TEST_EXIT=0
 
 
 | #2654 资源修复后严格七日目标保持失败 | 本格证据原子提交，随当前验收批次及时推送 | 严格入口41项仅原B09-4目标1条失败，0错误跳过，15054事件全解析且序号时钟守恒及源码配置绑定均独审通过。七策略day7累计三星0/6/9/12/10/11/10。City主动边界GREEN99与暂停恢复存档GREEN93的四阶段23XML、源码diff及四清理退出0均独审通过 | D:/tmp/ironoath-equip-tech-full-independent-review-20261206-01/b09-rate-boundary-final-review.md与city-followups-review.actual.json。严格源码7976be7d，额外post-B09清理有独立退出0回执，无删除或失败。full-01生产首红与full-02缓存前置首红均保留 | 严格summary.completed=false，日30/90/180未运行。有限策略失败不足以证明普遍不可达，保留原七日目标。普通180日全门与新JAR网页运行另行记录。规则和外部环境待项沿现有清单保留 |
+
+
+| #2655 旧十八项5/18首红留存与回执语义核正 | 本格证据原子提交，随当前验收批次及时推送 | 旧6ff输入冻结8339叶0差异，35独审检查PASS。runner exit1、5/18已执行，13未执行。九次第一章真实三星回执均在，普通装备尚未启动。第468次响应成功后本地persist异常，helper又写outcomeUnknown，成功响应与该标记并存 | 独审D:/tmp/ironoath-label-runtime-v4-20261206-03-independent-review-01/REVIEW.md SHA256 b6162a6ddaa14fca84937eca6dd9f80d056e0490a2879448e4e97d7a5c60500e。manifest cccf9936170a7527855c32040e0c0188e4261ffa30264951ff85c3219a2302bb。141PNG哈希匹配仅证明完整性。6个Job和12PID、9865/9866/9867三端口清理均有终态及独立读回 | WinError5占用来源未知。memory账号运行态已随自有后端清理丢失，不能声称同UID继续。第一章第十关、自然竹饰、穿戴、首强、灰键均未验。旧输入不续期当前源码，记录器最小修复与当前输入重验另行推进，不再无限阻止已验阶段推送 |
