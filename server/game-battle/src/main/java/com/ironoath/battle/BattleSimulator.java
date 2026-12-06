@@ -132,8 +132,7 @@ public final class BattleSimulator {
             long defDefense = effectiveDefense(input, def, defCounts);
 
             // ---- BOSS 防御姿态：剩余兵力跌破阈值后防御提升 ----
-            // 逼玩家换兵种或在阈值之前打穿：一旦进入姿态，同样的输出效率会明显下降，
-            // 而「换更高穿透的兵种」是免费的应对，「把练度堆到能硬穿」要花钱
+            // 剩余兵力达到配置阈值后提高守方防御。本回合伤害继续使用调整后的有效防御。
             if (mechanic.type() == BossMechanic.Type.SHIELD_PHASE && defTotal > 0L) {
                 long triggerAt = FixedPoint.round(FixedPoint.mul(
                         FixedPoint.of(defOriginalTotal), mechanic.thresholdFixed()));

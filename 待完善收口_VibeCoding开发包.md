@@ -9405,3 +9405,6 @@ TEST_EXIT=0
 
 
 | #2619 城景资源可收展与回主堡入口 | 本格生产实现、回归及量具原子提交，未推 | RED23项3失败0跳过，GREEN23/23且编译0；资源板与两个按钮阻断穿透，收起后刷新及重建保留选择；回主堡恢复同输入默认焦点并继续尊重后续拖缩 | D:/tmp/ironoath-city-hud-execution-20261206；已叠独立review测试补丁，真实建造模态用既有取消出口后再点击HUD，未提升HUD穿过模态 | 完整check/build/headless与新冻结四相城景矩阵待本批继续；相同左右53.46/顶部58.05安全区三高度是有限测试输入；微信原生安全区与设备性能未验 |
+
+
+| #2620 当前实现索引及独立验收补证 | 本格文档及两处注释原子提交，随HUD新验收批及时推 | 六路径候选before/after hash一致，保留历史并核本地链接；manual独立69/69且exit0，原始launcherExit=1留存 | D:/tmp/ironoath-current-docs-execution-20261206与D:/tmp/ironoath-manual-integrated-review-20261206/manual-heroes-04-review.actual.json | 新HUD完整构建/四相运行尚待执行，B09/G01与材料投放待裁决边界保留；未扩大七将夹具为原生或普通获将通过 |
