@@ -9465,3 +9465,6 @@ TEST_EXIT=0
 
 
 | #2639 缺兵阶段等待自有真实行军v6 | 本格原子提交，最终源码SHAe53e2aa1b71fa16740b0d853ec37b6574b36ae7512eeeee5b61e7c660a1c4ae6 | 三fixture RED两失败后GREEN全过；严格26项仅原day7硬目标失败，0错误跳过；12529事件406挑战7实际等待，所有本轮来源关联核验通过 | D:/tmp/ironoath-b09-execution-20261206/g01-stage-march-v6-red-01及green-01、b09-strict-stage-march-v6-01；独审v6-stage-wait-static-review.actual.json | 原三十关目标未达，后三时点未执行；六档0/6/8/13/9/9不用于量化策略改善或判所有合法路径不可达。真实普通180日、全门、新产物普通UI与本批push尚待执行 |
+
+
+| #2640 装备量具生产来源说明校正 | 本格原子提交，仅改过期注释及两台账 | 现查生产StageEquipDrop和首章竹符配置；node --check为0，功能断言未改；不将静态可行路径称普通通章通过 | tools/verify-equip-runtime.mjs与外置ordinary-chapter-equip-plan.equipment.md，SHA521e3f4d | 普通1倍合法通章/取装/穿戴/首强仍待实际执行，首抽与战损存在不确定性；同次列表只有一件可强化装备时灰键对照仍未覆盖，全门/UI/推送待本批收口 |
