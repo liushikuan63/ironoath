@@ -14,12 +14,13 @@
  * `/equip/instances` 对得上（名字/强化等级/铁耗/状态都独立重算，不从页面抄）；③ 行数据里不出现 heroId；
  * ④ 行都落在页面内、零页面错误。截图落 `client/build/equip-verify/`。
  */
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright'
 import { startPreviewServer } from './lib/preview-server.mjs'
 import { hideGuideOverlay } from './lib/guide-overlay.mjs'
 import { makeStubRead } from './lib/route-stub.mjs'
+import { clickNodeViaCocos } from './lib/cocos-click.mjs'
 
 /**
  * V11 的夹具模式（`EQUIP_STUB=1`）。
@@ -106,7 +107,7 @@ async function fetchJson(pathName, playerId) {
 
 /** 点武将行上的「装备库」按钮（真点击：与真人按下走的是同一个回调）。 */
 async function clickArmory(page) {
-  return page.evaluate(`(() => {
+  const target = await page.evaluate(`(() => {
     const scene = window.cc.director.getScene()
     const game = scene.getChildByName('Canvas').getChildByName('Game')
     const heroPanel = game.children.find(c => c.name === 'hero')
@@ -119,9 +120,12 @@ async function clickArmory(page) {
     }
     walk(heroPanel)
     if (!found) return 'no-button'
-    found.emit('touch-start')
-    return 'clicked'
+    return { uuid: found.uuid }
   })()`)
+  if (typeof target === 'string') return target
+  const point = await clickNodeViaCocos(page, { uuid: target.uuid, within: 'hero' })
+  if (!point.clicked) throw Error('装备库入口点击坐标不可信 ' + JSON.stringify(point))
+  return 'clicked'
 }
 
 const deviceId = `equip-runtime-${Date.now()}`
@@ -249,22 +253,56 @@ check('每一件装备都有「强化」键', forgeKeys?.length ?? -1, instances
 check('键的 uid 与服务端下发的实例一一对应',
   instancesList.every((item) => (forgeKeys ?? []).includes(item.uid)), true)
 
-/** 按 uid 点那颗「强化」键（真 emit，与真人按下走同一个回调）。 */
-const clickForge = async (uid) => page.evaluate(`(() => {
-  const scene = window.cc.director.getScene()
-  const game = scene.getChildByName('Canvas').getChildByName('Game')
-  const node = game.getChildByName('equipPanel')
-  let found = null
-  const walk = (n) => {
-    if (found) return
-    if (n.name === 'forge-${uid}') { found = n; return }
-    for (const child of n.children) walk(child)
+// 生产强化键在 touch-end 提交，ScrollView 可能取消触摸，必须走完整引擎输入。
+// 灰键也使用同一 pointer 路径，并核对它确实收到输入，避免零请求假绿。
+const forgePointerEvidence = []
+async function clickForge(uid) {
+  const observer = await page.evaluateHandle(uid => {
+    const cc = window.cc
+    const game = cc.director.getScene()?.getChildByName('Canvas')?.getChildByName('Game')
+    const panels = (game?.children ?? []).filter(node => node.name === 'equipPanel'
+      && node.activeInHierarchy && cc.isValid(node, true))
+    if (panels.length !== 1) throw Error('Expected one current active equipment panel')
+    const matches = []
+    const walk = node => {
+      if (!node.activeInHierarchy || !cc.isValid(node, true)) return
+      if (node.name === 'forge-' + uid) matches.push(node)
+      for (const child of node.children) walk(child)
+    }
+    walk(panels[0])
+    if (matches.length !== 1) throw Error('Expected one current equipment forge target')
+    const node = matches[0]
+    const events = []
+    const record = event => events.push({ type: event.type,
+      target: event.target?.uuid, currentTarget: event.currentTarget?.uuid })
+    const productionHandler = node.hasEventListener('touch-end')
+    node.on('touch-start', record, undefined, true)
+    node.on('touch-end', record, undefined, true)
+    return { node, record, events, uuid: node.uuid, productionHandler }
+  }, uid)
+  let point
+  let observed
+  try {
+    const uuid = await observer.evaluate(value => value.uuid)
+    point = await clickNodeViaCocos(page, { uuid, within: 'equipPanel' })
+  } finally {
+    try {
+      observed = await observer.evaluate(value => {
+        value.node.off('touch-start', value.record, undefined, true)
+        value.node.off('touch-end', value.record, undefined, true)
+        return { uuid: value.uuid, productionHandler: value.productionHandler,
+          events: value.events }
+      })
+    } finally {
+      await observer.dispose()
+    }
   }
-  walk(node)
-  if (!found) return 'no-key'
-  found.emit('touch-start')
-  return 'clicked'
-})()`)
+  const receivedByTarget = ['touch-start', 'touch-end'].every(type => observed.events.some(event =>
+    event.type === type && event.target === observed.uuid && event.currentTarget === observed.uuid))
+  const result = { uid, point, ...observed, receivedByTarget }
+  forgePointerEvidence.push(result)
+  return result
+}
 
 const forgeable = instancesList.find((item) => item.canForge === true)
 if (forgeable === undefined) {
@@ -273,7 +311,8 @@ if (forgeable === undefined) {
   const before = forgePosts.length
   const clickedForge = await clickForge(forgeable.uid)
   await page.waitForTimeout(1500)
-  checkTrue(`能强化的那一件点得动（${forgeable.name}）`, clickedForge === 'clicked')
+  checkTrue(`能强化的那一件收到完整pointer（${forgeable.name}）`,
+    clickedForge.point.clicked && clickedForge.receivedByTarget && clickedForge.productionHandler)
   check('点下去真的发出了 POST /equip/forge（新增请求数）', forgePosts.length - before, 1)
   const sent = forgePosts[forgePosts.length - 1] ?? {}
   check('请求体带的是这一件的 uid（不是配置行 id）', sent.equipUid, forgeable.uid)
@@ -289,9 +328,13 @@ if (blocked === undefined) {
   const beforeBlocked = forgePosts.length
   const clickedBlocked = await clickForge(blocked.uid)
   await page.waitForTimeout(900)
+  checkTrue(`灰键收到完整pointer（${blocked.name}）`,
+    clickedBlocked.point.clicked && clickedBlocked.receivedByTarget)
+  check('灰键未绑定生产强化回调', clickedBlocked.productionHandler, false)
   check('灰键点了不发请求（对照组：请求数不变）', forgePosts.length - beforeBlocked, 0)
-  ok(`灰键仍然点得到节点（${blocked.name}，${clickedBlocked}）—— 它只是不吃触摸`)
 }
+writeFileSync(path.join(OUT, 'equip-forge-pointer.actual.json'),
+  JSON.stringify({ fixture: STUB, targets: forgePointerEvidence, forgePosts }, null, 2) + '\n')
 
 // 行数必须与服务端一致（这一页没有滚动：少画一件 = 那件玩家够不到）
 const drawnRows = snap.labels.filter((l) => l.includes(' · 强化 +')).length

@@ -573,9 +573,17 @@ async function clickCurrentChestTarget(kind) {
       if (overlays.length !== 1 || overlays[0] !== picker) {
         throw Error('Expected the current bag view to own the only active chest picker')
       }
-      matches = picker.children.filter(node => node.name.startsWith('Choice-')
-        && node.activeInHierarchy && cc.isValid(node, true)
-        && node.children.some(child => child.getComponent('cc.Label')?.string === '开 5 个'))
+      // fitExistingDialog 将选项迁入滚动正文，只在当前 owner 的 picker 子树找，
+      // 不能假设选项仍是弹层的直接子节点，也不能跨到历史弹层里取同名行。
+      const collect = node => {
+        if (!node.activeInHierarchy || !cc.isValid(node, true)) return
+        if (node.name.startsWith('Choice-')
+          && node.children.some(child => child.getComponent('cc.Label')?.string === '开 5 个')) {
+          matches.push(node)
+        }
+        for (const child of node.children) collect(child)
+      }
+      collect(picker)
     }
     if (matches.length !== 1) throw Error('Expected one current active chest pointer target')
     const node = matches[0]

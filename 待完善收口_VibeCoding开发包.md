@@ -9515,3 +9515,6 @@ TEST_EXIT=0
 
 
 | #2658 同源九项runtime首红封存 | 本格首红证据原子提交后修量具并复验 | 真实native exit1，9项全执行且输入无漂移。speedup与equip各首复跑1，其余7进程0。stage无英雄未执行8项挑战判据，必须保留PARTIAL。6项仅在声明fixture范围通过 | D:/tmp/ironoath-equip-tech-runtime-full03-recovered-prep-20261206/runtime-01，summary SHA99a62e4f7a2676d101f0825729cb53dbb6f91bb5f7f08647b4e5e848e987cad1。源码7976与6318源码305依赖及JAR48配置340网页逐hash独审PASS，报告SHA24eed687a9672fea3073b235166a0ed27fb654c13796d14d3d5ece3d27e784ef | 宝箱失败相第二pointer目标未形成，失败两帧与刷新保持未验。装备请求0派生uid和幂等键失败，灰键旧emit零请求不能续期。原始首红不覆盖，实际修后另记，尚不代表自然装备或微信原生平台验收 |
+
+
+| #2659 两处runtime量具首红根因修复 | 本格代码与证据原子提交 | equip旧touch-start不触发生产touch-end，改引擎pointer并记录亮灰键完整target/currentTarget/start/end及真实生产handler；宝箱原只筛直接children漏掉滚动正文，新遍历只在当前picker内且保唯一有效活动和owner校验。helper12/12及静态门0 | D:/tmp/ironoath-probe-pointer-fix-20261206-01，装备diff独审9项无阻断且node20语法0，report SHA0d4126c378a3e7ced5c0cbe49ec9fde01f6749e02cbfb65f30bdc8b2e2772739，宝箱旧原回调和提案12项正反控制0 | 当前格固定源码供随后九项runtime，尚未将修后行为记通过。无武将入口保SKIP，stage保PARTIAL，灰键捕获观察器本身注册目标须如实披露。普通自然装备仍需新外置adapter锁及真实1x流程，旧封存证据不覆盖 |
