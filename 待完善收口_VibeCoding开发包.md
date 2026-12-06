@@ -9444,3 +9444,6 @@ TEST_EXIT=0
 
 
 | #2632 武将加成与编队缺名中文回退 | 本格原子提交，精确源码SHA见p6-actual.json | TypeScript两相编译退出0；RED399项/4失败；GREEN399全过，失败取消跳过todo均0 | D:/tmp/ironoath-label-execution-20261206/p6-red-01与p6-green-01保留原始日志及源码差异 | 本格逻辑回归已验；统一Cocos构建、实际未知响应fixture、普通服务相关批跑与截图仍待本阶段完成，不续期旧HUD证据；微信原生未验 |
+
+
+| #2633 共享资源与建筑类型缺名中文回退 | 本格原子提交，精确源码SHA见p7-final-actual.json | TypeScript两相编译退出0；RED499项/8失败；GREEN499全过，失败取消跳过todo均0 | D:/tmp/ironoath-label-execution-20261206/p7-final-red-01与p7-final-green-01保留原始日志及源码差异 | 本格逻辑回归已验；统一Cocos构建、实际未知响应fixture、普通服务相关批跑与截图仍待本阶段完成，不续期旧HUD证据；微信原生未验 |

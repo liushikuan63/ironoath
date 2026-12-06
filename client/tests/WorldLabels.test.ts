@@ -20,6 +20,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { WorldEntity, WorldEntityType } from '../assets/scripts/net/generated/WorldProtocol'
+import { applyResourceNames, currentResourceNames } from '../assets/scripts/game/ui/ResourceNames'
 import {
   CAPTION_PLATE_HEIGHT, captionBox, captionPlateWidth, captionPriority, entityCaption,
   pickVisibleCaptions,
@@ -230,4 +231,21 @@ test('视口裁剪：顶 HUD、底导航、左右越界和 pinned 牌都不许�
     [], '右边越界的牌必须裁掉')
   assert.deepEqual(keptKeysIn([plateAt('RESOURCE:pinned', 'RESOURCE', 0, 75, '石料', true)], viewport),
     [], 'pinned 只保证不被同类挤掉，不能突破 HUD 安全区')
+})
+
+
+test('地图资源格在映射缺失与未知类型时仍有中文标签，实体编号和资源类型保留', () => {
+  const previous = Object.entries(currentResourceNames()).map(([type, name]) => ({ type, name }))
+  try {
+    applyResourceNames([])
+    const source = entity({ type: 'RESOURCE', resourceType: 'FUTURE_INTERNAL_RESOURCE' })
+    assert.equal(entityCaption(source), '未知资源')
+    assert.equal(entityCaption(entity({ type: 'RESOURCE', resourceType: 'WOOD' })), '未知资源')
+    assert.equal(source.resourceType, 'FUTURE_INTERNAL_RESOURCE')
+    assert.equal(source.id, 'e1')
+    applyResourceNames([{ type: 'FUTURE_INTERNAL_RESOURCE', name: '服务端新资源名称' }])
+    assert.equal(entityCaption(source), '服务端新资源名称')
+  } finally {
+    applyResourceNames(previous)
+  }
 })

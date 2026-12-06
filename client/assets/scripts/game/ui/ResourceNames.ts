@@ -14,12 +14,12 @@
  * （抽卡消耗、社交政策消耗、地图实体、战报指标）—— 逐个对象带 name 要改五份契约，
  * 一次下发则让客户端自己建映射，十八处调用点一行不用改。
  *
- * <p><b>还没下发时怎么办</b>：退��枚举原文（`WOOD`）。那不是好文案，
- * 但**空行更坏**（资源条少一行比多一行英文更难查），而且它只在「服务端还没回 init」的那一小段窗口里出现。
+ * <p><b>还没下发时怎么办</b>：显示「未知资源」，金额行仍保留。
+ * 服务端下发非空白名称后逐字使用该名称，兼容旧响应及初始化前的显示。
  */
 
 /** 资源类型 → 中文名。**由服务端下发填入**，不是客户端抄的表。 */
-let resourceNames: Readonly<Record<string, string>> = {}
+let resourceNames: Readonly<Record<string, string>> = Object.create(null)
 
 /**
  * 收下服务端下发的资源名（`/player/init` 的 `resourceNames`）。
@@ -31,9 +31,9 @@ let resourceNames: Readonly<Record<string, string>> = {}
  * 不会留下上一次登录时的旧名字。
  */
 export function applyResourceNames(entries: ReadonlyArray<{ type: string, name: string }>): void {
-  const next: Record<string, string> = {}
+  const next: Record<string, string> = Object.create(null)
   for (const entry of entries) {
-    if (entry.name === '') continue
+    if (typeof entry.name !== 'string' || entry.name.trim() === '') continue
     next[entry.type] = entry.name
   }
   resourceNames = next
@@ -45,11 +45,11 @@ export function currentResourceNames(): Readonly<Record<string, string>> {
 }
 
 /**
- * 资源类型 → 中文名。**认不出的取值退回原文**（不返回空串）：
- * 资源条少一行比多一行英文更难查。
+ * 资源类型 → 服务端下发的中文名。缺失的名称显示「未知资源」，金额行仍保留。
+ * 运行时映射没有原型，未知类型也能稳定返回展示文本。
  */
 export function resourceName(type: string): string {
-  return resourceNames[type] ?? type
+  return resourceNames[type] ?? '未知资源'
 }
 
 /**
@@ -69,5 +69,6 @@ export const BUILDING_TYPE_NAMES: Readonly<Record<string, string>> = {
 }
 
 export function buildingTypeName(type: string): string {
-  return BUILDING_TYPE_NAMES[type] ?? type
+  const name = BUILDING_TYPE_NAMES[type]
+  return typeof name === 'string' ? name : '未知建筑类型'
 }

@@ -7206,3 +7206,38 @@ test('完整 AppRoot 登录开始仍保留未绑定原始 init 的重试与原�
   assert.notEqual(calls[0]?.body.requestId, undefined)
   assert.equal(h.store.getState().playerId, 'P1')
 })
+
+
+for (const [resourceType, expectedName] of [
+  [null, '资源点'], [undefined, '资源点'], ['', '资源点'], ['FUTURE_INTERNAL_RESOURCE', '未知资源'],
+] as const) {
+  test(`资源名称兼容：采集编成类型${String(resourceType)}使用安全标题并保留派兵请求`, async () => {
+    const h = harness()
+    await h.root.start('dev-resource-display-fallback', '君')
+    h.http.overrides.set('/army/list', ARMY_FOR_MARCH)
+    await h.root.refresh('army')
+    initializeWorld({ worldSize: 512, chunkSize: 32, maxChunks: 9 }, 0, { x: 16, y: 16 })
+    feedViewport({ serverNow: SERVER_NOW, staleChunks: [], exploredChunks: ['0:0'], fogChunks: [],
+      chunks: [{ key: '0:0', version: 1, truncated: false, entities: [{
+        id: 'resource-internal-fallback', type: 'RESOURCE', x: 17, y: 16, level: null,
+        ownerName: null, allianceTag: null, marchStatus: null,
+        resourceType: resourceType as string | null, load: null, displayName: null, terrainName: null,
+      }] }] })
+    try {
+      h.root.beginResourceMarchCompose('RESOURCE:resource-internal-fallback')
+      assert.equal(h.lastCompose?.targetName, expectedName)
+      assert.equal(h.lastCompose?.targetId, 'resource-internal-fallback')
+      assert.equal(h.lastCompose?.targetKind, 'RESOURCE')
+      assert.doesNotMatch(h.lastCompose?.targetName ?? '', /resource-internal|FUTURE_INTERNAL/)
+      assert.equal(h.http.countOf('/world/march'), 0)
+      h.root.pickMarchUnit('unit_infantry_t1', 100)
+      await h.root.confirmMarch()
+      const sent = h.http.calls.filter((call) => call.path === '/world/march')
+      assert.equal(sent.length, 1)
+      assert.deepEqual([sent[0]?.body.toX, sent[0]?.body.toY, sent[0]?.body.action], [17, 16, 'GATHER'])
+      assert.deepEqual(sent[0]?.body.units, [{ unitId: 'unit_infantry_t1', count: 100 }])
+    } finally {
+      resetWorld()
+    }
+  })
+}

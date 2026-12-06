@@ -4872,7 +4872,7 @@ export class AppRoot {
       this.receipt(resource === null ? '附近资源点已变化，请重新选择' : '军队信息尚未就绪，请稍后再试')
       return
     }
-    const caption = resourceName(resource.resourceType ?? '')
+    const caption = resource.resourceType ? resourceName(resource.resourceType) : ''
     this.cancelRepeatMarch(true)
     this.marchIntent = null
     this.clearComposeDraft()

@@ -298,3 +298,17 @@ test('出战候选兼容旧名册缺少名称字段与空名称，主将槽位�
     assert.deepEqual(choice?.units, [])
   }
 })
+
+
+test('未知建筑类型的建造候选使用中文回退，原配置编号和服务端名称保留', () => {
+  const city = { buildOptions: [
+    { configId: 'building_internal_future', name: '服务端建筑名称', type: 'FUTURE_INTERNAL_BUILDING',
+      requireMainLevel: 0, requireBuilding: null, requireBuildingName: null },
+  ] } as unknown as CityListResp
+  const choice = buildBuildChoices(city)[0]
+  assert.equal(choice?.id, 'building_internal_future')
+  assert.equal(choice?.label, '服务端建筑名称')
+  assert.equal(choice?.detail, '未知建筑类型 · 需要主城 0 级')
+  assert.doesNotMatch(choice?.detail ?? '', /FUTURE_INTERNAL/)
+  assert.equal(city.buildOptions[0]?.type, 'FUTURE_INTERNAL_BUILDING')
+})
