@@ -40,8 +40,10 @@ import com.ironoath.battle.Winner;
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
 import com.ironoath.config.ConfigRegistry;
+import com.ironoath.config.cfg.BattlePassCfg;
 import com.ironoath.config.cfg.ChapterCfg;
 import com.ironoath.config.cfg.EquipCfg;
+import com.ironoath.config.cfg.GachaCfg;
 import com.ironoath.config.cfg.StageCfg;
 import com.ironoath.config.cfg.HeroCfg;
 import com.ironoath.config.cfg.HeroRarityCfg;
@@ -62,10 +64,13 @@ import com.ironoath.core.stage.StageUnitRule;
 import com.ironoath.core.world.Coord;
 import com.ironoath.web.activity.ActivityAppService;
 import com.ironoath.web.battle.BattleReportStore;
+import com.ironoath.web.battlepass.BattlePassService;
 import com.ironoath.web.config.ClockSource;
 import com.ironoath.web.dto.generated.ActivityClaimReq;
 import com.ironoath.web.dto.generated.ActivityState;
 import com.ironoath.web.dto.generated.ArmyListResp;
+import com.ironoath.web.dto.generated.BattlePassClaimReq;
+import com.ironoath.web.dto.generated.BattlePassTrack;
 import com.ironoath.web.dto.generated.BuildingView;
 import com.ironoath.web.dto.generated.BagListResp;
 import com.ironoath.web.dto.generated.CityListResp;
@@ -75,6 +80,7 @@ import com.ironoath.web.dto.generated.StageUnit;
 import com.ironoath.web.dto.generated.CityUpgradeReq;
 import com.ironoath.web.dto.generated.HeroRarity;
 import com.ironoath.web.dto.generated.HeroGrowResp;
+import com.ironoath.web.dto.generated.HeroEquipReq;
 import com.ironoath.web.dto.generated.HeroIdReq;
 import com.ironoath.web.dto.generated.HeroLevelUpReq;
 import com.ironoath.web.dto.generated.HeroView;
@@ -82,6 +88,7 @@ import com.ironoath.web.dto.generated.GachaDrawReq;
 import com.ironoath.web.dto.generated.ItemCount;
 import com.ironoath.web.dto.generated.ItemUseReq;
 import com.ironoath.web.dto.generated.LevelRewardClaimReq;
+import com.ironoath.web.dto.generated.MailClaimAllReq;
 import com.ironoath.web.dto.generated.MarchAction;
 import com.ironoath.web.dto.generated.MarchReq;
 import com.ironoath.web.dto.generated.MarchResp;
@@ -102,7 +109,9 @@ import com.ironoath.web.dto.generated.UnitView;
 import com.ironoath.web.dto.generated.ViewportReq;
 import com.ironoath.web.dto.generated.WorldEntity;
 import com.ironoath.web.dto.generated.WorldEntityType;
+import com.ironoath.web.equip.EquipAppService;
 import com.ironoath.web.levelreward.LevelRewardAppService;
+import com.ironoath.web.mail.MailAppService;
 import com.ironoath.web.mail.MailStore;
 import com.ironoath.web.reward.PlayerWallet;
 import com.ironoath.web.quest.QuestAppService;
@@ -121,14 +130,16 @@ import com.ironoath.web.service.WorldAppService;
 import com.ironoath.web.tech.TechAppService;
 
 /**
- * G01 的有限生产路径实验。五个普通新号共用一个隔离内存世界，只替换权威时间源。
+ * G01 的有限生产路径实验。六个普通新号共用一个隔离内存世界，只替换权威时间源。
  * 所有等级、资源、英雄、兵力、胜利和探索资格均由生产服务产生，不复位已消耗的地图目标。
  * 策略预算是实验输入，成熟档表示发展目标，是否到达必须读取输出。
  *
  * <p>输出目录可用 {@code -Dironoath.g01.evidenceDir=...} 指定，默认使用独立临时目录，
  * 避免 Maven target 清理丢失唯一证据。JSONL 保留逐次请求、收据、拒绝和全账号资产差额。
- * 每个活跃策略最多真实抽三次且每会话最多一次，不指定 seed，不保证抽出不同武将。
- * 本实验不包含微信客户端、Mongo 重启、扫荡、邮件领取、战令和完整 Bot 调度。
+ * 原五档保留总三抽、每会话一抽。新增成熟成长档最多总六十抽、每会话三抽，全部由实际余额支付。
+ * 六十抽、交互次数与十五秒操作耗时属于有限实验选择，不是产品规则。所有抽取均不指定 seed。
+ * 新增档领取已达免费战令与真实邮件，使用实际资源箱、建造令及章节装备。
+ * 本实验不包含微信客户端、Mongo 重启、扫荡、付费、经验书投放和完整 Bot 调度。
  */
 @ActiveProfiles("test")
 @SpringBootTest(properties = {
@@ -146,12 +157,20 @@ class G01ProductionReachabilityTest {
     private static final long DAY = Duration.ofDays(1).toMillis();
     private static final int MAX_GACHA_DRAWS = 3;
     private static final int MAX_SCOUT_ATTEMPTS = 8;
+    private static final int MAX_EARNED_GACHA_DRAWS = 60;
+    private static final int MAX_EARNED_GACHA_DRAWS_PER_SESSION = 3;
+    private static final int MAX_GROWTH_ACTIONS_PER_SESSION = 16;
+    private static final int MAX_FREE_PASS_CLAIMS_PER_SESSION = 4;
+    private static final int MAX_RESOURCE_BOXES_PER_SESSION = 2;
+    private static final int MAX_EQUIPMENT_WEARS_PER_SESSION = 2;
+    private static final long GROWTH_INTERACTION_MILLIS = Duration.ofSeconds(15).toMillis();
     private static final int MAX_STAGE_ATTEMPTS_PER_SESSION = 40;
     private static final int MAX_STAGE_ATTEMPTS_PER_STAGE_PER_SESSION = 2;
     private static final long STAGE_INTERACTION_MILLIS = Duration.ofSeconds(15).toMillis();
     private static final List<String> CAPABILITIES = List.of("gacha", "hero-compose", "hero-level", "hero-star",
             "lineup", "multi-hero", "training", "higher-tier-training", "other-type-training",
-            "multi-unit-deployment", "scout", "tech", "iron-purchase", "iron-use");
+            "multi-unit-deployment", "scout", "tech", "iron-purchase", "iron-use",
+            "free-battlepass", "mail-claim", "hero-equip", "earned-resource-use", "earned-build-speedup");
     private static final List<String> RESOURCE_BUILDINGS =
             List.of("lumber_camp", "quarry", "farm", "iron_mine");
     private static final Set<ErrorCode> BUILD_BLOCKERS = Set.of(
@@ -164,7 +183,8 @@ class G01ProductionReachabilityTest {
                     DayOfWeek.FRIDAY, DayOfWeek.SUNDAY), 20, 5, 80, 3, 1, false, false),
             new Strategy("daily-active", Set.of(), 60, 10, 200, 5, 3, false, false),
             new Strategy("squad-active", Set.of(), 90, 12, 400, 8, 3, true, true),
-            new Strategy("mature-target", Set.of(), 120, 20, 800, 40, 3, true, true));
+            new Strategy("mature-target", Set.of(), 120, 20, 800, 40, 3, true, true),
+            new Strategy("mature-earned-growth", Set.of(), 120, 20, 800, 40, 3, true, true));
 
     @Autowired private ScenarioClock clock;
     @Autowired private PlayerInitService init;
@@ -185,6 +205,9 @@ class G01ProductionReachabilityTest {
     @Autowired private QuestAppService quests;
     @Autowired private ActivityAppService activities;
     @Autowired private LevelRewardAppService levelRewards;
+    @Autowired private BattlePassService battlePass;
+    @Autowired private MailAppService mail;
+    @Autowired private EquipAppService equipment;
     @Autowired private MarchAppService marchService;
     @Autowired private WorldAppService world;
     @Autowired private SocialAppService social;
@@ -202,7 +225,7 @@ class G01ProductionReachabilityTest {
     private String squadId;
 
     @Test
-    @DisplayName("G01 五类普通新号以真实成本和有限目标推进180日并输出7/30/90/180日画像")
+    @DisplayName("G01 五档三抽对照与一档有限余额成长策略以真实成本推进180日并输出7/30/90/180日画像")
     void recordsReachabilityThroughProductionServicesWithoutGrantingFixtureAssets() throws Exception {
         String configuredDirectory = System.getProperty("ironoath.g01.evidenceDir");
         Path directory = configuredDirectory == null || configuredDirectory.isBlank()
@@ -219,15 +242,26 @@ class G01ProductionReachabilityTest {
                     "clock", "monotonic production ClockSource, time advances only between bounded sessions",
                     "scope", "production application services and test-profile repositories",
                     "strategyLimits", fields("gachaDrawsPerAccount", MAX_GACHA_DRAWS,
-                            "gachaDrawsPerSession", 1, "scoutRequestsPerSearch", MAX_SCOUT_ATTEMPTS,
+                            "gachaDrawsPerSession", 1,
+                            "additionalStrategy", "mature-earned-growth", "earnedGachaDrawsPerAccount", MAX_EARNED_GACHA_DRAWS,
+                            "earnedGachaDrawsPerSession", MAX_EARNED_GACHA_DRAWS_PER_SESSION,
+                            "earnedGrowthWritesPerSession", MAX_GROWTH_ACTIONS_PER_SESSION,
+                            "earnedGrowthWriteMillis", GROWTH_INTERACTION_MILLIS,
+                            "freePassClaimsPerSession", MAX_FREE_PASS_CLAIMS_PER_SESSION,
+                            "resourceBoxesPerSession", MAX_RESOURCE_BOXES_PER_SESSION,
+                            "equipmentWearsPerSession", MAX_EQUIPMENT_WEARS_PER_SESSION,
+                            "buildSpeedupsPerSession", 1, "mailClaimAllPerSession", 1,
+                            "policyBasis", "bounded experiment inputs; no product configuration or target changes",
+                            "fragmentPolicy", "additional strategy reserves rarity fragments for still-unowned composition candidates before star-up",
+                            "scoutRequestsPerSearch", MAX_SCOUT_ATTEMPTS,
                             "heroGrowthActionsPerSession", 4, "trainBatchStrategyMax", 40,
                             "stageDays", "1-7", "stageAttemptsPerSession", MAX_STAGE_ATTEMPTS_PER_SESSION,
                             "stageRetriesPerStagePerSession", MAX_STAGE_ATTEMPTS_PER_STAGE_PER_SESSION,
                             "stageInteractionMillis", STAGE_INTERACTION_MILLIS,
                             "stageWindow", "last quarter of each session, at most ten minutes, within original deadline",
                             "armyAllocation", "reserve planned tier/type quotas, retain twenty T1 infantry for the main quest"),
-                    "excluded", List.of("WeChat/native UI", "Mongo/restart", "sweeps", "mail claims",
-                            "battle pass", "payments", "full controller Bot tick", "all-source exhaustiveness")));
+                    "excluded", List.of("WeChat/native UI", "Mongo/restart", "sweeps", "paid battle pass",
+                            "new experience-book or chapter-fragment allocation", "payments", "full controller Bot tick", "all-source exhaustiveness")));
             for (day = 1; day <= 180; day++) {
                 for (int slot = 0; slot < STRATEGIES.size(); slot++) {
                     Strategy strategy = STRATEGIES.get(slot);
@@ -251,7 +285,7 @@ class G01ProductionReachabilityTest {
                     }
                 }
             }
-            assertThat(accounts).hasSize(5);
+            assertThat(accounts).hasSize(STRATEGIES.size());
             for (Account account : accounts) {
                 assertConservation(account);
                 assertThat(account.snapshots.keySet())
@@ -531,6 +565,13 @@ class G01ProductionReachabilityTest {
 
     private void playSession(Account account, long deadline) {
         account.sessions++;
+        account.growthDeadline = deadline;
+        account.growthActions = 0;
+        account.freePassClaims = 0;
+        account.buildSpeedups = 0;
+        account.equipmentWears = 0;
+        account.resourceBoxes = 0;
+        account.mailClaimAttempted = false;
         account.lastActiveDay = day;
         account.lastSessionAt = clock.nowMillis();
         event("session-start", fields("strategy", account.strategy.name(), "deadline", deadline));
@@ -543,6 +584,8 @@ class G01ProductionReachabilityTest {
             long stageWindow = day <= 7
                     ? Duration.ofMinutes(Math.min(10, Math.max(1, account.strategy.minutes() / 4))).toMillis() : 0L;
             long growthDeadline = deadline - stageWindow;
+            account.growthDeadline = growthDeadline;
+            useEarnedResourceBoxes(account);
             long buildDeadline = Math.min(growthDeadline, clock.nowMillis()
                     + Duration.ofMinutes(Math.max(3, account.strategy.minutes() / 4)).toMillis());
             buildWithinBudget(account, buildDeadline);
@@ -550,6 +593,7 @@ class G01ProductionReachabilityTest {
             buyNeededIron(account);
             recruitWithEarnedBalance(account);
             growEarnedHeroes(account);
+            equipEarnedChapterItems(account);
             arrangeLineup(account);
             researchWithinBudget(account, growthDeadline);
             cooperate(account);
@@ -564,6 +608,7 @@ class G01ProductionReachabilityTest {
             if (day <= 7) {
                 // Preserve the reserved window even when earlier helpers finish without waiting.
                 advanceAndSettle(account, Math.max(clock.nowMillis(), growthDeadline));
+                account.growthDeadline = deadline;
                 challengeStagesWithinBudget(account, deadline);
             }
         }
@@ -616,6 +661,7 @@ class G01ProductionReachabilityTest {
             verifyStageChallenge(account, config, units, available);
             advanceAndSettle(account, clock.nowMillis() + STAGE_INTERACTION_MILLIS);
             claimEarnedRewards(account);
+            equipEarnedChapterItems(account);
         }
         block(account, "stage-attempts", "declared per-session maximum reached");
     }
@@ -814,12 +860,358 @@ class G01ProductionReachabilityTest {
                     claimed++;
                 }
             }
+            claimed += claimConfiguredFreeSources(account);
             if (claimed == 0) {
                 return;
             }
         }
         block(account, "claim-pass-budget", "eight actual prerequisite/claim passes consumed");
     }
+
+    private boolean earnedGrowth(Account account) {
+        return "mature-earned-growth".equals(account.strategy.name());
+    }
+
+    private boolean growthActionAvailable(Account account, long deadline) {
+        return account.growthActions < MAX_GROWTH_ACTIONS_PER_SESSION
+                && clock.nowMillis() + GROWTH_INTERACTION_MILLIS <= deadline;
+    }
+
+    private void finishGrowthAction(Account account) {
+        account.growthActions++;
+        advanceAndSettle(account, clock.nowMillis() + GROWTH_INTERACTION_MILLIS);
+    }
+
+    private int claimConfiguredFreeSources(Account account) {
+        if (!earnedGrowth(account)) return 0;
+        int claimed = 0;
+        var status = audit(account, "battlepass:status", () -> battlePass.status(account.uid));
+        for (var tier : status.tiers()) {
+            BattlePassCfg configured = configs.all(BattlePassCfg.class).stream()
+                    .filter(row -> row.tier() == tier.tier()).findFirst().orElseThrow();
+            assertThat(tier.requiredPoints()).isEqualTo(configured.requiredPoints());
+            assertThat(tier.reached()).isEqualTo(status.points() >= configured.requiredPoints());
+            if (!tier.reached() || tier.freeClaimed()) continue;
+            if (account.freePassClaims >= MAX_FREE_PASS_CLAIMS_PER_SESSION
+                    || !growthActionAvailable(account, account.growthDeadline)) {
+                unavailable(account, "free-battlepass", "declared free-claim or session interaction budget consumed");
+                break;
+            }
+            RewardCheckpoint before = rewardCheckpoint(account);
+            Map<String, Long> expected = new LinkedHashMap<>();
+            addRewardBalance(expected, configured.freeRewardType().name(), configured.freeRewardId(),
+                    configured.freeRewardCount(), before.heroes());
+            attempt(account, "free-battlepass");
+            var receipt = audit(account, "source:free-battlepass:" + tier.tier(), () -> battlePass.claim(account.uid,
+                    new BattlePassClaimReq(rid(), tier.tier(), BattlePassTrack.FREE)));
+            accepted(account, "free-battlepass");
+            assertThat(receipt.track()).isEqualTo(BattlePassTrack.FREE);
+            assertThat(receipt.tier()).isEqualTo(configured.tier());
+            assertThat(receipt.reward().rewardType().name()).isEqualTo(configured.freeRewardType().name());
+            assertThat(receipt.reward().rewardId()).isEqualTo(configured.freeRewardId());
+            assertThat(receipt.reward().count()).isEqualTo(configured.freeRewardCount());
+            var after = audit(account, "battlepass:claim-readback", () -> battlePass.status(account.uid));
+            assertThat(after.points()).isEqualTo(status.points());
+            assertThat(after.paidUnlocked()).isEqualTo(status.paidUnlocked());
+            assertThat(after.tiers().stream().filter(row -> row.tier() == tier.tier()).findFirst().orElseThrow()
+                    .freeClaimed()).isTrue();
+            assertThat(after.tiers().stream().map(row -> fields("tier", row.tier(), "claimed", row.paidClaimed())).toList())
+                    .isEqualTo(status.tiers().stream().map(row -> fields("tier", row.tier(), "claimed", row.paidClaimed())).toList());
+            verifyGrowthDelivery(account, "free-battlepass", expected, before, receipt);
+            observed(account, "free-battlepass");
+            account.freePassClaims++;
+            claimed++;
+            finishGrowthAction(account);
+        }
+        if (claimed == 0) unavailable(account, "free-battlepass", "no reached, unclaimed free tier within the declared budget");
+        return claimed + claimExistingProductionMail(account);
+    }
+
+    private int claimExistingProductionMail(Account account) {
+        if (account.mailClaimAttempted || !growthActionAvailable(account, account.growthDeadline)) return 0;
+        var listed = audit(account, "mail:list", () -> mail.list(account.uid));
+        var candidates = listed.mails().stream().filter(row -> !row.claimed() && !row.rewards().isEmpty()).toList();
+        if (candidates.isEmpty()) {
+            unavailable(account, "mail-claim", "production has not produced a claimable, unexpired attachment");
+            return 0;
+        }
+        if (candidates.stream().flatMap(row -> row.rewards().stream())
+                .anyMatch(row -> !Set.of("RESOURCE", "STAMINA", "ITEM", "HERO", "HERO_FRAGMENT").contains(row.type()))) {
+            unavailable(account, "mail-claim", "an actual attachment type has no independent G01 balance representation");
+            return 0;
+        }
+        RewardCheckpoint before = rewardCheckpoint(account);
+        Map<String, Long> promised = unclaimedMailBalances(account, before.heroes());
+        var beforeRecords = stageMails.listOf(account.uid, clock.nowMillis());
+        account.mailClaimAttempted = true;
+        attempt(account, "mail-claim");
+        var receipt = audit(account, "source:production-mail", () -> mail.claimAll(account.uid, new MailClaimAllReq(rid())));
+        accepted(account, "mail-claim");
+        var afterRecords = stageMails.listOf(account.uid, clock.nowMillis());
+        Map<String, MailStore.MailRecord> afterById = new LinkedHashMap<>();
+        afterRecords.forEach(row -> afterById.put(row.mailId(), row));
+        long transitioned = beforeRecords.stream().filter(row -> row.claimable(clock.nowMillis()))
+                .filter(row -> afterById.get(row.mailId()) != null && afterById.get(row.mailId()).claimedAt() != null).count();
+        assertThat(receipt.claimed()).isEqualTo(Math.toIntExact(transitioned));
+        Map<String, Long> actual = balanceDelta(before.balances(), rewardBalances(account));
+        Map<String, Long> receiptBalances = new LinkedHashMap<>();
+        receipt.rewards().forEach(row -> addRewardBalance(receiptBalances, row.type(), row.id(), row.count(), before.heroes()));
+        assertThat(actual).as("mail receipt reports actual delivered assets").isEqualTo(receiptBalances);
+        Map<String, Long> retained = unclaimedMailBalances(account, before.heroes());
+        Map<String, Long> accounted = sumAmounts(actual, retained);
+        accounted.entrySet().removeIf(entry -> entry.getValue() == 0L);
+        assertThat(accounted).as("pre-existing production attachments remain either delivered or in actual unclaimed mail")
+                .isEqualTo(promised);
+        for (var failed : receipt.failed()) {
+            assertThat(afterById).containsKey(failed.mailId());
+            assertThat(afterById.get(failed.mailId()).claimable(clock.nowMillis())).isTrue();
+            unavailable(account, "mail-claim", failed.reason());
+        }
+        Map<String, Long> netAssetChange = balanceDelta(promised, accounted);
+        assertThat(netAssetChange).as("claiming existing mail transfers attachments without creating new assets").isEmpty();
+        recordGrowthSource(account, "production-mail", netAssetChange, fields("promised", promised,
+                "deliveredToWalletOrInventory", actual, "retained", retained,
+                "accountingBasis", "owned assets plus unclaimed production attachments",
+                "candidates", candidates, "receipt", receipt));
+        if (receipt.claimed() > 0) observed(account, "mail-claim");
+        finishGrowthAction(account);
+        return receipt.claimed();
+    }
+
+    private void useEarnedResourceBoxes(Account account) {
+        if (!earnedGrowth(account)) return;
+        while (account.resourceBoxes < MAX_RESOURCE_BOXES_PER_SESSION) {
+            if (!growthActionAvailable(account, account.growthDeadline)) return;
+            var candidate = bag.list(account.uid, null).items().stream()
+                    .filter(row -> row.count() > 0 && "GRANT_RESOURCE".equals(row.effectKind()))
+                    .filter(row -> {
+                        ItemCfg configured = configs.get(ItemCfg.class, row.itemId());
+                        return configured.effectValue() <= stageWallet.capacity(account.uid, configured.effectTarget(), clock.nowMillis())
+                                - stageWallet.available(account.uid, configured.effectTarget(), clock.nowMillis());
+                    }).findFirst().orElse(null);
+            if (candidate == null) {
+                unavailable(account, "earned-resource-use", "no actually owned resource box fits the settled wallet capacity");
+                return;
+            }
+            ItemCfg configured = configs.get(ItemCfg.class, candidate.itemId());
+            RewardCheckpoint before = rewardCheckpoint(account);
+            Map<String, Long> expected = new LinkedHashMap<>();
+            mergeBalance(expected, "ITEM:" + candidate.itemId(), -1L);
+            addRewardBalance(expected, "RESOURCE", configured.effectTarget(), configured.effectValue(), before.heroes());
+            attempt(account, "earned-resource-use");
+            var receipt = audit(account, "cost:earned-resource-use:" + candidate.itemId(),
+                    () -> bag.useItem(account.uid, new ItemUseReq(rid(), candidate.itemId(), 1L, null)));
+            accepted(account, "earned-resource-use");
+            assertThat(receipt.consumed()).isEqualTo(1L);
+            assertThat(receipt.overflow()).isEmpty();
+            assertThat(receipt.mailId()).isNull();
+            assertThat(amountMap(receipt.granted())).isEqualTo(Map.of(configured.effectTarget(), configured.effectValue()));
+            verifyGrowthDelivery(account, "earned-resource-use", expected, before, receipt);
+            observed(account, "earned-resource-use");
+            account.resourceBoxes++;
+            finishGrowthAction(account);
+        }
+    }
+
+    private boolean useEarnedBuildSpeedup(Account account, CityListResp view, long deadline) {
+        if (!earnedGrowth(account) || account.buildSpeedups > 0 || !growthActionAvailable(account, deadline)) return false;
+        var target = view.buildings().stream().filter(row -> row.finishAt() != null && row.remainingSeconds() != null
+                && row.remainingSeconds() > 0L).findFirst().orElse(null);
+        var item = bag.list(account.uid, null).items().stream()
+                .filter(row -> row.count() > 0 && "REDUCE_BUILD_SECONDS".equals(row.effectKind())).findFirst().orElse(null);
+        if (target == null || item == null) {
+            unavailable(account, "earned-build-speedup", "no actual build queue and owned building speedup pair");
+            return false;
+        }
+        ItemCfg configured = configs.get(ItemCfg.class, item.itemId());
+        long expectedSeconds = Math.min(target.remainingSeconds(), configured.effectValue());
+        RewardCheckpoint before = rewardCheckpoint(account);
+        attempt(account, "earned-build-speedup");
+        var receipt = audit(account, "cost:earned-build-speedup", () -> bag.useItem(account.uid,
+                new ItemUseReq(rid(), item.itemId(), 1L, target.id())));
+        accepted(account, "earned-build-speedup");
+        assertThat(receipt.consumed()).isEqualTo(1L);
+        assertThat(receipt.reducedSeconds()).isEqualTo(expectedSeconds);
+        var stored = audit(account, "city:speedup-readback", () -> city.list(account.uid)).buildings().stream()
+                .filter(row -> row.id().equals(target.id())).findFirst().orElseThrow();
+        if (expectedSeconds == target.remainingSeconds()) {
+            assertThat(stored.level()).isEqualTo(target.level() + 1);
+            assertThat(stored.finishAt()).isNull();
+        } else {
+            assertThat(stored.finishAt()).isEqualTo(target.finishAt() - expectedSeconds * 1000L);
+        }
+        verifyGrowthDelivery(account, "earned-build-speedup", Map.of("ITEM:" + item.itemId(), -1L), before, receipt);
+        observed(account, "earned-build-speedup");
+        account.buildSpeedups++;
+        finishGrowthAction(account);
+        return true;
+    }
+
+    private void equipEarnedChapterItems(Account account) {
+        if (!earnedGrowth(account)) return;
+        while (account.equipmentWears < MAX_EQUIPMENT_WEARS_PER_SESSION
+                && growthActionAvailable(account, account.growthDeadline)) {
+            var instances = audit(account, "equip:list", () -> equipment.list(account.uid)).instances();
+            var owned = heroes.list(account.uid).heroes();
+            var candidate = instances.stream().filter(row -> row.wornByHeroId() == null)
+                    .filter(row -> owned.stream().anyMatch(hero -> hero.level() >= configs.get(EquipCfg.class, row.equipId()).requireLevel()
+                            && hero.equips().stream().noneMatch(worn -> worn.slot() == row.slot())))
+                    .sorted(Comparator.comparingLong((com.ironoath.web.dto.generated.EquipInstanceView row) ->
+                            row.mightFixed() + row.commandFixed() + row.wisdomFixed()).reversed())
+                    .findFirst().orElse(null);
+            if (candidate == null) {
+                unavailable(account, "hero-equip", "no actual unworn instance fits an owned hero level and empty slot");
+                return;
+            }
+            EquipCfg configured = configs.get(EquipCfg.class, candidate.equipId());
+            HeroView beforeHero = owned.stream().filter(hero -> hero.level() >= configured.requireLevel()
+                            && hero.equips().stream().noneMatch(worn -> worn.slot() == candidate.slot()))
+                    .max(Comparator.comparingLong(HeroView::power)).orElseThrow();
+            long[] beforeFlat = configuredEquipTotals(beforeHero, instances);
+            var beforeByUid = instances.stream().collect(java.util.stream.Collectors.toMap(
+                    row -> row.uid(), row -> row));
+            RewardCheckpoint before = rewardCheckpoint(account);
+            long beforeCap = heroes.troopCap(account.uid);
+            attempt(account, "hero-equip");
+            var receipt = audit(account, "hero:equip:" + candidate.equipId(), () -> heroes.equip(account.uid,
+                    new HeroEquipReq(rid(), beforeHero.heroId(), candidate.slot(), candidate.uid())));
+            accepted(account, "hero-equip");
+            var afterInstances = audit(account, "equip:wear-readback", () -> equipment.list(account.uid)).instances();
+            var afterHero = heroes.list(account.uid).heroes().stream().filter(row -> row.heroId().equals(beforeHero.heroId()))
+                    .findFirst().orElseThrow();
+            assertThat(receipt.hero()).isEqualTo(afterHero);
+            assertThat(afterHero.equips()).hasSize(beforeHero.equips().size() + 1);
+            var worn = afterHero.equips().stream().filter(row -> row.slot() == candidate.slot()).findFirst().orElseThrow();
+            assertThat(worn.uid()).isEqualTo(candidate.uid());
+            assertThat(worn.equipId()).isEqualTo(configured.id());
+            assertThat(afterInstances.stream().filter(row -> row.uid().equals(candidate.uid())).findFirst().orElseThrow().wornByHeroId())
+                    .isEqualTo(beforeHero.heroId());
+            assertThat(afterInstances).hasSize(instances.size());
+            var afterByUid = afterInstances.stream().collect(java.util.stream.Collectors.toMap(
+                    row -> row.uid(), row -> row));
+            assertThat(afterByUid.keySet()).as("equipping preserves every equipment instance UID")
+                    .containsExactlyInAnyOrderElementsOf(beforeByUid.keySet());
+            for (var instance : beforeByUid.values()) {
+                var stored = afterByUid.get(instance.uid());
+                assertThat(stored.equipId()).as("instance %s keeps its configured equipment", instance.uid())
+                        .isEqualTo(instance.equipId());
+                assertThat(stored.forgeLevel()).as("instance %s keeps its forge level", instance.uid())
+                        .isEqualTo(instance.forgeLevel());
+                assertThat(stored.wornByHeroId()).as("only the requested instance changes its wearer")
+                        .isEqualTo(instance.uid().equals(candidate.uid()) ? beforeHero.heroId() : instance.wornByHeroId());
+            }
+            long[] afterFlat = configuredEquipTotals(afterHero, afterInstances);
+            assertThat(afterHero.finalAttrs().might() - beforeHero.finalAttrs().might()).isEqualTo(afterFlat[0] - beforeFlat[0]);
+            assertThat(afterHero.finalAttrs().command() - beforeHero.finalAttrs().command()).isEqualTo(afterFlat[1] - beforeFlat[1]);
+            assertThat(afterHero.finalAttrs().wisdom() - beforeHero.finalAttrs().wisdom()).isEqualTo(afterFlat[2] - beforeFlat[2]);
+            assertThat(afterHero.power() - beforeHero.power()).isEqualTo(afterFlat[0] + afterFlat[1] + afterFlat[2]
+                    - beforeFlat[0] - beforeFlat[1] - beforeFlat[2]).isPositive();
+            assertThat(heroes.troopCap(account.uid)).isGreaterThanOrEqualTo(beforeCap);
+            verifyGrowthDelivery(account, "hero-equip", Map.of(), before,
+                    fields("receipt", receipt, "configuredFlatBefore", beforeFlat, "configuredFlatAfter", afterFlat));
+            observed(account, "hero-equip");
+            account.equipmentWears++;
+            finishGrowthAction(account);
+        }
+    }
+
+    private long[] configuredEquipTotals(HeroView hero, List<com.ironoath.web.dto.generated.EquipInstanceView> instances) {
+        long[] fixed = new long[3];
+        for (var worn : hero.equips()) {
+            var instance = instances.stream().filter(row -> row.uid().equals(worn.uid())).findFirst().orElseThrow();
+            EquipCfg configured = configs.get(EquipCfg.class, instance.equipId());
+            long factor = 10_000L + configs.fixedParam("EQUIP_FORGE_ATTR_GAIN") * instance.forgeLevel();
+            fixed[0] += configured.might() * factor;
+            fixed[1] += configured.command() * factor;
+            fixed[2] += configured.wisdom() * factor;
+        }
+        return new long[] { fixed[0] / 10_000L, fixed[1] / 10_000L, fixed[2] / 10_000L };
+    }
+
+    private RewardCheckpoint rewardCheckpoint(Account account) {
+        return new RewardCheckpoint(rewardBalances(account), heroes.list(account.uid).heroes().stream()
+                .map(HeroView::heroId).collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new)),
+                stageMails.listOf(account.uid, clock.nowMillis()).stream().map(MailStore.MailRecord::mailId)
+                        .collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new)));
+    }
+
+    private Map<String, Long> rewardBalances(Account account) {
+        Map<String, Long> balances = new LinkedHashMap<>();
+        save(account).resources().keySet().forEach(id -> mergeBalance(balances, "RESOURCE:" + id,
+                stageWallet.available(account.uid, id, clock.nowMillis())));
+        stageInventoryCounts(account).forEach((id, count) -> mergeBalance(balances, "ITEM:" + id, count));
+        heroes.list(account.uid).heroes().forEach(row -> mergeBalance(balances, "HERO:" + row.heroId(), 1L));
+        return balances;
+    }
+
+    private Map<String, Long> unclaimedMailBalances(Account account, Set<String> ownedBefore) {
+        Map<String, Long> result = new LinkedHashMap<>();
+        stageMails.listOf(account.uid, clock.nowMillis()).stream().filter(row -> row.claimable(clock.nowMillis()))
+                .forEach(row -> row.rewards().forEach(reward ->
+                        addRewardBalance(result, reward.type(), reward.id(), reward.count(), ownedBefore)));
+        return result;
+    }
+
+    private void addRewardBalance(Map<String, Long> balances, String type, String id, long count, Set<String> ownedBefore) {
+        assertThat(count).isGreaterThanOrEqualTo(0L);
+        if ("RESOURCE".equals(type) || "STAMINA".equals(type)) {
+            mergeBalance(balances, "RESOURCE:" + id, count);
+        } else if ("HERO_FRAGMENT".equals(type) || ("HERO".equals(type) && ownedBefore.contains(id))) {
+            HeroCfg hero = configs.get(HeroCfg.class, id);
+            ItemCfg fragment = configs.all(ItemCfg.class).stream().filter(row -> row.effectKind() == ItemCfg.EffectKind.COMPOSE_HERO)
+                    .filter(row -> hero.rarity().name().equals(row.effectTarget())).findFirst().orElseThrow();
+            long fragments = "HERO".equals(type) ? Math.multiplyExact(count,
+                    configs.get(HeroRarityCfg.class, hero.rarity().name()).dupFragment()) : count;
+            mergeBalance(balances, "ITEM:" + fragment.id(), fragments);
+        } else if ("HERO".equals(type) || "ITEM".equals(type)) {
+            mergeBalance(balances, type + ":" + id, count);
+        } else {
+            throw new IllegalArgumentException("G01 reward balance representation missing for " + type);
+        }
+    }
+
+    private void verifyGrowthDelivery(Account account, String source, Map<String, Long> expected,
+                                      RewardCheckpoint before, Object receipt) {
+        Map<String, Long> actual = balanceDelta(before.balances(), rewardBalances(account));
+        var newMail = stageMails.listOf(account.uid, clock.nowMillis()).stream()
+                .filter(row -> !before.mailIds().contains(row.mailId())).toList();
+        newMail.forEach(row -> row.rewards().forEach(reward ->
+                addRewardBalance(actual, reward.type(), reward.id(), reward.count(), before.heroes())));
+        assertThat(actual).as(source + " independent configured/selected asset delivery including new overflow mail")
+                .isEqualTo(expected);
+        recordGrowthSource(account, source, expected, fields("actualIncludingOverflow", actual,
+                "newProductionMail", newMail, "receipt", receipt));
+    }
+
+    private void recordGrowthSource(Account account, String source, Map<String, Long> expected, Object evidence) {
+        Map<String, Long> ledger = account.growthSourceLedger.computeIfAbsent(source, ignored -> new LinkedHashMap<>());
+        expected.forEach((key, count) -> mergeBalance(ledger, key, count));
+        event("growth-source", fields("strategy", account.strategy.name(), "source", source,
+                "expectedAssetDelta", expected, "sourceLedger", new LinkedHashMap<>(ledger), "evidence", evidence));
+    }
+
+    private Map<String, Map<String, Long>> growthSourceSnapshot(Account account) {
+        Map<String, Map<String, Long>> snapshot = new LinkedHashMap<>();
+        account.growthSourceLedger.forEach((source, amounts) -> snapshot.put(source, new LinkedHashMap<>(amounts)));
+        return snapshot;
+    }
+
+    private static Map<String, Long> balanceDelta(Map<String, Long> before, Map<String, Long> after) {
+        Map<String, Long> delta = new LinkedHashMap<>();
+        before.forEach((key, count) -> mergeBalance(delta, key, -count));
+        after.forEach((key, count) -> mergeBalance(delta, key, count));
+        return delta;
+    }
+
+    private static void mergeBalance(Map<String, Long> balances, String key, long delta) {
+        if (delta == 0L) return;
+        long total = Math.addExact(balances.getOrDefault(key, 0L), delta);
+        if (total == 0L) balances.remove(key);
+        else balances.put(key, total);
+    }
+
+    private record RewardCheckpoint(Map<String, Long> balances, Set<String> heroes, Set<String> mailIds) { }
+
 
     private void arrangeLineup(Account account) {
         List<String> selected = selectLineupHeroes(heroes.list(account.uid).heroes());
@@ -854,9 +1246,21 @@ class G01ProductionReachabilityTest {
     }
 
     private void recruitWithEarnedBalance(Account account) {
-        if (account.gachaDraws >= MAX_GACHA_DRAWS) {
+        int perSession = earnedGrowth(account) ? MAX_EARNED_GACHA_DRAWS_PER_SESSION : 1;
+        for (int draw = 0; draw < perSession; draw++) {
+            if (earnedGrowth(account) && !growthActionAvailable(account, account.growthDeadline)) {
+                unavailable(account, "gacha", "declared ordinary-session interaction budget consumed");
+                return;
+            }
+            if (!recruitOneWithEarnedBalance(account)) return;
+            if (earnedGrowth(account)) finishGrowthAction(account);
+        }
+    }
+
+    private boolean recruitOneWithEarnedBalance(Account account) {
+        if (account.gachaDraws >= (earnedGrowth(account) ? MAX_EARNED_GACHA_DRAWS : MAX_GACHA_DRAWS)) {
             unavailable(account, "gacha", "declared account draw budget consumed");
-            return;
+            return false;
         }
         Map<String, Long> resources = assets(account);
         Map<String, Long> items = itemCounts(account);
@@ -869,31 +1273,62 @@ class G01ProductionReachabilityTest {
                         : row.costItemId() != null ? 1 : 2)).findFirst().orElse(null);
         if (pool == null) {
             unavailable(account, "gacha", "no eligible pool affordable from actual earned balances");
-            return;
+            return false;
         }
+        GachaCfg configuredPool = configs.get(GachaCfg.class, pool.poolId());
+        assertThat(pool.costItemId()).isEqualTo(configuredPool.costItemId());
+        assertThat(pool.costResource()).isEqualTo(configuredPool.costResource());
+        assertThat(pool.costCount()).isEqualTo(configuredPool.costCount());
+        RewardCheckpoint beforeReward = rewardCheckpoint(account);
         attempt(account, "gacha");
         var receipt = audit(account, "cost:gacha:" + pool.poolId(), () -> gacha.draw(account.uid,
                 new GachaDrawReq(rid(), pool.poolId(), 1)));
         accepted(account, "gacha");
-        assertThat(receipt.costCount()).isEqualTo(pool.costCount());
-        assertThat(receipt.costResource()).isEqualTo(pool.costResource());
-        assertThat(receipt.costItemId()).isEqualTo(pool.costItemId());
-        if (pool.costItemId() == null) {
-            assertThat(resources.getOrDefault(pool.costResource(), 0L)
-                    - assets(account).getOrDefault(pool.costResource(), 0L)).isEqualTo(receipt.costCount());
+        assertThat(receipt.costCount()).isEqualTo(configuredPool.costCount());
+        assertThat(receipt.costResource()).isEqualTo(configuredPool.costResource());
+        assertThat(receipt.costItemId()).isEqualTo(configuredPool.costItemId());
+        if (configuredPool.costItemId() == null) {
+            assertThat(resources.getOrDefault(configuredPool.costResource(), 0L)
+                    - assets(account).getOrDefault(configuredPool.costResource(), 0L)).isEqualTo(configuredPool.costCount());
         } else {
-            assertThat(items.getOrDefault(pool.costItemId(), 0L)
-                    - itemCounts(account).getOrDefault(pool.costItemId(), 0L)).isEqualTo(receipt.costCount());
+            assertThat(items.getOrDefault(configuredPool.costItemId(), 0L)
+                    - itemCounts(account).getOrDefault(configuredPool.costItemId(), 0L)).isEqualTo(configuredPool.costCount());
         }
         var owned = heroes.list(account.uid).heroes();
         assertThat(receipt.results()).hasSize(1);
         receipt.results().forEach(result -> assertThat(owned).extracting(HeroView::heroId).contains(result.heroId()));
+        Map<String, Long> expected = new LinkedHashMap<>();
+        mergeBalance(expected, configuredPool.costItemId() == null ? "RESOURCE:" + configuredPool.costResource()
+                : "ITEM:" + configuredPool.costItemId(), -configuredPool.costCount());
+        for (var result : receipt.results()) {
+            HeroCfg configured = configs.get(HeroCfg.class, result.heroId());
+            boolean isNew = !beforeReward.heroes().contains(result.heroId());
+            long fragments = isNew ? 0L : configs.get(HeroRarityCfg.class, configured.rarity().name()).dupFragment();
+            assertThat(result.isNew()).isEqualTo(isNew);
+            assertThat(result.fragments()).isEqualTo(fragments);
+            if (isNew) addRewardBalance(expected, "HERO", result.heroId(), 1L, beforeReward.heroes());
+            else addRewardBalance(expected, "HERO_FRAGMENT", result.heroId(), fragments, beforeReward.heroes());
+        }
+        long actualFragments = receipt.results().stream().filter(result -> !result.isNew()).mapToLong(result -> {
+            ItemCfg fragment = configs.all(ItemCfg.class).stream()
+                    .filter(row -> row.effectKind() == ItemCfg.EffectKind.COMPOSE_HERO)
+                    .filter(row -> result.rarity().name().equals(row.effectTarget())).findFirst().orElseThrow();
+            return stageInventoryCounts(account).getOrDefault(fragment.id(), 0L)
+                    - beforeReward.balances().getOrDefault("ITEM:" + fragment.id(), 0L);
+        }).sum();
+        assertThat(receipt.fragmentsAwarded()).isEqualTo(actualFragments);
+        verifyGrowthDelivery(account, "earned-gacha:" + pool.poolId(), expected, beforeReward, receipt);
         account.gachaDraws++;
         observed(account, "gacha");
+        return true;
     }
 
     private void growEarnedHeroes(Account account) {
         for (int action = 0; action < 2; action++) {
+            if (earnedGrowth(account) && !growthActionAvailable(account, account.growthDeadline)) {
+                unavailable(account, "hero-compose", "declared ordinary-session interaction budget consumed");
+                break;
+            }
             var fragment = heroes.list(account.uid).fragments().stream()
                     .filter(row -> row.count() >= row.composeFragment() && !row.candidates().isEmpty())
                     .findFirst().orElse(null);
@@ -914,7 +1349,8 @@ class G01ProductionReachabilityTest {
         var book = bag.list(account.uid, null).items().stream()
                 .filter(row -> "GRANT_HERO_EXP".equals(row.effectKind()) && row.count() > 0)
                 .findFirst().orElse(null);
-        if (growing != null && book != null) {
+        if (growing != null && book != null
+                && (!earnedGrowth(account) || growthActionAvailable(account, account.growthDeadline))) {
             ItemCfg cfg = configs.get(ItemCfg.class, book.itemId());
             long needed = Math.max(1L, (growing.expToNext() + cfg.effectValue() - 1) / cfg.effectValue());
             long count = Math.min(book.count(), needed);
@@ -925,8 +1361,18 @@ class G01ProductionReachabilityTest {
         } else {
             unavailable(account, "hero-level", "no earned experience book or eligible owned hero");
         }
+        if (earnedGrowth(account) && !growthActionAvailable(account, account.growthDeadline)) {
+            unavailable(account, "hero-star", "declared ordinary-session interaction budget consumed");
+            return;
+        }
         for (HeroView hero : heroes.list(account.uid).heroes()) {
             if (hero.star() >= hero.maxStar()) continue;
+            if (earnedGrowth(account) && heroes.list(account.uid).fragments().stream()
+                    .anyMatch(row -> hero.rarity().name().equals(configs.get(ItemCfg.class, row.itemId()).effectTarget())
+                            && !row.candidates().isEmpty())) {
+                unavailable(account, "hero-star", "additional strategy reserves this rarity for an unowned composition candidate");
+                continue;
+            }
             HeroRarityCfg economy = configs.get(HeroRarityCfg.class, hero.rarity().name());
             var fragment = bag.list(account.uid, null).items().stream()
                     .filter(row -> "COMPOSE_HERO".equals(row.effectKind()))
@@ -946,6 +1392,7 @@ class G01ProductionReachabilityTest {
     private HeroGrowResp growAndVerify(Account account, String capability, Map<String, Long> expectedConsumed,
                                       Supplier<HeroGrowResp> action) {
         Map<String, Long> before = itemCounts(account);
+        RewardCheckpoint beforeReward = rewardCheckpoint(account);
         attempt(account, capability);
         HeroGrowResp receipt = audit(account, "cost:" + capability, action);
         accepted(account, capability);
@@ -961,7 +1408,12 @@ class G01ProductionReachabilityTest {
                     .as(capability + " exact expected item debit " + item).isEqualTo(expectedConsumed.getOrDefault(item, 0L));
         }
         assertThat(heroes.list(account.uid).heroes()).contains(receipt.hero());
+        Map<String, Long> expected = new LinkedHashMap<>();
+        expectedConsumed.forEach((item, count) -> mergeBalance(expected, "ITEM:" + item, -count));
+        if ("hero-compose".equals(capability)) mergeBalance(expected, "HERO:" + receipt.hero().heroId(), 1L);
+        verifyGrowthDelivery(account, capability, expected, beforeReward, receipt);
         observed(account, capability);
+        if (earnedGrowth(account)) finishGrowthAction(account);
         return receipt;
     }
 
@@ -1035,6 +1487,9 @@ class G01ProductionReachabilityTest {
                 }
             }
             CityListResp after = audit(account, "city:list", () -> city.list(account.uid));
+            if (useEarnedBuildSpeedup(account, after, deadline)) {
+                after = audit(account, "city:list", () -> city.list(account.uid));
+            }
             long next = after.buildings().stream().filter(building -> building.finishAt() != null)
                     .mapToLong(BuildingView::finishAt).min().orElse(Long.MAX_VALUE);
             if (next > clock.nowMillis() && next <= deadline) {
@@ -1682,6 +2137,13 @@ class G01ProductionReachabilityTest {
                 "consumption", fields("actualIronGoldSpent", account.ironGoldSpent, "ironUsed", account.ironUsed,
                         "pendingIronItem", account.pendingIronItem, "pendingIronCount", account.pendingIronCount,
                         "useReceipt", account.ironUseReceipt, "actualGachaDraws", account.gachaDraws),
+                "growthSourceLedger", growthSourceSnapshot(account),
+                "growthSourceLedgerBasis", "net owned assets plus new unclaimed attachments; claiming mail is a transfer",
+                "growthPolicy", earnedGrowth(account) ? fields("maxDraws", MAX_EARNED_GACHA_DRAWS,
+                        "drawsPerSession", MAX_EARNED_GACHA_DRAWS_PER_SESSION, "writeBudgetPerSession", MAX_GROWTH_ACTIONS_PER_SESSION,
+                        "writeMillis", GROWTH_INTERACTION_MILLIS, "sources", "configured free battle pass, production mail, actual equipment and inventory",
+                        "fragmentPriority", "unowned composition candidates before star-up", "basis", "finite experiment choices")
+                        : fields("maxDraws", MAX_GACHA_DRAWS, "drawsPerSession", 1, "sources", "original three-draw strategy"),
                 "capabilities", capabilities(account));
         result.putAll(account.profile);
         return result;
@@ -1803,6 +2265,14 @@ class G01ProductionReachabilityTest {
         private final Strategy strategy;
         private final String uid;
         private final String device;
+        private final Map<String, Map<String, Long>> growthSourceLedger = new LinkedHashMap<>();
+        private long growthDeadline;
+        private int growthActions;
+        private int freePassClaims;
+        private int buildSpeedups;
+        private int equipmentWears;
+        private int resourceBoxes;
+        private boolean mailClaimAttempted;
         private final Map<String, Long> initial = new LinkedHashMap<>();
         private final Map<String, Long> initialItems = new LinkedHashMap<>();
         private final Map<String, Long> itemsCredited = new LinkedHashMap<>();
