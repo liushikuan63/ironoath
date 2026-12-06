@@ -696,6 +696,124 @@ class G01ProductionReachabilityTest {
         return new ArmyListResp(List.of(unit), 800, available, training, training > 0 ? 1 : 0, 1, hospital, null, now);
     }
 
+    @Test
+    @DisplayName("G01 fixture 关卡等待自有行军真实去返程到期后重新读兵")
+    void fixtureStageWaitsForOwnedMarchArrivalAndReturn() {
+        G01ProductionReachabilityTest scenario = org.mockito.Mockito.spy(fixtureSchedulingScenario());
+        Account account = new Account(STRATEGIES.get(2), "fixture-stage-return", "fixture-device");
+        account.marchHeroes = List.of("fixture-hero");
+        scenario.day = 1;
+        fixtureStageWaitList(scenario, account);
+        March pending = fixtureStageWaitMarch(account.uid, START + Duration.ofSeconds(20).toMillis());
+        java.util.concurrent.atomic.AtomicBoolean returned = new java.util.concurrent.atomic.AtomicBoolean();
+        java.util.concurrent.atomic.AtomicLong challengedAt = new java.util.concurrent.atomic.AtomicLong();
+        org.mockito.Mockito.when(scenario.marches.findByPlayerId(account.uid)).thenAnswer(invocation ->
+                returned.get() ? List.of() : List.of(pending));
+        org.mockito.Mockito.when(scenario.army.list(account.uid)).thenAnswer(invocation ->
+                fixtureSchedulingArmy(scenario.clock.nowMillis(), returned.get() ? 1 : 0, 0, 0, null));
+        org.mockito.Mockito.when(scenario.marchService.processDue(org.mockito.ArgumentMatchers.eq(account.uid),
+                org.mockito.ArgumentMatchers.anyLong())).thenAnswer(invocation -> {
+            long now = invocation.getArgument(1);
+            if (pending.status() == March.Status.MARCHING && pending.arriveAt() <= now) {
+                pending.arrive(now);
+                pending.beginReturn(now, Duration.ofSeconds(30).toMillis());
+            } else if (pending.status() == March.Status.RETURNING && pending.returnArriveAt() <= now) {
+                pending.arriveHome(now);
+                returned.set(true);
+            }
+            return 1;
+        });
+        org.mockito.Mockito.doAnswer(invocation -> {
+            challengedAt.set(scenario.clock.nowMillis());
+            return false;
+        }).when(scenario).verifyStageChallenge(org.mockito.ArgumentMatchers.same(account),
+                org.mockito.ArgumentMatchers.any(StageCfg.class), org.mockito.ArgumentMatchers.anyList(),
+                org.mockito.ArgumentMatchers.any(ArmyListResp.class));
+        long deadline = START + Duration.ofSeconds(90).toMillis();
+
+        scenario.challengeStagesWithinBudget(account, deadline);
+
+        assertThat(returned.get()).as("arrival settles before the actual return can make troops available").isTrue();
+        assertThat(challengedAt.get()).isEqualTo(START + Duration.ofSeconds(50).toMillis());
+        assertThat(scenario.clock.nowMillis()).isEqualTo(START + Duration.ofSeconds(65).toMillis()).isLessThanOrEqualTo(deadline);
+        org.mockito.Mockito.verify(scenario, org.mockito.Mockito.times(1)).verifyStageChallenge(
+                org.mockito.ArgumentMatchers.same(account), org.mockito.ArgumentMatchers.any(StageCfg.class),
+                org.mockito.ArgumentMatchers.anyList(), org.mockito.ArgumentMatchers.any(ArmyListResp.class));
+        org.mockito.Mockito.verify(scenario.marchService).processDue(account.uid, START + Duration.ofSeconds(20).toMillis());
+        org.mockito.Mockito.verify(scenario.marchService).processDue(account.uid, START + Duration.ofSeconds(50).toMillis());
+    }
+
+    @Test
+    @DisplayName("G01 fixture 自有行军晚于关卡截止时不等待不派兵")
+    void fixtureStageDoesNotWaitForMarchBeyondDeadline() {
+        G01ProductionReachabilityTest scenario = org.mockito.Mockito.spy(fixtureSchedulingScenario());
+        Account account = new Account(STRATEGIES.get(2), "fixture-stage-future", "fixture-device");
+        account.marchHeroes = List.of("fixture-hero");
+        scenario.day = 1;
+        fixtureStageWaitList(scenario, account);
+        March pending = fixtureStageWaitMarch(account.uid, START + Duration.ofSeconds(61).toMillis());
+        org.mockito.Mockito.when(scenario.marches.findByPlayerId(account.uid)).thenReturn(List.of(pending));
+        org.mockito.Mockito.when(scenario.army.list(account.uid)).thenAnswer(invocation ->
+                fixtureSchedulingArmy(scenario.clock.nowMillis(), 0, 0, 0, null));
+        long deadline = START + Duration.ofSeconds(60).toMillis();
+
+        scenario.challengeStagesWithinBudget(account, deadline);
+
+        // An arrival before the deadline still needs the original fifteen-second challenge interaction.
+        org.mockito.Mockito.when(scenario.marches.findByPlayerId(account.uid)).thenReturn(List.of(
+                fixtureStageWaitMarch(account.uid, START + Duration.ofSeconds(50).toMillis())));
+        scenario.challengeStagesWithinBudget(account, deadline);
+
+        assertThat(scenario.clock.nowMillis()).isEqualTo(START).isLessThanOrEqualTo(deadline);
+        org.mockito.Mockito.verify(scenario.marchService, org.mockito.Mockito.never()).processDue(
+                org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyLong());
+        org.mockito.Mockito.verify(scenario, org.mockito.Mockito.never()).verifyStageChallenge(
+                org.mockito.ArgumentMatchers.any(Account.class), org.mockito.ArgumentMatchers.any(StageCfg.class),
+                org.mockito.ArgumentMatchers.anyList(), org.mockito.ArgumentMatchers.any(ArmyListResp.class));
+    }
+
+    @Test
+    @DisplayName("G01 fixture 到期结算仍无兵且原记录未前进时有限终止")
+    void fixtureStageStopsWhenDueSettlementStillHasNoTroops() {
+        G01ProductionReachabilityTest scenario = org.mockito.Mockito.spy(fixtureSchedulingScenario());
+        Account account = new Account(STRATEGIES.get(2), "fixture-stage-stale", "fixture-device");
+        account.marchHeroes = List.of("fixture-hero");
+        scenario.day = 1;
+        fixtureStageWaitList(scenario, account);
+        March pending = fixtureStageWaitMarch(account.uid, START + Duration.ofSeconds(20).toMillis());
+        org.mockito.Mockito.when(scenario.marches.findByPlayerId(account.uid)).thenReturn(List.of(pending));
+        org.mockito.Mockito.when(scenario.army.list(account.uid)).thenAnswer(invocation ->
+                fixtureSchedulingArmy(scenario.clock.nowMillis(), 0, 0, 0, null));
+        long deadline = START + Duration.ofSeconds(60).toMillis();
+
+        scenario.challengeStagesWithinBudget(account, deadline);
+
+        assertThat(scenario.clock.nowMillis()).isEqualTo(START + Duration.ofSeconds(20).toMillis()).isLessThanOrEqualTo(deadline);
+        org.mockito.Mockito.verify(scenario.marchService, org.mockito.Mockito.times(1)).processDue(
+                account.uid, START + Duration.ofSeconds(20).toMillis());
+        org.mockito.Mockito.verify(scenario, org.mockito.Mockito.never()).verifyStageChallenge(
+                org.mockito.ArgumentMatchers.any(Account.class), org.mockito.ArgumentMatchers.any(StageCfg.class),
+                org.mockito.ArgumentMatchers.anyList(), org.mockito.ArgumentMatchers.any(ArmyListResp.class));
+    }
+
+    private void fixtureStageWaitList(G01ProductionReachabilityTest scenario, Account account) {
+        StageCfg first = scenario.sevenDayStages().get(0);
+        List<StageEntry> entries = scenario.sevenDayStages().stream().map(stage -> new StageEntry(
+                stage.id(), stage.chapterId(), stage.stageNo(), stage.name(), stage.staminaCost(), stage.roundLimit(),
+                com.ironoath.web.dto.generated.UnitRestriction.valueOf(stage.unitRestriction().name()),
+                com.ironoath.web.dto.generated.BossMechanic.valueOf(stage.bossMechanic().name()),
+                stage.id().equals(first.id()), null, false,
+                new com.ironoath.web.dto.generated.StageProgressView(stage.id(), 0, false, false, false, 0, 0, 0))).toList();
+        org.mockito.Mockito.when(scenario.stages.list(account.uid)).thenAnswer(invocation ->
+                new com.ironoath.web.dto.generated.StageListResp(entries, 100, scenario.clock.nowMillis()));
+    }
+
+    private static March fixtureStageWaitMarch(String uid, long arriveAt) {
+        // A real owned March moves through its actual state machine in the arrival/return fixture.
+        return new March("fixture-march-" + uid, uid, Coord.of(1, 1), Coord.of(2, 1), START, arriveAt,
+                Map.of("unit_infantry_t1", 1L), List.of(), 1L, 1, March.TargetType.EMPTY, null, March.Action.SCOUT);
+    }
+
     private static long reportedDeaths(BattleResult result) {
         return result.atkDead();
     }
@@ -891,12 +1009,30 @@ class G01ProductionReachabilityTest {
                         + ", available " + listed.stamina());
                 return;
             }
-            ArmyListResp available = audit(account, "stage:army", () -> army.list(account.uid));
+            ArmyListResp available;
+            List<StageUnit> units;
             StageUnitRule rule = StageUnitRule.valueOf(config.unitRestriction().name());
-            List<UnitView> legal = available.units().stream()
-                    .filter(row -> rule.allows(UnitKind.valueOf(row.type().name()))).toList();
-            List<StageUnit> units = selectMarchUnits(legal, Math.min(account.strategy.troopTarget(), available.troopCap()))
-                    .stream().map(row -> new StageUnit(row.unitId(), row.count())).toList();
+            while (true) {
+                available = audit(account, "stage:army", () -> army.list(account.uid));
+                List<UnitView> legal = available.units().stream()
+                        .filter(row -> rule.allows(UnitKind.valueOf(row.type().name()))).toList();
+                units = selectMarchUnits(legal, Math.min(account.strategy.troopTarget(), available.troopCap()))
+                        .stream().map(row -> new StageUnit(row.unitId(), row.count())).toList();
+                if (!units.isEmpty()) break;
+                long now = clock.nowMillis();
+                Long nextDue = marches.findByPlayerId(account.uid).stream()
+                        .filter(march -> march.status() == March.Status.MARCHING
+                                || march.status() == March.Status.RETURNING && march.returnArriveAt() != null)
+                        .map(march -> march.status() == March.Status.RETURNING ? march.returnArriveAt() : march.arriveAt())
+                        .filter(due -> due > now && due <= deadline - STAGE_INTERACTION_MILLIS)
+                        .min(Long::compareTo).orElse(null);
+                if (nextDue == null) break;
+                // Wait for the next real owned march boundary, then read its settled troops again.
+                // Strict time progress prevents a stale due record from consuming the stage loop.
+                event("stage-await-march", fields("strategy", account.strategy.name(), "stageId", selected.stageId(),
+                        "nextDue", nextDue, "deadline", deadline));
+                advanceAndSettle(account, nextDue);
+            }
             if (units.isEmpty()) {
                 block(account, "stage-units", selected.stageId() + " has no available legal troops for " + rule);
                 unavailableStages.add(selected.stageId());

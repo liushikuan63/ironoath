@@ -9462,3 +9462,6 @@ TEST_EXIT=0
 
 
 | #2638 Redis永久和赛季额度保留 | 本格原子提交，六路径最终SHA见候选manifest及green inspection | 有效RED11项7失败1真实溢出错误0跳过；GREEN六类76项全过且0失败错误跳过；精确Redisson3.27.2和Lua真实执行，生产十处接线现核 | D:/tmp/ironoath-counter-retention-candidate-20261206/retention-red-01与retention-green-01，独审counter-retention-static-review.actual.json；独占容器a8441923/loopback16379 | 本次未升级玩家实例或访问生产Redis，已过期历史不能还原，旧键访问时迁移且全体长期写实例需升级；赛季归档规则独立待定，完整check/build/headless与本批真实UI/推送继续 |
+
+
+| #2639 缺兵阶段等待自有真实行军v6 | 本格原子提交，最终源码SHAe53e2aa1b71fa16740b0d853ec37b6574b36ae7512eeeee5b61e7c660a1c4ae6 | 三fixture RED两失败后GREEN全过；严格26项仅原day7硬目标失败，0错误跳过；12529事件406挑战7实际等待，所有本轮来源关联核验通过 | D:/tmp/ironoath-b09-execution-20261206/g01-stage-march-v6-red-01及green-01、b09-strict-stage-march-v6-01；独审v6-stage-wait-static-review.actual.json | 原三十关目标未达，后三时点未执行；六档0/6/8/13/9/9不用于量化策略改善或判所有合法路径不可达。真实普通180日、全门、新产物普通UI与本批push尚待执行 |
