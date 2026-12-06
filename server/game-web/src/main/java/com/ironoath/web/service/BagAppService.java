@@ -366,19 +366,17 @@ public class BagAppService {
     private ItemUseResp useBuffItem(String playerId, ItemUseReq req, ItemCfg item, long now) {
         if (req.targetId() != null && !req.targetId().isBlank()) {
             throw new BizException(ErrorCode.PARAM_INVALID,
-                    "targetId 只对加速类道具有意义，" + item.id() + " 是 BUFF 类道具");
+                    "此类道具无需选择使用目标");
         }
         ItemCfg.EffectKind kind = item.effectKind();
         boolean closing = kind == ItemCfg.EffectKind.CLOSE_CITY;
         if (!closing && kind != ItemCfg.EffectKind.GRANT_SHIELD) {
             // 刻意不静默放过：新增一个 buff 效果类型时，这里必须被改到，
             // 否则它会以「用了没反应」的形态上线，而那只意味着道具白扣了。
-            // GRANT_RALLY_BONUS 就落在这里 —— 它要的「集结加成」在任何表里都没有定义数值
-            // （global 只有人数上限与准备时长），造一个数字上线就是拿付费道具当试验品。
+            // GRANT_RALLY_BONUS 就落在这里：RALLY_ATTACK_BONUS_FIXED 已接天然集结攻击加成（#479/#480），
+            // 该两小时道具与天然集结加成的关联仍无批准口径，不能直接复用该值开放道具使用。
             throw new BizException(ErrorCode.ITEM_CANNOT_USE,
-                    "道具 " + item.id() + " 的 buff 效果 " + kind + " 尚未实现"
-                            + "（已实现：GRANT_SHIELD 免战牌、CLOSE_CITY 闭城死守令）。"
-                            + "它在商店或活动奖励里出现时，这一条就是付费内容不成立，见 收口清单 #19");
+                    "该道具暂不能使用");
         }
         if (bagPort.remove(playerId, item.id(), req.count()) == 0L) {
             throw new BizException(ErrorCode.ITEM_NOT_ENOUGH,

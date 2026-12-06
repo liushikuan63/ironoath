@@ -500,3 +500,9 @@ B09子类以覆盖方法固定严格开关。第7日逐关状态和目标结果�
 普通关卡、野怪和玩家攻守通过 `HeroBattleMapper.teamSnapshot` 取得同一装备账本下的武将属性与攻击套装增量。新增 `ArmySide.equipSetAtkBonusFixed` 在攻击乘区 C 中使用，`equipBonusFixed` 的既有攻防语义继续保留。旧 JSON/BSON 缺失或 null 值按零恢复，已有冻结战斗仍使用原输入。回退到尚未消费新增攻击字段的版本会丢失这部分战斗效果，升级验收须关联实际源码和 JAR。
 
 定向回归入口为 `StageEquipSetProductionTest`、`StageEndpointTest`、`MonsterEquipSetAttackReachabilityTest`、`PlayerCityEquipSetAttackReachabilityTest`、`EquipSetBattleKernelZoneTest`、`EquipSetBattleInputCompatibilityTest*`，以及 `StrategicCombatSlotTest#legacyFrozenCombatBsonWithoutAttackSetBonusReadsWithoutRewriting`。这组选择器执行 66 次调用，其中 6 次连接本机 Mongo 并使用 3 个随机测试库。每次运行均核对本次 XML、实际库名及清理后的精确名称读回。`StageEndpointTest` 补验重复武将被 HTTP 入口以参数错误拒绝，兵力、体力和关卡进度保持一致。关卡名单校验沿用配置编队上限，允许原空位语义。集结共享、独立套装防御和技能规则的边界见 [B06 当前接入说明](B06_武将系统.md#七普通队伍的攻击套装接入2026-12-06)。
+
+## 增益道具拒绝响应
+
+`BagAppService.useBuffItem` 对多余目标和暂未开放的增益效果返回中文原因。`BagHttpTest` 通过 MockMvc 验证同一 requestId 重试仍返回原错误码，库存和完整保护状态均保持原值。该覆盖使用 test profile，包含完整 MVC 响应包装。生产配置仍按 `game.expose-detail` 控制 detail 是否下发。
+
+`RALLY_ATTACK_BONUS_FIXED` 已用于天然集结攻击加成。旧两小时集结道具的额外效果、叠加和生效对象尚无批准规则，因此继续拒绝使用。天然集结参数不构成开放该道具的依据。

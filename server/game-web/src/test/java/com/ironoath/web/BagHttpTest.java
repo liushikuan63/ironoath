@@ -212,6 +212,46 @@ class BagHttpTest {
         assertThat(root.get("detail").asText()).contains(PLAYER_HEADER);
     }
 
+    @Test
+    @DisplayName("POST /item/use：免战牌带目标时返回中文提示，重试仍拒绝且不扣库存")
+    void buffWithTargetIsRejectedWithoutInternalIdentifiersOverHttp() throws Exception {
+        String playerId = newPlayer();
+        String itemId = "item_buff_peace_24h";
+        giveItems(playerId, itemId, 2L);
+        var beforePvp = players.findByPlayerId(playerId).orElseThrow().pvp();
+        ItemUseReq request = new ItemUseReq(newRequestId(), itemId, 1L, "build_main_city");
+
+        for (int attempt = 0; attempt < 2; attempt++) {
+            JsonNode response = perform(post(USE_URL).header(PLAYER_HEADER, playerId)
+                    .contentType(MediaType.APPLICATION_JSON).content(JsonUtils.toJson(request)));
+            assertThat(response.path("code").asInt()).isEqualTo(1001);
+            assertThat(response.path("detail").asText()).isEqualTo("此类道具无需选择使用目标");
+            assertThat(inventories.findByPlayerId(playerId).orElseThrow().countOf(itemId))
+                    .as("拒绝和同请求重试都不得扣道具").isEqualTo(2L);
+            assertThat(players.findByPlayerId(playerId).orElseThrow().pvp()).isEqualTo(beforePvp);
+        }
+    }
+
+    @Test
+    @DisplayName("POST /item/use：旧集结道具返回中文拒绝，重试仍拒绝且不改变保护状态")
+    void unsupportedRallyBuffIsRejectedWithoutInternalIdentifiersOverHttp() throws Exception {
+        String playerId = newPlayer();
+        String itemId = "item_buff_rally_2h";
+        giveItems(playerId, itemId, 2L);
+        var beforePvp = players.findByPlayerId(playerId).orElseThrow().pvp();
+        ItemUseReq request = new ItemUseReq(newRequestId(), itemId, 1L, null);
+
+        for (int attempt = 0; attempt < 2; attempt++) {
+            JsonNode response = perform(post(USE_URL).header(PLAYER_HEADER, playerId)
+                    .contentType(MediaType.APPLICATION_JSON).content(JsonUtils.toJson(request)));
+            assertThat(response.path("code").asInt()).isEqualTo(4004);
+            assertThat(response.path("detail").asText()).isEqualTo("该道具暂不能使用");
+            assertThat(inventories.findByPlayerId(playerId).orElseThrow().countOf(itemId))
+                    .as("拒绝和同请求重试都不得扣道具").isEqualTo(2L);
+            assertThat(players.findByPlayerId(playerId).orElseThrow().pvp()).isEqualTo(beforePvp);
+        }
+    }
+
     // ---------- 辅助 ----------
 
     /** GET 并解出 Result.data；code 非 0 直接失败。 */
