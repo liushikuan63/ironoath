@@ -58,6 +58,9 @@ const NAMEPLATE_WIDTH = 96
 const NAMEPLATE_HEIGHT = 22
 const NAMEPLATE_Y = -16
 const LANDMARK_HUD_GAP = 4
+const HEADER_CONTROL_WIDTH = 80
+const HEADER_CONTROL_HEIGHT = 28
+const HEADER_CONTROL_GAP = 8
 
 /**
  * 五区地皮色。色值真源在 `CitySceneAnchors.DISTRICT_TINT_RGB`（引擎无关层）。
@@ -284,6 +287,9 @@ export class CityPanelView extends Component {
   private headerLabel: Label | null = null
   /** 资源行数超过那 6 颗固定 Label 时，多出来的部分在这里显式说一句，不静默丢 */
   private resourceOverflowLabel: Label | null = null
+  /** 资源板可由玩家收起以查看其后的建筑；重建与秒级刷新保留该选择。 */
+  private resourcesExpanded = true
+  private resourceToggleLabel: Label | null = null
   private queueLabel: Label | null = null
   private readonly resourceLabels: Label[] = []
   private messageLabel: Label | null = null
@@ -475,6 +481,7 @@ export class CityPanelView extends Component {
     this.actionButtons.clear()
     this.resourceLabels.length = 0
     this.resourceOverflowLabel = null
+    this.resourceToggleLabel = null
     this.headerLabel = null
     this.queueLabel = null
     this.messageLabel = null
@@ -854,7 +861,8 @@ export class CityPanelView extends Component {
     const textLeft = -this.contentWidth / 2 + this.safeInsets.left + 22
     const headerRight = Math.min(cornerX - CORNER_KEY_WIDTH / 2 - 8, guide.x - guide.width / 2 - 8)
     const headerCap = Math.max(1, headerRight - textLeft)
-    this.headerLabel = this.addLabel(card, 'Header', textLeft, 0, COLOR_COPPER_GOLD, 22, true, headerCap)
+    const titleCap = Math.max(1, headerCap - 2 * (HEADER_CONTROL_WIDTH + HEADER_CONTROL_GAP))
+    this.headerLabel = this.addLabel(card, 'Header', textLeft, 0, COLOR_COPPER_GOLD, 22, true, titleCap)
     const headerHeight = this.headerLabel.node.getComponent(UITransform)!.height
     this.headerLabel.node.setPosition(new Vec3(textLeft, top - headerHeight / 2, 0))
     this.queueLabel = this.addLabel(card, 'Queue', textLeft, 0, COLOR_TEXT, 16, true, headerCap)
@@ -905,6 +913,16 @@ export class CityPanelView extends Component {
     plate.setPosition(new Vec3(blockLeft + blockWidth / 2, blockTop - blockHeight / 2, 0))
     plateGraphics.roundRect(-blockWidth / 2, -blockHeight / 2, blockWidth, blockHeight, 6)
     plateGraphics.fill()
+    // 资源板展开时吃掉其自身输入，避免读资源时点中板后的建筑。
+    plate.on('touch-start', (event?: EventTouch) => {
+      if (event !== undefined) event.propagationStopped = true
+    }, this)
+    const headerY = this.headerLabel.node.position.y
+    this.resourceToggleLabel = this.createHeaderControl(card, 'ResourceToggleButton',
+      headerRight - HEADER_CONTROL_WIDTH * 1.5 - HEADER_CONTROL_GAP, headerY,
+      '收起资源', () => this.setResourcesExpanded(!this.resourcesExpanded))
+    this.createHeaderControl(card, 'ReturnMainCityButton', headerRight - HEADER_CONTROL_WIDTH / 2,
+      headerY, '回主堡', () => this.returnToMainCity())
     for (const { label, row } of labels) {
       label.node.setPosition(new Vec3(label.node.position.x, blockTop - 8 - rowHeight / 2 - row * rowStep, 0))
     }
@@ -927,6 +945,56 @@ export class CityPanelView extends Component {
     const overflowHeight = this.resourceOverflowLabel.node.getComponent(UITransform)!.height
     this.resourceOverflowLabel.node.setPosition(new Vec3(blockLeft + blockWidth + 8,
       -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT - 4 - overflowHeight / 2, 0))
+    this.setResourcesExpanded(this.resourcesExpanded)
+  }
+
+  /** 按钮留在标题行的既有净区，与队列、Guide 和资源读数分别占槽。 */
+  private createHeaderControl(parent: Node, name: string, x: number, y: number,
+                              caption: string, action: () => void): Label {
+    const button = new Node(name)
+    button.layer = parent.layer
+    parent.addChild(button)
+    button.setPosition(new Vec3(x, y, 0))
+    button.addComponent(UITransform).setContentSize(new Size(HEADER_CONTROL_WIDTH, HEADER_CONTROL_HEIGHT))
+    if (!applyCommandButton(button, 'normal', HEADER_CONTROL_WIDTH, HEADER_CONTROL_HEIGHT)) {
+      const graphics = button.addComponent(Graphics)
+      graphics.fillColor = COLOR_PANEL
+      graphics.strokeColor = COLOR_COPPER_GOLD
+      graphics.lineWidth = 1
+      graphics.roundRect(-HEADER_CONTROL_WIDTH / 2, -HEADER_CONTROL_HEIGHT / 2,
+        HEADER_CONTROL_WIDTH, HEADER_CONTROL_HEIGHT, 4)
+      graphics.fill()
+      graphics.stroke()
+    }
+    const label = this.addLabel(button, 'Caption', 0, 0, COLOR_TEXT, 14)
+    label.string = caption
+    button.on('touch-start', (event?: EventTouch) => {
+      if (event !== undefined) event.propagationStopped = true
+      action()
+    }, this)
+    return label
+  }
+
+  private setResourcesExpanded(expanded: boolean): void {
+    this.resourcesExpanded = expanded
+    const plate = this.card?.getChildByName('ResourcePlate')
+    if (plate != null) plate.active = expanded
+    for (const label of this.resourceLabels) label.node.active = expanded
+    if (this.resourceOverflowLabel !== null) this.resourceOverflowLabel.node.active = expanded
+    if (this.resourceToggleLabel !== null) this.resourceToggleLabel.string = expanded ? '收起资源' : '查看资源'
+  }
+
+  /** 显式回主堡才重新默认取景，正常数据刷新继续尊重玩家拖缩后的镜头。 */
+  private returnToMainCity(): void {
+    const main = this.panel?.rows.find(row => row.configId === 'main_city')
+    if (main === undefined) return
+    this.buildPicker?.hide()
+    this.buildMode = false
+    this.buildSelectionId = null
+    this.selectedId = main.id
+    this.zoom = CITY_ZOOM_DEFAULT
+    this.viewAdjusted = false
+    this.render()
   }
 
   private buildGrid(parent: Node): void {

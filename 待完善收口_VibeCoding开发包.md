@@ -9402,3 +9402,6 @@ TEST_EXIT=0
 
 
 | #2618 七将手动编成及有序复派专项完整验收 | 本格9图实查和专项证据原子提交，随下批及时推 | 364通过0失败，50必需判据齐；玩家城三页选择/主将/移除重选、SCOUT禁用真实触达、短屏按钮拖动取消及末页可达、首次和再次GATHER完整扣返均通过 | D:/tmp/ironoath-manual-integrated-evidence-20261206/manual-heroes-04/result.actual.json与visual-review.actual.json；execution=b35fc600，build=5ed49cc0，来源关联及冻结字节核验通过 | 保留前三轮首红及修复因果；此轮仅Cocos web-mobile与自有提速夹具，普通1倍获将、微信原生与战损仍未验；继续HUD和B09/G01，目标持续active |
+
+
+| #2619 城景资源可收展与回主堡入口 | 本格生产实现、回归及量具原子提交，未推 | RED23项3失败0跳过，GREEN23/23且编译0；资源板与两个按钮阻断穿透，收起后刷新及重建保留选择；回主堡恢复同输入默认焦点并继续尊重后续拖缩 | D:/tmp/ironoath-city-hud-execution-20261206；已叠独立review测试补丁，真实建造模态用既有取消出口后再点击HUD，未提升HUD穿过模态 | 完整check/build/headless与新冻结四相城景矩阵待本批继续；相同左右53.46/顶部58.05安全区三高度是有限测试输入；微信原生安全区与设备性能未验 |

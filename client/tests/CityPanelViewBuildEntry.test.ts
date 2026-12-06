@@ -44,17 +44,17 @@ class Graphics {
 class Sprite {}
 class Node {
   active = true; layer = 1; parent: Node | null = null; position = new Vec3(); readonly children: Node[] = []
-  private readonly components = new Map<unknown, unknown>(); private readonly events = new Map<string, () => void>()
+  private readonly components = new Map<unknown, unknown>(); private readonly events = new Map<string, (event?: unknown) => void>()
   constructor(readonly name: string) {}
   addChild(node: Node): void { node.parent = this; this.children.push(node) }
   setPosition(value: Vec3): void { this.position = value }
   addComponent<T extends object>(type: new () => T): T { const value = new type(); Object.assign(value, { node: this }); this.components.set(type, value); return value }
   getComponent<T>(type: new () => T): T | null { return this.components.get(type) as T | undefined ?? null }
   getChildByName(name: string): Node | null { return this.children.find(node => node.name === name) ?? null }
-  on(type: string, handler: () => void): void { this.events.set(type, handler) }
+  on(type: string, handler: (event?: unknown) => void): void { this.events.set(type, handler) }
   off(type: string): void { this.events.delete(type) }
   hasEventListener(type: string): boolean { return this.events.has(type) }
-  emit(type: string): void { this.events.get(type)?.() }
+  emit(type: string, event?: unknown): void { this.events.get(type)?.(event) }
 }
 class Component { node = new Node('city'); isValid = true }
 class Color { constructor(..._values: number[]) {} }
@@ -69,6 +69,7 @@ class Picker {
 interface CityHarness {
   node: Node; card: Node; panel: CityData; resp: CityListResp; selectedId: string | null; buildMode: boolean
   contentWidth: number; contentHeight: number; safeInsets: { left: number; right: number; top: number; bottom: number }
+  zoom: number; focusX: number; focusY: number; resourcesExpanded: boolean
   viewAdjusted: boolean; gridTiles: Array<{ node: Node; icon: Node; plate: anchors.ProjectedPlate }>
   buildPicker: Picker; selectionBar: Node; selectedTitle: Label
   onUpgrade: ((id: string, x?: number, y?: number) => void) | null
@@ -485,4 +486,98 @@ test('非 STAMINA 的行不可点：按种类认，不会把别的资源误当�
       '非 STAMINA 的资源行不应绑体力入口：' + node.name)
   }
   assert.equal(opened, 0)
+})
+
+
+test('资源板显式收展保留服务端文本，刷新不重新展开，按钮及实底阻断地图误触', () => {
+  const { city } = setup()
+  city.panel = { ...city.panel, resourceLines: Array.from({ length: 6 }, (_, index) => ({
+    text: '服务端资源 ' + index + '/10000', type: index === 5 ? 'STAMINA' as const : 'WOOD' as const,
+  })) }
+  city.render()
+  const toggle = city.node.getChildByName('ResourceToggleButton')
+  const plate = city.node.getChildByName('ResourcePlate')!
+  assert.ok(toggle, '必须提供玩家可点击的资源收展出口')
+  const resources = city.node.children.filter(node => node.name.startsWith('Resource-'))
+  const before = resources.map(node => node.getComponent(Label)!.string)
+  assert.equal(resources.length, 6)
+  assert.ok(resources.every(node => node.active))
+  const plateTouch = { propagationStopped: false }
+  plate.emit('touch-start', plateTouch)
+  assert.equal(plateTouch.propagationStopped, true)
+  const toggleTouch = { propagationStopped: false }
+  toggle.emit('touch-start', toggleTouch)
+  assert.equal(toggleTouch.propagationStopped, true)
+  assert.equal(city.resourcesExpanded, false)
+  assert.equal(plate.active, false)
+  assert.ok(resources.every(node => !node.active))
+  assert.equal(toggle.getChildByName('Caption')!.getComponent(Label)!.string, '查看资源')
+  city.render()
+  assert.equal(plate.active, false, '秒级刷新应尊重玩家的收起选择')
+  assert.deepEqual(resources.map(node => node.getComponent(Label)!.string), before)
+  toggle.emit('touch-start')
+  assert.equal(city.resourcesExpanded, true)
+  assert.equal(plate.active, true)
+  assert.ok(resources.every(node => node.active))
+  assert.deepEqual(resources.map(node => node.getComponent(Label)!.string), before)
+  assert.equal(toggle.getChildByName('Caption')!.getComponent(Label)!.string, '收起资源')
+  let staminaOpens = 0
+  city.onStamina = () => { staminaOpens++ }
+  resources[5]!.emit('touch-start')
+  assert.equal(staminaOpens, 1, '恢复后原体力详情入口仍可用')
+})
+
+test('回主堡防御性处理器关闭建造选择器并恢复默认焦点，主动拖缩后刷新保留焦点', () => {
+  const { city: defaultCity } = setup()
+  defaultCity.viewAdjusted = false
+  defaultCity.render()
+  const defaultFocus = { x: defaultCity.focusX, y: defaultCity.focusY }
+  assert.notDeepEqual(defaultFocus, { x: 100, y: -40 }, '参考默认焦点必须与本例拖动焦点不同')
+  const { city } = setup()
+  const button = city.node.getChildByName('ReturnMainCityButton')
+  assert.ok(button, '支持拖缩的城景必须有回主堡入口')
+  action(city, 'DetailBuildButton').emit('touch-start')
+  empty(city).emit('touch-start')
+  assert.equal(city.buildPicker.active, true)
+  city.zoom = 2.4
+  city.focusX = 100
+  city.focusY = -40
+  city.viewAdjusted = true
+  const touch = { propagationStopped: false }
+  // 直接 emit 验证防御性处理器。真实 HUD 命中由关闭建造选择器后的 zoom 探针验证。
+  button.emit('touch-start', touch)
+  assert.equal(touch.propagationStopped, true)
+  assert.equal(city.buildPicker.active, false)
+  assert.equal(city.buildMode, false)
+  assert.equal(city.selectedId, 'bld_main_city')
+  assert.equal(city.zoom, 1.5)
+  assert.equal(city.focusX, defaultFocus.x, '回主堡应恢复同输入的默认横向焦点')
+  assert.equal(city.focusY, defaultFocus.y, '回主堡应恢复同输入的默认纵向焦点')
+  assert.equal(city.viewAdjusted, false)
+  assert.equal(city.selectionBar.active, true)
+  assert.equal(city.selectedTitle.string, '主城 Lv3')
+  city.focusX = 20
+  city.focusY = 30
+  city.viewAdjusted = true
+  city.render()
+  assert.equal(city.focusX, 20)
+  assert.equal(city.focusY, 30)
+})
+
+test('资源与回主堡两个入口在长短横屏标题净区内，不压标题、队列或资源实底', () => {
+  for (const height of [443.6018957345971, 600, 640]) {
+    const { city } = setup(height)
+    const buttons = ['ResourceToggleButton', 'ReturnMainCityButton'].map(name => city.node.getChildByName(name))
+    assert.ok(buttons.every(Boolean), '标题行两个动作都应存在')
+    const avoid = ['Header', 'Queue', 'ResourcePlate'].map(name => city.node.getChildByName(name)!)
+    for (const button of buttons) {
+      assert.ok(button)
+      const box = own(button)
+      assert.ok(box.left >= -480 + city.safeInsets.left)
+      assert.ok(box.right <= 480 - city.safeInsets.right)
+      assert.ok(box.top <= height / 2 - city.safeInsets.top + 1e-7)
+      for (const node of avoid) assert.equal(overlaps(box, own(node)), false, button.name + ' overlaps ' + node.name)
+    }
+    assert.equal(overlaps(own(buttons[0]!), own(buttons[1]!)), false)
+  }
 })
