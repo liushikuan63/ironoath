@@ -32,24 +32,16 @@ import type {
  * <p><b>为什么表里的名字不能抄进客户端</b>：客户端没有配置表加载器（season 表不进包）⇒ 拿不到表；
  * 抄一份的话表里改了客户端不跟着改。
  *
- * <p><b>回退是什么</b>：服务端没给名字（赛季没启用 ⇒ `phaseName` 为 null）时，
- * 退回枚举原文（`EXPAND`）而不是空白 —— 与 {@link tierLabel} 同一条纪律：
- * 新值上线时玩家看到的是一个陌生的英文词，而不是一个空的行。
+ * <p>旧响应缺少有效名称时显示「未知阶段」。规则阶段无法唯一确定目标阶段名称。
  */
-export function phaseLabel(phaseName: string | null, phase: SeasonPhase | null): string {
-  if (phaseName !== null && phaseName !== '') {
-    return phaseName
+export function phaseLabel(phaseName: string | null | undefined, phase: SeasonPhase | null): string {
+  if (phase === null) {
+    return ''
   }
-  return phase === null ? '' : String(phase)
+  return typeof phaseName === 'string' && phaseName.trim() !== '' ? phaseName : '未知阶段'
 }
 
-/**
- * 段位名（B14 §二 的原词：青铜 / 白银 / 黄金 / 铂金 / 钻石 / 王者）。
- *
- * <p>**不许把枚举名直接印到面板上**：`GOLD` 是给代码看的，玩家互相报的是"黄金"。
- * 表里没有的取值退回枚举名而不是空白 —— 与 {@link phaseLabel} 同一条纪律：
- * 新档位上线时玩家看到的是一个陌生的英文词，而不是一个空的行。
- */
+/** 段位沿用 B14 的六档名称，未知档位使用中文回退。 */
 export function tierLabel(tier: SeasonTier | null): string {
   switch (tier) {
     case 'BRONZE':
@@ -65,7 +57,7 @@ export function tierLabel(tier: SeasonTier | null): string {
     case 'KING':
       return '王者'
     default:
-      return tier === null ? '' : String(tier)
+      return tier === null ? '' : '未知段位'
   }
 }
 

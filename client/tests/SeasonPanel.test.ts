@@ -80,21 +80,51 @@ test('阶段名用服务端下发的那个，客户端不自己翻', () => {
   assert.equal(phaseLabel('开垦期', 'PREPARE'), '开垦期')
 })
 
-test('服务端没给阶段名时退回枚举原文，不显示空白', () => {
-  // 赛季没启用（phase=null、phaseName=null）⇒ 整块收起，不该显示空白
-  assert.equal(phaseLabel(null, null), '')
-  // 有了规则阶段但名字没到（滚动升级期间的旧服务端）⇒ 退回枚举原文而不是空白
-  assert.equal(phaseLabel(null, 'EXPAND'), 'EXPAND',
-    '宁可显示一个陌生的英文词，也不要一个空的行')
+test('未启用相位保持空标签，包括带有旧阶段名的响应', () => {
+  for (const name of [null, undefined, '', '旧阶段名']) {
+    assert.equal(phaseLabel(name as string | null, null), '')
+  }
 })
 
-test('段位是 B14 的原词，不是枚举名：六个档次都对，未知取值退回原文而不是空白', () => {
+test('已启用赛季缺少有效名称时显示未知阶段，不回退规则枚举', () => {
+  for (const name of [null, undefined, '', ' \t\n ']) {
+    assert.equal(phaseLabel(name as string | null, 'EXPAND'), '未知阶段')
+  }
+  assert.equal(phaseLabel(null, 'FUTURE_INTERNAL_PHASE' as never), '未知阶段')
+  assert.equal(phaseLabel('  争锋期  ', 'EXPAND'), '  争锋期  ', '非空名称保持服务端原文')
+})
+
+test('段位保留六档既有名称，未知档位使用中文回退', () => {
   assert.deepEqual(
     (['BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'DIAMOND', 'KING'] as const).map((t) => tierLabel(t)),
     ['青铜', '白银', '黄金', '铂金', '钻石', '王者'],
   )
   assert.equal(tierLabel(null), '')
-  assert.equal(tierLabel('MYTHIC' as never), 'MYTHIC', '新档位上线时显示陌生的词，而不是空行')
+  assert.equal(tierLabel('MYTHIC' as never), '未知段位')
+})
+
+test('赛季面板组装在旧响应缺阶段名时保持启用并显示中文回退', () => {
+  for (const phaseName of [null, '', ' \t ']) {
+    const view = buildSeasonPanel(resp({ phaseName }))
+    assert.equal(view.visible, true)
+    assert.equal(view.phaseText, '未知阶段 · 还剩 5 天')
+    assert.doesNotMatch(view.phaseText, /EXPAND|undefined|null/)
+  }
+  const legacy = resp()
+  delete (legacy as Partial<SeasonStatusResp>).phaseName
+  const view = buildSeasonPanel(legacy)
+  assert.equal(view.visible, true)
+  assert.equal(view.phaseText, '未知阶段 · 还剩 5 天')
+})
+
+test('赛季面板组装不把未知段位或关闭相位的旧名称写给玩家', () => {
+  const future = buildSeasonPanel(resp({ glory: { gloryLevel: 3,
+    highestTier: 'FUTURE_INTERNAL_TIER' as never, badges: [] } }))
+  assert.equal(future.gloryText, '荣耀 3 级 · 最高段位 未知段位 · 徽章 0 枚')
+  assert.doesNotMatch(future.gloryText ?? '', /FUTURE_INTERNAL_TIER/)
+  const closed = buildSeasonPanel(resp({ phase: null, phaseName: '旧阶段名' }))
+  assert.equal(closed.visible, false)
+  assert.equal(closed.phaseText, '')
 })
 
 test('倒计时用服务端两个时刻相减（铁律 5）：天/小时/即将切换三档，不给负数', () => {
