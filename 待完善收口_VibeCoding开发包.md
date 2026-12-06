@@ -9399,3 +9399,6 @@ TEST_EXIT=0
 
 
 | #2617 本批完整门与11相关探针收口批推 | 本格验收证据原子提交后立即批推 | check/build/headless各0，412套服务端4118/0/0/0、客户端1600全过；社交权限/创建/排行、行军、训练队列、联盟与小队集结、邮件已读、月卡、战令、礼包11份全0且无超时或跳过 | D:/tmp/ironoath-manual-integrated-evidence-20261206/full-03/full-summary.actual.json及runtime/summary.actual.json；三台自有memory后端端口监听为空且socket绑定通过；构建输入冻结清单保留 | 手动7人编成专项保留前三轮首红，第三轮未派遣，#2616新同步待完整实跑；相关探针含各自声明夹具相位，不能替代微信原生、普通1倍获将及真实付费验收；继续HUD、B09/G01与索引候选 |
+
+
+| #2618 七将手动编成及有序复派专项完整验收 | 本格9图实查和专项证据原子提交，随下批及时推 | 364通过0失败，50必需判据齐；玩家城三页选择/主将/移除重选、SCOUT禁用真实触达、短屏按钮拖动取消及末页可达、首次和再次GATHER完整扣返均通过 | D:/tmp/ironoath-manual-integrated-evidence-20261206/manual-heroes-04/result.actual.json与visual-review.actual.json；execution=b35fc600，build=5ed49cc0，来源关联及冻结字节核验通过 | 保留前三轮首红及修复因果；此轮仅Cocos web-mobile与自有提速夹具，普通1倍获将、微信原生与战损仍未验；继续HUD和B09/G01，目标持续active |
