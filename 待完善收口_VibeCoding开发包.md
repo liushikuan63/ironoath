@@ -9521,3 +9521,6 @@ TEST_EXIT=0
 
 
 | #2660 宝箱量具文字节点有效活动负控封口 | 本格最小修复与RED/GREEN证据原子提交，九项复验后立即批推 | 原精确回调隐藏或失效Label都误接受，21项19过2红退出1。新增两个子节点条件后21过0红退出0，原12项负控保持 | D:/tmp/ironoath-runtime-full03-recovered-independent-review-20261206-01，GREEN SHA2fcd8a032c39ee90e9a0867236e801fb18f42e63ee764e09b5d9244a680f6a0f，精确callback SHA143aa72df5ce55e84bf8610a91ccc741791bee7d27b4de3cac352a89e9f73531 | 离线控制尚不替代真实pointer复验，overlay另绑定新probe提交和7976生产源码/JAR/web/config；自然装备及原生微信范围仍未验 |
+
+
+| #2661 九项修后运行无进程失败且受限覆盖准确留档 | 本格实际终态与验图证据原子提交后立即阶段批推 | 九项首跑均0，无retry，batch0，inputs与overlay前后0；speedup31PASS，equip20PASS并保1入口SKIP。摘要7覆盖PASS及2未验，summary与native child实际2，独审21项全过 | D:/tmp/ironoath-pointer-probe-overlay-20261206-01/runtime-01，summary SHAd484c8e7fc91eedea1fa3e526828e6ed79c55fd3904670416921cc7b6cb60b03；D:/tmp/ironoath-pointer-probe-launch-20261206-01保留终态、13端口释放及root两图实看；独审58文件含47PNG逐hash匹配 | 装备主入口无武将不可达仍未验，关卡A8仍PARTIAL，灰键属capture插桩且装备为声明fixture；外层工具返回1与原始bash2分开。自然同号首强及精确扣费仍待v5实际运行。G01/B09七日目标继续false，不外推整体玩家闭环 |
