@@ -213,7 +213,7 @@ public class MonsterBattleService {
         // 玩家就要白飞几十分钟才被拒 —— 那正是这条预检存在要消除的形状
         long seasonCap = pveSeasonConsumeCap();
         String seasonId = seasons.timelineRules().seasonId();
-        if (dailyCounter.used(SCOPE_PVE_SEASON, SERVER_OWNER, seasonId) >= seasonCap) {
+        if (dailyCounter.used(SCOPE_PVE_SEASON, SERVER_OWNER, seasonId, DailyCounter.Retention.PERSISTENT) >= seasonCap) {
             throw new BizException(ErrorCode.RATE_LIMITED,
                     "本赛季全服可讨伐的野怪已达上限（" + seasonCap + " 格，赛季 " + seasonId
                             + "）。野怪不会定时刷新，恢复要等下赛季");
@@ -254,7 +254,7 @@ public class MonsterBattleService {
         // 每日次数是"你今天打满了"，这一条是"这一季的野怪快被清空了"，两句话不能混
         String seasonId = seasons.timelineRules().seasonId();
         long seasonCap = pveSeasonConsumeCap();
-        if (!dailyCounter.tryConsume(SCOPE_PVE_SEASON, SERVER_OWNER, seasonId, seasonCap)) {
+        if (!dailyCounter.tryConsume(SCOPE_PVE_SEASON, SERVER_OWNER, seasonId, seasonCap, DailyCounter.Retention.PERSISTENT)) {
             dailyCounter.refund(SCOPE_HUNT, playerId, dayKey);
             throw new BizException(ErrorCode.RATE_LIMITED,
                     "本赛季全服可讨伐的野怪已达上限（" + seasonCap + " 格，赛季 " + seasonId
@@ -265,11 +265,11 @@ public class MonsterBattleService {
             if (!outcome.won()) {
                 // 打输没有消耗掉任何格子。不退的话，Bot 的失败次数会把真人的通道一点点吃掉，
                 // 而那正是这道闸门要防的事
-                dailyCounter.refund(SCOPE_PVE_SEASON, SERVER_OWNER, seasonId);
+                dailyCounter.refund(SCOPE_PVE_SEASON, SERVER_OWNER, seasonId, DailyCounter.Retention.PERSISTENT);
             }
             return outcome;
         } catch (RuntimeException e) {
-            dailyCounter.refund(SCOPE_PVE_SEASON, SERVER_OWNER, seasonId);
+            dailyCounter.refund(SCOPE_PVE_SEASON, SERVER_OWNER, seasonId, DailyCounter.Retention.PERSISTENT);
             // 战斗没打成就必须退还次数，否则玩家会因为一次异常白白损失一次讨伐机会
             dailyCounter.refund(SCOPE_HUNT, playerId, dayKey);
             throw e;

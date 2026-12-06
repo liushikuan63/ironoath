@@ -475,6 +475,16 @@ B09子类以覆盖方法固定严格开关。第7日逐关状态和目标结果�
 验证入口：StageUnitRuleTest（16组合+缺类型拒绝）、F2pStagesAdmissionTest（真实打印/内核与私有临时配置）、原 F2pStagesProvenanceTest 和 StageEndpointTest/StageContractParityTest。完整合法七天画像、BOSS/阶级/累计三星和真实平台证据单列；不把旧45天keys或6833标签当作新画像。
 
 
+## Redis 周期额度的保留与升级
+
+`DailyCounter` 的周期标签允许任意字符串，存储按调用方显式提供的 `Retention` 处理。日周沿用 `EIGHT_DAYS`，商店 `NONE/SEASON`、野怪赛季总额度与暴虐永久配对使用 `PERSISTENT`。所有键仍为原 `ironoath:daily:<scope>:<ownerId>:<period>`，同一业务键的查询、消费和退款必须声明相同策略。
+
+新版 Redis 实现在单个 Lua 脚本中完成限额比较、整数增减和 TTL 处理。仍存活的永久或赛季旧键在访问时取消原八天 TTL，日周旧键的有效 TTL 保留，缺 TTL 的日周键补八天回收。读取和退款缺键不创建记录，退款下限为零。额度比较与返回计数保留 long 精度，达到 `Long.MAX_VALUE` 后直接拒绝消费。
+
+升级需覆盖所有写这些长期键的实例。旧实例在计数归零后再次首建仍可能加回八天 TTL，新旧版本混跑未验。历史已自然过期的配对与额度无法仅凭缺键重建，现有存活键采用访问时迁移，本次没有全库扫描或修改玩家数据。赛季长期键继续保留，归档规则另行确定。回退前保留现有键和计数，并使用理解长期保留语义的兼容版本，避免旧实现再次设置短 TTL。
+
+`RedissonDailyCounterRetentionTest` 使用显式 `ironoath.test.redis.address` 和逐例 UUID 键，覆盖真实 Redis 的永久/任意赛季、新旧 TTL、并发限额与退款、日周回收及 long 边界。与 `ShopEndpointTest`、`MonsterHuntEndpointTest`、`PlayerCityAttackEndpointTest` 一起验证调用链。当前隔离 RED 为11项中7失败1错误，溢出错误来自旧实现真实 INCR；修后连同三业务类及两商店契约/读取类共76项全过且零错误跳过，证据在 `D:/tmp/ironoath-counter-retention-candidate-20261206/retention-red-01` 与 `retention-green-01`。这组结果未操作生产 Redis、玩家实例或真实战争。
+
 ## B09 BOSS 参数和输入冻结
 
 线上 BattleRulesAssembler 与离线 BattleParamsResolver 都调用 `BossMechanic.from(Type, GlobalParamSource)`；原有 GlobalParamSource 足够，无须扩展 BattleParams 构造器或复制一份CLI参数映射。REINFORCEMENT 读间隔/援军比例，SHIELD_PHASE 读阈值/防御增益，COUNTER_STRIKE 读反射比例；NONE 无参数读取。缺参/非法值保持现有失败方向，不降级为 NONE。参数值与机制规则均未调整。

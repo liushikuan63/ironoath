@@ -93,10 +93,9 @@ public class PlayerCityBattleService {
      *
      * <p><b>用 DailyCounter 当「见过一次」的标记是权宜之计</b>：这条判定的语义是「有史以来」而不是「每日」，
      * 所以 dayKey 是一个常量而不是日期。之所以不新建一个存储端口，是因为它需要的能力
-     * 恰好就是「某个键只允许成功一次」，而 DailyCounter 已经有了 Mongo 与内存两个实现 ——
-     * 再开一个端口就等于让 MongoDB 存储债务（见上线检查清单 §四 2）多一项。
-     * 代价是这一项在 DailyCounter 的清理策略下可能被当作过期数据清掉，
-     * 那时同一对玩家会重新变成「首次相遇」，暴虐值可能被多记一次。已记录，待收口时换成专用账本。
+     * 恰好就是「某个键只允许成功一次」，DailyCounter 的 Redis 与内存实现共用此合同。
+     * 调用处显式声明 PERSISTENT，Redis 每次消费前移除仍存活旧键的 TTL。
+     * 已经自然过期的历史首次相遇记录无法由当前计数器重建。
      */
     private static final String SCOPE_TYRANNY_PAIR = "tyranny_pair_first_meeting";
     private static final String PAIR_LEDGER_DAY_KEY = "EVER";
@@ -815,7 +814,7 @@ public class PlayerCityBattleService {
         String pairKey = Tyranny.pairKey(attackerId, defenderId);
         // tryConsume 返回 true 表示「这是首次」：上限 1 的计数器天然就是一个「见过一次」的标记
         boolean firstMeeting = dailyCounter.tryConsume(SCOPE_TYRANNY_PAIR, pairKey,
-                PAIR_LEDGER_DAY_KEY, 1L);
+                PAIR_LEDGER_DAY_KEY, 1L, DailyCounter.Retention.PERSISTENT);
         boolean firstToday = dailyCounter.tryConsume(SCOPE_TYRANNY_TARGET,
                 Tyranny.dailyTargetKey(attackerId, defenderId, dayKey), dayKey, 1L);
         if (!Tyranny.shouldCount(!firstMeeting, !firstToday)) {

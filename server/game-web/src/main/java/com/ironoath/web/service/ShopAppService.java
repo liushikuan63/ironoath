@@ -147,7 +147,7 @@ public class ShopAppService {
 
         List<ShopRowView> rows = new ArrayList<>();
         for (ShopCfg row : rowsOf(currency)) {
-            long used = limits.used(scopeOf(row), playerId, periodOf(row, now));
+            long used = limits.used(scopeOf(row), playerId, periodOf(row, now), retentionOf(row));
             Block block = open ? blockOf(playerId, row, used, cityLevel, balance.longValue())
                     : new Block(ErrorCode.SHOP_CURRENCY_CLOSED, CLOSED_NOTICE);
             rows.add(new ShopRowView(row.id(), row.itemId(), row.frameId(), row.name(), currency,
@@ -183,7 +183,7 @@ public class ShopAppService {
                 // ⚠ 它**不**进任何写路径：扣款（wallet.deduct）仍自己读、仍整篇 save。
                 PlayerSave save = players.findByPlayerId(playerId)
                         .orElseThrow(() -> new BizException(ErrorCode.PLAYER_NOT_FOUND, playerId));
-                Block block = blockOf(playerId, row, limits.used(scopeOf(row), playerId, period),
+                Block block = blockOf(playerId, row, limits.used(scopeOf(row), playerId, period, retentionOf(row)),
                         cityLevelOf(save), balanceOf(playerId, req.currency(), now, save));
                 if (block != null) {
                     // 与列表用同一个判定函数：两处各写一遍的话，
@@ -209,7 +209,7 @@ public class ShopAppService {
                 }
                 deliver(playerId, row, req, spent);
 
-                long used = limits.used(scopeOf(row), playerId, period);
+                long used = limits.used(scopeOf(row), playerId, period, retentionOf(row));
                 long balance = balanceOf(playerId, req.currency(), now, null);
                 LOG.info("商店兑换 playerId={} 行={} 道具={} 个数={} 币种={} 花费={} 余额={} 本周期已用={}/{}",
                         playerId, row.id(), row.itemId(), req.count(), row.priceCurrency(),
@@ -470,7 +470,7 @@ public class ShopAppService {
     }
 
     /**
-     * 周期标签。DAILY/WEEKLY/NONE 三种都走同一个计数器，区别只在标签怎么算 ——
+     * 周期标签。DAILY/WEEKLY/SEASON/NONE 都走同一个计数器，区别只在标签怎么算 ——
      * 计数器本身不理解日期（见 {@code DailyCounter} 的类注释），所以「什么叫本周」在全项目只有一份。
      */
     private String periodOf(ShopCfg row, long now) {
@@ -483,11 +483,19 @@ public class ShopAppService {
         };
     }
 
+    /** 赛季 id 可为任意字符串，保留策略只取决于配置的 refreshType。 */
+    private static DailyCounter.Retention retentionOf(ShopCfg row) {
+        return switch (row.refreshType()) {
+            case DAILY, WEEKLY -> DailyCounter.Retention.EIGHT_DAYS;
+            case SEASON, NONE -> DailyCounter.Retention.PERSISTENT;
+        };
+    }
+
     /** 逐个占额度，返回实际占到的个数（供失败时退回）。 */
     private int consumeSlots(ShopCfg row, String playerId, String period, int count) {
         int consumed = 0;
         for (int i = 0; i < count; i++) {
-            if (!limits.tryConsume(scopeOf(row), playerId, period, row.limitCount())) {
+            if (!limits.tryConsume(scopeOf(row), playerId, period, row.limitCount(), retentionOf(row))) {
                 releaseSlots(row, playerId, period, consumed);
                 throw new BizException(ErrorCode.SHOP_LIMIT_REACHED,
                         limitWord(row) + "限购 " + row.limitCount() + " 个，本次第 " + (consumed + 1) + " 个被拒");
@@ -499,7 +507,7 @@ public class ShopAppService {
 
     private void releaseSlots(ShopCfg row, String playerId, String period, int consumed) {
         for (int i = 0; i < consumed; i++) {
-            limits.refund(scopeOf(row), playerId, period);
+            limits.refund(scopeOf(row), playerId, period, retentionOf(row));
         }
     }
 
