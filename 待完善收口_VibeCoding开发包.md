@@ -9509,3 +9509,6 @@ TEST_EXIT=0
 
 
 | #2656 固定7976工程全门与普通180日证据收口 | 本格证据原子提交，随后九项关键运行验收齐备即及时批推 | 423XML实数4229测试且零失败错误跳过，source及copy哈希和新鲜mtime逐份独审。客户端1676全过且静态门与headless脚本0。普通G01 244426事件和1183会话单遍独审，科技337受理249完成88保留队列。七策略day7三星0/6/9/9/9/13/15，七日目标仍false | 独审D:/tmp/ironoath-equip-tech-full-independent-review-20261206-01/full-03-g01-stable-core.actual.json与full-03-fresh-junit-recovered.actual.json及full-03-native-adoption.actual.json。recovered summary SHA70857ac7ca93bb88df52ebaf3e9f34b61593239dfd45032661b6f87f51c863f8，冻结inputs SHAed283e146f4b913d2a3888d0605598bc237651f19917afe1ed8f6f7090cd038a，6318源码305依赖48配置340网页文件 | 原outer控制器退出未知，四自有native实际0且新恢复controller0，未重跑健康长测或伪造原launcher0。Cocos原进程36由既有有效产物判据收口。严格B09失败保留，普通180日不替代七日目标、墙钟玩家闭环或微信原生验收。新产物九项运行与截图实看仍另行记录 |
+
+
+| #2657 外置回执落盘恢复独审 | 本格证据原子提交 | 真实Win32 reader锁和loopback HTTP回归14项，继承23项及timestamp pyc负控3项全过，超时保留旧回执和pending，成功HTTP后落盘失败不重放请求且不误标responseUnknown | D:/tmp/ironoath-runtime-recorder-fix-20261206-01/REVIEW.md，完整runner SHAec08af3ca814159732809c46f06c356f33cfa99d5de283ad1fc94d2e59cd50bf，独审总报告SHA7546efd2bf20297a8aa5031c41976edd90646a977102d015463e7726a54f44cc | 仅外置候选和自有fixture验证，不据此关闭自然装备、穿戴、首强、精确扣费或灰键。原版本与失败证据完整保留，新探针修改后适配器须另冻新候选 |
