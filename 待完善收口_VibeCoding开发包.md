@@ -9551,3 +9551,6 @@ TEST_EXIT=0
 
 
 | #2670 科技自然与道具完成资源边界 | 本格原子提交，父54f78a8c；两生产接线、18新增回归、开发文档与core覆盖归属修正 | RED18/13失败/0错误跳过，GREEN10套92/0失败错误跳过、Maven0、sourceUnchanged真；两次sweeper0 | D:/tmp/ironoath-resource-rate-boundary-20261206/tech-entry-green-01/actual.json；生产diff SHAe32428927bba9db352bb5cebe10788a008474959ce4e19ed4333dab14e2d5d7f；独审源码算术与18例接线 | 旧存档过去已入账窗口无法重建，保持原余额并只结尚未入账段；不存在的TechWarIntegrationTest未计覆盖。立即固定HEAD跑full05和新产物必要路径，门齐fetch后及时批推，普通G01与B09达标仍分别记录 |
+
+
+| #2671 d814同源full05完整工程验收 | 本格证据原子提交，父d814d6b1；新产物已冻结至独立detached副本，运行与集成台账写入互不共享输入 | 426套4277测试零失败错误跳过、客户端1676全过、11阶段waited child全0；独审1868/1868，G01独审32/32，1049笔研究扣费逐笔精确，180日完整结束 | D:/tmp/ironoath-equip-tech-final-20261206/full-05；完整独审SHA c7bb1c6aeaa9353b64c39486d8a2f1e5102509df30dccd797d887161e9effad0；冻结输入D:/tmp/ironoath-equip-tech-runtime-full05-prep-20261206-01/candidate/inputs.json，SHA4855efc6626596d3f3162d7e831035ca28463df4874888cf70ec66ead996744a | headless原生36与脚本0分别保留；本轮只证明普通G01观测回归，七日30关未达且严格专项未跑。新产物九项运行尚未终态，门齐立即fetch核behind0后批推；自然装备及平台实体边界单列 |
