@@ -9560,3 +9560,6 @@ TEST_EXIT=0
 
 
 | #2673 自然装备v6入口首红与零强化回执 | 本格证据原子提交；独立v6输入7976生产与73a探针保留，不改失败产物、不重放原账号；后续由root审查外置最小修复 | Python实际1；首章十关真实cleared、竹符e1穿戴、498调用75wait；离线汇总已关闭但装备页未激活，无forge请求且forgeLevel0，实际强化扣铁0；自有Job退出与三端口释放已核 | D:/tmp/ironoath-natural-equip-pointer-v6-runtime-01-20261206；runner-result SHA98034d90f260d921d88c428f6a8ef26e833038af6cd9d1299b566c742ebc9c40；offline-report-before.png已实看；retained终态在独立launcher/process-exit.actual.json | 首强与精确700铁扣费仍未通过；入口回调或输入遮挡根因未定，clicked和几何命中不可代替实际打开。保留首红后先及时推送已验证阶段，再以短回归定位入口并新普通同号独立复验；不得将失败判为产品规则待裁决 |
+
+
+| #2674 B09一次补铁实际成本与严格目标反证 | 本格原子提交独立IT、父类有界接线及十九fixture、DEVELOPMENT和两台账；生产规则与原严格目标沿当前已裁决配置 | fixture19/19和全部80/80通过；严格七日81总80过1目标失败0错误跳过，Maven及wrapper实际1、sweeper0；check0与客户端1676通过；独审277/277 | D:/tmp/ironoath-b09-bounded-iron-independent-review-20261206-01/review.actual.json；timeline16040事件，2860资源及44道具delta逐条重放，7账户守恒。seq8875购箱-25金币、8879用箱+5000铁、8885治疗-2200铁/-1118粮、8891归队200，30秒被动产铁3单列，额外计数1跨日保留 | 科技优先七日22通/23尝试/11三星，七策略均未达三十关累计三星；实际恢复成功与产品目标失败分别保留。首跑fixture缺GOLD异常已修，首红及未知sweeper终态不覆盖；独审仅离线重算，未重跑服务或界面。下一步当前源码默认全套与及时批推，装备Gift遮挡另格处理 |

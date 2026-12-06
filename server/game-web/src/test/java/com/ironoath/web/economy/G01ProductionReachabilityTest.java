@@ -263,11 +263,17 @@ class G01ProductionReachabilityTest {
         return false;
     }
 
+    // One labelled seven-day candidate may supplement a real treatment iron deficit once.
+    boolean usesBoundedTreatmentIron() {
+        return false;
+    }
+
     int observationDays() {
         return 180;
     }
 
     private String policyVariant() {
+        if (usesBoundedTreatmentIron()) return "tech-earned-treatment-one-iron-seven-day-v1";
         if (usesStageTreatmentRecovery()) return "tech-earned-treatment-seven-day-v1";
         return usesTechEarnedPolicy() ? "tech-earned-seven-day-v1" : "original-seven-strategy-control";
     }
@@ -1523,6 +1529,541 @@ class G01ProductionReachabilityTest {
         assertThat(stageTreatmentCost(view)).isEqualTo(Map.of("IRON", 0L));
     }
 
+    @Test
+    @DisplayName("G01 fixture 一次补铁仅由独立七日入口为科技优先档启用")
+    void fixtureBoundedTreatmentIronKeepsControlsAndStrictGoal() {
+        for (G01ProductionReachabilityTest control : List.of(new G01ProductionReachabilityTest(),
+                new B09SevenDayReachabilityIT(), new B09TechEarnedSevenDayReachabilityIT(),
+                new B09TechEarnedTreatmentSevenDayReachabilityIT())) {
+            assertThat(control.usesBoundedTreatmentIron()).isFalse();
+            assertThat(control.supplementTreatmentIronWithinBudget(
+                    new Account(STRATEGIES.get(6), "fixture-iron-control", "fixture-device"), null, START)).isFalse();
+        }
+        G01ProductionReachabilityTest candidate = new B09TechEarnedTreatmentIronSevenDayReachabilityIT();
+        assertThat(candidate.requiresSevenDayStageGoal()).isTrue();
+        assertThat(candidate.usesTechEarnedPolicy()).isTrue();
+        assertThat(candidate.usesStageTreatmentRecovery()).isTrue();
+        assertThat(candidate.observationDays()).isEqualTo(7);
+        assertThat(candidate.policyVariant()).isEqualTo("tech-earned-treatment-one-iron-seven-day-v1");
+        for (int slot = 0; slot < STRATEGIES.size(); slot++) {
+            assertThat(candidate.boundedTreatmentIronEnabled(new Account(STRATEGIES.get(slot),
+                    "fixture-iron-" + slot, "fixture-device"))).isEqualTo(slot == 6);
+        }
+    }
+
+    @Test
+    @DisplayName("G01 fixture 缺粮或既有铁已足够时一次补箱不读取商店")
+    void fixtureBoundedTreatmentIronNeedsSoleIronDeficit() {
+        TreatmentFixture fixture = fixtureStageTreatment(1L);
+        org.mockito.Mockito.doReturn(true).when(fixture.scenario).usesBoundedTreatmentIron();
+        fixture.scenario.day = 4;
+        assertThat(fixture.scenario.supplementTreatmentIronWithinBudget(fixture.account, fixture.view(),
+                START + Duration.ofMinutes(30).toMillis())).isFalse();
+        fixture.putBalance("IRON", 8L);
+        fixture.putBalance("GRAIN", 5L);
+        assertThat(fixture.scenario.supplementTreatmentIronWithinBudget(fixture.account, fixture.view(),
+                START + Duration.ofMinutes(30).toMillis())).isFalse();
+        assertThat(fixture.account.treatmentIronAttempted).isFalse();
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 补箱保留两次成长写和原治疗时长的精确预算")
+    void fixtureBoundedTreatmentIronRespectsRemainingBudget() {
+        TreatmentFixture fixture = fixtureStageTreatment(1L);
+        org.mockito.Mockito.doReturn(true).when(fixture.scenario).usesBoundedTreatmentIron();
+        fixture.scenario.day = 4;
+        fixture.putBalance("IRON", 8L);
+        fixture.account.growthActions = MAX_GROWTH_ACTIONS_PER_SESSION - 1;
+        assertThat(fixture.scenario.supplementTreatmentIronWithinBudget(fixture.account, fixture.view(),
+                START + Duration.ofMinutes(30).toMillis())).isFalse();
+        fixture.account.growthActions = 0;
+        assertThat(fixture.scenario.supplementTreatmentIronWithinBudget(fixture.account, fixture.view(),
+                START + 2L * GROWTH_INTERACTION_MILLIS + TRAIN_INTERACTION_MILLIS - 1L)).isFalse();
+        assertThat(fixture.account.treatmentIronAttempted).isFalse();
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 补箱独立开关默认关闭且原一次性购买负控保留")
+    void fixtureBoundedTreatmentIronKeepsExistingControls() {
+        assertThat(new G01ProductionReachabilityTest().usesBoundedTreatmentIron()).isFalse();
+        assertThat(new B09TechEarnedSevenDayReachabilityIT().usesBoundedTreatmentIron()).isFalse();
+        assertThat(new B09TechEarnedTreatmentSevenDayReachabilityIT().usesBoundedTreatmentIron()).isFalse();
+        BoundedTreatmentIronFixture fixture = fixtureBoundedTreatmentIron(1L);
+        org.mockito.Mockito.doReturn(false).when(fixture.scenario).usesBoundedTreatmentIron();
+
+        assertThat(fixture.supplement(START + Duration.ofMinutes(1).toMillis())).isFalse();
+        fixture.scenario.buyNeededIron(fixture.treatment.account);
+
+        org.mockito.Mockito.verifyNoInteractions(fixture.scenario.shop, fixture.scenario.bag);
+        assertThat(fixture.treatment.account.ironUsed).isTrue();
+        assertThat(fixture.treatment.account.treatmentIronAttempted).isFalse();
+        assertThat(fixture.treatment.balance("GOLD")).isEqualTo(31L);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 一次缺铁补箱实扣金币实入包实开箱后按原治疗成本归队")
+    void fixtureBoundedTreatmentIronBuysUsesAndTreatsWithExactLedger() {
+        BoundedTreatmentIronFixture fixture = fixtureBoundedTreatmentIron(1L);
+        long deadline = START + Duration.ofMinutes(1).toMillis();
+
+        assertThat(fixture.supplement(deadline)).isTrue();
+
+        assertThat(fixture.purchaseTimes).containsExactly(START);
+        assertThat(fixture.useTimes).containsExactly(START + GROWTH_INTERACTION_MILLIS);
+        assertThat(fixture.goldDebited).isEqualTo(25L);
+        assertThat(fixture.itemsBought).isEqualTo(1L);
+        assertThat(fixture.itemsConsumed).isEqualTo(1L);
+        assertThat(fixture.ironCredited).isEqualTo(5_000L);
+        assertThat(fixture.itemCount()).isZero();
+        assertThat(fixture.treatment.balance("GOLD")).isEqualTo(6L);
+        assertThat(fixture.treatment.balance("IRON")).isEqualTo(5_008L);
+        assertThat(fixture.treatment.account.treatmentIronAttempted).isTrue();
+        assertThat(fixture.treatment.account.treatmentIronPurchases).isEqualTo(1);
+        assertThat(fixture.treatment.account.ironUsed).isTrue();
+        assertThat(fixture.treatment.account.growthActions).isEqualTo(2);
+        assertThat(fixture.treatment.requestTimes).isEmpty();
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + 2L * GROWTH_INTERACTION_MILLIS);
+
+        fixture.scenario.prepareArmy(fixture.treatment.account, deadline);
+
+        assertThat(fixture.treatment.requestTimes).containsExactly(START + 2L * GROWTH_INTERACTION_MILLIS);
+        assertThat(fixture.treatment.balance("IRON")).isEqualTo(4_999L);
+        assertThat(fixture.treatment.balance("GRAIN")).isEqualTo(99_994L);
+        assertThat(fixture.treatment.account.declaredCosts.get("treat"))
+                .isEqualTo(Map.of("IRON", 9L, "GRAIN", 6L));
+        assertThat(fixture.treatment.view().hospital().used()).isZero();
+        assertThat(fixture.treatment.available).isEqualTo(1L);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + 3L * GROWTH_INTERACTION_MILLIS);
+        assertThat(fixture.purchaseTimes).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 金币不足不能成交且补箱失败不消费时间")
+    void fixtureBoundedTreatmentIronRejectsInsufficientGold() {
+        BoundedTreatmentIronFixture fixture = fixtureBoundedTreatmentIron(1L);
+        fixture.treatment.putBalance("GOLD", 24L);
+
+        assertThat(fixture.supplement(START + Duration.ofMinutes(1).toMillis())).isFalse();
+
+        assertThat(fixture.purchaseTimes).isEmpty();
+        assertThat(fixture.useTimes).isEmpty();
+        assertThat(fixture.treatment.balance("GOLD")).isEqualTo(24L);
+        assertThat(fixture.treatment.balance("IRON")).isEqualTo(8L);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 七日一次货架尝试跨成长期调用和跨日仍不重开")
+    void fixtureBoundedTreatmentIronBoundsAnUnavailableShelfAttempt() {
+        BoundedTreatmentIronFixture fixture = fixtureBoundedTreatmentIron(1L);
+        fixture.rowVisible = false;
+        long deadline = START + Duration.ofMinutes(1).toMillis();
+
+        assertThat(fixture.supplement(deadline)).isFalse();
+        fixture.rowVisible = true;
+        fixture.scenario.day = 5;
+        fixture.scenario.clock.advanceTo(START + DAY);
+        fixture.treatment.putBalance("GOLD", 100L);
+        long nextDeadline = START + DAY + Duration.ofMinutes(1).toMillis();
+        fixture.treatment.account.growthDeadline = nextDeadline;
+        fixture.scenario.prepareArmy(fixture.treatment.account, nextDeadline);
+        assertThat(fixture.supplement(nextDeadline)).isFalse();
+
+        assertThat(fixture.shelfReads).isEqualTo(1);
+        assertThat(fixture.treatment.account.treatmentIronAttempted).isTrue();
+        assertThat(fixture.purchaseTimes).isEmpty();
+        assertThat(fixture.useTimes).isEmpty();
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + DAY);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 已成交的一箱跨日再缺铁时不追加第二箱")
+    void fixtureBoundedTreatmentIronKeepsOnePurchaseAcrossDays() {
+        BoundedTreatmentIronFixture fixture = fixtureBoundedTreatmentIron(1L);
+        assertThat(fixture.supplement(START + Duration.ofMinutes(1).toMillis())).isTrue();
+        fixture.scenario.day = 5;
+        fixture.scenario.clock.advanceTo(START + DAY);
+        fixture.treatment.putBalance("GOLD", 100L);
+        fixture.treatment.putBalance("IRON", 8L);
+
+        assertThat(fixture.supplement(START + DAY + Duration.ofMinutes(1).toMillis())).isFalse();
+
+        assertThat(fixture.shelfReads).isEqualTo(1);
+        assertThat(fixture.purchaseTimes).hasSize(1);
+        assertThat(fixture.useTimes).hasSize(1);
+        assertThat(fixture.treatment.account.treatmentIronPurchases).isEqualTo(1);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + DAY);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 补箱回执虚报金币扣款必须被真实账本拦下")
+    void fixtureBoundedTreatmentIronRejectsPurchaseReceiptWithoutDebit() {
+        BoundedTreatmentIronFixture fixture = fixtureBoundedTreatmentIron(1L);
+        fixture.applyPurchaseDebit = false;
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> fixture.supplement(
+                START + Duration.ofMinutes(1).toMillis())).isInstanceOf(AssertionError.class);
+
+        assertThat(fixture.purchaseTimes).hasSize(1);
+        assertThat(fixture.goldDebited).isZero();
+        assertThat(fixture.treatment.balance("GOLD")).isEqualTo(31L);
+        assertThat(fixture.useTimes).isEmpty();
+    }
+
+    @Test
+    @DisplayName("G01 fixture 补箱回执虚报道具到账必须被真实背包拦下")
+    void fixtureBoundedTreatmentIronRejectsPurchaseReceiptWithoutItem() {
+        BoundedTreatmentIronFixture fixture = fixtureBoundedTreatmentIron(1L);
+        fixture.applyPurchaseDelivery = false;
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> fixture.supplement(
+                START + Duration.ofMinutes(1).toMillis())).isInstanceOf(AssertionError.class);
+
+        assertThat(fixture.goldDebited).isEqualTo(25L);
+        assertThat(fixture.itemsBought).isZero();
+        assertThat(fixture.itemCount()).isZero();
+        assertThat(fixture.useTimes).isEmpty();
+    }
+
+    @Test
+    @DisplayName("G01 fixture 开箱回执虚报资源到账必须被真实钱包拦下")
+    void fixtureBoundedTreatmentIronRejectsUseReceiptWithoutIron() {
+        BoundedTreatmentIronFixture fixture = fixtureBoundedTreatmentIron(1L);
+        fixture.applyUseCredit = false;
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> fixture.supplement(
+                START + Duration.ofMinutes(1).toMillis())).isInstanceOf(AssertionError.class);
+
+        assertThat(fixture.goldDebited).isEqualTo(25L);
+        assertThat(fixture.itemsBought).isEqualTo(1L);
+        assertThat(fixture.itemsConsumed).isEqualTo(1L);
+        assertThat(fixture.ironCredited).isZero();
+        assertThat(fixture.treatment.balance("IRON")).isEqualTo(8L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 成长期治疗 double 只在实际铁粮足额时受理")
+    void fixtureBoundedTreatmentIronUsesDynamicTreatmentAffordability() {
+        BoundedTreatmentIronFixture fixture = fixtureBoundedTreatmentIron(1L);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> fixture.scenario.army.treat(
+                fixture.treatment.account.uid, new TreatReq(fixture.scenario.rid())))
+                .isInstanceOf(BizException.class);
+        assertThat(fixture.treatment.balance("IRON")).isEqualTo(8L);
+        assertThat(fixture.treatment.balance("GRAIN")).isEqualTo(100_000L);
+
+        assertThat(fixture.supplement(START + Duration.ofMinutes(1).toMillis())).isTrue();
+        fixture.scenario.army.treat(fixture.treatment.account.uid, new TreatReq(fixture.scenario.rid()));
+
+        assertThat(fixture.treatment.requestTimes).hasSize(2);
+        assertThat(fixture.treatment.balance("IRON")).isEqualTo(4_999L);
+        assertThat(fixture.treatment.balance("GRAIN")).isEqualTo(99_994L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 原空商店背包调度夹具默认关闭时先于依赖读取短路")
+    void fixtureBoundedTreatmentIronKeepsNullServiceControls() {
+        TreatmentFixture fixture = fixtureStageTreatment(1L);
+        assertThat(fixture.scenario.shop).isNull();
+        assertThat(fixture.scenario.bag).isNull();
+        assertThat(fixture.scenario.stageWallet).isNull();
+
+        assertThat(fixture.scenario.supplementTreatmentIronWithinBudget(fixture.account, null,
+                START + Duration.ofMinutes(1).toMillis())).isFalse();
+
+        assertThat(fixture.account.treatmentIronAttempted).isFalse();
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 背包满且无同类堆叠时一次补箱不购买")
+    void fixtureBoundedTreatmentIronRejectsFullBag() {
+        BoundedTreatmentIronFixture fixture = fixtureBoundedTreatmentIron(1L);
+        fixture.otherUsedSlots = fixture.bagCapacity;
+
+        assertThat(fixture.supplement(START + Duration.ofMinutes(1).toMillis())).isFalse();
+
+        assertThat(fixture.shelfReads).isEqualTo(1);
+        assertThat(fixture.treatment.account.treatmentIronAttempted).isTrue();
+        assertThat(fixture.purchaseTimes).isEmpty();
+        assertThat(fixture.useTimes).isEmpty();
+        assertThat(fixture.itemCount()).isZero();
+        assertThat(fixture.treatment.balance("GOLD")).isEqualTo(31L);
+        assertThat(fixture.treatment.account.growthActions).isZero();
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 整箱资源不足覆盖治疗铁缺口时不购买")
+    void fixtureBoundedTreatmentIronRejectsBoxSmallerThanShortfall() {
+        BoundedTreatmentIronFixture fixture = fixtureBoundedTreatmentIron(557L);
+        assertThat(557L * 9L - fixture.treatment.balance("IRON")).isEqualTo(5_005L);
+
+        assertThat(fixture.supplement(START + Duration.ofHours(2).toMillis())).isFalse();
+
+        assertThat(fixture.shelfReads).isEqualTo(1);
+        assertThat(fixture.treatment.account.treatmentIronAttempted).isTrue();
+        assertThat(fixture.purchaseTimes).isEmpty();
+        assertThat(fixture.useTimes).isEmpty();
+        assertThat(fixture.treatment.balance("GOLD")).isEqualTo(31L);
+        assertThat(fixture.treatment.balance("IRON")).isEqualTo(8L);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 实际铁仓头寸少于整箱一铁时不购买")
+    void fixtureBoundedTreatmentIronRejectsInsufficientIronHeadroom() {
+        BoundedTreatmentIronFixture fixture = fixtureBoundedTreatmentIron(1L);
+        fixture.treatment.wallet.putResource("IRON", new com.ironoath.core.player.PlayerResourceState(
+                8L, 5_007L, 0L, 0L, START));
+
+        assertThat(fixture.supplement(START + Duration.ofMinutes(1).toMillis())).isFalse();
+
+        assertThat(fixture.shelfReads).isEqualTo(1);
+        assertThat(fixture.treatment.account.treatmentIronAttempted).isTrue();
+        assertThat(fixture.purchaseTimes).isEmpty();
+        assertThat(fixture.useTimes).isEmpty();
+        assertThat(fixture.treatment.balance("GOLD")).isEqualTo(31L);
+        assertThat(fixture.treatment.balance("IRON")).isEqualTo(8L);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture prepareArmy 对缺306铁见证恰好完成买箱开箱原价治疗及归队")
+    void fixtureBoundedTreatmentIronPreparesAtExactWitnessDeadline() {
+        BoundedTreatmentIronFixture fixture = fixtureBoundedTreatmentIron(200L);
+        fixture.treatment.putBalance("IRON", 1_494L);
+        long deadline = START + 2L * GROWTH_INTERACTION_MILLIS + 200L * 6_000L;
+        fixture.treatment.account.growthDeadline = deadline;
+
+        fixture.scenario.prepareArmy(fixture.treatment.account, deadline);
+
+        assertThat(fixture.purchaseTimes).containsExactly(START);
+        assertThat(fixture.useTimes).containsExactly(START + GROWTH_INTERACTION_MILLIS);
+        assertThat(fixture.treatment.requestTimes).containsExactly(START + 2L * GROWTH_INTERACTION_MILLIS);
+        assertThat(fixture.goldDebited).isEqualTo(25L);
+        assertThat(fixture.itemsBought).isEqualTo(1L);
+        assertThat(fixture.itemsConsumed).isEqualTo(1L);
+        assertThat(fixture.ironCredited).isEqualTo(5_000L);
+        assertThat(fixture.itemCount()).isZero();
+        assertThat(fixture.treatment.balance("GOLD")).isEqualTo(6L);
+        assertThat(fixture.treatment.balance("IRON")).isEqualTo(4_694L);
+        assertThat(fixture.treatment.balance("GRAIN")).isEqualTo(98_800L);
+        assertThat(fixture.treatment.account.declaredCosts.get("treat"))
+                .isEqualTo(Map.of("IRON", 1_800L, "GRAIN", 1_200L));
+        assertThat(fixture.treatment.account.treatmentIronPurchases).isEqualTo(1);
+        assertThat(fixture.treatment.account.growthActions).isEqualTo(2);
+        assertThat(fixture.treatment.view().hospital().used()).isZero();
+        assertThat(fixture.treatment.available).isEqualTo(200L);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(deadline);
+    }
+
+    @Test
+    @DisplayName("G01 fixture prepareArmy 的缺306铁见证差一毫秒不碰商店")
+    void fixtureBoundedTreatmentIronRejectsWitnessDeadlineMinusOneMillis() {
+        BoundedTreatmentIronFixture fixture = fixtureBoundedTreatmentIron(200L);
+        fixture.treatment.putBalance("IRON", 1_494L);
+        long deadline = START + 2L * GROWTH_INTERACTION_MILLIS + 200L * 6_000L - 1L;
+        fixture.treatment.account.growthDeadline = deadline;
+
+        fixture.scenario.prepareArmy(fixture.treatment.account, deadline);
+
+        org.mockito.Mockito.verifyNoInteractions(fixture.scenario.shop, fixture.scenario.bag);
+        assertThat(fixture.purchaseTimes).isEmpty();
+        assertThat(fixture.useTimes).isEmpty();
+        assertThat(fixture.treatment.requestTimes).containsExactly(START);
+        assertThat(fixture.treatment.balance("GOLD")).isEqualTo(31L);
+        assertThat(fixture.treatment.balance("IRON")).isEqualTo(1_494L);
+        assertThat(fixture.treatment.balance("GRAIN")).isEqualTo(100_000L);
+        assertThat(fixture.treatment.account.treatmentIronAttempted).isFalse();
+        assertThat(fixture.treatment.account.growthActions).isZero();
+        assertThat(fixture.treatment.view().hospital().used()).isEqualTo(200L);
+        assertThat(fixture.treatment.available).isZero();
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture prepareArmy 补箱后虚报治疗扣款由真实钱包断言拦下")
+    void fixtureBoundedTreatmentIronRejectsTreatmentReceiptWithoutDebit() {
+        BoundedTreatmentIronFixture fixture = fixtureBoundedTreatmentIron(200L);
+        fixture.treatment.putBalance("IRON", 1_494L);
+        fixture.treatment.applyDebit = false;
+        long deadline = START + 2L * GROWTH_INTERACTION_MILLIS + 200L * 6_000L;
+        fixture.treatment.account.growthDeadline = deadline;
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> fixture.scenario.prepareArmy(
+                fixture.treatment.account, deadline)).isInstanceOf(AssertionError.class);
+
+        assertThat(fixture.purchaseTimes).containsExactly(START);
+        assertThat(fixture.useTimes).containsExactly(START + GROWTH_INTERACTION_MILLIS);
+        assertThat(fixture.treatment.requestTimes).containsExactly(START + 2L * GROWTH_INTERACTION_MILLIS);
+        assertThat(fixture.goldDebited).isEqualTo(25L);
+        assertThat(fixture.treatment.balance("IRON")).isEqualTo(6_494L);
+        assertThat(fixture.treatment.balance("GRAIN")).isEqualTo(100_000L);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + 2L * GROWTH_INTERACTION_MILLIS);
+    }
+
+    private BoundedTreatmentIronFixture fixtureBoundedTreatmentIron(long wounded) {
+        TreatmentFixture treatment = fixtureStageTreatment(wounded);
+        G01ProductionReachabilityTest scenario = treatment.scenario;
+        org.mockito.Mockito.doReturn(true).when(scenario).usesTechEarnedPolicy();
+        org.mockito.Mockito.doReturn(true).when(scenario).usesBoundedTreatmentIron();
+        scenario.day = 4;
+        treatment.account.ironUsed = true;
+        treatment.account.trainingBatches = MAX_TRAIN_BATCHES_PER_SESSION;
+        treatment.putBalance("GOLD", 31L);
+        treatment.putBalance("IRON", 8L);
+        return new BoundedTreatmentIronFixture(treatment);
+    }
+
+    private static final class BoundedTreatmentIronFixture {
+        private static final String ROW = "shop_res_iron_5k";
+        private static final String ITEM = "item_res_iron_5k";
+        private final TreatmentFixture treatment;
+        private final G01ProductionReachabilityTest scenario;
+        private final Map<String, Long> bagItems = new LinkedHashMap<>();
+        private final List<Long> purchaseTimes = new ArrayList<>();
+        private final List<Long> useTimes = new ArrayList<>();
+        private final Set<String> requestIds = new LinkedHashSet<>();
+        private int shelfReads;
+        private int shopUsed;
+        private int bagCapacity = 100;
+        private int otherUsedSlots;
+        private boolean shopOpen = true;
+        private boolean rowVisible = true;
+        private boolean rowEnabled = true;
+        private boolean applyPurchaseDebit = true;
+        private boolean applyPurchaseDelivery = true;
+        private boolean applyUseItemDebit = true;
+        private boolean applyUseCredit = true;
+        private long goldDebited;
+        private long itemsBought;
+        private long itemsConsumed;
+        private long ironCredited;
+
+        private BoundedTreatmentIronFixture(TreatmentFixture treatment) {
+            this.treatment = treatment;
+            this.scenario = treatment.scenario;
+            scenario.shop = org.mockito.Mockito.mock(ShopAppService.class);
+            scenario.bag = org.mockito.Mockito.mock(BagAppService.class);
+            scenario.stageWallet = org.mockito.Mockito.mock(com.ironoath.web.reward.PlayerWallet.class);
+            String uid = treatment.account.uid;
+            org.mockito.Mockito.when(scenario.stageWallet.available(org.mockito.ArgumentMatchers.eq(uid),
+                    org.mockito.ArgumentMatchers.eq("IRON"), org.mockito.ArgumentMatchers.anyLong()))
+                    .thenAnswer(invocation -> treatment.balance("IRON"));
+            org.mockito.Mockito.when(scenario.stageWallet.capacity(org.mockito.ArgumentMatchers.eq(uid),
+                    org.mockito.ArgumentMatchers.eq("IRON"), org.mockito.ArgumentMatchers.anyLong()))
+                    .thenAnswer(invocation -> treatment.wallet.resources().get("IRON").cap());
+            org.mockito.Mockito.when(scenario.shop.list(org.mockito.ArgumentMatchers.eq(uid),
+                    org.mockito.ArgumentMatchers.eq(ShopCurrency.GOLD))).thenAnswer(invocation -> shelf());
+            org.mockito.Mockito.doAnswer(invocation -> buy(invocation.getArgument(1)))
+                    .when(scenario.shop).buy(org.mockito.ArgumentMatchers.eq(uid),
+                            org.mockito.ArgumentMatchers.any(ShopBuyReq.class));
+            org.mockito.Mockito.when(scenario.bag.list(org.mockito.ArgumentMatchers.eq(uid),
+                    org.mockito.ArgumentMatchers.<String>isNull())).thenAnswer(invocation -> bagView());
+            org.mockito.Mockito.doAnswer(invocation -> use(invocation.getArgument(1)))
+                    .when(scenario.bag).useItem(org.mockito.ArgumentMatchers.eq(uid),
+                            org.mockito.ArgumentMatchers.any(ItemUseReq.class));
+            org.mockito.Mockito.doAnswer(invocation -> {
+                treatment.rejectResources = treatment.balance("IRON") < treatment.wounded * 9L
+                        || treatment.balance("GRAIN") < treatment.wounded * 6L;
+                return treatment.treat();
+            }).when(scenario.army).treat(org.mockito.ArgumentMatchers.eq(uid),
+                    org.mockito.ArgumentMatchers.any(TreatReq.class));
+        }
+
+        private boolean supplement(long deadline) {
+            treatment.account.growthDeadline = deadline;
+            return scenario.supplementTreatmentIronWithinBudget(treatment.account, treatment.view(), deadline);
+        }
+
+        private long itemCount() {
+            return bagItems.getOrDefault(ITEM, 0L);
+        }
+
+        private com.ironoath.web.dto.generated.ShopListResp shelf() {
+            shelfReads++;
+            boolean purchasable = shopOpen && rowEnabled && shopUsed < 30 && treatment.balance("GOLD") >= 25L;
+            var row = new com.ironoath.web.dto.generated.ShopRowView(ROW, ITEM, null, "铁箱(5千)",
+                    ShopCurrency.GOLD, 25L, com.ironoath.web.dto.generated.ShopRefresh.DAILY,
+                    30, shopUsed, Math.max(0, 30 - shopUsed), 0, purchasable,
+                    purchasable ? null : "夹具货架当前不可购买");
+            return new com.ironoath.web.dto.generated.ShopListResp(ShopCurrency.GOLD, shopOpen, null,
+                    rowVisible ? List.of(row) : List.of(), treatment.balance("GOLD"), scenario.clock.nowMillis());
+        }
+
+        private BagListResp bagView() {
+            List<com.ironoath.web.dto.generated.BagItem> items = bagItems.entrySet().stream()
+                    .filter(entry -> entry.getValue() > 0L)
+                    .map(entry -> new com.ironoath.web.dto.generated.BagItem(entry.getKey(), "铁箱(5千)", "RESOURCE",
+                            com.ironoath.web.dto.generated.ItemRarity.N, "", entry.getValue(), 500L, 0L,
+                            "GRANT_RESOURCE", 0, "IRON")).toList();
+            return new BagListResp(items, otherUsedSlots + items.size(), bagCapacity);
+        }
+
+        private com.ironoath.web.dto.generated.ShopBuyResp buy(ShopBuyReq request) {
+            purchaseTimes.add(scenario.clock.nowMillis());
+            assertThat(requestIds.add(request.requestId())).as("buy and use retain distinct request ids").isTrue();
+            assertThat(request.rowId()).isEqualTo(ROW);
+            assertThat(request.currency()).isEqualTo(ShopCurrency.GOLD);
+            assertThat(request.count()).isEqualTo(1);
+            if (!shopOpen || !rowEnabled || shopUsed >= 30) {
+                throw new BizException(ErrorCode.SHOP_LIMIT_REACHED, "fixture row is unavailable");
+            }
+            if (treatment.balance("GOLD") < 25L) {
+                throw new BizException(ErrorCode.RESOURCE_NOT_ENOUGH, "fixture GOLD is insufficient");
+            }
+            long receiptBalance = treatment.balance("GOLD") - 25L;
+            if (applyPurchaseDebit) {
+                setBalance("GOLD", receiptBalance);
+                goldDebited += 25L;
+            }
+            if (applyPurchaseDelivery) {
+                bagItems.merge(ITEM, 1L, Long::sum);
+                itemsBought++;
+            }
+            shopUsed++;
+            return new com.ironoath.web.dto.generated.ShopBuyResp(ROW, ITEM, null, 1, ShopCurrency.GOLD,
+                    25L, receiptBalance, shopUsed, 30 - shopUsed, scenario.clock.nowMillis());
+        }
+
+        private com.ironoath.web.dto.generated.ItemUseResp use(ItemUseReq request) {
+            useTimes.add(scenario.clock.nowMillis());
+            assertThat(requestIds.add(request.requestId())).as("buy and use retain distinct request ids").isTrue();
+            assertThat(request.itemId()).isEqualTo(ITEM);
+            assertThat(request.count()).isEqualTo(1L);
+            if (itemCount() < 1L) {
+                throw new BizException(ErrorCode.ITEM_NOT_ENOUGH, "fixture iron box is absent");
+            }
+            if (applyUseItemDebit) {
+                bagItems.compute(ITEM, (key, value) -> value == 1L ? null : value - 1L);
+                itemsConsumed++;
+            }
+            long room = Math.max(0L, treatment.wallet.resources().get("IRON").cap() - treatment.balance("IRON"));
+            long credited = Math.min(5_000L, room);
+            long overflow = 5_000L - credited;
+            if (applyUseCredit) {
+                setBalance("IRON", treatment.balance("IRON") + credited);
+                ironCredited += credited;
+            }
+            List<ResourceAmount> granted = credited == 0L ? List.of()
+                    : List.of(new ResourceAmount(ResourceType.IRON, credited));
+            List<ResourceAmount> overflowAmounts = overflow == 0L ? List.of()
+                    : List.of(new ResourceAmount(ResourceType.IRON, overflow));
+            return new com.ironoath.web.dto.generated.ItemUseResp(1L, granted, overflowAmounts,
+                    overflow == 0L ? null : "fixture-iron-overflow", null, null, scenario.clock.nowMillis());
+        }
+
+        private void setBalance(String resource, long value) {
+            var before = treatment.wallet.resources().get(resource);
+            treatment.wallet.putResource(resource, new com.ironoath.core.player.PlayerResourceState(
+                    value, before.cap(), before.protectedAmount(), before.perHour(), scenario.clock.nowMillis()));
+        }
+    }
+
     private TreatmentFixture fixtureStageTreatment(long wounded) {
         return fixtureStageTreatment(wounded, STRATEGIES.get(6).troopTarget());
     }
@@ -1568,6 +2109,8 @@ class G01ProductionReachabilityTest {
                                     100_000L, 1_000_000L, 0L, 0L, scenario.clock.nowMillis()),
                             "GRAIN", new com.ironoath.core.player.PlayerResourceState(
                                     100_000L, 1_000_000L, 0L, 0L, scenario.clock.nowMillis()),
+                            "GOLD", new com.ironoath.core.player.PlayerResourceState(
+                                    0L, 1_000_000L, 0L, 0L, scenario.clock.nowMillis()),
                             "WOOD", new com.ironoath.core.player.PlayerResourceState(
                                     0L, 1_000_000L, 0L, 0L, scenario.clock.nowMillis())),
                     com.ironoath.core.player.PlayerPower.zero(), null);
@@ -2974,9 +3517,19 @@ class G01ProductionReachabilityTest {
     }
 
     private void buyNeededIron(Account account) {
-        if (!shouldAttemptIronPurchase(account.strategy, day, assets(account)) || account.ironUsed) {
-            return;
+        buyNeededIron(account, 0L);
+    }
+
+    private boolean buyNeededIron(Account account, long ironShortfall) {
+        boolean treatmentSupplement = ironShortfall > 0L;
+        if (!shouldAttemptIronPurchase(account.strategy, day, assets(account))
+                || account.ironUsed && !treatmentSupplement) {
+            return false;
         }
+        long headroom = treatmentSupplement
+                ? stageWallet.capacity(account.uid, "IRON", clock.nowMillis())
+                        - stageWallet.available(account.uid, "IRON", clock.nowMillis())
+                : Long.MAX_VALUE;
         if (account.pendingIronItem == null) {
             attempt(account, "iron-purchase");
             var shelf = audit(account, "shop:list", () -> shop.list(account.uid, ShopCurrency.GOLD));
@@ -2985,19 +3538,21 @@ class G01ProductionReachabilityTest {
                         ItemCfg item = configs.get(ItemCfg.class, row.itemId());
                         return item.type() == ItemCfg.Type.RESOURCE
                                 && item.effectKind() == ItemCfg.EffectKind.GRANT_RESOURCE
-                                && "IRON".equals(item.effectTarget());
+                                && "IRON".equals(item.effectTarget())
+                                && (!treatmentSupplement || item.effectValue() >= ironShortfall
+                                        && item.effectValue() <= headroom);
                     }).min(Comparator.comparingLong(com.ironoath.web.dto.generated.ShopRowView::price)
                             .thenComparing(com.ironoath.web.dto.generated.ShopRowView::rowId)).orElse(null);
             if (selected == null) {
                 unavailable(account, "iron-purchase", "no production iron-resource row is currently purchasable");
-                return;
+                return false;
             }
             BagListResp bagBefore = bag.list(account.uid, null);
             long beforeCount = itemCounts(account).getOrDefault(selected.itemId(), 0L);
             ItemCfg cfg = configs.get(ItemCfg.class, selected.itemId());
             if ((beforeCount == 0 && bagBefore.capacityUsed() >= bagBefore.capacityMax()) || beforeCount >= cfg.stackMax()) {
                 unavailable(account, "iron-purchase", "purchased item would not fit in the actual bag");
-                return;
+                return false;
             }
             long goldBefore = assets(account).getOrDefault("GOLD", 0L);
             var bought = audit(account, "cost:shop:iron", () -> shop.buy(account.uid,
@@ -3015,6 +3570,12 @@ class G01ProductionReachabilityTest {
             account.pendingIronCount = bought.count();
             account.ironGoldSpent += bought.spent();
             observed(account, "iron-purchase");
+            if (treatmentSupplement) {
+                assertThat(bought.used()).isEqualTo(selected.used() + 1);
+                assertThat(bought.remaining()).isEqualTo(selected.remaining() - 1);
+                account.treatmentIronPurchases++;
+                finishGrowthAction(account);
+            }
         }
         attempt(account, "iron-use");
         Map<String, Long> resourcesBefore = assets(account);
@@ -3032,15 +3593,53 @@ class G01ProductionReachabilityTest {
         assertThat(granted.getOrDefault("IRON", 0L) + amountMap(used.overflow()).getOrDefault("IRON", 0L))
                 .isEqualTo(iron.effectValue() * used.consumed());
         if (!used.overflow().isEmpty()) assertThat(used.mailId()).isNotBlank();
+        if (treatmentSupplement) {
+            assertThat(used.overflow()).as("the bounded supplement must fit the actual iron capacity").isEmpty();
+            assertThat(granted.getOrDefault("IRON", 0L)).isEqualTo(iron.effectValue() * used.consumed());
+        }
         account.ironUsed = true;
         account.ironUseReceipt = used;
         account.pendingIronItem = null;
         account.pendingIronCount = 0;
         observed(account, "iron-use");
+        if (treatmentSupplement) finishGrowthAction(account);
+        return true;
     }
 
     private static boolean shouldAttemptIronPurchase(Strategy strategy, int currentDay, Map<String, Long> balance) {
         return strategy.buyIron() && currentDay >= 1;
+    }
+
+    private boolean boundedTreatmentIronEnabled(Account account) {
+        return usesBoundedTreatmentIron() && PRIORITY_RESEARCH_STRATEGY.equals(account.strategy.name());
+    }
+
+    private boolean supplementTreatmentIronWithinBudget(Account account, ArmyListResp view, long deadline) {
+        // The original controls return before reading any extra service or changing their clock.
+        if (!boundedTreatmentIronEnabled(account) || !account.strategy.buyIron()
+                || account.treatmentIronAttempted || account.pendingIronItem != null
+                || view.hospital().used() <= 0L || view.hospital().treating()) return false;
+        Map<String, Long> cost = stageTreatmentCost(view);
+        Map<String, Long> before = assets(account);
+        long shortfall = cost.getOrDefault("IRON", 0L) - before.getOrDefault("IRON", 0L);
+        if (shortfall <= 0L || cost.entrySet().stream().anyMatch(entry -> !"IRON".equals(entry.getKey())
+                && before.getOrDefault(entry.getKey(), 0L) < entry.getValue())) return false;
+        // Buying and opening each use one existing growth write. Treatment keeps its training interaction.
+        if (account.growthActions > MAX_GROWTH_ACTIONS_PER_SESSION - 2) return false;
+        long treatmentMillis = Math.multiplyExact(view.hospital().used(),
+                Math.multiplyExact(view.hospital().treatSecondsPerWounded(), 1_000L));
+        long requiredMillis = Math.addExact(2L * GROWTH_INTERACTION_MILLIS,
+                Math.max(TRAIN_INTERACTION_MILLIS, treatmentMillis));
+        if (requiredMillis > deadline - clock.nowMillis()) return false;
+        // One extra shelf attempt for the entire experiment, including a closed/full/unaffordable shelf.
+        account.treatmentIronAttempted = true;
+        boolean supplied = buyNeededIron(account, shortfall);
+        event("treatment-iron-supplement", fields("strategy", account.strategy.name(),
+                "ironShortfall", shortfall, "treatmentCost", cost, "before", before,
+                "after", assets(account), "supplied", supplied, "growthActions", account.growthActions,
+                "supplementPurchases", account.treatmentIronPurchases, "deadline", deadline));
+        assertThat(account.treatmentIronPurchases).isBetween(0, 1);
+        return supplied;
     }
 
     private void prepareArmy(Account account, long deadline) {
@@ -3052,8 +3651,29 @@ class G01ProductionReachabilityTest {
             ArmyListResp view = audit(account, "army:list", () -> army.list(account.uid));
             if (view.hospital().used() > 0 && !view.hospital().treating()
                     && clock.nowMillis() + TRAIN_INTERACTION_MILLIS <= deadline) {
+                boolean supplemented = supplementTreatmentIronWithinBudget(account, view, deadline);
+                if (supplemented) view = audit(account, "army:iron-supplement-readback", () -> army.list(account.uid));
+                Map<String, Long> costBefore = supplemented ? stageTreatmentCost(view) : Map.of();
+                Map<String, Long> balanceBefore = supplemented ? assets(account) : Map.of();
+                long woundedBefore = view.hospital().used();
                 try {
                     var treated = audit(account, "cost:treat", () -> army.treat(account.uid, new TreatReq(rid())));
+                    if (supplemented) {
+                        assertThat(treated.serverNow()).isEqualTo(clock.nowMillis());
+                        assertThat(treated.woundedCount()).isEqualTo(woundedBefore);
+                        assertThat(amountMap(treated.cost())).isEqualTo(costBefore);
+                        assertThat(treated.treating()).isTrue();
+                        assertThat(treated.treatFinishAt()).isNotNull().isLessThanOrEqualTo(deadline);
+                        Map<String, Long> after = assets(account);
+                        Set<String> resources = new LinkedHashSet<>(balanceBefore.keySet());
+                        resources.addAll(after.keySet());
+                        resources.addAll(costBefore.keySet());
+                        for (String resource : resources) {
+                            assertThat(balanceBefore.getOrDefault(resource, 0L) - after.getOrDefault(resource, 0L))
+                                    .as("exact supplemented treatment debit for " + resource)
+                                    .isEqualTo(costBefore.getOrDefault(resource, 0L));
+                        }
+                    }
                     account.declaredCosts.merge("treat", amountMap(treated.cost()), G01ProductionReachabilityTest::sumAmounts);
                     advanceAndSettle(account, clock.nowMillis() + TRAIN_INTERACTION_MILLIS);
                     if (treated.treatFinishAt() != null && treated.treatFinishAt() <= deadline) {
@@ -3599,6 +4219,14 @@ class G01ProductionReachabilityTest {
                         : fields("maxDraws", MAX_GACHA_DRAWS, "drawsPerSession", 1, "sources", "original three-draw strategy"),
                 "capabilities", capabilities(account));
         result.putAll(account.profile);
+        if (usesBoundedTreatmentIron()) {
+            result.put("treatmentIronPolicy", fields("maxExtraShelfAttemptsPerAccount", 1,
+                    "maxExtraBoxesPerAccount", 1, "purchaseAttempted", account.treatmentIronAttempted,
+                    "purchases", account.treatmentIronPurchases, "growthWritesPerBox", 2,
+                    "growthMillisPerWrite", GROWTH_INTERACTION_MILLIS,
+                    "treatmentInteractionMillis", TRAIN_INTERACTION_MILLIS,
+                    "basis", "first sole-iron treatment deficit that fits the original growth deadline"));
+        }
         return result;
     }
 
@@ -3759,6 +4387,8 @@ class G01ProductionReachabilityTest {
         private long pendingIronCount;
         private long ironGoldSpent;
         private boolean ironUsed;
+        private boolean treatmentIronAttempted;
+        private int treatmentIronPurchases;
         private Object ironUseReceipt;
         private int gachaDraws;
         private long scoutRejected;

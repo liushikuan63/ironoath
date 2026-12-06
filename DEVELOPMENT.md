@@ -468,7 +468,7 @@ B09子类以覆盖方法固定严格开关。第7日逐关状态和目标结果�
 
 科技优先实验新增第七档 `squad-tech-priority`，保留原六档相对实验日起点的 0、4、8、12、16、20 小时偏移。第七档在 22 小时开始，持续 90 分钟，普通总三抽，每会话最多八次研究请求，每次预留完整十五秒操作。研究优先集合先补低等级，同级按训练速度、单位攻击、单位防御、医院容量排序，受阻时继续读取普通可研项。余额、学院、配置费用和真实队列均经生产 `TechAppService`，队列超过会话截止时保留到下一会话。
 
-该策略的十五条 fixture 使用显式 mock 资源与科技服务，只验证有界调度。正式实验以普通新号的生产初始化和同钟结算、扣费回执为据，记录研究候选、费用、开始与完成时刻及回读等级。增加共享有限世界中的一个账号会影响后续可用目标，单次输出不用于归因改善幅度。当前严格入口包含 62 项测试，涵盖三项组合策略隔离 fixture 和十八项治疗恢复 fixture。每次执行均须读取本轮 XML 的实际数量及失败、错误、跳过数，原七日目标继续适用。
+该策略的十五条 fixture 使用显式 mock 资源与科技服务，只验证有界调度。正式实验以普通新号的生产初始化和同钟结算、扣费回执为据，记录研究候选、费用、开始与完成时刻及回读等级。增加共享有限世界中的一个账号会影响后续可用目标，单次输出不用于归因改善幅度。当前共享父类包含 80 项 fixture 与一项生产服务观测测试，其中新增十九项有界补铁 fixture。每次执行均须读取本轮 XML 的实际数量及失败、错误、跳过数，原七日目标继续适用。
 
 `B09TechEarnedSevenDayReachabilityIT` 为独立七日组合实验。它仅对第七档接入成熟成长档已有的免费战令、邮件、资源箱、建造令、章节装备和有限余额抽取能力，沿用各项真实费用、动作次数及会话截止。原 G01 与原 B09 的七档策略和 180 日窗口继续作为原始对照。组合实验固定观察 7 日，要求同一项 30 关累计三星目标，不能通过参数关闭。`experiment`、`summary` 和账号画像另写 `policyVariant=tech-earned-seven-day-v1` 与 `observationDays=7`。运行前一并保存新 IT 源码字节及 SHA256。
 
@@ -489,6 +489,16 @@ source scripts/env.sh
 REVISION="$(git rev-parse HEAD)"
 mvn -f server/pom.xml -pl game-web -am -Dtest=B09TechEarnedTreatmentSevenDayReachabilityIT -Dsurefire.failIfNoSpecifiedTests=false "-Dironoath.g01.revision=$REVISION" -Dironoath.g01.evidenceDir=D:/tmp/ironoath-b09-tech-earned-treatment-seven-day/timeline test
 ```
+
+`B09TechEarnedTreatmentIronSevenDayReachabilityIT` 单独启用 `tech-earned-treatment-one-iron-seven-day-v1`。科技优先档首次遇到全院治疗仅缺铁时，可在原成长动作与时间预算内尝试购买并使用一个生产铁箱。整个七日实验每账号最多额外尝试一次货架、购买一箱，买箱和开箱各占一次原有成长写与十五秒交互。箱量须覆盖实际缺口并适合当前容量，治疗时长须落在原会话截止内。买、用、治疗均核真实钱包与道具差额，额外补箱状态在跨日后保留。十九项显式 fixture 覆盖预算边界、货架失败、跨日次数和虚假回执，夹具钱包在创建时声明 GOLD、IRON、GRAIN 与 WOOD。
+
+```bash
+source scripts/env.sh
+REVISION="$(git rev-parse HEAD)"
+mvn -f server/pom.xml -pl game-web -am -Dtest=B09TechEarnedTreatmentIronSevenDayReachabilityIT -Dsurefire.failIfNoSpecifiedTests=false "-Dironoath.g01.revision=$REVISION" -Dironoath.g01.evidenceDir=D:/tmp/ironoath-b09-tech-earned-treatment-iron-seven-day/timeline test
+```
+
+本入口固定观察七日并要求同一三十关累计三星目标。普通 G01 及其他实验的补铁开关默认关闭。正式实验的实际成交、用箱、治疗、归队和目标结论均读当轮时间线与 XML，有限策略失败的结论保留对应输入与预算。
 
 当前只配置Surefire，默认 `mvn test` 发现G01，`*IT`须显式指定，`mvn verify`也不会自动补跑。`surefire.failIfNoSpecifiedTests=false`服务于reactor前置模块，也可能掩盖拼错目标名，所以必须读取本次game-web中对应类的JUnit XML，确认tests大于0、skipped为0及`recordsReachabilityThroughProductionServicesWithoutGrantingFixtureAssets`实际存在，并核对本次revision、evidenceDir、父类与所选入口的源码SHA256清单及timeline的runId、配置指纹和连续事件数。读取旧报告或其他suite不算执行。普通门禁、G01观测、B09专项分别记录实际结果，专项未执行或失败都不能宣称七日目标通过。
 
