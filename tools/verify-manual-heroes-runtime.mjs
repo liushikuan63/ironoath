@@ -123,9 +123,40 @@ function readScene() {
     .map(([key, node]) => ({ key, uuid: node.uuid }));
   return {
     nodes, resources, home, selectedKey: world.selectedKey,
+    worldSession: { ready: bootstrap.root.api.worldReady,
+      generation: bootstrap.root.api.worldGeneration, navKey: bootstrap.nav.current() },
     view: overlay?.view ?? null, heroPage: overlay?.heroPage ?? null,
     lastMarch: bootstrap.root.lastMarch,
   };
+}
+
+/** Observe a fresh component update after world initialization without mutating the scene. */
+function waitWorldUpdate() {
+  return new Promise(resolve => {
+    const cc = window.cc;
+    const director = cc?.director;
+    const event = cc?.Director?.EVENT_AFTER_UPDATE;
+    const baselineFrame = director?.getTotalFrames?.();
+    if (!director || !event || !Number.isFinite(baselineFrame)) {
+      resolve({ accepted: false, reason: 'after-update-unavailable', baselineFrame, frames: [] });
+      return;
+    }
+    const frames = [];
+    const finish = reason => {
+      clearTimeout(timer);
+      director.off(event, tick);
+      resolve({ accepted: frames.length > 0, reason, baselineFrame, frames });
+    };
+    const tick = () => {
+      const frame = director.getTotalFrames();
+      if (Number.isFinite(frame) && frame > baselineFrame) {
+        frames.push(frame);
+        finish(null);
+      }
+    };
+    const timer = setTimeout(() => finish('after-update-timeout'), 2000);
+    director.on(event, tick);
+  });
 }
 
 async function scene() { return page.evaluate(readScene); }
@@ -519,8 +550,31 @@ try {
     && (await api('GET', '/world/marches')).marches.length === 0);
   check('SCOUT切换取消后逐兵种库存不变', isDeepStrictEqual(await inventory('after-scout-cancel'), baseline));
 
+  const beforeGatherWorld = (await scene()).worldSession;
+  check('采集前已离开世界且保留真实generation', beforeGatherWorld.ready === false
+    && beforeGatherWorld.navKey === 'targets' && Number.isSafeInteger(beforeGatherWorld.generation));
+  const gatherGeneration = beforeGatherWorld.generation;
+  const viewportRequestWait = retainResponseWait(page.waitForRequest(request =>
+    request.url() === backend + '/world/viewport' && request.method() === 'POST', { timeout: 15000 }));
   await tap({ name: 'Nav-world' });
-  const map = await wait('采集前真实地图资源可选', scene, state => state.resources.length > 0);
+  const readyGatherWorld = await wait('采集重入同一generation世界已初始化', scene, state =>
+    state.worldSession.ready === true && state.worldSession.navKey === 'world'
+      && state.worldSession.generation === gatherGeneration, 15000);
+  const viewportRequest = await viewportRequestWait;
+  const viewportResponse = await viewportRequest.response();
+  check('采集重入新发出的viewport有真实响应', viewportResponse !== null);
+  const viewportReply = await viewportResponse.json();
+  requests.push({ kind: 'actual-world-viewport-after-reentry', method: viewportRequest.method(),
+    url: viewportRequest.url(), body: viewportRequest.postDataJSON(),
+    status: viewportResponse.status(), reply: viewportReply });
+  check('采集重入viewport真实响应成功', viewportResponse.ok() && viewportReply.code === 0);
+  const gatherWorldUpdate = await page.evaluate(waitWorldUpdate);
+  requests.push({ kind: 'world-reentry-update', before: beforeGatherWorld,
+    ready: readyGatherWorld.worldSession, update: gatherWorldUpdate });
+  check('新世界初始化后真实组件更新帧通过', gatherWorldUpdate.accepted);
+  const map = await wait('采集前新世界真实地图资源可选', scene, state =>
+    state.worldSession.ready === true && state.worldSession.navKey === 'world'
+      && state.worldSession.generation === gatherGeneration && state.resources.length > 0);
   const resource = map.resources[0];
   let resourcePoint;
   // Map refreshes recycle marker nodes. Re-resolve the same business target only before any input.

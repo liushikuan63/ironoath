@@ -9393,3 +9393,6 @@ TEST_EXIT=0
 
 
 | #2615 资源量具按业务键重解析回收节点 | 本格资源点击量具及第二轮首红原子提交 | manual-heroes-02已185通过1失败；资源旧UUID在tap两次读取之间被重绘回收，helper无实际点击并返回node-not-found；玩家城三页主副顺序与SCOUT触达均已通过 | D:/tmp/ironoath-manual-integrated-evidence-20261206/manual-heroes-02；固定同resource.key三次有限no-input重解析，每次记录真实point，输入一次后只读selectedKey确认 | 旧两轮首红保留；第二轮尚未采集编成或发派遣，不算完整流程通过；新目录第三轮与11相关探针继续，构建源不变且需重核关联 |
+
+
+| #2616 返回世界先等初始化与真实更新帧再点击 | 本格量具同步修复及第三轮首红原子提交 | manual-heroes-03为186通过1失败，第一次实际输入后只读确认失败而未补点；新量具钉同generation世界ready、新请求viewport成功及AFTER_UPDATE新帧，语法0与17项外置负控通过 | D:/tmp/ironoath-manual-integrated-evidence-20261206/manual-heroes-03/visual-review.actual.json；D:/tmp/ironoath-manual-runtime-sync-review-20261206/world-reentry-sync.patch；构建仍固定5ed49cc0 | 原三轮首红保留；完整7人采集编成、短屏拖动及两次有序派遣未验完；11相关探针在独立自有后端执行，之后及时批推；微信原生与普通1倍获将仍未验 |
