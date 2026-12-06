@@ -9483,3 +9483,6 @@ TEST_EXIT=0
 
 
 | #2645 攻击套装生产接线、关卡名单与旧快照兼容 | 本格原子本地提交，阶段门齐后及时推送 | 旧API业务RED14中13断言失败→首GREEN31全过；独审发现重复武将放大两件套，新增RED9/4断言失败→含完整StageEndpointTest的GREEN66/0失败错误跳过；HTTP拒绝后兵力/体力/进度一致；生成器退出0且受跟踪字节变化0 | D:/tmp/ironoath-equip-set-integrated-20261206/red-integration-01、green-integration-01、red-stage-selection-01与green-stage-selection-01；独审及实际Mongo库清理证据保留；每轮sweeper单独读回 | 本格只证明定向集成回归；扫荡现传空武将，带武将共享执行器通过不外推至扫荡交互；完整check/build/Cocos与新JAR实际运行时待执行；集结共享、独立套装防御/技能待规则，原B09七日目标失败保持；原Mongo debug文件0字节不作证，独审由服务端窗口提取3准确库名并读回均不存在，证据independent-stage-selection-review-01 |
+
+
+| #2646 G01科技优先第七档与有界研究 | 本格原子提交后立即串行严格实验，阶段门齐及时推送 | 集成RED15/11断言失败/0错误跳过→GREEN15/0/0/0；15精确方法、源字节和新鲜XML匹配；原六档时序不变，第七档22小时至23.5小时 | D:/tmp/ironoath-b09-execution-20261206/tech-priority-v3-integrated-red-01、tech-priority-v3-integrated-green-01与tech-priority-v3-integrated-fixture-readback-01；外置独审integration-review.md保留 | mock只证明调度，正式同钟费用/队列与七日目标须新严格41项实跑；完整G01普通180日、完整门与新JAR运行验收待本阶段，不据单次策略样本判断普遍可达性 |

@@ -466,6 +466,10 @@ mvn -f server/pom.xml -pl game-web -am -Dtest=B09SevenDayReachabilityIT -Dsurefi
 
 B09子类以覆盖方法固定严格开关。第7日逐关状态和目标结果写入后立即要求至少一档声明普通免费策略全部30关累计三星，失败保持Maven非零、JUnit失败与`completed=false`。只有第7日达标才能继续共享180日实验。两个入口的`experiment`和`summary`写明`testEntry`与`b09Strict`，摘要另列`sevenDayStageGoal`。
 
+科技优先实验新增第七档 `squad-tech-priority`，保留原六档相对实验日起点的 0、4、8、12、16、20 小时偏移。第七档在 22 小时开始，持续 90 分钟，普通总三抽，每会话最多八次研究请求，每次预留完整十五秒操作。研究优先集合先补低等级，同级按训练速度、单位攻击、单位防御、医院容量排序，受阻时继续读取普通可研项。余额、学院、配置费用和真实队列均经生产 `TechAppService`，队列超过会话截止时保留到下一会话。
+
+该策略的十五条 fixture 使用显式 mock 资源与科技服务，只验证有界调度。正式实验以普通新号的生产初始化和同钟结算、扣费回执为据，记录研究候选、费用、开始与完成时刻及回读等级。增加共享有限世界中的一个账号会影响后续可用目标，单次输出不用于归因改善幅度。严格入口须重新执行全部 41 项并读取本轮证据，原七日目标继续适用。
+
 当前只配置Surefire，默认 `mvn test` 发现G01，`*IT`须显式指定，`mvn verify`也不会自动补跑。`surefire.failIfNoSpecifiedTests=false`服务于reactor前置模块，也可能掩盖拼错目标名，所以必须读取本次game-web中对应类的JUnit XML，确认tests大于0、skipped为0及`recordsReachabilityThroughProductionServicesWithoutGrantingFixtureAssets`实际存在，并核对本次revision、evidenceDir、源码双SHA与timeline的runId、配置指纹和连续事件数。读取旧报告或其他suite不算执行。普通门禁、G01观测、B09专项分别记录实际结果，专项未执行或失败都不能宣称七日目标通过。
 
 ## B09 离线量具的玩家准入边界

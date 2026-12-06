@@ -106,6 +106,13 @@ import com.ironoath.web.dto.generated.SquadIdReq;
 import com.ironoath.web.dto.generated.TrainReq;
 import com.ironoath.web.dto.generated.TreatReq;
 import com.ironoath.web.dto.generated.TechResearchReq;
+import com.ironoath.web.dto.generated.TechView;
+import com.ironoath.web.dto.generated.TechListView;
+import com.ironoath.web.dto.generated.TechQueueView;
+import com.ironoath.web.dto.generated.TechResearchResp;
+import com.ironoath.web.dto.generated.TechEffectAttr;
+import com.ironoath.web.dto.generated.TechSchool;
+import com.ironoath.web.dto.generated.TechBlockReason;
 import com.ironoath.web.dto.generated.UnitType;
 import com.ironoath.web.dto.generated.UnitView;
 import com.ironoath.web.dto.generated.ViewportReq;
@@ -132,7 +139,7 @@ import com.ironoath.web.service.WorldAppService;
 import com.ironoath.web.tech.TechAppService;
 
 /**
- * G01 的有限生产路径实验。六个普通新号共用一个隔离内存世界，只替换权威时间源。
+ * G01 的有限生产路径实验。七个普通新号共用一个隔离内存世界，只替换权威时间源。
  * 所有等级、资源、英雄、兵力、胜利和探索资格均由生产服务产生，不复位已消耗的地图目标。
  * 策略预算是实验输入，成熟档表示发展目标，是否到达必须读取输出。
  *
@@ -141,6 +148,8 @@ import com.ironoath.web.tech.TechAppService;
  * 原五档保留总三抽、每会话一抽。新增成熟成长档最多总六十抽、每会话三抽，全部由实际余额支付。
  * 六十抽、交互次数与十五秒操作耗时属于有限实验选择，不是产品规则。所有抽取均不指定 seed。
  * 新增档领取已达免费战令与真实邮件，使用实际资源箱、建造令及章节装备。
+ * 第七档保留普通总三抽，单列每会话最多八次、每次十五秒的军科优先研究实验。
+ * 原六档偏移不变，第七档在实验日起点后二十二小时开始，九十分钟内结束。
  * 本实验不包含微信客户端、Mongo 重启、扫荡、付费、经验书投放和完整 Bot 调度。
  */
 @ActiveProfiles("test")
@@ -168,6 +177,12 @@ class G01ProductionReachabilityTest {
     private static final long GROWTH_INTERACTION_MILLIS = Duration.ofSeconds(15).toMillis();
     private static final int MAX_TRAIN_BATCHES_PER_SESSION = 8;
     private static final long TRAIN_INTERACTION_MILLIS = Duration.ofSeconds(15).toMillis();
+    private static final String PRIORITY_RESEARCH_STRATEGY = "squad-tech-priority";
+    private static final int MAX_PRIORITY_RESEARCH_REQUESTS_PER_SESSION = 8;
+    private static final long PRIORITY_RESEARCH_INTERACTION_MILLIS = Duration.ofSeconds(15).toMillis();
+    private static final List<TechEffectAttr> PRIORITY_RESEARCH_EFFECTS = List.of(
+            TechEffectAttr.TRAIN_SPEED, TechEffectAttr.UNIT_ATTACK,
+            TechEffectAttr.UNIT_DEFENSE, TechEffectAttr.HOSPITAL_CAPACITY);
     private static final int MAX_STAGE_ATTEMPTS_PER_SESSION = 40;
     private static final int MAX_STAGE_ATTEMPTS_PER_STAGE_PER_SESSION = 2;
     private static final long STAGE_INTERACTION_MILLIS = Duration.ofSeconds(15).toMillis();
@@ -188,7 +203,8 @@ class G01ProductionReachabilityTest {
             new Strategy("daily-active", Set.of(), 60, 10, 200, 5, 3, false, false),
             new Strategy("squad-active", Set.of(), 90, 12, 400, 8, 3, true, true),
             new Strategy("mature-target", Set.of(), 120, 20, 800, 40, 3, true, true),
-            new Strategy("mature-earned-growth", Set.of(), 120, 20, 800, 40, 3, true, true));
+            new Strategy("mature-earned-growth", Set.of(), 120, 20, 800, 40, 3, true, true),
+            new Strategy(PRIORITY_RESEARCH_STRATEGY, Set.of(), 90, 12, 400, 8, 3, true, true));
 
     @Autowired private ScenarioClock clock;
     @Autowired private PlayerInitService init;
@@ -250,6 +266,7 @@ class G01ProductionReachabilityTest {
                     "testEntry", getClass().getSimpleName(), "b09Strict", requiresSevenDayStageGoal(),
                     "sourceRevision", System.getProperty("ironoath.g01.revision", "UNSPECIFIED"),
                     "configFingerprint", configs.fingerprint(), "strategies", STRATEGIES,
+                    "sessionOffsetsMillis", strategySessionOffsets(),
                     "world", "shared isolated in-memory world, finite consumed targets, no season reset",
                     "clock", "monotonic production ClockSource, time advances only between bounded sessions",
                     "scope", "production application services and test-profile repositories",
@@ -269,6 +286,10 @@ class G01ProductionReachabilityTest {
                             "heroGrowthActionsPerSession", 4, "trainBatchStrategyMax", 40,
                             "trainingBatchesPerSession", MAX_TRAIN_BATCHES_PER_SESSION,
                             "trainingInteractionMillis", TRAIN_INTERACTION_MILLIS,
+                            "priorityResearchStrategy", PRIORITY_RESEARCH_STRATEGY,
+                            "priorityResearchRequestsPerSession", MAX_PRIORITY_RESEARCH_REQUESTS_PER_SESSION,
+                            "priorityResearchInteractionMillis", PRIORITY_RESEARCH_INTERACTION_MILLIS,
+                            "priorityResearchEffects", PRIORITY_RESEARCH_EFFECTS,
                             "stageDays", "1-7", "stageAttemptsPerSession", MAX_STAGE_ATTEMPTS_PER_SESSION,
                             "stageRetriesPerStagePerSession", MAX_STAGE_ATTEMPTS_PER_STAGE_PER_SESSION,
                             "stageInteractionMillis", STAGE_INTERACTION_MILLIS,
@@ -279,7 +300,7 @@ class G01ProductionReachabilityTest {
             for (day = 1; day <= 180; day++) {
                 for (int slot = 0; slot < STRATEGIES.size(); slot++) {
                     Strategy strategy = STRATEGIES.get(slot);
-                    long sessionStart = START + (day - 1L) * DAY + Duration.ofHours(slot * 4L).toMillis();
+                    long sessionStart = sessionStart(strategy, day);
                     DayOfWeek weekday = Instant.ofEpochMilli(sessionStart).atZone(BUSINESS_ZONE).getDayOfWeek();
                     if (!strategy.weekdays().isEmpty() && !strategy.weekdays().contains(weekday)) {
                         continue;
@@ -830,11 +851,352 @@ class G01ProductionReachabilityTest {
                 unlocked, unlocked ? null : "前置未满足", 60, List.of());
     }
 
-    private int expectedSessions(Strategy strategy, int throughDay) {
+
+    @Test
+    @DisplayName("G01 fixture 科技优先策略以十五秒操作预算连续完成真实队列")
+    void fixturePriorityResearchRepeatsWithinOperationBudget() {
+        ResearchFixture fixture = fixtureResearch(STRATEGIES.get(6),
+                new ResearchSpec("fixture-attack", TechEffectAttr.UNIT_ATTACK, 2, 13));
+
+        fixture.scenario.researchWithinBudget(fixture.account, START + 30_000L);
+
+        assertThat(fixture.requestTimes).containsExactly(START, START + 15_000L);
+        assertThat(fixture.levels).containsEntry("fixture-attack", 2);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + 30_000L);
+        assertThat(fixture.account.accepted.getOrDefault("tech", 0L)).isEqualTo(2L);
+        assertThat(fixture.account.observed.getOrDefault("tech", 0L)).isEqualTo(2L);
+        assertThat(fixture.account.declaredCosts.get("tech")).isEqualTo(Map.of("IRON", 200L, "GRAIN", 100L));
+        assertThat(fixture.balance("IRON")).isEqualTo(1_400L);
+        assertThat(fixture.balance("GRAIN")).isEqualTo(700L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 长于操作的真实研究队列须等到完成再重复")
+    void fixturePriorityResearchWaitsForLongerRealQueue() {
+        ResearchFixture fixture = fixtureResearch(STRATEGIES.get(6),
+                new ResearchSpec("attack", TechEffectAttr.UNIT_ATTACK, 2, 17));
+
+        fixture.scenario.researchWithinBudget(fixture.account, START + 34_000L);
+
+        assertThat(fixture.requestTimes).containsExactly(START, START + 17_000L);
+        assertThat(fixture.levels).containsEntry("attack", 2);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + 34_000L);
+        assertThat(fixture.account.observed.getOrDefault("tech", 0L)).isEqualTo(2L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 同级可研项按训练攻击防御医院顺序选择")
+    void fixturePriorityResearchPrefersDeclaredMilitaryEffects() {
+        ResearchFixture fixture = fixtureResearch(STRATEGIES.get(6),
+                new ResearchSpec("a-agriculture", TechEffectAttr.GRAIN_OUTPUT, 1, 1),
+                new ResearchSpec("b-attack", TechEffectAttr.UNIT_ATTACK, 1, 1),
+                new ResearchSpec("c-defense", TechEffectAttr.UNIT_DEFENSE, 1, 1),
+                new ResearchSpec("d-hospital", TechEffectAttr.HOSPITAL_CAPACITY, 1, 1),
+                new ResearchSpec("z-training", TechEffectAttr.TRAIN_SPEED, 1, 1));
+
+        fixture.scenario.researchWithinBudget(fixture.account, START + 60_000L);
+
+        assertThat(fixture.requestIds).containsExactly("z-training", "b-attack", "c-defense", "d-hospital");
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + 60_000L);
+        assertThat(fixture.levels.getOrDefault("a-agriculture", 0)).isZero();
+    }
+
+    @Test
+    @DisplayName("G01 fixture 优先集合内部先补低等级再比较声明顺序")
+    void fixturePriorityResearchBalancesLowerLevelWithinPreferredEffects() {
+        ResearchFixture fixture = fixtureResearch(STRATEGIES.get(6),
+                new ResearchSpec("training", TechEffectAttr.TRAIN_SPEED, 2, 1),
+                new ResearchSpec("attack", TechEffectAttr.UNIT_ATTACK, 1, 1));
+        fixture.levels.put("training", 1);
+
+        fixture.scenario.researchWithinBudget(fixture.account, START + 30_000L);
+
+        assertThat(fixture.requestIds).containsExactly("attack", "training");
+    }
+
+    @Test
+    @DisplayName("G01 fixture 剩十四秒时不得发起科技写请求")
+    void fixturePriorityResearchRequiresCompleteInteractionWindow() {
+        ResearchFixture fixture = fixtureResearch(STRATEGIES.get(6),
+                new ResearchSpec("attack", TechEffectAttr.UNIT_ATTACK, 2, 1));
+
+        fixture.scenario.researchWithinBudget(fixture.account, START + 14_000L);
+
+        assertThat(fixture.requestTimes).isEmpty();
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+        assertThat(fixture.balance("IRON")).isEqualTo(1_600L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 长研究只计真实操作并保留跨会话队列")
+    void fixturePriorityResearchRetainsQueueBeyondDeadline() {
+        ResearchFixture fixture = fixtureResearch(STRATEGIES.get(6),
+                new ResearchSpec("attack", TechEffectAttr.UNIT_ATTACK, 2, 90));
+
+        fixture.scenario.researchWithinBudget(fixture.account, START + 30_000L);
+
+        assertThat(fixture.requestTimes).containsExactly(START);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + 15_000L);
+        assertThat(fixture.queueTechId).isEqualTo("attack");
+        assertThat(fixture.queueFinishAt).isEqualTo(START + 90_000L);
+        assertThat(fixture.levels.getOrDefault("attack", 0)).isZero();
+        assertThat(fixture.account.accepted.getOrDefault("tech", 0L)).isEqualTo(1L);
+        assertThat(fixture.account.observed.getOrDefault("tech", 0L)).isZero();
+        assertThat(fixture.balance("IRON")).isEqualTo(1_500L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 截止点完成研究后不再追加写请求")
+    void fixturePriorityResearchCompletesExactlyAtDeadline() {
+        ResearchFixture fixture = fixtureResearch(STRATEGIES.get(6),
+                new ResearchSpec("attack", TechEffectAttr.UNIT_ATTACK, 2, 15));
+
+        fixture.scenario.researchWithinBudget(fixture.account, START + 15_000L);
+
+        assertThat(fixture.requestTimes).containsExactly(START);
+        assertThat(fixture.levels).containsEntry("attack", 1);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + 15_000L);
+        assertThat(fixture.account.observed.getOrDefault("tech", 0L)).isEqualTo(1L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 每次研究后重读余额学院与等级门槛")
+    void fixturePriorityResearchRechecksProductionBlockers() {
+        for (TechBlockReason reason : List.of(TechBlockReason.RESOURCE_LOW,
+                TechBlockReason.ACADEMY_LOW, TechBlockReason.MAX_LEVEL)) {
+            ResearchFixture fixture = fixtureResearch(STRATEGIES.get(6),
+                    new ResearchSpec("attack", TechEffectAttr.UNIT_ATTACK, 100, 13));
+            fixture.blockAfterRequests = 1;
+            fixture.nextBlockedReason = reason;
+
+            fixture.scenario.researchWithinBudget(fixture.account, START + 60_000L);
+
+            assertThat(fixture.requestTimes).as(reason.name()).containsExactly(START);
+            assertThat(fixture.scenario.clock.nowMillis()).as(reason.name()).isEqualTo(START + 15_000L);
+            assertThat(fixture.balance("IRON")).as(reason.name()).isEqualTo(1_500L);
+            assertThat(fixture.account.observed.getOrDefault("tech", 0L)).isEqualTo(1L);
+        }
+    }
+
+    @Test
+    @DisplayName("G01 fixture 科技连续研究不得超过声明的每会话八次")
+    void fixturePriorityResearchStopsAtDeclaredRequestLimit() {
+        ResearchFixture fixture = fixtureResearch(STRATEGIES.get(6),
+                new ResearchSpec("attack", TechEffectAttr.UNIT_ATTACK, 100, 1));
+
+        fixture.scenario.researchWithinBudget(fixture.account, START + 300_000L);
+        fixture.scenario.researchWithinBudget(fixture.account, START + 300_000L);
+
+        assertThat(fixture.requestTimes).hasSize(MAX_PRIORITY_RESEARCH_REQUESTS_PER_SESSION);
+        assertThat(fixture.levels).containsEntry("attack", MAX_PRIORITY_RESEARCH_REQUESTS_PER_SESSION);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + 120_000L);
+        assertThat(fixture.balance("IRON")).isEqualTo(800L);
+        assertThat(fixture.balance("GRAIN")).isEqualTo(400L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 第一笔扣费后余额不足不得再次请求")
+    void fixturePriorityResearchStopsWhenWalletCannotFundNextQueue() {
+        ResearchFixture fixture = fixtureResearch(STRATEGIES.get(6),
+                new ResearchSpec("attack", TechEffectAttr.UNIT_ATTACK, 100, 1));
+        fixture.putBalance("IRON", 150L);
+
+        fixture.scenario.researchWithinBudget(fixture.account, START + 60_000L);
+
+        assertThat(fixture.requestTimes).containsExactly(START);
+        assertThat(fixture.balance("IRON")).isEqualTo(50L);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + 15_000L);
+        assertThat(fixture.account.observed.getOrDefault("tech", 0L)).isEqualTo(1L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 优先项均被生产门槛阻挡时沿用普通候选顺序")
+    void fixturePriorityResearchFallsBackWhenPreferredEffectsAreBlocked() {
+        ResearchFixture fixture = fixtureResearch(STRATEGIES.get(6),
+                new ResearchSpec("agriculture", TechEffectAttr.GRAIN_OUTPUT, 1, 1),
+                new ResearchSpec("attack", TechEffectAttr.UNIT_ATTACK, 0, 1));
+
+        fixture.scenario.researchWithinBudget(fixture.account, START + 15_000L);
+
+        assertThat(fixture.requestIds).containsExactly("agriculture");
+    }
+
+    @Test
+    @DisplayName("G01 fixture 原策略保持每会话单次研究路径")
+    void fixtureLegacyResearchKeepsSingleRequestBehavior() {
+        for (int slot = 0; slot < 6; slot++) {
+            ResearchFixture fixture = fixtureResearch(STRATEGIES.get(slot),
+                    new ResearchSpec("attack", TechEffectAttr.UNIT_ATTACK, 2, 13));
+
+            fixture.scenario.researchWithinBudget(fixture.account, START + 30_000L);
+
+            assertThat(fixture.requestTimes).as(fixture.account.strategy.name()).containsExactly(START);
+            assertThat(fixture.levels).containsEntry("attack", 1);
+            assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + 13_000L);
+            assertThat(fixture.balance("IRON")).isEqualTo(1_500L);
+        }
+    }
+
+    @Test
+    @DisplayName("G01 fixture 原六档起点仍为零至二十小时")
+    void fixtureStrategySchedulePreservesLegacyOffsets() {
+        for (int slot = 0; slot < 6; slot++) {
+            assertThat(sessionOffsetMillis(STRATEGIES.get(slot)))
+                    .isEqualTo(Duration.ofHours(slot * 4L).toMillis());
+        }
+        assertThat(STRATEGIES.get(6).name()).isEqualTo(PRIORITY_RESEARCH_STRATEGY);
+        assertThat(sessionOffsetMillis(STRATEGIES.get(6))).isEqualTo(Duration.ofHours(22).toMillis());
+    }
+
+    @Test
+    @DisplayName("G01 fixture 原六档实验定义逐字段保持一致")
+    void fixtureStrategySchedulePreservesLegacyDefinitions() {
+        assertThat(STRATEGIES.subList(0, 6)).containsExactly(
+                new Strategy("new-login", Set.of(), 5, 1, 0, 0, 0, false, false),
+                new Strategy("casual-pve", Set.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY,
+                        DayOfWeek.FRIDAY, DayOfWeek.SUNDAY), 20, 5, 80, 3, 1, false, false),
+                new Strategy("daily-active", Set.of(), 60, 10, 200, 5, 3, false, false),
+                new Strategy("squad-active", Set.of(), 90, 12, 400, 8, 3, true, true),
+                new Strategy("mature-target", Set.of(), 120, 20, 800, 40, 3, true, true),
+                new Strategy("mature-earned-growth", Set.of(), 120, 20, 800, 40, 3, true, true));
+    }
+
+    @Test
+    @DisplayName("G01 fixture 七档会话在全部里程碑日内保持不交叠与单调")
+    void fixtureStrategyScheduleKeepsMilestonesInsideExperimentDay() {
+        for (int milestone : List.of(1, 7, 30, 90, 180)) {
+            long previousEnd = START + (milestone - 1L) * DAY;
+            for (Strategy strategy : STRATEGIES) {
+                long start = sessionStart(strategy, milestone);
+                long end = start + Duration.ofMinutes(strategy.minutes()).toMillis();
+                assertThat(start).as(strategy.name() + " starts after the preceding session").isGreaterThanOrEqualTo(previousEnd);
+                assertThat(end).as(strategy.name() + " remains inside the declared experiment day")
+                        .isLessThanOrEqualTo(START + milestone * DAY);
+                previousEnd = end;
+            }
+            assertThat(sessionStart(STRATEGIES.get(0), milestone + 1)).isGreaterThanOrEqualTo(previousEnd);
+            assertThat(expectedSessions(STRATEGIES.get(6), milestone)).isEqualTo(milestone);
+        }
+        assertThat(Instant.ofEpochMilli(sessionStart(STRATEGIES.get(6), 1)).atZone(BUSINESS_ZONE).getHour())
+                .as("START is 04:00 local, so the 22-hour offset starts at 02:00 on the following local date").isEqualTo(2);
+        assertThat(STRATEGIES.stream().mapToInt(strategy -> expectedSessions(strategy, 7)).sum()).isEqualTo(46);
+        assertThat(STRATEGIES.stream().mapToInt(strategy -> expectedSessions(strategy, 180)).sum()).isEqualTo(1_183);
+    }
+
+    private ResearchFixture fixtureResearch(Strategy strategy, ResearchSpec... specs) {
+        return new ResearchFixture(fixtureSchedulingScenario(), strategy, List.of(specs));
+    }
+
+    private record ResearchSpec(String id, TechEffectAttr effect, int maxLevel, long durationSeconds) { }
+
+    private static final class ResearchFixture {
+        private final G01ProductionReachabilityTest scenario;
+        private final Account account;
+        private final PlayerSave wallet;
+        private final List<ResearchSpec> specs;
+        private final Map<String, Integer> levels = new LinkedHashMap<>();
+        private final List<Long> requestTimes = new ArrayList<>();
+        private final List<String> requestIds = new ArrayList<>();
+        private String queueTechId;
+        private long queueStartedAt;
+        private long queueFinishAt;
+        private int queueTargetLevel;
+        private int blockAfterRequests = Integer.MAX_VALUE;
+        private TechBlockReason nextBlockedReason = TechBlockReason.NONE;
+
+        private ResearchFixture(G01ProductionReachabilityTest scenario, Strategy strategy, List<ResearchSpec> specs) {
+            this.scenario = scenario;
+            this.account = new Account(strategy, "fixture-priority-research", "fixture-device");
+            this.specs = specs;
+            this.wallet = PlayerSave.createNew(account.uid, "fixture-device", "科技调度夹具", 0,
+                    scenario.clock.nowMillis(), 1,
+                    Map.of("IRON", new com.ironoath.core.player.PlayerResourceState(
+                                    1_600L, 1_600L, 0L, 0L, scenario.clock.nowMillis()),
+                            "GRAIN", new com.ironoath.core.player.PlayerResourceState(
+                                    800L, 1_600L, 0L, 0L, scenario.clock.nowMillis())),
+                    com.ironoath.core.player.PlayerPower.zero(), null);
+            scenario.tech = org.mockito.Mockito.mock(TechAppService.class);
+            org.mockito.Mockito.when(scenario.players.findByPlayerId(account.uid)).thenReturn(java.util.Optional.of(wallet));
+            org.mockito.Mockito.when(scenario.tech.list(account.uid)).thenAnswer(invocation -> list());
+            org.mockito.Mockito.when(scenario.tech.research(org.mockito.ArgumentMatchers.eq(account.uid),
+                    org.mockito.ArgumentMatchers.any(TechResearchReq.class)))
+                    .thenAnswer(invocation -> research(invocation.getArgument(1)));
+        }
+
+        private long balance(String resource) {
+            return wallet.resources().get(resource).current();
+        }
+
+        private void putBalance(String resource, long value) {
+            wallet.putResource(resource, new com.ironoath.core.player.PlayerResourceState(
+                    value, 1_600L, 0L, 0L, scenario.clock.nowMillis()));
+        }
+
+        private TechListView list() {
+            long now = scenario.clock.nowMillis();
+            if (queueTechId != null && queueFinishAt <= now) {
+                levels.put(queueTechId, queueTargetLevel);
+                queueTechId = null;
+            }
+            List<TechView> rows = new ArrayList<>();
+            for (ResearchSpec spec : specs) {
+                int level = levels.getOrDefault(spec.id(), 0);
+                TechBlockReason reason = TechBlockReason.NONE;
+                if (queueTechId != null) reason = TechBlockReason.QUEUE_BUSY;
+                else if (requestTimes.size() >= blockAfterRequests) reason = nextBlockedReason;
+                else if (level >= spec.maxLevel()) reason = TechBlockReason.MAX_LEVEL;
+                else if (balance("IRON") < 100L || balance("GRAIN") < 50L) reason = TechBlockReason.RESOURCE_LOW;
+                rows.add(new TechView(spec.id(), "夹具科技", TechSchool.MILITARY, spec.effect(), 100L,
+                        level, spec.maxLevel(), 1, spec.durationSeconds(), cost(),
+                        spec.id().equals(queueTechId), reason == TechBlockReason.NONE, reason));
+            }
+            TechQueueView queue = queueTechId == null ? new TechQueueView(null, null, 0L, 0L, 0L)
+                    : new TechQueueView(queueTechId, queueFinishAt, queueStartedAt,
+                            (queueFinishAt - queueStartedAt) / 1_000L,
+                            Math.max(0L, (queueFinishAt - now + 999L) / 1_000L));
+            return new TechListView(rows, queue, 10, now);
+        }
+
+        private TechResearchResp research(TechResearchReq request) {
+            TechView selected = list().techs().stream().filter(row -> row.techId().equals(request.techId()))
+                    .findFirst().orElseThrow();
+            assertThat(selected.canResearch()).as("fixture rejects writes through real list gates").isTrue();
+            requestTimes.add(scenario.clock.nowMillis());
+            requestIds.add(request.techId());
+            putBalance("IRON", balance("IRON") - 100L);
+            putBalance("GRAIN", balance("GRAIN") - 50L);
+            queueTechId = request.techId();
+            queueStartedAt = scenario.clock.nowMillis();
+            queueFinishAt = queueStartedAt + selected.nextTimeSec() * 1_000L;
+            queueTargetLevel = selected.level() + 1;
+            return new TechResearchResp(queueTechId, queueTargetLevel, queueFinishAt, cost(), selected.nextTimeSec());
+        }
+
+        private List<ResourceAmount> cost() {
+            return List.of(new ResourceAmount(ResourceType.IRON, 100L), new ResourceAmount(ResourceType.GRAIN, 50L));
+        }
+    }
+
+    private static long sessionOffsetMillis(Strategy strategy) {
         int slot = STRATEGIES.indexOf(strategy);
+        assertThat(slot).as("a scheduled strategy must be declared").isGreaterThanOrEqualTo(0);
+        return Duration.ofHours(PRIORITY_RESEARCH_STRATEGY.equals(strategy.name()) ? 22L : slot * 4L).toMillis();
+    }
+
+    private static long sessionStart(Strategy strategy, int scheduledDay) {
+        return START + (scheduledDay - 1L) * DAY + sessionOffsetMillis(strategy);
+    }
+
+    private static Map<String, Long> strategySessionOffsets() {
+        Map<String, Long> offsets = new LinkedHashMap<>();
+        STRATEGIES.forEach(strategy -> offsets.put(strategy.name(), sessionOffsetMillis(strategy)));
+        return offsets;
+    }
+
+    private int expectedSessions(Strategy strategy, int throughDay) {
         int expected = 0;
         for (int scheduledDay = 1; scheduledDay <= throughDay; scheduledDay++) {
-            long sessionStart = START + (scheduledDay - 1L) * DAY + Duration.ofHours(slot * 4L).toMillis();
+            long sessionStart = sessionStart(strategy, scheduledDay);
             DayOfWeek weekday = Instant.ofEpochMilli(sessionStart).atZone(BUSINESS_ZONE).getDayOfWeek();
             if (strategy.weekdays().isEmpty() || strategy.weekdays().contains(weekday)) {
                 expected++;
@@ -930,6 +1292,7 @@ class G01ProductionReachabilityTest {
         account.resourceBoxes = 0;
         account.mailClaimAttempted = false;
         account.trainingBatches = 0;
+        account.priorityResearchRequests = 0;
         account.lastActiveDay = day;
         account.lastSessionAt = clock.nowMillis();
         event("session-start", fields("strategy", account.strategy.name(), "deadline", deadline));
@@ -976,7 +1339,11 @@ class G01ProductionReachabilityTest {
         captureProfile(account);
         assertThat(clock.nowMillis()).as("session budget is never extended to manufacture wins").isLessThanOrEqualTo(deadline);
         assertConservation(account);
-        event("session-end", fields("strategy", account.strategy.name(), "snapshot", snapshot(account)));
+        event("session-end", fields("strategy", account.strategy.name(),
+                "priorityResearchRequests", account.priorityResearchRequests,
+                "priorityResearchRequestLimit", PRIORITY_RESEARCH_STRATEGY.equals(account.strategy.name())
+                        ? MAX_PRIORITY_RESEARCH_REQUESTS_PER_SESSION : 0,
+                "snapshot", snapshot(account)));
     }
 
     private void challengeStagesWithinBudget(Account account, long deadline) {
@@ -1805,6 +2172,10 @@ class G01ProductionReachabilityTest {
     }
 
     private void researchWithinBudget(Account account, long deadline) {
+        if (PRIORITY_RESEARCH_STRATEGY.equals(account.strategy.name())) {
+            researchPrioritizedWithinBudget(account, deadline);
+            return;
+        }
         var view = audit(account, "tech:list", () -> tech.list(account.uid));
         // Idle production queues retain a DTO with null techId/finishAt.
         if (view.queue() != null && view.queue().finishAt() != null) {
@@ -1843,6 +2214,77 @@ class G01ProductionReachabilityTest {
         } else {
             unavailable(account, "tech", "accepted research remains in a real ordinary-time queue");
         }
+    }
+
+    private void researchPrioritizedWithinBudget(Account account, long deadline) {
+        while (account.priorityResearchRequests < MAX_PRIORITY_RESEARCH_REQUESTS_PER_SESSION) {
+            var view = audit(account, "tech:list", () -> tech.list(account.uid));
+            if (view.queue() != null && view.queue().finishAt() != null) {
+                if (view.queue().finishAt() <= deadline) {
+                    advanceAndSettle(account, Math.max(clock.nowMillis(), view.queue().finishAt()));
+                    view = audit(account, "tech:list", () -> tech.list(account.uid));
+                }
+            }
+            if (clock.nowMillis() > deadline - PRIORITY_RESEARCH_INTERACTION_MILLIS
+                    || (view.queue() != null && view.queue().techId() != null)) {
+                unavailable(account, "tech", "priority research queue or complete fifteen-second interaction window is occupied");
+                return;
+            }
+            var next = view.techs().stream().filter(TechView::canResearch)
+                    .min(Comparator.comparingInt((TechView row) -> priorityResearchRank(row) < PRIORITY_RESEARCH_EFFECTS.size() ? 0 : 1)
+                            .thenComparingInt(TechView::level)
+                            .thenComparingInt(G01ProductionReachabilityTest::priorityResearchRank)
+                            .thenComparing(TechView::techId)).orElse(null);
+            if (next == null) {
+                unavailable(account, "tech", "production academy, resource or prerequisite gate");
+                return;
+            }
+            long requestAt = clock.nowMillis();
+            int expectedLevel = next.level() + 1;
+            Map<String, Long> expectedCost = amountMap(next.nextCost());
+            Map<String, Long> before = assets(account);
+            attempt(account, "tech");
+            var researched = audit(account, "cost:tech", () -> tech.research(account.uid,
+                    new TechResearchReq(rid(), next.techId())));
+            assertThat(researched.techId()).isEqualTo(next.techId());
+            assertThat(researched.level()).isEqualTo(expectedLevel);
+            assertThat(researched.finishAt()).as("production research retains a positive real queue").isGreaterThan(requestAt);
+            assertThat(amountMap(researched.cost())).isEqualTo(expectedCost);
+            Map<String, Long> afterResources = assets(account);
+            before.forEach((resource, amount) -> assertThat(amount - afterResources.getOrDefault(resource, 0L))
+                    .as("research exact configured resource debit " + resource).isEqualTo(expectedCost.getOrDefault(resource, 0L)));
+            account.declaredCosts.merge("tech", expectedCost, G01ProductionReachabilityTest::sumAmounts);
+            accepted(account, "tech");
+            account.priorityResearchRequests++;
+            long interactionEnd = requestAt + PRIORITY_RESEARCH_INTERACTION_MILLIS;
+            // The real queue can run during this interaction. Never add the two durations twice.
+            advanceAndSettle(account, interactionEnd);
+            if (researched.finishAt() > clock.nowMillis() && researched.finishAt() <= deadline) {
+                advanceAndSettle(account, researched.finishAt());
+            }
+            var after = audit(account, "tech:list", () -> tech.list(account.uid));
+            boolean completed = after.techs().stream()
+                    .anyMatch(row -> row.techId().equals(next.techId()) && row.level() == expectedLevel);
+            event("tech-priority-research", fields("strategy", account.strategy.name(),
+                    "ordinal", account.priorityResearchRequests, "requestAt", requestAt,
+                    "techId", next.techId(), "effectAttr", next.effectAttr(),
+                    "previousLevel", next.level(), "targetLevel", expectedLevel,
+                    "configuredCost", expectedCost, "finishAt", researched.finishAt(),
+                    "timeSec", researched.timeSec(), "interactionMillis", PRIORITY_RESEARCH_INTERACTION_MILLIS,
+                    "interactionEnd", interactionEnd, "readAt", clock.nowMillis(), "deadline", deadline,
+                    "completed", completed));
+            if (completed) {
+                observed(account, "tech");
+            } else {
+                unavailable(account, "tech", "accepted research remains in a real ordinary-time queue or its level is unconfirmed");
+                return;
+            }
+        }
+    }
+
+    private static int priorityResearchRank(TechView row) {
+        int rank = PRIORITY_RESEARCH_EFFECTS.indexOf(row.effectAttr());
+        return rank < 0 ? PRIORITY_RESEARCH_EFFECTS.size() : rank;
     }
 
     private void buildWithinBudget(Account account, long deadline) {
@@ -2713,6 +3155,7 @@ class G01ProductionReachabilityTest {
         private int resourceBoxes;
         private boolean mailClaimAttempted;
         private int trainingBatches;
+        private int priorityResearchRequests;
         private final Map<String, Long> initial = new LinkedHashMap<>();
         private final Map<String, Long> initialItems = new LinkedHashMap<>();
         private final Map<String, Long> itemsCredited = new LinkedHashMap<>();
