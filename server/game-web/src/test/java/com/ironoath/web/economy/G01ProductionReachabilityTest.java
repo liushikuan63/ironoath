@@ -39,6 +39,8 @@ import com.ironoath.battle.Winner;
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
 import com.ironoath.config.ConfigRegistry;
+import com.ironoath.config.cfg.ChapterCfg;
+import com.ironoath.config.cfg.StageCfg;
 import com.ironoath.config.cfg.HeroCfg;
 import com.ironoath.config.cfg.HeroRarityCfg;
 import com.ironoath.config.cfg.ItemCfg;
@@ -49,6 +51,8 @@ import com.ironoath.core.march.March;
 import com.ironoath.core.march.MarchRepository;
 import com.ironoath.core.player.PlayerRepository;
 import com.ironoath.core.player.PlayerSave;
+import com.ironoath.core.stage.StageProgress;
+import com.ironoath.core.stage.StageProgressRepository;
 import com.ironoath.core.world.Coord;
 import com.ironoath.web.activity.ActivityAppService;
 import com.ironoath.web.battle.BattleReportStore;
@@ -152,6 +156,7 @@ class G01ProductionReachabilityTest {
     @Autowired private ArmyRepository armies;
     @Autowired private MarchRepository marches;
     @Autowired private BattleReportStore reports;
+    @Autowired private StageProgressRepository stageProgress;
     @Autowired private CityAppService city;
     @Autowired private ArmyAppService army;
     @Autowired private HeroAppService heroes;
@@ -216,6 +221,9 @@ class G01ProductionReachabilityTest {
                         Map<String, Object> snapshot = snapshot(account);
                         account.snapshots.put(day, snapshot);
                         event("milestone", fields("strategy", account.strategy.name(), "snapshot", snapshot));
+                    }
+                    if (day == 7) {
+                        assertSevenDayStageGoal();
                     }
                 }
             }
@@ -449,6 +457,47 @@ class G01ProductionReachabilityTest {
         event("ordinary-init", fields("strategy", strategy.name(), "uid", account.uid, "home", home,
                 "receipt", safeReceipt(created), "initialAssets", account.initial, "initialTroops", account.initialTroops));
         return account;
+    }
+
+    private List<StageCfg> sevenDayStages() {
+        List<ChapterCfg> chapters = configs.all(ChapterCfg.class).stream()
+                .sorted(Comparator.comparingLong(ChapterCfg::chapterNo)).limit(3).toList();
+        assertThat(chapters).as("B09 requires the first three configured chapters").hasSize(3);
+        List<StageCfg> required = new ArrayList<>();
+        for (ChapterCfg chapter : chapters) {
+            List<StageCfg> rows = configs.all(StageCfg.class).stream()
+                    .filter(stage -> stage.chapterId().equals(chapter.id()))
+                    .sorted(Comparator.comparingLong(StageCfg::stageNo)).toList();
+            assertThat(rows).as(chapter.id() + " has its declared ten stages").hasSize(10);
+            required.addAll(rows);
+        }
+        assertThat(required).extracting(StageCfg::id).hasSize(30).doesNotHaveDuplicates();
+        return required;
+    }
+
+    private void assertSevenDayStageGoal() {
+        List<StageCfg> required = sevenDayStages();
+        List<String> completedStrategies = new ArrayList<>();
+        for (Account account : accounts) {
+            StageProgress persisted = stageProgress.findByPlayerId(account.uid).orElseGet(StageProgress::new);
+            List<Map<String, Object>> rows = required.stream().map(stage -> {
+                StageProgress.Record record = persisted.of(stage.id());
+                return fields("stageId", stage.id(), "attempted", persisted.attempted(stage.id()),
+                        "stars", record.stars(), "cleared", record.cleared(), "noLoss", record.noLoss(),
+                        "withinRounds", record.withinRounds(), "bestRounds", record.bestRounds());
+            }).toList();
+            long fullStars = required.stream().filter(stage -> persisted.of(stage.id()).stars() == 3).count();
+            if (fullStars == required.size()) {
+                completedStrategies.add(account.strategy.name());
+            }
+            event("b09-day-seven", fields("strategy", account.strategy.name(), "uid", account.uid,
+                    "requiredStageCount", required.size(), "threeStarStageCount", fullStars,
+                    "cityLevel", save(account).cityLevel(), "accountedTroops", accountedTroops(account),
+                    "profile", account.snapshots.get(7), "stages", rows));
+        }
+        assertThat(completedStrategies)
+                .as("B09-4 requires a declared ordinary F2P strategy with all thirty stages cumulatively three-starred by day seven")
+                .isNotEmpty();
     }
 
     private void playSession(Account account, long deadline) {

@@ -9417,3 +9417,6 @@ TEST_EXIT=0
 
 
 | #2623 HUD五相与11相关探针收口批推 | 本格证据原子提交后立即fetch核behind0并批推 | full-02 check/build/headless各0，412 XML服务端4118/0/0/0，客户端1603全过；五相全0，独立488全过，11runtime全0且未验证0 | D:/tmp/ironoath-city-hud-final-20261206/full-02/full-summary.actual.json、run1/runner-result.actual.json及三份visual-review，独审17671981f7c2d961d33e7e7207e97c95d199bd2549a30b6c6ce37d3c9967e170；候选JAR7a5b8842，零漂移与归属清理通过 | 部分城板后目标与两个满城建造取消各PREREQ，互补路径实际执行不记跳过为通过；后端清理终止exit1照留；保留full-01首红，继续B09/G01与P1-P7回退族，普通1倍/微信原生/性能未验 |
+
+
+| #2624 B09同号day7硬目标首红及摘要关联边界 | 本格RED与证据原子提交，生产接线下一格继续 | 实际Maven15/1/0/0，4903事件，五档0/30且只有day7画像；摘要sourceRevision/runId/configFingerprint/eventCount/连续序号全关联，旧污染反例25组及root25组全过 | D:/tmp/ironoath-b09-execution-20261206/b09-day7-red-01/extracted-summary-01.json与XML；test-source SHA9ef51ebd由调用前工具验证及调用后不变核对；新runner补运行前源字节冻结 | day30/90/180明确未执行，当前硬断言红不批推；继续production-hook及合法成长策略，未降低30关三星或Lv40目标；摘要工具fixture不能替代真实实验 |
