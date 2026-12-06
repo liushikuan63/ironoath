@@ -9527,3 +9527,6 @@ TEST_EXIT=0
 
 
 | #2662 阶段38提交已推且双CI同SHA成功 | 本格仅追加现场终态证据并原子提交，后续自然装备收口时及时批推文档 | push实际0，local与remote均6c87ec27，tracked clean；47638877356静态门成功，47638877454 verify与probes成功，watch0和最终读取0；失败日志条件跳过单列 | D:/tmp/ironoath-pointer-probe-launch-20261206-01保留push、双CI终态与ci-stage-readback实际回执，SHA48909d3df6bc671deb757ddf1c2d9e8fd536a1dcb07d45a4ef2881bbb5be375a；old-owned-redis-cleanup回执确认owner归属资源已释放 | CI以6c87ec27为输入。自然装备v5尚在普通1x同号真实资源等待，后续首章竹符、穿戴、pointer首次强化与精确扣费仍需本次终态证据；G01/B09七日目标及原生和外部未验边界继续保留 |
+
+
+| #2663 自然通章竹符穿戴已证，装备入口首红实际1 | 本格只留首红与独审，原v5输入及回执保持原字节 | 510公共调用、首章10关cleared、9治疗accepted、竹符e1自然取得并穿戴；child1与outer0分列，35项证据一致 | D:/tmp/ironoath-actionable-final-map-20261206-01/natural-v5-terminal-independent-review-01/review.actual.json，SHA787c408192d671543da422ab73387ca73c1d7fd747a167ae2a8d7c3d16ea736c；来源v5-runtime与v5-launch保留 | 装备页inactive及7FAIL首红未修，forge0与铁扣0不满足700，真实截图0；自有memory后端清理后账号不可续接。先以真实新号和一次合法抽取短诊断入口，再独立新冻结自然复验，原生/灰键仍未验 |
