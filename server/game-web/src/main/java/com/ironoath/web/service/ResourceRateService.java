@@ -17,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -305,20 +306,23 @@ public class ResourceRateService {
         Set<Long> outputChanges=Set.copyOf(changes);
         var boundaries=new TreeSet<Long>(city.pendingFinishTimes(now));
         boundaries.addAll(outputChanges);
+        Long previousBoundary = null;
 
         // 逐个完成时刻切段：先按「收割前」的产率结算到该时刻，再收割，再进入下一段。
         // 这样升级带来的产率阶跃只影响它真正生效之后的时间。
         for (long milestone : boundaries) {
-            Segment seg = settleTo(player,city,milestone,outputChanges.contains(milestone),fortressScope,membershipTimeline);
+            Segment seg = settleTo(player,city,milestone,outputChanges.contains(milestone),fortressScope,membershipTimeline,
+                    previousBoundary);
             accumulate(credited, seg.credited());
             List<String> done = city.collectFinished(milestone);
+            previousBoundary = milestone;
             harvested.addAll(done);
             if (!done.isEmpty()) {
                 LOG.info("分段结算触发收割 playerId={} 完成时刻={} 建筑={}",
                         player.playerId(), milestone, done);
             }
         }
-        Segment tail = settleTo(player,city,now,false,fortressScope,membershipTimeline);
+        Segment tail = settleTo(player,city,now,false,fortressScope,membershipTimeline,previousBoundary);
         accumulate(credited, tail.credited());
 
         for (Map.Entry<String, PlayerResourceState> e : player.resources().entrySet()) {
@@ -358,16 +362,19 @@ public class ResourceRateService {
         var changes=new TreeSet<Long>(fortressScope.changeTimes(Math.min(firstSettle,now),now));
         if(membershipTimeline!=null)changes.addAll(membershipTimeline.changeTimes(Math.min(firstSettle,now),now));
         var boundaries=List.copyOf(changes);
+        Long previousBoundary = null;
         for(long boundary:boundaries) {
             rates=city==null?null:compute(city,player.tech(),player.playerId(),boundary,true,fortressScope,membershipTimeline);
-            settleViewSegment(player,out,rates,boundary);
+            settleViewSegment(player,out,rates,boundary,previousBoundary);
+            previousBoundary = boundary;
         }
         rates = city == null ? null : compute(city,player.tech(),player.playerId(),now,false,fortressScope,membershipTimeline);
-        settleViewSegment(player,out,rates,now);
+        settleViewSegment(player,out,rates,now,previousBoundary);
         return java.util.Collections.unmodifiableMap(out);
     }
 
-    private void settleViewSegment(PlayerSave player,Map<String,PlayerResourceState> out,Rates rates,long at) {
+    private void settleViewSegment(PlayerSave player,Map<String,PlayerResourceState> out,Rates rates,long at,
+                                  Long previousBoundary) {
         for (Map.Entry<String, PlayerResourceState> e : player.resources().entrySet()) {
             String id = e.getKey();
             PlayerResourceState s = out.getOrDefault(id,e.getValue());
@@ -375,7 +382,7 @@ public class ResourceRateService {
             long cap = rates == null ? s.cap() : rates.cap(id);
             long perHour = rates == null ? s.perHour() : rates.perHour(id);
             ResourceSettlement.Result r = ResourceSettlement.settle(
-                    s.current(), cap, perHour, s.lastSettle(), at);
+                    s.current(), cap, perHour, rebaseSettlementCursor(s,perHour,previousBoundary), at);
             if (r.heldOverCap()) {
                 LOG.warn("资源持有量超过容量上限：本次停止产出且不清仓，请检查哪条路径漏了封顶"
                                 + " playerId={} 资源={} 持有={} 上限={}",
@@ -393,7 +400,8 @@ public class ResourceRateService {
     /** 用「当前城建状态」的产率与容量，把所有资源结算到时刻 t 并写回存档。 */
     private Segment settleTo(PlayerSave player,CityState city,long t,boolean beforeFortressBoundary,
             com.ironoath.web.nation.StrategicFortressOutputReadScope fortressScope,
-            com.ironoath.web.nation.NationOutputReadScope.MembershipTimeline membershipTimeline) {
+            com.ironoath.web.nation.NationOutputReadScope.MembershipTimeline membershipTimeline,
+            Long previousBoundary) {
         Rates rates=compute(city,player.tech(),player.playerId(),t,beforeFortressBoundary,fortressScope,membershipTimeline);
         Map<String, Long> credited = new LinkedHashMap<>();
         // player.resources() 返回快照副本，遍历期间写回不会触发并发修改
@@ -403,7 +411,7 @@ public class ResourceRateService {
             long perHour = rates.perHour(id);
             long cap = rates.cap(id);
             ResourceSettlement.Result r = ResourceSettlement.settle(
-                    s.current(), cap, perHour, s.lastSettle(), t);
+                    s.current(), cap, perHour, rebaseSettlementCursor(s,perHour,previousBoundary), t);
             long gain = r.current() - s.current();
             if (gain > 0L) {
                 credited.put(id, gain);
@@ -412,6 +420,26 @@ public class ResourceRateService {
                     r.current(), cap, protectedAmountOf(id, rates), perHour, r.lastSettle()));
         }
         return new Segment(credited, rates);
+    }
+
+    /**
+     * Carry an already settled segment's fractional output across its known rate boundary.
+     * Reusing the old residual milliseconds at the new rate can mint a whole unit without time passing.
+     * Millisecond storage rounds the converted residual down, losing less than one new-rate millisecond.
+     * A zero-rate segment retains the core settlement's existing discard-fraction behavior.
+     * The first segment has no known boundary and keeps its original cursor, including old zero-rate saves.
+     */
+    static long rebaseSettlementCursor(PlayerResourceState state, long perHour, Long previousBoundary) {
+        if (previousBoundary == null || state.lastSettle() >= previousBoundary || state.perHour() == perHour) {
+            return state.lastSettle();
+        }
+        if (state.perHour() == 0L || perHour == 0L) {
+            return previousBoundary;
+        }
+        BigInteger boundary = BigInteger.valueOf(previousBoundary);
+        BigInteger residualMillis = boundary.subtract(BigInteger.valueOf(state.lastSettle()))
+                .multiply(BigInteger.valueOf(state.perHour())).divide(BigInteger.valueOf(perHour));
+        return boundary.subtract(residualMillis).longValueExact();
     }
 
     private static void accumulate(Map<String, Long> total, Map<String, Long> part) {

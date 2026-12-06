@@ -140,4 +140,91 @@ class ResourceSettlementRateReadCountTest {
         assertThat(player.resources()).isEqualTo(resources);
         verifyNoInteractions(national, policy);
     }
+
+    @Test void finishingQuarryCannotRepriceOldFractionIntoAWholeStoneAtTheSameTime() {
+        CityState city = finishingQuarry();
+        PlayerSave player = quarryPlayer("quarry-exact", city);
+        long oldRate = player.resource(ResourceIds.STONE).perHour();
+        long oldCursor = player.resource(ResourceIds.STONE).lastSettle();
+
+        var result = service.settle(player, city, START);
+
+        long newRate = result.rates().perHour(ResourceIds.STONE);
+        assertThat(newRate).isGreaterThan(oldRate);
+        assertThat(result.harvested()).containsExactly("quarry");
+        assertThat(result.states().get(ResourceIds.STONE).current()).isEqualTo(100L);
+        assertThat(result.credited()).doesNotContainKey(ResourceIds.STONE);
+        long remainingMillis = oldRate * (START - oldCursor) / newRate;
+        assertThat(remainingMillis).isPositive();
+        assertThat(result.states().get(ResourceIds.STONE).lastSettle()).isEqualTo(START - remainingMillis);
+        assertThat(service.settle(player, city, START).states().get(ResourceIds.STONE).current()).isEqualTo(100L);
+    }
+
+    @Test void finishingQuarryCarriesOldFractionIntoOnlyTheTimeAfterItsFinish() {
+        CityState city = finishingQuarry();
+        PlayerSave player = quarryPlayer("quarry-tail", city);
+        long oldRate = player.resource(ResourceIds.STONE).perHour();
+        long oldCursor = player.resource(ResourceIds.STONE).lastSettle();
+        CityState completed = CityState.fromSnapshot(city.snapshot());
+        completed.collectFinished(START);
+        long newRate = service.compute(completed, player.tech(), player.playerId()).perHour(ResourceIds.STONE);
+        long remainingMillis = oldRate * (START - oldCursor) / newRate;
+        long elapsed = (3_600_000L - newRate * remainingMillis + newRate - 1L) / newRate;
+
+        var result = service.settle(player, city, START + elapsed);
+
+        assertThat(result.states().get(ResourceIds.STONE).current()).isEqualTo(101L);
+        assertThat(result.credited().get(ResourceIds.STONE)).isEqualTo(1L);
+        assertThat(result.states().get(ResourceIds.STONE).lastSettle())
+                .isEqualTo(START - remainingMillis + 3_600_000L / newRate);
+    }
+
+    @Test void cursorConversionCoversFallingZeroUnchangedAndOverflowingRates() {
+        var old = new PlayerResourceState(0L, 100L, 0L, 1_000L, START - 1L);
+        assertThat(ResourceRateService.rebaseSettlementCursor(old, 1L, START)).isEqualTo(START - 1_000L);
+        assertThat(ResourceRateService.rebaseSettlementCursor(old, 1_000L, START)).isEqualTo(START - 1L);
+        assertThat(ResourceRateService.rebaseSettlementCursor(old, 0L, START)).isEqualTo(START);
+        assertThat(ResourceRateService.rebaseSettlementCursor(old, 2_000L, null)).isEqualTo(START - 1L);
+        assertThat(ResourceRateService.rebaseSettlementCursor(old, 2_000L, START - 2L)).isEqualTo(START - 1L);
+        var stopped = new PlayerResourceState(0L, 100L, 0L, 0L, START - 1_000L);
+        assertThat(ResourceRateService.rebaseSettlementCursor(stopped, 2_000L, START)).isEqualTo(START);
+        var large = new PlayerResourceState(0L, 100L, 0L, Long.MAX_VALUE, START - 2L);
+        assertThat(ResourceRateService.rebaseSettlementCursor(large, Long.MAX_VALUE - 1L, START))
+                .isEqualTo(START - 2L);
+    }
+
+    @Test void finishingQuarryCannotReviveOutputFromFullStorage() {
+        CityState city = finishingQuarry();
+        PlayerSave player = quarryPlayer("quarry-full", city);
+        var old = player.resource(ResourceIds.STONE);
+        long current = old.cap();
+        player.putResource(ResourceIds.STONE, new PlayerResourceState(current, old.cap(),
+                old.protectedAmount(), old.perHour(), old.lastSettle()));
+
+        var result = service.settle(player, city, START);
+
+        assertThat(result.states().get(ResourceIds.STONE).current()).isEqualTo(current);
+        assertThat(result.states().get(ResourceIds.STONE).lastSettle()).isEqualTo(START);
+        assertThat(result.credited()).doesNotContainKey(ResourceIds.STONE);
+    }
+
+    private CityState finishingQuarry() {
+        return CityState.fromSnapshot(new CityState.Snapshot(List.of(
+                new CityState.BuildingSnapshot("quarry", "quarry", 19, 0, 0, BuildingStatus.UPGRADING,
+                        START, START - 370_000L, 370L, 370L, 0, START - 370_000L, 0, 0)), 0));
+    }
+
+    private PlayerSave quarryPlayer(String id, CityState city) {
+        PlayerSave player = PlayerSave.createNew(id, "device-" + id, "边界结算", 1, START, 1,
+                Map.of(ResourceIds.STONE, new PlayerResourceState(100L, 1_000_000L, 0L, 0L, START)),
+                PlayerPower.zero(), null);
+        var rates = service.compute(city, player.tech(), id);
+        CityState completed = CityState.fromSnapshot(city.snapshot());
+        completed.collectFinished(START);
+        long newRate = service.compute(completed, player.tech(), id).perHour(ResourceIds.STONE);
+        long residualMillis = 3_600_000L / newRate + 1L;
+        player.putResource(ResourceIds.STONE, new PlayerResourceState(100L,
+                rates.cap(ResourceIds.STONE), 0L, rates.perHour(ResourceIds.STONE), START - residualMillis));
+        return player;
+    }
 }
