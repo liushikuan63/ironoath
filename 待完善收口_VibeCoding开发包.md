@@ -9477,3 +9477,6 @@ TEST_EXIT=0
 
 
 | #2643 资源满仓提示底板边界 | 本格原子提交 | Bag场景真实方法RED12/2失败→相关GREEN38/0失败取消跳过；显式行高避免默认行高压小文字 | P7-resource-panel-unknown-resource-full.png原图已实看；warning-layout-20261206/red.log与green.log保留 | 尚待本阶段完整门、新Creator产物与运行时真实页面复验，随后及时推送 |
+
+
+| #2644 行军倒计时与动作边界 | 本格原子提交，测试及meta同步 | RED4条断言失败→相关GREEN49/0失败取消跳过；测试运行真实MarchPanelView和UiFont方法 | march-layout-20261206/red.log和green.log；原图已实际查看，倒计时保留原文及字号13 | 尚待新headless实画、完整check/build与18项runtime，节点框通过不替代实际字形和点击验收 |

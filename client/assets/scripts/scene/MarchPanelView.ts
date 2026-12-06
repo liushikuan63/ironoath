@@ -10,7 +10,7 @@ import { Color, EventTouch, Graphics, Label, Node, Size, UITransform, Vec3 } fro
 import type { MarchPanelAction, MarchPanelRow } from '../game/world/MarchPanel'
 import { applyCommandButton, applySlicedSprite, hasArt } from './ArtCatalog'
 import { PANEL_FRAME_BAND } from '../game/art/ArtFamilies'
-import { applySystemUiFont } from './UiFont'
+import { applySystemUiFont, capWidth } from './UiFont'
 
 const COLOR_BACKDROP = new Color(6, 5, 4, 190)
 const COLOR_PANEL = new Color(36, 30, 25, 250)
@@ -242,8 +242,13 @@ export class MarchPanelView {
 
     const title = this.addLabel(node, 'Title', -ROW_WIDTH / 2 + 14, 14, COLOR_TEXT, 16, true, 400)
     const detail = this.addLabel(node, 'Detail', -ROW_WIDTH / 2 + 14, -13, COLOR_TEXT_DIM, 12, true, 430)
-    const remaining = this.addLabel(node, 'Remaining', ROW_WIDTH / 2 - 132, 12,
+    const remainingWidth = 120
+    const actionLeft = ROW_WIDTH / 2 - 52 - ACTION_WIDTH / 2
+    const remaining = this.addLabel(node, 'Remaining', actionLeft - 12 - remainingWidth / 2, 12,
       COLOR_TEXT_DIM, 13)
+    // 倒计时与右侧操作处于同一行带，固定槽位并留间距，长时长仍保留完整文本。
+    capWidth(remaining, remainingWidth)
+    remaining.enableWrapText = false
     const action = new Node('Action')
     action.layer = node.layer
     node.addChild(action)
