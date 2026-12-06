@@ -305,6 +305,11 @@ export class BagPanelView extends Component {
     hint.setPosition(new Vec3(0, top - 48, 0))
     applySlicedSprite(hint, 'ui.plate.tooltip', 420, 26)
     this.warningLabel = this.addLabel(this.node, 'Warning', 0, top - 48, COLOR_WARNING, 15)
+    // 满仓说明和带页码的回执共用底板。显式行高让固定26高的单行槽位按真实文字限宽。
+    this.warningLabel.node.getComponent(UITransform)?.setContentSize(new Size(408, 26))
+    this.warningLabel.lineHeight = 21
+    this.warningLabel.enableWrapText = false
+    this.warningLabel.overflow = Label.Overflow.SHRINK
     // 两颗翻页键与那句页码同一行、摆在行区下方那一格，y 由 render() 跟着最后一行走
     this.prevPageButton = this.buildPagerButton('PrevPageButton', -PANEL_WIDTH / 2 + 46)
     this.nextPageButton = this.buildPagerButton('NextPageButton', PANEL_WIDTH / 2 - 46)

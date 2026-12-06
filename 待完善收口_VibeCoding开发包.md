@@ -9474,3 +9474,6 @@ TEST_EXIT=0
 
 
 | #2642 背包与装备文案框修复 | 本格原子提交，新增Bag测试及meta | RED35/23失败；GREEN62/0/0/0；headless类型检查0。保留green-01缺失测试文件NO-RUN原始回执 | 外置bag-page-label-fit与client-layout候选SHA已核，集成树layout-bag-equip-green-02实跑；原P2Caption高100和P4重叠5px为修复依据 | 尚待新headless产物与真实UI复验，完整门/runtime/阶段推送继续。单件装备灰键可能SKIP，不能虚填覆盖 |
+
+
+| #2643 资源满仓提示底板边界 | 本格原子提交 | Bag场景真实方法RED12/2失败→相关GREEN38/0失败取消跳过；显式行高避免默认行高压小文字 | P7-resource-panel-unknown-resource-full.png原图已实看；warning-layout-20261206/red.log与green.log保留 | 尚待本阶段完整门、新Creator产物与运行时真实页面复验，随后及时推送 |

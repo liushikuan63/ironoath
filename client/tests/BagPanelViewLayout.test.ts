@@ -8,6 +8,7 @@ import ts from 'typescript'
 import { buildBagPanel } from '../assets/scripts/game/bag/BagPanel'
 import type { BagPanelView as BagData } from '../assets/scripts/game/bag/BagPanel'
 import type { BagItem, BagListResp } from '../assets/scripts/net/generated/BagProtocol'
+import { pageNotice } from '../assets/scripts/game/ui/PanelPaging'
 
 class Vec3 { constructor(public x = 0, public y = 0, public z = 0) {} }
 class Size { constructor(public width: number, public height: number) {} }
@@ -38,6 +39,7 @@ class Label {
   verticalAlign = 0
   overflow = 0
   enableWrapText = true
+  lineHeight = 40
   useSystemFont = false
   fontFamily = ''
 }
@@ -84,6 +86,7 @@ interface BagScene {
   buildBagPages(height: number): void
   renderBagPages(): void
   bagRows(): Array<{ itemId: string; title: string; count: number }>
+  paintPager(pages: number, total: number, warning: string, rowY: number): void
 }
 function exportsFor(name: string, bindings: Record<string, unknown>): Record<string, unknown> {
   const source = readFileSync(path.join(process.cwd(), 'assets/scripts/scene', name + '.ts'), 'utf8')
@@ -109,6 +112,7 @@ function response(types: string[]): BagListResp {
 function setup(themed: boolean, types = ['FUTURE_ITEM_TYPE_0', 'FUTURE_ITEM_TYPE_1']): BagScene {
   const font = exportsFor('UiFont', {})
   const Bag = exportsFor('BagPanelView', { ...font,
+    pageNotice,
     applyCommandButton: () => themed,
     applySlicedSprite: () => themed,
     itemArtKeyForConfig: (id: string) => 'item:' + id,
@@ -166,6 +170,28 @@ function fitted(button: Node): void {
 
 for (const themed of [true, false]) {
   const art = themed ? '主题按钮' : 'Graphics回退按钮'
+  test(art + '满仓说明与开箱回执带页码时文字自身框都在提示底板内', () => {
+    const scene = setup(themed)
+    const plate = child(scene.node, 'WarningPlate')
+    const warning = child(scene.node, 'Warning').getComponent(Label)
+    assert.ok(warning)
+    const texts = [
+      '未知资源 已满仓，产出已停止。扩建仓库或消耗掉一部分后才会恢复',
+      '背包已满，再获得道具可能无法入包',
+      '已开启资源箱，获得服务端资源奖励',
+    ]
+    for (const text of texts) {
+      scene.paintPager(2, 30, text, 100)
+      assert.equal(warning.string, text + ' · ' + pageNotice(scene.page, 2))
+      assert.ok(inside(own(warning.node), own(plate)), '说明文字自身框超出提示底板')
+      assert.equal(own(warning.node).width, own(plate).width - 12)
+      assert.equal(own(warning.node).height, own(plate).height)
+      assert.equal(warning.fontSize, 15)
+      assert.equal(warning.lineHeight, 21)
+      assert.equal(warning.enableWrapText, false)
+      assert.equal(warning.overflow, Label.Overflow.SHRINK)
+    }
+  })
   test(art + '两类长中文回退页签自身框在按钮内，且不侵入上方主页签', () => {
     const scene = setup(themed), holder = child(scene.node, 'BagPages')
     assert.equal(holder.active, true)
