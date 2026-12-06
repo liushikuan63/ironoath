@@ -246,3 +246,12 @@ test('一次开出空也说实话，不留一行空白当"成功"', () => {
     consumed: 1, serverNow: 1, mailId: null, seed: 7, results: [], overflow: [],
   }), '开了 1 个：什么都没有')
 })
+
+test('研究令免目标，建造训练令及旧响应保留目标选择', () => {
+  assert.equal(buildItemRow(item({ effectKind: 'REDUCE_RESEARCH_SECONDS' })).needsTarget, false)
+  assert.equal(buildItemRow(item({ effectKind: 'REDUCE_BUILD_SECONDS' })).needsTarget, true)
+  assert.equal(buildItemRow(item({ effectKind: 'REDUCE_TRAIN_SECONDS' })).needsTarget, true)
+  const legacy = item()
+  Reflect.deleteProperty(legacy, 'effectKind')
+  assert.equal(buildItemRow(legacy).needsTarget, true)
+})

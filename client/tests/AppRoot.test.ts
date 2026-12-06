@@ -2760,7 +2760,7 @@ test('加速道具先展示真实队列，选中建筑后才带 targetId 发请�
   await new Promise(resolve => setTimeout(resolve, 0))
   const call = h.http.calls.find(c => c.path === '/item/use')
   assert.equal(call?.body.targetId, 'b1')
-  assert.deepEqual(h.attached.slice(-4), ['bag', 'city', 'army', 'reddot'])
+  assert.deepEqual(h.attached.slice(-5), ['bag', 'city', 'army', 'resources', 'reddot'])
 })
 
 test('挑战先展示已编成阵容，选中后才把英雄与全部可用兵力送进请求', async () => {
@@ -7239,5 +7239,86 @@ for (const [resourceType, expectedName] of [
     } finally {
       resetWorld()
     }
+  })
+}
+
+// 背包研究令按服务端 effectKind 处理。研究队列单例，请求始终不带目标。
+for (const needsTarget of [false, true]) {
+  for (const targetId of [null, 'stale-building-target']) {
+    test(`背包研究令：needsTarget=${needsTarget}、targetId=${targetId} 均直接发送空目标并刷新研究产出`, async () => {
+      const h = harness()
+      h.http.overrides.set('/bag/list', BAG_FOR_TRAIN_SPEEDUP)
+      await h.root.start('dev-bag-research', '君')
+      const paths = ['/bag/list', '/city/list', '/army/list', '/tech/list', '/resource/detail', '/social/reddot']
+      const reads = paths.map(route => h.http.countOf(route))
+      assert.equal(h.http.countOf('/tech/list'), 0, '没有打开研究页也能从背包使用研究令')
+
+      await h.root.useItem('item_speedup_research_1h', needsTarget, targetId)
+
+      const calls = h.http.calls.filter(call => call.path === '/item/use')
+      assert.equal(calls.length, 1, '旧 needsTarget 也不能把研究令送入建造训练选择器')
+      assert.equal(calls[0]?.body.itemId, 'item_speedup_research_1h')
+      assert.equal(calls[0]?.body.count, 1)
+      assert.equal(calls[0]?.body.targetId, null, '服务端研究加速契约要求空目标')
+      assert.ok(typeof calls[0]?.body.requestId === 'string' && calls[0].body.requestId.length > 0)
+      assert.deepEqual(h.speedupOptions, [])
+      assert.deepEqual(paths.map(route => h.http.countOf(route)), reads.map(count => count + 1))
+    })
+  }
+}
+
+test('背包研究令：服务端拒绝空研究队列时显示原因且不按成功刷新', async () => {
+  const h = harness()
+  h.http.overrides.set('/bag/list', BAG_FOR_TRAIN_SPEEDUP)
+  await h.root.start('dev-bag-research-empty', '君')
+  const before = h.http.calls.length
+  h.http.bizFailNext = { code: 9999, msg: '当前没有正在研究的项目', detail: '当前没有正在研究的项目' }
+
+  await h.root.useItem('item_speedup_research_1h', true, 'stale-building-target')
+
+  assert.equal(h.http.calls.length, before + 1, '业务失败只保留本次写请求')
+  assert.equal(h.http.calls.at(-1)?.path, '/item/use')
+  assert.equal(h.http.calls.at(-1)?.body.targetId, null)
+  assert.deepEqual(h.speedupOptions, [])
+  assert.ok(h.errors.some(error => /当前没有正在研究的项目/.test(error[1])))
+})
+
+test('背包资源道具：使用成功后回读资源明细', async () => {
+  const h = harness()
+  h.http.overrides.set('/bag/list', { items: [{
+    itemId: 'item_wood_test', name: '木材箱', type: 'RESOURCE', rarity: 'R',
+    count: 2, stackMax: 99, sortKey: 1, effectKind: 'GRANT_RESOURCE', effectTarget: 'WOOD',
+  }], capacityUsed: 1, capacityMax: 100 })
+  await h.root.start('dev-bag-resource', '君')
+  const reads = h.http.countOf('/resource/detail')
+
+  await h.root.useItem('item_wood_test', false)
+
+  const calls = h.http.calls.filter(call => call.path === '/item/use')
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0]?.body.targetId, null)
+  assert.equal(h.http.countOf('/resource/detail'), reads + 1, '到账必须更新资源面板')
+})
+
+for (const entry of [
+  { itemId: 'item_speedup_build_1h', targetId: 'b1', route: '/city/list', response: upgradingCity },
+  { itemId: 'item_speedup_train_1h', targetId: 'unit_infantry_t1', route: '/army/list', response: TRAINING_FOR_SPEEDUP },
+]) {
+  test(`背包建造训练令：${entry.itemId} 保留真实目标选择后再发送`, async () => {
+    const h = harness()
+    h.http.overrides.set('/bag/list', BAG_FOR_TRAIN_SPEEDUP)
+    h.http.overrides.set(entry.route, entry.response)
+    await h.root.start('dev-bag-targeted', '君')
+
+    await h.root.useItem(entry.itemId, true)
+
+    assert.equal(h.http.countOf('/item/use'), 0)
+    assert.deepEqual(h.speedupOptions.map(option => option.targetId), [entry.targetId])
+    h.pickSpeedup(entry.targetId)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    const calls = h.http.calls.filter(call => call.path === '/item/use')
+    assert.equal(calls.length, 1)
+    assert.equal(calls[0]?.body.itemId, entry.itemId)
+    assert.equal(calls[0]?.body.targetId, entry.targetId)
   })
 }

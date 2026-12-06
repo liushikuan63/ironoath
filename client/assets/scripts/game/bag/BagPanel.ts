@@ -235,7 +235,7 @@ export function buildItemRow(item: BagItem): BagItemRow {
     obtainText: item.obtainFrom === null || item.obtainFrom.length === 0
       ? null
       : `来自：${item.obtainFrom}`,
-    needsTarget: item.type === 'SPEEDUP',
+    needsTarget: item.type === 'SPEEDUP' && item.effectKind !== 'REDUCE_RESEARCH_SECONDS',
     count: item.count,
   }
 }

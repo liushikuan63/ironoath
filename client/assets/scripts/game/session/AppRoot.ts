@@ -1713,8 +1713,8 @@ export class AppRoot {
   // ---------- 背包 ----------
 
   /**
-   * 使用道具。加速类（`needsTarget`）先要一个目标选择器，而它还没有 ——
-   * 明说比替玩家挑一个目标好：猜错目标消耗掉的是真金白银买来的道具，且不会有任何报错。
+   * 使用道具。建造与训练加速先由玩家选目标。研究加速按服务端 effectKind
+   * 识别，使用单例研究队列并发送空 targetId，兼容旧调用者留下的目标参数。
    *
    * <p>宝箱类走另一条路：服务端对宝箱的 `/item/use` **直接拒绝**并写明"请走 /item/openBatch"
    * （它的产出可能是道具或武将碎片，不是资源），所以这一按过去只会拿到一句报错。
@@ -1741,7 +1741,9 @@ export class AppRoot {
       })
       return Promise.resolve()
     }
-    if (needsTarget && targetId === null) {
+    // 研究一次一队列，按当前背包效果兼容旧调用者的目标参数。
+    const researchSpeedup = held?.effectKind === 'REDUCE_RESEARCH_SECONDS'
+    if (needsTarget && !researchSpeedup && targetId === null) {
       this.track(TRACK_EVENTS.itemUse, { itemId, blocked: 'picker' })
       const options = buildSpeedupChoices(this.cityResp, this.armyResp)
       if (options.length === 0) {
@@ -1758,8 +1760,10 @@ export class AppRoot {
       return Promise.resolve()
     }
     this.track(TRACK_EVENTS.itemUse, { itemId, blocked: 'false' })
-    return this.write('bag', this.api.itemUse({ itemId, count: 1, targetId }),
-      ['bag', 'city', 'army', 'reddot'])
+    const refresh: PanelKey[] = ['bag', 'city', 'army', 'resources', 'reddot']
+    if (researchSpeedup) refresh.push('tech')
+    return this.write('bag', this.api.itemUse({ itemId, count: 1,
+      targetId: researchSpeedup ? null : targetId }), refresh)
   }
 
   /**
