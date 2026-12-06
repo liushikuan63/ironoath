@@ -9548,3 +9548,6 @@ TEST_EXIT=0
 
 
 | #2669 资源核心同钟重复入账 | 本格原子提交，父02a8d240；ResourceSettlement最小修复、9回归、既有游标断言与开发文档 | RED9/4失败/0错误跳过，GREEN79/0失败错误跳过、Maven0、sourceUnchanged真，两次sweeper0 | D:/tmp/ironoath-resource-rate-boundary-20261206/core-idempotence-green-01/actual.json；独立算术与影响审查D:/tmp/ironoath-core-settlement-idempotence-20261206-01/review.md | 整数毫秒精度仍会丢不足1毫秒余量；科技finishAt与道具完成修复待下一格，最终固定源码full05和当前运行路径待验，阶段门齐及时批推 |
+
+
+| #2670 科技自然与道具完成资源边界 | 本格原子提交，父54f78a8c；两生产接线、18新增回归、开发文档与core覆盖归属修正 | RED18/13失败/0错误跳过，GREEN10套92/0失败错误跳过、Maven0、sourceUnchanged真；两次sweeper0 | D:/tmp/ironoath-resource-rate-boundary-20261206/tech-entry-green-01/actual.json；生产diff SHAe32428927bba9db352bb5cebe10788a008474959ce4e19ed4333dab14e2d5d7f；独审源码算术与18例接线 | 旧存档过去已入账窗口无法重建，保持原余额并只结尚未入账段；不存在的TechWarIntegrationTest未计覆盖。立即固定HEAD跑full05和新产物必要路径，门齐fetch后及时批推，普通G01与B09达标仍分别记录 |

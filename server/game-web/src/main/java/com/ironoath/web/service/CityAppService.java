@@ -810,8 +810,14 @@ public class CityAppService {
         long now = timeService.serverNow();
         return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
             Ctx ctx = load(playerId, now);
+            PlayerTech settledTech = ctx.player().tech();
             T result = action.apply(new CitySnapshot(
                     ctx.player(), ctx.city(), ctx.rules(), ctx.settlement(), now));
+            // Item research completion changes the rate after load has already settled the old side.
+            // Queue starts/cancels retain their levels and need no additional rate-authority read.
+            if (!settledTech.levels().equals(ctx.player().tech().levels())) {
+                resourceRates.refreshAfterSettledTechChange(ctx.player(), settledTech, ctx.settlement().rates(), now);
+            }
             players.save(ctx.player());
             cities.save(playerId, ctx.city(), ctx.cityVersion());
             return result;
