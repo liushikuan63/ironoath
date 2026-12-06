@@ -148,7 +148,8 @@ import com.ironoath.web.tech.TechAppService;
  * 原五档保留总三抽、每会话一抽。新增成熟成长档最多总六十抽、每会话三抽，全部由实际余额支付。
  * 六十抽、交互次数与十五秒操作耗时属于有限实验选择，不是产品规则。所有抽取均不指定 seed。
  * 新增档领取已达免费战令与真实邮件，使用实际资源箱、建造令及章节装备。
- * 第七档保留普通总三抽，单列每会话最多八次、每次十五秒的军科优先研究实验。
+ * 第七档默认保留普通总三抽，单列每会话最多八次、每次十五秒的军科优先研究实验。
+ * 显式组合子类仅为第七档接入上述既有有限余额成长能力，并在证据中记录独立策略标识。
  * 原六档偏移不变，第七档在实验日起点后二十二小时开始，九十分钟内结束。
  * 本实验不包含微信客户端、Mongo 重启、扫荡、付费、经验书投放和完整 Bot 调度。
  */
@@ -251,8 +252,21 @@ class G01ProductionReachabilityTest {
         return false;
     }
 
+    // Dedicated subclasses opt into a labelled experiment. The original seven-policy control stays fixed.
+    boolean usesTechEarnedPolicy() {
+        return false;
+    }
+
+    int observationDays() {
+        return 180;
+    }
+
+    private String policyVariant() {
+        return usesTechEarnedPolicy() ? "tech-earned-seven-day-v1" : "original-seven-strategy-control";
+    }
+
     @Test
-    @DisplayName("G01 五档三抽对照与一档有限余额成长策略以真实成本推进180日并输出7/30/90/180日画像")
+    @DisplayName("G01 七档策略以真实成本推进声明窗口并输出窗口内里程碑画像")
     void recordsReachabilityThroughProductionServicesWithoutGrantingFixtureAssets() throws Exception {
         String configuredDirectory = System.getProperty("ironoath.g01.evidenceDir");
         Path directory = configuredDirectory == null || configuredDirectory.isBlank()
@@ -262,7 +276,8 @@ class G01ProductionReachabilityTest {
         try (BufferedWriter writer = Files.newBufferedWriter(directory.resolve("timeline.jsonl"),
                 StandardCharsets.UTF_8)) {
             timeline = writer;
-            event("experiment", fields("runId", runId, "start", START, "days", 180,
+            event("experiment", fields("runId", runId, "start", START, "days", observationDays(),
+                    "observationDays", observationDays(), "policyVariant", policyVariant(),
                     "testEntry", getClass().getSimpleName(), "b09Strict", requiresSevenDayStageGoal(),
                     "sourceRevision", System.getProperty("ironoath.g01.revision", "UNSPECIFIED"),
                     "configFingerprint", configs.fingerprint(), "strategies", STRATEGIES,
@@ -272,7 +287,11 @@ class G01ProductionReachabilityTest {
                     "scope", "production application services and test-profile repositories",
                     "strategyLimits", fields("gachaDrawsPerAccount", MAX_GACHA_DRAWS,
                             "gachaDrawsPerSession", 1,
-                            "additionalStrategy", "mature-earned-growth", "earnedGachaDrawsPerAccount", MAX_EARNED_GACHA_DRAWS,
+                            "additionalStrategy", "mature-earned-growth",
+                            "earnedGrowthStrategies", usesTechEarnedPolicy()
+                                    ? List.of("mature-earned-growth", PRIORITY_RESEARCH_STRATEGY)
+                                    : List.of("mature-earned-growth"),
+                            "earnedGachaDrawsPerAccount", MAX_EARNED_GACHA_DRAWS,
                             "earnedGachaDrawsPerSession", MAX_EARNED_GACHA_DRAWS_PER_SESSION,
                             "earnedGrowthWritesPerSession", MAX_GROWTH_ACTIONS_PER_SESSION,
                             "earnedGrowthWriteMillis", GROWTH_INTERACTION_MILLIS,
@@ -297,7 +316,7 @@ class G01ProductionReachabilityTest {
                             "armyAllocation", "current unlocked tier/type quotas, first uncleared unlocked restriction priority, retain twenty T1 infantry for the main quest"),
                     "excluded", List.of("WeChat/native UI", "Mongo/restart", "sweeps", "paid battle pass",
                             "new experience-book or chapter-fragment allocation", "payments", "full controller Bot tick", "all-source exhaustiveness")));
-            for (day = 1; day <= 180; day++) {
+            for (day = 1; day <= observationDays(); day++) {
                 for (int slot = 0; slot < STRATEGIES.size(); slot++) {
                     Strategy strategy = STRATEGIES.get(slot);
                     long sessionStart = sessionStart(strategy, day);
@@ -321,11 +340,13 @@ class G01ProductionReachabilityTest {
                 }
             }
             assertThat(accounts).hasSize(STRATEGIES.size());
+            List<Integer> requiredMilestones = List.of(7, 30, 90, 180).stream()
+                    .filter(milestone -> milestone <= observationDays()).toList();
             for (Account account : accounts) {
                 assertConservation(account);
                 assertThat(account.snapshots.keySet())
                         .as("day-seven production profile is required before B09 uses the same legal account")
-                        .containsExactly(7, 30, 90, 180);
+                        .containsExactlyElementsOf(requiredMilestones);
                 for (var milestone : account.snapshots.entrySet()) {
                     int milestoneDay = milestone.getKey();
                     var snapshot = milestone.getValue();
@@ -343,7 +364,7 @@ class G01ProductionReachabilityTest {
                             .as("profile is captured during the account's last real session")
                             .isBetween((Long) snapshot.get("lastSessionAt"), (Long) snapshot.get("asOf"));
                 }
-                assertThat(account.sessions).isEqualTo(expectedSessions(account.strategy, 180));
+                assertThat(account.sessions).isEqualTo(expectedSessions(account.strategy, observationDays()));
                 if (account.strategy.cityTarget() > 1) {
                     assertThat(save(account).cityLevel()).as(account.strategy.name() + " ordinary construction").isGreaterThan(1);
                     assertThat(account.trained).as(account.strategy.name() + " resource-funded training").isPositive();
@@ -359,6 +380,7 @@ class G01ProductionReachabilityTest {
         } finally {
             Map<String, Object> summary = fields("runId", runId, "completed", complete,
                     "testEntry", getClass().getSimpleName(), "b09Strict", requiresSevenDayStageGoal(),
+                    "policyVariant", policyVariant(), "observationDays", observationDays(),
                     "sevenDayStageGoal", sevenDayStageGoal,
                     "configFingerprint", configs.fingerprint(),
                     "sourceRevision", System.getProperty("ironoath.g01.revision", "UNSPECIFIED"),
@@ -1177,6 +1199,45 @@ class G01ProductionReachabilityTest {
         }
     }
 
+    @Test
+    @DisplayName("G01 fixture 原七档对照不自动合并有限余额成长策略")
+    void fixtureOriginalPolicyKeepsEarnedCapabilitiesSeparate() {
+        G01ProductionReachabilityTest control = new G01ProductionReachabilityTest();
+        assertThat(control.usesTechEarnedPolicy()).isFalse();
+        assertThat(control.observationDays()).isEqualTo(180);
+        assertThat(control.earnedGrowth(new Account(STRATEGIES.get(5), "fixture-earned-control", "fixture-device"))).isTrue();
+        assertThat(control.earnedGrowth(new Account(STRATEGIES.get(6), "fixture-tech-control", "fixture-device"))).isFalse();
+    }
+
+    @Test
+    @DisplayName("G01 fixture 独立组合档仅为科技优先策略接入既有有限余额能力")
+    void fixtureCombinedPolicyOnlyExtendsPriorityResearchAccount() {
+        G01ProductionReachabilityTest combined = new G01ProductionReachabilityTest() {
+            @Override
+            boolean usesTechEarnedPolicy() {
+                return true;
+            }
+        };
+        for (int slot = 0; slot < STRATEGIES.size(); slot++) {
+            Account account = new Account(STRATEGIES.get(slot), "fixture-combined-" + slot, "fixture-device");
+            assertThat(combined.earnedGrowth(account)).isEqualTo(slot == 5 || slot == 6);
+        }
+        assertThat(combined.policyVariant()).isEqualTo("tech-earned-seven-day-v1");
+    }
+
+    @Test
+    @DisplayName("G01 fixture 七日组合专项固定严格目标与截止，原B09入口继续180日")
+    void fixtureSevenDayVariantKeepsStrictGoalAndOriginalB09Defaults() {
+        G01ProductionReachabilityTest combined = new B09TechEarnedSevenDayReachabilityIT();
+        assertThat(combined.requiresSevenDayStageGoal()).isTrue();
+        assertThat(combined.usesTechEarnedPolicy()).isTrue();
+        assertThat(combined.observationDays()).isEqualTo(7);
+        G01ProductionReachabilityTest original = new B09SevenDayReachabilityIT();
+        assertThat(original.requiresSevenDayStageGoal()).isTrue();
+        assertThat(original.usesTechEarnedPolicy()).isFalse();
+        assertThat(original.observationDays()).isEqualTo(180);
+    }
+
     private static long sessionOffsetMillis(Strategy strategy) {
         int slot = STRATEGIES.indexOf(strategy);
         assertThat(slot).as("a scheduled strategy must be declared").isGreaterThanOrEqualTo(0);
@@ -1623,7 +1684,8 @@ class G01ProductionReachabilityTest {
     }
 
     private boolean earnedGrowth(Account account) {
-        return "mature-earned-growth".equals(account.strategy.name());
+        return "mature-earned-growth".equals(account.strategy.name())
+                || usesTechEarnedPolicy() && PRIORITY_RESEARCH_STRATEGY.equals(account.strategy.name());
     }
 
     private boolean growthActionAvailable(Account account, long deadline) {
@@ -2988,7 +3050,8 @@ class G01ProductionReachabilityTest {
 
     private Map<String, Object> snapshot(Account account) {
         var state = armies.findByPlayerId(account.uid);
-        Map<String, Object> result = fields("day", Math.min(day, 180), "asOf", clock.nowMillis(), "lastActiveDay", account.lastActiveDay,
+        Map<String, Object> result = fields("day", Math.min(day, observationDays()),
+                "policyVariant", policyVariant(), "asOf", clock.nowMillis(), "lastActiveDay", account.lastActiveDay,
                 "lastSessionAt", account.lastSessionAt, "sessions", account.sessions,
                 "cityLevel", save(account).cityLevel(), "cityTarget", account.strategy.cityTarget(),
                 "cityTargetReached", save(account).cityLevel() >= account.strategy.cityTarget(),

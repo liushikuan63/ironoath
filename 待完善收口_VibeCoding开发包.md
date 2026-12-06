@@ -9530,3 +9530,6 @@ TEST_EXIT=0
 
 
 | #2663 自然通章竹符穿戴已证，装备入口首红实际1 | 本格只留首红与独审，原v5输入及回执保持原字节 | 510公共调用、首章10关cleared、9治疗accepted、竹符e1自然取得并穿戴；child1与outer0分列，35项证据一致 | D:/tmp/ironoath-actionable-final-map-20261206-01/natural-v5-terminal-independent-review-01/review.actual.json，SHA787c408192d671543da422ab73387ca73c1d7fd747a167ae2a8d7c3d16ea736c；来源v5-runtime与v5-launch保留 | 装备页inactive及7FAIL首红未修，forge0与铁扣0不满足700，真实截图0；自有memory后端清理后账号不可续接。先以真实新号和一次合法抽取短诊断入口，再独立新冻结自然复验，原生/灰键仍未验 |
+
+
+| #2664 B09科技成长组合真接线，七日30关目标仍失败 | 新增独立七日严格IT与三fixture，默认180日和原七档保持；输出variant与窗口，DEVELOPMENT同步命令及44项实际口径 | RED3/1/0/0至GREEN3/0/0/0；新IT与原control各44/1/0/0；check.sh0，客户端1676通过及静态门通过，wechat产物SKIP未算通过 | D:/tmp/ironoath-b09-final-actionability-review-20261206-01/execution保留四相源码快照、XML与实际退出；独审221核SHA18fcb025ffd2903f41ff91655942f783eb45e157118cd9e46048d8f9568689d6；check日志SHA6449f4591aef0ede43d44c23fc6eb195b4077106bc041ec773070a5023d25a56 | 30关目标false，day7三星最高14；原对照因day7失败未跑30/90/180日。科技档真实战令2、邮件5、穿戴2、资源箱2、建造令2、招募5、研究40。RED wrapper缺退出文件用native1和新鲜XML恢复，不虚构原文件；下一步独立治疗策略回归，原生/墙钟七日未验 |
