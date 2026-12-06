@@ -9506,3 +9506,6 @@ TEST_EXIT=0
 
 
 | #2655 旧十八项5/18首红留存与回执语义核正 | 本格证据原子提交，随当前验收批次及时推送 | 旧6ff输入冻结8339叶0差异，35独审检查PASS。runner exit1、5/18已执行，13未执行。九次第一章真实三星回执均在，普通装备尚未启动。第468次响应成功后本地persist异常，helper又写outcomeUnknown，成功响应与该标记并存 | 独审D:/tmp/ironoath-label-runtime-v4-20261206-03-independent-review-01/REVIEW.md SHA256 b6162a6ddaa14fca84937eca6dd9f80d056e0490a2879448e4e97d7a5c60500e。manifest cccf9936170a7527855c32040e0c0188e4261ffa30264951ff85c3219a2302bb。141PNG哈希匹配仅证明完整性。6个Job和12PID、9865/9866/9867三端口清理均有终态及独立读回 | WinError5占用来源未知。memory账号运行态已随自有后端清理丢失，不能声称同UID继续。第一章第十关、自然竹饰、穿戴、首强、灰键均未验。旧输入不续期当前源码，记录器最小修复与当前输入重验另行推进，不再无限阻止已验阶段推送 |
+
+
+| #2656 固定7976工程全门与普通180日证据收口 | 本格证据原子提交，随后九项关键运行验收齐备即及时批推 | 423XML实数4229测试且零失败错误跳过，source及copy哈希和新鲜mtime逐份独审。客户端1676全过且静态门与headless脚本0。普通G01 244426事件和1183会话单遍独审，科技337受理249完成88保留队列。七策略day7三星0/6/9/9/9/13/15，七日目标仍false | 独审D:/tmp/ironoath-equip-tech-full-independent-review-20261206-01/full-03-g01-stable-core.actual.json与full-03-fresh-junit-recovered.actual.json及full-03-native-adoption.actual.json。recovered summary SHA70857ac7ca93bb88df52ebaf3e9f34b61593239dfd45032661b6f87f51c863f8，冻结inputs SHAed283e146f4b913d2a3888d0605598bc237651f19917afe1ed8f6f7090cd038a，6318源码305依赖48配置340网页文件 | 原outer控制器退出未知，四自有native实际0且新恢复controller0，未重跑健康长测或伪造原launcher0。Cocos原进程36由既有有效产物判据收口。严格B09失败保留，普通180日不替代七日目标、墙钟玩家闭环或微信原生验收。新产物九项运行与截图实看仍另行记录 |
