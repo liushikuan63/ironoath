@@ -35,11 +35,13 @@ import org.springframework.test.context.ActiveProfiles;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ironoath.battle.BattleResult;
+import com.ironoath.battle.BattleType;
 import com.ironoath.battle.Winner;
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.cfg.ChapterCfg;
+import com.ironoath.config.cfg.EquipCfg;
 import com.ironoath.config.cfg.StageCfg;
 import com.ironoath.config.cfg.HeroCfg;
 import com.ironoath.config.cfg.HeroRarityCfg;
@@ -47,12 +49,16 @@ import com.ironoath.config.cfg.ItemCfg;
 import com.ironoath.config.cfg.UnitCfg;
 import com.ironoath.core.army.ArmyRepository;
 import com.ironoath.core.army.ArmyState;
+import com.ironoath.core.army.UnitKind;
+import com.ironoath.core.bag.Inventory;
+import com.ironoath.core.bag.InventoryRepository;
 import com.ironoath.core.march.March;
 import com.ironoath.core.march.MarchRepository;
 import com.ironoath.core.player.PlayerRepository;
 import com.ironoath.core.player.PlayerSave;
 import com.ironoath.core.stage.StageProgress;
 import com.ironoath.core.stage.StageProgressRepository;
+import com.ironoath.core.stage.StageUnitRule;
 import com.ironoath.core.world.Coord;
 import com.ironoath.web.activity.ActivityAppService;
 import com.ironoath.web.battle.BattleReportStore;
@@ -63,6 +69,9 @@ import com.ironoath.web.dto.generated.ArmyListResp;
 import com.ironoath.web.dto.generated.BuildingView;
 import com.ironoath.web.dto.generated.BagListResp;
 import com.ironoath.web.dto.generated.CityListResp;
+import com.ironoath.web.dto.generated.ChallengeStageReq;
+import com.ironoath.web.dto.generated.StageEntry;
+import com.ironoath.web.dto.generated.StageUnit;
 import com.ironoath.web.dto.generated.CityUpgradeReq;
 import com.ironoath.web.dto.generated.HeroRarity;
 import com.ironoath.web.dto.generated.HeroGrowResp;
@@ -94,6 +103,8 @@ import com.ironoath.web.dto.generated.ViewportReq;
 import com.ironoath.web.dto.generated.WorldEntity;
 import com.ironoath.web.dto.generated.WorldEntityType;
 import com.ironoath.web.levelreward.LevelRewardAppService;
+import com.ironoath.web.mail.MailStore;
+import com.ironoath.web.reward.PlayerWallet;
 import com.ironoath.web.quest.QuestAppService;
 import com.ironoath.web.service.ArmyAppService;
 import com.ironoath.web.service.BagAppService;
@@ -104,6 +115,8 @@ import com.ironoath.web.service.MarchAppService;
 import com.ironoath.web.service.PlayerInitService;
 import com.ironoath.web.service.ShopAppService;
 import com.ironoath.web.service.SocialAppService;
+import com.ironoath.web.service.StageAppService;
+import com.ironoath.web.service.StageEquipDrop;
 import com.ironoath.web.service.WorldAppService;
 import com.ironoath.web.tech.TechAppService;
 
@@ -115,7 +128,7 @@ import com.ironoath.web.tech.TechAppService;
  * <p>输出目录可用 {@code -Dironoath.g01.evidenceDir=...} 指定，默认使用独立临时目录，
  * 避免 Maven target 清理丢失唯一证据。JSONL 保留逐次请求、收据、拒绝和全账号资产差额。
  * 每个活跃策略最多真实抽三次且每会话最多一次，不指定 seed，不保证抽出不同武将。
- * 本实验不包含微信客户端、Mongo 重启、关卡、邮件领取、战令和完整 Bot 调度。
+ * 本实验不包含微信客户端、Mongo 重启、扫荡、邮件领取、战令和完整 Bot 调度。
  */
 @ActiveProfiles("test")
 @SpringBootTest(properties = {
@@ -133,6 +146,9 @@ class G01ProductionReachabilityTest {
     private static final long DAY = Duration.ofDays(1).toMillis();
     private static final int MAX_GACHA_DRAWS = 3;
     private static final int MAX_SCOUT_ATTEMPTS = 8;
+    private static final int MAX_STAGE_ATTEMPTS_PER_SESSION = 40;
+    private static final int MAX_STAGE_ATTEMPTS_PER_STAGE_PER_SESSION = 2;
+    private static final long STAGE_INTERACTION_MILLIS = Duration.ofSeconds(15).toMillis();
     private static final List<String> CAPABILITIES = List.of("gacha", "hero-compose", "hero-level", "hero-star",
             "lineup", "multi-hero", "training", "higher-tier-training", "other-type-training",
             "multi-unit-deployment", "scout", "tech", "iron-purchase", "iron-use");
@@ -157,6 +173,10 @@ class G01ProductionReachabilityTest {
     @Autowired private MarchRepository marches;
     @Autowired private BattleReportStore reports;
     @Autowired private StageProgressRepository stageProgress;
+    @Autowired private StageAppService stages;
+    @Autowired private InventoryRepository inventories;
+    @Autowired private MailStore stageMails;
+    @Autowired private PlayerWallet stageWallet;
     @Autowired private CityAppService city;
     @Autowired private ArmyAppService army;
     @Autowired private HeroAppService heroes;
@@ -201,8 +221,12 @@ class G01ProductionReachabilityTest {
                     "strategyLimits", fields("gachaDrawsPerAccount", MAX_GACHA_DRAWS,
                             "gachaDrawsPerSession", 1, "scoutRequestsPerSearch", MAX_SCOUT_ATTEMPTS,
                             "heroGrowthActionsPerSession", 4, "trainBatchStrategyMax", 40,
+                            "stageDays", "1-7", "stageAttemptsPerSession", MAX_STAGE_ATTEMPTS_PER_SESSION,
+                            "stageRetriesPerStagePerSession", MAX_STAGE_ATTEMPTS_PER_STAGE_PER_SESSION,
+                            "stageInteractionMillis", STAGE_INTERACTION_MILLIS,
+                            "stageWindow", "last quarter of each session, at most ten minutes, within original deadline",
                             "armyAllocation", "reserve planned tier/type quotas, retain twenty T1 infantry for the main quest"),
-                    "excluded", List.of("WeChat/native UI", "Mongo/restart", "stages/sweeps", "mail claims",
+                    "excluded", List.of("WeChat/native UI", "Mongo/restart", "sweeps", "mail claims",
                             "battle pass", "payments", "full controller Bot tick", "all-source exhaustiveness")));
             for (day = 1; day <= 180; day++) {
                 for (int slot = 0; slot < STRATEGIES.size(); slot++) {
@@ -480,11 +504,16 @@ class G01ProductionReachabilityTest {
         List<String> completedStrategies = new ArrayList<>();
         for (Account account : accounts) {
             StageProgress persisted = stageProgress.findByPlayerId(account.uid).orElseGet(StageProgress::new);
+            Map<String, StageEntry> finalList = new LinkedHashMap<>();
+            stages.list(account.uid).stages().forEach(row -> finalList.put(row.stageId(), row));
             List<Map<String, Object>> rows = required.stream().map(stage -> {
                 StageProgress.Record record = persisted.of(stage.id());
                 return fields("stageId", stage.id(), "attempted", persisted.attempted(stage.id()),
                         "stars", record.stars(), "cleared", record.cleared(), "noLoss", record.noLoss(),
-                        "withinRounds", record.withinRounds(), "bestRounds", record.bestRounds());
+                        "withinRounds", record.withinRounds(), "bestRounds", record.bestRounds(),
+                        "unlocked", finalList.get(stage.id()).unlocked(), "lockedReason", finalList.get(stage.id()).lockedReason(),
+                        "unitRestriction", stage.unitRestriction(), "enemyTier", stage.enemyTier(),
+                        "enemyTotal", stage.enemyInfantry() + stage.enemyCavalry() + stage.enemyArcher() + stage.enemySiege());
             }).toList();
             long fullStars = required.stream().filter(stage -> persisted.of(stage.id()).stars() == 3).count();
             if (fullStars == required.size()) {
@@ -511,7 +540,10 @@ class G01ProductionReachabilityTest {
         settle(account);
         claimEarnedRewards(account);
         if (account.strategy.cityTarget() > 1) {
-            long buildDeadline = Math.min(deadline, clock.nowMillis()
+            long stageWindow = day <= 7
+                    ? Duration.ofMinutes(Math.min(10, Math.max(1, account.strategy.minutes() / 4))).toMillis() : 0L;
+            long growthDeadline = deadline - stageWindow;
+            long buildDeadline = Math.min(growthDeadline, clock.nowMillis()
                     + Duration.ofMinutes(Math.max(3, account.strategy.minutes() / 4)).toMillis());
             buildWithinBudget(account, buildDeadline);
             claimEarnedRewards(account);
@@ -519,15 +551,20 @@ class G01ProductionReachabilityTest {
             recruitWithEarnedBalance(account);
             growEarnedHeroes(account);
             arrangeLineup(account);
-            researchWithinBudget(account, deadline);
+            researchWithinBudget(account, growthDeadline);
             cooperate(account);
-            prepareArmy(account, deadline);
-            for (int hunt = 0; hunt < account.strategy.huntsPerSession() && clock.nowMillis() < deadline; hunt++) {
-                if (!huntOnce(account, deadline)) {
+            prepareArmy(account, growthDeadline);
+            for (int hunt = 0; hunt < account.strategy.huntsPerSession() && clock.nowMillis() < growthDeadline; hunt++) {
+                if (!huntOnce(account, growthDeadline)) {
                     break;
                 }
                 claimEarnedRewards(account);
-                prepareArmy(account, deadline);
+                prepareArmy(account, growthDeadline);
+            }
+            if (day <= 7) {
+                // Preserve the reserved window even when earlier helpers finish without waiting.
+                advanceAndSettle(account, Math.max(clock.nowMillis(), growthDeadline));
+                challengeStagesWithinBudget(account, deadline);
             }
         }
         claimEarnedRewards(account);
@@ -535,6 +572,213 @@ class G01ProductionReachabilityTest {
         assertThat(clock.nowMillis()).as("session budget is never extended to manufacture wins").isLessThanOrEqualTo(deadline);
         assertConservation(account);
         event("session-end", fields("strategy", account.strategy.name(), "snapshot", snapshot(account)));
+    }
+
+    private void challengeStagesWithinBudget(Account account, long deadline) {
+        List<StageCfg> required = sevenDayStages();
+        Map<String, Integer> attempted = new LinkedHashMap<>();
+        for (int attempt = 0; attempt < MAX_STAGE_ATTEMPTS_PER_SESSION; attempt++) {
+            if (clock.nowMillis() + STAGE_INTERACTION_MILLIS > deadline) {
+                block(account, "stage-time", "reserved interaction budget exhausted at " + clock.nowMillis());
+                return;
+            }
+            var listed = audit(account, "stage:list", () -> stages.list(account.uid));
+            Map<String, StageEntry> byId = new LinkedHashMap<>();
+            listed.stages().forEach(row -> byId.put(row.stageId(), row));
+            List<StageEntry> candidates = required.stream().map(stage -> byId.get(stage.id()))
+                    .filter(row -> row.unlocked() && row.progress().stars() < 3)
+                    .filter(row -> attempted.getOrDefault(row.stageId(), 0) < MAX_STAGE_ATTEMPTS_PER_STAGE_PER_SESSION)
+                    .toList();
+            if (candidates.isEmpty()) {
+                event("stage-frontier", fields("strategy", account.strategy.name(), "stages", listed.stages(),
+                        "attemptedThisSession", attempted, "deadline", deadline));
+                return;
+            }
+            StageEntry selected = candidates.stream().filter(row -> !row.progress().cleared()).findFirst()
+                    .orElse(candidates.get(0));
+            StageCfg config = configs.get(StageCfg.class, selected.stageId());
+            if (listed.stamina() < config.staminaCost()) {
+                block(account, "stage-stamina", selected.stageId() + " needs " + config.staminaCost()
+                        + ", available " + listed.stamina());
+                return;
+            }
+            ArmyListResp available = audit(account, "stage:army", () -> army.list(account.uid));
+            StageUnitRule rule = StageUnitRule.valueOf(config.unitRestriction().name());
+            List<UnitView> legal = available.units().stream()
+                    .filter(row -> rule.allows(UnitKind.valueOf(row.type().name()))).toList();
+            List<StageUnit> units = selectMarchUnits(legal, Math.min(account.strategy.troopTarget(), available.troopCap()))
+                    .stream().map(row -> new StageUnit(row.unitId(), row.count())).toList();
+            if (units.isEmpty()) {
+                block(account, "stage-units", selected.stageId() + " has no available legal troops for " + rule);
+                return;
+            }
+            attempted.merge(selected.stageId(), 1, Math::addExact);
+            verifyStageChallenge(account, config, units, available);
+            advanceAndSettle(account, clock.nowMillis() + STAGE_INTERACTION_MILLIS);
+            claimEarnedRewards(account);
+        }
+        block(account, "stage-attempts", "declared per-session maximum reached");
+    }
+
+    private void verifyStageChallenge(Account account, StageCfg config, List<StageUnit> units, ArmyListResp armyView) {
+        long now = clock.nowMillis();
+        StageProgress beforeProgress = stageProgress.findByPlayerId(account.uid).orElseGet(StageProgress::new);
+        StageProgress.Record old = beforeProgress.of(config.id());
+        ArmyState before = armies.findByPlayerId(account.uid).orElseGet(ArmyState::new);
+        Map<String, Long> beforeAvailable = new LinkedHashMap<>(before.troops());
+        Map<String, Long> beforeWounded = new LinkedHashMap<>(before.wounded());
+        long beforeTotal = accountedTroops(account);
+        long beforeStamina = stageWallet.available(account.uid, "STAMINA", now);
+        long beforeGold = stageWallet.available(account.uid, "GOLD", now);
+        Map<String, Long> beforeItems = stageInventoryCounts(account);
+        Set<String> beforeMailIds = new LinkedHashSet<>();
+        stageMails.listOf(account.uid, now).forEach(mail -> beforeMailIds.add(mail.mailId()));
+        List<String> heroesForStage = List.copyOf(account.marchHeroes);
+        assertThat(heroesForStage).doesNotHaveDuplicates();
+        assertThat(units).extracting(StageUnit::unitId).doesNotHaveDuplicates();
+        assertThat(units.stream().mapToLong(StageUnit::count).sum())
+                .isLessThanOrEqualTo(Math.min(account.strategy.troopTarget(), armyView.troopCap()));
+        StageUnitRule rule = StageUnitRule.valueOf(config.unitRestriction().name());
+        for (StageUnit unit : units) {
+            assertThat(unit.count()).isBetween(1L, beforeAvailable.getOrDefault(unit.unitId(), 0L));
+            UnitCfg row = configs.get(UnitCfg.class, unit.unitId());
+            assertThat(rule.allows(UnitKind.valueOf(row.type().name()))).isTrue();
+        }
+        var receipt = audit(account, "stage:challenge:" + config.id(), () -> stages.challenge(account.uid,
+                new ChallengeStageReq(rid(), config.id(), units, heroesForStage)));
+        var report = reports.findById(receipt.reportId()).orElseThrow();
+        account.seenReports.add(receipt.reportId());
+        ArmyState after = armies.findByPlayerId(account.uid).orElseGet(ArmyState::new);
+        long actualDead = beforeTotal - accountedTroops(account);
+        account.actualDead += actualDead;
+        var persisted = stageProgress.findByPlayerId(account.uid).orElseThrow().of(config.id());
+        var newMails = stageMails.listOf(account.uid, now).stream()
+                .filter(mail -> !beforeMailIds.contains(mail.mailId())).toList();
+        event("stage-challenge", fields("strategy", account.strategy.name(), "uid", account.uid,
+                "stage", config, "units", units, "heroes", heroesForStage,
+                "armyBefore", before.snapshot(), "armyAfter", after.snapshot(), "hospital", armyView.hospital(),
+                "actualDead", actualDead, "receipt", receipt, "report", report, "persisted", persisted,
+                "newRewardMails", newMails, "staminaBefore", beforeStamina,
+                "staminaAfter", stageWallet.available(account.uid, "STAMINA", now)));
+
+        assertThat(report.ownerId()).isEqualTo(account.uid);
+        assertThat(report.attackerId()).isEqualTo(account.uid);
+        assertThat(report.defenderId()).isEqualTo(config.id());
+        assertThat(report.battleType()).isEqualTo(BattleType.PVE);
+        assertThat(report.attackerHeroIds()).containsExactlyElementsOf(heroesForStage);
+        assertThat(report.createdAt()).isEqualTo(now);
+        assertThat(receipt.serverNow()).isEqualTo(now);
+        assertThat(receipt.progress().stageId()).isEqualTo(config.id());
+        boolean won = report.result().winner() == Winner.ATTACKER;
+        boolean noLoss = won && report.result().atkDead() == 0L;
+        boolean withinRounds = won && report.result().totalRounds() <= config.roundLimit();
+        int earned = (won ? 1 : 0) + (noLoss ? 1 : 0) + (withinRounds ? 1 : 0);
+        assertThat(receipt.stars().cleared()).isEqualTo(won);
+        assertThat(receipt.stars().noLoss()).isEqualTo(noLoss);
+        assertThat(receipt.stars().withinRounds()).isEqualTo(withinRounds);
+        assertThat(receipt.stars().total()).isEqualTo(earned);
+        assertThat(receipt.starsEarned()).isEqualTo(earned);
+        Map<String, Long> requested = new LinkedHashMap<>();
+        units.forEach(unit -> requested.put(unit.unitId(), unit.count()));
+        Map<String, Long> losses = new LinkedHashMap<>();
+        receipt.losses().forEach(loss -> losses.merge(loss.unitId(), loss.count(), Math::addExact));
+        assertThat(losses.keySet()).isSubsetOf(requested.keySet());
+        Set<String> allUnits = new LinkedHashSet<>(beforeAvailable.keySet());
+        allUnits.addAll(after.troops().keySet());
+        allUnits.addAll(beforeWounded.keySet());
+        allUnits.addAll(after.wounded().keySet());
+        long admitted = 0L;
+        for (String unitId : allUnits) {
+            long loss = beforeAvailable.getOrDefault(unitId, 0L) - after.countOf(unitId);
+            long wounded = after.wounded().getOrDefault(unitId, 0L) - beforeWounded.getOrDefault(unitId, 0L);
+            assertThat(loss).as("actual deduction " + unitId).isEqualTo(losses.getOrDefault(unitId, 0L));
+            assertThat(loss).isBetween(0L, requested.getOrDefault(unitId, 0L));
+            assertThat(wounded).as("actual admission " + unitId).isBetween(0L, loss);
+            admitted += wounded;
+        }
+        long totalLoss = losses.values().stream().mapToLong(Long::longValue).sum();
+        assertThat(totalLoss).isEqualTo(report.result().atkTotalLoss());
+        assertThat(admitted).isLessThanOrEqualTo(Math.max(0L, armyView.hospital().capacity() - armyView.hospital().used()));
+        assertThat(actualDead).isEqualTo(totalLoss - admitted).isGreaterThanOrEqualTo(report.result().atkDead());
+        if (noLoss) {
+            assertThat(actualDead).as("a no-loss star requires zero actual permanent deaths").isZero();
+        }
+        assertThat(receipt.staminaCost()).isEqualTo(config.staminaCost());
+        assertThat(receipt.staminaCharged()).isEqualTo(won ? config.staminaCost() : 0L);
+        StageProgress.Record expected = old;
+        if (won) {
+            int bestRounds = old.bestRounds() == 0 ? report.result().totalRounds()
+                    : Math.min(old.bestRounds(), report.result().totalRounds());
+            expected = new StageProgress.Record(true, old.noLoss() || noLoss, old.withinRounds() || withinRounds,
+                    bestRounds, old.cleared() ? old.clearedAt() : now, old.sweepCount());
+        }
+        assertThat(persisted).isEqualTo(expected);
+        assertThat(receipt.progress().stars()).isEqualTo(expected.stars());
+        assertThat(receipt.progress().cleared()).isEqualTo(expected.cleared());
+        assertThat(receipt.progress().noLoss()).isEqualTo(expected.noLoss());
+        assertThat(receipt.progress().withinRounds()).isEqualTo(expected.withinRounds());
+        assertThat(receipt.progress().bestRounds()).isEqualTo(expected.bestRounds());
+        assertThat(receipt.progress().clearedAt()).isEqualTo(expected.clearedAt());
+        assertThat(receipt.progress().sweepCount()).isEqualTo(expected.sweepCount());
+        var listedAfter = audit(account, "stage:progress-readback", () -> stages.list(account.uid));
+        assertThat(listedAfter.stages().stream().filter(row -> row.stageId().equals(config.id())).findFirst().orElseThrow().progress())
+                .isEqualTo(receipt.progress());
+
+        Map<String, Long> expectedRewards = new LinkedHashMap<>();
+        if (won) {
+            addStageReward(expectedRewards, "RESOURCE", "GOLD", config.rewardGold());
+            ChapterCfg chapter = configs.get(ChapterCfg.class, config.chapterId());
+            boolean chapterJustCleared = !old.cleared() && configs.all(StageCfg.class).stream()
+                    .filter(stage -> stage.chapterId().equals(chapter.id()))
+                    .allMatch(stage -> stage.id().equals(config.id()) || beforeProgress.cleared(stage.id()));
+            if (chapterJustCleared) {
+                addStageReward(expectedRewards, "RESOURCE", "GOLD", chapter.rewardGold());
+                addStageReward(expectedRewards, "STAMINA", "STAMINA", chapter.rewardStamina());
+                EquipCfg drop = StageEquipDrop.pick(chapter.chapterNo(), configs.all(EquipCfg.class),
+                        configs.longParam("STAGE_EQUIP_SR_FROM_CHAPTER"));
+                if (drop != null) {
+                    addStageReward(expectedRewards, "ITEM", drop.id(), 1L);
+                }
+            }
+        }
+        Map<String, Long> receiptRewards = new LinkedHashMap<>();
+        receipt.rewards().forEach(reward -> addStageReward(receiptRewards, reward.type(), reward.id(), reward.count()));
+        assertThat(receiptRewards).isEqualTo(expectedRewards);
+        Map<String, Long> actualRewards = new LinkedHashMap<>();
+        long afterGold = stageWallet.available(account.uid, "GOLD", now);
+        long afterStamina = stageWallet.available(account.uid, "STAMINA", now);
+        assertThat(afterGold).isBetween(0L, stageWallet.capacity(account.uid, "GOLD", now));
+        assertThat(afterStamina).isBetween(0L, stageWallet.capacity(account.uid, "STAMINA", now));
+        addStageReward(actualRewards, "RESOURCE", "GOLD", afterGold - beforeGold);
+        addStageReward(actualRewards, "STAMINA", "STAMINA", afterStamina - beforeStamina + receipt.staminaCharged());
+        Map<String, Long> afterItems = stageInventoryCounts(account);
+        Set<String> itemIds = new LinkedHashSet<>(beforeItems.keySet());
+        itemIds.addAll(afterItems.keySet());
+        for (String itemId : itemIds) {
+            addStageReward(actualRewards, "ITEM", itemId, afterItems.getOrDefault(itemId, 0L) - beforeItems.getOrDefault(itemId, 0L));
+        }
+        newMails.forEach(mail -> mail.rewards().forEach(reward ->
+                addStageReward(actualRewards, reward.type(), reward.id(), reward.count())));
+        assertThat(actualRewards).as("configured rewards must reach actual wallets, equipment/stack inventory or new overflow mail")
+                .isEqualTo(expectedRewards);
+        assertConservation(account);
+    }
+
+    private Map<String, Long> stageInventoryCounts(Account account) {
+        Inventory inventory = inventories.findByPlayerId(account.uid).orElse(null);
+        if (inventory == null) {
+            return Map.of();
+        }
+        Map<String, Long> counts = new LinkedHashMap<>(inventory.snapshot());
+        inventory.equipInstances().forEach(equip -> counts.merge(equip.equipId(), 1L, Math::addExact));
+        return counts;
+    }
+
+    private static void addStageReward(Map<String, Long> rewards, String type, String id, long count) {
+        assertThat(count).as("nonnegative delivered " + type + " " + id).isGreaterThanOrEqualTo(0L);
+        if (count > 0) {
+            rewards.merge(type + ":" + id, count, Math::addExact);
+        }
     }
 
     private void claimEarnedRewards(Account account) {

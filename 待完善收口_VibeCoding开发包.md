@@ -9420,3 +9420,6 @@ TEST_EXIT=0
 
 
 | #2624 B09同号day7硬目标首红及摘要关联边界 | 本格RED与证据原子提交，生产接线下一格继续 | 实际Maven15/1/0/0，4903事件，五档0/30且只有day7画像；摘要sourceRevision/runId/configFingerprint/eventCount/连续序号全关联，旧污染反例25组及root25组全过 | D:/tmp/ironoath-b09-execution-20261206/b09-day7-red-01/extracted-summary-01.json与XML；test-source SHA9ef51ebd由调用前工具验证及调用后不变核对；新runner补运行前源字节冻结 | day30/90/180明确未执行，当前硬断言红不批推；继续production-hook及合法成长策略，未降低30关三星或Lv40目标；摘要工具fixture不能替代真实实验 |
+
+
+| #2625 B09真实挑战及奖励战损接线 | 本格实现与实际首红证据原子提交，下一格继续合法来源成长 | Maven15/1/0/0，7153事件，209次真实服务挑战；五档day7累计三星0、0、5、9、11/30，唯一失败为B09硬目标，其余费用/奖励/医院/永久死亡/进度断言无失败 | D:/tmp/ironoath-b09-execution-20261206/b09-production-hook-01/extracted-summary-01.json、timeline与XML；运行前源文件SHA1a69ce30及原始diff留存 | 30/90/180因day7中止未执行，不能据旧画像宣称达标；未改产品配置和未裁章节碎片，继续第六档有限合法来源成长与独审；本格仍红不批推 |
