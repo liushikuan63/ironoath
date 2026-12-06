@@ -96,6 +96,8 @@ import com.ironoath.web.dto.generated.MarchUnit;
 import com.ironoath.web.dto.generated.PlayerInitReq;
 import com.ironoath.web.dto.generated.PlayerInitResp;
 import com.ironoath.web.dto.generated.QuestClaimReq;
+import com.ironoath.web.dto.generated.ResourceAmount;
+import com.ironoath.web.dto.generated.ResourceType;
 import com.ironoath.web.dto.generated.SetLineupReq;
 import com.ironoath.web.dto.generated.ShopBuyReq;
 import com.ironoath.web.dto.generated.ShopCurrency;
@@ -164,6 +166,8 @@ class G01ProductionReachabilityTest {
     private static final int MAX_RESOURCE_BOXES_PER_SESSION = 2;
     private static final int MAX_EQUIPMENT_WEARS_PER_SESSION = 2;
     private static final long GROWTH_INTERACTION_MILLIS = Duration.ofSeconds(15).toMillis();
+    private static final int MAX_TRAIN_BATCHES_PER_SESSION = 8;
+    private static final long TRAIN_INTERACTION_MILLIS = Duration.ofSeconds(15).toMillis();
     private static final int MAX_STAGE_ATTEMPTS_PER_SESSION = 40;
     private static final int MAX_STAGE_ATTEMPTS_PER_STAGE_PER_SESSION = 2;
     private static final long STAGE_INTERACTION_MILLIS = Duration.ofSeconds(15).toMillis();
@@ -255,11 +259,13 @@ class G01ProductionReachabilityTest {
                             "fragmentPolicy", "additional strategy reserves rarity fragments for still-unowned composition candidates before star-up",
                             "scoutRequestsPerSearch", MAX_SCOUT_ATTEMPTS,
                             "heroGrowthActionsPerSession", 4, "trainBatchStrategyMax", 40,
+                            "trainingBatchesPerSession", MAX_TRAIN_BATCHES_PER_SESSION,
+                            "trainingInteractionMillis", TRAIN_INTERACTION_MILLIS,
                             "stageDays", "1-7", "stageAttemptsPerSession", MAX_STAGE_ATTEMPTS_PER_SESSION,
                             "stageRetriesPerStagePerSession", MAX_STAGE_ATTEMPTS_PER_STAGE_PER_SESSION,
                             "stageInteractionMillis", STAGE_INTERACTION_MILLIS,
                             "stageWindow", "last quarter of each session, at most ten minutes, within original deadline",
-                            "armyAllocation", "reserve planned tier/type quotas, retain twenty T1 infantry for the main quest"),
+                            "armyAllocation", "current unlocked tier/type quotas, first uncleared unlocked restriction priority, retain twenty T1 infantry for the main quest"),
                     "excluded", List.of("WeChat/native UI", "Mongo/restart", "sweeps", "paid battle pass",
                             "new experience-book or chapter-fragment allocation", "payments", "full controller Bot tick", "all-source exhaustiveness")));
             for (day = 1; day <= 180; day++) {
@@ -463,6 +469,49 @@ class G01ProductionReachabilityTest {
         assertThat(reportedDeaths(result)).as("atkDead includes five overflow deaths").isEqualTo(7L);
     }
 
+    @Test
+    @DisplayName("G01 fixture 未来未解锁兵种不瓜分当前训练配额")
+    void fixtureTrainingQuotaUsesCurrentlyUnlockedKinds() {
+        UnitView infantry = unitFixture("unit_infantry_t1", UnitType.INFANTRY, 1, 40, 0, 0, true);
+        UnitView futureCavalry = unitFixture("unit_cavalry_t1", UnitType.CAVALRY, 1, 0, 0, 0, false);
+
+        assertThat(trainingQuota(List.of(infantry, futureCavalry), 800)).isEqualTo(780L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 已解锁前沿骑兵关优先补已有不足骑兵")
+    void fixtureTrainingPrioritizesUnlockedFrontierRestriction() {
+        UnitView siege = unitFixture("unit_siege_t2", UnitType.SIEGE, 2, 0, 0, 0, true);
+        UnitView cavalry = unitFixture("unit_cavalry_t2", UnitType.CAVALRY, 2, 25, 0, 0, true);
+
+        assertThat(selectTrainingUnit(List.of(siege, cavalry), StageUnitRule.CAVALRY_ONLY)).isEqualTo(cavalry);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 无限制关保持原数量与阶级顺序")
+    void fixtureTrainingWithoutRestrictionKeepsBalancedChoice() {
+        UnitView infantry = unitFixture("unit_infantry_t1", UnitType.INFANTRY, 1, 40, 0, 0, true);
+        UnitView archer = unitFixture("unit_archer_t1", UnitType.ARCHER, 1, 0, 0, 0, true);
+
+        assertThat(selectTrainingUnit(List.of(infantry, archer), StageUnitRule.NONE)).isEqualTo(archer);
+        assertThat(trainingQuota(List.of(infantry, archer), 800)).isEqualTo(390L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 木材不足的攻城器不阻断可负担骑兵")
+    void fixtureTrainingSkipsUnaffordableKindBeforeChoosing() {
+        UnitView siege = new UnitView("unit_siege_t2", "夹具攻城器", UnitType.SIEGE, 2,
+                0, 0, 0, null, null, true, null, 202,
+                List.of(new ResourceAmount(ResourceType.WOOD, 168)));
+        UnitView cavalry = new UnitView("unit_cavalry_t2", "夹具骑兵", UnitType.CAVALRY, 2,
+                25, 0, 0, null, null, true, null, 101,
+                List.of(new ResourceAmount(ResourceType.IRON, 56), new ResourceAmount(ResourceType.GRAIN, 67)));
+        Map<String, Long> balance = Map.of("WOOD", 166L, "IRON", 16_418L, "GRAIN", 176_906L);
+
+        assertThat(selectTrainingUnit(List.of(siege, cavalry), StageUnitRule.NONE, balance)).isEqualTo(cavalry);
+        assertThat(selectTrainingUnit(List.of(siege), StageUnitRule.NONE, balance)).isNull();
+    }
+
     private static long reportedDeaths(BattleResult result) {
         return result.atkDead();
     }
@@ -572,6 +621,7 @@ class G01ProductionReachabilityTest {
         account.equipmentWears = 0;
         account.resourceBoxes = 0;
         account.mailClaimAttempted = false;
+        account.trainingBatches = 0;
         account.lastActiveDay = day;
         account.lastSessionAt = clock.nowMillis();
         event("session-start", fields("strategy", account.strategy.name(), "deadline", deadline));
@@ -605,6 +655,8 @@ class G01ProductionReachabilityTest {
                 claimEarnedRewards(account);
                 prepareArmy(account, growthDeadline);
             }
+            // A failed finite-target hunt must not discard remaining lawful training time.
+            prepareArmy(account, growthDeadline);
             if (day <= 7) {
                 // Preserve the reserved window even when earlier helpers finish without waiting.
                 advanceAndSettle(account, Math.max(clock.nowMillis(), growthDeadline));
@@ -622,6 +674,7 @@ class G01ProductionReachabilityTest {
     private void challengeStagesWithinBudget(Account account, long deadline) {
         List<StageCfg> required = sevenDayStages();
         Map<String, Integer> attempted = new LinkedHashMap<>();
+        Set<String> unavailableStages = new LinkedHashSet<>();
         for (int attempt = 0; attempt < MAX_STAGE_ATTEMPTS_PER_SESSION; attempt++) {
             if (clock.nowMillis() + STAGE_INTERACTION_MILLIS > deadline) {
                 block(account, "stage-time", "reserved interaction budget exhausted at " + clock.nowMillis());
@@ -632,6 +685,7 @@ class G01ProductionReachabilityTest {
             listed.stages().forEach(row -> byId.put(row.stageId(), row));
             List<StageEntry> candidates = required.stream().map(stage -> byId.get(stage.id()))
                     .filter(row -> row.unlocked() && row.progress().stars() < 3)
+                    .filter(row -> !unavailableStages.contains(row.stageId()))
                     .filter(row -> attempted.getOrDefault(row.stageId(), 0) < MAX_STAGE_ATTEMPTS_PER_STAGE_PER_SESSION)
                     .toList();
             if (candidates.isEmpty()) {
@@ -655,7 +709,8 @@ class G01ProductionReachabilityTest {
                     .stream().map(row -> new StageUnit(row.unitId(), row.count())).toList();
             if (units.isEmpty()) {
                 block(account, "stage-units", selected.stageId() + " has no available legal troops for " + rule);
-                return;
+                unavailableStages.add(selected.stageId());
+                continue;
             }
             attempted.merge(selected.stageId(), 1, Math::addExact);
             verifyStageChallenge(account, config, units, available);
@@ -1645,12 +1700,14 @@ class G01ProductionReachabilityTest {
 
     private void prepareArmy(Account account, long deadline) {
         ArmyListResp view = audit(account, "army:list", () -> army.list(account.uid));
-        if (view.hospital().used() > 0 && !view.hospital().treating()) {
+        if (view.hospital().used() > 0 && !view.hospital().treating()
+                && clock.nowMillis() + TRAIN_INTERACTION_MILLIS <= deadline) {
             try {
                 var treated = audit(account, "cost:treat", () -> army.treat(account.uid, new TreatReq(rid())));
                 account.declaredCosts.merge("treat", amountMap(treated.cost()), G01ProductionReachabilityTest::sumAmounts);
+                advanceAndSettle(account, clock.nowMillis() + TRAIN_INTERACTION_MILLIS);
                 if (treated.treatFinishAt() != null && treated.treatFinishAt() <= deadline) {
-                    advanceAndSettle(account, treated.treatFinishAt());
+                    advanceAndSettle(account, Math.max(clock.nowMillis(), treated.treatFinishAt()));
                 }
             } catch (BizException rejected) {
                 if (rejected.errorCode() != ErrorCode.RESOURCE_NOT_ENOUGH && rejected.errorCode() != ErrorCode.CITY_RESOURCE_LOW) {
@@ -1659,69 +1716,118 @@ class G01ProductionReachabilityTest {
                 block(account, "treat-resources", rejected.detail());
             }
         }
-        view = audit(account, "army:list", () -> army.list(account.uid));
-        if (account.marchHeroes.isEmpty() || clock.nowMillis() >= deadline) {
-            return;
-        }
-        long wanted = Math.min(account.strategy.troopTarget(), view.troopCap()) - accountedTroops(account);
-        List<UnitCfg> planned = plannedUnits(account);
-        long quota = Math.max(0, account.strategy.troopTarget() - 20) / Math.max(1, planned.size());
-        Map<String, Long> held = new LinkedHashMap<>();
-        view.units().forEach(row -> held.put(row.unitId(), row.count() + row.wounded() + row.training()));
-        marches.findByPlayerId(account.uid).forEach(march -> march.units().forEach((id, count) -> held.merge(id, count, Math::addExact)));
-        boolean needsQuestInfantry = held.getOrDefault("unit_infantry_t1", 0L) < 20;
+        if (account.marchHeroes.isEmpty()) return;
         Set<String> plannedIds = new LinkedHashSet<>();
-        planned.forEach(row -> plannedIds.add(row.id()));
-        UnitView unit = selectTrainingUnit(view.units().stream().filter(row -> plannedIds.contains(row.unitId()))
-                .filter(row -> !needsQuestInfantry || row.unitId().equals("unit_infantry_t1"))
-                .filter(row -> held.getOrDefault(row.unitId(), 0L) < quota + (row.unitId().equals("unit_infantry_t1") ? 20 : 0))
-                .toList());
-        if (wanted > 0 && unit != null && view.queueSlots() < view.queueSlotsMax()) {
-            long unitWanted = quota + (unit.unitId().equals("unit_infantry_t1") ? 20 : 0) - held.getOrDefault(unit.unitId(), 0L);
-            long count = Math.min(Math.min(Math.min(wanted, unitWanted), 40L), configs.longParam("TRAIN_BATCH_MAX"));
+        plannedUnits(account).forEach(row -> plannedIds.add(row.id()));
+        // Each accepted request consumes an explicit click budget. A queued batch may outlive this session.
+        while (account.trainingBatches < MAX_TRAIN_BATCHES_PER_SESSION
+                && clock.nowMillis() + TRAIN_INTERACTION_MILLIS <= deadline) {
+            view = audit(account, "army:list", () -> army.list(account.uid));
+            if (view.queueSlots() >= view.queueSlotsMax()) {
+                Long finish = view.units().stream().filter(row -> row.training() > 0 && row.finishAt() != null)
+                        .map(UnitView::finishAt).min(Long::compareTo).orElse(null);
+                if (finish == null || finish > deadline) return;
+                advanceAndSettle(account, Math.max(clock.nowMillis(), finish));
+                continue;
+            }
+            long target = Math.min(account.strategy.troopTarget(), view.troopCap());
+            long wanted = target - accountedTroops(account);
+            if (wanted <= 0) return;
+            List<UnitView> planned = view.units().stream().filter(row -> plannedIds.contains(row.unitId())).toList();
+            long quota = trainingQuota(planned, target);
+            Map<String, Long> held = new LinkedHashMap<>();
+            view.units().forEach(row -> held.put(row.unitId(), row.count() + row.wounded() + row.training()));
+            marches.findByPlayerId(account.uid).forEach(march -> march.units()
+                    .forEach((id, count) -> held.merge(id, count, Math::addExact)));
+            boolean needsQuestInfantry = held.getOrDefault("unit_infantry_t1", 0L) < 20L;
             Map<String, Long> balance = assets(account);
+            UnitView unit = selectTrainingUnit(planned.stream()
+                    .filter(row -> !needsQuestInfantry || row.unitId().equals("unit_infantry_t1"))
+                    .filter(row -> held.getOrDefault(row.unitId(), 0L)
+                            < quota + (row.unitId().equals("unit_infantry_t1") ? 20L : 0L))
+                    .toList(), nextTrainingRestriction(account), balance);
+            if (unit == null) {
+                unavailable(account, "training", "current unlocked quotas or available queue prevent training");
+                return;
+            }
+            long unitWanted = quota + (unit.unitId().equals("unit_infantry_t1") ? 20L : 0L)
+                    - held.getOrDefault(unit.unitId(), 0L);
+            long count = Math.min(Math.min(Math.min(wanted, unitWanted), 40L), configs.longParam("TRAIN_BATCH_MAX"));
             for (var cost : unit.trainCost()) {
                 if (cost.amount() > 0) {
                     count = Math.min(count, balance.getOrDefault(cost.type().name(), 0L) / cost.amount());
                 }
             }
-            if (count > 0) {
-                long batch = count;
-                Map<String, Long> expectedCost = amountMap(unit.trainCost());
-                expectedCost.replaceAll((resource, amount) -> Math.multiplyExact(amount, batch));
-                attempt(account, "training");
-                if (unit.tier() > 1) attempt(account, "higher-tier-training");
-                if (unit.type() != UnitType.INFANTRY) attempt(account, "other-type-training");
-                var trained = audit(account, "cost:train", () -> army.train(account.uid,
-                        new TrainReq(rid(), unit.unitId(), batch)));
-                assertThat(trained.unitId()).isEqualTo(unit.unitId());
-                assertThat(trained.count()).isEqualTo(batch);
-                assertThat(amountMap(trained.cost())).isEqualTo(expectedCost);
-                accepted(account, "training");
-                if (unit.tier() > 1) accepted(account, "higher-tier-training");
-                if (unit.type() != UnitType.INFANTRY) accepted(account, "other-type-training");
-                account.trained += batch;
-                account.declaredCosts.merge("train", expectedCost, G01ProductionReachabilityTest::sumAmounts);
-                if (trained.finishAt() <= deadline) {
-                    advanceAndSettle(account, trained.finishAt());
-                }
-                if (audit(account, "army:training-readback", () -> army.list(account.uid)).units().stream()
-                        .anyMatch(row -> row.unitId().equals(unit.unitId()) && row.count() > unit.count())) {
-                    observed(account, "training");
-                    if (unit.tier() > 1) observed(account, "higher-tier-training");
-                    if (unit.type() != UnitType.INFANTRY) observed(account, "other-type-training");
-                }
-            } else {
+            // Base time gives a conservative fitting batch. Receipt.finishAt remains the authority for settling.
+            long fittingCount = Math.max(0L, deadline - clock.nowMillis() - TRAIN_INTERACTION_MILLIS)
+                    / Math.multiplyExact(unit.trainTimeSec(), 1000L);
+            if (fittingCount > 0) count = Math.min(count, fittingCount);
+            if (count <= 0) {
                 unavailable(account, "training", "actual resources cannot afford one selected unlocked unit");
+                return;
             }
-        } else {
-            unavailable(account, "training", "declared tier/type quotas, actual capacity, unlocks or queue prevent training");
+            long batch = count;
+            Map<String, Long> expectedCost = amountMap(unit.trainCost());
+            expectedCost.replaceAll((resource, amount) -> Math.multiplyExact(amount, batch));
+            attempt(account, "training");
+            if (unit.tier() > 1) attempt(account, "higher-tier-training");
+            if (unit.type() != UnitType.INFANTRY) attempt(account, "other-type-training");
+            var trained = audit(account, "cost:train", () -> army.train(account.uid,
+                    new TrainReq(rid(), unit.unitId(), batch)));
+            assertThat(trained.unitId()).isEqualTo(unit.unitId());
+            assertThat(trained.count()).isEqualTo(batch);
+            assertThat(amountMap(trained.cost())).isEqualTo(expectedCost);
+            accepted(account, "training");
+            if (unit.tier() > 1) accepted(account, "higher-tier-training");
+            if (unit.type() != UnitType.INFANTRY) accepted(account, "other-type-training");
+            account.trainingBatches++;
+            account.trained += batch;
+            account.declaredCosts.merge("train", expectedCost, G01ProductionReachabilityTest::sumAmounts);
+            advanceAndSettle(account, clock.nowMillis() + TRAIN_INTERACTION_MILLIS);
+            if (trained.finishAt() > deadline) return;
+            advanceAndSettle(account, Math.max(clock.nowMillis(), trained.finishAt()));
+            if (audit(account, "army:training-readback", () -> army.list(account.uid)).units().stream()
+                    .anyMatch(row -> row.unitId().equals(unit.unitId()) && row.count() > unit.count())) {
+                observed(account, "training");
+                if (unit.tier() > 1) observed(account, "higher-tier-training");
+                if (unit.type() != UnitType.INFANTRY) observed(account, "other-type-training");
+            }
         }
     }
 
+    private StageUnitRule nextTrainingRestriction(Account account) {
+        if (day > 7) return StageUnitRule.NONE;
+        Set<String> required = new LinkedHashSet<>();
+        sevenDayStages().forEach(row -> required.add(row.id()));
+        List<StageEntry> unfinished = audit(account, "training:stage-frontier", () -> stages.list(account.uid))
+                .stages().stream().filter(row -> required.contains(row.stageId()) && row.unlocked()
+                        && row.progress().stars() < 3).toList();
+        if (unfinished.isEmpty()) return StageUnitRule.NONE;
+        StageEntry frontier = unfinished.stream().filter(row -> !row.progress().cleared()).findFirst()
+                .orElse(unfinished.get(0));
+        return StageUnitRule.valueOf(frontier.unitRestriction().name());
+    }
+
+    private static long trainingQuota(List<UnitView> planned, long troopTarget) {
+        long unlocked = planned.stream().filter(UnitView::unlocked).count();
+        return Math.max(0L, troopTarget - 20L) / Math.max(1L, unlocked);
+    }
+
     private static UnitView selectTrainingUnit(List<UnitView> units) {
+        return selectTrainingUnit(units, StageUnitRule.NONE);
+    }
+
+    private static UnitView selectTrainingUnit(List<UnitView> units, StageUnitRule priority) {
+        return selectTrainingUnit(units, priority, Map.of());
+    }
+
+    private static UnitView selectTrainingUnit(List<UnitView> units, StageUnitRule priority,
+                                               Map<String, Long> balance) {
         return units.stream().filter(row -> row.unlocked() && row.training() == 0)
-                .min(Comparator.comparingLong((UnitView row) -> row.count() + row.wounded())
+                .filter(row -> row.trainCost().stream().allMatch(cost -> cost.amount() <= 0L
+                        || balance.getOrDefault(cost.type().name(), 0L) >= cost.amount()))
+                .min(Comparator.comparingInt((UnitView row) -> priority.allows(UnitKind.valueOf(row.type().name())) ? 0 : 1)
+                        .thenComparingLong(row -> row.count() + row.wounded())
                         .thenComparing(Comparator.comparingInt(UnitView::tier).reversed())
                         .thenComparing(UnitView::unitId)).orElse(null);
     }
@@ -2273,6 +2379,7 @@ class G01ProductionReachabilityTest {
         private int equipmentWears;
         private int resourceBoxes;
         private boolean mailClaimAttempted;
+        private int trainingBatches;
         private final Map<String, Long> initial = new LinkedHashMap<>();
         private final Map<String, Long> initialItems = new LinkedHashMap<>();
         private final Map<String, Long> itemsCredited = new LinkedHashMap<>();

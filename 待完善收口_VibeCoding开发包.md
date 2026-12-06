@@ -9447,3 +9447,6 @@ TEST_EXIT=0
 
 
 | #2633 共享资源与建筑类型缺名中文回退 | 本格原子提交，精确源码SHA见p7-final-actual.json | TypeScript两相编译退出0；RED499项/8失败；GREEN499全过，失败取消跳过todo均0 | D:/tmp/ironoath-label-execution-20261206/p7-final-red-01与p7-final-green-01保留原始日志及源码差异 | 本格逻辑回归已验；统一Cocos构建、实际未知响应fixture、普通服务相关批跑与截图仍待本阶段完成，不续期旧HUD证据；微信原生未验 |
+
+
+| #2634 训练接续与缺兵关重选 | 本格原子提交，完整源码SHA4f427a20144f0fb539a6280fd0600c67f02fd81d6336c8d140281dfa13d1d41e | 选择器RED7/3失败，完整19/1失败/0错误/0跳过，唯一day7目标失败；第六档城级10兵208三星11/30 | D:/tmp/ironoath-b09-execution-20261206/g01-training-v4-red-01与g01-training-v4-full-01；独审v4-static-review.actual.json | 后续三时点未执行；尚无满足三十关目标的声明策略，不改配置或缩目标，不据有限样本判所有策略不可达；普通G01与严格B09入口仍待下一格 |
