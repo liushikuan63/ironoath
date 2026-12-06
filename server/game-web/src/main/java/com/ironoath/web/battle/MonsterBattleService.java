@@ -5,7 +5,6 @@ import com.ironoath.battle.BattleInput;
 import com.ironoath.battle.BattleResult;
 import com.ironoath.battle.BattleSimulator;
 import com.ironoath.battle.BattleType;
-import com.ironoath.battle.HeroSnapshot;
 import com.ironoath.battle.TechBonus;
 import com.ironoath.battle.TerrainType;
 import com.ironoath.battle.UnitType;
@@ -310,9 +309,9 @@ public class MonsterBattleService {
         }
 
         // 三、造双方军队
-        List<HeroSnapshot> heroSnapshots;
+        HeroBattleMapper.TeamSnapshot heroTeam;
         try {
-            heroSnapshots = heroMapper.snapshotsForMarch(march);
+            heroTeam = heroMapper.teamSnapshotForMarch(march);
         } catch (RuntimeException preparationFailure) {
             // 此处只读取武将与装备，尚无战损、体力扣减或野怪消耗；可明确安全返程。
             throw new BizException(ErrorCode.SYSTEM_ERROR,
@@ -321,7 +320,8 @@ public class MonsterBattleService {
         CityState city = cities.findByPlayerId(playerId).orElse(null);
         long hospitalCapacity = city == null ? 0L : armyAppService.hospitalCapacity(playerId, city);
         BattleArmyFactory.Folded attackerFold = armyFactory.fold(march.units());
-        ArmySide attacker = armyFactory.toSide(playerId, attackerFold, heroSnapshots, 0L,
+        ArmySide attacker = armyFactory.toSide(playerId, attackerFold, heroTeam.heroes(),
+                0L, heroTeam.equipSetAtkBonusFixed(),
                 techBonuses.forPlayer(playerId), hospitalCapacity);
         ArmySide defender = armyFactory.toSide(monster.id(),
                 armyFactory.fold(monsterArmy(monster)), List.of(), 0L,

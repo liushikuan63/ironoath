@@ -332,17 +332,17 @@ public final class BattleSimulator {
             AttackMultipliers baseMultipliers = new AttackMultipliers(
                     0L,
                     army.techBonus().attackFixed(),
-                    army.equipBonusFixed(),
+                    army.attackEquipBonusFixed(),
                     FixedPoint.mul(counter, FixedPoint.ONE + siege),
                     rules.terrainAttack(input.terrain()),
                     otherModifier,
                     army.orgBonus().policyAttackFor(type));
             AttackMultipliers heroMultipliers = new AttackMultipliers(
-                    heroBonus,army.techBonus().attackFixed(),army.equipBonusFixed(),
+                    heroBonus,army.techBonus().attackFixed(),army.attackEquipBonusFixed(),
                     FixedPoint.mul(counter,FixedPoint.ONE+siege),rules.terrainAttack(input.terrain()),
                     otherModifier,army.orgBonus().policyAttackFor(type));
             AttackMultipliers fullMultipliers = new AttackMultipliers(
-                    heroBonus,army.techBonus().attackFixed(),army.equipBonusFixed(),
+                    heroBonus,army.techBonus().attackFixed(),army.attackEquipBonusFixed(),
                     FixedPoint.mul(counter,FixedPoint.ONE+siege),rules.terrainAttack(input.terrain()),
                     modifier.totalFixed()+side.attackBuff()-side.attackDebuff(),army.orgBonus().policyAttackFor(type));
             long perUnitBase=FixedPoint.mul(stats.attackFixed(),baseMultipliers.compose());

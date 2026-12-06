@@ -490,3 +490,9 @@ B09子类以覆盖方法固定严格开关。第7日逐关状态和目标结果�
 线上 BattleRulesAssembler 与离线 BattleParamsResolver 都调用 `BossMechanic.from(Type, GlobalParamSource)`；原有 GlobalParamSource 足够，无须扩展 BattleParams 构造器或复制一份CLI参数映射。REINFORCEMENT 读间隔/援军比例，SHIELD_PHASE 读阈值/防御增益，COUNTER_STRIKE 读反射比例；NONE 无参数读取。缺参/非法值保持现有失败方向，不降级为 NONE。参数值与机制规则均未调整。
 
 验证入口：BossMechanicAssemblyTest（字段映射/按类型读取/原记录冻结）、BattleRulesAssemblerBossTest（真实生产适配及私有registry热更）、F2pStagesBossTest（实际回合触发、非法编队不执行、工具真实热更），连同既有 BossMechanicTest 对照战和原Stage/CLI回归。global热更测试使用 ConfigRegistry.reload 与 com.ironoath.config.model.GlobalCfg；不写真实配置文件。完整七天画像、敌方阶级及累计三星依旧分开验收。
+
+## 攻击套装输入与旧战斗快照
+
+普通关卡、野怪和玩家攻守通过 `HeroBattleMapper.teamSnapshot` 取得同一装备账本下的武将属性与攻击套装增量。新增 `ArmySide.equipSetAtkBonusFixed` 在攻击乘区 C 中使用，`equipBonusFixed` 的既有攻防语义继续保留。旧 JSON/BSON 缺失或 null 值按零恢复，已有冻结战斗仍使用原输入。回退到尚未消费新增攻击字段的版本会丢失这部分战斗效果，升级验收须关联实际源码和 JAR。
+
+定向回归入口为 `StageEquipSetProductionTest`、`StageEndpointTest`、`MonsterEquipSetAttackReachabilityTest`、`PlayerCityEquipSetAttackReachabilityTest`、`EquipSetBattleKernelZoneTest`、`EquipSetBattleInputCompatibilityTest*`，以及 `StrategicCombatSlotTest#legacyFrozenCombatBsonWithoutAttackSetBonusReadsWithoutRewriting`。这组选择器执行 66 次调用，其中 6 次连接本机 Mongo 并使用 3 个随机测试库。每次运行均核对本次 XML、实际库名及清理后的精确名称读回。`StageEndpointTest` 补验重复武将被 HTTP 入口以参数错误拒绝，兵力、体力和关卡进度保持一致。关卡名单校验沿用配置编队上限，允许原空位语义。集结共享、独立套装防御和技能规则的边界见 [B06 当前接入说明](B06_武将系统.md#七普通队伍的攻击套装接入2026-12-06)。

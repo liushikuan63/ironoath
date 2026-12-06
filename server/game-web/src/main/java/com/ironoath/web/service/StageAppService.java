@@ -56,6 +56,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -389,6 +390,7 @@ public class StageAppService {
     public Attempt execute(StageCfg stage, String playerId, Map<String, Long> units,
                            List<String> heroIds, long seed, long now, PlayerSave knownSave) {
         HeroRoster roster = heroes.findByPlayerId(playerId).orElseGet(HeroRoster::new);
+        requireBattleHeroes(heroIds, roster);
         CityState city = cities.findByPlayerId(playerId).orElse(null);
         long hospitalCapacity = city == null ? 0L
                 : armyAppService.hospitalCapacity(playerId, city, knownSave);
@@ -396,8 +398,9 @@ public class StageAppService {
         // 原有伤兵继续占床。内核和落账必须使用同一剩余空间，否则溢出死亡会被误记为无损。
         long availableHospitalCapacity = Math.max(0L, hospitalCapacity - army.totalWounded());
         BattleArmyFactory.Folded attackerFold = armyFactory.fold(units);
+        var heroTeam = heroMapper.teamSnapshot(playerId, heroIds, roster);
         var attacker = armyFactory.toSide(playerId, attackerFold,
-                heroMapper.snapshots(playerId, heroIds, roster), 0L,
+                heroTeam.heroes(), 0L, heroTeam.equipSetAtkBonusFixed(),
                 techBonuses.forPlayer(playerId, knownSave == null ? null : knownSave.tech()),
                 availableHospitalCapacity);
         var defender = armyFactory.toSide(stage.id(), armyFactory.fold(enemyArmy(stage)),
@@ -432,6 +435,29 @@ public class StageAppService {
     }
 
     // ---------- 内部 ----------
+
+    /** 与随军入口使用同一编队上限和空位语义，防止重复武将放大属性、技能与套装件数。 */
+    private void requireBattleHeroes(List<String> heroIds, HeroRoster roster) {
+        if (heroIds == null || heroIds.isEmpty()) {
+            return;
+        }
+        long max = configs.longParam("LINEUP_HERO_COUNT");
+        if (heroIds.size() > max) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "出战武将不得超过 " + max + " 个");
+        }
+        var seen = new HashSet<String>();
+        for (String heroId : heroIds) {
+            if (heroId == null || heroId.isBlank()) {
+                continue;
+            }
+            if (!seen.add(heroId)) {
+                throw new BizException(ErrorCode.PARAM_INVALID, "同一武将不能占两个出战位");
+            }
+            if (!roster.owns(heroId)) {
+                throw new BizException(ErrorCode.PARAM_INVALID, "尚未拥有所选武将，无法出战");
+            }
+        }
+    }
 
     /** 把战损落到军队上：幸存者留在队伍里（关卡不走行军，所以直接扣），伤兵进医院。 */
     private void applyLosses(String playerId, Attempt attempt, long now) {

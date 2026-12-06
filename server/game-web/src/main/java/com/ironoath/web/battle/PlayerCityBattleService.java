@@ -19,7 +19,6 @@ import com.ironoath.battle.BattleResult;
 import com.ironoath.battle.BattleSimulator;
 import com.ironoath.battle.BattleType;
 import com.ironoath.battle.DefenderStore;
-import com.ironoath.battle.HeroSnapshot;
 import com.ironoath.battle.TerrainType;
 import com.ironoath.battle.Winner;
 import com.ironoath.common.BizException;
@@ -273,11 +272,12 @@ public class PlayerCityBattleService {
 
         // ---------- 一、造双方军队 ----------
         HeroRoster attackerRoster = heroes.findByPlayerId(attackerId).orElseGet(HeroRoster::new);
-        List<HeroSnapshot> attackerHeroes = heroMapper.snapshotsForMarch(march);
+        var attackerTeam = heroMapper.teamSnapshotForMarch(march);
         CityState attackerCity = cities.findByPlayerId(attackerId).orElse(null);
         long attackerHospital = attackerCity == null ? 0L : armyAppService.hospitalCapacity(attackerId, attackerCity);
         BattleArmyFactory.Folded attackerFold = armyFactory.fold(march.units());
-        ArmySide attacker = armyFactory.toSide(attackerId, attackerFold, attackerHeroes, 0L,
+        ArmySide attacker = armyFactory.toSide(attackerId, attackerFold, attackerTeam.heroes(), 0L,
+                attackerTeam.equipSetAtkBonusFixed(),
                 techBonuses.forPlayer(attackerId), attackerHospital,
                 // **两份组织加成相加，不是二选一**（国策 + 集结，见 OrgBonus.plus 的注释）：
                 // 只装一份的话，「既当国策又集结」的进攻方会安静地丢掉其中一样 ——
@@ -288,11 +288,12 @@ public class PlayerCityBattleService {
         Map<String, Long> defenderTroops = new LinkedHashMap<>(defenderArmy.troops());
         HeroRoster defenderRoster = heroes.findByPlayerId(defenderId).orElseGet(HeroRoster::new);
         List<String> defenderHeroIds = defenseLineup(defenderRoster);
-        List<HeroSnapshot> defenderHeroes = heroMapper.snapshots(defenderId, defenderHeroIds, defenderRoster);
+        var defenderTeam = heroMapper.teamSnapshot(defenderId, defenderHeroIds, defenderRoster);
         CityState defenderCity = cities.findByPlayerId(defenderId).orElse(null);
         long defenderHospital = defenderCity == null ? 0L : armyAppService.hospitalCapacity(defenderId, defenderCity);
         BattleArmyFactory.Folded defenderFold = armyFactory.fold(defenderTroops);
-        ArmySide defender = armyFactory.toSide(defenderId, defenderFold, defenderHeroes, 0L,
+        ArmySide defender = armyFactory.toSide(defenderId, defenderFold, defenderTeam.heroes(), 0L,
+                defenderTeam.equipSetAtkBonusFixed(),
                 techBonuses.forPlayer(defenderId), defenderHospital,
                 // **两份组织加成相加**（国策 + 城墙，见 wallBonus 的注释）：两个机制落在
                 // OrgBonus 的不同字段上，二者同时生效时是各自乘进结算，不是二选一。
@@ -453,20 +454,22 @@ public class PlayerCityBattleService {
         String gathererId = gatherer.playerId();
 
         // ---------- 一、造双方军队（都来自各自的行军，不是城内军队） ----------
-        List<HeroSnapshot> attackerHeroes = heroMapper.snapshotsForMarch(attacker);
+        var attackerTeam = heroMapper.teamSnapshotForMarch(attacker);
         CityState attackerCity = cities.findByPlayerId(attackerId).orElse(null);
         long attackerHospital = attackerCity == null ? 0L : armyAppService.hospitalCapacity(attackerId, attackerCity);
         BattleArmyFactory.Folded attackerFold = armyFactory.fold(attacker.units());
-        ArmySide attackerSide = armyFactory.toSide(attackerId, attackerFold, attackerHeroes, 0L,
+        ArmySide attackerSide = armyFactory.toSide(attackerId, attackerFold, attackerTeam.heroes(), 0L,
+                attackerTeam.equipSetAtkBonusFixed(),
                 techBonuses.forPlayer(attackerId), attackerHospital,
                 policyBonuses.combatBonusFor(attackerId).plus(rallyBonus(attacker)));
 
         HeroRoster gathererRoster = heroes.findByPlayerId(gathererId).orElseGet(HeroRoster::new);
-        List<HeroSnapshot> gathererHeroes = heroMapper.snapshots(gathererId, gatherer.heroes(), gathererRoster);
+        var gathererTeam = heroMapper.teamSnapshot(gathererId, gatherer.heroes(), gathererRoster);
         CityState gathererCity = cities.findByPlayerId(gathererId).orElse(null);
         long gathererHospital = gathererCity == null ? 0L : armyAppService.hospitalCapacity(gathererId, gathererCity);
         BattleArmyFactory.Folded gathererFold = armyFactory.fold(gatherer.units());
-        ArmySide gathererSide = armyFactory.toSide(gathererId, gathererFold, gathererHeroes, 0L,
+        ArmySide gathererSide = armyFactory.toSide(gathererId, gathererFold, gathererTeam.heroes(), 0L,
+                gathererTeam.equipSetAtkBonusFixed(),
                 techBonuses.forPlayer(gathererId), gathererHospital,
                 policyBonuses.combatBonusFor(gathererId));
 

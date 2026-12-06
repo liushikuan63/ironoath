@@ -9480,3 +9480,6 @@ TEST_EXIT=0
 
 
 | #2644 行军倒计时与动作边界 | 本格原子提交，测试及meta同步 | RED4条断言失败→相关GREEN49/0失败取消跳过；测试运行真实MarchPanelView和UiFont方法 | march-layout-20261206/red.log和green.log；原图已实际查看，倒计时保留原文及字号13 | 尚待新headless实画、完整check/build与18项runtime，节点框通过不替代实际字形和点击验收 |
+
+
+| #2645 攻击套装生产接线、关卡名单与旧快照兼容 | 本格原子本地提交，阶段门齐后及时推送 | 旧API业务RED14中13断言失败→首GREEN31全过；独审发现重复武将放大两件套，新增RED9/4断言失败→含完整StageEndpointTest的GREEN66/0失败错误跳过；HTTP拒绝后兵力/体力/进度一致；生成器退出0且受跟踪字节变化0 | D:/tmp/ironoath-equip-set-integrated-20261206/red-integration-01、green-integration-01、red-stage-selection-01与green-stage-selection-01；独审及实际Mongo库清理证据保留；每轮sweeper单独读回 | 本格只证明定向集成回归；扫荡现传空武将，带武将共享执行器通过不外推至扫荡交互；完整check/build/Cocos与新JAR实际运行时待执行；集结共享、独立套装防御/技能待规则，原B09七日目标失败保持；原Mongo debug文件0字节不作证，独审由服务端窗口提取3准确库名并读回均不存在，证据independent-stage-selection-review-01 |

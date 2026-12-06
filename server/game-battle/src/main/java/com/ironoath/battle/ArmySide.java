@@ -18,7 +18,8 @@ import java.util.Map;
  * @param heroes           上阵武将。顺序影响技能触发（B05 §1.4），用 {@link #heroesBySlot()} 取有序视图
  * @param units            各兵种数量。允许某兵种为 0，不允许负数
  * @param techBonus        科技加成（乘区 B）
- * @param equipBonusFixed  装备加成（乘区 C）。装备系统交付前恒为 0
+ * @param equipBonusFixed  既有装备加成。保留其同时参与攻击乘区 C 与防御旧池的语义
+ * @param equipSetAtkBonusFixed 套装的攻击增量。只参与攻击乘区 C，旧快照缺字段时按 0 处理
  * @param formation        阵型，决定兵种落在哪一排（V1 只有 STANDARD）
  * @param hospitalCapacity 医院容量。伤兵超出容量的部分直接死亡（B00 伤兵规则）
  * @param orgBonus         组织侧加成（乘区 G 国策 / 乘区 H 城墙）。无国家、无城墙时传 {@link OrgBonus#none()}
@@ -33,7 +34,8 @@ public record ArmySide(
         FormationType formation,
         long hospitalCapacity,
         OrgBonus orgBonus,
-        List<BattleMember> members) {
+        List<BattleMember> members,
+        Long equipSetAtkBonusFixed) {
 
     /**
      * 七参构造器（组织侧加成恒为 0）。
@@ -58,6 +60,14 @@ public record ArmySide(
                 orgBonus, List.of());
     }
 
+    /** Existing nine-argument callers retain their original equipment semantics. */
+    public ArmySide(String sideId, List<HeroSnapshot> heroes, Map<UnitType, Long> units,
+                    TechBonus techBonus, long equipBonusFixed, FormationType formation,
+                    long hospitalCapacity, OrgBonus orgBonus, List<BattleMember> members) {
+        this(sideId, heroes, units, techBonus, equipBonusFixed, formation, hospitalCapacity,
+                orgBonus, members, 0L);
+    }
+
     public ArmySide {
         if (sideId == null || sideId.isBlank()) {
             throw new IllegalArgumentException("sideId 不得为空");
@@ -71,6 +81,11 @@ public record ArmySide(
         if (equipBonusFixed < 0L) {
             throw new IllegalArgumentException("equipBonusFixed 不得为负，sideId=" + sideId);
         }
+        // Mongo 旧 BSON 缺字段会传 null，使用盒装入口并在不可变快照内归零。
+        equipSetAtkBonusFixed = equipSetAtkBonusFixed == null ? 0L : equipSetAtkBonusFixed;
+        if (equipSetAtkBonusFixed < 0L) {
+            throw new IllegalArgumentException("equipSetAtkBonusFixed 不得为负，sideId=" + sideId);
+        }
         if (hospitalCapacity < 0L) {
             throw new IllegalArgumentException("hospitalCapacity 不得为负，sideId=" + sideId);
         }
@@ -82,6 +97,11 @@ public record ArmySide(
         members = List.copyOf(members == null ? List.of() : members);
         validateMembers(members, units, heroes, sideId);
         validateSlots(heroes, sideId);
+    }
+
+    /** 攻击乘区 C 的装备来源在区内相加，套装增量不进入防御旧池。 */
+    public long attackEquipBonusFixed() {
+        return Math.addExact(equipBonusFixed, equipSetAtkBonusFixed);
     }
 
     private static void validateMembers(List<BattleMember> members, Map<UnitType, Long> units,

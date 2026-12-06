@@ -97,6 +97,7 @@ class StageEndpointTest {
     @Autowired private ArmyRepository armies;
     @Autowired private StageProgressRepository progressRepo;
     @Autowired private com.ironoath.core.bag.InventoryRepository inventories;
+    @Autowired private com.ironoath.core.hero.HeroRepository heroes;
 
     @BeforeEach
     void resetStores() {
@@ -114,6 +115,42 @@ class StageEndpointTest {
     // 这个前提，而下面那条逐行断言（展示名不许混进 `unit_` 编号）正是靠它避免空判。
     // 换成 200 之后 200 打 10 依然压倒性取胜（三星判据不变），但"有 1 个伤兵"变成确定性事实。
     private static final long SENT = 200L;
+
+    @Test
+    @DisplayName("重复出战武将由HTTP入口拒绝，兵力体力与关卡进度均不改变")
+    void duplicateChallengeHeroesAreRejectedBeforeBattleWrites() {
+        String playerId = newPlayer();
+        giveTroops(playerId, Map.of(UNIT, SENT));
+        String heroId = "hero_ssr_02";
+        var roster = heroes.findByPlayerId(playerId).orElseGet(com.ironoath.core.hero.HeroRoster::new);
+        if (!roster.owns(heroId)) {
+            roster.restoreHero(new com.ironoath.core.hero.HeroInstance(heroId, 40, 0L, 1, 0, 1, 1));
+        }
+        roster.hero(heroId).equip(com.ironoath.core.hero.EquipSlot.WEAPON, "eq_pojun_blade");
+        roster.hero(heroId).equip(com.ironoath.core.hero.EquipSlot.ARMOR, "eq_pojun_plate");
+        if (heroes.findByPlayerId(playerId).isEmpty()) {
+            assertThat(heroes.insertIfAbsent(playerId, roster)).isTrue();
+        } else {
+            heroes.save(playerId, roster, heroes.versionOf(playerId));
+        }
+        // 先完成列表的惰性初始化，让拒绝前后的比较只覆盖这一次挑战。
+        var before = stageAppService.list(playerId).stages();
+        long staminaBefore = staminaOf(playerId);
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("X-Player-Id", playerId);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        var request = new ChallengeStageReq(newRequestId(), STAGE_1,
+                List.of(new StageUnit(UNIT, SENT)), List.of(heroId, heroId));
+        ResponseEntity<String> response = http.postForEntity(
+                "http://127.0.0.1:" + serverPort + "/stage/challenge",
+                new HttpEntity<>(JsonUtils.toJson(request), headers), String.class);
+        JsonNode reply = JsonUtils.readTree(response.getBody());
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+        assertThat(reply.path("code").asInt()).isEqualTo(ErrorCode.PARAM_INVALID.code());
+        assertThat(armies.findByPlayerId(playerId).orElseThrow().countOf(UNIT)).isEqualTo(SENT);
+        assertThat(staminaOf(playerId)).isEqualTo(staminaBefore);
+        assertThat(stageAppService.list(playerId).stages()).isEqualTo(before);
+    }
 
     @Test
     @DisplayName("验收10：压倒性胜利拿满三星，失败拿 0 星，且星级只升不降")

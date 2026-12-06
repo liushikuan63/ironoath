@@ -167,16 +167,14 @@ public final class HeroCalculator {
      * @param defFixed   防御乘区加成，对应 {@code HeroSnapshot.defBonusFixed}
      * @param skillFixed 技能强度加成（由智力折算）
      * @param equipSetAtkFixed 装备套装对攻击乘区的贡献。<b>单独返回</b>是因为 B05 的
-     *                   {@code ArmySide.equipBonusFixed} 是与武将乘区隔离的独立乘区，
+     *                   {@code ArmySide.equipSetAtkBonusFixed} 与武将乘区隔离，
      *                   合进 atkFixed 就违反了 B06 禁止项「不要让武将加成污染其他乘区」。
-     *                   接内核时直接喂给 {@code ArmySide.equipBonusFixed}
+     *                   普通 PVE 与 PVP 接入攻击乘区 C，旧快照缺字段时为 0，集结共享规则仍待裁决
      * @param equipSetDefFixed 套装对防御方向的贡献
      * @param equipSetSkillFixed 套装对技能强度方向的贡献。
-     *                   TODO(B16): B05 内核的攻击侧有独立的装备乘区槽位，
-     *                   防御侧与技能侧没有（只有 per-hero 的 defBonusFixed）。
-     *                   所以这两个值目前只在明细与响应里可见、可单独调参，
-     *                   还没有真正进战斗公式 —— 补内核槽位时必须接上，
-     *                   否则玄武套与文曲集会变成「面板上有、战斗里没用」的装饰
+     *                   TODO(B16): 套装防御与套装技能仍待独立内核槽位及接入规则。
+     *                   这两个值目前仅在明细与响应中返回。
+     *                   普通 PVE 与 PVP 的套装攻击已接入乘区 C，集结多成员的套装共享规则仍待裁决。
      * @param commandValue 队伍统帅值合计
      * @param capped     武将乘区是否触到了 HERO_ZONE_CAP 上限
      * @param breakdown  明细

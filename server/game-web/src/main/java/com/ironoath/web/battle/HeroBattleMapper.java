@@ -14,6 +14,7 @@ import com.ironoath.core.hero.HeroCalculator;
 import com.ironoath.core.hero.HeroInstance;
 import com.ironoath.core.hero.HeroRoster;
 import com.ironoath.core.hero.HeroRepository;
+import com.ironoath.core.hero.Lineup;
 import com.ironoath.core.social.Rally;
 import com.ironoath.core.march.March;
 import com.ironoath.web.social.SocialStore;
@@ -110,6 +111,34 @@ public class HeroBattleMapper {
         return List.copyOf(out);
     }
 
+    /** 同一份装备账本生成的武将快照和独立攻击套装增量。 */
+    public record TeamSnapshot(List<HeroSnapshot> heroes, long equipSetAtkBonusFixed) {
+        public TeamSnapshot {
+            heroes = List.copyOf(heroes);
+        }
+    }
+
+    /** 普通队伍按本次出战名单计套装，未出战武将的装备不会贡献件数。 */
+    public TeamSnapshot teamSnapshot(String playerId, List<String> heroIds, HeroRoster roster) {
+        if (roster == null) {
+            throw new IllegalArgumentException("roster 不得为 null");
+        }
+        EquipLedger equips = equipLedgers.of(playerId);
+        List<HeroSnapshot> snapshots = snapshots(playerId, heroIds, roster, equips);
+        List<String> selected = snapshots.stream().map(HeroSnapshot::heroId).toList();
+        long attackSet = selected.isEmpty() ? 0L : heroStats.equipSetBonuses(equips,
+                new Lineup(0, selected.get(0), selected.subList(1, selected.size())), roster)[0];
+        return new TeamSnapshot(snapshots, attackSet);
+    }
+
+    /** 集结成员如何共享套装尚无裁决，沿用其原武将输入并保留套装攻击为 0。 */
+    public TeamSnapshot teamSnapshotForMarch(March march) {
+        if (march.heroes().isEmpty()) return new TeamSnapshot(List.of(), 0L);
+        if (march.isRallyMarch()) return new TeamSnapshot(snapshotsForMarch(march), 0L);
+        return teamSnapshot(march.playerId(), march.heroes(),
+                heroes.findByPlayerId(march.playerId()).orElseGet(HeroRoster::new));
+    }
+
     /**
      * 映射一支队伍的上阵武将。
      *
@@ -121,8 +150,12 @@ public class HeroBattleMapper {
         if (roster == null) {
             throw new IllegalArgumentException("roster 不得为 null");
         }
-        // 一份快照服务整支队伍（最多 3 人 × 4 槽）：读一次背包，而不是每个武将各读一次
-        EquipLedger equips = equipLedgers.of(playerId);
+        return snapshots(playerId, heroIds, roster, equipLedgers.of(playerId));
+    }
+
+    private List<HeroSnapshot> snapshots(String playerId, List<String> heroIds,
+                                         HeroRoster roster, EquipLedger equips) {
+        // 同一份装备账本供整支队伍的固定属性和套装件数使用。
         List<HeroSnapshot> out = new ArrayList<>();
         if (heroIds == null) {
             return out;
