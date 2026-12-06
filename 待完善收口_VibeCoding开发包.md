@@ -9518,3 +9518,6 @@ TEST_EXIT=0
 
 
 | #2659 两处runtime量具首红根因修复 | 本格代码与证据原子提交 | equip旧touch-start不触发生产touch-end，改引擎pointer并记录亮灰键完整target/currentTarget/start/end及真实生产handler；宝箱原只筛直接children漏掉滚动正文，新遍历只在当前picker内且保唯一有效活动和owner校验。helper12/12及静态门0 | D:/tmp/ironoath-probe-pointer-fix-20261206-01，装备diff独审9项无阻断且node20语法0，report SHA0d4126c378a3e7ced5c0cbe49ec9fde01f6749e02cbfb65f30bdc8b2e2772739，宝箱旧原回调和提案12项正反控制0 | 当前格固定源码供随后九项runtime，尚未将修后行为记通过。无武将入口保SKIP，stage保PARTIAL，灰键捕获观察器本身注册目标须如实披露。普通自然装备仍需新外置adapter锁及真实1x流程，旧封存证据不覆盖 |
+
+
+| #2660 宝箱量具文字节点有效活动负控封口 | 本格最小修复与RED/GREEN证据原子提交，九项复验后立即批推 | 原精确回调隐藏或失效Label都误接受，21项19过2红退出1。新增两个子节点条件后21过0红退出0，原12项负控保持 | D:/tmp/ironoath-runtime-full03-recovered-independent-review-20261206-01，GREEN SHA2fcd8a032c39ee90e9a0867236e801fb18f42e63ee764e09b5d9244a680f6a0f，精确callback SHA143aa72df5ce55e84bf8610a91ccc741791bee7d27b4de3cac352a89e9f73531 | 离线控制尚不替代真实pointer复验，overlay另绑定新probe提交和7976生产源码/JAR/web/config；自然装备及原生微信范围仍未验 |

@@ -578,7 +578,8 @@ async function clickCurrentChestTarget(kind) {
       const collect = node => {
         if (!node.activeInHierarchy || !cc.isValid(node, true)) return
         if (node.name.startsWith('Choice-')
-          && node.children.some(child => child.getComponent('cc.Label')?.string === '开 5 个')) {
+          && node.children.some(child => child.activeInHierarchy && cc.isValid(child, true)
+            && child.getComponent('cc.Label')?.string === '开 5 个')) {
           matches.push(node)
         }
         for (const child of node.children) collect(child)
