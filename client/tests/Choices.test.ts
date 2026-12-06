@@ -260,3 +260,41 @@ test('兜底上限只在上限还没到时用：显式传 0 与不传是两回�
   const fallback = buildChestOpenChoices(250).find(o => o.id === 'all')
   assert.equal(fallback?.label, '全开 100 个', '没传上限时用兜底值（= 当前表里的真值）')
 })
+
+
+test('出战候选缺少武将名时显示未知武将，选择请求保留原始英雄编号', () => {
+  const heroes = {
+    heroes: [
+      { heroId: 'hero_known', name: '  服务端姓名  ' },
+      { heroId: 'hero_blank', name: ' \t\n ' },
+    ],
+    lineups: [
+      { presetIndex: 2, main: 'hero_missing', sub1: 'hero_known', sub2: 'hero_blank', bonus: { commandValue: 123 } },
+      { presetIndex: 3, main: 'hero_known', sub1: null, sub2: null, bonus: { commandValue: 44 } },
+    ],
+  } as unknown as HeroListResp
+  const army = { units: [{ unitId: 'unit_original', count: 25 }] } as unknown as ArmyListResp
+  const choices = buildLineupChoices(heroes, army)
+  assert.deepEqual(choices.map((choice) => choice.id), ['lineup:2', 'lineup:3'])
+  assert.equal(choices[0]?.label, '编队 3 · 未知武将')
+  assert.equal(choices[0]?.detail, '未知武将 /   服务端姓名   / 未知武将 · 兵力 25 · 统帅 123')
+  assert.doesNotMatch(`${choices[0]?.label} ${choices[0]?.detail}`, /hero_missing|hero_blank/)
+  assert.deepEqual(choices[0]?.heroes, ['hero_missing', 'hero_known', 'hero_blank'])
+  assert.deepEqual(choices[0]?.units, [{ unitId: 'unit_original', count: 25 }])
+  assert.equal(choices[1]?.label, '编队 4 ·   服务端姓名  ')
+  assert.equal(choices[1]?.detail, '  服务端姓名   / 空位 / 空位 · 兵力 25 · 统帅 44')
+})
+
+test('出战候选兼容旧名册缺少名称字段与空名称，主将槽位仍按原数据入选', () => {
+  for (const name of [null, undefined, '']) {
+    const heroes = {
+      heroes: [{ heroId: 'hero_legacy', name }],
+      lineups: [{ presetIndex: 0, main: 'hero_legacy', sub1: null, sub2: null, bonus: { commandValue: 0 } }],
+    } as unknown as HeroListResp
+    const choice = buildLineupChoices(heroes, null)[0]
+    assert.equal(choice?.label, '编队 1 · 未知武将')
+    assert.equal(choice?.detail, '未知武将 / 空位 / 空位 · 兵力 0 · 统帅 0')
+    assert.deepEqual(choice?.heroes, ['hero_legacy'])
+    assert.deepEqual(choice?.units, [])
+  }
+})

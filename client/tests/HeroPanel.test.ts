@@ -169,7 +169,7 @@ test('星级文本用实心/空心星；负数或非整数立刻抛错', () => {
 
 // ---------- 编队与乘区（硬约束 1） ----------
 
-test('每一行加成都带乘区标签；不认识的乘区原样显示而不是丢掉', () => {
+test('每一行加成都带乘区标签，未知乘区使用中文回退', () => {
   const panel = buildLineupPanel(lineup(), NAMES)
   assert.deepEqual(panel.breakdownLines, [
     '[武将] 裴惊澜 Lv60 ★4（主将） +62%',
@@ -180,7 +180,7 @@ test('每一行加成都带乘区标签；不认识的乘区原样显示而不�
   assert.equal(zoneText('BOND'), '[缘分]')
   assert.equal(zoneText('EQUIP_SET'), '[装备套装]')
   // 静默丢掉一行加成，玩家算出来的总数就会和面板对不上，而那会被当成数值造假
-  assert.equal(zoneText('SOMETHING_NEW'), '[SOMETHING_NEW]')
+  assert.equal(zoneText('SOMETHING_NEW'), '[未知加成类型]')
 })
 
 test('只有两个武将侧乘区（攻击/防御）加技能强度，没有独立的生命乘区 —— B05 把生命折进了有效防御', () => {
@@ -329,4 +329,23 @@ test('稀有度页签顺序固定为 SSR→N，但武将列表本身照搬服务
   ]))
   assert.deepEqual(panel.heroes.map((item) => item.heroId), ['a', 'b', 'c'],
     '客户端不重排：排序规则属于服务端，双端各排一次就会出现不一致')
+})
+
+
+test('生产编队组装保留未知乘区的加成来源、数值、行数与服务端顺序', () => {
+  const source = lineup({ bonus: bonus({ breakdown: [
+    { source: '服务端新加成甲', value: 150, zone: 'FUTURE_INTERNAL_ZONE_A' as never },
+    { source: '服务端已有加成', value: 0, zone: 'HERO' },
+    { source: '服务端新加成乙', value: 250, zone: 'FUTURE_INTERNAL_ZONE_B' as never },
+  ] }) })
+  const panel = buildLineupPanel(source, NAMES)
+  assert.deepEqual(panel.breakdownLines, [
+    '[未知加成类型] 服务端新加成甲 +1.5%',
+    '[武将] 服务端已有加成 +0%',
+    '[未知加成类型] 服务端新加成乙 +2.5%',
+  ])
+  assert.doesNotMatch(panel.breakdownLines.join(' '), /FUTURE_INTERNAL/)
+  assert.equal(source.bonus.breakdown[0]?.zone, 'FUTURE_INTERNAL_ZONE_A')
+  assert.equal(panel.atkText, '攻击 +62%')
+  assert.equal(panel.commandText, '统帅 240')
 })

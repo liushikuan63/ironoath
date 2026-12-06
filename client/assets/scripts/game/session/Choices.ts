@@ -263,7 +263,8 @@ export function buildLineupChoices(heroes: HeroListResp | null,
       if (heroId === null) {
         return '空位'
       }
-      return nameById.get(heroId) ?? heroId
+      const name = nameById.get(heroId)
+      return typeof name === 'string' && name.trim() !== '' ? name : '未知武将'
     })
     out.push({
       id: `lineup:${lineup.presetIndex}`,
