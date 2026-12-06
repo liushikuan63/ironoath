@@ -9471,3 +9471,6 @@ TEST_EXIT=0
 
 
 | #2641 本轮完整门与实际UI发现 | 本格提交 | check/build/headless0；JUnit4140/0/0/0、413新鲜报告；runtime5/18后主动停止错误前置，source零漂移和自有资源释放已查 | full-01/full-summary.actual.json、label-runtime-20261206-01及supplement-v2/v3/v4证据保留；P2/P4原图已实查 | 外置helper误设零铁产量前置须按lastSettle真实自然产量修正。P2/P4布局待修，普通装备首强与余13项待新冻结产物；B09七日目标仍失败，套装与科技候选未正式集成 |
+
+
+| #2642 背包与装备文案框修复 | 本格原子提交，新增Bag测试及meta | RED35/23失败；GREEN62/0/0/0；headless类型检查0。保留green-01缺失测试文件NO-RUN原始回执 | 外置bag-page-label-fit与client-layout候选SHA已核，集成树layout-bag-equip-green-02实跑；原P2Caption高100和P4重叠5px为修复依据 | 尚待新headless产物与真实UI复验，完整门/runtime/阶段推送继续。单件装备灰键可能SKIP，不能虚填覆盖 |

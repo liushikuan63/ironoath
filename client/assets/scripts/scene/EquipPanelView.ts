@@ -12,8 +12,8 @@ import { _decorator, Color, Component, Graphics, Label, Node, UITransform, Vec3,
 import type { EquipPanelView as EquipViewData, EquipRow } from '../game/equip/EquipPanel'
 import type { EquipSlot } from '../net/generated/EquipProtocol'
 import { PANEL_IRON_INSET } from '../game/art/ArtFamilies'
-import { applyDialogButton, DIALOG_SCRIM, fitExistingDialog } from './DialogStyle'
-import { applySystemUiFont } from './UiFont'
+import { applyDialogButton, DIALOG_SCRIM, fitExistingDialog, observeDialogSize } from './DialogStyle'
+import { applySystemUiFont, capWidth } from './UiFont'
 
 const { ccclass } = _decorator
 
@@ -44,6 +44,7 @@ const FORGE_ZONE = 104
 export class EquipPanelView extends Component {
 
   private readonly rows: Node[] = []
+  private readonly rowTextLayouts: { readonly detail: Label; readonly tail: Label | null; readonly right: number }[] = []
   private viewData: EquipViewData | null = null
 
   /**
@@ -83,7 +84,12 @@ export class EquipPanelView extends Component {
     const close = this.drawClose()
     const layout = fitExistingDialog(this.node, card, body, [close], 'ui.panel.iron', CARD_WIDTH, CARD_HEIGHT,
       { registerViewport: node => this.rows.push(node) })
-    layout()
+    const fit = (reset = true): void => {
+      this.fitRowText()
+      layout(reset)
+    }
+    observeDialogSize(this.node, () => fit(false))
+    fit()
   }
 
   private drawScrim(): void {
@@ -173,17 +179,20 @@ export class EquipPanelView extends Component {
     const right = usable / 2 - 10 - FORGE_ZONE
     this.label(`${row.name}  ${row.rarityText}`, row.canForge ? COLOR_TEXT : COLOR_TEXT_DIM,
       18, left, y - 12, 'left')
-    this.label(`${row.slotText} · ${row.forgeText}`, COLOR_TEXT_DIM, 14, left + 210, y - 12, 'left')
+    const detail = this.label(`${row.slotText} · ${row.forgeText}`, COLOR_TEXT_DIM, 14, left + 210, y - 12, 'left')
+    detail.enableWrapText = false
     this.label(row.statsText, COLOR_TEXT_DIM, 14, left, y - 31, 'left')
     // 右列第一行：有换装动作时先给动作（那是玩家进来要干的事），否则给强化状态
+    let tail: Label | null = null
     if (row.actionText !== null) {
-      this.label(row.actionText, COLOR_COPPER_GOLD, 17, right, y - 12, 'right')
+      tail = this.label(row.actionText, COLOR_COPPER_GOLD, 17, right, y - 12, 'right')
     } else {
-      const tail = row.canForge ? '可强化' : (row.reasonText ?? '')
-      if (tail !== '') {
-        this.label(tail, row.canForge ? COLOR_GOOD : COLOR_TEXT_DIM, 15, right, y - 12, 'right')
+      const state = row.canForge ? '可强化' : (row.reasonText ?? '')
+      if (state !== '') {
+        tail = this.label(state, row.canForge ? COLOR_GOOD : COLOR_TEXT_DIM, 15, right, y - 12, 'right')
       }
     }
+    this.rowTextLayouts.push({ detail, tail, right })
     const cost = row.worn ? `${row.wornText}${row.costText === null ? '' : ` · ${row.costText}`}`
       : (row.costText ?? row.wornText)
     this.label(cost, COLOR_TEXT_DIM, 14, right, y - 31, 'right')
@@ -195,6 +204,15 @@ export class EquipPanelView extends Component {
       const takeOff = row.actionText === '卸下'
       // ScrollView.cancelInnerEvents在拖动时取消子节点触摸；按下时不提前发动作。
       node.on('touch-end', () => this.onRowAction?.(row.uid, row.slot, takeOff))
+    }
+  }
+
+  /** 部位与强化文案按右列实宽留位，未知槽位和长等级也不会压住装备动作。 */
+  private fitRowText(): void {
+    for (const { detail, tail, right } of this.rowTextLayouts) {
+      tail?.updateRenderData(true)
+      const tailWidth = tail?.node.getComponent(UITransform)?.width ?? 0
+      capWidth(detail, Math.max(1, right - detail.node.position.x - tailWidth - (tail === null ? 0 : 10)))
     }
   }
 
@@ -280,6 +298,7 @@ export class EquipPanelView extends Component {
       row.destroy()
     }
     this.rows.length = 0
+    this.rowTextLayouts.length = 0
   }
 
   override onDestroy(): void {

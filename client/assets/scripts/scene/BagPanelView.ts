@@ -276,8 +276,8 @@ export class BagPanelView extends Component {
         selected ? COLOR_COPPER_GOLD : COLOR_TEXT_DIM, 15)
       // 名字自带数量：玩家不用点进去就知道这一类有几个（`items.length` 是服务端那份的行数）
       label.string = `${page.typeText} ${page.items.length}`
-      label.overflow = Label.Overflow.SHRINK
-      node.getComponent(UITransform)?.setContentSize(new Size(width, PAGE_HEIGHT))
+      capWidth(label, width - 12)
+      label.enableWrapText = false
       node.on('touch-start', (_event: EventTouch) => this.selectBagPage(page.type), this)
     })
   }
@@ -330,6 +330,8 @@ export class BagPanelView extends Component {
       }
       const label = this.addLabel(node, 'Caption', 0, 0, COLOR_TEXT, 16)
       label.string = item.text
+      capWidth(label, 98)
+      label.enableWrapText = false
       this.tabLabels.set(item.tab, label)
       this.tabButtons.set(item.tab, node)
       const tab = item.tab
