@@ -9492,3 +9492,5 @@ TEST_EXIT=0
 | #2648 增益道具拒绝中文响应及注释事实校正 | 本格原子提交，阶段完整验收后及时推送 | MockMvc RED7/2真实断言失败→GREEN41/0失败错误跳过；覆盖同请求两次拒绝、库存与保护状态一致，sweeper两轮0 | D:/tmp/ironoath-bag-buff-errors-20261206/red-01、green-01及外置buff-errors-01候选；原响应中的item/BUFF/效果枚举首红保留，DEVELOPMENT同步拒绝边界 | test profile MVC不代表socket或浏览器；prod按expose-detail剥离；当前bag错误落点仅console已发现，玩家可见提示另格修；旧集结道具的额外效果和叠加规则仍待裁决，不复用天然10%开放 |
 
 | #2649 背包可见失败与刷新状态 | 本格原子提交，先补同族中文依赖再完整验收推送 | 实际RED20中8失败，包含真实error回调保旧成功的2断言反证；修后Bag/布局/分页4文件GREEN104全过且失败取消跳过0；编译及mjs语法0 | D:/tmp/ironoath-bag-ui-errors-20261206；候选bag-ui-errors-02新增运行相使用cocos-click引擎命中和实际touch目标，响应监听先挂；DEVELOPMENT同步生命周期 | 第一RED因Graphics桩缺clear，第一次扩大GREEN selector不存在而NO-RUN，均未算业务验收；实际runtime/截图/原生未跑，待新产物；Bag正常路由旧内部detail将在下一格中文化，完成后再阶段推送 |
+
+| #2650 背包公开错误详情与重试不变 | 本格原子提交，随后完整门与新产物运行验收 | 有效RED63中28断言失败且错误跳过0；GREEN63全过且失败错误跳过0，源码diff在有效两轮均不变，三轮sweeper均0 | D:/tmp/ironoath-bag-safe-errors-20261206；sealed候选bag-safe-errors-01，root修captureBagState对未初始化城建军队的版本读取；DEVELOPMENT同步可下发detail和生产剥离边界 | 首次RED九条fixture错误与中途修正git add路径造成diff来源变化保原报告，不算有效首红；固定msg与剥detail策略未扩全局改动，完整check/build/headless及Bag实际pointer尚待新产物 |

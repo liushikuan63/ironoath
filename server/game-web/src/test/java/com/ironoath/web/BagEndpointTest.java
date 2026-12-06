@@ -435,7 +435,7 @@ class BagEndpointTest {
         assertThatThrownBy(() -> bagAppService.useItem(playerId,
                 new ItemUseReq(newRequestId(), "item_speedup_build_5m", 1L, null)))
                 .isInstanceOf(BizException.class)
-                .hasMessageContaining("targetId");
+                .hasMessageContaining("请先选择要加速的建筑或兵种");
         assertThat(countOf(playerId, "item_speedup_build_5m"))
                 .as("校验失败不能扣道具").isEqualTo(1L);
     }
@@ -450,7 +450,7 @@ class BagEndpointTest {
         assertThatThrownBy(() -> bagAppService.useItem(playerId, new ItemUseReq(
                 newRequestId(), "item_speedup_research_1h", 1L, upgrade.buildingId())))
                 .isInstanceOf(BizException.class)
-                .hasMessageContaining("targetId")
+                .hasMessageContaining("研究加速无需选择使用目标")
                 .extracting(e -> ((BizException) e).errorCode())
                 .isEqualTo(ErrorCode.PARAM_INVALID);
         assertThat(countOf(playerId, "item_speedup_research_1h"))
@@ -483,14 +483,14 @@ class BagEndpointTest {
         assertThatThrownBy(() -> bagAppService.useItem(playerId, new ItemUseReq(
                 newRequestId(), "item_res_wood_10k", 1L, upgrade.buildingId())))
                 .isInstanceOf(BizException.class)
-                .hasMessageContaining("targetId")
+                .hasMessageContaining("资源道具无需选择使用目标")
                 .extracting(e -> ((BizException) e).errorCode())
                 .isEqualTo(ErrorCode.PARAM_INVALID);
         assertThat(countOf(playerId, "item_res_wood_10k")).as("被拒绝时不能扣道具").isEqualTo(1L);
     }
 
     @Test
-    @DisplayName("宝箱走 /item/use 被拒绝并指向 openBatch：产出可能不是资源，塞不进这个响应类型")
+    @DisplayName("宝箱走 /item/use 被拒绝并提示开箱功能：响应详情使用玩家可读中文")
     void chestViaUseItemIsRejectedWithPointer() {
         String playerId = newPlayer();
         giveItems(playerId, "item_chest_resource", 1L);
@@ -498,12 +498,12 @@ class BagEndpointTest {
         assertThatThrownBy(() -> bagAppService.useItem(playerId,
                 new ItemUseReq(newRequestId(), "item_chest_resource", 1L, null)))
                 .isInstanceOf(BizException.class)
-                .hasMessageContaining("openBatch");
+                .hasMessageContaining("开箱功能");
         assertThat(countOf(playerId, "item_chest_resource")).isEqualTo(1L);
     }
 
     @Test
-    @DisplayName("材料与装备都拒绝并指明该去哪个端点；免战牌真的生效（它是商店里在卖的付费道具）")
+    @DisplayName("材料与装备都拒绝并提示武将界面；免战牌真的生效（它是商店里在卖的付费道具）")
     void materialEquipAndBuffAreRoutedElsewhere() {
         String playerId = newPlayer();
         giveItems(playerId, "item_mat_hero_frag_sr", 1L, "item_buff_peace_24h", 1L,
@@ -511,18 +511,18 @@ class BagEndpointTest {
 
         // B04 §4 对材料的要求本来就是「背包内展示，使用时跳转对应系统」。
         // B06 落地后这些系统真的存在了，所以这里不再是 NOT_IMPLEMENTED，
-        // 而是明确告诉客户端该走 /hero/* 的哪个端点
+        // 而是通过中文提示玩家前往武将界面
         assertThatThrownBy(() -> bagAppService.useItem(playerId,
                 new ItemUseReq(newRequestId(), "item_mat_hero_frag_sr", 1L, null)))
                 .isInstanceOf(BizException.class)
-                .hasMessageContaining("/hero/")
+                .hasMessageContaining("武将界面使用材料")
                 .extracting(e -> ((BizException) e).errorCode())
                 .isEqualTo(ErrorCode.ITEM_CANNOT_USE);
         assertThatThrownBy(() -> bagAppService.useItem(playerId,
                 new ItemUseReq(newRequestId(), "eq_iron_sword", 1L, null)))
                 .isInstanceOf(BizException.class)
                 .as("装备不能被「使用」掉，那等于销毁它")
-                .hasMessageContaining("/hero/equip")
+                .hasMessageContaining("武将界面穿戴装备")
                 .extracting(e -> ((BizException) e).errorCode())
                 .isEqualTo(ErrorCode.ITEM_CANNOT_USE);
         assertThat(countOf(playerId, "item_mat_hero_frag_sr")).isEqualTo(1L);
@@ -690,7 +690,7 @@ class BagEndpointTest {
         assertThatThrownBy(() -> bagAppService.openBatch(playerId,
                 new OpenBatchReq(newRequestId(), "item_chest_hero", 1)))
                 .isInstanceOf(BizException.class)
-                .hasMessageContaining("B06")
+                .hasMessageContaining("武将招募匣暂不支持批量开启")
                 .extracting(e -> ((BizException) e).errorCode())
                 .isEqualTo(ErrorCode.NOT_IMPLEMENTED);
         assertThat(countOf(playerId, "item_chest_hero")).isEqualTo(1L);

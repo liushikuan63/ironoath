@@ -5,10 +5,14 @@ import com.ironoath.common.json.JsonUtils;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.cfg.ChestCfg;
 import com.ironoath.config.cfg.ItemCfg;
+import com.ironoath.core.army.ArmyRepository;
+import com.ironoath.core.army.ArmyState;
 import com.ironoath.core.bag.Inventory;
 import com.ironoath.core.bag.InventoryRepository;
 import com.ironoath.core.city.CityRepository;
+import com.ironoath.core.city.CityState;
 import com.ironoath.core.player.PlayerRepository;
+import com.ironoath.core.player.PlayerSave;
 import com.ironoath.web.dto.generated.ItemUseReq;
 import com.ironoath.web.dto.generated.OpenBatchReq;
 import com.ironoath.web.dto.generated.PlayerInitReq;
@@ -28,6 +32,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -81,6 +87,9 @@ class BagHttpTest {
 
     @Autowired
     private InventoryRepository inventories;
+
+    @Autowired
+    private ArmyRepository armies;
 
     @BeforeEach
     void resetStores() {
@@ -252,7 +261,183 @@ class BagHttpTest {
         }
     }
 
+    @Test
+    @DisplayName("加速目标校验通过 MVC 返回中文，同请求重试不扣道具或推进队列")
+    void speedupTargetFailuresAreChineseAndRetryableOverHttp() throws Exception {
+        String playerId = newPlayer();
+        giveItems(playerId, "item_speedup_build_5m", 2L, "item_speedup_train_1h", 2L,
+                "item_speedup_research_1h", 2L);
+        assertRejectedWithoutSideEffects(USE_URL, playerId,
+                new ItemUseReq(newRequestId(), "item_speedup_build_5m", 1L, null),
+                1001, "请先选择要加速的建筑或兵种");
+        assertRejectedWithoutSideEffects(USE_URL, playerId,
+                new ItemUseReq(newRequestId(), "item_speedup_train_1h", 1L, null),
+                1001, "请先选择要加速的建筑或兵种");
+        assertRejectedWithoutSideEffects(USE_URL, playerId,
+                new ItemUseReq(newRequestId(), "item_speedup_research_1h", 1L, "private-building-target"),
+                1001, "研究加速无需选择使用目标");
+    }
+
+    @Test
+    @DisplayName("资源道具多带目标时返回中文，同请求重试不发资源或扣库存")
+    void resourceTargetFailureIsChineseAndRetryableOverHttp() throws Exception {
+        String playerId = newPlayer();
+        giveItems(playerId, "item_res_wood_10k", 2L);
+        assertRejectedWithoutSideEffects(USE_URL, playerId,
+                new ItemUseReq(newRequestId(), "item_res_wood_10k", 1L, "private-building-target"),
+                1001, "资源道具无需选择使用目标");
+    }
+
+    @Test
+    @DisplayName("宝箱材料装备的误用提示可直接展示，同请求重试不消费任何库存")
+    void itemRoutingFailuresAreChineseAndRetryableOverHttp() throws Exception {
+        String playerId = newPlayer();
+        giveItems(playerId, "item_chest_resource", 2L, "item_mat_hero_frag_sr", 2L, "eq_iron_sword", 2L);
+        assertRejectedWithoutSideEffects(USE_URL, playerId,
+                new ItemUseReq(newRequestId(), "item_chest_resource", 1L, null),
+                4004, "请通过开箱功能开启宝箱");
+        assertRejectedWithoutSideEffects(USE_URL, playerId,
+                new ItemUseReq(newRequestId(), "item_mat_hero_frag_sr", 1L, null),
+                4004, "请前往武将界面使用材料");
+        assertRejectedWithoutSideEffects(USE_URL, playerId,
+                new ItemUseReq(newRequestId(), "eq_iron_sword", 1L, null),
+                4004, "请前往武将界面穿戴装备");
+    }
+
+    @Test
+    @DisplayName("招募匣拒绝批开时返回中文，同请求重试不消耗或进入资源开箱")
+    void gachaBatchFailureIsChineseAndRetryableOverHttp() throws Exception {
+        String playerId = newPlayer();
+        giveItems(playerId, "item_chest_hero", 2L);
+        assertRejectedWithoutSideEffects(OPEN_URL, playerId,
+                new OpenBatchReq(newRequestId(), "item_chest_hero", 1),
+                1007, "武将招募匣暂不支持批量开启");
+    }
+
+    @Test
+    @DisplayName("非宝箱批开返回中文，同请求重试不把资源道具当宝箱消耗")
+    void nonChestBatchFailureIsChineseAndRetryableOverHttp() throws Exception {
+        String playerId = newPlayer();
+        giveItems(playerId, "item_res_wood_10k", 2L);
+        assertRejectedWithoutSideEffects(OPEN_URL, playerId,
+                new OpenBatchReq(newRequestId(), "item_res_wood_10k", 1),
+                4004, "只有宝箱可以批量开启");
+    }
+
+    @Test
+    @DisplayName("使用道具的空操作标识、空道具与非正数量均返回中文且不改变状态")
+    void useParameterFailuresAreChineseOverHttp() throws Exception {
+        String playerId = newPlayer();
+        giveItems(playerId, "item_res_wood_10k", 2L);
+        assertRejectedWithoutSideEffects(USE_URL, playerId,
+                new ItemUseReq("", "item_res_wood_10k", 1L, null),
+                1003, "操作标识不能为空");
+        assertRejectedWithoutSideEffects(USE_URL, playerId,
+                new ItemUseReq(newRequestId(), "", 1L, null),
+                1001, "请选择要使用的道具");
+        for (long count : new long[]{0L, -1L}) {
+            assertRejectedWithoutSideEffects(USE_URL, playerId,
+                    new ItemUseReq(newRequestId(), "item_res_wood_10k", count, null),
+                    1001, "道具数量必须大于零，当前为 " + count);
+        }
+    }
+
+    @Test
+    @DisplayName("批开道具的空操作标识与非正数量均返回中文且不改变状态")
+    void openParameterFailuresAreChineseOverHttp() throws Exception {
+        String playerId = newPlayer();
+        giveItems(playerId, "item_chest_resource", 2L);
+        assertRejectedWithoutSideEffects(OPEN_URL, playerId,
+                new OpenBatchReq("", "item_chest_resource", 1),
+                1003, "操作标识不能为空");
+        for (int count : new int[]{0, -1}) {
+            assertRejectedWithoutSideEffects(OPEN_URL, playerId,
+                    new OpenBatchReq(newRequestId(), "item_chest_resource", count),
+                    1001, "道具数量必须大于零，当前为 " + count);
+        }
+    }
+
+    @Test
+    @DisplayName("未知道具的使用与批开均返回相同中文，不回显请求原始标识")
+    void unknownItemFailuresAreChineseOverHttp() throws Exception {
+        String playerId = newPlayer();
+        giveItems(playerId, "item_res_wood_10k", 2L);
+        assertRejectedWithoutSideEffects(USE_URL, playerId,
+                new ItemUseReq(newRequestId(), "private-unknown-item", 1L, null),
+                4002, "道具信息不可用，请稍后重试");
+        assertRejectedWithoutSideEffects(OPEN_URL, playerId,
+                new OpenBatchReq(newRequestId(), "private-unknown-chest", 1),
+                4002, "道具信息不可用，请稍后重试");
+    }
+
+    @Test
+    @DisplayName("未知背包分类返回中文，重复读取不改变库存或玩家状态")
+    void unknownBagTypeFailureIsChineseOverHttp() throws Exception {
+        String playerId = newPlayer();
+        giveItems(playerId, "item_res_wood_10k", 2L);
+        BagFailureState before = captureBagState(playerId);
+        for (int attempt = 0; attempt < 2; attempt++) {
+            JsonNode response = getRoot(BAG_URL + "?type=private-unknown-type", playerId);
+            assertThat(response.path("code").asInt()).isEqualTo(1001);
+            assertThat(response.path("detail").asText()).isEqualTo("道具分类无效，请重新选择");
+            assertThat(captureBagState(playerId)).usingRecursiveComparison().isEqualTo(before);
+        }
+    }
+
+    @Test
+    @DisplayName("已成功的资源道具请求重放时返回中文，不回显幂等键且不重复发放")
+    void duplicateUseDoesNotEchoRequestOrReapplyOverHttp() throws Exception {
+        String playerId = newPlayer();
+        giveItems(playerId, "item_res_wood_10k", 3L);
+        ItemUseReq request = new ItemUseReq(newRequestId(), "item_res_wood_10k", 1L, null);
+        post200(USE_URL, playerId, request);
+        assertThat(inventories.findByPlayerId(playerId).orElseThrow().countOf(request.itemId())).isEqualTo(2L);
+        assertRejectedWithoutSideEffects(USE_URL, playerId, request,
+                1002, "该操作已提交，请勿重复操作");
+    }
+
+    @Test
+    @DisplayName("已成功的开箱请求重放时返回中文，不回显幂等键且不再次开箱")
+    void duplicateOpenDoesNotEchoRequestOrReapplyOverHttp() throws Exception {
+        String playerId = newPlayer();
+        giveItems(playerId, "item_chest_resource", 3L);
+        OpenBatchReq request = new OpenBatchReq(newRequestId(), "item_chest_resource", 1);
+        post200(OPEN_URL, playerId, request);
+        assertThat(inventories.findByPlayerId(playerId).orElseThrow().countOf(request.itemId())).isEqualTo(2L);
+        assertRejectedWithoutSideEffects(OPEN_URL, playerId, request,
+                1002, "该操作已提交，请勿重复操作");
+    }
+
     // ---------- 辅助 ----------
+
+    private record BagFailureState(PlayerSave player, Map<String, Long> items,
+                                   Optional<CityState.Snapshot> city, long cityVersion,
+                                   Optional<ArmyState.Snapshot> army, long armyVersion) {
+    }
+
+    private BagFailureState captureBagState(String playerId) {
+        Optional<CityState> city = cities.findByPlayerId(playerId);
+        Optional<ArmyState> army = armies.findByPlayerId(playerId);
+        return new BagFailureState(players.findByPlayerId(playerId).orElseThrow(),
+                Map.copyOf(inventories.findByPlayerId(playerId).orElseThrow().snapshot()),
+                city.map(CityState::snapshot), city.isPresent() ? cities.versionOf(playerId) : -1L,
+                army.map(ArmyState::snapshot), army.isPresent() ? armies.versionOf(playerId) : -1L);
+    }
+
+    /** 两次发送完全相同的 JSON，逐次核对库存、玩家全字段及城建/军队快照和版本。 */
+    private void assertRejectedWithoutSideEffects(String url, String playerId, Object request,
+                                                 int code, String detail) throws Exception {
+        BagFailureState before = captureBagState(playerId);
+        String json = JsonUtils.toJson(request);
+        for (int attempt = 0; attempt < 2; attempt++) {
+            JsonNode response = perform(post(url).header(PLAYER_HEADER, playerId)
+                    .contentType(MediaType.APPLICATION_JSON).content(json));
+            assertThat(response.path("code").asInt()).isEqualTo(code);
+            assertThat(response.path("detail").asText()).isEqualTo(detail);
+            assertThat(captureBagState(playerId)).usingRecursiveComparison().isEqualTo(before);
+        }
+    }
+
 
     /** GET 并解出 Result.data；code 非 0 直接失败。 */
     private JsonNode get200(String url, String playerId) throws Exception {
