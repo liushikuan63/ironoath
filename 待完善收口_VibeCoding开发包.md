@@ -9453,3 +9453,6 @@ TEST_EXIT=0
 
 
 | #2635 Redis永久及赛季额度TTL真实消费缺陷发现 | 本格仅追加发现并原子提交，非实现通过 | 当前源码只读审查；尚未RED、未运行Redis、未修复；精确生产调用与旧键反例见D:/tmp/ironoath-g01-b09-entrypoints-20261206/remaining-actionable.actual.md | 生产路径RedissonDailyCounter.tryConsume与PlayerCityBattleService.accumulateTyranny、MonsterBattleService.resolve、ShopAppService.periodOf现查 | 外置准备保键兼容、旧存活键去TTL、日周回收、并发上限与退款回归后由root串行实跑修复；已自然过期的历史配对不能凭缺键可靠还原；当前玩家库/实例未操作 |
+
+
+| #2636 G01完整观测与B09严格专项双入口 | 本格原子提交，普通源码SHA8ad69422与IT9d1b4fa1冻结于各相 | 普通19/0/0/0完成180日，24画像及196154事件全关联守恒；严格19/1/0/0在day7三十关硬目标中止，12348事件与逐关状态保留 | D:/tmp/ironoath-b09-execution-20261206/g01-observation-entry-v4-01和b09-strict-entry-v4-01；独审D:/tmp/ironoath-b09-independent-review-20261206两份raw-review.actual.json | B09目标未达；严格后续三时点未执行。普通观测通过不代替专项，默认Surefire不发现IT，DEVELOPMENT及AGENTS补真实命令与新鲜XML检查；未改产品数值/玩家库，v5调度及全门待下一格 |

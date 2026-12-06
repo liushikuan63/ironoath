@@ -227,6 +227,13 @@ class G01ProductionReachabilityTest {
     private long eventSequence;
     private int day;
     private String squadId;
+    private Map<String, Object> sevenDayStageGoal = fields("observed", false);
+
+    // The observation regression records B09's outcome and continues through its later milestones.
+    // The dedicated B09 subclass fixes this switch to true, so its day-seven goal cannot be disabled by a property.
+    boolean requiresSevenDayStageGoal() {
+        return false;
+    }
 
     @Test
     @DisplayName("G01 五档三抽对照与一档有限余额成长策略以真实成本推进180日并输出7/30/90/180日画像")
@@ -240,6 +247,7 @@ class G01ProductionReachabilityTest {
                 StandardCharsets.UTF_8)) {
             timeline = writer;
             event("experiment", fields("runId", runId, "start", START, "days", 180,
+                    "testEntry", getClass().getSimpleName(), "b09Strict", requiresSevenDayStageGoal(),
                     "sourceRevision", System.getProperty("ironoath.g01.revision", "UNSPECIFIED"),
                     "configFingerprint", configs.fingerprint(), "strategies", STRATEGIES,
                     "world", "shared isolated in-memory world, finite consumed targets, no season reset",
@@ -287,7 +295,7 @@ class G01ProductionReachabilityTest {
                         event("milestone", fields("strategy", account.strategy.name(), "snapshot", snapshot));
                     }
                     if (day == 7) {
-                        assertSevenDayStageGoal();
+                        recordSevenDayStageGoal();
                     }
                 }
             }
@@ -329,6 +337,8 @@ class G01ProductionReachabilityTest {
             complete = true;
         } finally {
             Map<String, Object> summary = fields("runId", runId, "completed", complete,
+                    "testEntry", getClass().getSimpleName(), "b09Strict", requiresSevenDayStageGoal(),
+                    "sevenDayStageGoal", sevenDayStageGoal,
                     "configFingerprint", configs.fingerprint(),
                     "sourceRevision", System.getProperty("ironoath.g01.revision", "UNSPECIFIED"),
                     "eventCount", eventSequence, "accounts", accounts.stream().map(this::summary).toList(),
@@ -582,7 +592,7 @@ class G01ProductionReachabilityTest {
         return required;
     }
 
-    private void assertSevenDayStageGoal() {
+    private void recordSevenDayStageGoal() throws IOException {
         List<StageCfg> required = sevenDayStages();
         List<String> completedStrategies = new ArrayList<>();
         for (Account account : accounts) {
@@ -607,9 +617,15 @@ class G01ProductionReachabilityTest {
                     "cityLevel", save(account).cityLevel(), "accountedTroops", accountedTroops(account),
                     "profile", account.snapshots.get(7), "stages", rows));
         }
-        assertThat(completedStrategies)
-                .as("B09-4 requires a declared ordinary F2P strategy with all thirty stages cumulatively three-starred by day seven")
-                .isNotEmpty();
+        sevenDayStageGoal = fields("observed", true, "day", day, "requiredStageCount", required.size(),
+                "met", !completedStrategies.isEmpty(), "completedStrategies", List.copyOf(completedStrategies));
+        event("b09-day-seven-goal", sevenDayStageGoal);
+        timeline.flush();
+        if (requiresSevenDayStageGoal()) {
+            assertThat(completedStrategies)
+                    .as("B09-4 requires a declared ordinary F2P strategy with all thirty stages cumulatively three-starred by day seven")
+                    .isNotEmpty();
+        }
     }
 
     private void playSession(Account account, long deadline) {

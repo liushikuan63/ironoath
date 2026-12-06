@@ -444,6 +444,30 @@ MailResourceRecovery 的新候选必须先被旧Gold/Item收据固定恢复路�
 部署仍需停目标旧写入者并取得应用/配置/数据库一致备份；旧 JAR 的 Progress 写入不保留新 pending，旧通用金币/道具恢复也不认识战令计划所有权，不能混跑或直接回退。应用回退须保留新字段/来源的兼容修复版本；否则停写恢复一致备份并评估之后进度。本次未操作真实库/后端、未执行新索引生产迁移，也未验证旧写入者混跑或整机重启。
 
 
+
+<a id="g01-observation-and-b09-seven-day"></a>
+## G01 观测与 B09 七日专项
+
+在 Git Bash 中先启用仓库 Java17 环境。每次运行使用全新 `evidenceDir`，并在运行前保存HEAD、`G01ProductionReachabilityTest.java` 与 `B09SevenDayReachabilityIT.java` 两份源码字节及SHA256。可按本机配置追加独立 `maven.repo.local`。
+
+```bash
+source scripts/env.sh
+REVISION=$(git rev-parse HEAD)
+mvn -f server/pom.xml -pl game-web -am -Dtest=G01ProductionReachabilityTest -Dsurefire.failIfNoSpecifiedTests=false "-Dironoath.g01.revision=$REVISION" -Dironoath.g01.evidenceDir=D:/tmp/ironoath-g01-observation/timeline test
+```
+
+G01第7日记录30关逐关状态及目标结果，再继续30/90/180日画像、守恒和消费回归。`completed=true` 只表示该观测回归完成。B09必须独立运行以下入口。
+
+```bash
+source scripts/env.sh
+REVISION=$(git rev-parse HEAD)
+mvn -f server/pom.xml -pl game-web -am -Dtest=B09SevenDayReachabilityIT -Dsurefire.failIfNoSpecifiedTests=false "-Dironoath.g01.revision=$REVISION" -Dironoath.g01.evidenceDir=D:/tmp/ironoath-b09-seven-day/timeline test
+```
+
+B09子类以覆盖方法固定严格开关。第7日逐关状态和目标结果写入后立即要求至少一档声明普通免费策略全部30关累计三星，失败保持Maven非零、JUnit失败与`completed=false`。只有第7日达标才能继续共享180日实验。两个入口的`experiment`和`summary`写明`testEntry`与`b09Strict`，摘要另列`sevenDayStageGoal`。
+
+当前只配置Surefire，默认 `mvn test` 发现G01，`*IT`须显式指定，`mvn verify`也不会自动补跑。`surefire.failIfNoSpecifiedTests=false`服务于reactor前置模块，也可能掩盖拼错目标名，所以必须读取本次game-web中对应类的JUnit XML，确认tests大于0、skipped为0及`recordsReachabilityThroughProductionServicesWithoutGrantingFixtureAssets`实际存在，并核对本次revision、evidenceDir、源码双SHA与timeline的runId、配置指纹和连续事件数。读取旧报告或其他suite不算执行。普通门禁、G01观测、B09专项分别记录实际结果，专项未执行或失败都不能宣称七日目标通过。
+
 ## B09 离线量具的玩家准入边界
 
 `StageUnitRule.allows(UnitKind)` 是真实 StageAppService 与 `--f2p-stages` 的共用纯判据；配置/协议限制枚举及 UnitCfg.Type 的名称由 StageContractParityTest 校验，未知名称不得默认放行。准入只作用于玩家，不能筛掉守方单位。CLI 仍为显式纯步兵/历史参考诊断，非法编队不模拟、不计胜率，诊断完成不代表B09-4通过。

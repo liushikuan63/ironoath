@@ -110,7 +110,7 @@ public record StaminaResp(long current, long cap, long recoverPerMin, long nextP
 | 1 | **战斗失败不扣体力**（或只扣 1 点，减少挫败）—— 明确写出你的选择与理由 | 设计说明 |
 | 2 | **扫荡一致性**：同一 stageId + 同一 seed，扫荡结果与手动战斗结果逐字段一致 | JUnit |
 | 3 | 每日讨伐次数耗尽后，UI 明确提示"明日重置"而非静默失败 | 手工 |
-| 4 | **零氪可通前三章**：用 B02 的零氪 7 天模型模拟，前三章全部三星可达 | 脚本 |
+| 4 | **零氪可通前三章**：用 B02 的零氪 7 天模型模拟，前三章全部三星可达；现行显式生产实验入口见下文七日专项说明 | 脚本 |
 | 5 | BOSS 机制正确生效（援军召唤 / 防御姿态 / 反弹伤害各测一遍） | JUnit |
 | 6 | 体力溢出不超上限，恢复时间计算正确 | JUnit |
 | 7 | 采集被抢夺时，已采集部分正确结算，不丢失 | JUnit |
@@ -139,6 +139,13 @@ public record StaminaResp(long current, long cap, long recoverPerMin, long nextP
 2. **章节数量**：首发建议 10 章（100 关），后续按版本更新
 3. **每日讨伐上限**：建议 20 次（防刷又不至于限制正常游玩）
 
+
+
+### 验收4的七日生产实验入口
+
+`B09SevenDayReachabilityIT` 复用 `G01ProductionReachabilityTest` 的六档普通免费策略、真实生产关卡调用、配置费用、战损与守恒校验。严格开关由子类覆盖方法固定为true，第7日完整记录前三章30关逐关状态和目标结果后立即硬断言。失败保持Maven非零和JUnit失败，后续第30、90、180日未执行。第7日达标后继续共享180日回归。
+
+普通G01观测在第7日记录同一结果后继续180日。普通 `mvn test` 和 `mvn verify` 的当前默认发现范围不包含该IT，验收4必须实际执行 [开发说明](DEVELOPMENT.md#g01-observation-and-b09-seven-day) 的B09专项命令，并检查本次目标XML的tests大于0、skipped为0、唯一实验testcase及源码和配置关联。G01通过、诊断退出0或未执行专项都不关闭验收4。
 
 ### 2026-10-26现行量具边界（原验收4目标不变）
 
