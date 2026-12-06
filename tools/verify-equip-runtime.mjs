@@ -166,6 +166,14 @@ if (STUB) {
   stubRead('**/equip/instances', { instances: STUB_INSTANCES })
   console.log('  （夹具模式：/equip/instances 由桩提供两件 —— 一件能强化、一件满级）')
 }
+// 登录后异步挂载礼包，先绑定同次回执，再判断遮罩是否已经出现。
+const giftPopupRead = page.waitForResponse(response => response.request().method() === 'GET'
+  && response.status() === 200 && new URL(response.url()).pathname === '/gift/popup', { timeout: 25000 })
+  .then(async response => {
+    const body = await response.json()
+    return { httpStatus: response.status(), code: body.code, popup: body.data?.popup }
+  })
+  .catch(error => ({ error: { name: error.name, message: error.message } }))
 await page.goto(url.toString(), { waitUntil: 'networkidle' })
 // 自检：产物里那两处写死的后端地址有没有真的被改写成本轮要打的那棵。
 // 漏了这一句，传错变量名就是"打到另一台机器上读数"，红得像是产品缺陷（台账 #371）。
@@ -173,6 +181,23 @@ preview.assertRewritten()
 await page.waitForFunction(() => window.cc !== undefined && window.cc.director.getScene() !== null)
 await hideGuideOverlay(page)
 await page.waitForTimeout(1800)
+
+// 礼包请求晚于离线汇总投递，先等同次回执，避免漏关晚到的遮罩。
+const giftPopupHidden = () => {
+  const game = window.cc.director.getScene()?.getChildByName('Canvas')?.getChildByName('Game')
+  return !game?.getChildByName('giftPopup')?.activeInHierarchy
+}
+const giftRead = await giftPopupRead
+writeFileSync(path.join(OUT, 'gift-popup-read.actual.json'), JSON.stringify(giftRead, null, 2))
+if (giftRead.httpStatus !== 200 || giftRead.code !== 0 || typeof giftRead.popup !== 'boolean') {
+  throw Error('同次礼包读取未取得成功布尔回执 ' + JSON.stringify(giftRead))
+}
+if (giftRead.popup) {
+  await page.waitForFunction(() => {
+    const game = window.cc.director.getScene()?.getChildByName('Canvas')?.getChildByName('Game')
+    return game?.getChildByName('giftPopup')?.activeInHierarchy === true
+  }, null, { timeout: 5000 })
+}
 
 // 同号自然取装期间可能跨过离线汇总阈值，先经玩家出口关闭真实遮罩。
 const offlineReportHidden = () => {
@@ -194,6 +219,22 @@ if (modalExit.beforeVisible) {
 }
 modalExit.afterVisible = !(await page.evaluate(offlineReportHidden))
 writeFileSync(path.join(OUT, 'offline-report-exit.actual.json'), JSON.stringify(modalExit, null, 2))
+
+// 礼包与离线汇总各自接收触摸，通过礼包自己的玩家出口释放装备库入口。
+const giftExit = { beforeVisible: !(await page.evaluate(giftPopupHidden)), point: null, afterVisible: null }
+writeFileSync(path.join(OUT, 'gift-popup-exit.actual.json'), JSON.stringify(giftExit, null, 2))
+if (giftExit.beforeVisible) {
+  giftExit.point = await clickNodeViaCocos(page, { name: 'close', within: 'giftPopup' })
+  writeFileSync(path.join(OUT, 'gift-popup-exit.actual.json'), JSON.stringify(giftExit, null, 2))
+  if (giftExit.point.clicked !== true || giftExit.point.verified !== true) {
+    throw Error('礼包关闭点未通过引擎命中自检 ' + JSON.stringify(giftExit.point))
+  }
+  await page.waitForFunction(giftPopupHidden, null, { timeout: 5000 })
+}
+giftExit.afterVisible = !(await page.evaluate(giftPopupHidden))
+writeFileSync(path.join(OUT, 'gift-popup-exit.actual.json'), JSON.stringify(giftExit, null, 2))
+// 礼包关闭会恢复被抑制的引导帧，释放弹层后再隐藏一次，避免重新遮住装备库。
+await hideGuideOverlay(page)
 
 const before = await page.evaluate(PANEL_SNAPSHOT)
 checkTrue('装备页挂上了场景（equipPanel 节点在）', before !== null)

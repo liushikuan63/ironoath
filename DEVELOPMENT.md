@@ -557,8 +557,10 @@ mvn -f server/pom.xml -pl game-web -am -Dtest=B09TechEarnedTreatmentIronSevenDay
 
 暂停和恢复均继续占用升级队列，也均停止该建筑产出，因此这两个动作无需另换产率。它们仍须保存 `load` 修改的玩家资源、待确认手动产出和其他建筑完成时的礼包标记，再保存城建。`CityPauseResumeSettlementPersistenceTest` 在任何后续 `list` 前直接读取副本仓储，验证版本精确增加一次及上述字段已持久化，再同钟重读防止重复入账。
 
-## 装备运行时入口与离线汇总
+## 装备运行时入口与登录弹层
 
-`verify-equip-runtime.mjs` 在打开装备库前检查真实 `OfflineReport`。弹层激活时先保存截图，经引擎命中核验的真实 pointer 点击“知道了”，等待弹层关闭并保存 `offline-report-exit.actual.json`。随后保存 `armory-pointer.actual.json`，点击武将行入口并等待装备页实际激活，才记录入口通过。
+`verify-equip-runtime.mjs` 在导航前监听本次成功的 `GET /gift/popup`。生产登录先投递离线汇总，再发出礼包读取，因此探针先等待该回执并核对 `popup` 布尔字段。服务端要求弹出时，还须等真实 `giftPopup` 激活，才检查登录弹层。等待成功 HTTP 回执会接纳生产网络层在 5xx 后重试成功的读取，超时或无效业务回执仍保留为失败。
+
+探针先检查真实 `OfflineReport`。弹层激活时先保存截图，经引擎命中核验的真实 pointer 点击“知道了”，等待弹层关闭并保存 `offline-report-exit.actual.json`。随后通过礼包自己的 `close` 玩家出口关闭已出现的礼包，核对命中及隐藏状态，保存 `gift-popup-read.actual.json` 与 `gift-popup-exit.actual.json`。礼包关闭会恢复此前抑制的有效引导帧，因此全部弹层退出后再调用已有引导隐藏工具。最后保存 `armory-pointer.actual.json`，点击武将行入口并等待装备页实际激活，才记录入口通过。
 
 空装备账号的入口与空态可以单独验收。逐行对账、实际强化和灰键对照需要相应装备及资源状态，探针中的这些 SKIP 仍须列为未验证。同号自然取得装备、首次强化及精确扣费继续按各自真实回执验收。
