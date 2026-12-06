@@ -9557,3 +9557,6 @@ TEST_EXIT=0
 
 
 | #2672 full05九项运行终态与669项独审 | 本格证据原子提交，父a05e6cc3；实际运行输入固定d814d6b1和full05新JAR、48配置、340网页、6323源码及305依赖文件 | 九项首跑进程全0且无retry，七项夹具范围通过、装备及A8未验；实际Process2与final2分别保留，21端口无监听，独审669/669，root实看宝箱失败图 | D:/tmp/ironoath-equip-tech-runtime-full05-prep-20261206-01/process-exit.actual.json；summary SHA9314c7d08cd8128448ceb23ac7e63a528191e8166eb158de4217492981784b03；独审SHA40fb95a5870c5877127bffde1ef3b66113a06afd34d6451712c27ee791c3d14a | 保留装备内部1SKIP、EQUIP_STUB=1与A8零调用；自然装备首强、真实A8、设备和真实支付仍待独立验收。九项覆盖未全绿不阻止已完整验过的资源科技修复及时批推，后续剩余需求继续按原队列推进 |
+
+
+| #2673 自然装备v6入口首红与零强化回执 | 本格证据原子提交；独立v6输入7976生产与73a探针保留，不改失败产物、不重放原账号；后续由root审查外置最小修复 | Python实际1；首章十关真实cleared、竹符e1穿戴、498调用75wait；离线汇总已关闭但装备页未激活，无forge请求且forgeLevel0，实际强化扣铁0；自有Job退出与三端口释放已核 | D:/tmp/ironoath-natural-equip-pointer-v6-runtime-01-20261206；runner-result SHA98034d90f260d921d88c428f6a8ef26e833038af6cd9d1299b566c742ebc9c40；offline-report-before.png已实看；retained终态在独立launcher/process-exit.actual.json | 首强与精确700铁扣费仍未通过；入口回调或输入遮挡根因未定，clicked和几何命中不可代替实际打开。保留首红后先及时推送已验证阶段，再以短回归定位入口并新普通同号独立复验；不得将失败判为产品规则待裁决 |
