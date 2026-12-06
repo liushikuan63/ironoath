@@ -540,3 +540,9 @@ mvn -f server/pom.xml -pl game-web -am -Dtest=B09TechEarnedTreatmentSevenDayReac
 `CityAppService` 开始升级或取消时先由 `load` 结算旧侧，改变城建状态后调用 `refreshAfterSettledCityChange` 换算零头并缓存新率，再保存玩家与城建。该入口要求持有玩家锁并已结算到同一动作时刻。`CityActionRateBoundaryTest` 使用真实服务与副本仓储，覆盖已建资源建筑开工降率、运行或暂停升级取消后的升率，以及取消 Lv0 首建时基准产率不变。取消后同钟读取不增产，旧零头在后续足够时间才兑现。
 
 暂停和恢复均继续占用升级队列，也均停止该建筑产出，因此这两个动作无需另换产率。它们仍须保存 `load` 修改的玩家资源、待确认手动产出和其他建筑完成时的礼包标记，再保存城建。`CityPauseResumeSettlementPersistenceTest` 在任何后续 `list` 前直接读取副本仓储，验证版本精确增加一次及上述字段已持久化，再同钟重读防止重复入账。
+
+## 装备运行时入口与离线汇总
+
+`verify-equip-runtime.mjs` 在打开装备库前检查真实 `OfflineReport`。弹层激活时先保存截图，经引擎命中核验的真实 pointer 点击“知道了”，等待弹层关闭并保存 `offline-report-exit.actual.json`。随后保存 `armory-pointer.actual.json`，点击武将行入口并等待装备页实际激活，才记录入口通过。
+
+空装备账号的入口与空态可以单独验收。逐行对账、实际强化和灰键对照需要相应装备及资源状态，探针中的这些 SKIP 仍须列为未验证。同号自然取得装备、首次强化及精确扣费继续按各自真实回执验收。

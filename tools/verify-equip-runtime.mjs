@@ -124,6 +124,7 @@ async function clickArmory(page) {
   })()`)
   if (typeof target === 'string') return target
   const point = await clickNodeViaCocos(page, { uuid: target.uuid, within: 'hero' })
+  writeFileSync(path.join(OUT, 'armory-pointer.actual.json'), JSON.stringify(point, null, 2))
   if (!point.clicked) throw Error('装备库入口点击坐标不可信 ' + JSON.stringify(point))
   return 'clicked'
 }
@@ -173,6 +174,27 @@ await page.waitForFunction(() => window.cc !== undefined && window.cc.director.g
 await hideGuideOverlay(page)
 await page.waitForTimeout(1800)
 
+// 同号自然取装期间可能跨过离线汇总阈值，先经玩家出口关闭真实遮罩。
+const offlineReportHidden = () => {
+  const visible = node => {
+    if (!node?.activeInHierarchy) return false
+    if (node.name === 'OfflineReport') return true
+    return (node.children ?? []).some(visible)
+  }
+  return !visible(window.cc.director.getScene())
+}
+const modalExit = { beforeVisible: !(await page.evaluate(offlineReportHidden)), point: null, afterVisible: null }
+writeFileSync(path.join(OUT, 'offline-report-exit.actual.json'), JSON.stringify(modalExit, null, 2))
+if (modalExit.beforeVisible) {
+  await page.screenshot({ path: path.join(OUT, 'offline-report-before.png') })
+  modalExit.point = await clickNodeViaCocos(page, { name: '离线汇总知道了', within: 'OfflineReport' })
+  if (modalExit.point.clicked !== true) throw Error('离线汇总关闭点未通过引擎命中自检 ' + JSON.stringify(modalExit.point))
+  await page.waitForFunction(offlineReportHidden, null, { timeout: 5000 })
+  await hideGuideOverlay(page)
+}
+modalExit.afterVisible = !(await page.evaluate(offlineReportHidden))
+writeFileSync(path.join(OUT, 'offline-report-exit.actual.json'), JSON.stringify(modalExit, null, 2))
+
 const before = await page.evaluate(PANEL_SNAPSHOT)
 checkTrue('装备页挂上了场景（equipPanel 节点在）', before !== null)
 check('未打开时装备页不激活（不占首屏）', before?.active, false)
@@ -191,7 +213,9 @@ const instancesList = STUB ? STUB_INSTANCES : instances.instances
 // ① 入口：真点武将行上的「装备库」
 const clicked = await clickArmory(page)
 if (clicked === 'clicked') {
-  ok('在武将行上点到了「装备库」按钮')
+  await page.waitForFunction(() => window.cc.director.getScene().getChildByName('Canvas')
+    .getChildByName('Game').getChildByName('equipPanel')?.activeInHierarchy, null, { timeout: 5000 })
+  ok('真实指针点击「装备库」后装备页激活')
 } else {
   skip(`入口点击：${clicked === 'no-button' ? '武将页当前没有行（无武将）' : '找不到武将页节点'}`
     + ' ⇒ 入口在 dev 不可达，改由编排层驱动；"可点达"这条算未验证')

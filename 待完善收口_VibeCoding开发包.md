@@ -9539,3 +9539,6 @@ TEST_EXIT=0
 
 
 | #2666 有界关卡治疗接线及严格目标反证 | 本格原子提交新增IT、父类fixture/恢复接线与DEVELOPMENT | 接线有效RED3/3至GREEN3/0，全18/0，停滞RED1/1至GREEN1/0；七日62总61通过1严格目标失败，Maven及wrapper1，零错误跳过；本轮check0 | treatment-v3/runtime-fixture-independent-review-01与seven-day-independent-review-01双独审；源码SHA d3f66bc97015f0007dbc63c80aff5c7839e2e3f4a1979b088df0de2e3564b0fa，七日15728事件46会话，原始首红不改 | day7三星0/6/9/9/10/9/10未达30；新增恢复实际0请求，time28/resources1；普通治疗费用与守恒已独审。夹具成功不替代真实七日成功恢复，无种子成对对照，不将跨轮差异归因治疗；180日新源码尚未重跑，继续合法调度核验 |
+
+
+| #2667 离线汇总真实出口及装备入口激活 | 本格原子提交probe与最小DEVELOPMENT说明，源码SHA f146f66f764c1d4086197046b6327076f232ca9dcc93c06771ac8348c45cd090 | 双相各14/0另3SKIP，两个probe native退出0，当前check0，node语法0。natural modal true至false，知道了touch-start后Armory start/end实际送达并激活空页，独审33/33 | D:/tmp/ironoath-equip-offline-probe-regression-20261206-01/independent-review-01/review.final.actual.json SHA248c4f925e463339ee7225ef062a9a1ebed45d282a5fc351a5cf514e1dca6bd9，root实看新before及entry-after，实际余额抽取200至50，无ops或响应fixture，619.006秒来自服务端登录字段 | 同类遮挡可复现，原v5现场根因仍未证。空库逐行强化灰键SKIP继续未验，natural首强及扣费待v6。wrapper realIdleSeconds含probe时间。preflight首轮锚点失败与独审首版CRLF文本hash误判均保留，后修正，完整full04与本阶段推送继续推进 |
