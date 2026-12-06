@@ -1115,6 +1115,7 @@ public class CityAppService {
         Ctx ctx = load(playerId, now);
         CityState city = ctx.city();
         city.pause(buildingId, now);
+        players.save(ctx.player());
         cities.save(playerId, city, ctx.cityVersion());
         BuildingInstance instance = city.building(buildingId);
         LOG.info("暂停升级 playerId={} building={} 剩余={}秒", playerId, buildingId,
@@ -1126,6 +1127,7 @@ public class CityAppService {
         Ctx ctx = load(playerId, now);
         CityState city = ctx.city();
         city.resume(buildingId, now);
+        players.save(ctx.player());
         cities.save(playerId, city, ctx.cityVersion());
         BuildingInstance instance = city.building(buildingId);
         LOG.info("恢复升级 playerId={} building={} 剩余={}秒", playerId, buildingId,
