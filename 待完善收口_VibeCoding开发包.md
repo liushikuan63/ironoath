@@ -9533,3 +9533,6 @@ TEST_EXIT=0
 
 
 | #2664 B09科技成长组合真接线，七日30关目标仍失败 | 新增独立七日严格IT与三fixture，默认180日和原七档保持；输出variant与窗口，DEVELOPMENT同步命令及44项实际口径 | RED3/1/0/0至GREEN3/0/0/0；新IT与原control各44/1/0/0；check.sh0，客户端1676通过及静态门通过，wechat产物SKIP未算通过 | D:/tmp/ironoath-b09-final-actionability-review-20261206-01/execution保留四相源码快照、XML与实际退出；独审221核SHA18fcb025ffd2903f41ff91655942f783eb45e157118cd9e46048d8f9568689d6；check日志SHA6449f4591aef0ede43d44c23fc6eb195b4077106bc041ec773070a5023d25a56 | 30关目标false，day7三星最高14；原对照因day7失败未跑30/90/180日。科技档真实战令2、邮件5、穿戴2、资源箱2、建造令2、招募5、研究40。RED wrapper缺退出文件用native1和新鲜XML恢复，不虚构原文件；下一步独立治疗策略回归，原生/墙钟七日未验 |
+
+
+| #2665 同SHA双CI终态 | 本格证据原子提交，绑定已推送1285185e三提交 | selfhosted及build两run实际success，verify/probes成功，selfhosted客户端1676和工具603全过；监视502及日志超时照实保留 | D:/tmp/ironoath-b09-stage-push-20261206-01/ci-terminal-summary.actual.json与六份带SHA证据，远端精确1285185e38f0b436cd9ca77fbefb8f738793d1ad | 微信与网页产物静态门内部SKIPPED；托管测试数量未独立提取；此结论不覆盖未提交治疗候选及自然装备首强 |
