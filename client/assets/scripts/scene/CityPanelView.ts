@@ -1602,20 +1602,44 @@ export class CityPanelView extends Component {
       right: (x + 48 * NAMEPLATE_BASE_SCALE) * zoom + stageX,
       bottom: (y + (NAMEPLATE_Y - 15) * NAMEPLATE_BASE_SCALE) * zoom + offsetY,
       top: (y + (NAMEPLATE_Y + 13.5) * NAMEPLATE_BASE_SCALE) * zoom + offsetY })
-    // 缩小沿用稳定的舞台本地铭牌坐标。默认镜头的净区不足以保证1.2/1倍不撞教学入口，
-    // 选位时同时预留这两个缩小档，拖缩过程中仍只移动舞台而不重排铭牌。
+    // 焦点夹取只在两个阈值切换，阈值之间的舞台投影随倍率线性变化。
+    // 求四条相交不等式的共同区间，覆盖双指缩放的连续值且保留稳定本地锚点。
+    const teachingScales = [CITY_ZOOM_MIN, CITY_ZOOM_MAX]
+    for (const [extent, focus] of [[this.contentWidth, mainX], [this.contentHeight, stageY / zoom]] as const) {
+      const threshold = extent / (extent - 2 * Math.abs(focus))
+      if (threshold > CITY_ZOOM_MIN && threshold < CITY_ZOOM_MAX) teachingScales.push(threshold)
+    }
+    teachingScales.sort((a, b) => a - b)
+    const teachingViews = teachingScales.map(scale => ({ scale,
+      dx: -Math.max(-this.contentWidth * (scale - 1) / (2 * scale),
+        Math.min(this.contentWidth * (scale - 1) / (2 * scale), mainX)) * scale,
+      dy: Math.max(-this.contentHeight * (scale - 1) / 2,
+        Math.min(this.contentHeight * (scale - 1) / 2, stageY * scale / zoom)),
+    }))
     const teachingClear = (x: number, y: number): boolean => {
       const obstacle = teaching
       if (obstacle === null) return true
-      return [Math.max(CITY_ZOOM_MIN, zoom - CITY_ZOOM_STEP), CITY_ZOOM_MIN].every(scale => {
-        const dx = -Math.max(-this.contentWidth * (scale - 1) / (2 * scale),
-          Math.min(this.contentWidth * (scale - 1) / (2 * scale), mainX)) * scale
-        const dy = Math.max(-this.contentHeight * (scale - 1) / 2,
-          Math.min(this.contentHeight * (scale - 1) / 2, stageY * scale / zoom))
-        return !intersects({ left: (x - 56 * NAMEPLATE_BASE_SCALE) * scale + dx,
-          right: (x + 48 * NAMEPLATE_BASE_SCALE) * scale + dx,
-          bottom: (y + (NAMEPLATE_Y - 15) * NAMEPLATE_BASE_SCALE) * scale + dy,
-          top: (y + (NAMEPLATE_Y + 13.5) * NAMEPLATE_BASE_SCALE) * scale + dy }, obstacle)
+      const projected = teachingViews.map(view => ({
+        left: (x - 56 * NAMEPLATE_BASE_SCALE) * view.scale + view.dx,
+        right: (x + 48 * NAMEPLATE_BASE_SCALE) * view.scale + view.dx,
+        bottom: (y + (NAMEPLATE_Y - 15) * NAMEPLATE_BASE_SCALE) * view.scale + view.dy,
+        top: (y + (NAMEPLATE_Y + 13.5) * NAMEPLATE_BASE_SCALE) * view.scale + view.dy,
+      }))
+      return projected.slice(1).every((last, index) => {
+        const first = projected[index]!
+        const distances = [
+          [first.right - obstacle.left + 4, last.right - obstacle.left + 4],
+          [obstacle.right - first.left + 4, obstacle.right - last.left + 4],
+          [first.top - obstacle.bottom + 4, last.top - obstacle.bottom + 4],
+          [obstacle.top - first.bottom + 4, obstacle.top - last.bottom + 4],
+        ] as const
+        let from = 0, to = 1
+        for (const [begin, end] of distances) {
+          if (begin <= 0 && end <= 0) return true
+          if (begin <= 0) from = Math.max(from, begin / (begin - end))
+          else if (end <= 0) to = Math.min(to, begin / (begin - end))
+        }
+        return from >= to
       })
     }
     const offsets: Array<{ x: number; y: number }> = []

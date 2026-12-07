@@ -1007,8 +1007,14 @@ function projectedNameplate(city: PainterCity, tile: PainterTile): ReturnType<ty
 
 function assertHarvestClearAtEveryZoom(city: PainterCity): void {
   const button = own(city.node.getChildByName('CollectAllButton')!)
-  for (const zoom of [1.5, 1.2, 1]) {
+  const anchors = city.gridTiles.map(tile => ({ x: tile.labelAnchor.position.x, y: tile.labelAnchor.position.y }))
+  for (let step = 0; step <= 280; step++) {
+    const zoom = 1 + step / 200
     city.zoom = zoom; city.viewAdjusted = true; city.render()
+    for (const [index, tile] of city.gridTiles.entries()) {
+      assert.deepEqual({ x: tile.labelAnchor.position.x, y: tile.labelAnchor.position.y }, anchors[index],
+        `Stable local nameplate anchor at ${zoom} zoom`)
+    }
     for (const tile of city.gridTiles.filter(tile => tile.labelAnchor.active)) {
       assert.equal(overlaps(projectedNameplate(city, tile), button), false,
         `${tile.nameLabel.string} overlaps resource teaching at ${city.contentHeight} high and ${zoom} zoom`)
@@ -1016,7 +1022,7 @@ function assertHarvestClearAtEveryZoom(city: PainterCity): void {
   }
 }
 
-test('资源教学四宽常规及缩小态走真实铭牌布局，按钮不再遮住铁矿场等铭牌', () => {
+test('资源教学四宽及两种inset覆盖1至2.4连续缩放，铭牌避让且本地锚点稳定', () => {
   for (const [width, height] of [[1440, 900], [1688, 780], [960, 640], [960, 600]]) {
     for (const safeInsets of [undefined, { left: 0, right: 0, top: 0, bottom: 0 }]) {
     const city = setupPainter(height! * 960 / width!, undefined, safeInsets)
