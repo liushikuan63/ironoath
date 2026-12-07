@@ -74,6 +74,7 @@ class Node {
   private readonly components = new Map<Function, unknown>()
   private readonly events = new Map<string, () => void>()
   constructor(readonly name: string) {}
+  get activeInHierarchy(): boolean { return this.active && (this.parent?.activeInHierarchy ?? true) }
   addChild(node: Node): void { node.parent = this; this.children.push(node) }
   setSiblingIndex(index: number): void {
     if (this.parent === null) return
@@ -928,7 +929,69 @@ interface ResourceTutorialHarness {
   node: Node; harvestLearning: CityHarvestLearningResp; resourceTutor: Node | null
   onOpenHarvestQuest: (() => void) | null; onResourceTutorialVisibility: ((visible: boolean) => void) | null
   openResourceTutorial(index?: number): void
+  queueDetails: { node: Node } | null
+  onDisable(): void; onEnable(): void
 }
+function cityGuideCallback(guide: GuideHarness): { visible: (value: boolean) => void; host: { guide: GuideHarness; destroyed: boolean } } {
+  const ast = ts.createSourceFile('GameBootstrap.ts', sceneSource('GameBootstrap'), ts.ScriptTarget.ES2020, true)
+  let callback: ts.Expression | undefined
+  const scan = (node: ts.Node): void => {
+    if (ts.isBinaryExpression(node) && ts.isPropertyAccessExpression(node.left)
+      && node.left.expression.getText(ast) === 'city' && node.left.name.text === 'onResourceTutorialVisibility') callback = node.right
+    ts.forEachChild(node, scan)
+  }
+  scan(ast); assert.ok(callback, '城市弹窗必须接上实际生产可见性回调')
+  const code = ts.transpileModule('exports.callback=(function(){return (' + callback.getText(ast) + ')}).call(host)',
+    { compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS } }).outputText
+  const exports: Record<string, unknown> = {}, host = { guide, destroyed: false }
+  runInNewContext(code, { exports, host })
+  return { visible: exports.callback as (value: boolean) => void, host }
+}
+test('城市自带遮罩的弹窗通过生产回调让出整层Guide，关闭及销毁不抢其他弹层', () => {
+  const { guide, restoreHeld } = setup()
+  const { visible, host } = cityGuideCallback(guide)
+  visible(true)
+  assert.equal(guide.node.active, false, '不能仅收气泡并留下GuideMask抢城市模态的触摸')
+  assert.equal(guide.blockerNodes.length, 0)
+  guide.repaint(); guide.applyProgress(1, false); restoreHeld()
+  assert.equal(guide.node.active, false, '异步回执不能抢回模态层级')
+  guide.setOverlaySuppressed('giftPopup', true)
+  visible(false)
+  assert.equal(guide.node.active, false, '城市关闭不能解除其他弹层的抑制')
+  guide.setOverlaySuppressed('giftPopup', false)
+  assert.equal(guide.node.active, true)
+  assert.ok(guide.blockerNodes.length > 0)
+  assert.equal(guide.bubble!.getChildByName('GuideStepText')!.getComponent(Label)!.string, '服务端下发正文')
+  host.destroyed = true; visible(true)
+  assert.equal(guide.node.active, true, '销毁宿主的迟到通知不得重画Guide')
+})
+test('资源教学离城释放全局Guide，回城恢复，并存Queue及其他overlay互不解除', () => {
+  const { guide } = setup(), { visible } = cityGuideCallback(guide)
+  const city = resourceTutorial(nativeArea)
+  city.onResourceTutorialVisibility = visible
+  for (const withQueue of [false, true]) {
+    city.openResourceTutorial()
+    if (withQueue) { city.queueDetails = { node: new Node('QueueDetailsPanel') } }
+    assert.equal(guide.node.active, false)
+    city.node.active = false; city.onDisable()
+    assert.equal(guide.node.active, true, '隐藏的城市教学不能压住其他页面Guide')
+    assert.equal(city.queueDetails, null)
+    assert.ok(city.resourceTutor, '离城保留教学状态以便回城恢复')
+    guide.setOverlaySuppressed('giftPopup', true)
+    city.node.active = true; city.onEnable()
+    assert.equal(guide.node.active, false)
+    ;(city.resourceTutor as Node | null)!.getChildByName('ResourceTutorialClose')!.emit('touch-end')
+    assert.equal(city.resourceTutor, null)
+    assert.equal(guide.node.active, false, '关闭教学不能解除礼包遮罩')
+    guide.setOverlaySuppressed('giftPopup', false)
+    assert.equal(guide.node.active, true)
+    city.openResourceTutorial()
+    city.openResourceTutorial(1)
+    assert.equal(guide.node.active, false, '切换资源教学继续独占输入')
+    ;(city.resourceTutor as Node | null)!.getChildByName('ResourceTutorialClose')!.emit('touch-end')
+    assert.equal(guide.node.active, true)
+  }
+})
 function resourceTutorial(area: Rect): ResourceTutorialHarness {
   const art = () => false
   const size = { width: 960, height: area.height + 84 }
@@ -979,7 +1042,7 @@ test('资源教学固定五按钮在短屏净区且任务入口走真实导航�
     dialog.getChildByName('ResourceTutorialQuest')!.emit('touch-end')
     assert.equal(current, 'quest'); assert.equal(city.resourceTutor, null); assert.deepEqual(visibility, [true, false])
     city.openResourceTutorial(1)
-    city.resourceTutor!.getChildByName('ResourceTutorialClose')!.emit('touch-end')
+    ;(city.resourceTutor as Node | null)!.getChildByName('ResourceTutorialClose')!.emit('touch-end')
     assert.equal(current, 'quest', 'return closes the dialog without sending a claim or changing panel')
     assert.equal(city.resourceTutor, null); assert.deepEqual(visibility, [true, false, true, false])
   }

@@ -9651,3 +9651,6 @@ TEST_EXIT=0
 
 
 | #2717 7dee批次门09及城市五相终态与真实触摸首红 | 本格两台账及DEVELOPMENT原子发现记录，生产输入7dee374f保持 | 完整门4344服务端及1756客户端全过0错误跳过，426鲜XML和六Maven及sweeper真实wait全0，独审513过0败；check0及新Web340文件脚本0与Cocos raw36。十runtime753过0败1跳及exit2，八完整和两PARTIAL。城市五相均0，输入无漂移且自有Job端口全回收 | D:/tmp/ironoath-final-gate-prep-20261208-09及runtime-stage-prep-20261208-09；city-fivephase-final-20261208-09有六次独立取消及root七图目视。HUD12 run1为16过1败，run6诊断实际导航触摸进入GuideMask；36pointer21 run1为16过1败及19未执行，首红Grid15未记录事件但选择窗实际打开 | 本批仍未推。HUD六档和36格均未通过，不把状态未穿透等同scrim验收。城市当前只收气泡仍保留GuideMask；第七资源fixture遭刷新替换、Grid冒泡观察器遭生产重绑的量具边界继续定位。完整门09及独审不重跑，修复后只刷新受影响前端证据。G01及B09 strict仍FAIL，科研预算0和原exit1保留；整体接地道路长阶城郭及微信原生未验 |
+
+
+| #2718 城市自有模态让出Guide整层并随离城恢复 | 本格接线及生命周期回归原子提交，五路径源码声明与测试 | 首红Guide71中1失败及生命周期72中1失败均为指定断言；最终Guide和城市115全过，三类型编译0，完整客户端1758全过0失败跳过。局部HUD fixture36及36格观察fixture16全过 | tmp/hud12-batch2717保存red与lifecycle-red02及final和final02回执；tmp/hud12-final2718与tmp/city36-final2718保留量具修订；监督独审iron-overlay-acceptance-audit指出跨页反例已纳入 | 城市自带遮罩时以独立cityModal键让出整层；隐藏城市释放，回城按保留教学恢复；其他overlay、HELD及销毁迟到回执保持边界。修复新Web和六档HUD及36真实pointer尚未运行，不冒用7dee冻结输入；36隐藏Guide证据不能代表引导开启输入。原首红及strict失败、科研零预算保留，本格不重跑门09及城市五相和十runtime |

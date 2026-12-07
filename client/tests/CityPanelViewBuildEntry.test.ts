@@ -49,6 +49,7 @@ class Node {
   active = true; layer = 1; parent: Node | null = null; position = new Vec3(); scale = new Vec3(1, 1, 1); readonly children: Node[] = []
   private readonly components = new Map<unknown, unknown>(); private readonly events = new Map<string, (event?: unknown) => void>()
   constructor(readonly name: string) {}
+  get activeInHierarchy(): boolean { return this.active && (this.parent?.activeInHierarchy ?? true) }
   addChild(node: Node): void { node.parent = this; this.children.push(node) }
   setPosition(value: Vec3): void { this.position = value }
   setScale(value: Vec3): void { this.scale = value }

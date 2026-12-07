@@ -509,8 +509,13 @@ export class CityPanelView extends Component {
     }
   }
 
+  override onEnable(): void {
+    this.publishCityModalVisibility()
+  }
+
   override onDisable(): void {
     this.closeQueueDetails()
+    this.publishCityModalVisibility()
   }
 
   override onDestroy(): void {
@@ -1009,7 +1014,9 @@ export class CityPanelView extends Component {
   }
 
   private publishCityModalVisibility(): void {
-    this.onResourceTutorialVisibility?.(this.resourceTutor !== null || this.queueDetails !== null)
+    // 教学随城市隐藏并保留状态；全局引导抑制只跟随可见的城市，回城再恢复。
+    this.onResourceTutorialVisibility?.(this.node.activeInHierarchy
+      && (this.resourceTutor !== null || this.queueDetails !== null))
   }
 
   private closeQueueDetails(): void {

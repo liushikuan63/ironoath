@@ -1595,7 +1595,13 @@ export class GameBootstrap extends Component {
       out.cityCollect = resp => city.attachCollect(resp)
       out.cityHarvestLearning = resp => city.attachHarvestLearning(resp)
       city.onOpenHarvestQuest = () => this.nav?.show('quest')
-      city.onResourceTutorialVisibility = visible => this.guide?.setBubbleSuppressed('city', visible)
+      city.onResourceTutorialVisibility = visible => {
+        if (!this.destroyed && this.guide?.isValid) {
+          // 城市弹窗自带全屏遮罩，GuideMask 也须让出触摸；独立键保留其他弹层的抑制。
+          this.guide.setBubbleSuppressed('city', visible)
+          this.guide.setOverlaySuppressed('cityModal', visible)
+        }
+      }
       city.onUpgrade = (configId: string, gridX?: number, gridY?: number) => {
         void this.root?.upgradeBuilding(configId, gridX ?? null, gridY ?? null)
       }

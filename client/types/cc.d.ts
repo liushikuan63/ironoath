@@ -102,6 +102,8 @@ declare module 'cc' {
     constructor(name?: string)
     name: string
     active: boolean
+    /** 引擎只读状态，包含祖先节点的激活条件。 */
+    readonly activeInHierarchy: boolean
     /** 2D 节点绕 Z 轴旋转角度；城墙上沿需要轻微斜置。 */
     angle: number
     parent: Node | null
