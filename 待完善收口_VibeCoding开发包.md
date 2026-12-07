@@ -9610,3 +9610,5 @@ TEST_EXIT=0
 | #2696 结算历史最好重复前缀修复 | 本格StagePanelView及既有Layout测试和两台账原子提交 | 实际attachChallenge新增3例先6总3过3红，修复后StagePanel和Layout合计35全过0跳过，headless及testcheck退出0 | D:/tmp/ironoath-stage-summary-copy-actual-20261207-06；原截图与外置候选来源保留 | 新Web真实结算截图待验，不把节点桩文字验收等同真实绘制；保持原自然尝试3次预算和严格七日目标边界 |
 
 | #2697 装备灰键列表刷新及自然05单缺项后验收 | 本格verify-equip-runtime、DEVELOPMENT和两台账原子提交 | root离线14全过、syntax0、候选SHAa2d47b7f匹配。单次灰键原FAIL保留，独审PASS_INDEPENDENT_POST_AUDIT，pointer完整且生产handlerfalse、零强化、装备及队列不变、铁净扣0，10恶化反例全拒绝 | D:/tmp/ironoath-equip-refresh-actual-20261207-06；自然05supplement灰键audit SHA506499c2，root实看两种新SHA截图 | 原runner零WS限制过严，未改原claim及manifest及summary、未重跑。原自然attempt3总体PARTIAL不抹除，帧载荷及生产鉴权及微信原生仍未验；新量具下一runtime再验 |
+
+| #2698 满城无遮挡状态量具修正 | 本格verify-city-zoom-runtime、DEVELOPMENT和两台账原子提交 | 原真实15栋快照有效RED1，新量具直接执行函数及分支离线15全过0跳过、syntax0；边缘1px及等级单遮挡和生产缺行及投影缺失等反例拒绝 | D:/tmp/ironoath-city-unobstructed-actual-20261207-06/result.actual.json；外置city-zoom-unobstructed-prep-20261207-05保留原失败 | 新HUD五相四宽和真实负控待跑。04仅partial/default已执行，crown未跑；原移动负控及天然遮挡同点分支逐字保留。城市顶栏小字仍作为待处理观察，不用离线绿替代视觉 |

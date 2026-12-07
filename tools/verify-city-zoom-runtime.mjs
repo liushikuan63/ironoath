@@ -922,7 +922,7 @@ report('缩到 1 倍时舞台回到居中（不露底图外的深色底）',
   Math.abs(zoomedOut.stageX) <= 1 && Math.abs(zoomedOut.stageY) <= 1,
   `stage=(${zoomedOut.stageX}, ${zoomedOut.stageY})`)
 await captureScreenshot({ path: path.join(OUT, 'city-zoom-full.png') })
-// 满城真实号必须有资源板后方的目标，用原名称点击验证收起后的玩家出口。
+// 实测存在天然遮挡时验证同点收起出口；无遮挡时仍验证完整生产铭牌与真实资源板。
 const plateBox = zoomedOut.hud.resourcePlate?.box
 // 体力资源行本身有合法点击入口；使用服务端资源顺序排除该行，量具只验证资源板的拦截。
 const staminaIndexes = await page.evaluate(() => {
@@ -940,7 +940,6 @@ const resourceCoveredTarget = plateBox && zoomedOut.buildings.find(building => b
     || building.nameBox.x > box.x + box.width / 2 + 2
     || building.nameBox.y < box.y - box.height / 2 - 2
     || building.nameBox.y > box.y + box.height / 2 + 2))
-if (EXPECT_BUILDINGS >= 15) report('满城资源覆盖出口前置：实际资源板后方有真实已建建筑铭牌', !!resourceCoveredTarget)
 if (resourceCoveredTarget) {
   const readInputModals = () => page.evaluate(() => {
     const names = []
@@ -995,7 +994,14 @@ if (resourceCoveredTarget) {
     staminaIndexes, staminaBoxes, expandedBefore: zoomedOut, expandedPointer, expandedAfter, expandedModalsBefore, expandedModalsAfter,
     hidden, hiddenPoint, clicked, selected, restored })
 } else {
-  resourceControlEvidence.push({ phase: '全城资源板后方真实建筑出口', notExecuted: '本号不存在资源板后且避开体力入口的未选中已建建筑铭牌', expectedBuildings: EXPECT_BUILDINGS })
+  const failures = [...captionOrderFailures(zoomedOut), ...resourceStateFailures(zoomedOut, true),
+    ...resourceCaptionFailures(zoomedOut)]
+  if (zoomedOut.buildings.length < EXPECT_BUILDINGS) failures.push('全城资源无遮挡门：真实建筑数量不足本轮验收前提')
+  if (zoomedOut.hud.resourcePlate?.backgroundMetadata !== true || !validBox(plateBox)
+    || !validBox(zoomedOut.screenViewport)) failures.push('全城资源无遮挡门：资源板或实际画布投影缺失')
+  report('全城资源展开时全部生产铭牌无资源板覆盖', failures.length === 0, failures.join('；'))
+  resourceControlEvidence.push({ phase: '全城资源板后方真实建筑出口', mode: 'UNOBSTRUCTED',
+    snapshot: zoomedOut, failures, expectedBuildings: EXPECT_BUILDINGS, staminaIndexes, staminaBoxes })
 }
 
 // ---------- 第 3 相：玩家动过镜头之后，数据刷新不许抢回去 ----------
