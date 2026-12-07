@@ -286,7 +286,7 @@ export class PanelNav extends Component {
 
   // ---------- 导航条 ----------
 
-  private buildBar(): void {
+  private buildBar(beforeBar: Node | null = null, beforeMoreLayer: Node | null = null): void {
     const size = view.getVisibleSize()
     this.visibleWidth = size.width
     this.visibleHeight = size.height
@@ -296,6 +296,7 @@ export class PanelNav extends Component {
     const bar = new Node('NavBar')
     bar.layer = this.node.layer
     this.node.addChild(bar)
+    if (beforeBar !== null) bar.setSiblingIndex(this.node.children.indexOf(beforeBar))
     bar.setPosition(new Vec3((safe.left - safe.right) / 2,
       -size.height / 2 + safe.bottom + BAR_HEIGHT / 2 + 8, 0))
     bar.addComponent(UITransform).setContentSize(new Size(width, BAR_HEIGHT))
@@ -318,7 +319,7 @@ export class PanelNav extends Component {
     })
     this.createCell(bar, MORE_KEY, MORE_LABEL,
       -width / 2 + columnWidth * (BAR_PANELS.length + 0.5), 0, columnWidth - 6)
-    this.buildMoreLayer(width)
+    this.buildMoreLayer(width, beforeMoreLayer)
     this.highlight()
   }
 
@@ -377,7 +378,7 @@ export class PanelNav extends Component {
    * <p>**为什么背板不盖住导航条那一条**：盖上去会让"开着抽屉直接换一格"变成
    * "先点空白收起、再点那一格"，原本一下的事变成两下。
    */
-  private buildMoreLayer(barWidth: number): void {
+  private buildMoreLayer(barWidth: number, beforeLayer: Node | null = null): void {
     const size = view.getVisibleSize()
     const safe = this.safeInsets
     const cellHeight = BAR_HEIGHT - 8
@@ -389,6 +390,7 @@ export class PanelNav extends Component {
     const layer = new Node('NavMoreLayer')
     layer.layer = this.node.layer
     this.node.addChild(layer)
+    if (beforeLayer !== null) layer.setSiblingIndex(this.node.children.indexOf(beforeLayer))
     layer.addComponent(UITransform).setContentSize(new Size(size.width, size.height))
     // 关着就整层不激活：既不画也不吃触摸（背板是全屏的，激活着会把面板的点击全吞掉）
     layer.active = false
@@ -515,14 +517,17 @@ export class PanelNav extends Component {
       node.getComponent(UITransform)?.setContentSize(new Size(size.width, size.height))
     }
     const open = this.moreOpen
-    this.node.getChildByName('NavBar')?.destroy()
-    this.moreLayer?.destroy()
+    const oldBar = this.node.getChildByName('NavBar')
+    const oldMoreLayer = this.moreLayer
     this.moreLayer = null
     this.buttonNodes.clear()
     this.buttonLabels.clear()
     this.navDots.clear()
     this.cellWidths.clear()
-    this.buildBar()
+    // 旧节点作插入锚点，重建后再销毁，保留导航与后创建弹窗之间的层序。
+    this.buildBar(oldBar, oldMoreLayer)
+    oldBar?.destroy()
+    oldMoreLayer?.destroy()
     this.setMoreOpen(open)
     this.refreshNavDots()
   }

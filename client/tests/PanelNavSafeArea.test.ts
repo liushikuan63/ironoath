@@ -31,6 +31,7 @@ class Node {
   layer = 0
   active = true
   destroyed = false
+  deferDestroy = false
   position = new Vec3()
   parent: Node | null = null
   readonly children: Node[] = []
@@ -38,6 +39,19 @@ class Node {
   private readonly handlers = new Map<string, () => void>()
   constructor(readonly name: string) {}
   addChild(child: Node): void { child.parent = this; this.children.push(child) }
+  getSiblingIndex(): number { return this.parent?.children.indexOf(this) ?? 0 }
+  setSiblingIndex(index: number): void {
+    const siblings = this.parent?.children
+    if (siblings === undefined) return
+    index = index >= 0 ? index : siblings.length + index
+    siblings.splice(siblings.indexOf(this), 1)
+    if (index < siblings.length) siblings.splice(index, 0, this)
+    else siblings.push(this)
+  }
+  removeFromParent(): void {
+    this.parent?.children.splice(this.parent.children.indexOf(this), 1)
+    this.parent = null
+  }
   setPosition(value: Vec3): void { this.position = value }
   addComponent<T>(type: new () => T): T {
     const instance = new type()
@@ -50,7 +64,8 @@ class Node {
   emit(type: string): void { this.handlers.get(type)?.() }
   destroy(): void {
     this.destroyed = true
-    if (this.parent !== null) this.parent.children.splice(this.parent.children.indexOf(this), 1)
+    this.active = false
+    if (!this.deferDestroy) this.removeFromParent()
   }
 }
 interface Harness {
@@ -97,6 +112,7 @@ const runtime = ts.transpileModule(`${constants.join('\n')}
 
 function harness(width: number, height: number, initialInsets: Insets): {
   nav: Harness, setInsets: (value: Insets) => void, cells: Array<{ parent: Node, key: string, caption: string }>,
+  setSize: (nextWidth: number, nextHeight: number) => void,
 } {
   let insets = initialInsets
   const cells: Array<{ parent: Node, key: string, caption: string }> = []
@@ -119,8 +135,10 @@ function harness(width: number, height: number, initialInsets: Insets): {
     highlight: () => {}, refreshNavDots: () => {},
     setMoreOpen: (open: boolean) => { nav.moreOpen = open; if (nav.moreLayer !== null) nav.moreLayer.active = open },
   })
+  nav.node.addChild(city)
   nav.buildBar()
-  return { nav, cells, setInsets: value => { insets = value } }
+  return { nav, cells, setInsets: value => { insets = value },
+    setSize: (nextWidth, nextHeight) => { width = nextWidth; height = nextHeight } }
 }
 const zero = { left: 0, right: 0, top: 0, bottom: 0 }
 const native = { left: 53.45971563981042, right: 53.45971563981042, top: 0, bottom: 23.886255924170617 }
@@ -201,4 +219,75 @@ test('尺寸和安全区都不变时不重建；未知面板的内容区仍为�
   assert.equal(get(nav.node, 'NavBar'), bar)
   assert.equal(nav.contentRectFor(null), null)
   assert.equal(nav.contentRectFor('unknown'), null)
+})
+
+/** Cocos 3.8 的 destroy 先停用节点，到当前帧渲染前才从父节点移除。 */
+function flushDestroyed(parent: Node): void {
+  for (const node of [...parent.children]) if (node.destroyed) node.removeFromParent()
+}
+
+const siblingOrders = {
+  normal: ['city', 'NavBar', 'NavMoreLayer', 'ResourceHud', 'TechPanel', 'Guide'],
+  zero: ['NavBar', 'NavMoreLayer', 'city', 'ResourceHud', 'TechPanel', 'Guide'],
+  interleaved: ['city', 'NavBar', 'ResourceHud', 'NavMoreLayer', 'TechPanel', 'Guide'],
+  reversed: ['city', 'NavMoreLayer', 'NavBar', 'ResourceHud', 'TechPanel', 'Guide'],
+}
+for (const deferred of [false, true]) {
+  for (const order of ['normal', 'zero', 'interleaved', 'reversed'] as const) {
+    test(`resize保留导航和科技覆盖层顺序：${order}，延迟销毁=${deferred}`, () => {
+      const { nav, setSize, setInsets } = harness(960, 900, zero)
+      const resource = new Node('ResourceHud'), tech = new Node('TechPanel'), guide = new Node('Guide')
+      for (const node of [resource, tech, guide]) nav.node.addChild(node)
+      if (order === 'zero') {
+        get(nav.node, 'NavBar').setSiblingIndex(0)
+        get(nav.node, 'NavMoreLayer').setSiblingIndex(1)
+      } else if (order === 'interleaved') {
+        resource.setSiblingIndex(2)
+      } else if (order === 'reversed') {
+        get(nav.node, 'NavMoreLayer').setSiblingIndex(1)
+      }
+      assert.deepEqual(nav.node.children.map(node => node.name), siblingOrders[order])
+      const otherChildren = nav.node.children.filter(node => !['NavBar', 'NavMoreLayer'].includes(node.name))
+      nav.moreOpen = order === 'interleaved'
+      for (const height of [480, 320, 900]) {
+        const oldBar = get(nav.node, 'NavBar'), oldMore = get(nav.node, 'NavMoreLayer')
+        oldBar.deferDestroy = oldMore.deferDestroy = deferred
+        setSize(960, height)
+        nav.update()
+        flushDestroyed(nav.node)
+        assert.deepEqual(nav.node.children.map(node => node.name), siblingOrders[order],
+          '导航重建不能越过原有科技面板、引导或其它Canvas子节点')
+        assert.deepEqual(nav.node.children.filter(node => !['NavBar', 'NavMoreLayer'].includes(node.name)), otherChildren)
+        assert.notEqual(get(nav.node, 'NavBar'), oldBar)
+        assert.notEqual(get(nav.node, 'NavMoreLayer'), oldMore)
+        assert.equal(oldBar.destroyed && oldMore.destroyed, true)
+        assert.equal(nav.moreLayer?.active, nav.moreOpen)
+        assert.equal(get(nav.node, 'NavBar').getSiblingIndex() < tech.getSiblingIndex(), true)
+        assert.equal(nav.panelNodes.get('city')?.getComponent(UITransform)?.height, height)
+        const bar = get(nav.node, 'NavBar')
+        nav.update()
+        assert.equal(get(nav.node, 'NavBar'), bar, '未改变尺寸时不重建')
+      }
+      const oldBar = get(nav.node, 'NavBar'), oldMore = get(nav.node, 'NavMoreLayer')
+      oldBar.deferDestroy = oldMore.deferDestroy = deferred
+      setInsets({ left: 18, right: 6, top: 0, bottom: 10 })
+      nav.update()
+      flushDestroyed(nav.node)
+      assert.deepEqual(nav.node.children.map(node => node.name), siblingOrders[order], '只变安全区也保留层序')
+      assert.deepEqual(nav.node.children.filter(node => !['NavBar', 'NavMoreLayer'].includes(node.name)), otherChildren)
+    })
+  }
+}
+
+test('旧导航节点缺失时正常重建，保留其它Canvas子节点', () => {
+  const { nav, setSize } = harness(960, 900, zero)
+  get(nav.node, 'NavBar').removeFromParent()
+  nav.moreLayer?.removeFromParent()
+  nav.moreLayer = null
+  const tech = new Node('TechPanel')
+  nav.node.addChild(tech)
+  setSize(960, 480)
+  nav.update()
+  assert.deepEqual(nav.node.children.map(node => node.name), ['city', 'TechPanel', 'NavBar', 'NavMoreLayer'])
+  assert.equal(get(nav.node, 'TechPanel'), tech)
 })
