@@ -71,7 +71,7 @@ interface CityHarness {
   contentWidth: number; contentHeight: number; safeInsets: { left: number; right: number; top: number; bottom: number }
   zoom: number; focusX: number; focusY: number; resourcesExpanded: boolean
   viewAdjusted: boolean; gridTiles: Array<{ node: Node; icon: Node; plate: anchors.ProjectedPlate }>
-  buildPicker: Picker; selectionBar: Node; selectedTitle: Label
+  buildPicker: Picker; selectionBar: Node; selectedTitle: Label; selectedStatus: Label
   onUpgrade: ((id: string, x?: number, y?: number) => void) | null
   onCollect: ((id: string | null) => void) | null
   onStamina: (() => void) | null
@@ -321,6 +321,25 @@ test('短屏/常规屏入口自身盒在净区并避开研究/升级，主题chi
     const caption = build.getChildByName('Caption')!, label = caption.getComponent(Label)!, text = own(caption)
     assert.equal(caption.parent, build); assert.equal(label.string, '建造'); assert.equal(label.enableWrapText, false); assert.ok(label.lineHeight < 40)
     assert.ok(text.left >= box.left && text.right <= box.right && text.bottom >= box.bottom && text.top <= box.top)
+  }
+})
+test('详情动作完整盒与固定缩放键留有净隙，标题状态不侵入最左动作', () => {
+  for (const height of [443.6018957345971, 600, 640]) {
+    const { city } = setup(height)
+    const zoomKeys = ['ZoomInButton', 'ZoomOutButton'].map(name => city.node.getChildByName(name)!)
+    const names = ['DetailUpgradeButton', 'DetailCollectButton', 'DetailSpeedAdButton',
+      'DetailSpeedGoldButton', 'DetailPauseButton', 'DetailResumeButton', 'DetailCancelButton']
+    for (const name of names) {
+      const box = own(action(city, name))
+      assert.ok(box.left >= -480 + city.safeInsets.left, name + ' exceeds safe left edge')
+      for (const key of zoomKeys) {
+        assert.ok(own(key).left - box.right >= 8, name + ' needs a full-box gap before ' + key.name)
+      }
+    }
+    const first = own(action(city, 'DetailUpgradeButton'))
+    for (const text of [city.selectedTitle.node, city.selectedStatus.node]) {
+      assert.ok(first.left - own(text).right >= 8, text.name + ' extends into the first action')
+    }
   }
 })
 test('缺主题仍有Graphics同入口，选中升级状态也不丢建造/取消', () => {

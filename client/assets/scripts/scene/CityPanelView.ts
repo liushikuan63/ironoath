@@ -1252,8 +1252,11 @@ export class CityPanelView extends Component {
     const left = -this.contentWidth / 2 + this.safeInsets.left + 12
     // 按钮簇整体靠右：左半给名字与状态，右半给动作，
     // 否则满屏城景下选择栏右半永远是一条空带（实测空约 45% 宽）。
-    const clusterLeft = this.contentWidth / 2 - this.safeInsets.right - 12 - 430
-    const textCap = Math.max(160, Math.min(300, clusterLeft - left - 8))
+    // 缩放键同在动作条带，按其完整左缘为取消键留8px，而非只给按钮中心留位置。
+    const zoomLeft = this.contentWidth / 2 - this.safeInsets.right - FRAME_BAND - ZOOM_BUTTON_WIDTH - 6
+    const clusterLeft = zoomLeft - 8 - ACTION_BUTTON_WIDTH / 2 - 348
+    const firstActionLeft = clusterLeft - 12 - ACTION_BUTTON_WIDTH / 2
+    const textCap = Math.max(160, Math.min(300, firstActionLeft - left - 8))
     this.selectedTitle = this.addLabel(bar, 'SelectedTitle', left, 0, COLOR_COPPER_GOLD, 17, true, textCap)
     this.selectedStatus = this.addLabel(bar, 'SelectedStatus', left, 0, COLOR_TEXT_DIM, 14, true, textCap)
     const titleHeight = this.selectedTitle.node.getComponent(UITransform)!.height
