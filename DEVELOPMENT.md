@@ -583,6 +583,8 @@ mvn -f server/pom.xml -pl game-web -am -Dtest=B09TechEarnedTreatmentIronOfflineT
 
 暂停和恢复均继续占用升级队列，也均停止该建筑产出，因此这两个动作无需另换产率。它们仍须保存 `load` 修改的玩家资源、待确认手动产出和其他建筑完成时的礼包标记，再保存城建。`CityPauseResumeSettlementPersistenceTest` 在任何后续 `list` 前直接读取副本仓储，验证版本精确增加一次及上述字段已持久化，再同钟重读防止重复入账。
 
+客户端 `AppRoot.cancelBuild` 与服务端升级判定一致，`UPGRADING` 和 `PAUSED` 均允许取消。成功后沿服务端退款回执更新提示，并刷新城市、资源与红点。`AppRoot.test` 覆盖暂停态幂等请求和刷新，未加载状态及空闲建筑继续按原校验提示。
+
 ## 装备运行时入口与登录弹层
 
 `verify-equip-runtime.mjs` 在导航前监听本次成功的 `GET /gift/popup`。生产登录先投递离线汇总，再发出礼包读取，因此探针先等待该回执并核对 `popup` 布尔字段。服务端要求弹出时，还须等真实 `giftPopup` 激活，才检查登录弹层。等待成功 HTTP 回执会接纳生产网络层在 5xx 后重试成功的读取，超时或无效业务回执仍保留为失败。

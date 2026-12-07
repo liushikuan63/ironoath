@@ -1530,9 +1530,8 @@ export class AppRoot {
   }
 
   /**
-   * 取消一格建造。按钮只在服务端说"这一格在升级"时才存在（`BuildingRow.upgrading`），
-   * 所以这里不再自己判一遍该不该让按 —— 但**列表还没到手时不能放行**，
-   * 那等于把一次读侧故障变成一次注定失败的写请求。
+   * 取消一格正在升级或已暂停的建造，与服务端 `BuildingInstance.isUpgrading` 口径一致。
+   * 列表还没到手时不能放行，避免把一次读侧故障变成一次注定失败的写请求。
    */
   cancelBuild(buildingId: string): Promise<void> {
     const row = this.cityResp?.buildings.find((b) => b.id === buildingId)
@@ -1540,7 +1539,7 @@ export class AppRoot {
       this.rejectNeeds('city', '这一格的状态还没读到，稍后再试')
       return Promise.resolve()
     }
-    if (row.status !== 'UPGRADING') {
+    if (row.status !== 'UPGRADING' && row.status !== 'PAUSED') {
       this.rejectNeeds('city', '这一格现在没有在建，不用取消')
       return Promise.resolve()
     }

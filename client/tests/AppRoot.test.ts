@@ -6423,6 +6423,36 @@ test('取消建造：一次 POST 带幂等键，返还量照服务端念', async
   assert.equal(h.http.countOf('/city/list') >= 2, true, '取消完要重拉城市列表（队列槽位空出来了）')
 })
 
+test('暂停建造可取消：发送幂等请求、转发实际退款并刷新城市资源与红点', async () => {
+  const h = harness()
+  h.http.overrides.set('/city/list', {
+    ...upgradingCity,
+    buildings: upgradingCity.buildings.map(row => row.id === 'b1'
+      ? { ...row, status: 'PAUSED', remainingSeconds: 0 }
+      : row),
+  })
+  h.http.overrides.set('/city/cancel', {
+    buildingId: 'b1', refund: [{ type: 'WOOD', amount: 187 }],
+  })
+  await h.root.start('dev-paused-cancel', '君')
+  const refreshPaths = ['/city/list', '/resource/detail', '/social/reddot']
+  const readsBefore = refreshPaths.map(path => h.http.countOf(path))
+  const errorsBefore = h.errors.length
+
+  await h.root.cancelBuild('b1')
+
+  const calls = h.http.calls.filter(c => c.path === '/city/cancel')
+  assert.equal(calls.length, 1, '已暂停的建造必须走到真实取消请求')
+  assert.equal(calls[0]?.body.buildingId, 'b1')
+  assert.ok(typeof calls[0]?.body.requestId === 'string' && calls[0].body.requestId.length > 0,
+    '暂停态取消同样需要幂等键')
+  assert.equal(h.lastCityCancel, 187, '退款照服务端回执转发')
+  assert.equal(h.attached.includes('cityCancelled'), true)
+  assert.deepEqual(refreshPaths.map(path => h.http.countOf(path)), readsBefore.map(count => count + 1),
+    '取消成功后城市、资源与红点各刷新一次')
+  assert.equal(h.errors.length, errorsBefore, '已暂停的建造取消成功后不再出现没有在建的提示')
+})
+
 test('没在建的那一格点取消：一个请求都不发，说的是"不用取消"', async () => {
   const h = harness()
   h.http.overrides.set('/city/list', upgradingCity)
