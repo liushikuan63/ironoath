@@ -9604,3 +9604,5 @@ TEST_EXIT=0
 | #2693 城市顶栏合并与铭牌几何候选 | 本格CityPanelView、既有BuildEntry回归、DEVELOPMENT和两台账原子提交；顶部共用首行、三列两行资源、舞台内稳定避让 | 旧27项中26过1失败首红保留；5/6基础比例后27全过，test编译与双project类型检查均0；四种逻辑高度按完整铭牌盒及HUD净区验证，非原生字形验收 | D:/tmp/ironoath-city-layout-feasibility-20261207-04/root-focused-scale/result.actual.json；默认字号投影名称13.75及等级12.5，几何图与候选来源保留 | 新Web与真实建筑关联仍未验，农田和箭场铭牌与主堡矩形相交为已知视觉风险，下一立即构建实图并按实际画面修复；几何SAT不记视觉通过。新量具另格，普通自然attempt3不重置预算 |
 
 | #2694 城市完整边界与两轮取消量具 | 本格verify-city-zoom-runtime及新增city-hud-edge-evidence、DEVELOPMENT和两台账原子提交；原相位及负控保留 | root离线合成38项全过，Node两文件syntax均0；四宽暂停缩放后真实恢复及升级取消，再独立循环直接取消PAUSED，两轮唯一请求且幂等键不同；实际输入与业务仍NO_RUN | D:/tmp/ironoath-hud-direct-paused-prep-20261207-04/root-helper-offline.actual.json；helper SHA80c4ae39eb525272f9cbce4f4816427e0d37514f684df3d7fa6f0e9f401b28cf | 原runner摘要只计首轮1次取消，directPausedCancel字段须独立读取。铭牌互遮为观察而非视觉通过；新Web及城市四宽五相实图待验，普通1倍和微信原生仍独立验收 |
+
+| #2695 科研队列显式保持单行 | 本格TechPanelView与既有TechPanelViewLayout及两台账原子提交 | runtime04第10相实际捕获wrap=true，新增断言有效RED为16总15过1红；局部false后16全过0跳过，headless及testcheck退出0 | D:/tmp/ironoath-tech-queue-nowrap-20261207-06；原04科研normal首红回执不改写 | 四相真实科研绘制、新Web和本批全门待验；不全局改capWidth。普通1倍长流程仍独立运行，原自然尝试预算保持 |

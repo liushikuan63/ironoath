@@ -33,6 +33,7 @@ class Label {
   static HorizontalAlign = { LEFT: 0, CENTER: 1, RIGHT: 2 }
   node!: Node
   string = ''; color: unknown; fontSize = 0; lineHeight = 0; horizontalAlign = 0
+  enableWrapText = true
 }
 class Node {
   parent: Node | null = null; active = true; position = new Vec3()
@@ -221,6 +222,7 @@ test('360高队列与加速回执同时存在时，每项可翻到且长队列�
     const card = button(tech, 'card')!
     assert.ok(close.position.y - 18 >= -card.getComponent(UITransform)!.height / 2 + PANEL_IRON_INSET.bottom)
     const labelNode = tech.node.children.find(n => n.getComponent(Label)?.string === queue)!
+    assert.equal(labelNode.getComponent(Label)!.enableWrapText, false, '长队列在限宽后仍须保持单行')
     const speed = button(tech, 'SpeedUpResearchButton')!
     assert.ok(labelNode.position.x + labelNode.getComponent(UITransform)!.width + 12 <= speed.position.x - 48)
     for (const node of tech.node.children.filter(n => n.name.startsWith('research-'))) {

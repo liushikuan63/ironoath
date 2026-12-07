@@ -207,8 +207,9 @@ export class TechPanelView extends Component {
       return y
     }
     // 单队列与动作共用一行，长科技名按真实按钮边界限宽，短屏仍留出至少一项科技。
-    capWidth(this.label(text, COLOR_HINT, 18, -CONTENT_WIDTH / 2 + PADDING, y - 10, 'left'),
+    const queueLabel = capWidth(this.label(text, COLOR_HINT, 18, -CONTENT_WIDTH / 2 + PADDING, y - 10, 'left'),
       CONTENT_WIDTH - PADDING * 2 - 208 - 12)
+    queueLabel.enableWrapText = false
     // 队列还在跑时回执画在它**下面一行** —— 抢掉队列那一行会让"还剩多久"看不见，
     // 而玩家刚用完一张加速，两件事都要看（清空只在 hide 时做）
     let consumed = 26
