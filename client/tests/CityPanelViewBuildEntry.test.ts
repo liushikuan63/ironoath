@@ -175,7 +175,8 @@ function setup(height = 443.6018957345971, themed = true, transformSource?: (sou
   city.buildPicker = new Picker(); city.buildCard(); city.render()
   return { city, commands, view, buildingSize: sceneExports.buildingIconSize as (id: string, width: number, height: number) => number }
 }
-function setupPainter(height = 600, transformSource?: (source: string) => string): PainterCity {
+function setupPainter(height = 600, transformSource?: (source: string) => string,
+                      safeInsets = { left: 53.4597156398104, right: 53.4597156398104, top: 58.0473933649289, bottom: 23.8862559241706 }): PainterCity {
   const font = exportsFor('UiFont', {})
   const sceneExports = exportsFor('CityPanelView', {
     ...anchors, PANEL_FRAME_BAND, buildingArtFootRatio, CITY_GRID_FALLBACK_SIZE,
@@ -189,7 +190,7 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
   const City = sceneExports['CityPanelView'] as new () => CityHarness
   const city = new City() as unknown as PainterCity
   city.contentWidth = 960; city.contentHeight = height; city.card = city.node
-  city.safeInsets = { left: 53.4597156398104, right: 53.4597156398104, top: 58.0473933649289, bottom: 23.8862559241706 }
+  city.safeInsets = safeInsets
   city.resp = { ...response(), buildings: [] }
   city.panel = buildCityPanel(city.resp, 0, 1000); city.selectedId = null; city.viewAdjusted = true
   city.syncPreviews = () => {}
@@ -982,4 +983,101 @@ test('负控：丢队列扩展说明、丢上限、漏刷新或提前恢复Guide
   const tutor = teachResource(early)
   tutor.getChildByName('ResourceTutorialClose')!.emit('touch-end')
   assert.throws(() => assert.equal(visible.at(-1), true), { code: 'ERR_ASSERTION' })
+})
+
+function projectedNameplate(city: PainterCity, tile: PainterTile): ReturnType<typeof own> {
+  const parts = [tile.nameplate, tile.nameLabel.node, tile.levelLabel.node].map(node => {
+    const ui = node.getComponent(UITransform)!
+    return { left: node.position.x - ui.anchorX * ui.width,
+      right: node.position.x + (1 - ui.anchorX) * ui.width,
+      bottom: node.position.y - ui.anchorY * ui.height,
+      top: node.position.y + (1 - ui.anchorY) * ui.height }
+  })
+  const local = { left: Math.min(...parts.map(box => box.left)), right: Math.max(...parts.map(box => box.right)),
+    bottom: Math.min(...parts.map(box => box.bottom)), top: Math.max(...parts.map(box => box.top)) }
+  const maxX = city.contentWidth * (city.zoom - 1) / 2, maxY = city.contentHeight * (city.zoom - 1) / 2
+  const stageX = Math.max(-maxX, Math.min(maxX, -city.focusX * city.zoom))
+  const stageY = Math.max(-maxY, Math.min(maxY, -city.focusY * city.zoom))
+  const anchor = tile.labelAnchor.position, scale = tile.labelAnchor.scale
+  return { left: (anchor.x + local.left * scale.x) * city.zoom + stageX,
+    right: (anchor.x + local.right * scale.x) * city.zoom + stageX,
+    bottom: (anchor.y + local.bottom * scale.y) * city.zoom + stageY,
+    top: (anchor.y + local.top * scale.y) * city.zoom + stageY }
+}
+
+function assertHarvestClearAtEveryZoom(city: PainterCity): void {
+  const button = own(city.node.getChildByName('CollectAllButton')!)
+  for (const zoom of [1.5, 1.2, 1]) {
+    city.zoom = zoom; city.viewAdjusted = true; city.render()
+    for (const tile of city.gridTiles.filter(tile => tile.labelAnchor.active)) {
+      assert.equal(overlaps(projectedNameplate(city, tile), button), false,
+        `${tile.nameLabel.string} overlaps resource teaching at ${city.contentHeight} high and ${zoom} zoom`)
+    }
+  }
+}
+
+test('资源教学四宽常规及缩小态走真实铭牌布局，按钮不再遮住铁矿场等铭牌', () => {
+  for (const [width, height] of [[1440, 900], [1688, 780], [960, 640], [960, 600]]) {
+    for (const safeInsets of [undefined, { left: 0, right: 0, top: 0, bottom: 0 }]) {
+    const city = setupPainter(height! * 960 / width!, undefined, safeInsets)
+    // Crown snapshot uses the production auto-placement after relocating the barracks/warehouse.
+    city.resp = { ...fifteenBuildings(), buildings: fifteenBuildings().buildings.map(row => ({ ...row,
+      ...(row.configId === 'barracks' ? { gridX: 2, gridY: 2 } : {}),
+      ...(row.configId === 'warehouse' ? { gridX: 3, gridY: 1 } : {}),
+    })) }
+    city.panel = buildCityPanel(city.resp, 0, 1000)
+    city.viewAdjusted = false; city.render()
+    assertHarvestClearAtEveryZoom(city)
+    }
+  }
+})
+
+test('资源教学入口避开Guide及其余控件，点击仍开五按钮教学并恢复Guide', () => {
+  for (const height of [900 * 960 / 1440, 780 * 960 / 1688, 640, 600]) {
+    const { city } = setup(height)
+    const button = city.node.getChildByName('CollectAllButton')!, box = own(button)
+    const safe = city.safeInsets
+    const guide = guideBubbleLayout({ x: -480 + safe.left, y: -height / 2 + safe.bottom + 60,
+      width: 960 - safe.left - safe.right, height: height - safe.top - safe.bottom - 60 },
+      960, height, 'city', { width: 420, height: 150, margin: 24, buttonWidth: 150 })
+    assert.ok(guide.y - guide.height / 2 - box.top >= 8 - 1e-7, '教学入口与Guide下缘保持8px净隙')
+    for (const node of city.node.children.filter(node => ['Header', 'Queue', 'ResourceToggleButton',
+      'ReturnMainCityButton', 'ResourcePlate', 'SelectionBar', 'TechOpenButton', 'Message',
+      'ResourceOverflow', 'ZoomInButton', 'ZoomOutButton'].includes(node.name))) {
+      assert.equal(overlaps(box, own(node)), false, '教学入口压住 ' + node.name)
+    }
+    const visible: boolean[] = []
+    city.onResourceTutorialVisibility = value => visible.push(value)
+    city.attachHarvestLearning({ resources: [{ type: 'WOOD', name: '木材', description: '服务端教学全文',
+      manualRequired: true, manuallyCollected: false, collectableBuildingId: 'bld_main_city' }],
+      collectAllUnlocked: false, unlockReason: '服务端学习条件', requiredMainLevel: 5, serverNow: 1000 })
+    button.emit('touch-start')
+    const tutor = city.resourceTutor
+    assert.ok(tutor)
+    assert.equal(visible.at(-1), true)
+    assert.equal(tutor.getChildByName('ResourceTutorialTitle')!.getComponent(Label)!.string, '木材 · 1/1')
+    const names = ['ResourceTutorialPrev', 'ResourceTutorialCollect', 'ResourceTutorialNext',
+      'ResourceTutorialQuest', 'ResourceTutorialClose']
+    const buttons = names.map(name => tutor.getChildByName(name)!)
+    assert.ok(buttons.every(node => node !== null && own(node).right > own(node).left))
+    for (const [index, node] of buttons.entries()) {
+      for (const previous of buttons.slice(0, index)) assert.equal(overlaps(own(node), own(previous)), false)
+    }
+    tutor.getChildByName('ResourceTutorialClose')!.emit('touch-end')
+    assert.equal(city.resourceTutor, null); assert.equal(visible.at(-1), false)
+    assert.deepEqual(own(button), box, '关闭教学后入口保留同一位置')
+  }
+})
+
+
+test('移除缩小档教学避让会被同一真实铭牌投影判红', () => {
+  const city = setupPainter(600, source => replaceExactlyOnce(source,
+    '        if (!teachingClear(x, y)) return []\n', '', 'zoom-out teaching reservation'))
+  city.resp = { ...fifteenBuildings(), buildings: fifteenBuildings().buildings.map(row => ({ ...row,
+    ...(row.configId === 'barracks' ? { gridX: 2, gridY: 2 } : {}),
+    ...(row.configId === 'warehouse' ? { gridX: 3, gridY: 1 } : {}),
+  })) }
+  city.panel = buildCityPanel(city.resp, 0, 1000)
+  city.viewAdjusted = false; city.render()
+  assert.throws(() => assertHarvestClearAtEveryZoom(city), /overlaps resource teaching/)
 })

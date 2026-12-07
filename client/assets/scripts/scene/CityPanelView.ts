@@ -1579,15 +1579,18 @@ export class CityPanelView extends Component {
     const intersects = (a: Box, b: Box): boolean => a.left < b.right + 4 && a.right > b.left - 4
       && a.bottom < b.top + 4 && a.top > b.bottom - 4
     const hud: Box[] = []
+    let teaching: Box | null = null
     const nodes = ['ResourcePlate', 'Header', 'Queue', 'ResourceToggleButton', 'ReturnMainCityButton',
       'CollectAllButton', 'TechOpenButton', 'SelectionBar'].map(name => this.card?.getChildByName(name))
     for (const node of nodes) {
       const box = node?.getComponent(UITransform)
       if (node == null || box == null) continue
-      hud.push({ left: node.position.x - box.anchorX * box.width,
+      const bounds = { left: node.position.x - box.anchorX * box.width,
         right: node.position.x + (1 - box.anchorX) * box.width,
         bottom: node.position.y - box.anchorY * box.height,
-        top: node.position.y + (1 - box.anchorY) * box.height })
+        top: node.position.y + (1 - box.anchorY) * box.height }
+      hud.push(bounds)
+      if (node.name === 'CollectAllButton') teaching = bounds
     }
     const viewport = { left: -this.contentWidth / 2 + 4, right: this.contentWidth / 2 - 4,
       bottom: -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT + 4,
@@ -1599,6 +1602,22 @@ export class CityPanelView extends Component {
       right: (x + 48 * NAMEPLATE_BASE_SCALE) * zoom + stageX,
       bottom: (y + (NAMEPLATE_Y - 15) * NAMEPLATE_BASE_SCALE) * zoom + offsetY,
       top: (y + (NAMEPLATE_Y + 13.5) * NAMEPLATE_BASE_SCALE) * zoom + offsetY })
+    // 缩小沿用稳定的舞台本地铭牌坐标。默认镜头的净区不足以保证1.2/1倍不撞教学入口，
+    // 选位时同时预留这两个缩小档，拖缩过程中仍只移动舞台而不重排铭牌。
+    const teachingClear = (x: number, y: number): boolean => {
+      const obstacle = teaching
+      if (obstacle === null) return true
+      return [Math.max(CITY_ZOOM_MIN, zoom - CITY_ZOOM_STEP), CITY_ZOOM_MIN].every(scale => {
+        const dx = -Math.max(-this.contentWidth * (scale - 1) / (2 * scale),
+          Math.min(this.contentWidth * (scale - 1) / (2 * scale), mainX)) * scale
+        const dy = Math.max(-this.contentHeight * (scale - 1) / 2,
+          Math.min(this.contentHeight * (scale - 1) / 2, stageY * scale / zoom))
+        return !intersects({ left: (x - 56 * NAMEPLATE_BASE_SCALE) * scale + dx,
+          right: (x + 48 * NAMEPLATE_BASE_SCALE) * scale + dx,
+          bottom: (y + (NAMEPLATE_Y - 15) * NAMEPLATE_BASE_SCALE) * scale + dy,
+          top: (y + (NAMEPLATE_Y + 13.5) * NAMEPLATE_BASE_SCALE) * scale + dy }, obstacle)
+      })
+    }
     const offsets: Array<{ x: number; y: number }> = []
     for (let y = -96; y <= 96; y += 8) {
       for (let x = -96; x <= 96; x += 8) offsets.push({ x, y })
@@ -1616,6 +1635,7 @@ export class CityPanelView extends Component {
         const box = bounds(x, y)
         if (visibleArea(box) + 1e-7 < originalArea) return []
         if (originalArea > 0 && hud.some(obstacle => intersects(box, obstacle))) return []
+        if (!teachingClear(x, y)) return []
         return [{ x, y, box }]
       })
       const horizontallyVisible = original.left >= viewport.left && original.right <= viewport.right
