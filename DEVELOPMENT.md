@@ -692,3 +692,9 @@ reference原图按固定1000×625工作视图登记，`referenceSceneSize`将登
 本格三编译0、74项focused和完整客户端1763项全部通过且0跳过，四源码输入前后SHA一致，原始首红、量具浮点与元组声明错误及所有实际退出保存在`tmp/candidate04-root2720`。新Web、受影响真实交互和新SHA画面待下一步验证，旧HUD159及36pointer36不代表此候选通过。只采用candidate04纯投影，结构总包仍REJECTED_VISUAL，不覆盖新铭牌算法或36格存档身份；接地、林岩岸线、道路长阶及360R8消息重叠仍在队列。
 
 上一批11笔提交已普通推送master并双路读回`73f82e73241b26855c75b83e2548797d2cc4537c`。原push CI `47899906707`为GitHub unexpected error的startup_failure，0job且拒绝rerun；唯一恢复执行`47900154091`和`47900189799`当前仍queued、jobs为空，不能判为通过、代码失败或额度问题。证据在`tmp/batch2719-delivery`。旧完整门09、513独审及原城市五相和十runtime不重复；科研零预算、G01和B09严格目标失败及八完整两PARTIAL边界不变。
+
+### 2026-12-08 04新Web验收与画面首红（#2721）
+
+本次Web绑定`48726a60bd0b5cb0324add714ca25952162243b6`，真实脚本退出0、Cocos原始36单列、340文件，构建sourceMatch及owned清理真。新冻结`tmp/frontend2720-candidate/inputs.json` SHA256 `b4d065a929af3d1452797499870f0ece84cb0710b65d303f498f2310e7d8a6a1`，服务端契约相对上批无差异，复用门09已验JAR及48完整配置。
+
+候选自身六档HUD159项和36格真实pointer全部通过，退出0，输入无漂移、自有进程及9855至9858释放。证据分别在`tmp/hud12-candidate2720-run1`和`tmp/city36-candidate2720-run1`。新SHA实际只看选定4张HUD和2张格位图，观察与SHA已存各目录`coordinator-visual-review.actual.json`，其余图未称实看。600高Guide遮住主堡右上楼体，360高R8的资源不足消息与主城铭牌叠字，视觉结论仍FAIL。新cover路径下默认framing和铭牌的HUD预测需实际setup到render回归与最窄修复；旧contain桩的技术通过不覆盖此画面。整体接地林岩岸线道路长阶仍待，旧完整门和已结束的旧HUD36不重复，微信原生未验。
