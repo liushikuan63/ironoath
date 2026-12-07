@@ -43,11 +43,12 @@ class Graphics {
 }
 class Sprite {}
 class Node {
-  active = true; layer = 1; parent: Node | null = null; position = new Vec3(); readonly children: Node[] = []
+  active = true; layer = 1; parent: Node | null = null; position = new Vec3(); scale = new Vec3(1, 1, 1); readonly children: Node[] = []
   private readonly components = new Map<unknown, unknown>(); private readonly events = new Map<string, (event?: unknown) => void>()
   constructor(readonly name: string) {}
   addChild(node: Node): void { node.parent = this; this.children.push(node) }
   setPosition(value: Vec3): void { this.position = value }
+  setScale(value: Vec3): void { this.scale = value }
   addComponent<T extends object>(type: new () => T): T { const value = new type(); Object.assign(value, { node: this }); this.components.set(type, value); return value }
   getComponent<T>(type: new () => T): T | null { return this.components.get(type) as T | undefined ?? null }
   getChildByName(name: string): Node | null { return this.children.find(node => node.name === name) ?? null }
@@ -81,6 +82,7 @@ interface CityHarness {
   buildCard(): void; buildGrid(): void
   renderGrid(grid: CityGrid): void; render(): void; paintTile(): void; syncPreviews(): void
   mainCityFraming(footY: number, preferred: number, footX?: number): { size: number; stageY: number }
+  layoutNameplates(mainX: number, mainY: number, stageY: number): void
 }
 type PainterTile = CityHarness['gridTiles'][number] & {
   graphics: Graphics
@@ -98,7 +100,7 @@ function exportsFor(file: string, values: Record<string, unknown>, transformSour
   const stripped = ts.createPrinter().printFile(ts.factory.updateSourceFile(ast, ast.statements.filter(s => !ts.isImportDeclaration(s))))
   const code = ts.transpileModule(stripped, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, experimentalDecorators: true } }).outputText
   const exports: Record<string, unknown> = {}
-  runInNewContext(code + (file === 'CityPanelView' ? '\nexports.buildingIconSize = buildingIconSize;' : ''), { exports, _decorator: { ccclass: () => (klass: unknown) => klass }, Node, Component, Color, Vec3, Size, UITransform, Label, Graphics, Sprite, NodePool, ...values })
+  runInNewContext(code + (file === 'CityPanelView' ? '\nexports.buildingIconSize = buildingIconSize; exports.nameplateBaseScale = NAMEPLATE_BASE_SCALE;' : ''), { exports, _decorator: { ccclass: () => (klass: unknown) => klass }, Node, Component, Color, Vec3, Size, UITransform, Label, Graphics, Sprite, NodePool, ...values })
   return exports
 }
 function response(): CityListResp {
@@ -120,7 +122,7 @@ function setup(height = 443.6018957345971, themed = true): { city: CityHarness; 
   city.safeInsets = { left: 53.4597156398104, right: 53.4597156398104, top: 58.0473933649289, bottom: 23.8862559241706 }
   city.resp = response(); city.panel = buildCityPanel(city.resp, 0, 1000); city.selectedId = 'bld_main_city'; city.viewAdjusted = true
   // Asset painting is outside this event regression; real render/grid/selection are still invoked.
-  city.paintTile = () => {}; city.syncPreviews = () => {}
+  city.paintTile = () => {}; city.syncPreviews = () => {}; city.layoutNameplates = () => {}
   city.gridTiles = anchors.projectSceneLayout(960, height, 0).plates.map(plate => { const node = new Node('Grid-' + (plate.gridY * 6 + plate.gridX)), icon = new Node('BuildingIcon'); icon.addComponent(UITransform).setContentSize(new Size(48, 48)); return { node, icon, plate } })
   city.buildGrid = () => {}
   city.buildPicker = new Picker(); city.buildCard(); city.render()
@@ -132,7 +134,10 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
     ...anchors, PANEL_FRAME_BAND, buildingArtFootRatio, CITY_GRID_FALLBACK_SIZE,
     buildCityGrid, buildCityPanel, buildBuildChoices, guideBubbleLayout, ...font,
     view: { getVisibleSize: () => ({ width: 960, height }) }, sys: { now: () => 1000 },
-    applyCommandButton: () => true,
+    applyCommandButton: () => true, buildingArtKey: () => 'fixture-art',
+    applyAnyIconSprite: (node: Node, _key: string, width: number, height: number) => {
+      node.getComponent(UITransform)!.setContentSize(new Size(width, height)); return true
+    },
   }, transformSource)
   const City = sceneExports['CityPanelView'] as new () => CityHarness
   const city = new City() as unknown as PainterCity
@@ -146,8 +151,19 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
     const graphics = node.addComponent(Graphics)
     const icon = new Node('BuildingIcon'); icon.addComponent(UITransform).setContentSize(new Size(48, 48))
     const labelAnchor = new Node('LabelAnchor')
+    labelAnchor.setPosition(new Vec3(plate.x, plate.y, 0))
+    const captionScale = sceneExports.nameplateBaseScale as number
+    assert.equal(captionScale, 5 / 6)
+    labelAnchor.setScale(new Vec3(captionScale, captionScale, 1))
     const nameplate = new Node('Nameplate'), nameplateGraphics = nameplate.addComponent(Graphics)
+    labelAnchor.addChild(nameplate)
+    nameplate.setPosition(new Vec3(0, -16, 0))
+    nameplate.addComponent(UITransform).setContentSize(new Size(96, 22))
     const levelLabel = new Node('LevelLabel').addComponent(Label), nameLabel = new Node('NameLabel').addComponent(Label)
+    labelAnchor.addChild(levelLabel.node); labelAnchor.addChild(nameLabel.node)
+    levelLabel.node.setPosition(new Vec3(28, -16, 0)); nameLabel.node.setPosition(new Vec3(-16, -16, 0))
+    levelLabel.node.addComponent(UITransform).setContentSize(new Size(28, 27))
+    nameLabel.node.addComponent(UITransform).setContentSize(new Size(54, 27))
     return { node, icon, plate, graphics, labelAnchor, nameplate, nameplateGraphics, levelLabel, nameLabel }
   })
   city.buildGrid = () => {}
@@ -387,6 +403,122 @@ test('字号恢复后normal-short Header/Queue/资源自身盒分开，消息避
     assert.ok(title.bottom - status.top >= 4, 'Selected title and status require an own-box gap')
     assert.ok(title.top <= bar.top && status.bottom >= bar.bottom)
   }
+})
+
+test('城市顶栏合并标题与队列，六资源保列宽且消息宽度不依赖资源板', () => {
+  for (const height of [443.6018957345971, 600, 640]) {
+    const { city } = setup(height)
+    const top = height / 2 - city.safeInsets.top
+    const header = own(city.node.getChildByName('Header')!)
+    const queue = own(city.node.getChildByName('Queue')!)
+    const plate = own(city.node.getChildByName('ResourcePlate')!)
+    assert.equal((header.top + header.bottom) / 2, (queue.top + queue.bottom) / 2,
+      'Header and queue must share the first row above the building captions')
+    assert.ok(plate.bottom >= top - 98 - 1e-7,
+      'Expanded resources must stay in the compact two-row header')
+    const resources = city.node.children.filter(node => node.name.startsWith('Resource-'))
+    assert.equal(resources.length, 6)
+    assert.equal(new Set(resources.map(node => own(node).top)).size, 2)
+    assert.ok(resources.every(node => own(node).right - own(node).left >= 100),
+      'Resource text boxes must retain at least the previous 110px column minus its 10px gutter')
+    const bottom = -height / 2 + city.safeInsets.bottom + 76
+    const guide = guideBubbleLayout({ x: -480 + city.safeInsets.left, y: bottom,
+      width: 960 - city.safeInsets.left - city.safeInsets.right,
+      height: top - bottom }, 960, height, 'city',
+    { width: 420, height: 150, margin: 24, buttonWidth: 150 })
+    assert.ok(plate.right <= guide.x - guide.width / 2 - 8)
+    for (const name of ['Message', 'ResourceOverflow']) {
+      assert.ok(own(city.node.getChildByName(name)!).right - own(city.node.getChildByName(name)!).left >= 160,
+        name + ' must retain a usable lower slot independently of the six resource columns')
+    }
+  }
+})
+
+function fifteenBuildings(): CityListResp {
+  const rows: Array<[string, string, number, number]> = [
+    ['main_city', '主城', 3, 3], ['lumber_camp', '伐木场', 0, 0], ['quarry', '采石场', 1, 0],
+    ['iron_mine', '铁矿场', 4, 0], ['farm', '农田', 2, 0], ['barracks', '兵营', 0, 1],
+    ['warehouse', '仓库', 5, 0], ['stable', '马厩', 1, 1], ['archery_range', '箭场', 4, 1],
+    ['drill_ground', '校场', 0, 2], ['siege_workshop', '攻城工坊', 5, 1], ['hospital', '医院', 1, 2],
+    ['academy', '学院', 4, 2], ['embassy', '使馆', 5, 2], ['wall', '城墙', 0, 3],
+  ]
+  return { ...response(), buildings: rows.map(([configId, name, gridX, gridY]) => ({
+    ...response().buildings[0]!, id: 'fixture_' + configId, configId, name, gridX, gridY,
+    level: configId === 'main_city' ? 16 : 1,
+  })) }
+}
+
+function assertNameplateLayout(city: PainterCity): void {
+  const zoom = 1.5, stageX = -city.focusX * zoom, stageY = -city.focusY * zoom
+  const screen = (tile: PainterTile, original = false): ReturnType<typeof own> => {
+    const position = original ? tile.plate : tile.labelAnchor.position
+    const scale = tile.labelAnchor.scale.x
+    return { left: (position.x - 56 * scale) * zoom + stageX, right: (position.x + 48 * scale) * zoom + stageX,
+      bottom: (position.y - 31 * scale) * zoom + stageY, top: (position.y - 2.5 * scale) * zoom + stageY }
+  }
+  const viewport = { left: -480 + 4, right: 480 - 4,
+    bottom: own(city.selectionBar).top + 4,
+    top: city.contentHeight / 2 - city.safeInsets.top }
+  const hud = ['ResourcePlate', 'Header', 'Queue', 'ResourceToggleButton', 'ReturnMainCityButton',
+    'CollectAllButton', 'TechOpenButton', 'SelectionBar'].map(name => own(city.node.getChildByName(name)!))
+  const area = (box: ReturnType<typeof own>): number => Math.max(0, Math.min(box.right, viewport.right) - Math.max(box.left, viewport.left))
+    * Math.max(0, Math.min(box.top, viewport.top) - Math.max(box.bottom, viewport.bottom))
+  const active = city.gridTiles.filter(tile => tile.labelAnchor.active)
+  const visible = active.filter(tile => overlaps(screen(tile, true), viewport))
+  assert.ok(visible.length >= 6, 'The real fifteen-building fixture must exercise multiple visible captions')
+  for (const tile of visible) {
+    const box = screen(tile), label = tile.nameLabel.string + ' at height ' + city.contentHeight
+    assert.ok(area(box) + 1e-7 >= area(screen(tile, true)), label + ' must retain its originally visible area')
+    assert.ok(hud.every(obstacle => !overlaps(box, obstacle)), label + ' overlaps a HUD box '
+      + JSON.stringify({ box, obstacles: hud.filter(obstacle => overlaps(box, obstacle)),
+        captions: visible.map(other => ({ name: other.nameLabel.string, original: screen(other, true), placed: screen(other) })) }))
+    assert.ok(Math.abs(tile.labelAnchor.position.x - tile.plate.x) <= 96
+      && Math.abs(tile.labelAnchor.position.y - tile.plate.y) <= 96, label + ' must stay close to its own building')
+  }
+  for (const [index, tile] of active.entries()) {
+    for (const other of active.slice(0, index)) assert.equal(overlaps(screen(tile), screen(other)), false,
+      tile.nameLabel.string + ' overlaps ' + other.nameLabel.string + ' at height ' + city.contentHeight)
+  }
+}
+
+test('十五栋真实坐标的默认铭牌避开资源板及相邻文字，移除生产避让会被判红', () => {
+  const prepare = (height: number, transformSource?: (source: string) => string): PainterCity => {
+    const city = setupPainter(height, transformSource)
+    city.resp = fifteenBuildings(); city.panel = buildCityPanel(city.resp, 0, 1000)
+    city.viewAdjusted = false; city.render()
+    return city
+  }
+  for (const height of [443.6018957345971, 540, 600, 640]) assertNameplateLayout(prepare(height))
+  const removed = prepare(443.6018957345971, source => source.replace(
+    'this.layoutNameplates(keepX, keepY, framing.stageY)', 'void framing.stageY'))
+  assert.throws(() => assertNameplateLayout(removed), /overlaps|visible area/,
+    'The real fixture must fail when the production collision pass is removed')
+})
+
+test('铭牌偏移在拖缩刷新与新增建筑后保持确定，暂停点和进度与铭牌共用绘制锚点', () => {
+  const city = setupPainter(443.6018957345971)
+  city.resp = fifteenBuildings(); city.panel = buildCityPanel(city.resp, 0, 1000)
+  city.panel = { ...city.panel, rows: city.panel.rows.map(row => ({ ...row,
+    paused: row.configId === 'wall', upgrading: row.configId === 'stable', progressText: '50%',
+  })) }
+  city.viewAdjusted = false; city.render()
+  const positions = (): number[][] => city.gridTiles.map(tile => [tile.labelAnchor.position.x, tile.labelAnchor.position.y])
+  const initial = positions()
+  city.zoom = 2.4; city.focusX = 35; city.focusY = -25; city.viewAdjusted = true
+  city.render(); city.render()
+  assert.deepEqual(positions(), initial, 'Refresh must use stable stage-local offsets independently of the user camera')
+  assert.equal(city.zoom, 2.4); assert.equal(city.focusX, 35); assert.equal(city.focusY, -25)
+  const wall = city.gridTiles.find(tile => tile.nameLabel.string === '城墙')!
+  const stable = city.gridTiles.find(tile => tile.nameLabel.string === '马厩')!
+  assert.ok(wall.nameplateGraphics.calls.some(call => call.name === 'circle' && call.args.join(',') === '-53,0,3'))
+  assert.ok(stable.nameplateGraphics.calls.some(call => call.name === 'rect' && call.args.join(',') === '-44,-15,44,2'))
+  assert.ok([wall, stable].every(tile => tile.graphics.calls.every(call => call.name !== 'rect' && call.name !== 'circle')),
+    'Status paint must move with the caption instead of staying at the building foot')
+  const full = city.panel
+  city.panel = { ...full, rows: full.rows.filter(row => row.configId !== 'wall') }; city.render()
+  assert.equal(wall.labelAnchor.active, false)
+  city.panel = full; city.render()
+  assert.deepEqual(positions(), initial, 'Newly restored building nodes must receive the same deterministic layout')
 })
 
 test('首次默认Guide真实placeBubble不覆盖完整City Header/Queue及资源教学入口自身盒', () => {

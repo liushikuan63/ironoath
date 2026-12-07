@@ -57,6 +57,7 @@ const COLOR_NAMEPLATE_IVORY = new Color(239, 232, 213, 255)
 const NAMEPLATE_WIDTH = 96
 const NAMEPLATE_HEIGHT = 22
 const NAMEPLATE_Y = -16
+const NAMEPLATE_BASE_SCALE = 5 / 6
 const LANDMARK_HUD_GAP = 4
 const HEADER_CONTROL_WIDTH = 80
 const HEADER_CONTROL_HEIGHT = 28
@@ -850,10 +851,7 @@ export class CityPanelView extends Component {
       shade.fill()
     }
 
-    const top = this.contentHeight / 2 - this.safeInsets.top - 18
-    // 居中排也要限宽：队列行最长那句会随服务端给的数变长，右端顶进右上角
-    // 「一键收割」里（origin 线 #335 实测压住 29px）—— 让位给键，长句交给 SHRINK。
-    const safeWidth = this.contentWidth - this.safeInsets.left - this.safeInsets.right
+    const top = this.contentHeight / 2 - this.safeInsets.top - 4
     const cornerX = this.contentWidth / 2 - this.safeInsets.right - FRAME_BAND - 76
     // 与实际Guide使用同一布局函数：只给右上提示留空间，不依赖引导状态，也不缩字号避让。
     // 洞的底边不影响此处上沿/水平槽位；导航和City操作条都在信息区下面。
@@ -861,21 +859,22 @@ export class CityPanelView extends Component {
     const textLeft = -this.contentWidth / 2 + this.safeInsets.left + 22
     const headerRight = Math.min(cornerX - CORNER_KEY_WIDTH / 2 - 8, guide.x - guide.width / 2 - 8)
     const headerCap = Math.max(1, headerRight - textLeft)
-    const titleCap = Math.max(1, headerCap - 2 * (HEADER_CONTROL_WIDTH + HEADER_CONTROL_GAP))
+    // 标题、队列与两入口共用第一行，避免短横屏三层信息区压住城郊铭牌。
+    const titleCap = Math.min(160, headerCap * 0.28)
+    const queueLeft = textLeft + titleCap + 8
+    const queueRight = headerRight - 2 * (HEADER_CONTROL_WIDTH + HEADER_CONTROL_GAP)
     this.headerLabel = this.addLabel(card, 'Header', textLeft, 0, COLOR_COPPER_GOLD, 22, true, titleCap)
-    const headerHeight = this.headerLabel.node.getComponent(UITransform)!.height
-    this.headerLabel.node.setPosition(new Vec3(textLeft, top - headerHeight / 2, 0))
-    this.queueLabel = this.addLabel(card, 'Queue', textLeft, 0, COLOR_TEXT, 16, true, headerCap)
-    const queueHeight = this.queueLabel.node.getComponent(UITransform)!.height
-    this.queueLabel.node.setPosition(new Vec3(textLeft, top - headerHeight - 4 - queueHeight / 2, 0))
+    const headerY = top - HEADER_CONTROL_HEIGHT / 2
+    this.headerLabel.node.setPosition(new Vec3(textLeft, headerY, 0))
+    this.queueLabel = this.addLabel(card, 'Queue', queueLeft, headerY, COLOR_TEXT, 16, true,
+      Math.max(1, queueRight - queueLeft))
 
-    // 六个资源槽排成较矮的两行，给左上建筑铭牌留出纵向净区。
-    // 三列仍占原两列的总宽，避免资源板越过主堡默认取景的水平净区。
-    const columnWidth = Math.min(110, safeWidth / 8.1)
+    // 三列两行给完整资源数字留宽，右边界仍在Guide左缘之前。
     const blockLeft = -this.contentWidth / 2 + this.safeInsets.left + 14
-    let blockTop = this.queueLabel.node.position.y - queueHeight / 2 - 4
+    const blockTop = top - HEADER_CONTROL_HEIGHT - 2
     const rows = 2
     const columns = 3
+    const columnWidth = Math.min(110, (headerRight - blockLeft - 12) / columns)
     const blockWidth = columnWidth * columns + 12
     // 整块资源区要一块实底：顶部渐变到第二行已经淡得托不住字
     // （实测「木材 5000/20000」糊在亮山脊上读不出），六行字的对比度
@@ -899,16 +898,8 @@ export class CityPanelView extends Component {
       }
     }
     const rowHeight = Math.max(...labels.map(({ label }) => label.node.getComponent(UITransform)!.height))
-    const rowStep = rowHeight + 4
-    const blockHeight = rowStep * rows + 12
-    // 短屏恢复字号后，信息区按实际盒高上移，保留研究/建造入口之上的净隙。
-    const toolbarTop = -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT + 34
-    const shift = Math.min(Math.max(0, toolbarTop + 4 - (blockTop - blockHeight)), 18)
-    if (shift > 0) {
-      this.headerLabel.node.setPosition(new Vec3(textLeft, this.headerLabel.node.position.y + shift, 0))
-      this.queueLabel.node.setPosition(new Vec3(textLeft, this.queueLabel.node.position.y + shift, 0))
-      blockTop += shift
-    }
+    const rowStep = rowHeight + 2
+    const blockHeight = rowHeight * rows + 2 * (rows - 1) + 8
     plateTransform.setContentSize(new Size(blockWidth, blockHeight))
     plate.setPosition(new Vec3(blockLeft + blockWidth / 2, blockTop - blockHeight / 2, 0))
     plateGraphics.roundRect(-blockWidth / 2, -blockHeight / 2, blockWidth, blockHeight, 6)
@@ -917,17 +908,16 @@ export class CityPanelView extends Component {
     plate.on('touch-start', (event?: EventTouch) => {
       if (event !== undefined) event.propagationStopped = true
     }, this)
-    const headerY = this.headerLabel.node.position.y
     this.resourceToggleLabel = this.createHeaderControl(card, 'ResourceToggleButton',
       headerRight - HEADER_CONTROL_WIDTH * 1.5 - HEADER_CONTROL_GAP, headerY,
       '收起资源', () => this.setResourcesExpanded(!this.resourcesExpanded))
     this.createHeaderControl(card, 'ReturnMainCityButton', headerRight - HEADER_CONTROL_WIDTH / 2,
       headerY, '回主堡', () => this.returnToMainCity())
     for (const { label, row } of labels) {
-      label.node.setPosition(new Vec3(label.node.position.x, blockTop - 8 - rowHeight / 2 - row * rowStep, 0))
+      label.node.setPosition(new Vec3(label.node.position.x, blockTop - 4 - rowHeight / 2 - row * rowStep, 0))
     }
-    // 消息落在资源板和默认主堡铭牌右侧、操作条上方，不压研究/建造入口。
-    const messageLeft = Math.max(blockLeft + blockWidth + 8, NAMEPLATE_WIDTH * CITY_ZOOM_DEFAULT / 2 + 12)
+    // 消息在默认主堡铭牌右侧；顶部资源板的列数不影响底部消息的可用宽度。
+    const messageLeft = NAMEPLATE_WIDTH * CITY_ZOOM_DEFAULT / 2 + 12
     // 紧凑横屏中教学入口与消息处于同一条净区，消息右边留出按钮和8px间隙。
     const messageRight = this.contentHeight < 600 && this.contentWidth > this.contentHeight
       ? this.contentWidth / 2 - this.safeInsets.right - FRAME_BAND - 76 - 66 - 8
@@ -940,10 +930,10 @@ export class CityPanelView extends Component {
     const zoomBox = zoom?.getComponent(UITransform)
     const overflowRight = zoom != null && zoomBox != null
       ? zoom.position.x - zoomBox.anchorX * zoomBox.width - 8 : messageRight
-    this.resourceOverflowLabel = this.addLabel(card, 'ResourceOverflow', blockLeft + blockWidth + 8, 0,
-      COLOR_TEXT_DIM, 12, true, Math.max(1, overflowRight - (blockLeft + blockWidth + 8)))
+    this.resourceOverflowLabel = this.addLabel(card, 'ResourceOverflow', messageLeft, 0,
+      COLOR_TEXT_DIM, 12, true, Math.max(1, overflowRight - messageLeft))
     const overflowHeight = this.resourceOverflowLabel.node.getComponent(UITransform)!.height
-    this.resourceOverflowLabel.node.setPosition(new Vec3(blockLeft + blockWidth + 8,
+    this.resourceOverflowLabel.node.setPosition(new Vec3(messageLeft,
       -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT - 4 - overflowHeight / 2, 0))
     this.setResourcesExpanded(this.resourcesExpanded)
   }
@@ -1034,6 +1024,7 @@ export class CityPanelView extends Component {
       labelAnchor.layer = grid.layer
       nameplates.addChild(labelAnchor)
       labelAnchor.setPosition(new Vec3(plate.x, plate.y, 0))
+      labelAnchor.setScale(new Vec3(NAMEPLATE_BASE_SCALE, NAMEPLATE_BASE_SCALE, 1))
       const labelHitBox = labelAnchor.addComponent(UITransform)
       labelHitBox.setContentSize(new Size(NAMEPLATE_WIDTH, NAMEPLATE_HEIGHT))
       // 锚点仍是建筑脚面；触摸盒仅覆盖其下的真实铭牌，不扩大到相邻楼体。
@@ -1489,9 +1480,80 @@ export class CityPanelView extends Component {
     })
     // 默认主体与铭牌都要位于顶部文字和操作栏之间；只居中楼体会吞掉窄横屏的铭牌。
     // 玩家自己缩放过或拖动过就不再抢镜头 —— 否则每次数据刷新都把人拽回主堡。
-    if (!this.viewAdjusted && !Number.isNaN(keepX)) {
+    if (!Number.isNaN(keepX)) {
       const framing = this.mainCityFraming(keepY, keepSize, keepX)
-      this.setFocus(keepX, -framing.stageY / this.zoom)
+      if (!this.viewAdjusted) this.setFocus(keepX, -framing.stageY / this.zoom)
+      this.layoutNameplates(keepX, keepY, framing.stageY)
+    }
+  }
+
+  /** 用默认镜头的局部坐标稳定避让，拖缩和秒级刷新不会把铭牌钉回屏幕。 */
+  private layoutNameplates(mainX: number, mainY: number, stageY: number): void {
+    const zoom = CITY_ZOOM_DEFAULT
+    const maxFocusX = this.contentWidth * (zoom - 1) / (2 * zoom)
+    const stageX = -Math.max(-maxFocusX, Math.min(maxFocusX, mainX)) * zoom
+    const maxStageY = this.contentHeight * (zoom - 1) / 2
+    const offsetY = Math.max(-maxStageY, Math.min(maxStageY, stageY))
+    type Box = { left: number; right: number; bottom: number; top: number }
+    const intersects = (a: Box, b: Box): boolean => a.left < b.right + 4 && a.right > b.left - 4
+      && a.bottom < b.top + 4 && a.top > b.bottom - 4
+    const hud: Box[] = []
+    const nodes = ['ResourcePlate', 'Header', 'Queue', 'ResourceToggleButton', 'ReturnMainCityButton',
+      'CollectAllButton', 'TechOpenButton', 'SelectionBar'].map(name => this.card?.getChildByName(name))
+    for (const node of nodes) {
+      const box = node?.getComponent(UITransform)
+      if (node == null || box == null) continue
+      hud.push({ left: node.position.x - box.anchorX * box.width,
+        right: node.position.x + (1 - box.anchorX) * box.width,
+        bottom: node.position.y - box.anchorY * box.height,
+        top: node.position.y + (1 - box.anchorY) * box.height })
+    }
+    const viewport = { left: -this.contentWidth / 2 + 4, right: this.contentWidth / 2 - 4,
+      bottom: -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT + 4,
+      top: this.contentHeight / 2 - this.safeInsets.top }
+    const visibleArea = (box: Box): number => Math.max(0, Math.min(box.right, viewport.right) - Math.max(box.left, viewport.left))
+      * Math.max(0, Math.min(box.top, viewport.top) - Math.max(box.bottom, viewport.bottom))
+    // 包含27高字盒、左侧暂停点和框下进度条，所有状态与文字使用同一个锚点。
+    const bounds = (x: number, y: number): Box => ({ left: (x - 56 * NAMEPLATE_BASE_SCALE) * zoom + stageX,
+      right: (x + 48 * NAMEPLATE_BASE_SCALE) * zoom + stageX,
+      bottom: (y + (NAMEPLATE_Y - 15) * NAMEPLATE_BASE_SCALE) * zoom + offsetY,
+      top: (y + (NAMEPLATE_Y + 13.5) * NAMEPLATE_BASE_SCALE) * zoom + offsetY })
+    const offsets: Array<{ x: number; y: number }> = []
+    for (let y = -96; y <= 96; y += 8) {
+      for (let x = -96; x <= 96; x += 8) offsets.push({ x, y })
+    }
+    offsets.sort((a, b) => a.x * a.x + a.y * a.y - b.x * b.x - b.y * b.y
+      || Math.abs(a.x) - Math.abs(b.x) || b.y - a.y || a.x - b.x)
+    const placed: Box[] = []
+    const isMain = (tile: GridTileRefs): boolean => Math.abs(tile.plate.x - mainX) < 1e-7
+      && Math.abs(tile.plate.y - mainY) < 1e-7
+    const tiles = this.gridTiles.filter(tile => tile.labelAnchor.active).map(tile => {
+      const original = bounds(tile.plate.x, tile.plate.y)
+      const originalArea = visibleArea(original)
+      const candidates = (isMain(tile) ? [{ x: 0, y: 0 }] : offsets).flatMap(offset => {
+        const x = tile.plate.x + offset.x, y = tile.plate.y + offset.y
+        const box = bounds(x, y)
+        if (visibleArea(box) + 1e-7 < originalArea) return []
+        if (originalArea > 0 && hud.some(obstacle => intersects(box, obstacle))) return []
+        return [{ x, y, box }]
+      })
+      const horizontallyVisible = original.left >= viewport.left && original.right <= viewport.right
+      return { tile, original, candidates, priority: originalArea > 0 && horizontallyVisible }
+    }).sort((a, b) => Number(isMain(b.tile)) - Number(isMain(a.tile))
+      || Number(b.priority) - Number(a.priority)
+      // 先安放可用位置少的铭牌，避免邻楼抢占资源板下唯一的近邻空位。
+      || a.candidates.length - b.candidates.length
+      || a.tile.plate.x - b.tile.plate.x || b.tile.plate.y - a.tile.plate.y)
+    for (const [index, { tile, original, candidates }] of tiles.entries()) {
+      // 操作栏后或镜头外的铭牌保持就近，不能为了全塞进默认视口而脱离建筑。
+      const available = candidates.filter(candidate => placed.every(box => !intersects(candidate.box, box)))
+      const remaining = tiles.slice(index + 1).map(next => next.candidates.filter(candidate =>
+        placed.every(box => !intersects(candidate.box, box)))).filter(options => options.length > 0)
+      // 优先保留邻楼至少一个位置，医院不能先占住采石场仅有的近邻净区。
+      const chosen = available.find(candidate => remaining.every(options =>
+        options.some(next => !intersects(candidate.box, next.box)))) ?? available[0]
+      tile.labelAnchor.setPosition(new Vec3(chosen?.x ?? tile.plate.x, chosen?.y ?? tile.plate.y, 0))
+      placed.push(chosen?.box ?? original)
     }
   }
 
@@ -1521,7 +1583,8 @@ export class CityPanelView extends Component {
     const zoom = CITY_ZOOM_DEFAULT
     const footRatio = buildingArtFootRatio('main_city')
     const fit = () => fitSceneLandmark(this.contentHeight, zoom, footY, preferredSize, footRatio,
-      { bottom: NAMEPLATE_Y - captionHalfHeight, top: NAMEPLATE_Y + captionHalfHeight },
+      { bottom: NAMEPLATE_Y - Math.max(captionHalfHeight, NAMEPLATE_HEIGHT / 2 + 4),
+        top: NAMEPLATE_Y + captionHalfHeight },
       { bottom: bottom + LANDMARK_HUD_GAP, top: top - LANDMARK_HUD_GAP })
     let framing = fit()
     // 仅默认取景避让右上Guide；用户拖动和缩放仍沿用原舞台范围，不反向修正其镜头。
@@ -1643,8 +1706,8 @@ export class CityPanelView extends Component {
       ? this.mainCityFraming(tile.plate.y, preferredSide, tile.plate.x).size : preferredSide
     // 实体脚面来自最终素材的 alpha 下缘；节点原点仍是命中与深度排序使用的真实基座。
     tile.icon.getComponent(UITransform)?.setAnchorPoint(0.5, buildingArtFootRatio(row.configId))
-    // 铭牌、文字与状态条都使用格子的本地坐标，完整继承 CityStage 的平移和缩放。
-    // 不再逆缩放字或把屋顶旁的等级位置乘 1/zoom，避免放大后文字与楼体各走一把尺。
+    // 铭牌、文字与状态条使用同一固定基础比例，仍随 CityStage 一起拖动与缩放。
+    // 不按玩家当前 zoom 反向改比例，避免秒级刷新时铭牌尺寸或位置跳动。
     // **未建成的楼不画**：取消首次放置之后，实例会留在 Lv0 + 空闲（服务端没有"移除建筑"的口子），
     // 那种格子如果照画正稿，玩家会看到一栋自己从没建成的楼（2026-09-22 取消功能上线后实测到）。
     // 口径与 build-many 那条判据一致：升级中 / 已暂停 / 待收割 / 已建成 才算这格有楼。
@@ -1704,9 +1767,9 @@ export class CityPanelView extends Component {
 
     // 暂停保持琥珀点的状态语言，位置在铭牌外侧，不遮楼体与建筑名。
     if (row.paused) {
-      graphics.fillColor = COLOR_WARNING
-      graphics.circle(-NAMEPLATE_WIDTH / 2 - 5, NAMEPLATE_Y, 3)
-      graphics.fill()
+      nameplateGraphics.fillColor = COLOR_WARNING
+      nameplateGraphics.circle(-NAMEPLATE_WIDTH / 2 - 5, 0, 3)
+      nameplateGraphics.fill()
     }
 
     const displayName = typeof row.name === 'string' ? row.name.trim() : ''
@@ -1736,12 +1799,12 @@ export class CityPanelView extends Component {
     if (row.upgrading) {
       const ratio = row.collectable ? 1 : Math.min(1, Math.max(0, Number.parseInt(row.progressText ?? '0', 10) / 100))
       const barWidth = NAMEPLATE_WIDTH - 8
-      graphics.fillColor = COLOR_PANEL
-      graphics.rect(-barWidth / 2, NAMEPLATE_Y - NAMEPLATE_HEIGHT / 2 - 4, barWidth, 2)
-      graphics.fill()
-      graphics.fillColor = row.collectable ? COLOR_GOOD : COLOR_COPPER_GOLD
-      graphics.rect(-barWidth / 2, NAMEPLATE_Y - NAMEPLATE_HEIGHT / 2 - 4, barWidth * ratio, 2)
-      graphics.fill()
+      nameplateGraphics.fillColor = COLOR_PANEL
+      nameplateGraphics.rect(-barWidth / 2, -NAMEPLATE_HEIGHT / 2 - 4, barWidth, 2)
+      nameplateGraphics.fill()
+      nameplateGraphics.fillColor = row.collectable ? COLOR_GOOD : COLOR_COPPER_GOLD
+      nameplateGraphics.rect(-barWidth / 2, -NAMEPLATE_HEIGHT / 2 - 4, barWidth * ratio, 2)
+      nameplateGraphics.fill()
     }
   }
 
