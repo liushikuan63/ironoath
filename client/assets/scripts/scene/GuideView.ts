@@ -76,6 +76,7 @@ export class GuideView extends Component {
   private bubble: Node | null = null
   private bubbleText: Label | null = null
   private bubblePosition: Label | null = null
+  private inlinePosition = false
   private nextButton: Node | null = null
   private nextCaption: Label | null = null
   private skipButton: Node | null = null
@@ -147,9 +148,12 @@ export class GuideView extends Component {
 
     if (this.bubbleText !== null) {
       this.bubbleText.string = frame.step.text
+      this.bubbleText.color = COLOR_TEXT
     }
     if (this.bubblePosition !== null) {
-      this.bubblePosition.string = '第 ' + frame.position.index + ' / ' + frame.position.total + ' 步'
+      this.bubblePosition.string = this.inlinePosition
+        ? frame.position.index + '/' + frame.position.total
+        : '第 ' + frame.position.index + ' / ' + frame.position.total + ' 步'
       // 颜色也要一起还原：`showHeldHint` 把它染成了暖红，只改文字不改颜色会留下一个红着的步数
       this.bubblePosition.color = COLOR_TEXT_DIM
     }
@@ -479,6 +483,7 @@ export class GuideView extends Component {
     }
     const layout = guideBubbleLayout(this.bubbleArea(hole), width, height, this.openPanelKey?.() ?? null,
       { width: 420, height: BUBBLE_HEIGHT, margin: BUBBLE_MARGIN, buttonWidth: BUTTON_WIDTH })
+    this.inlinePosition = layout.inlinePosition
     const bubble = this.bubble
     bubble.getComponent(UITransform)!.setContentSize(layout.width, layout.height)
     bubble.setPosition(new Vec3(layout.x, layout.y, 0))
@@ -494,9 +499,14 @@ export class GuideView extends Component {
       graphics.stroke()
     }
     // 对已有节点原位重排，不能只改外盒而留下旧Sprite、正文或触摸盒。
-    this.bubblePosition?.node.getComponent(UITransform)?.setContentSize(layout.innerWidth, 28)
+    this.bubblePosition?.node.getComponent(UITransform)?.setContentSize(layout.inlinePosition ? 40 : layout.innerWidth, 28)
+    this.bubblePosition?.node.setPosition(new Vec3(layout.inlinePosition ? -layout.innerWidth / 2 + 20 : 0,
+      layout.inlinePosition ? -34 : 53, 0))
     this.bubbleText?.node.getComponent(UITransform)?.setContentSize(layout.innerWidth, 62)
-    bubble.getChildByName('GuideButtons')?.getComponent(UITransform)?.setContentSize(layout.innerWidth, BUTTON_HEIGHT)
+    this.bubbleText?.node.setPosition(new Vec3(0, layout.inlinePosition ? 25 : 8, 0))
+    const buttons = bubble.getChildByName('GuideButtons')
+    buttons?.getComponent(UITransform)?.setContentSize(layout.inlinePosition ? layout.innerWidth - 48 : layout.innerWidth, BUTTON_HEIGHT)
+    buttons?.setPosition(new Vec3(layout.inlinePosition ? 24 : 0, layout.inlinePosition ? -34 : -45, 0))
     this.buttonWidth = layout.buttonWidth
     for (const button of [this.nextButton, this.skipButton]) {
       if (button === null) continue
@@ -559,7 +569,7 @@ export class GuideView extends Component {
   }
 
   /**
-   * 把"还没达成"写在步数那一行上（不动版式，几秒后由 `repaint` 还原）。
+   * 把"还没达成"写在完整文案盒里，几秒后由 `repaint` 还原。
    *
    * <p>用 `setTimeout` 而不是 `Component.scheduleOnce`：本工程锁定的 Cocos 类型里没有后者
    * （类型检查会报 TS2551）。回调里补 `isValid` 守卫，节点销毁后不再碰它。
@@ -568,8 +578,11 @@ export class GuideView extends Component {
     if (this.bubblePosition === null) {
       return
     }
-    this.bubblePosition.string = '尚未完成，请先完成当前操作'
-    this.bubblePosition.color = COLOR_HELD
+    // 短屏步数只占动作行左侧40px，完整失败提示复用正文，避免缩成不可读的小字。
+    const label = this.inlinePosition ? this.bubbleText : this.bubblePosition
+    if (label === null) return
+    label.string = '尚未完成，请先完成当前操作'
+    label.color = COLOR_HELD
     if (this.heldHintTimer !== null) {
       clearTimeout(this.heldHintTimer)
     }

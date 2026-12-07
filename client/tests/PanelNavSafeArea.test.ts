@@ -227,17 +227,18 @@ function flushDestroyed(parent: Node): void {
 }
 
 const siblingOrders = {
-  normal: ['city', 'NavBar', 'NavMoreLayer', 'ResourceHud', 'TechPanel', 'Guide'],
-  zero: ['NavBar', 'NavMoreLayer', 'city', 'ResourceHud', 'TechPanel', 'Guide'],
-  interleaved: ['city', 'NavBar', 'ResourceHud', 'NavMoreLayer', 'TechPanel', 'Guide'],
-  reversed: ['city', 'NavMoreLayer', 'NavBar', 'ResourceHud', 'TechPanel', 'Guide'],
+  normal: ['city', 'NavBar', 'NavMoreLayer', 'ResourceHud', 'TechPanel', 'QueueDetailsPanel', 'Guide'],
+  zero: ['NavBar', 'NavMoreLayer', 'city', 'ResourceHud', 'TechPanel', 'QueueDetailsPanel', 'Guide'],
+  interleaved: ['city', 'NavBar', 'ResourceHud', 'NavMoreLayer', 'TechPanel', 'QueueDetailsPanel', 'Guide'],
+  reversed: ['city', 'NavMoreLayer', 'NavBar', 'ResourceHud', 'TechPanel', 'QueueDetailsPanel', 'Guide'],
 }
 for (const deferred of [false, true]) {
   for (const order of ['normal', 'zero', 'interleaved', 'reversed'] as const) {
-    test(`resize保留导航和科技覆盖层顺序：${order}，延迟销毁=${deferred}`, () => {
+    test(`resize保留导航、科技和Queue覆盖层顺序：${order}，延迟销毁=${deferred}`, () => {
       const { nav, setSize, setInsets } = harness(960, 900, zero)
-      const resource = new Node('ResourceHud'), tech = new Node('TechPanel'), guide = new Node('Guide')
-      for (const node of [resource, tech, guide]) nav.node.addChild(node)
+      const resource = new Node('ResourceHud'), tech = new Node('TechPanel')
+      const queue = new Node('QueueDetailsPanel'), guide = new Node('Guide')
+      for (const node of [resource, tech, queue, guide]) nav.node.addChild(node)
       if (order === 'zero') {
         get(nav.node, 'NavBar').setSiblingIndex(0)
         get(nav.node, 'NavMoreLayer').setSiblingIndex(1)
@@ -263,6 +264,7 @@ for (const deferred of [false, true]) {
         assert.equal(oldBar.destroyed && oldMore.destroyed, true)
         assert.equal(nav.moreLayer?.active, nav.moreOpen)
         assert.equal(get(nav.node, 'NavBar').getSiblingIndex() < tech.getSiblingIndex(), true)
+        assert.equal(get(nav.node, 'NavBar').getSiblingIndex() < queue.getSiblingIndex(), true)
         assert.equal(nav.panelNodes.get('city')?.getComponent(UITransform)?.height, height)
         const bar = get(nav.node, 'NavBar')
         nav.update()

@@ -23,6 +23,10 @@ const requireEvidence = (condition, message) => { if (!condition) throw new Erro
 export function queueDetailsFailures(snapshot) {
   const failures = []
   if (snapshot?.found !== true || snapshot.dialog?.active !== true) return ['Queue真实弹窗缺失']
+  if (snapshot.modalCount !== 1 || snapshot.host?.matchesCityHost !== true
+      || snapshot.host?.dialogAfterNav !== true || snapshot.nav?.current !== 'city') {
+    failures.push('Queue未在城市Game宿主导航之后保持唯一活动模态')
+  }
   if (!snapshot.expected?.productionGridModule || !Number.isInteger(snapshot.expected.unplacedCount)) {
     failures.push('Queue坐标异常行缺少运行产物中的生产buildCityGrid依据')
   }
@@ -139,12 +143,22 @@ export function readCityQueueSnapshot() {
     ? gridModule.buildCityGrid(view.panel.rows, view.panel.gridSize ?? gridModule.CITY_GRID_FALLBACK_SIZE) : null
   const unplacedCount = grid?.unplaced?.length ?? null
   const stage = find(view?.node, 'CityStage')
+  const host = view?.node?.parent ?? view?.node ?? null
+  const navigation = find(host, 'NavBar')
+  const nav = bootstrap?.nav ?? scene?.getComponentInChildren('PanelNav') ?? null
   return { found: dialog !== null, documentTimeOrigin: performance.timeOrigin,
     screen: canvas ? { x: canvas.left + canvas.width / 2, y: canvas.top + canvas.height / 2,
       width: canvas.width, height: canvas.height, verified: true } : null,
     city: { selectedId: view?.selectedId ?? null, buildMode: view?.buildMode ?? null,
       zoom: view?.zoom ?? null, stageX: stage?.position.x ?? null, stageY: stage?.position.y ?? null },
-    modalCount: (view?.card?.children ?? []).filter(node => node.name === 'QueueDetailsPanel').length,
+    modalCount: (host?.children ?? []).filter(node => node.name === 'QueueDetailsPanel'
+      && node.activeInHierarchy === true).length,
+    host: { uuid: host?.uuid ?? null, name: host?.name ?? null,
+      dialogParent: dialog?.parent?.uuid ?? null, matchesCityHost: dialog !== null && dialog.parent === host,
+      dialogAfterNav: dialog !== null && navigation?.parent === host && dialog.parent === host
+        && host.children.indexOf(dialog) > host.children.indexOf(navigation) },
+    nav: { uuid: navigation?.uuid ?? null, current: nav?.current?.() ?? null,
+      box: screenBox(navigation) },
     dialog: { uuid: dialog?.uuid ?? null, active: dialog?.activeInHierarchy === true, box: screenBox(dialog) },
     scrim: { uuid: find(dialog, 'scrim')?.uuid ?? null,
       active: find(dialog, 'scrim')?.activeInHierarchy === true },
@@ -248,7 +262,7 @@ export async function runCityQueueMatrix({ page, openCity, report, captureScreen
   resolveCocosClickPoint, clickNodeViaCocos, playerId }) {
   const originalViewport = page.viewportSize()
   const evidence = { schemaVersion: 1, status: 'RUNNING', playerId, viewports: [], error: null,
-    boundary: 'Cocos web-mobile on the existing owned probe UID. Queue, scrim, close and wheel use real browser input. Refresh uses the production AppRoot entry and real HTTP. Prior openCity guide-layer hiding remains recorded. Guide claims cover the production suppression flag and bubble local activity. Screenshots require separate visual review. Native input and overflowing content absent from actual data remain unverified.' }
+    boundary: 'Cocos web-mobile on the existing owned probe UID. Queue, scrim, background navigation, close and wheel use real browser input. Refresh uses the production AppRoot entry and real HTTP. Prior openCity guide-layer hiding remains recorded. Guide claims cover the production suppression flag and bubble local activity. Screenshots require separate visual review. Native input and overflowing content absent from actual data remain unverified.' }
   const read = () => page.evaluate(readCityQueueSnapshot)
   let current = null
   try {
@@ -268,6 +282,8 @@ export async function runCityQueueMatrix({ page, openCity, report, captureScreen
         && current.before.guide.citySuppressed === false)
       const underlying = await page.evaluate(resolveCocosClickPoint, { name: 'ZoomInButton', within: 'city' })
       check('城景对照点通过引擎命中自检', underlying.verified === true, underlying)
+      current.navPoint = await page.evaluate(resolveCocosClickPoint, { name: 'Nav-army', within: 'NavBar' })
+      check('非当前导航对照点通过引擎命中自检', current.navPoint.verified === true, current.navPoint)
       current.openPoint = await clickNodeViaCocos(page, { name: 'Queue', within: 'city' })
       check('顶栏入口实际pointer打开', current.openPoint.verified === true && current.openPoint.clicked === true)
       await page.waitForFunction(() => window.cc.director.getScene()?.getComponentInChildren('CityPanelView')
@@ -293,6 +309,20 @@ export async function runCityQueueMatrix({ page, openCity, report, captureScreen
       check('真实遮罩吃掉底层城景点击', current.scrimInput.delivered
         && current.afterScrim.dialog.uuid === current.opened.dialog.uuid
         && sameCity(current.opened.city, current.afterScrim.city), current.scrimInput)
+      const navScrim = await page.evaluate(resolveCocosClickPoint, { uuid: current.opened.scrim.uuid,
+        within: 'QueueDetailsPanel', compare: [{ label: 'background-nav', x: current.navPoint.x, y: current.navPoint.y }] })
+      const navComparison = navScrim.compare?.find(row => row.label === 'background-nav')
+      check('背景导航对照点位于弹窗外并命中遮罩', navScrim.verified === true
+        && navComparison?.insideCanvas === true && navComparison[navScrim.camera] === true
+        && (current.navPoint.x < box.left - 2 || current.navPoint.x > box.right + 2
+          || current.navPoint.y < box.top - 2 || current.navPoint.y > box.bottom + 2), navScrim)
+      current.navInput = await observeTouch(page, current.opened.scrim.uuid,
+        () => page.mouse.click(current.navPoint.x, current.navPoint.y))
+      current.afterNav = await read()
+      check('真实遮罩吃掉背景导航且保持城市同弹窗', current.navInput.delivered
+        && current.afterNav.nav.current === 'city' && current.afterNav.modalCount === 1
+        && current.afterNav.dialog.uuid === current.opened.dialog.uuid
+        && sameCity(current.opened.city, current.afterNav.city), current.navInput)
 
       if (current.opened.scroll.maxY > 1) {
         current.scroll = { status: 'RUNNING', down: await pointerScroll(page, read, 1) }
@@ -329,7 +359,9 @@ export async function runCityQueueMatrix({ page, openCity, report, captureScreen
       check('返回城内实际pointer命中', current.closePoint.verified === true && current.closePoint.clicked === true)
       await page.waitForFunction(() => {
         const view = window.cc.director.getScene()?.getComponentInChildren('CityPanelView')
-        return view?.queueDetails === null && !(view.card?.children ?? []).some(node => node.name === 'QueueDetailsPanel')
+        const host = view?.node?.parent ?? view?.node
+        return view?.queueDetails === null && !(host?.children ?? []).some(node => node.name === 'QueueDetailsPanel'
+          && node.activeInHierarchy === true)
       }, null, { timeout: 5_000 })
       current.closed = await read()
       check('关闭移除弹窗遮罩并恢复Guide状态', !current.closed.found && current.closed.modalCount === 0

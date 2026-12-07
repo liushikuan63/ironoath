@@ -863,6 +863,67 @@ test('单双动作Caption使用固定44高单行SHRINK，禁用NONE的55.44高�
   }
 })
 
+test('320/360短高city同一气泡随安全区重排，步数与双按钮同排且正文保62高和原字号', () => {
+  const safeAreas = [{ left: 0, right: 0, top: 0, bottom: 0 },
+    { left: 53.4597156398104, right: 53.4597156398104,
+      top: 58.0473933649289, bottom: 23.8862559241706 }]
+  for (const optional of [false, true]) {
+    const { guide, size, area } = setup('city', optional), bubble = guide.bubble!
+    const box = (node: Node): Rect => {
+      let x = node.position.x, y = node.position.y
+      for (let parent = node.parent; parent !== null && parent !== bubble; parent = parent.parent) {
+        x += parent.position.x; y += parent.position.y
+      }
+      const ui = dimensions(node)
+      return { x: x - ui.width / 2, y: y - ui.height / 2, width: ui.width, height: ui.height }
+    }
+    for (const height of [320, 330, 340, 350, 360, nativeSize.height, 600, 320]) {
+      for (const safe of safeAreas) {
+        size.height = height
+        Object.assign(area, { x: -480 + safe.left, y: -height / 2 + safe.bottom + 60,
+          width: 960 - safe.left - safe.right, height: height - safe.top - safe.bottom - 60 })
+        guide.repaint()
+        assert.equal(guide.bubble, bubble, 'resize复用同一生产气泡')
+        const layout = guideBubbleLayout(area, 960, height, 'city',
+          { width: 420, height: 150, margin: 24, buttonWidth: 150 })
+        assert.equal(dimensions(bubble).height, layout.inlinePosition ? 124 : 150)
+        assert.equal(dimensions(bubble).width, layout.width)
+        assert.ok(bubble.position.y + dimensions(bubble).height / 2 <= height / 2 - safe.top + 1e-7)
+        const body = bubble.getChildByName('GuideStepText')!, position = bubble.getChildByName('GuideStepPosition')!
+        const row = bubble.getChildByName('GuideButtons')!, buttons = row.children.filter(node => node.active)
+        assert.equal(dimensions(body).height, 62); assert.equal(body.getComponent(Label)!.fontSize, 20)
+        assert.equal(body.getComponent(Label)!.lineHeight, 26)
+        for (const node of [position, ...buttons]) assert.equal(intersects(box(body), box(node)), false)
+        for (const button of buttons) {
+          assert.equal(intersects(box(position), box(button)), false)
+          const caption = button.getChildByName('caption')!, label = caption.getComponent(Label)!
+          assert.equal(dimensions(button).height, 44); assert.equal(dimensions(caption).height, 44)
+          assert.equal(label.fontSize, 22); assert.equal(label.lineHeight, 28)
+          label.updateRenderData(); assert.equal(label.actualFontSize, 22, '单/双键文案不缩小字号')
+        }
+        if (buttons.length > 1) assert.equal(intersects(box(buttons[0]!), box(buttons[1]!)), false)
+        assert.equal(position.getComponent(Label)!.string, layout.inlinePosition ? '1/1' : '第 1 / 1 步')
+      }
+    }
+  }
+})
+
+test('124高city的HELD完整失败提示占正文净区，保步数与按钮并恢复原服务端正文', () => {
+  const { guide, size, area, restoreHeld } = setup('city', true)
+  size.height = 320; Object.assign(area, { x: -426.5402843601896, y: -76.1137440758294,
+    width: 853.0805687203791, height: 178.0663507109005 }); guide.repaint()
+  const bubble = guide.bubble!, body = bubble.getChildByName('GuideStepText')!.getComponent(Label)!
+  const position = bubble.getChildByName('GuideStepPosition')!.getComponent(Label)!
+  assert.equal(dimensions(bubble).height, 124)
+  guide.applyProgress(1, false)
+  assert.equal(body.string, '尚未完成，请先完成当前操作'); assert.equal(position.string, '1/1')
+  assert.equal(dimensions(body.node).width, 324); assert.equal(dimensions(body.node).height, 62)
+  assert.equal(body.fontSize, 20); assert.equal(body.lineHeight, 26)
+  restoreHeld(); assert.equal(body.string, '服务端下发正文')
+  guide.setBubbleSuppressed('city', true); guide.applyProgress(1, false); restoreHeld()
+  assert.equal(bubble.active, false); assert.equal(body.string, '服务端下发正文')
+})
+
 interface ResourceTutorialHarness {
   node: Node; harvestLearning: CityHarvestLearningResp; resourceTutor: Node | null
   onOpenHarvestQuest: (() => void) | null; onResourceTutorialVisibility: ((visible: boolean) => void) | null

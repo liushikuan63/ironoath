@@ -527,6 +527,10 @@ export class CityPanelView extends Component {
     }
   }
 
+  override onDisable(): void {
+    this.closeQueueDetails()
+  }
+
   override onDestroy(): void {
     this.resourceTutor?.destroy()
     this.resourceTutor = null
@@ -789,6 +793,13 @@ export class CityPanelView extends Component {
     // 那一带在网格之外，两颗键竖排正好放得下（34×2 + 4 间距 = 72 ≤ 76）。
     const bandCenterY = -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT / 2
     const stackGap = 4
+    if (this.defaultGuideLayout().inlinePosition) {
+      // 低可用高度的Guide占上排，两颗缩放键改同排，操作簇同步给出完整宽度。
+      const y = bandCenterY - (ZOOM_BUTTON_HEIGHT + stackGap) / 2
+      this.createZoomButton(parent, 'ZoomOutButton', '-', x - ZOOM_BUTTON_WIDTH - stackGap, y)
+      this.createZoomButton(parent, 'ZoomInButton', '+', x, y)
+      return
+    }
     this.createZoomButton(parent, 'ZoomOutButton', '-', x, bandCenterY - (ZOOM_BUTTON_HEIGHT + stackGap) / 2)
     this.createZoomButton(parent, 'ZoomInButton', '+', x, bandCenterY + (ZOOM_BUTTON_HEIGHT + stackGap) / 2)
   }
@@ -858,7 +869,6 @@ export class CityPanelView extends Component {
     const top = this.contentHeight / 2 - this.safeInsets.top - 4
     const cornerX = this.contentWidth / 2 - this.safeInsets.right - FRAME_BAND - 76
     // 与实际Guide使用同一布局函数：只给右上提示留空间，不依赖引导状态，也不缩字号避让。
-    // 洞的底边不影响此处上沿/水平槽位；导航和City操作条都在信息区下面。
     const guide = this.defaultGuideLayout()
     const textLeft = -this.contentWidth / 2 + this.safeInsets.left + 22
     const headerRight = Math.min(cornerX - CORNER_KEY_WIDTH / 2 - 8, guide.x - guide.width / 2 - 8)
@@ -906,8 +916,10 @@ export class CityPanelView extends Component {
       }
     }
     const rowHeight = Math.max(...labels.map(({ label }) => label.node.getComponent(UITransform)!.height))
-    const rowStep = rowHeight + 2
-    const blockHeight = rowHeight * rows + 2 * (rows - 1) + 8
+    const rowGap = guide.inlinePosition ? 0 : 2
+    const rowInset = guide.inlinePosition ? 0 : 4
+    const rowStep = rowHeight + rowGap
+    const blockHeight = rowHeight * rows + rowGap * (rows - 1) + rowInset * 2
     plateTransform.setContentSize(new Size(blockWidth, blockHeight))
     plate.setPosition(new Vec3(blockLeft + blockWidth / 2, blockTop - blockHeight / 2, 0))
     plateGraphics.roundRect(-blockWidth / 2, -blockHeight / 2, blockWidth, blockHeight, 6)
@@ -922,28 +934,96 @@ export class CityPanelView extends Component {
     this.createHeaderControl(card, 'ReturnMainCityButton', headerRight - HEADER_CONTROL_WIDTH / 2,
       headerY, '回主堡', () => this.returnToMainCity())
     for (const { label, row } of labels) {
-      label.node.setPosition(new Vec3(label.node.position.x, blockTop - 4 - rowHeight / 2 - row * rowStep, 0))
+      label.node.setPosition(new Vec3(label.node.position.x, blockTop - rowInset - rowHeight / 2 - row * rowStep, 0))
     }
-    // 消息在默认主堡铭牌右侧；顶部资源板的列数不影响底部消息的可用宽度。
-    const messageLeft = NAMEPLATE_WIDTH * CITY_ZOOM_DEFAULT / 2 + 12
-    // 紧凑横屏中教学入口与消息处于同一条净区，消息右边留出按钮和8px间隙。
-    const messageRight = this.contentHeight < 600 && this.contentWidth > this.contentHeight
-      ? this.contentWidth / 2 - this.safeInsets.right - FRAME_BAND - 76 - 66 - 8
-      : this.contentWidth / 2 - this.safeInsets.right - 12
-    this.messageLabel = this.addLabel(card, 'Message', (messageLeft + messageRight) / 2,
-      -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT + 26,
-      COLOR_WARNING, 15, false, Math.max(1, messageRight - messageLeft))
+    const teachingLeft = this.layoutHarvestButton(card)
+    // 消息起点让开默认主堡铭牌；低可用高度时沿资源板右缘取净区。
+    const messageY = -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT + 26
+    const messageLeft = guide.inlinePosition ? blockLeft + blockWidth + 8
+      : NAMEPLATE_WIDTH * CITY_ZOOM_DEFAULT / 2 + 12
+    // 只消费与消息同行的真实遮挡，教学入口移到下排后不再压缩消息净宽。
+    const teaching = this.collectAllButton!, teachingBox = teaching.getComponent(UITransform)!
+    const teachingTop = teaching.position.y + teachingBox.height / 2
+    const teachingBottom = teaching.position.y - teachingBox.height / 2
+    let messageRight = this.contentWidth / 2 - this.safeInsets.right - 12
+    if (messageY + oneLineFloorHeight() / 2 > guide.y - guide.height / 2
+        && messageY - oneLineFloorHeight() / 2 < guide.y + guide.height / 2) {
+      messageRight = Math.min(messageRight, guide.x - guide.width / 2 - 8)
+    }
+    if (messageY + oneLineFloorHeight() / 2 > teachingBottom
+        && messageY - oneLineFloorHeight() / 2 < teachingTop) messageRight = Math.min(messageRight, teachingLeft - 8)
+    const messageWidth = Math.max(1, messageRight - messageLeft)
+    this.messageLabel = this.addLabel(card, 'Message', messageLeft + messageWidth / 2,
+      messageY,
+      COLOR_WARNING, 15, false, messageWidth)
     // 多余资源提示复用详情上排的空位，不占恢复字号后的资源板或操作入口。
     const zoom = card.getChildByName('ZoomInButton')
     const zoomBox = zoom?.getComponent(UITransform)
-    const overflowRight = zoom != null && zoomBox != null
+    const overflowLeft = guide.inlinePosition
+      ? this.selectedStatus!.node.position.x + this.selectedStatus!.node.getComponent(UITransform)!.width + 8
+      : messageLeft
+    const firstAction = this.selectionBar!.getChildByName('DetailUpgradeButton')!
+    const overflowRight = guide.inlinePosition
+      ? firstAction.position.x - firstAction.getComponent(UITransform)!.width / 2 - 8
+      : zoom != null && zoomBox != null
       ? zoom.position.x - zoomBox.anchorX * zoomBox.width - 8 : messageRight
-    this.resourceOverflowLabel = this.addLabel(card, 'ResourceOverflow', messageLeft, 0,
-      COLOR_TEXT_DIM, 12, true, Math.max(1, overflowRight - messageLeft))
+    this.resourceOverflowLabel = this.addLabel(card, 'ResourceOverflow', overflowLeft, 0,
+      COLOR_TEXT_DIM, 12, true, Math.max(1, overflowRight - overflowLeft))
     const overflowHeight = this.resourceOverflowLabel.node.getComponent(UITransform)!.height
-    this.resourceOverflowLabel.node.setPosition(new Vec3(messageLeft,
-      -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT - 4 - overflowHeight / 2, 0))
+    const overflowY = guide.inlinePosition
+      ? this.selectionBar!.position.y - 4 - overflowHeight / 2
+      : -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT - 4 - overflowHeight / 2
+    this.resourceOverflowLabel.node.setPosition(new Vec3(overflowLeft, overflowY, 0))
     this.setResourcesExpanded(this.resourcesExpanded)
+  }
+
+  /** 短横屏保留完整教学键，避让现有HUD的真实盒及尚未显示的操作槽。 */
+  private layoutHarvestButton(card: Node): number {
+    const button = this.collectAllButton!
+    const box = button.getComponent(UITransform)!
+    const guide = this.defaultGuideLayout()
+    type Rect = { left: number, right: number, bottom: number, top: number }
+    const rect = (node: Node): Rect => {
+      const transform = node.getComponent(UITransform)!
+      let x = node.position.x, y = node.position.y
+      for (let parent = node.parent; parent !== null && parent !== card; parent = parent.parent) {
+        x += parent.position.x; y += parent.position.y
+      }
+      return { left: x - transform.anchorX * transform.width,
+        right: x + (1 - transform.anchorX) * transform.width,
+        bottom: y - transform.anchorY * transform.height,
+        top: y + (1 - transform.anchorY) * transform.height }
+    }
+    const obstacles = card.children.filter(node => ['Header', 'Queue', 'ResourceToggleButton',
+      'ReturnMainCityButton', 'ResourcePlate', 'TechOpenButton', 'ZoomInButton', 'ZoomOutButton'].includes(node.name))
+    obstacles.push(...(this.selectionBar?.children ?? []).filter(node => node.name.startsWith('Detail')
+      || ['SelectedTitle', 'SelectedStatus'].includes(node.name)))
+    const blocked: Rect[] = obstacles.map(rect)
+    blocked.push({ left: guide.x - guide.width / 2, right: guide.x + guide.width / 2,
+      bottom: guide.y - guide.height / 2, top: guide.y + guide.height / 2 })
+    const zoomLeft = rect(card.getChildByName('ZoomInButton')!).left
+    const candidates = [
+      { x: button.position.x, y: button.position.y },
+      { x: zoomLeft - 8 - box.width / 2, y: button.position.y },
+      // Guide底缘已进入动作条时，占用其左侧的操作条上排，给下排动作保留4px。
+      { x: guide.inlinePosition
+        ? this.selectedTitle!.node.position.x + this.selectedTitle!.node.getComponent(UITransform)!.width + 8 + box.width / 2
+        : Math.min(guide.x - guide.width / 2 - 8, NAMEPLATE_WIDTH * CITY_ZOOM_DEFAULT / 2 + 4) - box.width / 2,
+      y: this.selectionBar!.position.y + ACTION_HEIGHT / 2 - 4 - box.height / 2 },
+    ]
+    const fits = ({ x, y }: { x: number, y: number }): boolean => {
+      const candidate = { left: x - box.width / 2, right: x + box.width / 2,
+        bottom: y - box.height / 2, top: y + box.height / 2 }
+      return candidate.left >= -this.contentWidth / 2 + this.safeInsets.left
+        && candidate.right <= this.contentWidth / 2 - this.safeInsets.right
+        && candidate.bottom >= -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT
+        && candidate.top <= this.contentHeight / 2 - this.safeInsets.top
+        && blocked.every(other => candidate.right <= other.left || candidate.left >= other.right
+          || candidate.top <= other.bottom || candidate.bottom >= other.top)
+    }
+    const chosen = candidates.find(fits) ?? candidates[candidates.length - 1]!
+    button.setPosition(new Vec3(chosen.x, chosen.y, 0))
+    return chosen.x - box.width / 2
   }
 
   private publishCityModalVisibility(): void {
@@ -954,6 +1034,7 @@ export class CityPanelView extends Component {
     const details = this.queueDetails
     if (details === null) return
     this.queueDetails = null
+    details.node.active = false
     details.node.destroy()
     this.publishCityModalVisibility()
   }
@@ -965,7 +1046,7 @@ export class CityPanelView extends Component {
     this.buildPicker?.hide()
     const dialog = new Node('QueueDetailsPanel')
     dialog.layer = card.layer
-    card.addChild(dialog)
+    ;(this.node.parent ?? this.node).addChild(dialog)
     dialog.addComponent(UITransform).setContentSize(520, 360)
     dialog.on('touch-start', (event?: EventTouch) => {
       if (event !== undefined) event.propagationStopped = true
@@ -1321,13 +1402,14 @@ export class CityPanelView extends Component {
     graphics.stroke()
 
     const left = -this.contentWidth / 2 + this.safeInsets.left + 12
+    const compact = this.defaultGuideLayout().inlinePosition
     // 按钮簇整体靠右：左半给名字与状态，右半给动作，
     // 否则满屏城景下选择栏右半永远是一条空带（实测空约 45% 宽）。
     // 缩放键同在动作条带，按其完整左缘为取消键留8px，而非只给按钮中心留位置。
     const zoomLeft = this.contentWidth / 2 - this.safeInsets.right - FRAME_BAND - ZOOM_BUTTON_WIDTH - 6
-    const clusterLeft = zoomLeft - 8 - ACTION_BUTTON_WIDTH / 2 - 348
+    const clusterLeft = zoomLeft - (compact ? ZOOM_BUTTON_WIDTH + 4 : 0) - 8 - ACTION_BUTTON_WIDTH / 2 - 348
     const firstActionLeft = clusterLeft - 12 - ACTION_BUTTON_WIDTH / 2
-    const textCap = Math.max(160, Math.min(300, firstActionLeft - left - 8))
+    const textCap = compact ? 140 : Math.max(160, Math.min(300, firstActionLeft - left - 8))
     this.selectedTitle = this.addLabel(bar, 'SelectedTitle', left, 0, COLOR_COPPER_GOLD, 17, true, textCap)
     this.selectedStatus = this.addLabel(bar, 'SelectedStatus', left, 0, COLOR_TEXT_DIM, 14, true, textCap)
     const titleHeight = this.selectedTitle.node.getComponent(UITransform)!.height
@@ -1338,9 +1420,12 @@ export class CityPanelView extends Component {
     this.selectedStatus.overflow = Label.Overflow.SHRINK
 
     // 建造是内城入口，不与选中建筑的升级键互斥。放在研究旁的净区，选择器打开时仍随栏隐藏。
+    const entryWidth = compact ? 96 : CORNER_KEY_WIDTH
+    const firstEntryX = left + textCap + 8 + entryWidth / 2
     const build = this.createActionButton(bar, 'DetailBuildButton', '建造',
-      -this.contentWidth / 2 + this.safeInsets.left + FRAME_BAND + 76 + CORNER_KEY_WIDTH + 12, 'build')
-    build.setPosition(new Vec3(build.position.x, ACTION_HEIGHT / 2 + 17, 0))
+      compact ? firstEntryX + entryWidth + 8
+        : -this.contentWidth / 2 + this.safeInsets.left + FRAME_BAND + 76 + CORNER_KEY_WIDTH + 12, 'build')
+    build.setPosition(new Vec3(build.position.x, compact ? ACTION_HEIGHT / 2 - 21 : ACTION_HEIGHT / 2 + 17, 0))
     this.createActionButton(bar, 'DetailUpgradeButton', '升级', clusterLeft - 12, 'upgrade')
     this.createActionButton(bar, 'DetailCollectButton', '收割', clusterLeft - 12, 'collect')
     this.createActionButton(bar, 'DetailSpeedAdButton', '广告加速', clusterLeft + 78, 'speedAd')
@@ -1355,18 +1440,19 @@ export class CityPanelView extends Component {
     collectAll.layer = parent.layer
     parent.addChild(collectAll)
     this.collectAllButton = collectAll
-    // 教学与收割入口始终在引导气泡下方；按同一可用区计算，避免短横屏点击被气泡截走。
+    // 先按Guide下方放教学入口，资源板建好后再用真实HUD矩形择位。
     const guide = this.defaultGuideLayout()
+    const teachingWidth = compact ? entryWidth : 132
     collectAll.setPosition(new Vec3(
       this.contentWidth / 2 - this.safeInsets.right - FRAME_BAND - 76,
       guide.y - guide.height / 2 - 8 - 17, 0))
-    collectAll.addComponent(UITransform).setContentSize(new Size(132, 34))
-    if (!applyCommandButton(collectAll, 'normal', 132, 34)) {
+    collectAll.addComponent(UITransform).setContentSize(new Size(teachingWidth, 34))
+    if (!applyCommandButton(collectAll, 'normal', teachingWidth, 34)) {
       const collectGraphics = collectAll.addComponent(Graphics)
       collectGraphics.fillColor = COLOR_PANEL
       collectGraphics.strokeColor = COLOR_COPPER_GOLD
       collectGraphics.lineWidth = 2
-      collectGraphics.roundRect(-CORNER_KEY_WIDTH / 2, -17, CORNER_KEY_WIDTH, 34, 6)
+      collectGraphics.roundRect(-teachingWidth / 2, -17, teachingWidth, 34, 6)
       collectGraphics.fill()
       collectGraphics.stroke()
     }
@@ -1380,22 +1466,22 @@ export class CityPanelView extends Component {
     // 时刻：没选中学院、学院正在升级把按钮条占满）。学院等级仍是服务端的真门槛
     // （TECH_ACADEMY_REQUIRED 会把原因原样送回来）。
     //
-    // 落点是**内容区左下、选择栏上沿之上**：顶部那一行放不下第二颗常驻键
-    // （标题 + 队列行 + 一键收割已经排满），而选择栏左半是名字/状态文字、
-    // 右半是动作键簇，左下这条缝两者都不占。
+    // 常规高度放内容区左下、选择栏上沿；低可用高度放操作条上排，
+    // 与建造入口同宽同排，避开Guide及下排动作键簇。
     const tech = new Node('TechOpenButton')
     tech.layer = parent.layer
     parent.addChild(tech)
     tech.setPosition(new Vec3(
-      -this.contentWidth / 2 + this.safeInsets.left + FRAME_BAND + 76,
-      -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT + 17, 0))
-    tech.addComponent(UITransform).setContentSize(new Size(CORNER_KEY_WIDTH, 34))
-    if (!applyCommandButton(tech, 'normal', CORNER_KEY_WIDTH, 34)) {
+      compact ? firstEntryX + (entryWidth + 8) * 2 : -this.contentWidth / 2 + this.safeInsets.left + FRAME_BAND + 76,
+      compact ? bar.position.y + ACTION_HEIGHT / 2 - 21
+        : -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT + 17, 0))
+    tech.addComponent(UITransform).setContentSize(new Size(entryWidth, 34))
+    if (!applyCommandButton(tech, 'normal', entryWidth, 34)) {
       const techGraphics = tech.addComponent(Graphics)
       techGraphics.fillColor = COLOR_PANEL
       techGraphics.strokeColor = COLOR_COPPER_GOLD
       techGraphics.lineWidth = 2
-      techGraphics.roundRect(-CORNER_KEY_WIDTH / 2, -17, CORNER_KEY_WIDTH, 34, 6)
+      techGraphics.roundRect(-entryWidth / 2, -17, entryWidth, 34, 6)
       techGraphics.fill()
       techGraphics.stroke()
     }
@@ -1409,7 +1495,7 @@ export class CityPanelView extends Component {
     button.layer = parent.layer
     parent.addChild(button)
     button.setPosition(new Vec3(x, -20, 0))
-    const width = kind === 'build' ? CORNER_KEY_WIDTH : ACTION_BUTTON_WIDTH
+    const width = kind === 'build' ? (this.defaultGuideLayout().inlinePosition ? 96 : CORNER_KEY_WIDTH) : ACTION_BUTTON_WIDTH
     const height = kind === 'build' ? 34 : ACTION_BUTTON_HEIGHT
     button.addComponent(UITransform).setContentSize(new Size(width, height))
     if (!applyCommandButton(button, 'normal', width, height)) {
@@ -1684,7 +1770,8 @@ export class CityPanelView extends Component {
 
   /** 默认倍数决定实体尺寸；玩家缩放时只变舞台，不重新缩小楼体或铭牌。 */
   private defaultGuideLayout(): ReturnType<typeof guideBubbleLayout> {
-    const bottom = -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT
+    // PanelNav的内容洞从52高导航条加8px间隔起，必须与真实Guide取同一底边。
+    const bottom = -this.contentHeight / 2 + this.safeInsets.bottom + 60
     return guideBubbleLayout({ x: -this.contentWidth / 2 + this.safeInsets.left, y: bottom,
       width: this.contentWidth - this.safeInsets.left - this.safeInsets.right,
       height: this.contentHeight / 2 - this.safeInsets.top - bottom },

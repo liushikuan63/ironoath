@@ -62,7 +62,10 @@ class Node {
     if (parent !== null) parent.children.splice(parent.children.indexOf(this), 1)
     this.parent = null
   }
+  deferDestroy = false; destroyRequested = false
   destroy(): boolean {
+    this.destroyRequested = true
+    if (this.deferDestroy) return true
     this.children.slice().forEach(child => child.destroy())
     this.events.clear(); resizeObservers.delete(this); this.removeFromParent()
     this.active = false
@@ -119,7 +122,8 @@ interface CityHarness {
   queueDetails: { node: Node; labels: readonly Label[] } | null
   resourceTutor: Node | null
   onResourceTutorialVisibility: ((visible: boolean) => void) | null
-  teardown(): void; onDestroy(): void
+  teardown(): void; onDisable(): void; onDestroy(): void
+  defaultGuideLayout(): ReturnType<typeof guideBubbleLayout>
   onUpgrade: ((id: string, x?: number, y?: number) => void) | null
   onCollect: ((id: string | null) => void) | null
   onStamina: (() => void) | null
@@ -158,7 +162,8 @@ function response(): CityListResp {
     // 网格边长由服务端下发（city_rule.city_rule_grid_size）⇒ 夹具必须带它。
     gridSize: 6, serverNow: 1000 }
 }
-function setup(height = 443.6018957345971, themed = true, transformSource?: (source: string) => string): { city: CityHarness; commands: string[]; view: { getVisibleSize(): { width: number; height: number } }; buildingSize(id: string, width: number, height: number): number } {
+function setup(height = 443.6018957345971, themed = true, transformSource?: (source: string) => string,
+               safeInsets = { left: 53.4597156398104, right: 53.4597156398104, top: 58.0473933649289, bottom: 23.8862559241706 }): { city: CityHarness; commands: string[]; view: { getVisibleSize(): { width: number; height: number } }; buildingSize(id: string, width: number, height: number): number } {
   const commands: string[] = [], view = { getVisibleSize: () => ({ width: 960, height }) }
   const font = exportsFor('UiFont', {})
   const applyCommandButton = (node: Node): boolean => { commands.push(node.name); return themed }
@@ -166,7 +171,7 @@ function setup(height = 443.6018957345971, themed = true, transformSource?: (sou
   const City = sceneExports['CityPanelView'] as new () => CityHarness
   const city = new City(); city.contentWidth = 960; city.contentHeight = height; city.card = city.node
   // R8 actual logical viewport/capsule/insets, rather than a zero-inset screen.
-  city.safeInsets = { left: 53.4597156398104, right: 53.4597156398104, top: 58.0473933649289, bottom: 23.8862559241706 }
+  city.safeInsets = safeInsets
   city.resp = response(); city.panel = buildCityPanel(city.resp, 0, 1000); city.selectedId = 'bld_main_city'; city.viewAdjusted = true
   // Asset painting is outside this event regression; real render/grid/selection are still invoked.
   city.paintTile = () => {}; city.syncPreviews = () => {}; city.layoutNameplates = () => {}
@@ -934,10 +939,9 @@ test('摘要不解析展示文案且零队列仍为服务端的0/0，满额详�
   assert.equal(details.labels[3]!.node.active, false)
 })
 
-test('resize只清理Card内队列详情，独立资源教学继续抑制Guide，dispose随后全部释放', () => {
+test('resize清理城市自有队列详情，独立资源教学继续抑制Guide，dispose随后全部释放', () => {
   const { city } = setup(600), visible: boolean[] = []
-  // Production keeps Card and the independent resource tutorial as siblings.
-  // The ordinary event harness puts Card at the root, so model this ownership explicitly here.
+  // Keep a separate Card to exercise teardown independently from the city-owned tutorial.
   city.card = new Node('ResizeCard')
   city.node.addChild(city.card)
   city.onResourceTutorialVisibility = value => visible.push(value)
@@ -1023,7 +1027,7 @@ function assertHarvestClearAtEveryZoom(city: PainterCity): void {
 }
 
 test('资源教学四宽及两种inset覆盖1至2.4连续缩放，铭牌避让且本地锚点稳定', () => {
-  for (const [width, height] of [[1440, 900], [1688, 780], [960, 640], [960, 600]]) {
+  for (const [width, height] of [[1440, 480], [1440, 540], [1440, 900], [1688, 780], [960, 640], [960, 600]]) {
     for (const safeInsets of [undefined, { left: 0, right: 0, top: 0, bottom: 0 }]) {
     const city = setupPainter(height! * 960 / width!, undefined, safeInsets)
     // Crown snapshot uses the production auto-placement after relocating the barracks/warehouse.
@@ -1086,4 +1090,188 @@ test('移除缩小档教学避让会被同一真实铭牌投影判红', () => {
   city.panel = buildCityPanel(city.resp, 0, 1000)
   city.viewAdjusted = false; city.render()
   assert.throws(() => assertHarvestClearAtEveryZoom(city), /overlaps resource teaching/)
+})
+
+
+const hud320Insets = [
+  { left: 0, right: 0, top: 0, bottom: 0 },
+  { left: 53.4597156398104, right: 53.4597156398104, top: 58.0473933649289, bottom: 23.8862559241706 },
+]
+function assertTeachingHudClear(city: CityHarness): void {
+  const button = city.node.getChildByName('CollectAllButton')!, box = own(button)
+  const guide = city.defaultGuideLayout()
+  assert.equal(overlaps(box, { left: guide.x - guide.width / 2, right: guide.x + guide.width / 2,
+    bottom: guide.y - guide.height / 2, top: guide.y + guide.height / 2 }), false, '教学入口不能盖Guide')
+  assert.ok(box.left >= -city.contentWidth / 2 + city.safeInsets.left)
+  assert.ok(box.right <= city.contentWidth / 2 - city.safeInsets.right)
+  assert.ok(box.bottom >= -city.contentHeight / 2 + city.safeInsets.bottom + 76,
+    '教学入口不能进入实际导航条带')
+  assert.ok(box.top <= city.contentHeight / 2 - city.safeInsets.top)
+  const controls = city.node.children.filter(node => ['Header', 'Queue', 'ResourceToggleButton',
+    'ReturnMainCityButton', 'ResourcePlate', 'TechOpenButton', 'ZoomInButton', 'ZoomOutButton'].includes(node.name))
+  controls.push(...city.selectionBar.children.filter(node => node.name.startsWith('Detail')
+    || ['SelectedTitle', 'SelectedStatus'].includes(node.name)))
+  for (const node of controls) assert.equal(overlaps(box, own(node)), false,
+    `教学入口压住 ${node.name} at ${city.contentHeight} with ${JSON.stringify(city.safeInsets)}`)
+}
+
+test('320/360/600及中间高度的教学入口避开缩放、队列、Guide和操作栏控件，保留按钮动作', () => {
+  for (const height of [320, 330, 340, 350, 360, 443.6018957345971, 600]) {
+    for (const safe of hud320Insets) {
+      const { city } = setup(height, true, undefined, safe)
+      assertTeachingHudClear(city)
+      const zoom = city.zoom
+      city.node.getChildByName('ZoomInButton')!.emit('touch-start')
+      assert.ok(city.zoom > zoom, '放大入口仍执行生产缩放')
+      const queue = openQueue(city)
+      assert.ok(queue.node.active)
+      closeQueue(city)
+      let tutorials = 0
+      city.openResourceTutorial = () => { tutorials++ }
+      city.node.getChildByName('CollectAllButton')!.emit('touch-start')
+      assert.equal(tutorials, 1, '教学入口仍执行原处理器')
+    }
+  }
+})
+
+test('320/360/600与安全区下Guide、资源提示、三个入口及潜在操作槽使用同一投影且互不相挡', () => {
+  for (const height of [320, 330, 340, 350, 360, 400, 443.6018957345971, 600]) {
+    for (const safe of hud320Insets) {
+      const { city } = setup(height, true, undefined, safe)
+      city.panel = { ...city.panel, resourceLines: Array.from({ length: 7 }, (_, index) => ({
+        text: '服务端资源 ' + index, type: 'WOOD' as const })) }; city.render()
+      city.node.getChildByName('Message')!.getComponent(Label)!.string = '服务端操作反馈'
+      const Guide = exportsFor('GuideView', { guideBubbleLayout, applySlicedSprite: () => false,
+        DIALOG_SCRIM: new Color() })['GuideView'] as new () => {
+        node: Node; bubble: Node; openPanelKey: () => string
+        placeBubble(width: number, height: number, hole: { x: number; y: number; width: number; height: number }): void
+      }
+      const guide = new Guide(); guide.bubble = new Node('GuideBubble')
+      guide.bubble.addComponent(UITransform); guide.bubble.addComponent(Graphics); guide.node.addChild(guide.bubble)
+      guide.openPanelKey = () => 'city'
+      const plate = new Node('GuideBubblePlate'); plate.addComponent(UITransform); guide.bubble.addChild(plate)
+      guide.placeBubble(960, height, { x: -480 + safe.left, y: -height / 2 + safe.bottom + 60,
+        width: 960 - safe.left - safe.right, height: height - safe.top - safe.bottom - 60 })
+      const expected = city.defaultGuideLayout(), guideBox = own(guide.bubble)
+      const expectedBox = { left: expected.x - expected.width / 2, right: expected.x + expected.width / 2,
+        bottom: expected.y - expected.height / 2, top: expected.y + expected.height / 2 }
+      for (const edge of ['left', 'right', 'bottom', 'top'] as const) {
+        assert.ok(Math.abs(guideBox[edge] - expectedBox[edge]) <= 1e-7,
+          `City预测与Guide真实placeBubble必须同一投影，${edge} at ${height}`)
+      }
+      const controls = city.node.children.filter(node => ['Header', 'Queue', 'ResourceToggleButton',
+        'ReturnMainCityButton', 'ResourcePlate', 'CollectAllButton', 'TechOpenButton', 'Message',
+        'ResourceOverflow', 'ZoomInButton', 'ZoomOutButton'].includes(node.name))
+      controls.push(...city.selectionBar.children.filter(node => node.name.startsWith('Detail')
+        || ['SelectedTitle', 'SelectedStatus'].includes(node.name)))
+      for (const [index, node] of controls.entries()) {
+        const box = own(node)
+        assert.equal(overlaps(box, guideBox), false, `${node.name} overlaps actual Guide at ${height}`)
+        for (const previous of controls.slice(0, index)) {
+          const exclusive = [previous.name, node.name].sort().join(',')
+          if (['DetailCollectButton,DetailUpgradeButton', 'DetailPauseButton,DetailResumeButton'].includes(exclusive)) continue
+          assert.equal(overlaps(box, own(previous)), false,
+            `${node.name} overlaps ${previous.name} at ${height} ${JSON.stringify(safe)}`)
+        }
+      }
+      assert.equal(city.node.getChildByName('ResourceOverflow')!.getComponent(Label)!.string, '另有 1 项资源未显示')
+      const message = own(city.node.getChildByName('Message')!)
+      assert.ok(message.right - message.left >= 120, '正常320/360/600净区仍有完整消息槽')
+      const overflow = own(city.node.getChildByName('ResourceOverflow')!)
+      assert.ok(overflow.right - overflow.left >= 120, '第七项资源提示保留可读的自身盒')
+      for (const name of ['TechOpenButton', 'CollectAllButton']) {
+        const label = city.node.getChildByName(name)!.getChildByName('Caption')!.getComponent(Label)!
+        assert.equal(label.fontSize, 15, name + '保留原目标字号')
+      }
+    }
+  }
+})
+
+test('消息净宽正值、零与负值保留至少1px且中心不会反向越过左边界', () => {
+  for (const height of [320, 360, 600]) {
+    for (const safe of hud320Insets) {
+      const { city: reference } = setup(height, true, undefined, safe)
+      const initial = own(reference.node.getChildByName('Message')!)
+      for (const netWidth of [3, 0, -3]) {
+        // 注入净区边界，保留生产夹取、anchor与定位。改变safe right会同时改变Guide宽度，不能充当固定净宽反例。
+        const { city } = setup(height, true, source => replaceExactlyOnce(source,
+          'const messageWidth = Math.max(1, messageRight - messageLeft)',
+          `messageRight = messageLeft + ${netWidth}\n    const messageWidth = Math.max(1, messageRight - messageLeft)`, 'fixed message net width'), safe)
+        const message = own(city.node.getChildByName('Message')!)
+        assert.equal(message.right - message.left, Math.max(1, netWidth))
+        assert.equal(message.left, initial.left, '净宽夹取后仍从消息左边界排版')
+      }
+    }
+  }
+})
+
+function queueGame(city: CityHarness): { game: Node; nav: Node; tech: Node } {
+  const game = new Node('Game'), nav = new Node('NavBar'), tech = new Node('techPanel')
+  game.addChild(city.node); game.addChild(nav); game.addChild(tech)
+  return { game, nav, tech }
+}
+function assertQueueAboveNav(city: CityHarness, game: Node, nav: Node): void {
+  const details = city.queueDetails
+  assert.ok(details)
+  assert.equal(details.node.parent, game, 'Queue必须与Tech使用同一Game宿主')
+  assert.ok(game.children.indexOf(details.node) > game.children.indexOf(nav), 'Queue遮罩必须在导航之后')
+  assert.equal(game.children.filter(node => node.name === 'QueueDetailsPanel' && node.active).length, 1)
+  const event = { propagationStopped: false }
+  details.node.getChildByName('scrim')!.emit('touch-start', event)
+  assert.equal(event.propagationStopped, true, '遮罩处理器必须阻断背景触摸传播')
+}
+
+test('Queue与Tech同Game层且在导航后，关闭和重新打开只保留一个活动模态', () => {
+  for (const deferred of [false, true]) {
+    const { city } = setup(320), { game, nav, tech } = queueGame(city), visibility: boolean[] = []
+    city.onResourceTutorialVisibility = visible => visibility.push(visible)
+    const first = openQueue(city)
+    assert.equal(first.node.parent, tech.parent)
+    assertQueueAboveNav(city, game, nav)
+    first.node.deferDestroy = deferred
+    closeQueue(city)
+    assert.equal(first.node.active, false, '延迟destroy期间关闭的Game层遮罩也必须立即停用')
+    assert.equal(first.node.destroyRequested, true)
+    openQueue(city)
+    assertQueueAboveNav(city, game, nav)
+    assert.deepEqual(visibility, [true, false, true])
+    closeQueue(city)
+  }
+})
+
+test('Queue移至Game后onDisable仍释放自有模态和Guide抑制，延迟销毁可同帧重开', () => {
+  const { city } = setup(360), { game, nav } = queueGame(city), visibility: boolean[] = []
+  city.onResourceTutorialVisibility = visible => visibility.push(visible)
+  const first = openQueue(city)
+  first.node.deferDestroy = true
+  city.node.active = false
+  city.onDisable()
+  assert.equal(city.queueDetails, null)
+  assert.equal(first.node.active, false)
+  assert.equal(visibility.at(-1), false)
+  city.node.active = true
+  openQueue(city)
+  assertQueueAboveNav(city, game, nav)
+  city.onDestroy()
+  assert.equal(game.children.some(node => node.name === 'QueueDetailsPanel' && node.active), false)
+  assert.equal(visibility.at(-1), false)
+})
+
+test('教学压缩放、Card内Queue层序和仅依赖destroy停用均由同一断言拒绝', () => {
+  const { city: oldTeaching } = setup(320, true, source => replaceExactlyOnce(source,
+    '    const teachingLeft = this.layoutHarvestButton(card)\n',
+    '    this.collectAllButton!.setPosition(new Vec3(this.card!.getChildByName("ZoomInButton")!.position.x, this.card!.getChildByName("ZoomInButton")!.position.y, 0))\n    const teachingLeft = this.collectAllButton!.position.x - 66\n', 'teaching overlaps zoom'), hud320Insets[0])
+  assert.throws(() => assertTeachingHudClear(oldTeaching), /教学入口压住 Zoom(?:In|Out)Button/)
+  const { city: oldLayer } = setup(360, true, source => replaceExactlyOnce(source,
+    '    ;(this.node.parent ?? this.node).addChild(dialog)\n',
+    '    card.addChild(dialog)\n', 'old queue parent'))
+  const { game, nav } = queueGame(oldLayer)
+  openQueue(oldLayer)
+  assert.throws(() => assertQueueAboveNav(oldLayer, game, nav), /Queue必须与Tech使用同一Game宿主/)
+  const { city: delayed } = setup(320, true, source => replaceExactlyOnce(source,
+    '    details.node.active = false\n', '', 'delayed destroy activity'))
+  const details = openQueue(delayed)
+  details.node.deferDestroy = true
+  closeQueue(delayed)
+  assert.throws(() => assert.equal(details.node.active, false), { code: 'ERR_ASSERTION' })
 })
