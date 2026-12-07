@@ -510,6 +510,10 @@ mvn -f server/pom.xml -pl game-web -am -Dtest=B09TechEarnedTreatmentIronOfflineT
 
 2026-12-07 本轮该入口实际执行 93 项，通过 92 项，严格七日目标失败 1 项，错误及跳过均为 0，Maven 退出 1。实际末批离线训练发生三次，数量为 158、40、52。第七日科技优先档主城 10 级、累计训练 504、可用兵 0、伤兵 247。该结果保留七日目标待完成，后续策略须沿本轮时间线核对战损、治疗和养成来源，再声明独立的有界候选。原始回执位于 `D:/tmp/ironoath-b09-offline-run-prep-20261207-02/run-offline-01`。
 
+`B09TechEarnedTreatmentIronCavalryReserveSevenDayReachabilityIT` 单独启用 `tech-earned-treatment-iron-reserve-frontier-cavalry-seven-day-v1`。科技优先档按生产全院逐兵种费用预留未付治疗铁，在当前骑兵限定前沿内重分既有训练配额，并将每关每会话尝试限为一次。部署与治疗前后检查共用合法兵筛选，普通关的可用兵不计入已预留骑兵。原七日、九十分钟、十六次成长、八次训练、八次科研与一次额外补铁预算继续生效。
+
+2026-12-07 本轮新增十项及全部一百零二项 fixture 均通过，错误及跳过为零。显式严格实验实际执行一项并在三十关累计三星目标处失败。第七日科技优先档通关二十六关，其中十三关累计三星，累计训练四百一十二兵、可用一百六十一、伤兵一百四十四、死亡一百零七、在训零，铁二百六十。当前预留仅看已解锁前沿，三个普通间隔关消耗了后续骑兵。后续策略须独立声明并重验原目标，原始证据与独审位于两台账 #2692。
+
 当前只配置Surefire，默认 `mvn test` 发现G01，`*IT`须显式指定，`mvn verify`也不会自动补跑。`surefire.failIfNoSpecifiedTests=false`服务于reactor前置模块，也可能掩盖拼错目标名，所以必须读取本次game-web中对应类的JUnit XML，确认tests大于0、skipped为0及`recordsReachabilityThroughProductionServicesWithoutGrantingFixtureAssets`实际存在，并核对本次revision、evidenceDir、父类与所选入口的源码SHA256清单及timeline的runId、配置指纹和连续事件数。读取旧报告或其他suite不算执行。普通门禁、G01观测、B09专项分别记录实际结果，专项未执行或失败都不能宣称七日目标通过。
 
 ## B09 离线量具的玩家准入边界

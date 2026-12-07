@@ -41,6 +41,7 @@ import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.cfg.BattlePassCfg;
+import com.ironoath.config.cfg.BuildingCfg;
 import com.ironoath.config.cfg.ChapterCfg;
 import com.ironoath.config.cfg.EquipCfg;
 import com.ironoath.config.cfg.GachaCfg;
@@ -153,6 +154,7 @@ import com.ironoath.web.tech.TechAppService;
  * 独立治疗子类在关卡缺少合法兵时，按真实全院费用和截止预留恢复伤兵，保留原对照档。
  * 独立离线训练子类仅为第七档放开末批四十兵自定上限，按真实容量、余额及既定次日会话限量。
  * 该批沿用每会话八次训练写预算，保留真实 finishAt，第七日不得借第八日完成时间。
+ * 独立预留子类保留真实医院治疗铁，为当前骑兵前沿重分原配额，并将同关每会话尝试限为一次。
  * 原六档偏移不变，第七档在实验日起点后二十二小时开始，九十分钟内结束。
  * 本实验不包含微信客户端、Mongo 重启、扫荡、付费、经验书投放和完整 Bot 调度。
  */
@@ -275,11 +277,17 @@ class G01ProductionReachabilityTest {
         return false;
     }
 
+    // This separate candidate reserves actual treatment iron and the current cavalry frontier.
+    boolean usesTreatmentAndCavalryReserve() {
+        return false;
+    }
+
     int observationDays() {
         return 180;
     }
 
     private String policyVariant() {
+        if (usesTreatmentAndCavalryReserve()) return "tech-earned-treatment-iron-reserve-frontier-cavalry-seven-day-v1";
         if (usesOfflineTraining()) return "tech-earned-treatment-one-iron-offline-training-seven-day-v1";
         if (usesBoundedTreatmentIron()) return "tech-earned-treatment-one-iron-seven-day-v1";
         if (usesStageTreatmentRecovery()) return "tech-earned-treatment-seven-day-v1";
@@ -335,6 +343,11 @@ class G01ProductionReachabilityTest {
                             "priorityResearchEffects", PRIORITY_RESEARCH_EFFECTS,
                             "stageDays", "1-7", "stageAttemptsPerSession", MAX_STAGE_ATTEMPTS_PER_SESSION,
                             "stageRetriesPerStagePerSession", MAX_STAGE_ATTEMPTS_PER_STAGE_PER_SESSION,
+                            "treatmentAndCavalryReserveStrategies", usesTreatmentAndCavalryReserve()
+                                    ? List.of(PRIORITY_RESEARCH_STRATEGY) : List.of(),
+                            "reservePolicyStageAttemptsPerStagePerSession", 1,
+                            "treatmentIronReservePolicy", "actual unpaid whole-hospital treatment iron before building, research and training; release after real treatment debit",
+                            "frontierCavalryReservePolicy", "only the current cavalry-only frontier reallocates existing troop target minus twenty quest infantry across unlocked cavalry; wounded are not ready troops; ordinary hunts and other stages retain cavalry",
                             "stageInteractionMillis", STAGE_INTERACTION_MILLIS,
                             "stageTreatmentRecoveryStrategies", usesStageTreatmentRecovery()
                                     ? List.of(PRIORITY_RESEARCH_STRATEGY) : List.of(),
@@ -2168,6 +2181,298 @@ class G01ProductionReachabilityTest {
         assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(now);
     }
 
+    @Test
+    @DisplayName("G01 fixture 治疗铁和骑兵预留仅由新七日入口启用")
+    void fixtureTreatmentReserveKeepsStrictGoalAndControls() {
+        G01ProductionReachabilityTest candidate = new B09TechEarnedTreatmentIronCavalryReserveSevenDayReachabilityIT();
+        assertThat(candidate.requiresSevenDayStageGoal()).isTrue();
+        assertThat(candidate.observationDays()).isEqualTo(7);
+        assertThat(candidate.usesTechEarnedPolicy()).isTrue();
+        assertThat(candidate.usesStageTreatmentRecovery()).isTrue();
+        assertThat(candidate.usesBoundedTreatmentIron()).isTrue();
+        assertThat(candidate.usesOfflineTraining()).isTrue();
+        assertThat(candidate.policyVariant()).isEqualTo("tech-earned-treatment-iron-reserve-frontier-cavalry-seven-day-v1");
+        assertThat(new G01ProductionReachabilityTest().usesTreatmentAndCavalryReserve()).isFalse();
+        assertThat(new B09TechEarnedTreatmentIronOfflineTrainingSevenDayReachabilityIT()
+                .usesTreatmentAndCavalryReserve()).isFalse();
+        assertThat(new G01ProductionReachabilityTest().observationDays()).isEqualTo(180);
+        for (int slot = 0; slot < STRATEGIES.size(); slot++) {
+            assertThat(candidate.treatmentAndCavalryReserveEnabled(new Account(STRATEGIES.get(slot),
+                    "fixture-reserve-" + slot, "fixture-device"))).isEqualTo(slot == 6);
+        }
+    }
+
+    @Test
+    @DisplayName("G01 fixture 治疗预留采用真实逐兵种舍入费用且不修改钱包")
+    void fixtureTreatmentReserveUsesActualCostAndLeavesOtherResourcesAvailable() {
+        TreatmentFixture fixture = fixtureStageTreatment(10L);
+        org.mockito.Mockito.doReturn(true).when(fixture.scenario).usesTreatmentAndCavalryReserve();
+        Map<String, Long> actual = Map.of("IRON", 100L, "GRAIN", 1_000L);
+
+        assertThat(fixture.scenario.spendableGrowthBalance(fixture.account, fixture.view(), actual, "fixture"))
+                .containsExactlyInAnyOrderEntriesOf(Map.of("IRON", 10L, "GRAIN", 1_000L));
+        assertThat(actual).containsExactlyInAnyOrderEntriesOf(Map.of("IRON", 100L, "GRAIN", 1_000L));
+        assertThat(fixture.requestTimes).isEmpty();
+        fixture.wounded = 12L;
+        assertThat(fixture.scenario.spendableGrowthBalance(fixture.account, fixture.view(), actual, "fixture"))
+                .containsEntry("IRON", 0L);
+        fixture.finishAt = fixture.scenario.clock.nowMillis() + 60_000L;
+        assertThat(fixture.scenario.spendableGrowthBalance(fixture.account, fixture.view(), actual, "fixture"))
+                .isSameAs(actual);
+        fixture.finishAt = null;
+        fixture.wounded = 0L;
+        assertThat(fixture.scenario.spendableGrowthBalance(fixture.account, fixture.view(), actual, "fixture"))
+                .isSameAs(actual);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 原控制策略不读取或扣留医院预留")
+    void fixtureTreatmentReserveLeavesOriginalBalanceAndServicesUntouched() {
+        G01ProductionReachabilityTest control = fixtureSchedulingScenario();
+        Account account = new Account(STRATEGIES.get(6), "fixture-reserve-control", "fixture-device");
+        Map<String, Long> actual = Map.of("IRON", 100L);
+
+        assertThat(control.spendableGrowthBalance(account, null, actual, "fixture")).isSameAs(actual);
+        assertThat(control.canBuildWithTreatmentReserve(account, "fixture-unread-config", null)).isTrue();
+        assertThat(control.reservesFrontierCavalry(account)).isFalse();
+        org.mockito.Mockito.verifyNoInteractions(control.army, control.stages);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 科研保留90铁治疗费且精确余额边界允许一次真实扣费")
+    void fixtureTreatmentReserveResearchKeepsExactIronBoundary() {
+        G01ProductionReachabilityTest scenario = org.mockito.Mockito.spy(fixtureSchedulingScenario());
+        org.mockito.Mockito.doReturn(true).when(scenario).usesTreatmentAndCavalryReserve();
+        ResearchFixture fixture = new ResearchFixture(scenario, STRATEGIES.get(6),
+                List.of(new ResearchSpec("fixture-reserve-attack", TechEffectAttr.UNIT_ATTACK, 3, 1L)));
+        TreatmentFixture hospital = fixtureStageTreatment(10L);
+        org.mockito.Mockito.when(scenario.army.list(fixture.account.uid)).thenAnswer(invocation -> hospital.view());
+        fixture.putBalance("IRON", 189L);
+
+        scenario.researchWithinBudget(fixture.account, START + 15_000L);
+
+        assertThat(fixture.requestTimes).isEmpty();
+        assertThat(fixture.balance("IRON")).isEqualTo(189L);
+        assertThat(scenario.clock.nowMillis()).isEqualTo(START);
+        fixture.putBalance("IRON", 190L);
+        scenario.researchWithinBudget(fixture.account, START + 15_000L);
+        assertThat(fixture.requestTimes).containsExactly(START);
+        assertThat(fixture.balance("IRON")).isEqualTo(90L);
+        assertThat(fixture.account.priorityResearchRequests).isEqualTo(1);
+        assertThat(scenario.clock.nowMillis()).isEqualTo(START + 15_000L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 预留建筑铁使用生产曲线并保留零铁建筑候选")
+    void fixtureTreatmentReserveBuildUsesProductionCostBeforeWrite() {
+        TreatmentFixture fixture = fixtureStageTreatment(1L);
+        org.mockito.Mockito.doReturn(true).when(fixture.scenario).usesTreatmentAndCavalryReserve();
+        fixture.putBalance("IRON", 208L);
+        assertThat(fixture.scenario.canBuildWithTreatmentReserve(fixture.account, "barracks", null)).isFalse();
+        fixture.putBalance("IRON", 209L);
+        assertThat(fixture.scenario.canBuildWithTreatmentReserve(fixture.account, "barracks", null)).isTrue();
+        BuildingView existing = new BuildingView("fixture-barracks", "barracks", "兵营", 2, 0, 0,
+                com.ironoath.web.dto.generated.BuildingStatus.IDLE, null, null, 0L, 0L, 0L, 0);
+        fixture.putBalance("IRON", 252L);
+        assertThat(fixture.scenario.canBuildWithTreatmentReserve(fixture.account, "barracks", existing)).isFalse();
+        fixture.putBalance("IRON", 253L);
+        assertThat(fixture.scenario.canBuildWithTreatmentReserve(fixture.account, "barracks", existing)).isTrue();
+        fixture.putBalance("IRON", 0L);
+        assertThat(fixture.scenario.canBuildWithTreatmentReserve(fixture.account, "farm", null)).isTrue();
+        org.mockito.Mockito.verifyNoInteractions(fixture.scenario.city);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 真治疗缺铁时训练保留当前余额且原控制仍可训练")
+    void fixtureTreatmentReserveTrainingDoesNotSpendOutstandingTreatmentIron() {
+        OfflineTrainingFixture fixture = fixtureOfflineTraining();
+        org.mockito.Mockito.doReturn(true).when(fixture.scenario).usesTreatmentAndCavalryReserve();
+        fixture.state.admitWounded(Map.of(OfflineTrainingFixture.UNIT, 10L), 800L);
+        fixture.putBalance("IRON", 38L);
+        org.mockito.Mockito.when(fixture.scenario.army.treat(org.mockito.ArgumentMatchers.eq(fixture.account.uid),
+                org.mockito.ArgumentMatchers.any(TreatReq.class)))
+                .thenThrow(new BizException(ErrorCode.RESOURCE_NOT_ENOUGH, "actual 38 iron cannot fund 90 iron treatment"));
+
+        fixture.prepare(30_000L);
+
+        assertThat(fixture.requestCounts).isEmpty();
+        assertThat(fixture.balance("IRON")).isEqualTo(38L);
+        org.mockito.Mockito.doReturn(false).when(fixture.scenario).usesTreatmentAndCavalryReserve();
+        fixture.prepare(30_000L);
+        assertThat(fixture.requestCounts).containsExactly(1L);
+        assertThat(fixture.balance("IRON")).isEqualTo(8L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 同关胜利不足三星仅本会话一次且下一会话恢复")
+    void fixtureTreatmentReserveLimitsSuccessfulStageToOneAttemptPerSession() {
+        G01ProductionReachabilityTest scenario = org.mockito.Mockito.spy(fixtureSchedulingScenario());
+        Account account = new Account(STRATEGIES.get(6), "fixture-reserve-stage", "fixture-device");
+        account.marchHeroes = List.of("fixture-hero");
+        fixtureStageWaitList(scenario, account);
+        org.mockito.Mockito.when(scenario.army.list(account.uid)).thenAnswer(invocation ->
+                fixtureSchedulingArmy(scenario.clock.nowMillis(), 1L, 0L, 0L, null));
+        java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
+        org.mockito.Mockito.doAnswer(invocation -> {
+            calls.incrementAndGet();
+            return true;
+        }).when(scenario).verifyStageChallenge(org.mockito.ArgumentMatchers.same(account),
+                org.mockito.ArgumentMatchers.any(StageCfg.class), org.mockito.ArgumentMatchers.anyList(),
+                org.mockito.ArgumentMatchers.any(ArmyListResp.class));
+        scenario.day = 1;
+        org.mockito.Mockito.doReturn(true).when(scenario).usesTreatmentAndCavalryReserve();
+
+        scenario.challengeStagesWithinBudget(account, START + 60_000L);
+        assertThat(calls.get()).isEqualTo(1);
+        scenario.clock.advanceTo(START + DAY);
+        scenario.day = 2;
+        scenario.challengeStagesWithinBudget(account, START + DAY + 60_000L);
+        assertThat(calls.get()).isEqualTo(2);
+        org.mockito.Mockito.doReturn(false).when(scenario).usesTreatmentAndCavalryReserve();
+        scenario.clock.advanceTo(START + 2L * DAY);
+        scenario.day = 3;
+        scenario.challengeStagesWithinBudget(account, START + 2L * DAY + 60_000L);
+        assertThat(calls.get()).isEqualTo(4);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 当前骑兵前沿按原目标备兵且伤兵不替代可用骑兵")
+    void fixtureTreatmentReserveCavalryTrainingUsesExistingTargetAndCapacity() {
+        OfflineTrainingFixture fixture = fixtureOfflineTraining();
+        org.mockito.Mockito.doReturn(true).when(fixture.scenario).usesTreatmentAndCavalryReserve();
+        fixture.cavalryFrontier = true;
+        fixture.perUnitSeconds = 1L;
+        fixture.state.deduct(OfflineTrainingFixture.UNIT, 55L);
+        fixture.state.admitWounded(Map.of("unit_cavalry_t1", 380L), 800L);
+        fixture.state.startTreatment(2L * DAY / 1_000L, Map.of(), fixture.scenario.clock.nowMillis());
+        fixture.account.trainingBatches = MAX_TRAIN_BATCHES_PER_SESSION - 1;
+        fixtureReserveFrontier(fixture.scenario, fixture.account, "stage_03_03");
+
+        assertThat(fixture.scenario.accountedTroops(fixture.account)).isEqualTo(400L);
+        fixture.prepare(55_000L);
+
+        assertThat(fixture.requestCounts).containsExactly(40L);
+        assertThat(fixture.state.countOf("unit_cavalry_t1")).isEqualTo(40L);
+        assertThat(fixture.state.countOf(OfflineTrainingFixture.UNIT)).isEqualTo(20L);
+        assertThat(fixture.state.totalWounded()).isEqualTo(380L);
+        assertThat(fixture.account.trainingBatches).isEqualTo(MAX_TRAIN_BATCHES_PER_SESSION);
+        assertThat(fixture.state.totalTroops() + fixture.state.totalTraining()).isLessThanOrEqualTo(fixture.troopCap);
+        assertThat(fixture.balance("IRON")).isEqualTo(3_559L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 骑兵前沿保留普通狩猎兵且真实骑兵关可派骑兵")
+    void fixtureTreatmentReserveRetainsCavalryForItsCurrentStage() {
+        G01ProductionReachabilityTest scenario = org.mockito.Mockito.spy(fixtureSchedulingScenario());
+        org.mockito.Mockito.doReturn(true).when(scenario).usesTreatmentAndCavalryReserve();
+        Account account = new Account(STRATEGIES.get(6), "fixture-reserve-hunt", "fixture-device");
+        account.marchHeroes = List.of("fixture-hero");
+        scenario.day = 1;
+        fixtureReserveFrontier(scenario, account, "stage_03_03");
+        List<UnitView> units = List.of(unitFixture("unit_infantry_t1", UnitType.INFANTRY, 1, 19L, 0L, 0L, true),
+                unitFixture("unit_cavalry_t1", UnitType.CAVALRY, 1, 50L, 0L, 0L, true));
+        var hospital = new com.ironoath.web.dto.generated.HospitalView(800L, 0L, false, null, 0L, 6L, 3_000L);
+        org.mockito.Mockito.when(scenario.army.list(account.uid)).thenAnswer(invocation ->
+                new ArmyListResp(units, 400L, 69L, 0L, 0, 1, hospital, null, scenario.clock.nowMillis()));
+        List<List<StageUnit>> sent = new ArrayList<>();
+        org.mockito.Mockito.doAnswer(invocation -> {
+            sent.add(new ArrayList<>(invocation.<List<StageUnit>>getArgument(2)));
+            return true;
+        }).when(scenario).verifyStageChallenge(org.mockito.ArgumentMatchers.same(account),
+                org.mockito.ArgumentMatchers.any(StageCfg.class), org.mockito.ArgumentMatchers.anyList(),
+                org.mockito.ArgumentMatchers.any(ArmyListResp.class));
+
+        assertThat(scenario.huntOnce(account, START + 60_000L)).isFalse();
+        org.mockito.Mockito.verifyNoInteractions(scenario.marchService);
+        scenario.challengeStagesWithinBudget(account, START + 60_000L);
+        assertThat(sent).hasSize(1);
+        assertThat(sent.get(0)).containsExactly(new StageUnit("unit_cavalry_t1", 50L));
+        fixtureReserveFrontier(scenario, account, "stage_01_01");
+        assertThat(scenario.reservesFrontierCavalry(account)).isFalse();
+        scenario.day = 8;
+        fixtureReserveFrontier(scenario, account, "stage_03_03");
+        assertThat(scenario.reservesFrontierCavalry(account)).isFalse();
+    }
+
+    @Test
+    @DisplayName("G01 fixture 保留骑兵时补星缺兵恢复使用相同可部署集合且旧控制不变")
+    void fixtureTreatmentReserveRecoversNonReservedTroopsForEarlierStage() {
+        for (boolean reserve : List.of(false, true)) {
+            TreatmentFixture fixture = fixtureStageTreatment(1L);
+            G01ProductionReachabilityTest scenario = fixture.scenario;
+            scenario.day = 1;
+            org.mockito.Mockito.doReturn(reserve).when(scenario).usesTreatmentAndCavalryReserve();
+            List<StageEntry> entries = scenario.sevenDayStages().stream().map(stage -> {
+                boolean earlier = stage.id().equals("stage_01_01");
+                boolean frontier = stage.id().equals("stage_03_03");
+                return new StageEntry(stage.id(), stage.chapterId(), stage.stageNo(), stage.name(),
+                        stage.staminaCost(), stage.roundLimit(),
+                        com.ironoath.web.dto.generated.UnitRestriction.valueOf(stage.unitRestriction().name()),
+                        com.ironoath.web.dto.generated.BossMechanic.valueOf(stage.bossMechanic().name()),
+                        earlier || frontier, null, false,
+                        new com.ironoath.web.dto.generated.StageProgressView(stage.id(), earlier ? 2 : 0,
+                                earlier, false, false, 0, 0, 0));
+            }).toList();
+            org.mockito.Mockito.when(scenario.stages.list(fixture.account.uid)).thenAnswer(invocation ->
+                    new com.ironoath.web.dto.generated.StageListResp(entries, 100, scenario.clock.nowMillis()));
+            org.mockito.Mockito.when(scenario.army.list(fixture.account.uid)).thenAnswer(invocation -> {
+                ArmyListResp hospitalView = fixture.view();
+                List<UnitView> units = new ArrayList<>(hospitalView.units());
+                units.add(unitFixture("unit_cavalry_t1", UnitType.CAVALRY, 1, 50L, 0L, 0L, true));
+                return new ArmyListResp(units, hospitalView.troopCap(), hospitalView.troopsInUse() + 50L,
+                        hospitalView.trainingInUse(), hospitalView.queueSlots(), hospitalView.queueSlotsMax(),
+                        hospitalView.hospital(), null, scenario.clock.nowMillis());
+            });
+            List<String> challenged = new ArrayList<>();
+            List<List<StageUnit>> sent = new ArrayList<>();
+            org.mockito.Mockito.doAnswer(invocation -> {
+                challenged.add(invocation.<StageCfg>getArgument(1).id());
+                sent.add(new ArrayList<>(invocation.<List<StageUnit>>getArgument(2)));
+                fixture.challengeTimes.add(scenario.clock.nowMillis());
+                return false;
+            }).when(scenario).verifyStageChallenge(org.mockito.ArgumentMatchers.same(fixture.account),
+                    org.mockito.ArgumentMatchers.any(StageCfg.class), org.mockito.ArgumentMatchers.anyList(),
+                    org.mockito.ArgumentMatchers.any(ArmyListResp.class));
+
+            scenario.challengeStagesWithinBudget(fixture.account, START + 60_000L);
+
+            assertThat(challenged).containsExactly("stage_03_03", "stage_01_01");
+            assertThat(sent.get(0)).containsExactly(new StageUnit("unit_cavalry_t1", 50L));
+            if (reserve) {
+                assertThat(sent.get(1)).containsExactly(new StageUnit("unit_infantry_t1", 1L));
+                assertThat(fixture.requestTimes).containsExactly(START + STAGE_INTERACTION_MILLIS);
+                assertThat(fixture.challengeTimes).containsExactly(START, START + 30_000L);
+                assertThat(fixture.balance("IRON")).isEqualTo(99_991L);
+                assertThat(fixture.balance("GRAIN")).isEqualTo(99_994L);
+                assertThat(fixture.account.declaredCosts.get("treat")).isEqualTo(Map.of("IRON", 9L, "GRAIN", 6L));
+                assertThat(fixture.account.growthActions).isEqualTo(1);
+                assertThat(scenario.clock.nowMillis()).isEqualTo(START + 45_000L);
+            } else {
+                assertThat(sent.get(1)).containsExactly(new StageUnit("unit_cavalry_t1", 50L));
+                assertThat(fixture.requestTimes).isEmpty();
+                assertThat(fixture.challengeTimes).containsExactly(START, START + STAGE_INTERACTION_MILLIS);
+                assertThat(fixture.balance("IRON")).isEqualTo(100_000L);
+                assertThat(fixture.balance("GRAIN")).isEqualTo(100_000L);
+                assertThat(fixture.account.growthActions).isZero();
+                assertThat(scenario.clock.nowMillis()).isEqualTo(START + 30_000L);
+            }
+            assertThat(fixture.account.trainingBatches).isZero();
+        }
+    }
+
+    private void fixtureReserveFrontier(G01ProductionReachabilityTest scenario, Account account, String frontier) {
+        List<StageEntry> entries = scenario.sevenDayStages().stream().map(stage -> new StageEntry(
+                stage.id(), stage.chapterId(), stage.stageNo(), stage.name(), stage.staminaCost(), stage.roundLimit(),
+                com.ironoath.web.dto.generated.UnitRestriction.valueOf(stage.unitRestriction().name()),
+                com.ironoath.web.dto.generated.BossMechanic.valueOf(stage.bossMechanic().name()),
+                stage.id().equals(frontier), null, false,
+                new com.ironoath.web.dto.generated.StageProgressView(stage.id(), 0, false, false, false, 0, 0, 0))).toList();
+        org.mockito.Mockito.when(scenario.stages.list(account.uid)).thenAnswer(invocation ->
+                new com.ironoath.web.dto.generated.StageListResp(entries, 100, scenario.clock.nowMillis()));
+    }
+
     private OfflineTrainingFixture fixtureOfflineTraining() {
         return new OfflineTrainingFixture(org.mockito.Mockito.spy(fixtureSchedulingScenario()));
     }
@@ -2186,6 +2491,7 @@ class G01ProductionReachabilityTest {
         private long perUnitSeconds = 60L;
         private boolean applyDebit = true;
         private long receiptDelayMillis;
+        private boolean cavalryFrontier;
 
         private OfflineTrainingFixture(G01ProductionReachabilityTest scenario) {
             // Real ArmyState validates capacity and retains the queue. Application services are
@@ -2237,10 +2543,14 @@ class G01ProductionReachabilityTest {
                     true, null, perUnitSeconds, List.of(new ResourceAmount(ResourceType.IRON, 30L),
                             new ResourceAmount(ResourceType.GRAIN, 20L))));
             var cavalry = state.queue().get("unit_cavalry_t1");
-            if (cavalry != null) {
+            if (cavalryFrontier || cavalry != null) {
                 units.add(new UnitView("unit_cavalry_t1", "夹具骑兵", UnitType.CAVALRY, 1,
-                        0L, 0L, cavalry.count(), cavalry.finishAt(), cavalry.remainingSeconds(now),
-                        true, null, 60L, List.of()));
+                        state.countOf("unit_cavalry_t1"), state.wounded().getOrDefault("unit_cavalry_t1", 0L),
+                        cavalry == null ? 0L : cavalry.count(), cavalry == null ? null : cavalry.finishAt(),
+                        cavalry == null ? null : cavalry.remainingSeconds(now), true, null,
+                        cavalryFrontier ? perUnitSeconds : 60L,
+                        cavalryFrontier ? List.of(new ResourceAmount(ResourceType.IRON, 30L),
+                                new ResourceAmount(ResourceType.GRAIN, 20L)) : List.of()));
             }
             var hospital = new com.ironoath.web.dto.generated.HospitalView(800L, state.totalWounded(),
                     state.treatFinishAt() != null, state.treatFinishAt(), state.treatRemainingSeconds(now), 6L, 3_000L);
@@ -2253,7 +2563,7 @@ class G01ProductionReachabilityTest {
             state.canTrain(request.unitId(), request.count(), queueSlotsMax, troopCap, batchMax);
             requestTimes.add(now);
             requestCounts.add(request.count());
-            assertThat(request.unitId()).isEqualTo(UNIT);
+            assertThat(request.unitId()).isEqualTo(cavalryFrontier ? "unit_cavalry_t1" : UNIT);
             long iron = Math.multiplyExact(request.count(), 30L);
             long grain = Math.multiplyExact(request.count(), 20L);
             assertThat(balance("IRON")).isGreaterThanOrEqualTo(iron);
@@ -2536,7 +2846,7 @@ class G01ProductionReachabilityTest {
         }
 
         private boolean recover(StageUnitRule rule, long deadline, Set<String> attempted) {
-            return scenario.recoverStageTroopsWithinBudget(account, rule, view(), deadline, attempted);
+            return scenario.recoverStageTroopsWithinBudget(account, rule, view(), deadline, attempted, false);
         }
     }
 
@@ -2726,7 +3036,8 @@ class G01ProductionReachabilityTest {
             List<StageEntry> candidates = required.stream().map(stage -> byId.get(stage.id()))
                     .filter(row -> row.unlocked() && row.progress().stars() < 3)
                     .filter(row -> !unavailableStages.contains(row.stageId()))
-                    .filter(row -> attempted.getOrDefault(row.stageId(), 0) < MAX_STAGE_ATTEMPTS_PER_STAGE_PER_SESSION)
+                    .filter(row -> attempted.getOrDefault(row.stageId(), 0) < (treatmentAndCavalryReserveEnabled(account)
+                            ? 1 : MAX_STAGE_ATTEMPTS_PER_STAGE_PER_SESSION))
                     .toList();
             if (candidates.isEmpty()) {
                 event("stage-frontier", fields("strategy", account.strategy.name(), "stages", listed.stages(),
@@ -2744,14 +3055,14 @@ class G01ProductionReachabilityTest {
             ArmyListResp available;
             List<StageUnit> units;
             StageUnitRule rule = StageUnitRule.valueOf(config.unitRestriction().name());
+            boolean reserveCavalry = rule != StageUnitRule.CAVALRY_ONLY && reservesFrontierCavalry(account);
             while (true) {
                 available = audit(account, "stage:army", () -> army.list(account.uid));
-                List<UnitView> legal = available.units().stream()
-                        .filter(row -> rule.allows(UnitKind.valueOf(row.type().name()))).toList();
+                List<UnitView> legal = eligibleStageUnits(available, rule, reserveCavalry);
                 units = selectMarchUnits(legal, Math.min(account.strategy.troopTarget(), available.troopCap()))
                         .stream().map(row -> new StageUnit(row.unitId(), row.count())).toList();
                 if (!units.isEmpty()) break;
-                if (recoverStageTroopsWithinBudget(account, rule, available, deadline, attemptedTreatments)) continue;
+                if (recoverStageTroopsWithinBudget(account, rule, available, deadline, attemptedTreatments, reserveCavalry)) continue;
                 long now = clock.nowMillis();
                 Long nextDue = marches.findByPlayerId(account.uid).stream()
                         .filter(march -> march.status() == March.Status.MARCHING
@@ -2790,11 +3101,12 @@ class G01ProductionReachabilityTest {
     }
 
     private boolean recoverStageTroopsWithinBudget(Account account, StageUnitRule rule, ArmyListResp beforeView,
-            long deadline, Set<String> attemptedTreatments) {
+            long deadline, Set<String> attemptedTreatments, boolean reserveCavalry) {
         if (!stageTreatmentRecoveryEnabled(account)
                 || Math.min(account.strategy.troopTarget(), beforeView.troopCap()) <= 0L) return false;
-        long legalBefore = legalStageTroops(beforeView, rule, false);
-        if (legalBefore > 0L || legalStageTroops(beforeView, rule, true) <= 0L) return false;
+        List<UnitView> eligibleBefore = eligibleStageUnits(beforeView, rule, reserveCavalry);
+        long legalBefore = legalStageTroops(eligibleBefore, false);
+        if (legalBefore > 0L || legalStageTroops(eligibleBefore, true) <= 0L) return false;
         String woundSignature = stageTreatmentWounds(beforeView);
         if (attemptedTreatments.contains("stalled/" + woundSignature)) return false;
         long now = clock.nowMillis();
@@ -2860,7 +3172,7 @@ class G01ProductionReachabilityTest {
         }
         // A late receipt keeps its real debit and queue. Never wait beyond the original reserve.
         ArmyListResp afterView = audit(account, "stage:treatment-readback", () -> army.list(account.uid));
-        long legalAfter = legalStageTroops(afterView, rule, false);
+        long legalAfter = legalStageTroops(eligibleStageUnits(afterView, rule, reserveCavalry), false);
         if (legalAfter <= legalBefore && !afterView.hospital().treating() && (requested || hospital.treating())) {
             // An accepted or already-running treatment with no queue and no returned legal troops must not be paid again.
             attemptedTreatments.add("stalled/" + stageTreatmentWounds(afterView));
@@ -2877,9 +3189,14 @@ class G01ProductionReachabilityTest {
                 .map(row -> row.unitId() + "=" + row.wounded()).sorted().toList().toString();
     }
 
-    private static long legalStageTroops(ArmyListResp view, StageUnitRule rule, boolean wounded) {
-        return view.units().stream().filter(row -> rule.allows(UnitKind.valueOf(row.type().name())))
-                .mapToLong(row -> wounded ? row.wounded() : row.count()).sum();
+    private static List<UnitView> eligibleStageUnits(ArmyListResp view, StageUnitRule rule, boolean reserveCavalry) {
+        return view.units().stream()
+                .filter(row -> !reserveCavalry || row.type() != UnitType.CAVALRY)
+                .filter(row -> rule.allows(UnitKind.valueOf(row.type().name()))).toList();
+    }
+
+    private static long legalStageTroops(List<UnitView> eligible, boolean wounded) {
+        return eligible.stream().mapToLong(row -> wounded ? row.wounded() : row.count()).sum();
     }
 
     private static Map<String, Long> stageTreatmentCost(ArmyListResp view) {
@@ -2896,6 +3213,43 @@ class G01ProductionReachabilityTest {
         }
         assertThat(result).as("positive production wounds have configured treatment costs").isNotEmpty();
         return result;
+    }
+
+    private boolean treatmentAndCavalryReserveEnabled(Account account) {
+        return usesTreatmentAndCavalryReserve() && PRIORITY_RESEARCH_STRATEGY.equals(account.strategy.name());
+    }
+
+    private boolean reservesFrontierCavalry(Account account) {
+        return treatmentAndCavalryReserveEnabled(account)
+                && nextTrainingRestriction(account) == StageUnitRule.CAVALRY_ONLY;
+    }
+
+    private Map<String, Long> spendableGrowthBalance(Account account, ArmyListResp view,
+            Map<String, Long> actual, String source) {
+        if (!treatmentAndCavalryReserveEnabled(account)
+                || view.hospital().used() <= 0L || view.hospital().treating()) return actual;
+        long reserved = stageTreatmentCost(view).getOrDefault("IRON", 0L);
+        Map<String, Long> spendable = new LinkedHashMap<>(actual);
+        spendable.put("IRON", Math.max(0L, actual.getOrDefault("IRON", 0L) - reserved));
+        event("treatment-iron-reserve", fields("strategy", account.strategy.name(), "source", source,
+                "wounded", view.hospital().used(), "reservedIron", reserved,
+                "actualIron", actual.getOrDefault("IRON", 0L), "spendableIron", spendable.get("IRON")));
+        return spendable;
+    }
+
+    private boolean canBuildWithTreatmentReserve(Account account, String configId, BuildingView existing) {
+        if (!treatmentAndCavalryReserveEnabled(account)) return true;
+        ArmyListResp view = audit(account, "build:reserve-army", () -> army.list(account.uid));
+        Map<String, Long> spendable = spendableGrowthBalance(account, view, assets(account), "build:" + configId);
+        BuildingCfg config = configs.get(BuildingCfg.class, configId);
+        int targetLevel = existing == null ? 1 : existing.level() + 1;
+        // This is the production CityAppService iron term, using its shared Formula and curve.
+        long iron = config.costBaseIron() <= 0L ? 0L : com.ironoath.common.num.FixedPoint.round(
+                com.ironoath.core.formula.Formula.buildingCost(com.ironoath.common.num.FixedPoint.of(config.costBaseIron()),
+                        Math.max(1, targetLevel - 1), configs.curve("BUILDING_COST").ratioFixed()));
+        if (iron <= spendable.getOrDefault("IRON", 0L)) return true;
+        block(account, "build-treatment-reserve", configId + " retains actual whole-hospital treatment iron");
+        return false;
     }
 
     boolean verifyStageChallenge(Account account, StageCfg config, List<StageUnit> units, ArmyListResp armyView) {
@@ -3710,7 +4064,12 @@ class G01ProductionReachabilityTest {
                 unavailable(account, "tech", "priority research queue or complete fifteen-second interaction window is occupied");
                 return;
             }
+            Map<String, Long> spendable = treatmentAndCavalryReserveEnabled(account)
+                    ? spendableGrowthBalance(account, audit(account, "tech:reserve-army", () -> army.list(account.uid)),
+                            assets(account), "research") : Map.of();
             var next = view.techs().stream().filter(TechView::canResearch)
+                    .filter(row -> !treatmentAndCavalryReserveEnabled(account)
+                            || amountMap(row.nextCost()).getOrDefault("IRON", 0L) <= spendable.getOrDefault("IRON", 0L))
                     .min(Comparator.comparingInt((TechView row) -> priorityResearchRank(row) < PRIORITY_RESEARCH_EFFECTS.size() ? 0 : 1)
                             .thenComparingInt(TechView::level)
                             .thenComparingInt(G01ProductionReachabilityTest::priorityResearchRank)
@@ -3775,6 +4134,7 @@ class G01ProductionReachabilityTest {
             for (String configId : candidates) {
                 BuildingView existing = view.buildings().stream()
                         .filter(building -> building.configId().equals(configId)).findFirst().orElse(null);
+                if (!canBuildWithTreatmentReserve(account, configId, existing)) continue;
                 Integer x = null;
                 Integer y = null;
                 if (existing == null) {
@@ -4065,25 +4425,42 @@ class G01ProductionReachabilityTest {
             }
             long target = Math.min(account.strategy.troopTarget(), view.troopCap());
             long wanted = target - accountedTroops(account);
-            if (wanted <= 0) return;
+            StageUnitRule restriction = treatmentAndCavalryReserveEnabled(account)
+                    ? nextTrainingRestriction(account) : StageUnitRule.NONE;
+            boolean cavalryReserve = treatmentAndCavalryReserveEnabled(account)
+                    && restriction == StageUnitRule.CAVALRY_ONLY;
+            if (!cavalryReserve && wanted <= 0) return;
             List<UnitView> planned = view.units().stream().filter(row -> plannedIds.contains(row.unitId())).toList();
-            long quota = trainingQuota(planned, target);
+            List<UnitView> allocation = cavalryReserve
+                    ? planned.stream().filter(row -> row.type() == UnitType.CAVALRY).toList() : planned;
+            long quota = trainingQuota(allocation, target);
             Map<String, Long> held = new LinkedHashMap<>();
-            view.units().forEach(row -> held.put(row.unitId(), row.count() + row.wounded() + row.training()));
+            view.units().forEach(row -> held.put(row.unitId(), row.count() + row.training()
+                    + (cavalryReserve ? 0L : row.wounded())));
             marches.findByPlayerId(account.uid).forEach(march -> march.units()
                     .forEach((id, count) -> held.merge(id, count, Math::addExact)));
+            if (cavalryReserve) {
+                wanted = Math.max(0L, 20L - held.getOrDefault("unit_infantry_t1", 0L))
+                        + allocation.stream().filter(UnitView::unlocked)
+                                .mapToLong(row -> Math.max(0L, quota - held.getOrDefault(row.unitId(), 0L))).sum();
+                if (wanted <= 0L) return;
+            }
             boolean needsQuestInfantry = held.getOrDefault("unit_infantry_t1", 0L) < 20L;
             Map<String, Long> balance = assets(account);
+            Map<String, Long> spendable = spendableGrowthBalance(account, view, balance, "training");
             UnitView unit = selectTrainingUnit(planned.stream()
                     .filter(row -> !needsQuestInfantry || row.unitId().equals("unit_infantry_t1"))
+                    .filter(row -> !cavalryReserve || needsQuestInfantry || row.type() == UnitType.CAVALRY)
                     .filter(row -> held.getOrDefault(row.unitId(), 0L)
-                            < quota + (row.unitId().equals("unit_infantry_t1") ? 20L : 0L))
-                    .toList(), nextTrainingRestriction(account), balance);
+                            < (cavalryReserve && row.unitId().equals("unit_infantry_t1") ? 20L
+                                    : quota + (row.unitId().equals("unit_infantry_t1") ? 20L : 0L)))
+                    .toList(), treatmentAndCavalryReserveEnabled(account) ? restriction : nextTrainingRestriction(account), spendable);
             if (unit == null) {
                 unavailable(account, "training", "current unlocked quotas or available queue prevent training");
                 return;
             }
-            long unitWanted = quota + (unit.unitId().equals("unit_infantry_t1") ? 20L : 0L)
+            long unitWanted = (cavalryReserve && unit.unitId().equals("unit_infantry_t1") ? 20L
+                    : quota + (unit.unitId().equals("unit_infantry_t1") ? 20L : 0L))
                     - held.getOrDefault(unit.unitId(), 0L);
             // Change only the existing final request that previously sent up to forty units
             // when even one base-time unit no longer fitted after its interaction.
@@ -4097,9 +4474,10 @@ class G01ProductionReachabilityTest {
             long capacityRoom = Math.max(0L, view.troopCap() - view.troopsInUse() - view.trainingInUse());
             long count = offlineBatch ? Math.min(capacityRoom, configs.longParam("TRAIN_BATCH_MAX"))
                     : Math.min(Math.min(Math.min(wanted, unitWanted), 40L), configs.longParam("TRAIN_BATCH_MAX"));
+            if (cavalryReserve) count = Math.min(count, capacityRoom);
             for (var cost : unit.trainCost()) {
                 if (cost.amount() > 0) {
-                    count = Math.min(count, balance.getOrDefault(cost.type().name(), 0L) / cost.amount());
+                    count = Math.min(count, spendable.getOrDefault(cost.type().name(), 0L) / cost.amount());
                 }
             }
             // Base time gives a conservative fitting batch. Receipt.finishAt remains the authority for settling.
@@ -4216,7 +4594,10 @@ class G01ProductionReachabilityTest {
             block(account, "hunt-not-ready", "hero, treatment or an existing real march prevents a new hunt");
             return false;
         }
-        List<MarchUnit> selectedUnits = selectMarchUnits(view.units(), Math.min(account.strategy.troopTarget(), view.troopCap()));
+        boolean reserveCavalry = reservesFrontierCavalry(account);
+        List<UnitView> ordinaryUnits = reserveCavalry
+                ? view.units().stream().filter(row -> row.type() != UnitType.CAVALRY).toList() : view.units();
+        List<MarchUnit> selectedUnits = selectMarchUnits(ordinaryUnits, Math.min(account.strategy.troopTarget(), view.troopCap()));
         if (selectedUnits.stream().mapToLong(MarchUnit::count).sum() < 20) {
             block(account, "hunt-troops", "fewer than twenty actual trained units available");
             return false;
