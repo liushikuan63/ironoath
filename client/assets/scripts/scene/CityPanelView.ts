@@ -31,7 +31,7 @@ import { viewportSafeInsets } from './ViewportSafeArea'
 import { guideBubbleLayout } from '../game/ui/GuideLayout'
 import {
   DISTRICT_TINT_RGB, SCENE_GRID_WIDTH, SCENE_RUNTIME_HEIGHT, SCENE_RUNTIME_WIDTH,
-  SCENE_STAGE_HEIGHT, SCENE_STAGE_WIDTH, coverSceneSize, fitSceneLandmark, projectSceneLayout, scenePlatesBackToFront,
+  SCENE_STAGE_HEIGHT, SCENE_STAGE_WIDTH, buildingIconSize, coverSceneSize, fitSceneLandmark, projectSceneLayout, scenePlatesBackToFront,
 } from '../game/city/CitySceneAnchors'
 import type { ProjectedPlate, SceneDistrict, SceneLayout } from '../game/city/CitySceneAnchors'
 
@@ -101,24 +101,6 @@ const BUILDING_PREVIEWS: Readonly<Record<string, readonly [number, number, numbe
   wall: [2, 5, 0.90],
   academy: [3, 2, 0.98],
   embassy: [4, 2, 0.96],
-}
-
-function buildingIconSize(configId: string, plateWidth: number,
-                          viewportHeight = SCENE_RUNTIME_HEIGHT): number {
-  const factors: Readonly<Record<string, number>> = {
-    main_city: 2.30,
-    wall: 1.25,
-    warehouse: 1.68,
-    barracks: 1.72,
-    stable: 1.68,
-    academy: 1.72,
-    embassy: 1.68,
-    farm: 1.72,
-    drill_ground: 1.76,
-  }
-  // 默认 1.5 倍仍需给顶部 HUD 与底部详情留出空间，主堡不能从基座一直顶出视口。
-  const upper = configId === 'main_city' ? Math.min(300, viewportHeight * 0.36) : 185
-  return Math.max(76, Math.min(upper, plateWidth * (factors[configId] ?? 1.66)))
 }
 
 function paintCottage(graphics: Graphics, x: number, y: number,
@@ -1681,8 +1663,23 @@ export class CityPanelView extends Component {
     const viewport = { left: -this.contentWidth / 2 + 4, right: this.contentWidth / 2 - 4,
       bottom: -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT + 4,
       top: this.contentHeight / 2 - this.safeInsets.top }
-    const visibleArea = (box: Box): number => Math.max(0, Math.min(box.right, viewport.right) - Math.max(box.left, viewport.left))
-      * Math.max(0, Math.min(box.top, viewport.top) - Math.max(box.bottom, viewport.bottom))
+    // HUD 后方的像素本来就不可见。若把它们算作必须保留的面积，矮屏会拒绝所有净区，
+    // 随后回落原位，反而在缩小过程中压到资源教学入口。先减去 HUD 的并集，避免重复扣面积。
+    let visibleRegions = [viewport]
+    for (const obstacle of hud) {
+      visibleRegions = visibleRegions.flatMap(region => {
+        const left = Math.max(region.left, obstacle.left), right = Math.min(region.right, obstacle.right)
+        const bottom = Math.max(region.bottom, obstacle.bottom), top = Math.min(region.top, obstacle.top)
+        if (left >= right || bottom >= top) return [region]
+        return [{ ...region, right: left }, { ...region, left: right },
+          { left, right, bottom: region.bottom, top: bottom },
+          { left, right, bottom: top, top: region.top }]
+          .filter(box => box.left < box.right && box.bottom < box.top)
+      })
+    }
+    const visibleArea = (box: Box): number => visibleRegions.reduce((area, region) => area
+      + Math.max(0, Math.min(box.right, region.right) - Math.max(box.left, region.left))
+      * Math.max(0, Math.min(box.top, region.top) - Math.max(box.bottom, region.bottom)), 0)
     // 包含27高字盒、左侧暂停点和框下进度条，所有状态与文字使用同一个锚点。
     const bounds = (x: number, y: number): Box => ({ left: (x - 56 * NAMEPLATE_BASE_SCALE) * zoom + stageX,
       right: (x + 48 * NAMEPLATE_BASE_SCALE) * zoom + stageX,
@@ -1743,8 +1740,13 @@ export class CityPanelView extends Component {
       const candidates = (isMain(tile) ? [{ x: 0, y: 0 }] : offsets).flatMap(offset => {
         const x = tile.plate.x + offset.x, y = tile.plate.y + offset.y
         const box = bounds(x, y)
-        if (visibleArea(box) + 1e-7 < originalArea) return []
-        if (originalArea > 0 && hud.some(obstacle => intersects(box, obstacle))) return []
+        if (originalArea > 0) {
+          if (hud.some(obstacle => intersects(box, obstacle))) return []
+          // 候选已避开 HUD，其可见面积等于视口裁剪面积，无需再次遍历遮挡分片。
+          const area = Math.max(0, Math.min(box.right, viewport.right) - Math.max(box.left, viewport.left))
+            * Math.max(0, Math.min(box.top, viewport.top) - Math.max(box.bottom, viewport.bottom))
+          if (area + 1e-7 < originalArea) return []
+        }
         if (!teachingClear(x, y)) return []
         return [{ x, y, box }]
       })

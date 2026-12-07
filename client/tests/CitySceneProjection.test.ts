@@ -18,7 +18,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   SCENE_ANCHORS, SCENE_GRID_WIDTH, SCENE_GRID_HEIGHT, projectSceneLayout,
-  SCENE_RUNTIME_WIDTH, SCENE_RUNTIME_HEIGHT, coverSceneSize, fitSceneLandmark, scenePlatesBackToFront,
+  SCENE_RUNTIME_WIDTH, SCENE_RUNTIME_HEIGHT, buildingIconSize, coverSceneSize, fitSceneLandmark, scenePlatesBackToFront,
 } from '../assets/scripts/game/city/CitySceneAnchors'
 import { buildingArtFootRatio } from '../assets/scripts/game/art/ArtFamilies'
 import { safeAreaInsets } from '../assets/scripts/game/ui/DialogLayout'
@@ -202,10 +202,10 @@ test('600/640和大视口已安全的原构图保持主堡尺寸及原居中夹�
   }
 })
 
-test('真实p23较高落点需要额外缩主体，联合边界与舞台铺满区间仍有可行交集', () => {
+test('较高地标落点需要额外缩主体，联合边界与舞台铺满区间仍有可行交集', () => {
   const base = nativeFraming(960, 443.6018957345971)
-  const plate = projectSceneLayout(960, 443.6018957345971).plates
-    .find(row => row.gridX === 3 && row.gridY === 2)!
+  // 高落点夹取属于函数契约，使用独立输入，避免重新布景后这条反例失去前提。
+  const plate = { ...base.main, y: base.main.y + 64 }
   const fit = fitSceneLandmark(443.6018957345971, base.zoom, plate.y, base.preferred,
     base.footRatio, base.caption, base.safe)
   const frame = { ...base, main: plate, ...fit }
@@ -238,4 +238,39 @@ test('顶部非零安全边距进入实际Queue下沿，联合构图不会顶入
   const frame = nativeFraming(960, 640, { left: 40, right: 10, top: 30, bottom: 18 })
   assert.ok(framingSafe(frame), JSON.stringify({ frame, bounds: framingBounds(frame) }))
   assert.ok(Math.abs(frame.stageY) <= 640 * (frame.zoom - 1) / 2 + 1e-7)
+})
+
+
+/** 完整 Sprite 外接盒互不叠，是楼体 alpha 分离的充分条件。使用生产尺寸真源。 */
+const forecourtBoxes = (width: number, height: number, legacy = false) => {
+  const projected = projectSceneLayout(width, height)
+  return [
+    ['main_city', 3, 3], ['barracks', 2, 2], ['warehouse', 3, 1],
+  ].map(([id, gridX, gridY]) => {
+    const configId = String(id)
+    const plate = projected.plates.find(row => row.gridX === gridX && row.gridY === gridY)!
+    const old = configId === 'barracks' ? { x: 430, y: 315, width: 72 }
+      : configId === 'warehouse' ? { x: 525, y: 330, width: 74 } : null
+    const x = legacy && old !== null ? (old.x - 500) * projected.scale : plate.x
+    const y = legacy && old !== null ? (312.5 - old.y) * projected.scale : plate.y
+    const plateWidth = legacy && old !== null ? old.width * projected.scale : plate.width
+    const size = buildingIconSize(configId, plateWidth, height)
+    const bottom = y - size * buildingArtFootRatio(configId)
+    return { configId, left: x - size / 2, right: x + size / 2, bottom, top: bottom + size }
+  })
+}
+
+const forecourtSeparated = (boxes: ReturnType<typeof forecourtBoxes>) => boxes.every((box, index) =>
+  boxes.slice(index + 1).every(other => box.right <= other.left || other.right <= box.left
+    || box.top <= other.bottom || other.top <= box.bottom))
+
+for (const [width, height] of [[960, 443.6018957345971], [960, 480], [960, 600], [1440, 900]] as const) {
+  test(`${width}×${height}主堡、前庭兵营与仓库完整Sprite互不叠，主堡前保留通行空地`, () => {
+    assert.equal(forecourtSeparated(forecourtBoxes(width, height)), true)
+  })
+}
+
+test('前庭分离负控：旧坐标和旧脚印在同一完整Sprite门下实红', () => {
+  assert.equal(forecourtSeparated(forecourtBoxes(960, 600, true)), false)
+  assert.equal(forecourtSeparated(forecourtBoxes(960, 600)), true)
 })
