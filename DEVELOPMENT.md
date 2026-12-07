@@ -655,3 +655,11 @@ mvn -f server/pom.xml -pl game-web -am -Dtest=G01MatureCapacityReachabilityIT#re
 
 
 G01 输入快照和 `finally` 摘要保存同一份 `worldMonsterTargetPreconditions`，分别列出地图公式上界、怪物目录封顶、密度和各策略目标。`actualTargetPresenceVerified=false` 保留实际种子目标及战斗观察的验证范围。512 世界合法坐标为0至511，中心256，切比雪夫最大距离256及环宽32给出自然等级上界9。WorldCore使用完整50级目录遍历全部262144格，固定种子实际生成5377怪及29个9级。原Lv40与180日严格目标和失败仍保留。
+
+### 2026-12-08 门09与城市终验边界（#2717）
+
+冻结源码 `7dee374f55aea72104af4280a8de0fb0c3067d24` 的完整门09实际退出0，4344服务端和1756客户端均零失败、错误及跳过，426份鲜XML；六次Maven及异步sweeper均收真实wait0，source MATCH、cleanupComplete=true。独审513 PASS、0 FAIL。结果位于 `D:/tmp/ironoath-final-gate-prep-20261208-09`，summary SHA256为 `d5bf22856abf1174c9a1a5a649e086a7a5ad585a04de449f77deff399b9bd3ad`。后续check实际0，新Web脚本0、Cocos原始36分列，340份文件绑定同一输入。
+
+十runtime09实际exit2，753 PASS、0 FAIL、1 SKIP，十个子进程wait均0；装备内部入口跳过与关卡A8未执行仍为两项PARTIAL，只有八项完整scope。城市五相在自有city16/start2M/time100内存号实际全0，六次不同requestId取消恢复原建筑集合；全部自有Job退出、9853及9854释放、输入无漂移。证据在 `D:/tmp/ironoath-city-fivephase-final-20261208-09`。root七张新SHA截图目视只支持对应画面：缩小满城15类建筑可辨，聚焦视图外围裁切需缩放拖动；外围接地、林岩岸线、道路及高台长阶城郭仍未整体视觉通过。
+
+HUD12首轮在320高导航背景点未得到Queue scrim回执，原exit1保留。只读派发诊断确认实际touch-start目标为GuideMask。城市生产接线当前只调用 `setBubbleSuppressed`，其契约会保留洞外遮罩，不能把未穿透当作Queue scrim已验。第七资源本地fixture另遇正常刷新替换，需保护新响应而非覆盖。36pointer21首轮实际16 PASS、1 FAIL、19未执行，Grid15选择窗及取消成功但节点观察器未收到事件；生产renderGrid会清理冒泡监听，须继续核验观察层。两首红均已清理自有进程及端口，未改变真实库或自然科研账号。完整门09及513独审不重复；修复新增前端缺陷后刷新相关前端验证，原微信原生、G01和B09严格失败及科研零预算边界保持。
