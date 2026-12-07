@@ -37,6 +37,8 @@ const EVENTS = process.argv[2] || "client/assets/scripts/game/track/TrackEvents.
  */
 const SKIP = new Set([
   "refresh", // 数据拉取而不是玩家动作（登录与首屏各拉一次）
+  "closeTech", // 页面意图失效通知，关闭与视图销毁共用，字典没有关闭事件
+  "destroyTechScene", // 场景生命周期清理，由 GameBootstrap.onDestroy 调用
   "bindPush", // 订阅装配：开机接一次，玩家没有对应的按钮
   "afterForeground", // 平台前台回调（wx.onShow），不是按钮
   "showGiftPopup", // 读一次"弹不弹"；真正的展示由 pay_popup_show 记

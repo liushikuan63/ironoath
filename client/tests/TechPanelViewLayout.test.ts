@@ -56,6 +56,8 @@ class Component { node = new Node('techPanel') }
 class Color { constructor(..._args: number[]) {} }
 interface TechHarness {
   node: Node
+  onClose: (() => void) | null
+  resetSession?: () => void
   render(data: TechData, reveal?: boolean): void
   attachTechSpeedUp(resp: TechSpeedUpResp): void
   hide(): void
@@ -146,6 +148,65 @@ test('已打开研究页后台刷新会重绘，关闭后再次刷新保持隐�
   tech.hide()
   tech.render(data('正在研究 · 还剩 9 秒'), false)
   assert.equal(tech.node.active, false)
+})
+
+test('关闭研究面板时只通知一次编排层', () => {
+  const { tech } = setup(443.6018957345971)
+  let closeCount = 0
+  tech.onClose = () => { closeCount++ }
+  tech.render(data())
+
+  button(tech, 'close')!.emit('touch-start')
+
+  assert.equal(tech.node.active, false)
+  assert.equal(closeCount, 1)
+})
+
+test('销毁研究面板使迟到刷新失效并通知编排层', () => {
+  const { tech } = setup(443.6018957345971)
+  const receipt: TechSpeedUpResp = {
+    techId: 'tech_0', reducedSeconds: 60, remainingSeconds: 500, finished: false,
+  }
+  let closeCount = 0
+  tech.onClose = () => { closeCount++ }
+  tech.render(data())
+
+  tech.onDestroy()
+
+  assert.equal(tech.node.active, false)
+  assert.equal(tech.node.children.length, 0)
+  assert.equal(closeCount, 1)
+
+  tech.render(data(), true)
+  tech.attachTechSpeedUp(receipt)
+  tech.onDestroy()
+
+  assert.equal(tech.node.active, false, '已销毁面板不能被迟到刷新重新显示')
+  assert.equal(tech.node.children.length, 0, '已销毁面板不再创建视图节点')
+  assert.equal(closeCount, 1, '销毁回调只执行一次')
+})
+
+test('切换登录会话清除旧科技行、回执并关闭面板', () => {
+  const { tech } = setup(443.6018957345971)
+  const response: TechSpeedUpResp = {
+    techId: 'tech_0', reducedSeconds: 60, remainingSeconds: 500, finished: false,
+  }
+  const receipt = techSpeedUpText(response, '研究项目0')
+  let closeCount = 0
+  tech.onClose = () => { closeCount++ }
+  tech.render(data())
+  tech.attachTechSpeedUp(response)
+  assert.ok(tech.node.children.some(n => n.getComponent(Label)?.string === receipt))
+
+  assert.equal(typeof tech.resetSession, 'function', '切账号需要实际视图清理入口')
+  tech.resetSession?.()
+
+  assert.equal(tech.node.active, false)
+  assert.equal(tech.node.children.length, 0, '旧账号的行和回执节点都要销毁')
+  assert.equal(closeCount, 0, '会话重置由编排层发起，不重复发送手动关闭事件')
+  tech.render(data(), true)
+  assert.equal(tech.node.children.some(n => n.getComponent(Label)?.string === receipt), false,
+    '新会话第一次渲染不能重用旧操作回执')
 })
 
 test('360高队列与加速回执同时存在时，每项可翻到且长队列让开按钮', () => {

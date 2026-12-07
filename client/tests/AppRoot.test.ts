@@ -1541,6 +1541,8 @@ class RoutingHttp implements HttpTransport {
    * 响应带给下一个用例，症状是"单独跑是绿的、整文件跑就红"，而这类失败最难查。
    */
   overrides = new Map<string, unknown>()
+  /** 指定路径按请求发起顺序返回不同数据，用来稳定复现逆序完成的并发读取。 */
+  private readonly orderedResponses = new Map<string, unknown[]>()
   /** 被扣住的路径 → 放行前一直悬着的闸门。见 {@link hold}。 */
   private readonly held = new Map<string, Promise<void>>()
 
@@ -1559,6 +1561,10 @@ class RoutingHttp implements HttpTransport {
       this.held.delete(path)
       release()
     }
+  }
+
+  queueResponses(path: string, ...data: unknown[]): void {
+    this.orderedResponses.set(path, [...data])
   }
 
   post(url: string, bodyText: string,
@@ -1581,6 +1587,9 @@ class RoutingHttp implements HttpTransport {
       body: bodyText === '' ? {} : JSON.parse(bodyText) as Record<string, unknown>,
       headers,
     })
+    const queued = this.orderedResponses.get(path)
+    const hasQueuedResponse = queued !== undefined && queued.length > 0
+    const queuedData = hasQueuedResponse ? queued.shift() : undefined
     const gate = this.held.get(path)
     if (gate !== undefined) {
       this.held.delete(path)
@@ -1590,7 +1599,9 @@ class RoutingHttp implements HttpTransport {
       return { status: 200, bodyText: JSON.stringify({ code: 9999, msg: '服务繁忙', detail: null, data: null, serverNow: SERVER_NOW }) }
     }
     if (!this.bizFailNext) {
-      const data = this.overrides.has(path) ? this.overrides.get(path) : ROUTES[path]
+      const data = hasQueuedResponse
+        ? queuedData
+        : this.overrides.has(path) ? this.overrides.get(path) : ROUTES[path]
       if (data === undefined) {
         throw new Error(`路由表里没有 ${path}：请补上，别让测试拿着空响应假装通过`)
       }
@@ -1644,6 +1655,7 @@ interface Harness {
   readonly lastRank: RankBoardView | null
   readonly lastSeason: SeasonPanelView | null
   readonly lastTech: TechPanelView | null
+  readonly techResetCalls: number
   readonly techReveals: Array<boolean | undefined>
   readonly lastEquip: EquipPanelView | null
   readonly lastExpPick: { readonly view: ExpPickView, readonly heroName: string } | null
@@ -1800,6 +1812,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
   const errors: Array<[string, string]> = []
   const blockedLoginMessages: string[] = []
   const attached: string[] = []
+  let techResetCalls = 0
   const techReveals: Array<boolean | undefined> = []
   let socialMembers: string[] = []
   let socialHelps: string[] = []
@@ -1858,7 +1871,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
   let lastTechSpeedUp: { reduced: number, remaining: number, finished: boolean } | null = null
   let lineupPick: ((choice: LineupChoice) => void) | null = null
 
-  const targets: PanelTargets & { loginBlocked: (message: string) => void } = {
+  const targets: PanelTargets & { loginBlocked: (message: string) => void, techReset?: () => void } = {
     ...(options.resourceTeaching ? { cityHarvestLearning: (value: import('../assets/scripts/net/generated/CityProtocol').CityHarvestLearningResp) => attached.push('cityTeaching:' + JSON.stringify(value)) } : {}),
     city: () => attached.push('city'),
     cityCollect: () => attached.push('cityCollect'),
@@ -1913,6 +1926,10 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
       attached.push('tech')
       lastTech = view
       techReveals.push(reveal)
+    },
+    techReset: () => {
+      techResetCalls += 1
+      lastTech = null
     },
     equip: (view) => {
       attached.push('equip')
@@ -2080,6 +2097,9 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
     },
     get lastTech() {
       return lastTech
+    },
+    get techResetCalls() {
+      return techResetCalls
     },
     techReveals,
     get lastEquip() {
@@ -3517,6 +3537,370 @@ test('研究页：打开才拉 /tech/list、上报 tech_view，判定字段原�
   assert.equal(h.lastTech?.rows[1]?.reasonText, '学院等级不足', '拒绝原因来自服务端的 blockedReason')
   assert.equal(h.lastTech?.rows[1]?.costText, '铁矿 900', '被拒的行也把成本摊开')
 })
+
+test('研究页关闭后才完成的打开读取不能重新下发可见页面', async () => {
+  const h = harness()
+  const release = h.http.hold('/tech/list')
+  const opening = h.root.openTech()
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/tech/list'), 1)
+
+    h.root.closeTech()
+    release()
+    await opening
+
+    assert.equal(h.lastTech, null)
+    assert.deepEqual(h.techReveals, [], '关闭后的迟到响应不能再次显示科技页')
+  } finally {
+    release()
+    await opening
+  }
+})
+
+for (const opened of [false, true]) {
+  test(`科技场景销毁时丢弃${opened ? '已打开' : '隐藏'}页面的通用刷新`, async () => {
+    const h = harness()
+    await h.root.refresh('tech')
+    if (opened) await h.root.openTech()
+    const caches = h.root as unknown as { techResp: unknown, techNotice: unknown }
+    const techBefore = caches.techResp
+    const noticeBefore = caches.techNotice
+    const viewBefore = h.lastTech
+    const revealsBefore = [...h.techReveals]
+    h.http.overrides.set('/tech/list', {
+      ...(ROUTES['/tech/list'] as Record<string, unknown>),
+      techs: [],
+      academyLevel: 9,
+    })
+    const release = h.http.hold('/tech/list')
+    const refreshing = h.root.refresh('tech')
+    try {
+      await new Promise<void>(resolve => setImmediate(resolve))
+      h.root.destroyTechScene()
+      release()
+      await refreshing
+
+      assert.strictEqual(caches.techResp, techBefore, '已销毁场景的通用刷新不能改写科技缓存')
+      assert.strictEqual(caches.techNotice, noticeBefore)
+      assert.strictEqual(h.lastTech, viewBefore, '已销毁场景不能接收新的面板')
+      assert.deepEqual(h.techReveals, revealsBefore)
+    } finally {
+      release()
+      await refreshing
+    }
+  })
+}
+
+test('科技场景销毁后，通用串行刷新不能再进入科技子项', async () => {
+  const h = harness()
+  await h.root.openTech()
+  const techReadsBefore = h.http.countOf('/tech/list')
+  const release = h.http.hold('/resource/detail')
+  const refreshing = h.root.refresh('resources', 'tech')
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    h.root.destroyTechScene()
+    release()
+    await refreshing
+
+    assert.equal(h.http.countOf('/tech/list'), techReadsBefore, '销毁后才轮到的科技子项不得发送请求')
+    await h.root.refresh('tech')
+    assert.equal(h.http.countOf('/tech/list'), techReadsBefore, '销毁后新触发的后台刷新也不得发送请求')
+  } finally {
+    release()
+    await refreshing
+  }
+})
+
+test('切换登录会话时立即清空科技缓存并关闭旧面板', async () => {
+  const h = harness()
+  assert.equal(await h.root.start('dev-tech-session-a', '甲'), true)
+  await h.root.openTech()
+  assert.ok((h.lastTech?.rows.length ?? 0) > 0)
+
+  const resetsBeforeSwitch = h.techResetCalls
+  const switching = h.root.start('dev-tech-session-b', '乙')
+  assert.equal(h.lastTech, null, '登录开始时就应关闭并清除旧账号的实际面板')
+  assert.equal(h.techResetCalls, resetsBeforeSwitch + 1)
+  assert.equal(await switching, true)
+
+  h.http.bizFailNext = { code: 4003, msg: '科技列表读取失败', detail: '新账号暂时无法读取科技' }
+  await h.root.openTech()
+  const failedReadView = h.lastTech as TechPanelView | null
+  assert.deepEqual(failedReadView?.rows, [], '新账号列表失败时不能沿用旧账号的科技行')
+  assert.equal(failedReadView?.noticeText, '新账号暂时无法读取科技')
+})
+
+for (const action of ['研究', '取消研究', '加速研究'] as const) {
+  test(`科技场景销毁时丢弃${action}后的迟到科技回读并停止后续请求`, async () => {
+    const h = harness()
+    if (action !== '研究') {
+      h.http.overrides.set('/tech/list', {
+        ...(ROUTES['/tech/list'] as Record<string, unknown>),
+        queue: {
+          techId: 'tech_agri_wood', finishAt: SERVER_NOW + 300_000, startedAt: SERVER_NOW,
+          totalSeconds: 300, remainingSeconds: 300,
+        },
+      })
+    }
+    if (action === '加速研究') {
+      h.http.overrides.set('/bag/list', {
+        items: [{ itemId: 'research-speedup-test', name: '研究令', type: 'SPEEDUP', rarity: 'R',
+          count: 1, stackMax: 99, sortKey: 1, effectKind: 'REDUCE_RESEARCH_SECONDS', effectTarget: null }],
+        capacityUsed: 1, capacityMax: 100,
+      })
+    }
+    await h.root.openTech()
+    if (action === '加速研究') await h.root.refresh('bag')
+    const caches = h.root as unknown as { techResp: unknown, bagResp: unknown, resourceResp: unknown }
+    const techBefore = caches.techResp
+    const bagBefore = caches.bagResp
+    const resourcesBefore = caches.resourceResp
+    const bagReadsBefore = h.http.countOf('/bag/list')
+    const resourceReadsBefore = h.http.countOf('/resource/detail')
+    const release = h.http.hold('/tech/list')
+    let operation: Promise<void>
+    if (action === '研究') {
+      operation = h.root.researchTech('tech_agri_wood')
+    } else if (action === '取消研究') {
+      operation = h.root.cancelResearch()
+    } else {
+      operation = h.root.speedUpResearch('research-speedup-test', 1)
+    }
+    try {
+      await new Promise<void>(resolve => setImmediate(resolve))
+      assert.equal(h.http.countOf('/tech/list'), 2, '成功写入后应已开始科技回读')
+
+      h.root.destroyTechScene()
+      release()
+      await operation
+
+      assert.strictEqual(caches.techResp, techBefore, '销毁场景后的迟到响应不能改写科技缓存')
+      assert.strictEqual(caches.bagResp, bagBefore, '科技回读被销毁后不能开始背包请求')
+      assert.strictEqual(caches.resourceResp, resourcesBefore, '科技回读被销毁后不能开始资源请求')
+      assert.equal(h.http.countOf('/bag/list'), bagReadsBefore)
+      assert.equal(h.http.countOf('/resource/detail'), resourceReadsBefore)
+    } finally {
+      release()
+      await operation
+    }
+  })
+}
+
+test('科技场景销毁时丢弃迟到的背包回读并停止资源请求', async () => {
+  const h = harness()
+  h.http.overrides.set('/tech/list', {
+    ...(ROUTES['/tech/list'] as Record<string, unknown>),
+    queue: {
+      techId: 'tech_agri_wood', finishAt: SERVER_NOW + 300_000, startedAt: SERVER_NOW,
+      totalSeconds: 300, remainingSeconds: 300,
+    },
+  })
+  h.http.overrides.set('/bag/list', { items: [], capacityUsed: 0, capacityMax: 100 })
+  await h.root.openTech()
+  await h.root.refresh('bag')
+  const caches = h.root as unknown as { bagResp: unknown }
+  const bagBefore = caches.bagResp
+  h.http.overrides.set('/bag/list', {
+    items: [{ itemId: 'research-speedup-test', name: '研究令', type: 'SPEEDUP', rarity: 'R',
+      count: 1, stackMax: 99, sortKey: 1, effectKind: 'REDUCE_RESEARCH_SECONDS', effectTarget: null }],
+    capacityUsed: 1, capacityMax: 100,
+  })
+  const bagReadsBefore = h.http.countOf('/bag/list')
+  const resourceReadsBefore = h.http.countOf('/resource/detail')
+  const release = h.http.hold('/bag/list')
+  const speeding = h.root.speedUpResearch('research-speedup-test', 1)
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/bag/list'), bagReadsBefore + 1, '科技刷新后应已开始背包回读')
+
+    h.root.destroyTechScene()
+    release()
+    await speeding
+
+    assert.strictEqual(caches.bagResp, bagBefore, '销毁场景后的迟到响应不能改写背包缓存')
+    assert.equal(h.http.countOf('/resource/detail'), resourceReadsBefore, '销毁场景后不得继续请求资源')
+  } finally {
+    release()
+    await speeding
+  }
+})
+
+test('科技场景销毁时丢弃迟到的资源回读', async () => {
+  const h = harness()
+  await h.root.openTech()
+  await h.root.refresh('resources')
+  const caches = h.root as unknown as { resourceResp: unknown }
+  const resourcesBefore = caches.resourceResp
+  const resourceReadsBefore = h.http.countOf('/resource/detail')
+  const release = h.http.hold('/resource/detail')
+  const researching = h.root.researchTech('tech_agri_wood')
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/resource/detail'), resourceReadsBefore + 1, '科技刷新后应已开始资源回读')
+
+    h.root.destroyTechScene()
+    release()
+    await researching
+
+    assert.strictEqual(caches.resourceResp, resourcesBefore, '销毁场景后的迟到响应不能改写资源缓存')
+  } finally {
+    release()
+    await researching
+  }
+})
+
+test('研究页并发读取逆序返回时，较早读取不能覆盖较新打开的状态', async () => {
+  const h = harness()
+  const route = ROUTES['/tech/list'] as Record<string, unknown>
+  h.http.queueResponses('/tech/list',
+    { ...route, academyLevel: 5 },
+    { ...route, academyLevel: 9 })
+  const releaseOld = h.http.hold('/tech/list')
+  const oldOpen = h.root.openTech()
+  let releaseNew = () => {}
+  let newOpen: Promise<void> = Promise.resolve()
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    releaseNew = h.http.hold('/tech/list')
+    newOpen = h.root.openTech()
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/tech/list'), 2)
+
+    releaseNew()
+    await newOpen
+    assert.equal(h.lastTech?.academyText, '学院 9 级')
+
+    releaseOld()
+    await oldOpen
+    assert.equal(h.lastTech?.academyText, '学院 9 级', '较早的学院等级不能覆盖新状态')
+  } finally {
+    releaseOld()
+    releaseNew()
+    await Promise.all([oldOpen, newOpen])
+  }
+})
+
+test('旧登录会话的研究读取迟到时不能重新显示旧账号面板', async () => {
+  const h = harness()
+  await h.root.start('dev-tech-session-a', '甲')
+  await h.root.openTech()
+  const releaseOld = h.http.hold('/tech/list')
+  const oldOpen = h.root.openTech()
+  let releaseLogin = () => {}
+  let newLogin: Promise<boolean> = Promise.resolve(false)
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    releaseLogin = h.http.hold('/player/init')
+    newLogin = h.root.start('dev-tech-session-b', '乙')
+    await new Promise<void>(resolve => setImmediate(resolve))
+    releaseLogin()
+    assert.equal(await newLogin, true)
+
+    releaseOld()
+    await oldOpen
+    assert.equal(h.lastTech, null, '已切换账号后，旧会话的迟到响应不能重新显示面板')
+    assert.deepEqual(h.techReveals, [true], '旧会话的迟到响应不能再次下发科技页')
+  } finally {
+    releaseOld()
+    releaseLogin()
+    await Promise.all([oldOpen, newLogin])
+  }
+})
+
+test('研究请求在科技页重开后成功时重读当前页状态', async () => {
+  const h = harness()
+  const route = ROUTES['/tech/list'] as Record<string, unknown>
+  const afterResearch = {
+    ...route,
+    queue: {
+      techId: 'tech_agri_wood', finishAt: SERVER_NOW + 300_000, startedAt: SERVER_NOW,
+      totalSeconds: 300, remainingSeconds: 300,
+    },
+  }
+  h.http.queueResponses('/tech/list', route, route, afterResearch)
+  const release = h.http.hold('/tech/research')
+  const opening = h.root.openTech()
+  await opening
+  const researching = h.root.researchTech('tech_agri_wood')
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    h.root.closeTech()
+    await h.root.openTech()
+
+    release()
+    await researching
+    assert.equal(h.lastTech?.queueText, '正在研究 屯田令 · 5 分', '成功写入后的重读应更新当前打开的页面')
+  } finally {
+    release()
+    await researching
+  }
+})
+
+test('重开的科技列表读取尚未完成时研究成功，最新读取仍负责显示页面', async () => {
+  const h = harness()
+  await h.root.openTech()
+  const releaseResearch = h.http.hold('/tech/research')
+  const researching = h.root.researchTech('tech_agri_wood')
+  let releaseOpenRead = () => {}
+  let opening: Promise<void> = Promise.resolve()
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    h.root.closeTech()
+    releaseOpenRead = h.http.hold('/tech/list')
+    opening = h.root.openTech()
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/tech/list'), 2)
+
+    releaseResearch()
+    await researching
+    assert.deepEqual(h.techReveals, [true, true], '刷新取代尚未完成的打开读取时仍须保留显示意图')
+
+    releaseOpenRead()
+    await opening
+  } finally {
+    releaseResearch()
+    releaseOpenRead()
+    await Promise.all([researching, opening])
+  }
+})
+
+for (const action of ['研究', '取消研究', '加速研究'] as const) {
+  test(`科技${action}写入失败时在科技面板显示服务端说明`, async () => {
+    const h = harness()
+    h.http.overrides.set('/tech/list', {
+      ...(ROUTES['/tech/list'] as Record<string, unknown>),
+      queue: {
+        techId: 'tech_agri_wood', finishAt: SERVER_NOW + 300_000, startedAt: SERVER_NOW,
+        totalSeconds: 300, remainingSeconds: 300,
+      },
+    })
+    if (action === '加速研究') {
+      h.http.overrides.set('/bag/list', {
+        items: [{ itemId: 'research-speedup-test', name: '研究令', type: 'SPEEDUP', rarity: 'R',
+          count: 1, stackMax: 99, sortKey: 1, effectKind: 'REDUCE_RESEARCH_SECONDS', effectTarget: null }],
+        capacityUsed: 1, capacityMax: 100,
+      })
+    }
+    await h.root.openTech()
+    if (action === '加速研究') await h.root.refresh('bag')
+
+    h.http.bizFailNext = { code: 4003, msg: '科技操作被拒绝', detail: '服务端给出的研究失败原因' }
+    if (action === '研究') {
+      await h.root.researchTech('tech_agri_wood')
+    } else if (action === '取消研究') {
+      await h.root.cancelResearch()
+    } else {
+      h.root.requestResearchSpeedUp()
+      h.pickResearchSpeedup('research-speedup-test', 1)
+      await new Promise<void>(resolve => setTimeout(resolve, 0))
+    }
+
+    assert.equal(h.lastTech?.noticeText, '服务端给出的研究失败原因')
+    assert.ok(h.errors.some(([panel]) => panel === 'tech'))
+  })
+}
 
 test('点「研究」：一次 POST、带幂等键，成功后重拉列表与资源两份账', async () => {
   const h = harness()
@@ -5742,6 +6126,67 @@ test('取消研究：请求不带 techId（一次一队列），返还照服务�
   // 返还比例（与城建同一份配置）由服务端算，客户端只念回来的数
   assert.deepEqual(h.lastTechCancel, { techId: 'tech_agri_wood', refund: 360 })
   assert.equal(h.http.countOf('/tech/list'), 2, '取消完要重拉列表（队列那一行清空是服务端算的）')
+})
+
+test('取消研究请求完成于关闭并重开之后时不附带旧回执', async () => {
+  const h = harness()
+  h.http.overrides.set('/tech/list', {
+    ...(ROUTES['/tech/list'] as Record<string, unknown>),
+    queue: {
+      techId: 'tech_agri_wood', finishAt: SERVER_NOW + 300_000, startedAt: SERVER_NOW,
+      totalSeconds: 300, remainingSeconds: 300,
+    },
+  })
+  await h.root.openTech()
+  const release = h.http.hold('/tech/cancel')
+  const cancelling = h.root.cancelResearch()
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    h.root.closeTech()
+    await h.root.openTech()
+
+    release()
+    await cancelling
+    assert.equal(h.lastTechCancel, null, '旧页面的回执不能挂到重新打开的科技页')
+  } finally {
+    release()
+    await cancelling
+  }
+})
+
+test('加速研究请求完成于关闭并重开之后时不附带旧回执', async () => {
+  const h = harness()
+  h.http.overrides.set('/tech/list', {
+    ...(ROUTES['/tech/list'] as Record<string, unknown>),
+    queue: {
+      techId: 'tech_agri_wood', finishAt: SERVER_NOW + 300_000, startedAt: SERVER_NOW,
+      totalSeconds: 300, remainingSeconds: 300,
+    },
+  })
+  h.http.overrides.set('/bag/list', {
+    items: [{ itemId: 'research-speedup-test', name: '研究令', type: 'SPEEDUP', rarity: 'R',
+      count: 1, stackMax: 99, sortKey: 1, effectKind: 'REDUCE_RESEARCH_SECONDS', effectTarget: null }],
+    capacityUsed: 1, capacityMax: 100,
+  })
+  await h.root.openTech()
+  await h.root.refresh('bag')
+
+  const release = h.http.hold('/tech/speedUp')
+  const speeding = h.root.speedUpResearch('research-speedup-test', 1)
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/tech/speedUp'), 1)
+
+    h.root.closeTech()
+    await h.root.openTech()
+
+    release()
+    await speeding
+    assert.equal(h.lastTechSpeedUp, null, '旧页面的回执不能挂到重新打开的科技页')
+  } finally {
+    release()
+    await speeding
+  }
 })
 
 test('没在研究时点取消：一个请求都不发，说的是"不用取消"而不是报错', async () => {

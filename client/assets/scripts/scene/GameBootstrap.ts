@@ -487,6 +487,7 @@ export class GameBootstrap extends Component {
 
   override onDestroy(): void {
     this.destroyed = true
+    this.root?.destroyTechScene()
     this.autoRefill?.destroy()
     this.autoRefill = null
     this.repeatMarch?.destroy()
@@ -1452,13 +1453,17 @@ export class GameBootstrap extends Component {
     }
     if (tech !== null) {
       // 打开由编排层发起（`AppRoot.openTech`，入口在内城「学院」）；这里只把"画"接上
-      out.tech = (view, reveal) => tech.render(view, reveal)
-      tech.onResearch = techId => { void this.root?.researchTech(techId) }
-      tech.onCancelResearch = () => { void this.root?.cancelResearch() }
-      tech.onSpeedUpResearch = () => this.root?.requestResearchSpeedUp()
-      out.techCancelled = resp => tech.attachTechCancelled(resp)
-      out.techSpeededUp = resp => tech.attachTechSpeedUp(resp)
-      out.researchSpeedupChoice = (options, onPick) => tech.showSpeedupPicker(options, onPick)
+      out.tech = (view, reveal) => { if (!this.destroyed) tech.render(view, reveal) }
+      out.techReset = () => { if (!this.destroyed) tech.resetSession() }
+      tech.onResearch = techId => { if (!this.destroyed) void this.root?.researchTech(techId) }
+      tech.onCancelResearch = () => { if (!this.destroyed) void this.root?.cancelResearch() }
+      tech.onSpeedUpResearch = () => { if (!this.destroyed) this.root?.requestResearchSpeedUp() }
+      tech.onClose = () => { if (!this.destroyed) this.root?.closeTech() }
+      out.techCancelled = resp => { if (!this.destroyed) tech.attachTechCancelled(resp) }
+      out.techSpeededUp = resp => { if (!this.destroyed) tech.attachTechSpeedUp(resp) }
+      out.researchSpeedupChoice = (options, onPick) => {
+        if (!this.destroyed) tech.showSpeedupPicker(options, onPick)
+      }
     }
     if (equip !== null) {
       // 打开由编排层发起（`AppRoot.openEquip`，入口在武将页）；这里只把"画"接上

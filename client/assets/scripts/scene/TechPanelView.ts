@@ -59,16 +59,20 @@ export class TechPanelView extends Component {
   private viewData: TechViewData | null = null
   private page = 0
   private cardHeight = CARD_HEIGHT
+  private destroyed = false
   /** 玩家点了某一行的「研究」。发不发、能不能发由外层按服务端那份 `canResearch` 判 */
   onResearch: ((techId: string) => void) | null = null
   /** 玩家点了队列那一行的「取消研究」。返还多少由服务端算，本场景只把回执念出来 */
   onCancelResearch: (() => void) | null = null
   /** 玩家点了队列那一行的「加速」。用哪一张由外层筛（`effectKind`），本场景只回抛一个"我要加速" */
   onSpeedUpResearch: (() => void) | null = null
+  /** 玩家关闭研究页时通知编排层，让尚未完成的异步结果失效。 */
+  onClose: (() => void) | null = null
 
   /** 用哪一张研究加速。选项由外层按 `effectKind` 筛好，本面板只画与回抛整份选项。 */
   showSpeedupPicker(options: readonly ResearchSpeedupChoice[],
                     onPick: (choice: ResearchSpeedupChoice) => void): void {
+    if (this.destroyed) return
     // 这一页是按需挂的（没有 onLoad 建节点那一步），所以弹层第一次要用时才建
     if (this.speedupPicker === null) {
       this.speedupPicker = new ChoiceOverlay(this.node, '用哪一张加速', 620)
@@ -84,6 +88,7 @@ export class TechPanelView extends Component {
 
   /** 一次加速的回执：减了多少、还剩多少、有没有因此完成。三个数都照服务端念。 */
   attachTechSpeedUp(resp: TechSpeedUpResp): void {
+    if (this.destroyed) return
     this.receipt = techSpeedUpText(resp, this.nameOf(resp.techId))
     this.redraw()
   }
@@ -99,12 +104,14 @@ export class TechPanelView extends Component {
 
   /** 取消研究的回执。名字从当前那份列表里查（服务端只回 techId，中文名在行的 name 上）。 */
   attachTechCancelled(resp: TechCancelResp): void {
+    if (this.destroyed) return
     this.receipt = techCancelText(this.nameOf(resp.techId), resp.refund)
     this.redraw()
   }
 
   /** 可见时每次重画；后台回读保存新数据，只有显式入口会打开隐藏面板。 */
   render(view: TechViewData, reveal = true): void {
+    if (this.destroyed) return
     this.viewData = view
     if (reveal) this.node.active = true
     if (!this.node.active) return
@@ -112,8 +119,23 @@ export class TechPanelView extends Component {
   }
 
   hide(): void {
+    if (this.destroyed) return
+    const wasVisible = this.node.active
     this.receipt = null
     this.page = 0
+    this.speedupPicker?.hide()
+    this.node.active = false
+    if (wasVisible) this.onClose?.()
+  }
+
+  /** 登录切换时移除旧会话的行、回执和加速选项，不触发玩家手动关闭回调。 */
+  resetSession(): void {
+    if (this.destroyed) return
+    this.viewData = null
+    this.receipt = null
+    this.page = 0
+    this.speedupPicker?.hide()
+    this.clearRows()
     this.node.active = false
   }
 
@@ -383,9 +405,17 @@ export class TechPanelView extends Component {
   }
 
   override onDestroy(): void {
+    if (this.destroyed) return
+    this.destroyed = true
+    this.node.active = false
+    // 根组件可能先于本组件被销毁，此回调让独立存活的编排层也丢弃页面意图。
+    this.onClose?.()
     this.clearRows()
+    this.speedupPicker?.hide()
+    this.speedupPicker = null
     this.onResearch = null
     this.onCancelResearch = null
     this.onSpeedUpResearch = null
+    this.onClose = null
   }
 }

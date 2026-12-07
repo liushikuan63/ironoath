@@ -352,6 +352,8 @@ export interface PanelTargets {
    * 玩家问"我这学院能研究什么"的地方就在那儿。
    */
   tech?(view: TechPanelView, reveal: boolean): void
+  /** 登录切换时立即清空实际研究面板，避免旧账号行与回执短暂留屏。 */
+  techReset?(): void
   /**
    * 装备实例页（V03-b-S1）。入口在武将页：装备穿在武将身上，需要它的人就在那一页。
    */
@@ -554,6 +556,13 @@ interface NationReadContext {
   readonly capitalRevision: number
 }
 
+interface TechPageIntent {
+  readonly owner: string | null
+  readonly session: number
+  readonly version: number
+  readonly sceneVersion: number
+}
+
 /** 埋点出口。只要一个 `track`，为的是单测能塞一个数组进来，而不是塞整个 TrackClient。 */export interface Tracker {
   track(name: string, params?: Record<string, string>): void
 }
@@ -661,6 +670,14 @@ export class AppRoot {
   private lastMarch: MarchSpec | null = null
   /** 普通出征和再次出征共享，登录不会释放尚未结束的旧账号请求。 */
   private readonly marchInFlightOwners = new Set<string>()
+  /** 研究面板关闭、重开或切账号后，先前的异步读取与回执都失效。 */
+  private techPageVersion = 0
+  private techPageOpen = false
+  /** 场景销毁会阻止该场景中的成功写入继续触发科技、背包和资源回读。 */
+  private techSceneVersion = 0
+  private techSceneDestroyed = false
+  /** 同账号的较新科技列表请求取代较早结果；当前打开意图随最新读取保留。 */
+  private techReadVersion = 0
   private marchIntent: {
     owner: string
     session: number
@@ -908,6 +925,12 @@ export class AppRoot {
    */
   async start(deviceId: string, nickName: string, wxCode: string | null = null): Promise<boolean> {
     this.refillSession++
+    this.techPageVersion++
+    this.techPageOpen = false
+    this.techReadVersion++
+    this.techResp = null
+    this.techNotice = null
+    this.targets.techReset?.()
     this.api.beginSession()
     this.invalidateNationReads()
     const loginSession = this.refillSession
@@ -1091,20 +1114,26 @@ export class AppRoot {
         })
         return
       }
-      case 'bag':
-        this.deliver('bag', await this.api.bagList(), r => {
+      case 'bag': {
+        const outcome = await this.api.bagList()
+        if (!current()) return
+        this.deliver('bag', outcome, r => {
           // 存一份给升级弹层用（V03-d）：它按 effectKind 筛候选，不额外发请求
           this.bagResp = r
           this.targets.bag?.(r)
         })
         return
-      case 'resources':
-        this.deliver('resources', await this.api.resourceDetail(), r => {
+      }
+      case 'resources': {
+        const outcome = await this.api.resourceDetail()
+        if (!current()) return
+        this.deliver('resources', outcome, r => {
           // 存一份给抽卡面板比余额（按资源计价的池）：与 bagResp 同一条做法，不额外发请求
           this.resourceResp = r
           this.targets.resources?.(r)
         })
         return
+      }
       case 'stage':
         this.deliver('stage', await this.api.stageList(), r => this.targets.stage?.(r))
         return
@@ -1189,7 +1218,7 @@ export class AppRoot {
         await this.loadRankIfBoard()
         return
       case 'tech':
-        await this.loadTech()
+        await this.loadTech(undefined, false, current)
         return
       case 'equip':
         await this.loadEquip()
@@ -3009,8 +3038,24 @@ export class AppRoot {
    * 队列剩余时间会走，复用上一次的值会显示一个过期的「还剩 N 分」。
    */
   async openTech(): Promise<void> {
+    this.techPageVersion++
+    this.techPageOpen = true
+    const intent = this.captureTechPageIntent()
     this.track(TRACK_EVENTS.techView)
-    await this.loadTech(true)
+    await this.loadTech(intent, true)
+  }
+
+  /** 关闭入口使页面当前意图失效，防止飞行中的读取或写入回执重新打开旧状态。 */
+  closeTech(): void {
+    this.techPageOpen = false
+    this.techPageVersion++
+  }
+
+  /** 场景销毁与玩家手动关闭不同，之后完成的写入不再启动任何研究页回读。 */
+  destroyTechScene(): void {
+    this.techSceneDestroyed = true
+    this.techSceneVersion++
+    this.closeTech()
   }
 
   /**
@@ -3019,8 +3064,18 @@ export class AppRoot {
    * <p>失败时把服务端的理由原样放到说明行，**不清空手里那份**：研究进度不会因为一次限流就消失
    * （与榜/赛季同一条纪律）。"能不能研究"的判定全部来自响应，本方法不自己判一遍。
    */
-  private async loadTech(reveal = false): Promise<void> {
+  private async loadTech(intent?: TechPageIntent, reveal = false,
+                         current: () => boolean = () => true): Promise<void> {
+    if (this.techSceneDestroyed || !current()) return
+    const owner = this.playerId
+    const session = this.refillSession
+    const sceneVersion = this.techSceneVersion
+    const pageIntent = intent ?? (this.techPageOpen ? this.captureTechPageIntent() : undefined)
+    const version = ++this.techReadVersion
     const outcome = await this.api.techList()
+    if (!current() || owner !== this.playerId || session !== this.refillSession
+        || sceneVersion !== this.techSceneVersion || version !== this.techReadVersion) return
+    if (intent !== undefined && !this.isCurrentTechPage(intent)) return
     if (outcome.kind === 'ok') {
       this.techResp = outcome.data
       this.techNotice = null
@@ -3030,7 +3085,8 @@ export class AppRoot {
         : AppRoot.reason(outcome)
       this.say('tech', outcome)
     }
-    this.deliverTech(reveal)
+    const canDeliver = pageIntent === undefined || this.isCurrentTechPage(pageIntent)
+    if (canDeliver) this.deliverTech(reveal || (intent === undefined && pageIntent !== undefined))
   }
 
   /**
@@ -3049,7 +3105,9 @@ export class AppRoot {
    * 灰着的行点下去只换来一个报错，那是本仓库反复在抓的"界面画了但动作是死的"。
    * 判定本身仍在服务端（它会再校验一遍队列 / 学院等级 / 资源），这里只是不让人对着一句"不行"再按一次。
    */
-  researchTech(techId: string): Promise<void> {
+  async researchTech(techId: string): Promise<void> {
+    const intent = this.captureTechPageIntent()
+    if (!this.isCurrentTechPage(intent)) return
     const row = this.techResp?.techs.find((t) => t.techId === techId)
     if (row === undefined) {
       this.rejectNeeds('tech', '这一行研究项还没拉到，稍后再试')
@@ -3060,7 +3118,16 @@ export class AppRoot {
       return Promise.resolve()
     }
     this.track(TRACK_EVENTS.techResearch, { techId, nextLevel: trackParam(row.level + 1) })
-    return this.write('tech', this.api.techResearch({ techId }), ['tech', 'resources'])
+    const outcome = await this.api.techResearch({ techId })
+    if (!this.isCurrentTechSession(intent) || !this.isCurrentTechScene(intent)) return
+    if (outcome.kind !== 'ok') {
+      if (this.isCurrentTechPage(intent)) {
+        this.say('tech', outcome)
+        this.showNeedsInPanel('tech', AppRoot.reason(outcome))
+      }
+      return
+    }
+    await this.refreshTechOperation(intent, 'tech', 'resources')
   }
 
   /**
@@ -3071,6 +3138,8 @@ export class AppRoot {
    * 走 `write()` 的 `onOk`（在刷新之前）会被紧接着的渲染清掉（实测：取消成功了但屏幕上什么都没有）。
    */
   async cancelResearch(): Promise<void> {
+    const intent = this.captureTechPageIntent()
+    if (!this.isCurrentTechPage(intent)) return
     const queueId = this.techResp?.queue.techId ?? null
     if (queueId === null || queueId === undefined) {
       // "没在研究"与"取消失败"是两件事：前者不该发请求，后者由服务端说原因
@@ -3079,12 +3148,16 @@ export class AppRoot {
     }
     this.track(TRACK_EVENTS.techCancel, { techId: queueId })
     const outcome = await this.api.techCancel()
+    if (!this.isCurrentTechSession(intent) || !this.isCurrentTechScene(intent)) return
     if (outcome.kind !== 'ok') {
-      this.say('tech', outcome)
+      if (this.isCurrentTechPage(intent)) {
+        this.say('tech', outcome)
+        this.showNeedsInPanel('tech', AppRoot.reason(outcome))
+      }
       return
     }
-    await this.refresh('tech', 'resources')
-    this.targets.techCancelled?.(outcome.data)
+    await this.refreshTechOperation(intent, 'tech', 'resources')
+    if (this.isCurrentTechPage(intent)) this.targets.techCancelled?.(outcome.data)
   }
 
   /**
@@ -3094,14 +3167,51 @@ export class AppRoot {
    * <p>与 `cancelResearch()` 同一条时序教训：**回执在重拉之后交**，因为它占的是队列那一行的位置。
    */
   async speedUpResearch(itemId: string, count: number): Promise<void> {
+    const intent = this.captureTechPageIntent()
+    if (!this.isCurrentTechPage(intent)) return
     this.track(TRACK_EVENTS.techSpeedUp, { itemId, count: trackParam(count) })
     const outcome = await this.api.techSpeedUp({ itemId, count })
+    if (!this.isCurrentTechSession(intent) || !this.isCurrentTechScene(intent)) return
     if (outcome.kind !== 'ok') {
-      this.say('tech', outcome)
+      if (this.isCurrentTechPage(intent)) {
+        this.say('tech', outcome)
+        this.showNeedsInPanel('tech', AppRoot.reason(outcome))
+      }
       return
     }
-    await this.refresh('tech', 'bag', 'resources')
-    this.targets.techSpeededUp?.(outcome.data)
+    await this.refreshTechOperation(intent, 'tech', 'bag', 'resources')
+    if (this.isCurrentTechPage(intent)) this.targets.techSpeededUp?.(outcome.data)
+  }
+
+  private captureTechPageIntent(): TechPageIntent {
+    return {
+      owner: this.playerId,
+      session: this.refillSession,
+      version: this.techPageVersion,
+      sceneVersion: this.techSceneVersion,
+    }
+  }
+
+  private isCurrentTechSession(intent: TechPageIntent): boolean {
+    return intent.owner === this.playerId && intent.session === this.refillSession && !this.refillLoginPending
+  }
+
+  private isCurrentTechPage(intent: TechPageIntent): boolean {
+    return this.techPageOpen && intent.version === this.techPageVersion
+      && this.isCurrentTechSession(intent) && this.isCurrentTechScene(intent)
+  }
+
+  private isCurrentTechScene(intent: TechPageIntent): boolean {
+    return !this.techSceneDestroyed && intent.sceneVersion === this.techSceneVersion
+  }
+
+  /** 逐项串行刷新，场景销毁后停止后续请求并丢弃正在返回的面板数据。 */
+  private async refreshTechOperation(intent: TechPageIntent, ...keys: PanelKey[]): Promise<void> {
+    const current = (): boolean => this.isCurrentTechSession(intent) && this.isCurrentTechScene(intent)
+    for (const key of keys) {
+      if (!current()) return
+      await this.refreshOne(key, current)
+    }
   }
 
   /**
@@ -3109,6 +3219,8 @@ export class AppRoot {
    * 手里一张都没有就明说 —— 不给一颗点开只会失败的键。
    */
   requestResearchSpeedUp(): void {
+    const intent = this.captureTechPageIntent()
+    if (!this.isCurrentTechPage(intent)) return
     const queueId = this.techResp?.queue.techId ?? null
     if (queueId === null || queueId === undefined) {
       this.rejectNeeds('tech', '现在没有在研究的项目，用不了加速')
@@ -3129,6 +3241,7 @@ export class AppRoot {
       return
     }
     this.targets.researchSpeedupChoice(options, (picked) => {
+      if (!this.isCurrentTechPage(intent)) return
       void this.speedUpResearch(picked.itemId, picked.count)
     })
   }
