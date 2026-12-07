@@ -468,7 +468,7 @@ B09子类以覆盖方法固定严格开关。第7日逐关状态和目标结果�
 
 科技优先实验新增第七档 `squad-tech-priority`，保留原六档相对实验日起点的 0、4、8、12、16、20 小时偏移。第七档在 22 小时开始，持续 90 分钟，普通总三抽，每会话最多八次研究请求，每次预留完整十五秒操作。研究优先集合先补低等级，同级按训练速度、单位攻击、单位防御、医院容量排序，受阻时继续读取普通可研项。余额、学院、配置费用和真实队列均经生产 `TechAppService`，队列超过会话截止时保留到下一会话。
 
-该策略的十五条 fixture 使用显式 mock 资源与科技服务，只验证有界调度。正式实验以普通新号的生产初始化和同钟结算、扣费回执为据，记录研究候选、费用、开始与完成时刻及回读等级。增加共享有限世界中的一个账号会影响后续可用目标，单次输出不用于归因改善幅度。当前共享父类包含 80 项 fixture 与一项生产服务观测测试，其中新增十九项有界补铁 fixture。每次执行均须读取本轮 XML 的实际数量及失败、错误、跳过数，原七日目标继续适用。
+该策略的十五条 fixture 使用显式 mock 资源与科技服务，只验证有界调度。正式实验以普通新号的生产初始化和同钟结算、扣费回执为据，记录研究候选、费用、开始与完成时刻及回读等级。增加共享有限世界中的一个账号会影响后续可用目标，单次输出不用于归因改善幅度。当前共享父类包含 92 项 fixture 与一项生产服务观测测试，其中十九项覆盖有界补铁，十二项覆盖末批离线训练。每次执行均须读取本轮 XML 的实际数量及失败、错误、跳过数，原七日目标继续适用。
 
 `B09TechEarnedSevenDayReachabilityIT` 为独立七日组合实验。它仅对第七档接入成熟成长档已有的免费战令、邮件、资源箱、建造令、章节装备和有限余额抽取能力，沿用各项真实费用、动作次数及会话截止。原 G01 与原 B09 的七档策略和 180 日窗口继续作为原始对照。组合实验固定观察 7 日，要求同一项 30 关累计三星目标，不能通过参数关闭。`experiment`、`summary` 和账号画像另写 `policyVariant=tech-earned-seven-day-v1` 与 `observationDays=7`。运行前一并保存新 IT 源码字节及 SHA256。
 
@@ -499,6 +499,16 @@ mvn -f server/pom.xml -pl game-web -am -Dtest=B09TechEarnedTreatmentIronSevenDay
 ```
 
 本入口固定观察七日并要求同一三十关累计三星目标。普通 G01 及其他实验的补铁开关默认关闭。正式实验的实际成交、用箱、治疗、归队和目标结论均读当轮时间线与 XML，有限策略失败的结论保留对应输入与预算。
+
+`B09TechEarnedTreatmentIronOfflineTrainingSevenDayReachabilityIT` 另启用 `tech-earned-treatment-one-iron-offline-training-seven-day-v1`。科技优先档在当次会话已无一兵基础训练时间时，允许把既有八次训练写中的最后一批延续到下一次既定会话。数量取生产容量、真实资源、配置批上限和基础训练时窗的最小值，并核实际扣费及 `finishAt`。第七日仍以当日截止为界。十二项 fixture 覆盖容量、伤兵和在途兵、在训占用、精确截止、写次数、资源与虚假回执。
+
+```bash
+source scripts/env.sh
+REVISION="$(git rev-parse HEAD)"
+mvn -f server/pom.xml -pl game-web -am -Dtest=B09TechEarnedTreatmentIronOfflineTrainingSevenDayReachabilityIT -Dsurefire.failIfNoSpecifiedTests=false "-Dironoath.g01.revision=$REVISION" -Dironoath.g01.evidenceDir=D:/tmp/ironoath-b09-tech-earned-treatment-iron-offline-training-seven-day/timeline test
+```
+
+2026-12-07 本轮该入口实际执行 93 项，通过 92 项，严格七日目标失败 1 项，错误及跳过均为 0，Maven 退出 1。实际末批离线训练发生三次，数量为 158、40、52。第七日科技优先档主城 10 级、累计训练 504、可用兵 0、伤兵 247。该结果保留七日目标待完成，后续策略须沿本轮时间线核对战损、治疗和养成来源，再声明独立的有界候选。原始回执位于 `D:/tmp/ironoath-b09-offline-run-prep-20261207-02/run-offline-01`。
 
 当前只配置Surefire，默认 `mvn test` 发现G01，`*IT`须显式指定，`mvn verify`也不会自动补跑。`surefire.failIfNoSpecifiedTests=false`服务于reactor前置模块，也可能掩盖拼错目标名，所以必须读取本次game-web中对应类的JUnit XML，确认tests大于0、skipped为0及`recordsReachabilityThroughProductionServicesWithoutGrantingFixtureAssets`实际存在，并核对本次revision、evidenceDir、父类与所选入口的源码SHA256清单及timeline的runId、配置指纹和连续事件数。读取旧报告或其他suite不算执行。普通门禁、G01观测、B09专项分别记录实际结果，专项未执行或失败都不能宣称七日目标通过。
 

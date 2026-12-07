@@ -151,6 +151,8 @@ import com.ironoath.web.tech.TechAppService;
  * 第七档默认保留普通总三抽，单列每会话最多八次、每次十五秒的军科优先研究实验。
  * 显式组合子类仅为第七档接入上述既有有限余额成长能力，并在证据中记录独立策略标识。
  * 独立治疗子类在关卡缺少合法兵时，按真实全院费用和截止预留恢复伤兵，保留原对照档。
+ * 独立离线训练子类仅为第七档放开末批四十兵自定上限，按真实容量、余额及既定次日会话限量。
+ * 该批沿用每会话八次训练写预算，保留真实 finishAt，第七日不得借第八日完成时间。
  * 原六档偏移不变，第七档在实验日起点后二十二小时开始，九十分钟内结束。
  * 本实验不包含微信客户端、Mongo 重启、扫荡、付费、经验书投放和完整 Bot 调度。
  */
@@ -268,11 +270,17 @@ class G01ProductionReachabilityTest {
         return false;
     }
 
+    // A labelled candidate changes only the final batch that cannot finish in the growth window.
+    boolean usesOfflineTraining() {
+        return false;
+    }
+
     int observationDays() {
         return 180;
     }
 
     private String policyVariant() {
+        if (usesOfflineTraining()) return "tech-earned-treatment-one-iron-offline-training-seven-day-v1";
         if (usesBoundedTreatmentIron()) return "tech-earned-treatment-one-iron-seven-day-v1";
         if (usesStageTreatmentRecovery()) return "tech-earned-treatment-seven-day-v1";
         return usesTechEarnedPolicy() ? "tech-earned-seven-day-v1" : "original-seven-strategy-control";
@@ -316,6 +324,9 @@ class G01ProductionReachabilityTest {
                             "fragmentPolicy", "additional strategy reserves rarity fragments for still-unowned composition candidates before star-up",
                             "scoutRequestsPerSearch", MAX_SCOUT_ATTEMPTS,
                             "heroGrowthActionsPerSession", 4, "trainBatchStrategyMax", 40,
+                            "offlineTrainingStrategies", usesOfflineTraining()
+                                    ? List.of(PRIORITY_RESEARCH_STRATEGY) : List.of(),
+                            "offlineTrainingPolicy", "at most one terminal batch within existing eight writes; production available plus training capacity, current resources, configured batch max, base time through next scheduled session; no day-eight borrowing",
                             "trainingBatchesPerSession", MAX_TRAIN_BATCHES_PER_SESSION,
                             "trainingInteractionMillis", TRAIN_INTERACTION_MILLIS,
                             "priorityResearchStrategy", PRIORITY_RESEARCH_STRATEGY,
@@ -1906,6 +1917,360 @@ class G01ProductionReachabilityTest {
         assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(START + 2L * GROWTH_INTERACTION_MILLIS);
     }
 
+    @Test
+    @DisplayName("G01 fixture 离线训练只由独立七日入口为第七档启用并保留严格目标")
+    void fixtureOfflineTrainingKeepsControlsAndStrictGoal() {
+        for (G01ProductionReachabilityTest control : List.of(new G01ProductionReachabilityTest(),
+                new B09SevenDayReachabilityIT(), new B09TechEarnedSevenDayReachabilityIT(),
+                new B09TechEarnedTreatmentSevenDayReachabilityIT(),
+                new B09TechEarnedTreatmentIronSevenDayReachabilityIT())) {
+            assertThat(control.usesOfflineTraining()).isFalse();
+        }
+        G01ProductionReachabilityTest candidate = new B09TechEarnedTreatmentIronOfflineTrainingSevenDayReachabilityIT();
+        assertThat(candidate.requiresSevenDayStageGoal()).isTrue();
+        assertThat(candidate.usesTechEarnedPolicy()).isTrue();
+        assertThat(candidate.usesStageTreatmentRecovery()).isTrue();
+        assertThat(candidate.usesBoundedTreatmentIron()).isTrue();
+        assertThat(candidate.usesOfflineTraining()).isTrue();
+        assertThat(candidate.observationDays()).isEqualTo(7);
+        assertThat(candidate.policyVariant()).isEqualTo("tech-earned-treatment-one-iron-offline-training-seven-day-v1");
+        for (int slot = 0; slot < STRATEGIES.size(); slot++) {
+            assertThat(candidate.offlineTrainingEnabled(new Account(STRATEGIES.get(slot),
+                    "fixture-offline-policy-" + slot, "fixture-device"))).isEqualTo(slot == 6);
+        }
+        assertThat(new G01ProductionReachabilityTest().observationDays()).isEqualTo(180);
+        assertThat(new B09SevenDayReachabilityIT().observationDays()).isEqualTo(180);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 末批158兵实扣4740铁3160粮且到期前不进入可部署兵")
+    void fixtureOfflineTrainingUsesWitnessBalanceAndRealQueueSettlement() {
+        OfflineTrainingFixture fixture = fixtureOfflineTraining();
+        long requestAt = fixture.scenario.clock.nowMillis();
+        long nextSession = sessionStart(fixture.account.strategy, 2);
+
+        fixture.prepare(30_000L);
+
+        assertThat(fixture.requestTimes).containsExactly(requestAt);
+        assertThat(fixture.requestCounts).containsExactly(158L);
+        assertThat(fixture.balance("IRON")).isEqualTo(19L);
+        assertThat(fixture.balance("GRAIN")).isEqualTo(12_227L);
+        assertThat(fixture.account.declaredCosts.get("train")).isEqualTo(Map.of("IRON", 4_740L, "GRAIN", 3_160L));
+        assertThat(fixture.state.totalTroops()).isEqualTo(75L);
+        assertThat(fixture.state.totalTraining()).isEqualTo(158L);
+        assertThat(selectMarchUnits(fixture.view().units(), 400L).stream().mapToLong(MarchUnit::count).sum())
+                .isEqualTo(75L);
+        assertThat(fixture.state.queue().get(OfflineTrainingFixture.UNIT).finishAt())
+                .isEqualTo(requestAt + 9_480_000L).isLessThanOrEqualTo(nextSession);
+        assertThat(fixture.account.trainingBatches).isEqualTo(1);
+        assertThat(fixture.account.growthActions).isZero();
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(requestAt + TRAIN_INTERACTION_MILLIS);
+        fixture.scenario.prepareArmy(fixture.account, requestAt + 30_000L);
+        assertThat(fixture.requestCounts).as("one terminal request in the original session").containsExactly(158L);
+
+        fixture.scenario.clock.advanceTo(nextSession);
+        assertThat(fixture.view().troopsInUse()).isEqualTo(233L);
+        assertThat(fixture.state.totalTraining()).isZero();
+    }
+
+    @Test
+    @DisplayName("G01 fixture 医院和行军不占生产训练容量且训练兵到期前不可部署")
+    void fixtureOfflineTrainingUsesAvailableCapacityWithoutDeployingWoundedOrMarchingUnits() {
+        OfflineTrainingFixture fixture = fixtureOfflineTraining();
+        fixture.troopCap = 200L;
+        fixture.state.admitWounded(Map.of(OfflineTrainingFixture.UNIT, 60L), 800L);
+        fixture.state.startTreatment(2L * DAY / 1_000L, Map.of(), fixture.scenario.clock.nowMillis());
+        long now = fixture.scenario.clock.nowMillis();
+        March marching = new March("fixture-offline-march", fixture.account.uid, Coord.of(1, 1), Coord.of(2, 1),
+                now, now + DAY, Map.of(OfflineTrainingFixture.UNIT, 20L), List.of(), 20L, 1,
+                March.TargetType.EMPTY, null, March.Action.SCOUT);
+        org.mockito.Mockito.when(fixture.scenario.marches.findByPlayerId(fixture.account.uid)).thenReturn(List.of(marching));
+
+        fixture.prepare(30_000L);
+
+        assertThat(fixture.requestCounts).containsExactly(125L);
+        assertThat(fixture.state.totalTroops() + fixture.state.totalTraining()).isEqualTo(200L);
+        ArmyListResp view = fixture.view();
+        assertThat(view.units().get(0).count()).isEqualTo(75L);
+        assertThat(view.units().get(0).wounded()).isEqualTo(60L);
+        assertThat(view.units().get(0).training()).isEqualTo(125L);
+        assertThat(selectMarchUnits(view.units(), 400L).stream().mapToLong(MarchUnit::count).sum()).isEqualTo(75L);
+        assertThat(fixture.scenario.accountedTroops(fixture.account)).isEqualTo(280L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 已在训兵扣减生产容量并保留实际队列槽位门槛")
+    void fixtureOfflineTrainingCountsExistingTrainingInCapacity() {
+        OfflineTrainingFixture fixture = fixtureOfflineTraining();
+        fixture.troopCap = 200L;
+        fixture.queueSlotsMax = 2;
+        fixture.state.train("unit_cavalry_t1", 35L, 60L, 0L, 2, 200L, 100_000L,
+                fixture.scenario.clock.nowMillis());
+
+        fixture.prepare(30_000L);
+
+        assertThat(fixture.requestCounts).containsExactly(90L);
+        assertThat(fixture.state.totalTroops() + fixture.state.totalTraining()).isEqualTo(200L);
+        assertThat(fixture.state.usedSlots()).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 末批同时遵从粮余额和生产单批上限")
+    void fixtureOfflineTrainingRespectsGrainAndConfiguredBatchMaximum() {
+        OfflineTrainingFixture grainLimited = fixtureOfflineTraining();
+        grainLimited.putBalance("GRAIN", 999L);
+        grainLimited.prepare(30_000L);
+        assertThat(grainLimited.requestCounts).containsExactly(49L);
+        assertThat(grainLimited.balance("GRAIN")).isEqualTo(19L);
+        assertThat(grainLimited.balance("IRON")).isEqualTo(3_289L);
+
+        OfflineTrainingFixture batchLimited = fixtureOfflineTraining();
+        batchLimited.batchMax = 7L;
+        batchLimited.prepare(30_000L);
+        assertThat(batchLimited.requestCounts).containsExactly(7L);
+        assertThat(batchLimited.balance("IRON")).isEqualTo(4_549L);
+        assertThat(batchLimited.balance("GRAIN")).isEqualTo(15_247L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 次日会话完成时刻精确可用且差一毫秒不借时")
+    void fixtureOfflineTrainingUsesExactNextSessionBoundary() {
+        OfflineTrainingFixture exact = fixtureOfflineTraining();
+        exact.perUnitSeconds = DAY / 1_000L;
+        exact.prepare(30_000L);
+        assertThat(exact.requestCounts).containsExactly(1L);
+        assertThat(exact.state.queue().get(OfflineTrainingFixture.UNIT).finishAt())
+                .isEqualTo(sessionStart(exact.account.strategy, 2));
+
+        OfflineTrainingFixture late = fixtureOfflineTraining();
+        late.perUnitSeconds = DAY / 1_000L;
+        late.scenario.clock.advanceTo(late.scenario.clock.nowMillis() + 1L);
+        long now = late.scenario.clock.nowMillis();
+        late.prepare(30_000L);
+        assertThat(late.requestCounts).isEmpty();
+        assertThat(late.balance("IRON")).isEqualTo(4_759L);
+        assertThat(late.scenario.clock.nowMillis()).isEqualTo(now);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 第七日末批只用本次截止且不得借第八日")
+    void fixtureOfflineTrainingDoesNotBorrowDayEight() {
+        OfflineTrainingFixture fixture = fixtureOfflineTraining();
+        fixture.scenario.day = 7;
+        fixture.scenario.clock.advanceTo(sessionStart(fixture.account.strategy, 7));
+        long now = fixture.scenario.clock.nowMillis();
+
+        fixture.prepare(30_000L);
+
+        assertThat(fixture.requestCounts).isEmpty();
+        assertThat(fixture.account.offlineTrainingQueued).isFalse();
+        assertThat(fixture.balance("IRON")).isEqualTo(4_759L);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(now);
+
+        OfflineTrainingFixture exact = fixtureOfflineTraining();
+        exact.scenario.day = 7;
+        exact.scenario.clock.advanceTo(sessionStart(exact.account.strategy, 7));
+        long exactRequestAt = exact.scenario.clock.nowMillis();
+        exact.prepare(60_000L);
+        assertThat(exact.requestCounts).containsExactly(1L);
+        assertThat(exact.scenario.clock.nowMillis()).isEqualTo(exactRequestAt + 60_000L);
+        assertThat(exact.state.totalTroops()).isEqualTo(76L);
+        assertThat(exact.state.totalTraining()).isZero();
+    }
+
+    @Test
+    @DisplayName("G01 fixture 原对照末批仍为40且普通会话内批次保持原数量")
+    void fixtureOfflineTrainingKeepsOriginalAndFittingBatchPaths() {
+        OfflineTrainingFixture control = fixtureOfflineTraining();
+        org.mockito.Mockito.doReturn(false).when(control.scenario).usesOfflineTraining();
+        control.prepare(30_000L);
+        assertThat(control.requestCounts).containsExactly(40L);
+        assertThat(control.account.offlineTrainingQueued).isFalse();
+
+        OfflineTrainingFixture fitting = fixtureOfflineTraining();
+        fitting.account.trainingBatches = MAX_TRAIN_BATCHES_PER_SESSION - 1;
+        fitting.prepare(135_000L);
+        assertThat(fitting.requestCounts).containsExactly(2L);
+        assertThat(fitting.account.offlineTrainingQueued).isFalse();
+        assertThat(fitting.account.trainingBatches).isEqualTo(MAX_TRAIN_BATCHES_PER_SESSION);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 原目标已满时不另开离线训练请求")
+    void fixtureOfflineTrainingDoesNotAddARequestAfterOriginalTarget() {
+        OfflineTrainingFixture fixture = fixtureOfflineTraining();
+        fixture.state.add(OfflineTrainingFixture.UNIT, 325L);
+
+        fixture.prepare(30_000L);
+
+        assertThat(fixture.requestCounts).isEmpty();
+        assertThat(fixture.account.offlineTrainingQueued).isFalse();
+        assertThat(fixture.balance("IRON")).isEqualTo(4_759L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 末批不扩训练写预算和交互时间且满队列或真缺资源不下单")
+    void fixtureOfflineTrainingRetainsRequestTimeQueueAndResourceGates() {
+        OfflineTrainingFixture writes = fixtureOfflineTraining();
+        writes.account.trainingBatches = MAX_TRAIN_BATCHES_PER_SESSION;
+        writes.prepare(30_000L);
+        assertThat(writes.requestCounts).isEmpty();
+
+        OfflineTrainingFixture interaction = fixtureOfflineTraining();
+        interaction.prepare(TRAIN_INTERACTION_MILLIS - 1L);
+        assertThat(interaction.requestCounts).isEmpty();
+
+        OfflineTrainingFixture fullQueue = fixtureOfflineTraining();
+        fullQueue.state.train("unit_cavalry_t1", 1L, 60L, 0L, 1, 510L, 100_000L,
+                fullQueue.scenario.clock.nowMillis());
+        fullQueue.prepare(30_000L);
+        assertThat(fullQueue.requestCounts).isEmpty();
+
+        OfflineTrainingFixture iron = fixtureOfflineTraining();
+        iron.putBalance("IRON", 29L);
+        iron.prepare(30_000L);
+        assertThat(iron.requestCounts).isEmpty();
+        assertThat(iron.balance("IRON")).isEqualTo(29L);
+
+        OfflineTrainingFixture grain = fixtureOfflineTraining();
+        grain.putBalance("GRAIN", 19L);
+        grain.prepare(30_000L);
+        assertThat(grain.requestCounts).isEmpty();
+        assertThat(grain.balance("GRAIN")).isEqualTo(19L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 训练收据缺少真实扣费不能成为成功证据")
+    void fixtureOfflineTrainingRejectsReceiptWithoutDebit() {
+        OfflineTrainingFixture fixture = fixtureOfflineTraining();
+        fixture.applyDebit = false;
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> fixture.prepare(30_000L))
+                .isInstanceOf(AssertionError.class).hasMessageContaining("exact terminal training debit");
+
+        assertThat(fixture.requestCounts).containsExactly(158L);
+        assertThat(fixture.balance("IRON")).isEqualTo(4_759L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 训练回执越过既定次日时刻时保留首红而不推进时间")
+    void fixtureOfflineTrainingRejectsReceiptBeyondNextSession() {
+        OfflineTrainingFixture fixture = fixtureOfflineTraining();
+        fixture.perUnitSeconds = DAY / 1_000L;
+        fixture.receiptDelayMillis = 1L;
+        long now = fixture.scenario.clock.nowMillis();
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> fixture.prepare(30_000L))
+                .isInstanceOf(AssertionError.class).hasMessageContaining("terminal training keeps its declared finish window");
+
+        assertThat(fixture.requestCounts).containsExactly(1L);
+        assertThat(fixture.balance("IRON")).isEqualTo(4_729L);
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(now);
+    }
+
+    private OfflineTrainingFixture fixtureOfflineTraining() {
+        return new OfflineTrainingFixture(org.mockito.Mockito.spy(fixtureSchedulingScenario()));
+    }
+
+    private final class OfflineTrainingFixture {
+        private static final String UNIT = "unit_infantry_t1";
+        private final G01ProductionReachabilityTest scenario;
+        private final Account account = new Account(STRATEGIES.get(6), "fixture-offline-training", "fixture-device");
+        private final ArmyState state = new ArmyState();
+        private final PlayerSave wallet;
+        private final List<Long> requestTimes = new ArrayList<>();
+        private final List<Long> requestCounts = new ArrayList<>();
+        private long troopCap = 510L;
+        private long batchMax = 100_000L;
+        private int queueSlotsMax = 1;
+        private long perUnitSeconds = 60L;
+        private boolean applyDebit = true;
+        private long receiptDelayMillis;
+
+        private OfflineTrainingFixture(G01ProductionReachabilityTest scenario) {
+            // Real ArmyState validates capacity and retains the queue. Application services are
+            // isolated doubles, so these fixtures do not establish seven-day reachability.
+            this.scenario = scenario;
+            scenario.day = 1;
+            scenario.clock.advanceTo(sessionStart(account.strategy, 1));
+            org.mockito.Mockito.doReturn(true).when(scenario).usesOfflineTraining();
+            scenario.configs = org.mockito.Mockito.spy(scenario.configs);
+            org.mockito.Mockito.doAnswer(invocation -> batchMax).when(scenario.configs).longParam("TRAIN_BATCH_MAX");
+            account.marchHeroes = List.of("fixture-hero");
+            state.add(UNIT, 75L);
+            wallet = PlayerSave.createNew(account.uid, account.device, "离线训练夹具", 0,
+                    scenario.clock.nowMillis(), 1,
+                    Map.of("IRON", new com.ironoath.core.player.PlayerResourceState(
+                                    4_759L, 1_000_000L, 0L, 0L, scenario.clock.nowMillis()),
+                            "GRAIN", new com.ironoath.core.player.PlayerResourceState(
+                                    15_387L, 1_000_000L, 0L, 0L, scenario.clock.nowMillis())),
+                    com.ironoath.core.player.PlayerPower.zero(), null);
+            org.mockito.Mockito.when(scenario.players.findByPlayerId(account.uid)).thenReturn(java.util.Optional.of(wallet));
+            org.mockito.Mockito.when(scenario.armies.findByPlayerId(account.uid)).thenReturn(java.util.Optional.of(state));
+            org.mockito.Mockito.when(scenario.army.list(account.uid)).thenAnswer(invocation -> view());
+            org.mockito.Mockito.when(scenario.army.train(org.mockito.ArgumentMatchers.eq(account.uid),
+                    org.mockito.ArgumentMatchers.any(TrainReq.class))).thenAnswer(invocation -> train(invocation.getArgument(1)));
+            fixtureStageWaitList(scenario, account);
+        }
+
+        private void prepare(long remainingMillis) {
+            scenario.prepareArmy(account, scenario.clock.nowMillis() + remainingMillis);
+        }
+
+        private long balance(String resource) {
+            return wallet.resources().get(resource).current();
+        }
+
+        private void putBalance(String resource, long amount) {
+            wallet.putResource(resource, new com.ironoath.core.player.PlayerResourceState(
+                    amount, 1_000_000L, 0L, 0L, scenario.clock.nowMillis()));
+        }
+
+        private ArmyListResp view() {
+            long now = scenario.clock.nowMillis();
+            state.collectFinished(now);
+            List<UnitView> units = new ArrayList<>();
+            var infantry = state.queue().get(UNIT);
+            units.add(new UnitView(UNIT, "夹具步兵", UnitType.INFANTRY, 1,
+                    state.countOf(UNIT), state.wounded().getOrDefault(UNIT, 0L), infantry == null ? 0L : infantry.count(),
+                    infantry == null ? null : infantry.finishAt(), infantry == null ? null : infantry.remainingSeconds(now),
+                    true, null, perUnitSeconds, List.of(new ResourceAmount(ResourceType.IRON, 30L),
+                            new ResourceAmount(ResourceType.GRAIN, 20L))));
+            var cavalry = state.queue().get("unit_cavalry_t1");
+            if (cavalry != null) {
+                units.add(new UnitView("unit_cavalry_t1", "夹具骑兵", UnitType.CAVALRY, 1,
+                        0L, 0L, cavalry.count(), cavalry.finishAt(), cavalry.remainingSeconds(now),
+                        true, null, 60L, List.of()));
+            }
+            var hospital = new com.ironoath.web.dto.generated.HospitalView(800L, state.totalWounded(),
+                    state.treatFinishAt() != null, state.treatFinishAt(), state.treatRemainingSeconds(now), 6L, 3_000L);
+            return new ArmyListResp(units, troopCap, state.totalTroops(), state.totalTraining(), state.usedSlots(),
+                    queueSlotsMax, hospital, null, now);
+        }
+
+        private com.ironoath.web.dto.generated.TrainResp train(TrainReq request) {
+            long now = scenario.clock.nowMillis();
+            state.canTrain(request.unitId(), request.count(), queueSlotsMax, troopCap, batchMax);
+            requestTimes.add(now);
+            requestCounts.add(request.count());
+            assertThat(request.unitId()).isEqualTo(UNIT);
+            long iron = Math.multiplyExact(request.count(), 30L);
+            long grain = Math.multiplyExact(request.count(), 20L);
+            assertThat(balance("IRON")).isGreaterThanOrEqualTo(iron);
+            assertThat(balance("GRAIN")).isGreaterThanOrEqualTo(grain);
+            if (applyDebit) {
+                putBalance("IRON", balance("IRON") - iron);
+                putBalance("GRAIN", balance("GRAIN") - grain);
+            }
+            long finish = state.train(request.unitId(), request.count(), perUnitSeconds, 0L,
+                    queueSlotsMax, troopCap, batchMax, now);
+            return new com.ironoath.web.dto.generated.TrainResp(request.unitId(), request.count(),
+                    finish + receiptDelayMillis, (finish - now) / 1_000L, 0L,
+                    List.of(new ResourceAmount(ResourceType.IRON, iron), new ResourceAmount(ResourceType.GRAIN, grain)),
+                    state.totalTroops(), troopCap, now);
+        }
+    }
+
     private BoundedTreatmentIronFixture fixtureBoundedTreatmentIron(long wounded) {
         TreatmentFixture treatment = fixtureStageTreatment(wounded);
         G01ProductionReachabilityTest scenario = treatment.scenario;
@@ -2290,6 +2655,7 @@ class G01ProductionReachabilityTest {
         account.resourceBoxes = 0;
         account.mailClaimAttempted = false;
         account.trainingBatches = 0;
+        account.offlineTrainingQueued = false;
         account.priorityResearchRequests = 0;
         account.lastActiveDay = day;
         account.lastSessionAt = clock.nowMillis();
@@ -3687,6 +4053,7 @@ class G01ProductionReachabilityTest {
                 }
             }
             if (account.marchHeroes.isEmpty() || account.trainingBatches >= MAX_TRAIN_BATCHES_PER_SESSION
+                    || account.offlineTrainingQueued
                     || clock.nowMillis() + TRAIN_INTERACTION_MILLIS > deadline) return;
             view = audit(account, "army:list", () -> army.list(account.uid));
             if (view.queueSlots() >= view.queueSlotsMax()) {
@@ -3718,18 +4085,33 @@ class G01ProductionReachabilityTest {
             }
             long unitWanted = quota + (unit.unitId().equals("unit_infantry_t1") ? 20L : 0L)
                     - held.getOrDefault(unit.unitId(), 0L);
-            long count = Math.min(Math.min(Math.min(wanted, unitWanted), 40L), configs.longParam("TRAIN_BATCH_MAX"));
+            // Change only the existing final request that previously sent up to forty units
+            // when even one base-time unit no longer fitted after its interaction.
+            long fittingCount = Math.max(0L, deadline - clock.nowMillis() - TRAIN_INTERACTION_MILLIS)
+                    / Math.multiplyExact(unit.trainTimeSec(), 1_000L);
+            boolean offlineBatch = offlineTrainingEnabled(account) && fittingCount == 0L;
+            long finishDeadline = offlineBatch && day >= 1 && day < 7
+                    ? sessionStart(account.strategy, day + 1) : deadline;
+            // Wounded and marching units are not included by production ArmyState.canTrain.
+            // They remain unavailable for deployment until their actual production return.
+            long capacityRoom = Math.max(0L, view.troopCap() - view.troopsInUse() - view.trainingInUse());
+            long count = offlineBatch ? Math.min(capacityRoom, configs.longParam("TRAIN_BATCH_MAX"))
+                    : Math.min(Math.min(Math.min(wanted, unitWanted), 40L), configs.longParam("TRAIN_BATCH_MAX"));
             for (var cost : unit.trainCost()) {
                 if (cost.amount() > 0) {
                     count = Math.min(count, balance.getOrDefault(cost.type().name(), 0L) / cost.amount());
                 }
             }
             // Base time gives a conservative fitting batch. Receipt.finishAt remains the authority for settling.
-            long fittingCount = Math.max(0L, deadline - clock.nowMillis() - TRAIN_INTERACTION_MILLIS)
-                    / Math.multiplyExact(unit.trainTimeSec(), 1000L);
-            if (fittingCount > 0) count = Math.min(count, fittingCount);
+            if (offlineBatch) {
+                long offlineFittingCount = Math.max(0L, finishDeadline - clock.nowMillis())
+                        / Math.multiplyExact(unit.trainTimeSec(), 1_000L);
+                count = Math.min(count, offlineFittingCount);
+            } else if (fittingCount > 0) count = Math.min(count, fittingCount);
             if (count <= 0) {
-                unavailable(account, "training", "actual resources cannot afford one selected unlocked unit");
+                unavailable(account, "training", offlineBatch
+                        ? "no terminal batch fits actual capacity, resources and the declared finish window"
+                        : "actual resources cannot afford one selected unlocked unit");
                 return;
             }
             long batch = count;
@@ -3738,11 +4120,37 @@ class G01ProductionReachabilityTest {
             attempt(account, "training");
             if (unit.tier() > 1) attempt(account, "higher-tier-training");
             if (unit.type() != UnitType.INFANTRY) attempt(account, "other-type-training");
+            long requestAt = clock.nowMillis();
             var trained = audit(account, "cost:train", () -> army.train(account.uid,
                     new TrainReq(rid(), unit.unitId(), batch)));
             assertThat(trained.unitId()).isEqualTo(unit.unitId());
             assertThat(trained.count()).isEqualTo(batch);
             assertThat(amountMap(trained.cost())).isEqualTo(expectedCost);
+            if (offlineBatch) {
+                Map<String, Long> after = assets(account);
+                Set<String> resources = new LinkedHashSet<>(balance.keySet());
+                resources.addAll(after.keySet());
+                resources.addAll(expectedCost.keySet());
+                for (String resource : resources) {
+                    assertThat(balance.getOrDefault(resource, 0L) - after.getOrDefault(resource, 0L))
+                            .as("exact terminal training debit for " + resource)
+                            .isEqualTo(expectedCost.getOrDefault(resource, 0L));
+                }
+                assertThat(trained.serverNow()).isEqualTo(requestAt);
+                assertThat(trained.finishAt()).as("terminal training keeps its declared finish window")
+                        .isGreaterThan(requestAt).isLessThanOrEqualTo(finishDeadline);
+                assertThat(view.troopsInUse() + view.trainingInUse() + batch)
+                        .as("terminal training uses production available plus training capacity")
+                        .isLessThanOrEqualTo(view.troopCap());
+                account.offlineTrainingQueued = true;
+                event("offline-training-batch", fields("strategy", account.strategy.name(),
+                        "requestAt", requestAt, "growthDeadline", deadline, "finishDeadline", finishDeadline,
+                        "availableBefore", view.troopsInUse(), "trainingBefore", view.trainingInUse(),
+                        "hospitalBefore", view.hospital().used(), "troopCap", view.troopCap(),
+                        "count", batch, "configuredCost", expectedCost, "finishAt", trained.finishAt(),
+                        "trainingWrite", account.trainingBatches + 1,
+                        "basis", "labelled terminal offline batch; no product configuration or session-budget change"));
+            }
             accepted(account, "training");
             if (unit.tier() > 1) accepted(account, "higher-tier-training");
             if (unit.type() != UnitType.INFANTRY) accepted(account, "other-type-training");
@@ -3759,6 +4167,10 @@ class G01ProductionReachabilityTest {
                 if (unit.type() != UnitType.INFANTRY) observed(account, "other-type-training");
             }
         }
+    }
+
+    private boolean offlineTrainingEnabled(Account account) {
+        return usesOfflineTraining() && PRIORITY_RESEARCH_STRATEGY.equals(account.strategy.name());
     }
 
     private StageUnitRule nextTrainingRestriction(Account account) {
@@ -4355,6 +4767,7 @@ class G01ProductionReachabilityTest {
         private int resourceBoxes;
         private boolean mailClaimAttempted;
         private int trainingBatches;
+        private boolean offlineTrainingQueued;
         private int priorityResearchRequests;
         private final Map<String, Long> initial = new LinkedHashMap<>();
         private final Map<String, Long> initialItems = new LinkedHashMap<>();
