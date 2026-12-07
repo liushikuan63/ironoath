@@ -670,3 +670,15 @@ HUD12首轮在320高导航背景点未得到Queue scrim回执，原exit1保留�
 城市Queue及资源教学有自有遮罩，GameBootstrap除面板气泡标记外以独立`cityModal`键调用`setOverlaySuppressed`，让出GuideMask真实触摸。发布值包含城市`activeInHierarchy`，`onDisable`总是重新发布，`onEnable`恢复保留教学的状态；隐藏城市不能把全局抑制带往其他页，关闭城市模态也不能解除礼包等其他overlay。销毁宿主的迟到回调不重画。新增headless只读声明与Cocos 3.8.7真实Node一致。
 
 有效RED分别保留GuideMask首红及教学离城首红，GREEN的Guide与城市115项、完整客户端1758项均零失败跳过，三类型编译退出0。记录位于正式树`tmp/hud12-batch2717`。HUD第七行量具仅锁定本地panel读取，暂存期间到达的新panel，恢复原descriptor并回放最新生产响应；36格观察器使用capture，避免生产renderGrid清理冒泡监听时丢失观测。两修订均只在独立tmp副本，原失败目录不覆盖。浏览器阶段仍须绑定本格新源码与新Web，完成六档活动Guide真实scrim输入和离城回城生命周期、36格真实点击，并实看新SHA截图。36格主动隐藏Guide，不覆盖引导开启输入；旧完整门09、513独审、城市五相和十runtime不重复。科研零预算、strict失败、runtime两PARTIAL及地形整体视觉余项保留。
+
+### 2026-12-08 新Web、活动Guide与36格真实输入终验（#2719）
+
+前端冻结源码`188b1f8b0abd3adcac2673cce6ca1171fb9a9301`，Web构建脚本真实退出0，Cocos原始退出36另列，340文件。新冻结`tmp/frontend2718-candidate/inputs.json` SHA256为`dadc2088f7fe216e0a2182178b6d9c80ac2c48cbcdcae2f4fc1f38a7418b3b34`。服务端和契约相对7dee无差异，沿用旧门09的JAR与完整48配置，不把旧门结果冒称新前端全量门。
+
+HUD在320、360、600高各零边距和R8 fixture六档实际159 PASS、0 FAIL、0 SKIP，活动Guide下Queue背景zoom与导航坐标均由真实scrim接收；HELD以真实Guide推进pointer和HTTP验证。教学离城、回城、关闭切换、教学与Queue并存及另一overlay保持，使用明确的生产方法生命周期fixture，不能冒称玩家导航pointer。消息及第七资源为局部view-model fixture且恢复最新响应；R8为Web安全区API fixture。运行与30组PNG/JSON在`tmp/hud12-final2718-run1`。
+
+36格旧新Web首轮exit1为21 PASS、1 FAIL、14未执行，Grid20尚未发目标pointer。reach硬八轮在最后zoom2.4动作后立即退出；最后读取仍为2.2及y630.72，大于未改的安全上界612。量具副本改为从生产zoom min/max/step推导有限动作预算，并读回最终动作后的投影。第二轮真实exit0、36 PASS、FAIL和PREREQ及未执行均0；Grid20在zoom2.4及y606.24实际pointer选中并取消恢复。遮挡判据与真实pointer均保留，不能仅据verified或hitTest判断可点。玩法及未知POST0、埋点1。证据`tmp/city36-final2718-run2`；两首红目录保持。36格入口主动隐藏Guide，此结果不覆盖引导开启的输入。
+
+两运行source/input无漂移，自有Job全部退出、9855至9858释放。30张HUD与18张格位图中12个唯一SHA均已实际查看，SHA及观察在各自`coordinator-visual-review.actual.json`。360高R8的资源不足消息与主城铭牌重叠；矮屏教学是滚动区裁切且页脚保留，不能声称全文同时可见。格位可点击也不能证明外围接地、林岩岸线、道路及高台长阶城郭整体视觉通过。这些视觉余项在本批普通推送后从新基线继续，candidate04只审纯投影，不覆盖新铭牌算法。旧门09、513独审、城市五相和十runtime不重跑，原八完整两PARTIAL、G01和B09 strict失败、科研零预算及原exit1保持，微信原生未验。
+
+监督只读独审`C:/Users/Admin/Documents/Codex/2026-12-08/duo/work/iron-overlay-acceptance-audit.md`第6节复核159项、12次真实Queue scrim receiver、72个生产生命周期状态、340Web及48config绑定与清理，确认旧教学离页P1在已验范围修复。该审计已收口，复用且不重复派发或运行。
