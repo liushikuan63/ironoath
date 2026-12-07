@@ -155,7 +155,7 @@ export function sceneAnchorAt(gridX: number, gridY: number): SceneAnchor | null 
 }
 
 /**
- * 工作视图尺寸：**宽高比必须等于内容区（= 屏幕）的宽高比**，锚点才能与铺满全屏的底图同源。
+ * 锚点与 reference 原图共用的固定工作视图，不同屏比使用同一登记裁口。
  *
  * <p>2026-09-21 由 1000×563 改为 1000×625（1.6 = 设计分辨率 960×600 的比例）。
  * 旧的 1.776 与屏幕不同源，投影时只能靠留白找平，热区因此整体偏移。
@@ -208,6 +208,22 @@ export function coverSceneSize(areaWidth: number, areaHeight: number,
   return { width: imageWidth * scale, height: imageHeight * scale }
 }
 
+/**
+ * reference 原图以 1000×625 工作视图的居中 cover 裁口登记。
+ * 固定登记尺寸再乘建筑使用的同一 scale，避免视口变化时地形与落点分别缩放。
+ */
+export function referenceSceneSize(scale: number, imageWidth: number, imageHeight: number): {
+  width: number; height: number
+} {
+  const canonical = coverSceneSize(SCENE_VIEW_WIDTH, SCENE_VIEW_HEIGHT, imageWidth, imageHeight)
+  return { width: canonical.width * scale, height: canonical.height * scale }
+}
+
+/** 平移夹在真实地形边界，允许拖入宽横屏里被默认裁口遮住的外围格。 */
+export function scenePanLimit(viewExtent: number, terrainExtent: number, zoom: number): number {
+  return Math.max(0, (Math.max(viewExtent, terrainExtent) * zoom - viewExtent) / 2)
+}
+
 /** 深度来自画面落地位置，不能用服务端 gridY 代替；锚点表刻意不按网格行布景。 */
 export function scenePlatesBackToFront(plates: readonly ProjectedPlate[]): ProjectedPlate[] {
   return [...plates].sort((a, b) => a.depth - b.depth || a.x - b.x
@@ -220,12 +236,13 @@ export function scenePlatesBackToFront(plates: readonly ProjectedPlate[]): Proje
  * <p>为什么放在引擎无关层：投影是"格位 → 落点"的唯一换算，视图只照抄。
  * 让它留在 `CityPanelView` 里的话，"退回均匀棋盘"这件事没有任何东西拦得住 ——
  * 而规格 §3.3 禁的正是那个。`tests/CitySceneProjection.test.ts` 判四件事：
- * 全部落在区内、互不重叠、行列间距不再全等、缩放是各向同性（不拉伸）。
+ * contain 默认全部落在区内、互不重叠、行列间距不再全等、缩放是各向同性（不拉伸）。
+ * reference 显式 cover 时允许外围随地形裁切，由地形边界内拖动查看。
  *
  * <p><b>2026-09-21 改算法</b>：旧版按**锚点包围盒**归一化（把 min/max 铺满内容区），
  * 于是 36 个锚点被整体缩放居中，而底图是铺满全屏的 —— 两者因此错开：
  * 实测 p33 偏了约 36 物理像素，底部几格还被选择栏压住。
- * 现在工作视图与内容区同比例，直接 `(锚点 - 视图中心) × scale` 即可，
+ * 固定工作视图与地形使用同一 scale，直接 `(锚点 - 视图中心) × scale` 即可，
  * 锚点坐标就是底图坐标，热区天然落在画面里那栋建筑上。
  *
  * <p>坐标口径：锚点 `x/y` 是**落地中心**、`footprintDepth` 向画面下方延伸，
@@ -234,12 +251,15 @@ export function scenePlatesBackToFront(plates: readonly ProjectedPlate[]): Proje
  * @param padding 内容区内缩边距，给描边与选中框留位置
  */
 export function projectSceneLayout(
-  areaWidth: number, areaHeight: number, padding = 0,
+  areaWidth: number, areaHeight: number, padding = 0, fit: 'contain' | 'cover' = 'contain',
 ): SceneLayout {
   const innerWidth = areaWidth - padding * 2
   const innerHeight = areaHeight - padding * 2
   // 各向同性：两个轴共用一个缩放，否则城会被拉扁——横看是"所有屋顶都变椭圆"
-  const scale = Math.min(innerWidth / SCENE_VIEW_WIDTH, innerHeight / SCENE_VIEW_HEIGHT)
+  // reference 地形和建筑共用此比例，旧调用保持 contain 契约。
+  const scale = fit === 'cover'
+    ? Math.max(innerWidth / SCENE_VIEW_WIDTH, innerHeight / SCENE_VIEW_HEIGHT)
+    : Math.min(innerWidth / SCENE_VIEW_WIDTH, innerHeight / SCENE_VIEW_HEIGHT)
   return {
     scale,
     plates: SCENE_ANCHORS.map((anchor) => ({

@@ -18,7 +18,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   SCENE_ANCHORS, SCENE_GRID_WIDTH, SCENE_GRID_HEIGHT, projectSceneLayout,
-  SCENE_RUNTIME_WIDTH, SCENE_RUNTIME_HEIGHT, buildingIconSize, coverSceneSize, fitSceneLandmark, scenePlatesBackToFront,
+  SCENE_RUNTIME_WIDTH, SCENE_RUNTIME_HEIGHT, buildingIconSize, coverSceneSize, referenceSceneSize, scenePanLimit, fitSceneLandmark, scenePlatesBackToFront,
 } from '../assets/scripts/game/city/CitySceneAnchors'
 import { buildingArtFootRatio } from '../assets/scripts/game/art/ArtFamilies'
 import { safeAreaInsets } from '../assets/scripts/game/ui/DialogLayout'
@@ -51,6 +51,34 @@ test('地形 cover 在横屏和竖屏均保比例、无露底，至少一边恰�
     assert.ok(Math.abs(size.width / size.height - 1.5) < 1e-9, 'cover 必须保持原图比例')
     assert.ok(Math.abs(size.width - width) < 1e-9 || Math.abs(size.height - height) < 1e-9,
       '至少一边贴合视口，不能无故额外放大并裁掉地形')
+  }
+})
+
+test('生产referenceSceneSize在矮屏、高屏及竖屏共用登记裁口，36格不漂移且拖动四边不露底', () => {
+  // 960×600 是现有登记视图；比较原图中的相对位置，而非复算投影公式。
+  const baseline = projectSceneLayout(960, 600)
+  const baselineImage = referenceSceneSize(baseline.scale, 1536, 1024)
+  for (const [width, height] of [[960, 320], [960, 360], [960, 443.6018957345971],
+    [960, 900], [600, 960], [320, 960], [1440, 900]] as const) {
+    const layout = projectSceneLayout(width, height, 0, 'cover')
+    const image = referenceSceneSize(layout.scale, 1536, 1024)
+    assert.ok(Math.abs(image.width / image.height - 1.5) < 1e-9)
+    for (const zoom of [1, 1.3, 2.4]) {
+      for (const [viewExtent, terrainExtent] of [[width, image.width], [height, image.height]] as const) {
+        const limit = scenePanLimit(viewExtent, terrainExtent, zoom)
+        for (const sign of [-1, 1]) {
+          assert.ok(sign * limit - terrainExtent * zoom / 2 <= -viewExtent / 2 + 1e-7)
+          assert.ok(sign * limit + terrainExtent * zoom / 2 >= viewExtent / 2 - 1e-7)
+        }
+      }
+    }
+    for (const original of baseline.plates) {
+      const plate = layout.plates.find(p => p.gridX === original.gridX && p.gridY === original.gridY)!
+      assert.ok(Math.abs(plate.x / image.width - original.x / baselineImage.width) < 1e-9,
+        `p${plate.gridY}${plate.gridX}在${width}×${height}横向漂离原图登记点`)
+      assert.ok(Math.abs(plate.y / image.height - original.y / baselineImage.height) < 1e-9,
+        `p${plate.gridY}${plate.gridX}在${width}×${height}纵向漂离原图登记点`)
+    }
   }
 })
 

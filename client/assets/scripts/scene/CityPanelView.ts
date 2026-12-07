@@ -31,7 +31,7 @@ import { viewportSafeInsets } from './ViewportSafeArea'
 import { guideBubbleLayout } from '../game/ui/GuideLayout'
 import {
   DISTRICT_TINT_RGB, SCENE_GRID_WIDTH, SCENE_RUNTIME_HEIGHT, SCENE_RUNTIME_WIDTH,
-  SCENE_STAGE_HEIGHT, SCENE_STAGE_WIDTH, buildingIconSize, coverSceneSize, fitSceneLandmark, projectSceneLayout, scenePlatesBackToFront,
+  SCENE_STAGE_HEIGHT, SCENE_STAGE_WIDTH, buildingIconSize, referenceSceneSize, scenePanLimit, fitSceneLandmark, projectSceneLayout, scenePlatesBackToFront,
 } from '../game/city/CitySceneAnchors'
 import type { ProjectedPlate, SceneDistrict, SceneLayout } from '../game/city/CitySceneAnchors'
 
@@ -267,6 +267,9 @@ export class CityPanelView extends Component {
     projectSceneLayout(CONTENT_WIDTH_FALLBACK, CONTENT_HEIGHT_FALLBACK, 0)
   /** 程序化装饰层的缩放（只在没有参考图时用）。 */
   private decorScale = 1
+  /** reference 地形的实际尺寸，供舞台拖缩夹取。 */
+  private terrainWidth = CONTENT_WIDTH_FALLBACK
+  private terrainHeight = CONTENT_HEIGHT_FALLBACK
   private headerLabel: Label | null = null
   /** 资源行数超过那 6 颗固定 Label 时，多出来的部分在这里显式说一句，不静默丢 */
   private resourceOverflowLabel: Label | null = null
@@ -437,7 +440,10 @@ export class CityPanelView extends Component {
     this.contentWidth = width
     this.contentHeight = height
     this.safeInsets = viewportSafeInsets(width, height)
-    this.sceneLayout = projectSceneLayout(width, height, 0)
+    const fit = artFrame('city.scene.reference') === null ? 'contain' : 'cover'
+    this.sceneLayout = projectSceneLayout(width, height, 0, fit)
+    this.terrainWidth = width
+    this.terrainHeight = height
     this.decorScale = this.sceneLayout.scale / BASE_SCENE_LAYOUT.scale
     this.buildBackground(width, height)
     const card = new Node('Card')
@@ -613,14 +619,21 @@ export class CityPanelView extends Component {
     reference.layer = stage.layer
     stage.addChild(reference)
     const referenceFrame = artFrame('city.scene.reference')
-    const cover = coverSceneSize(width, height,
-      referenceFrame?.originalSize.width ?? width, referenceFrame?.originalSize.height ?? height)
+    const cover = referenceSceneSize(this.sceneLayout.scale,
+      referenceFrame?.originalSize.width ?? SCENE_RUNTIME_WIDTH,
+      referenceFrame?.originalSize.height ?? SCENE_RUNTIME_HEIGHT)
     reference.addComponent(UITransform).setContentSize(new Size(cover.width, cover.height))
     if (applySimpleSprite(reference, 'city.scene.reference', cover.width, cover.height)) {
       this.referenceStage = true
+      this.terrainWidth = cover.width
+      this.terrainHeight = cover.height
       this.applyStageTransform()
       return
     }
+
+    // 目录有 frame 而贴图应用失败时，也恢复备用网格的 contain 投影。
+    this.sceneLayout = projectSceneLayout(width, height, 0)
+    this.decorScale = this.sceneLayout.scale / BASE_SCENE_LAYOUT.scale
 
     // 一体化地形舞台加载失败时，先铺地面再压远山；功能建筑仍由真实实例绘制。
     const ground = new Node('CityGround')
@@ -733,14 +746,14 @@ export class CityPanelView extends Component {
 
   private zoomTo(target: number): void {
     this.zoom = Math.min(CITY_ZOOM_MAX, Math.max(CITY_ZOOM_MIN, target))
-    this.applyStageTransform()
+    // 缩小同时收回焦点，避免舞台已贴边而focus还在旧范围，吞掉下一次小拖。
+    this.setFocus(this.focusX, this.focusY)
   }
 
   private setFocus(x: number, y: number): void {
-    // focus 自己也要夹在当前倍数的可平移范围内：zoom=1 时舞台被夹在居中，若 focus 不夹，
-    // 玩家在 1 倍下的空拖会让它无限累积，之后一按「+」镜头就瞬移到累积出的极值。
-    const maxX = this.contentWidth * (this.zoom - 1) / (2 * this.zoom)
-    const maxY = this.contentHeight * (this.zoom - 1) / (2 * this.zoom)
+    // focus 与舞台使用同一份真实地形边界，避免空拖累计后放大时镜头跳变。
+    const maxX = scenePanLimit(this.contentWidth, this.terrainWidth, this.zoom) / this.zoom
+    const maxY = scenePanLimit(this.contentHeight, this.terrainHeight, this.zoom) / this.zoom
     this.focusX = Math.max(-maxX, Math.min(maxX, x))
     this.focusY = Math.max(-maxY, Math.min(maxY, y))
     this.applyStageTransform()
@@ -749,8 +762,8 @@ export class CityPanelView extends Component {
   /**
    * 把 `focus` 那一点搬到屏幕中心，再夹回"底图必须铺满视口"的范围里。
    *
-   * <p>夹取上限是 `content*(zoom-1)/2`：再往外移就会露出底图之外的深色底。
-   * zoom=1 时上限为 0 ⇒ 只能居中，也就是改动前那一屏。
+   * <p>上限由真实地形尺寸和视口求得，reference 裁口以外的地块可经拖动查看。
+   * 默认主堡仍经 mainCityFraming 的 HUD 联合边界求解。
    */
   private applyStageTransform(): void {
     const stage = this.stage
@@ -758,8 +771,8 @@ export class CityPanelView extends Component {
       return
     }
     stage.setScale(this.zoom, this.zoom, 1)
-    const maxX = this.contentWidth * (this.zoom - 1) / 2
-    const maxY = this.contentHeight * (this.zoom - 1) / 2
+    const maxX = scenePanLimit(this.contentWidth, this.terrainWidth, this.zoom)
+    const maxY = scenePanLimit(this.contentHeight, this.terrainHeight, this.zoom)
     const x = Math.max(-maxX, Math.min(maxX, -this.focusX * this.zoom))
     const y = Math.max(-maxY, Math.min(maxY, -this.focusY * this.zoom))
     stage.setPosition(new Vec3(x, y, 0))

@@ -682,3 +682,13 @@ HUD在320、360、600高各零边距和R8 fixture六档实际159 PASS、0 FAIL�
 两运行source/input无漂移，自有Job全部退出、9855至9858释放。30张HUD与18张格位图中12个唯一SHA均已实际查看，SHA及观察在各自`coordinator-visual-review.actual.json`。360高R8的资源不足消息与主城铭牌重叠；矮屏教学是滚动区裁切且页脚保留，不能声称全文同时可见。格位可点击也不能证明外围接地、林岩岸线、道路及高台长阶城郭整体视觉通过。这些视觉余项在本批普通推送后从新基线继续，candidate04只审纯投影，不覆盖新铭牌算法。旧门09、513独审、城市五相和十runtime不重跑，原八完整两PARTIAL、G01和B09 strict失败、科研零预算及原exit1保持，微信原生未验。
 
 监督只读独审`C:/Users/Admin/Documents/Codex/2026-12-08/duo/work/iron-overlay-acceptance-audit.md`第6节复核159项、12次真实Queue scrim receiver、72个生产生命周期状态、340Web及48config绑定与清理，确认旧教学离页P1在已验范围修复。该审计已收口，复用且不重复派发或运行。
+
+### 2026-12-08 reference登记裁口及真实缩放焦点（#2720）
+
+reference原图按固定1000×625工作视图登记，`referenceSceneSize`将登记裁口按`projectSceneLayout(..., 'cover')`的同一比例投影。默认contain调用与贴图失败后的备用场景保持原契约。舞台和平移焦点均按真实原图尺寸夹取，因此矮屏在1倍仍可拖入被初始裁口遮住的地形，不以视口尺寸提前截断。
+
+新增回归直接调用生产`referenceSceneSize`，包含320、360、443.6高横屏、900高和两档竖屏，核对36格在原图中的登记位置与缩放平移四边。真实`zoomTo`在放大拖边后缩到1倍时，原先仅夹舞台、未夹focus；RED05编译0且第一像素小拖断言实红。现在缩放同时经`setFocus`回收焦点，真实方法的缩小、小拖、再放大与双向边界均通过。该回归是生产方法headless fixture，尚不是浏览器pointer证据。
+
+本格三编译0、74项focused和完整客户端1763项全部通过且0跳过，四源码输入前后SHA一致，原始首红、量具浮点与元组声明错误及所有实际退出保存在`tmp/candidate04-root2720`。新Web、受影响真实交互和新SHA画面待下一步验证，旧HUD159及36pointer36不代表此候选通过。只采用candidate04纯投影，结构总包仍REJECTED_VISUAL，不覆盖新铭牌算法或36格存档身份；接地、林岩岸线、道路长阶及360R8消息重叠仍在队列。
+
+上一批11笔提交已普通推送master并双路读回`73f82e73241b26855c75b83e2548797d2cc4537c`。原push CI `47899906707`为GitHub unexpected error的startup_failure，0job且拒绝rerun；唯一恢复执行`47900154091`和`47900189799`当前仍queued、jobs为空，不能判为通过、代码失败或额度问题。证据在`tmp/batch2719-delivery`。旧完整门09、513独审及原城市五相和十runtime不重复；科研零预算、G01和B09严格目标失败及八完整两PARTIAL边界不变。

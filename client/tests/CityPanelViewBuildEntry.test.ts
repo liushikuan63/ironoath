@@ -52,7 +52,9 @@ class Node {
   get activeInHierarchy(): boolean { return this.active && (this.parent?.activeInHierarchy ?? true) }
   addChild(node: Node): void { node.parent = this; this.children.push(node) }
   setPosition(value: Vec3): void { this.position = value }
-  setScale(value: Vec3): void { this.scale = value }
+  setScale(value: Vec3 | number, y?: number, z?: number): void {
+    this.scale = typeof value === 'number' ? new Vec3(value, y ?? value, z ?? value) : value
+  }
   addComponent<T extends object>(type: new () => T): T { const value = new type(); Object.assign(value, { node: this }); this.components.set(type, value); return value }
   getComponent<T>(type: new () => T): T | null { return this.components.get(type) as T | undefined ?? null }
   getChildByName(name: string): Node | null { return this.children.find(node => node.name === name) ?? null }
@@ -135,6 +137,16 @@ interface CityHarness {
   renderGrid(grid: CityGrid): void; render(): void; paintTile(): void; syncPreviews(): void
   mainCityFraming(footY: number, preferred: number, footX?: number): { size: number; stageY: number }
   layoutNameplates(mainX: number, mainY: number, stageY: number): void
+}
+
+interface TerrainCity extends CityHarness {
+  stage: Node
+  terrainWidth: number; terrainHeight: number
+  sceneLayout: anchors.SceneLayout
+  setup(width: number, height: number): void
+  layoutCard(): void
+  setFocus(x: number, y: number): void
+  zoomTo(target: number): void
 }
 type PainterTile = CityHarness['gridTiles'][number] & {
   graphics: Graphics
@@ -224,6 +236,92 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
   city.buildPicker = new Picker(); city.buildCard(); city.render()
   return city
 }
+
+function terrainCity(frameAvailable: boolean, imageApplied: boolean): TerrainCity {
+  const values = exportsFor('CityPanelView', {
+    ...anchors, PANEL_FRAME_BAND,
+    artFrame: () => frameAvailable ? { originalSize: { width: 1536, height: 1024 } } : null,
+    applySimpleSprite: (_node: Node, key: string) => key === 'city.scene.reference' && imageApplied,
+    applyTiledSprite: () => false,
+    viewportSafeInsets: () => ({ left: 0, right: 0, top: 0, bottom: 0 }),
+    ChoiceOverlay: class {},
+  })
+  const City = values.CityPanelView as new () => TerrainCity
+  const city = new City()
+  city.buildCard = () => {}; city.layoutCard = () => {}
+  city.setup(960, 320)
+  return city
+}
+
+test('reference真实setup让地形与格位共用登记比例，zoom1可以拖入裁口外但不露底', () => {
+  const city = terrainCity(true, true)
+  const image = city.stage.getChildByName('CityReferenceScene')!.getComponent(UITransform)!
+  assert.equal(city.sceneLayout.scale, 0.96, '不能继续用320高contain比例缩小锚点')
+  assert.equal(image.width, 960)
+  assert.ok(Math.abs(image.height - 640) < 1e-7)
+  city.zoom = 1
+  city.setFocus(100000, -100000)
+  assert.equal(Math.abs(city.stage.position.x), 0)
+  assert.ok(Math.abs(city.stage.position.y - 160) < 1e-7, '原图裁口之外的160px地形必须可拖入')
+  assert.ok(city.stage.position.y - image.height / 2 <= -160 + 1e-7)
+  assert.ok(city.stage.position.y + image.height / 2 >= 160 - 1e-7)
+  city.setFocus(-100000, 100000)
+  assert.ok(Math.abs(city.stage.position.y + 160) < 1e-7)
+  assert.ok(Math.abs(city.focusY - 160) < 1e-7, 'focus和舞台必须使用同一地形边界')
+})
+
+test('reference frame缺失或贴图失败都回落contain与视口夹取，不沿用失败前的地形尺寸', () => {
+  for (const frameAvailable of [false, true]) {
+    const city = terrainCity(frameAvailable, false)
+    assert.equal(city.sceneLayout.scale, 320 / 625)
+    city.zoom = 1
+    city.setFocus(100000, -100000)
+    assert.equal(Math.abs(city.stage.position.x), 0)
+    assert.equal(Math.abs(city.stage.position.y), 0)
+  }
+})
+
+test('生产setFocus夹取遵守真实地形四边，显式夹取回1后清除不可见空拖累计', () => {
+  const city = terrainCity(true, true)
+  for (const zoom of [1, 1.3, 1.6, 1.9, 2.2, 2.4]) {
+    city.zoom = zoom
+    for (const sign of [-1, 1]) {
+      city.setFocus(sign * 100000, sign * 100000)
+      const image = city.stage.getChildByName('CityReferenceScene')!.getComponent(UITransform)!
+      const left = city.stage.position.x - image.width * zoom / 2
+      const right = city.stage.position.x + image.width * zoom / 2
+      const bottom = city.stage.position.y - image.height * zoom / 2
+      const top = city.stage.position.y + image.height * zoom / 2
+      assert.ok(left <= -480 + 1e-7 && right >= 480 - 1e-7)
+      assert.ok(bottom <= -160 + 1e-7 && top >= 160 - 1e-7)
+      assert.ok(Math.abs(bottom + 160) < 1e-7 || Math.abs(top - 160) < 1e-7,
+        '极限拖动应能贴到真实原图边缘，不能提前夹在视口尺寸')
+    }
+  }
+  city.zoom = 1
+  city.setFocus(city.focusX, city.focusY)
+  assert.equal(Math.abs(city.focusX), 0)
+  assert.ok(Math.abs(Math.abs(city.focusY) - 160) < 1e-7)
+})
+
+test('生产zoomTo放大拖边后缩回1，小拖立即移动，再放大不恢复隐藏focus', () => {
+  for (const sign of [-1, 1]) {
+    const city = terrainCity(true, true)
+    city.zoomTo(2.4)
+    city.setFocus(sign * 100000, sign * 100000)
+    city.zoomTo(1)
+    const visibleY = city.stage.position.y
+    // 与生产拖动一致：基于当前focus加一个设计像素，不能先手动setFocus替zoomTo夹取。
+    city.setFocus(city.focusX - sign, city.focusY - sign)
+    assert.ok(Math.abs(city.stage.position.y - (visibleY + sign)) < 1e-7,
+      '缩小后第一像素小拖必须立即生效，不能先消耗隐藏focus')
+    const draggedY = city.stage.position.y
+    city.zoomTo(2.4)
+    assert.ok(Math.abs(city.stage.position.y / city.zoom - draggedY) < 1e-7,
+      '再放大应保持小拖后的地形焦点')
+    assert.ok(Math.abs(city.focusX) < 1e-7, '缩到1时横向隐藏focus必须清零')
+  }
+})
 function action(city: CityHarness, name: string): Node { const node = city.selectionBar.getChildByName(name); assert.ok(node); return node }
 test('收割入口在无权威回执或未解锁时只打开资源教学，服务端开启后才发送批量请求', () => {
   const { city } = setup()
