@@ -185,6 +185,8 @@ class G01ProductionReachabilityTest {
     private static final int MAX_TRAIN_BATCHES_PER_SESSION = 8;
     private static final long TRAIN_INTERACTION_MILLIS = Duration.ofSeconds(15).toMillis();
     private static final String PRIORITY_RESEARCH_STRATEGY = "squad-tech-priority";
+    private static final Set<String> MATURE_CAPACITY_STRATEGIES =
+            Set.of("mature-target", "mature-earned-growth");
     private static final int MAX_PRIORITY_RESEARCH_REQUESTS_PER_SESSION = 8;
     private static final long PRIORITY_RESEARCH_INTERACTION_MILLIS = Duration.ofSeconds(15).toMillis();
     private static final List<TechEffectAttr> PRIORITY_RESEARCH_EFFECTS = List.of(
@@ -252,6 +254,7 @@ class G01ProductionReachabilityTest {
     private int day;
     private String squadId;
     private Map<String, Object> sevenDayStageGoal = fields("observed", false);
+    private Map<String, Object> matureMonsterGoal = fields("observed", false);
 
     // The observation regression records B09's outcome and continues through its later milestones.
     // The dedicated B09 subclass fixes this switch to true, so its day-seven goal cannot be disabled by a property.
@@ -294,11 +297,31 @@ class G01ProductionReachabilityTest {
         return false;
     }
 
+    // Only the explicit mature-capacity experiment consumes each current production army capacity.
+    boolean usesMatureCapacity() {
+        return false;
+    }
+
+    // Its declared Lv40 outcome is independent of the existing seven-day stage gate.
+    boolean requiresMatureMonsterGoal() {
+        return false;
+    }
+
+    private boolean matureCapacityEnabled(Account account) {
+        return usesMatureCapacity() && MATURE_CAPACITY_STRATEGIES.contains(account.strategy.name());
+    }
+
+    private long effectiveTroopTarget(Account account, ArmyListResp view) {
+        return matureCapacityEnabled(account) ? view.troopCap()
+                : Math.min(account.strategy.troopTarget(), view.troopCap());
+    }
+
     int observationDays() {
         return 180;
     }
 
     private String policyVariant() {
+        if (usesMatureCapacity()) return "mature-production-capacity-180-day-v1";
         if (usesNoSiegeConstruction()) return "tech-earned-treatment-iron-reserve-cavalry-lookahead4-no-siege-seven-day-v1";
         if (usesCavalryLookahead()) return "tech-earned-treatment-iron-reserve-cavalry-lookahead4-seven-day-v1";
         if (usesTreatmentAndCavalryReserve()) return "tech-earned-treatment-iron-reserve-frontier-cavalry-seven-day-v1";
@@ -315,13 +338,15 @@ class G01ProductionReachabilityTest {
         Path directory = configuredDirectory == null || configuredDirectory.isBlank()
                 ? Files.createTempDirectory("ironoath-g01-") : Path.of(configuredDirectory);
         Files.createDirectories(directory);
-        boolean complete = false;
+        boolean observationComplete = false;
         try (BufferedWriter writer = Files.newBufferedWriter(directory.resolve("timeline.jsonl"),
                 StandardCharsets.UTF_8)) {
             timeline = writer;
             event("experiment", fields("runId", runId, "start", START, "days", observationDays(),
                     "observationDays", observationDays(), "policyVariant", policyVariant(),
                     "testEntry", getClass().getSimpleName(), "b09Strict", requiresSevenDayStageGoal(),
+                    "matureCapacity", usesMatureCapacity(), "matureMonsterStrict", requiresMatureMonsterGoal(),
+                    "worldSeed", configs.longParam("WORLD_SEED"),
                     "sourceRevision", System.getProperty("ironoath.g01.revision", "UNSPECIFIED"),
                     "configFingerprint", configs.fingerprint(), "strategies", STRATEGIES,
                     "sessionOffsetsMillis", strategySessionOffsets(),
@@ -372,6 +397,9 @@ class G01ProductionReachabilityTest {
                                     ? List.of(PRIORITY_RESEARCH_STRATEGY) : List.of(),
                             "stageTreatmentPolicy", "whole observed hospital, exact production debit, existing growth budget, original challenge reserve",
                             "stageWindow", "last quarter of each session, at most ten minutes, within original deadline",
+                            "matureCapacityStrategies", usesMatureCapacity() ? MATURE_CAPACITY_STRATEGIES : Set.of(),
+                            "matureCapacityPolicy", "effective target uses the current production ArmyListResp.troopCap for the two mature strategies; declared 800 target, quotas, costs, finish times and budgets retained",
+                            "matureMonsterGoal", "at least one of the two mature strategies wins its declared Lv40 target within the existing 180-day observation",
                             "armyAllocation", "current unlocked tier/type quotas, first uncleared unlocked restriction priority, retain twenty T1 infantry for the main quest"),
                     "excluded", List.of("WeChat/native UI", "Mongo/restart", "sweeps", "paid battle pass",
                             "new experience-book or chapter-fragment allocation", "payments", "full controller Bot tick", "all-source exhaustiveness")));
@@ -435,12 +463,27 @@ class G01ProductionReachabilityTest {
                     .mapToLong(account -> -account.goldByOperation.getOrDefault("cost:shop:iron", 0L)).sum())
                     .as("declared consumption strategy must observe an actual ordinary-account GOLD debit")
                     .isPositive();
-            complete = true;
+            observationComplete = true;
+        } finally {
+            finishExperiment(directory, observationComplete);
+        }
+    }
+
+    // The strict outcome is checked before completion. The shared finally preserves failure profiles.
+    private void finishExperiment(Path directory, boolean observationComplete) throws IOException {
+        boolean complete = false;
+        try {
+            if (observationComplete) {
+                recordMatureMonsterGoal();
+                complete = true;
+            }
         } finally {
             Map<String, Object> summary = fields("runId", runId, "completed", complete,
                     "testEntry", getClass().getSimpleName(), "b09Strict", requiresSevenDayStageGoal(),
                     "policyVariant", policyVariant(), "observationDays", observationDays(),
-                    "sevenDayStageGoal", sevenDayStageGoal,
+                    "sevenDayStageGoal", sevenDayStageGoal, "matureMonsterGoal", matureMonsterGoal,
+                    "matureCapacity", usesMatureCapacity(), "matureMonsterStrict", requiresMatureMonsterGoal(),
+                    "worldSeed", configs.longParam("WORLD_SEED"),
                     "configFingerprint", configs.fingerprint(),
                     "sourceRevision", System.getProperty("ironoath.g01.revision", "UNSPECIFIED"),
                     "eventCount", eventSequence, "accounts", accounts.stream().map(this::summary).toList(),
@@ -449,6 +492,37 @@ class G01ProductionReachabilityTest {
             Files.writeString(directory.resolve("summary.json"),
                     json.writerWithDefaultPrettyPrinter().writeValueAsString(summary), StandardCharsets.UTF_8);
             System.out.println("G01_PRODUCTION_EVIDENCE=" + directory.toAbsolutePath().normalize());
+        }
+    }
+
+    private void recordMatureMonsterGoal() {
+        if (!usesMatureCapacity() && !requiresMatureMonsterGoal()) return;
+        List<Account> mature = accounts.stream()
+                .filter(account -> MATURE_CAPACITY_STRATEGIES.contains(account.strategy.name())).toList();
+        List<String> completedStrategies = mature.stream()
+                .filter(account -> account.wins > 0L && account.highestWin >= account.strategy.monsterTarget())
+                .map(account -> account.strategy.name()).toList();
+        matureMonsterGoal = fields("observed", true, "observedDay", Math.min(day, observationDays()),
+                "requiredLevel", 40, "requiredStrategyCount", MATURE_CAPACITY_STRATEGIES.size(),
+                "completionRule", "at least one declared mature strategy wins its original Lv40 target",
+                "met", !completedStrategies.isEmpty(), "completedStrategies", completedStrategies,
+                "strategies", mature.stream().map(account -> fields("strategy", account.strategy.name(),
+                        "uid", account.uid, "monsterTarget", account.strategy.monsterTarget(),
+                        "highestActualWin", account.highestWin, "actualWins", account.wins,
+                        "met", account.wins > 0L && account.highestWin >= account.strategy.monsterTarget(),
+                        "declaredTroopTarget", account.strategy.troopTarget(),
+                        "matureCapacityEnabled", matureCapacityEnabled(account),
+                        "effectiveTroopTarget", account.profile.get("effectiveTroopTarget"))).toList());
+        if (requiresMatureMonsterGoal()) {
+            assertThat(observationDays()).as("mature capacity keeps its existing observation window").isEqualTo(180);
+            assertThat(Math.min(day, observationDays()))
+                    .as("mature goal uses the complete production observation").isEqualTo(180);
+            assertThat(mature).extracting(account -> account.strategy.name())
+                    .containsExactlyInAnyOrderElementsOf(MATURE_CAPACITY_STRATEGIES);
+            assertThat(mature).allSatisfy(account -> assertThat(account.strategy.monsterTarget()).isEqualTo(40));
+            assertThat(completedStrategies)
+                    .as("at least one mature strategy must actually win its original Lv40 target within 180 days")
+                    .isNotEmpty();
         }
     }
 
@@ -2831,6 +2905,326 @@ class G01ProductionReachabilityTest {
         return scenario;
     }
 
+    @Test
+    @DisplayName("G01 fixture 成熟容量只由独立180日入口为两成熟档启用并保留B09对照")
+    void fixtureMatureCapacityPolicyKeepsOriginalAndB09Controls() {
+        for (G01ProductionReachabilityTest control : List.of(new G01ProductionReachabilityTest(),
+                new B09SevenDayReachabilityIT(), new B09TechEarnedSevenDayReachabilityIT(),
+                new B09TechEarnedTreatmentSevenDayReachabilityIT(),
+                new B09TechEarnedTreatmentIronSevenDayReachabilityIT(),
+                new B09TechEarnedTreatmentIronOfflineTrainingSevenDayReachabilityIT(),
+                new B09TechEarnedTreatmentIronCavalryReserveSevenDayReachabilityIT(),
+                new B09TechEarnedTreatmentIronCavalryLookaheadSevenDayReachabilityIT(),
+                new B09TechEarnedTreatmentIronCavalryLookaheadNoSiegeSevenDayReachabilityIT())) {
+            assertThat(control.usesMatureCapacity()).isFalse();
+            assertThat(control.requiresMatureMonsterGoal()).isFalse();
+        }
+        G01ProductionReachabilityTest candidate = new G01MatureCapacityReachabilityIT();
+        assertThat(candidate.usesMatureCapacity()).isTrue();
+        assertThat(candidate.requiresMatureMonsterGoal()).isTrue();
+        assertThat(candidate.requiresSevenDayStageGoal()).isFalse();
+        assertThat(candidate.observationDays()).isEqualTo(180);
+        assertThat(candidate.usesTechEarnedPolicy()).isFalse();
+        assertThat(candidate.usesStageTreatmentRecovery()).isFalse();
+        assertThat(candidate.usesBoundedTreatmentIron()).isFalse();
+        assertThat(candidate.usesOfflineTraining()).isFalse();
+        assertThat(candidate.usesTreatmentAndCavalryReserve()).isFalse();
+        assertThat(candidate.usesCavalryLookahead()).isFalse();
+        assertThat(candidate.usesNoSiegeConstruction()).isFalse();
+        assertThat(candidate.policyVariant()).isEqualTo("mature-production-capacity-180-day-v1");
+        for (int slot = 0; slot < STRATEGIES.size(); slot++) {
+            Account account = new Account(STRATEGIES.get(slot), "fixture-mature-policy-" + slot, "fixture-device");
+            assertThat(candidate.matureCapacityEnabled(account)).isEqualTo(slot == 4 || slot == 5);
+            if (slot != 4 && slot != 5) {
+                assertThat(candidate.effectiveTroopTarget(account, fixtureMatureCapacityView(0L, 945L, 0L)))
+                        .isEqualTo(STRATEGIES.get(slot).troopTarget());
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("G01 fixture 两成熟档有效目标读取当次900与945容量且回落600及0")
+    void fixtureMatureCapacityTargetUsesProductionCapForBothMatureAccounts() {
+        G01ProductionReachabilityTest candidate = new G01MatureCapacityReachabilityIT();
+        G01ProductionReachabilityTest control = new G01ProductionReachabilityTest();
+        for (int slot : List.of(4, 5)) {
+            Account account = new Account(STRATEGIES.get(slot), "fixture-mature-target-" + slot, "fixture-device");
+            assertThat(account.strategy.troopTarget()).isEqualTo(800L);
+            assertThat(account.strategy.monsterTarget()).isEqualTo(40);
+            assertThat(account.strategy.minutes()).isEqualTo(120);
+            assertThat(account.strategy.huntsPerSession()).isEqualTo(3);
+            for (long capacity : List.of(900L, 945L, 600L, 0L)) {
+                ArmyListResp view = fixtureMatureCapacityView(0L, capacity, 0L);
+                assertThat(candidate.effectiveTroopTarget(account, view)).isEqualTo(capacity);
+                assertThat(control.effectiveTroopTarget(account, view)).isEqualTo(Math.min(800L, capacity));
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("G01 fixture 成熟775兵经真实ArmyState费用与完成时刻跨800且不扩八次写或40单批")
+    void fixtureMatureCapacityTrainingUsesRealCostsCapacityAndWriteBound() {
+        for (int slot : List.of(4, 5)) {
+            OfflineTrainingFixture fixture = fixtureMatureCapacityTraining(slot);
+            long start = fixture.scenario.clock.nowMillis();
+
+            fixture.prepare(Duration.ofMinutes(10).toMillis());
+
+            assertThat(fixture.requestCounts).containsExactly(40L, 40L, 40L, 5L);
+            assertThat(fixture.state.totalTroops()).isEqualTo(900L);
+            assertThat(fixture.state.totalTraining()).isZero();
+            assertThat(fixture.account.trained).isEqualTo(125L);
+            assertThat(fixture.account.trainingBatches).isEqualTo(4);
+            assertThat(fixture.balance("IRON")).isEqualTo(96_250L);
+            assertThat(fixture.balance("GRAIN")).isEqualTo(97_500L);
+            assertThat(fixture.account.declaredCosts.get("train"))
+                    .isEqualTo(Map.of("IRON", 3_750L, "GRAIN", 2_500L));
+            assertThat(fixture.requestTimes).containsExactly(start, start + 40_000L,
+                    start + 80_000L, start + 120_000L);
+            assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(start + 135_000L);
+        }
+        OfflineTrainingFixture writes = fixtureMatureCapacityTraining(4);
+        writes.account.trainingBatches = MAX_TRAIN_BATCHES_PER_SESSION - 1;
+        writes.prepare(Duration.ofMinutes(10).toMillis());
+        assertThat(writes.requestCounts).containsExactly(40L);
+        assertThat(writes.state.totalTroops()).isEqualTo(815L);
+        assertThat(writes.account.trainingBatches).isEqualTo(MAX_TRAIN_BATCHES_PER_SESSION);
+
+        OfflineTrainingFixture configuredMaximum = fixtureMatureCapacityTraining(4);
+        configuredMaximum.batchMax = 7L;
+        configuredMaximum.prepare(Duration.ofMinutes(10).toMillis());
+        assertThat(configuredMaximum.requestCounts).hasSize(MAX_TRAIN_BATCHES_PER_SESSION)
+                .allSatisfy(count -> assertThat(count).isEqualTo(7L));
+        assertThat(configuredMaximum.state.totalTroops()).isEqualTo(831L);
+        assertThat(configuredMaximum.state.totalTroops() + configuredMaximum.state.totalTraining())
+                .isLessThanOrEqualTo(configuredMaximum.troopCap);
+
+        OfflineTrainingFixture control = fixtureMatureCapacityTraining(4);
+        org.mockito.Mockito.doReturn(false).when(control.scenario).usesMatureCapacity();
+        control.prepare(Duration.ofMinutes(10).toMillis());
+        assertThat(control.requestCounts).containsExactly(25L);
+        assertThat(control.state.totalTroops()).isEqualTo(800L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 成熟狩猎从实际860库存选兵且生产容量回落600立即收紧")
+    void fixtureMatureCapacityHuntUsesActualInventoryBeyondEightHundred() {
+        for (int slot : List.of(4, 5)) {
+            G01ProductionReachabilityTest scenario = org.mockito.Mockito.spy(fixtureSchedulingScenario());
+            org.mockito.Mockito.doReturn(true).when(scenario).usesMatureCapacity();
+            Account account = new Account(STRATEGIES.get(slot), "fixture-mature-hunt-" + slot, "fixture-device");
+            account.marchHeroes = List.of("fixture-hero");
+            account.viewCenters.add(Coord.of(0, 0));
+            scenario.world = org.mockito.Mockito.mock(WorldAppService.class);
+            org.mockito.Mockito.when(scenario.world.homeOf(account.uid)).thenReturn(Coord.of(0, 0));
+            WorldEntity monster = new WorldEntity("fixture-observed-monster", WorldEntityType.MONSTER,
+                    1, 0, 1, null, null, null, null, null, null, null);
+            org.mockito.Mockito.when(scenario.world.viewport(org.mockito.ArgumentMatchers.eq(account.uid),
+                    org.mockito.ArgumentMatchers.any(ViewportReq.class))).thenReturn(
+                    new com.ironoath.web.dto.generated.ViewportResp(START,
+                            List.of(new com.ironoath.web.dto.generated.ChunkData("0:0", 1L,
+                                    List.of(monster), false)), List.of(), List.of("0:0"), List.of()));
+            List<MarchReq> requests = new ArrayList<>();
+            org.mockito.Mockito.when(scenario.marchService.send(org.mockito.ArgumentMatchers.eq(account.uid),
+                    org.mockito.ArgumentMatchers.any(MarchReq.class))).thenAnswer(invocation -> {
+                        requests.add(invocation.getArgument(1));
+                        throw new BizException(ErrorCode.RATE_LIMITED, "fixture records selection without creating a march");
+                    });
+            for (long capacity : List.of(900L, 600L)) {
+                org.mockito.Mockito.when(scenario.army.list(account.uid))
+                        .thenReturn(fixtureMatureCapacityView(860L, capacity, START));
+                assertThat(scenario.huntOnce(account, START + 60_000L)).isFalse();
+                MarchReq sent = requests.get(requests.size() - 1);
+                assertThat(sent.action()).isEqualTo(MarchAction.ATTACK);
+                assertThat(sent.units()).containsExactly(new MarchUnit("unit_infantry_t1", Math.min(860L, capacity)));
+            }
+            assertThat(requests).hasSize(2);
+            assertThat(account.wins).isZero();
+        }
+    }
+
+    @Test
+    @DisplayName("G01 fixture 成熟关卡选兵与生产挑战前最终容量守卫使用相同有效目标")
+    void fixtureMatureCapacityStageUsesTheSameEffectiveTarget() {
+        for (int slot : List.of(4, 5)) {
+            for (long capacity : List.of(900L, 600L)) {
+                G01ProductionReachabilityTest scenario = org.mockito.Mockito.spy(fixtureSchedulingScenario());
+                org.mockito.Mockito.doReturn(true).when(scenario).usesMatureCapacity();
+                Account account = new Account(STRATEGIES.get(slot), "fixture-mature-stage-" + slot, "fixture-device");
+                account.marchHeroes = List.of("fixture-hero");
+                scenario.day = 1;
+                fixtureStageWaitList(scenario, account);
+                ArmyListResp view = fixtureMatureCapacityView(860L, capacity, START);
+                org.mockito.Mockito.when(scenario.army.list(account.uid)).thenReturn(view);
+                List<List<StageUnit>> selected = new ArrayList<>();
+                RuntimeException selectionReached = new IllegalStateException("fixture stage selection reached");
+                org.mockito.Mockito.doAnswer(invocation -> {
+                    selected.add(new ArrayList<>(invocation.<List<StageUnit>>getArgument(2)));
+                    throw selectionReached;
+                }).when(scenario).verifyStageChallenge(org.mockito.ArgumentMatchers.same(account),
+                        org.mockito.ArgumentMatchers.any(StageCfg.class), org.mockito.ArgumentMatchers.anyList(),
+                        org.mockito.ArgumentMatchers.any(ArmyListResp.class));
+                org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                        scenario.challengeStagesWithinBudget(account, START + 60_000L)).isSameAs(selectionReached);
+                assertThat(selected).hasSize(1);
+                assertThat(selected.get(0)).containsExactly(new StageUnit("unit_infantry_t1", Math.min(860L, capacity)));
+
+                org.mockito.Mockito.doCallRealMethod().when(scenario).verifyStageChallenge(
+                        org.mockito.ArgumentMatchers.same(account), org.mockito.ArgumentMatchers.any(StageCfg.class),
+                        org.mockito.ArgumentMatchers.anyList(), org.mockito.ArgumentMatchers.any(ArmyListResp.class));
+                scenario.stageProgress = org.mockito.Mockito.mock(StageProgressRepository.class);
+                scenario.stageWallet = org.mockito.Mockito.mock(PlayerWallet.class);
+                scenario.inventories = org.mockito.Mockito.mock(InventoryRepository.class);
+                scenario.stageMails = org.mockito.Mockito.mock(MailStore.class);
+                ArmyState actual = new ArmyState();
+                actual.add("unit_infantry_t1", 860L);
+                org.mockito.Mockito.when(scenario.armies.findByPlayerId(account.uid))
+                        .thenReturn(java.util.Optional.of(actual));
+                StageCfg stage = scenario.sevenDayStages().get(0);
+                RuntimeException challengeReached = new IllegalStateException("fixture production challenge reached");
+                org.mockito.Mockito.when(scenario.stages.challenge(org.mockito.ArgumentMatchers.eq(account.uid),
+                        org.mockito.ArgumentMatchers.any(ChallengeStageReq.class))).thenThrow(challengeReached);
+                org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                        scenario.verifyStageChallenge(account, stage, selected.get(0), view)).isSameAs(challengeReached);
+                org.assertj.core.api.Assertions.assertThatThrownBy(() -> scenario.verifyStageChallenge(account,
+                        stage, List.of(new StageUnit("unit_infantry_t1", capacity + 1L)), view))
+                        .isInstanceOf(AssertionError.class);
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("G01 fixture 成熟容量不把伤兵在训在途变可派兵且不足交互时不新增训练")
+    void fixtureMatureCapacityKeepsWoundsTrainingAndSessionBounds() {
+        OfflineTrainingFixture fixture = fixtureMatureCapacityTraining(4);
+        long now = fixture.scenario.clock.nowMillis();
+        fixture.state.admitWounded(Map.of(OfflineTrainingFixture.UNIT, 60L), 800L);
+        fixture.state.startTreatment(2L * DAY / 1_000L, Map.of(), now);
+        fixture.state.train(OfflineTrainingFixture.UNIT, 125L, 60L, 0L, 1, 900L, 100_000L, now);
+        March inTransit = new March("fixture-mature-transit", fixture.account.uid, Coord.of(1, 1), Coord.of(2, 1),
+                now, now + DAY, Map.of(OfflineTrainingFixture.UNIT, 20L), List.of(), 20L, 1,
+                March.TargetType.EMPTY, null, March.Action.SCOUT);
+        org.mockito.Mockito.when(fixture.scenario.marches.findByPlayerId(fixture.account.uid)).thenReturn(List.of(inTransit));
+        ArmyListResp view = fixture.view();
+        assertThat(view.units().get(0).wounded()).isEqualTo(60L);
+        assertThat(view.trainingInUse()).isEqualTo(125L);
+        assertThat(selectMarchUnits(view.units(), fixture.scenario.effectiveTroopTarget(fixture.account, view)))
+                .containsExactly(new MarchUnit(OfflineTrainingFixture.UNIT, 775L));
+        assertThat(fixture.scenario.accountedTroops(fixture.account)).isEqualTo(980L);
+
+        fixture.prepare(TRAIN_INTERACTION_MILLIS - 1L);
+        assertThat(fixture.scenario.huntOnce(fixture.account, now + TRAIN_INTERACTION_MILLIS - 1L)).isFalse();
+        assertThat(fixture.requestCounts).isEmpty();
+        org.mockito.Mockito.verify(fixture.scenario.marchService, org.mockito.Mockito.never()).send(
+                org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.any(MarchReq.class));
+        assertThat(fixture.scenario.clock.nowMillis()).isEqualTo(now);
+        assertThat(fixture.balance("IRON")).isEqualTo(100_000L);
+        assertThat(fixture.balance("GRAIN")).isEqualTo(100_000L);
+
+        OfflineTrainingFixture unfinished = fixtureMatureCapacityTraining(4);
+        long requestedAt = unfinished.scenario.clock.nowMillis();
+        unfinished.prepare(TRAIN_INTERACTION_MILLIS);
+        assertThat(unfinished.requestCounts).containsExactly(40L);
+        assertThat(unfinished.state.totalTroops()).isEqualTo(775L);
+        assertThat(unfinished.state.totalTraining()).isEqualTo(40L);
+        assertThat(unfinished.state.queue().get(OfflineTrainingFixture.UNIT).finishAt())
+                .isEqualTo(requestedAt + 40_000L);
+        assertThat(unfinished.scenario.clock.nowMillis()).isEqualTo(requestedAt + TRAIN_INTERACTION_MILLIS);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 成熟Lv39实际失败且finally保留180日双档画像Lv40按至少一档通过")
+    void fixtureMatureCapacityStrictGoalKeepsFortyAndFailureSummary() throws Exception {
+        Path failedDirectory = Files.createTempDirectory("ironoath-mature-goal-failed-");
+        Path passedDirectory = Files.createTempDirectory("ironoath-mature-goal-passed-");
+        try {
+            G01ProductionReachabilityTest failed = fixtureMatureCapacityGoal(39, 8);
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> failed.finishExperiment(failedDirectory, true))
+                    .isInstanceOf(AssertionError.class).hasMessageContaining("original Lv40 target within 180 days");
+            var failedSummary = json.readTree(Files.readString(failedDirectory.resolve("summary.json")));
+            assertThat(failedSummary.path("completed").asBoolean()).isFalse();
+            assertThat(failedSummary.path("observationDays").asInt()).isEqualTo(180);
+            assertThat(failedSummary.path("matureMonsterGoal").path("requiredLevel").asInt()).isEqualTo(40);
+            assertThat(failedSummary.path("matureMonsterGoal").path("observedDay").asInt()).isEqualTo(180);
+            assertThat(failedSummary.path("matureMonsterGoal").path("met").asBoolean()).isFalse();
+            assertThat(failedSummary.path("matureMonsterGoal").path("strategies").size()).isEqualTo(2);
+            assertThat(failedSummary.path("accounts").size()).isEqualTo(2);
+            for (var profile : failedSummary.path("accounts")) {
+                assertThat(profile.path("milestones").size()).isEqualTo(4);
+                assertThat(profile.path("milestones").has("180")).isTrue();
+                assertThat(profile.path("final").path("fixtureProfileRetained").asBoolean()).isTrue();
+                assertThat(profile.path("final").path("monsterTargetReached").asBoolean()).isFalse();
+            }
+
+            G01ProductionReachabilityTest passed = fixtureMatureCapacityGoal(40, 39);
+            passed.finishExperiment(passedDirectory, true);
+            var passedSummary = json.readTree(Files.readString(passedDirectory.resolve("summary.json")));
+            assertThat(passedSummary.path("completed").asBoolean()).isTrue();
+            assertThat(passedSummary.path("matureMonsterGoal").path("met").asBoolean()).isTrue();
+            assertThat(passedSummary.path("matureMonsterGoal").path("completedStrategies").size()).isEqualTo(1);
+            assertThat(passedSummary.path("matureMonsterGoal").path("completedStrategies").get(0).asText())
+                    .isEqualTo("mature-target");
+            assertThat(passedSummary.path("accounts").get(1).path("final").path("monsterTargetReached").asBoolean())
+                    .isFalse();
+        } finally {
+            Files.deleteIfExists(failedDirectory.resolve("summary.json"));
+            Files.deleteIfExists(failedDirectory);
+            Files.deleteIfExists(passedDirectory.resolve("summary.json"));
+            Files.deleteIfExists(passedDirectory);
+        }
+    }
+
+    private static ArmyListResp fixtureMatureCapacityView(long available, long capacity, long now) {
+        var hospital = new com.ironoath.web.dto.generated.HospitalView(800L, 0L, false, null, 0L, 6L, 3_000L);
+        return new ArmyListResp(List.of(unitFixture("unit_infantry_t1", UnitType.INFANTRY, 1,
+                available, 0L, 0L, true)), capacity, available, 0L, 0, 1, hospital, null, now);
+    }
+
+    private OfflineTrainingFixture fixtureMatureCapacityTraining(int slot) {
+        OfflineTrainingFixture fixture = new OfflineTrainingFixture(
+                org.mockito.Mockito.spy(fixtureSchedulingScenario()), STRATEGIES.get(slot));
+        org.mockito.Mockito.doReturn(false).when(fixture.scenario).usesOfflineTraining();
+        org.mockito.Mockito.doReturn(true).when(fixture.scenario).usesMatureCapacity();
+        fixture.troopCap = 900L;
+        fixture.perUnitSeconds = 1L;
+        fixture.state.add(OfflineTrainingFixture.UNIT, 700L);
+        fixture.putBalance("IRON", 100_000L);
+        fixture.putBalance("GRAIN", 100_000L);
+        return fixture;
+    }
+
+    private G01ProductionReachabilityTest fixtureMatureCapacityGoal(int firstHighestWin, int secondHighestWin) {
+        G01ProductionReachabilityTest scenario = org.mockito.Mockito.spy(fixtureSchedulingScenario());
+        org.mockito.Mockito.doReturn(true).when(scenario).usesMatureCapacity();
+        org.mockito.Mockito.doReturn(true).when(scenario).requiresMatureMonsterGoal();
+        scenario.day = 180;
+        scenario.clock.advanceTo(START + 179L * DAY + Duration.ofHours(22).toMillis());
+        scenario.heroes = org.mockito.Mockito.mock(HeroAppService.class);
+        scenario.world = org.mockito.Mockito.mock(WorldAppService.class);
+        Map<String, com.ironoath.core.player.PlayerResourceState> resources = new LinkedHashMap<>();
+        for (ResourceType type : ResourceType.values()) {
+            resources.put(type.name(), new com.ironoath.core.player.PlayerResourceState(
+                    0L, 0L, 0L, 0L, scenario.clock.nowMillis()));
+        }
+        for (int slot : List.of(4, 5)) {
+            Account account = new Account(STRATEGIES.get(slot), "fixture-mature-goal-" + slot, "fixture-device");
+            account.highestWin = slot == 4 ? firstHighestWin : secondHighestWin;
+            account.wins = 1L;
+            account.profile = fields("fixtureProfileRetained", true, "army", fixtureMatureCapacityView(860L, 900L,
+                    scenario.clock.nowMillis()), "effectiveTroopTarget", 900L);
+            for (int milestone : List.of(7, 30, 90, 180)) {
+                account.snapshots.put(milestone, fields("day", milestone, "fixtureProfileRetained", true));
+            }
+            PlayerSave save = PlayerSave.createNew(account.uid, account.device, "成熟目标夹具", 0,
+                    scenario.clock.nowMillis(), 1, resources, com.ironoath.core.player.PlayerPower.zero(), null);
+            org.mockito.Mockito.when(scenario.players.findByPlayerId(account.uid)).thenReturn(java.util.Optional.of(save));
+            org.mockito.Mockito.when(scenario.heroes.troopCap(account.uid)).thenReturn(900L);
+            org.mockito.Mockito.when(scenario.world.homeOf(account.uid)).thenReturn(Coord.of(slot, slot));
+            scenario.accounts.add(account);
+        }
+        return scenario;
+    }
+
     private void fixtureEnableCavalryLookaheadTraining(OfflineTrainingFixture fixture) {
         org.mockito.Mockito.doReturn(true).when(fixture.scenario).usesTreatmentAndCavalryReserve();
         org.mockito.Mockito.doReturn(true).when(fixture.scenario).usesCavalryLookahead();
@@ -2883,7 +3277,7 @@ class G01ProductionReachabilityTest {
     private final class OfflineTrainingFixture {
         private static final String UNIT = "unit_infantry_t1";
         private final G01ProductionReachabilityTest scenario;
-        private final Account account = new Account(STRATEGIES.get(6), "fixture-offline-training", "fixture-device");
+        private final Account account;
         private final ArmyState state = new ArmyState();
         private final PlayerSave wallet;
         private final List<Long> requestTimes = new ArrayList<>();
@@ -2897,9 +3291,14 @@ class G01ProductionReachabilityTest {
         private boolean cavalryFrontier;
 
         private OfflineTrainingFixture(G01ProductionReachabilityTest scenario) {
+            this(scenario, STRATEGIES.get(6));
+        }
+
+        private OfflineTrainingFixture(G01ProductionReachabilityTest scenario, Strategy strategy) {
             // Real ArmyState validates capacity and retains the queue. Application services are
             // isolated doubles, so these fixtures do not establish seven-day reachability.
             this.scenario = scenario;
+            this.account = new Account(strategy, "fixture-offline-training", "fixture-device");
             scenario.day = 1;
             scenario.clock.advanceTo(sessionStart(account.strategy, 1));
             org.mockito.Mockito.doReturn(true).when(scenario).usesOfflineTraining();
@@ -3462,7 +3861,7 @@ class G01ProductionReachabilityTest {
             while (true) {
                 available = audit(account, "stage:army", () -> army.list(account.uid));
                 List<UnitView> legal = eligibleStageUnits(available, rule, reserveCavalry);
-                units = selectMarchUnits(legal, Math.min(account.strategy.troopTarget(), available.troopCap()))
+                units = selectMarchUnits(legal, effectiveTroopTarget(account, available))
                         .stream().map(row -> new StageUnit(row.unitId(), row.count())).toList();
                 if (!units.isEmpty()) break;
                 if (recoverStageTroopsWithinBudget(account, rule, available, deadline, attemptedTreatments, reserveCavalry)) continue;
@@ -3506,7 +3905,7 @@ class G01ProductionReachabilityTest {
     private boolean recoverStageTroopsWithinBudget(Account account, StageUnitRule rule, ArmyListResp beforeView,
             long deadline, Set<String> attemptedTreatments, boolean reserveCavalry) {
         if (!stageTreatmentRecoveryEnabled(account)
-                || Math.min(account.strategy.troopTarget(), beforeView.troopCap()) <= 0L) return false;
+                || effectiveTroopTarget(account, beforeView) <= 0L) return false;
         List<UnitView> eligibleBefore = eligibleStageUnits(beforeView, rule, reserveCavalry);
         long legalBefore = legalStageTroops(eligibleBefore, false);
         if (legalBefore > 0L || legalStageTroops(eligibleBefore, true) <= 0L) return false;
@@ -3676,7 +4075,7 @@ class G01ProductionReachabilityTest {
         assertThat(heroesForStage).doesNotHaveDuplicates();
         assertThat(units).extracting(StageUnit::unitId).doesNotHaveDuplicates();
         assertThat(units.stream().mapToLong(StageUnit::count).sum())
-                .isLessThanOrEqualTo(Math.min(account.strategy.troopTarget(), armyView.troopCap()));
+                .isLessThanOrEqualTo(effectiveTroopTarget(account, armyView));
         StageUnitRule rule = StageUnitRule.valueOf(config.unitRestriction().name());
         for (StageUnit unit : units) {
             assertThat(unit.count()).isBetween(1L, beforeAvailable.getOrDefault(unit.unitId(), 0L));
@@ -4833,7 +5232,7 @@ class G01ProductionReachabilityTest {
                 advanceAndSettle(account, Math.max(clock.nowMillis(), finish));
                 continue;
             }
-            long target = Math.min(account.strategy.troopTarget(), view.troopCap());
+            long target = effectiveTroopTarget(account, view);
             long wanted = target - accountedTroops(account);
             StageUnitRule restriction = treatmentAndCavalryReserveEnabled(account)
                     ? nextTrainingRestriction(account) : StageUnitRule.NONE;
@@ -5027,7 +5426,7 @@ class G01ProductionReachabilityTest {
         boolean reserveCavalry = reservesFrontierCavalry(account);
         List<UnitView> ordinaryUnits = reserveCavalry
                 ? view.units().stream().filter(row -> row.type() != UnitType.CAVALRY).toList() : view.units();
-        List<MarchUnit> selectedUnits = selectMarchUnits(ordinaryUnits, Math.min(account.strategy.troopTarget(), view.troopCap()));
+        List<MarchUnit> selectedUnits = selectMarchUnits(ordinaryUnits, effectiveTroopTarget(account, view));
         if (selectedUnits.stream().mapToLong(MarchUnit::count).sum() < 20) {
             block(account, "hunt-troops", "fewer than twenty actual trained units available");
             return false;
@@ -5396,6 +5795,9 @@ class G01ProductionReachabilityTest {
                 "configFingerprint", configs.fingerprint(), "capturedAt", clock.nowMillis(),
                 "heroes", heroView.heroes(), "lineups", heroView.lineups(), "fragments", heroView.fragments(),
                 "marchHeroes", List.copyOf(account.marchHeroes), "army", armyView,
+                "declaredTroopTarget", account.strategy.troopTarget(),
+                "matureCapacityEnabled", matureCapacityEnabled(account),
+                "effectiveTroopTarget", effectiveTroopTarget(account, armyView),
                 "bag", bag.list(account.uid, null), "tech", techView,
                 "marches", marches.findByPlayerId(account.uid).stream().map(March::snapshot).toList());
     }
@@ -5470,7 +5872,8 @@ class G01ProductionReachabilityTest {
                 "real-player retention", "WeChat and Mongo persistence", "all activity target reachability"));
         CAPABILITIES.stream().filter(name -> account.observed.getOrDefault(name, 0L) == 0)
                 .forEach(name -> unverified.add("capability not observed: " + name));
-        return fields("strategy", account.strategy, "uid", account.uid, "milestones", account.snapshots,
+        return fields("strategy", account.strategy, "uid", account.uid, "home", world.homeOf(account.uid),
+                "milestones", account.snapshots,
                 "final", snapshot(account), "goldClassification",
                 "permanent level and quest operation keys, recurring daily/weekly quests and activity keys, purchase debits retained separately",
                 "unverified", unverified);
