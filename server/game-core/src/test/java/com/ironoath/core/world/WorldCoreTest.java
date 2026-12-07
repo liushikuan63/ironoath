@@ -159,20 +159,43 @@ class WorldCoreTest {
     }
 
     @Test
-    @DisplayName("野怪等级按环递增：中心是新手区，越往外越难（B07 §1 的地形基础）")
+    @DisplayName("512 世界按切比雪夫环生成野怪：中心1级，完整50级目录下实际最高9级")
     void monsterLevelRisesWithDistanceFromCenter() {
         WorldGenerator.Rules rules = rules();
-        assertThat(rules.levelAt(Coord.of(256, 256))).as("中心是 1 级").isEqualTo(1);
+        WorldGenerator.Catalog fullCatalog = new WorldGenerator.Catalog(
+                java.util.stream.IntStream.rangeClosed(1, 50)
+                        .mapToObj(level -> String.format(java.util.Locale.ROOT, "mapmonster_lv%02d", level)).toList(),
+                catalog().resourceTypes());
+        assertThat(rules.center()).isEqualTo(Coord.of(256, 256));
+        assertThat(rules.levelAt(rules.center())).as("中心是 1 级").isEqualTo(1);
         assertThat(rules.levelAt(Coord.of(256 + 31, 256))).as("31 格仍在第 1 环").isEqualTo(1);
         assertThat(rules.levelAt(Coord.of(256 + 32, 256))).as("32 格进入第 2 环").isEqualTo(2);
-        assertThat(rules.levelAt(Coord.of(0, 0))).as("角落是最高环").isEqualTo(1 + 256 / 32);
-        // 生成的野怪等级必须与环数一致，且 id 取自该等级
-        Coord far = Coord.of(256 + 64, 256);
-        WorldGenerator.Cell cell = WorldGenerator.generate(rules, catalog(), far);
-        if (cell.entityType() == WorldGenerator.EntityType.MONSTER) {
-            assertThat(cell.level()).isEqualTo(rules.levelAt(far));
-            assertThat(cell.entityId()).isEqualTo(catalog().monsterAt(cell.level()));
+        assertThat(rules.levelAt(Coord.of(0, 0))).isEqualTo(9);
+        assertThat(rules.levelAt(Coord.of(0, 511))).isEqualTo(9);
+        assertThat(rules.levelAt(Coord.of(511, 0))).isEqualTo(9);
+        assertThat(rules.levelAt(Coord.of(511, 511))).as("右下角离中心 255 格").isEqualTo(8);
+        assertThatThrownBy(() -> WorldGenerator.generate(rules, fullCatalog, Coord.of(512, 0)))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("坐标越界");
+        assertThatThrownBy(() -> WorldGenerator.generate(rules, fullCatalog, Coord.of(0, 512)))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("坐标越界");
+
+        int monsterCount = 0;
+        int highestGeneratedLevel = 0;
+        for (int y = 0; y < rules.worldSize(); y++) {
+            for (int x = 0; x < rules.worldSize(); x++) {
+                Coord coord = Coord.of(x, y);
+                WorldGenerator.Cell cell = WorldGenerator.generate(rules, fullCatalog, coord);
+                if (cell.entityType() == WorldGenerator.EntityType.MONSTER) {
+                    monsterCount++;
+                    highestGeneratedLevel = Math.max(highestGeneratedLevel, cell.level());
+                    assertThat(cell.level()).as("坐标 %s 的实际生成等级", coord)
+                            .isBetween(1, 9).isEqualTo(rules.levelAt(coord));
+                    assertThat(cell.entityId()).isEqualTo(fullCatalog.monsterAt(cell.level()));
+                }
+            }
         }
+        assertThat(monsterCount).as("固定种子必须实际生成野怪").isPositive();
+        assertThat(highestGeneratedLevel).as("完整目录下固定种子的实际最高自然等级").isEqualTo(9);
     }
 
     @Test

@@ -63,6 +63,7 @@ import com.ironoath.core.stage.StageProgress;
 import com.ironoath.core.stage.StageProgressRepository;
 import com.ironoath.core.stage.StageUnitRule;
 import com.ironoath.core.world.Coord;
+import com.ironoath.core.world.WorldGenerator;
 import com.ironoath.web.activity.ActivityAppService;
 import com.ironoath.web.battle.BattleReportStore;
 import com.ironoath.web.battlepass.BattlePassService;
@@ -255,6 +256,7 @@ class G01ProductionReachabilityTest {
     private String squadId;
     private Map<String, Object> sevenDayStageGoal = fields("observed", false);
     private Map<String, Object> matureMonsterGoal = fields("observed", false);
+    private Map<String, Object> worldMonsterTargetPreconditions = fields("evaluated", false);
 
     // The observation regression records B09's outcome and continues through its later milestones.
     // The dedicated B09 subclass fixes this switch to true, so its day-seven goal cannot be disabled by a property.
@@ -342,6 +344,7 @@ class G01ProductionReachabilityTest {
         try (BufferedWriter writer = Files.newBufferedWriter(directory.resolve("timeline.jsonl"),
                 StandardCharsets.UTF_8)) {
             timeline = writer;
+            worldMonsterTargetPreconditions = diagnoseWorldMonsterTargetPreconditions();
             event("experiment", fields("runId", runId, "start", START, "days", observationDays(),
                     "observationDays", observationDays(), "policyVariant", policyVariant(),
                     "testEntry", getClass().getSimpleName(), "b09Strict", requiresSevenDayStageGoal(),
@@ -349,6 +352,7 @@ class G01ProductionReachabilityTest {
                     "worldSeed", configs.longParam("WORLD_SEED"),
                     "sourceRevision", System.getProperty("ironoath.g01.revision", "UNSPECIFIED"),
                     "configFingerprint", configs.fingerprint(), "strategies", STRATEGIES,
+                    "worldMonsterTargetPreconditions", worldMonsterTargetPreconditions,
                     "sessionOffsetsMillis", strategySessionOffsets(),
                     "world", "shared isolated in-memory world, finite consumed targets, no season reset",
                     "clock", "monotonic production ClockSource, time advances only between bounded sessions",
@@ -469,6 +473,36 @@ class G01ProductionReachabilityTest {
         }
     }
 
+    // Snapshot structural generation limits alongside the declared experiment inputs.
+    // Targets inside this bound still require an actual seeded target and a legal battle.
+    private Map<String, Object> diagnoseWorldMonsterTargetPreconditions() {
+        WorldGenerator.Rules rules = world.rules();
+        WorldGenerator.Catalog catalog = world.catalog();
+        int last = rules.worldSize() - 1;
+        List<Coord> corners = List.of(Coord.of(0, 0), Coord.of(0, last),
+                Coord.of(last, 0), Coord.of(last, last));
+        int maximumRingDistance = corners.stream().mapToInt(coord -> coord.ringOf(rules.center()))
+                .max().orElseThrow();
+        int formulaMaximumLevel = corners.stream().mapToInt(rules::levelAt).max().orElseThrow();
+        int naturalLevelUpperBound = Math.min(formulaMaximumLevel, catalog.monsterIdsByLevel().size());
+        boolean naturalMonsterDensityPositive = rules.monsterDensityFixed() > 0L;
+        return fields("evaluated", true, "worldSize", rules.worldSize(), "coordinateMin", 0,
+                "coordinateMax", last, "center", rules.center(), "distanceMetric", "CHEBYSHEV",
+                "maximumRingDistance", maximumRingDistance, "monsterLevelRing", rules.monsterLevelRing(),
+                "formulaMaximumLevel", formulaMaximumLevel,
+                "catalogMaximumLevel", catalog.monsterIdsByLevel().size(),
+                "naturalLevelUpperBound", naturalLevelUpperBound,
+                "naturalMonsterDensityPositive", naturalMonsterDensityPositive,
+                "actualTargetPresenceVerified", false,
+                "scope", "production natural MONSTER generation formula and catalog; seeded target presence and battle outcomes require observation",
+                "strategies", STRATEGIES.stream().filter(strategy -> strategy.monsterTarget() > 0)
+                        .map(strategy -> fields("strategy", strategy.name(), "monsterTarget", strategy.monsterTarget(),
+                                "withinNaturalLevelUpperBound", strategy.monsterTarget() <= naturalLevelUpperBound,
+                                "blockedByNaturalGeneration", !naturalMonsterDensityPositive
+                                        || strategy.monsterTarget() > naturalLevelUpperBound,
+                                "actualTargetPresenceVerified", false)).toList());
+    }
+
     // The strict outcome is checked before completion. The shared finally preserves failure profiles.
     private void finishExperiment(Path directory, boolean observationComplete) throws IOException {
         boolean complete = false;
@@ -482,6 +516,7 @@ class G01ProductionReachabilityTest {
                     "testEntry", getClass().getSimpleName(), "b09Strict", requiresSevenDayStageGoal(),
                     "policyVariant", policyVariant(), "observationDays", observationDays(),
                     "sevenDayStageGoal", sevenDayStageGoal, "matureMonsterGoal", matureMonsterGoal,
+                    "worldMonsterTargetPreconditions", worldMonsterTargetPreconditions,
                     "matureCapacity", usesMatureCapacity(), "matureMonsterStrict", requiresMatureMonsterGoal(),
                     "worldSeed", configs.longParam("WORLD_SEED"),
                     "configFingerprint", configs.fingerprint(),
@@ -3171,6 +3206,103 @@ class G01ProductionReachabilityTest {
             Files.deleteIfExists(failedDirectory);
             Files.deleteIfExists(passedDirectory.resolve("summary.json"));
             Files.deleteIfExists(passedDirectory);
+        }
+    }
+
+    @Test
+    @DisplayName("G01 fixture 生产世界上界9与50级目录分列并保留成熟Lv40目标")
+    void fixtureWorldMonsterTargetPreconditionsUsesProductionBoundsAndCatalog() {
+        G01ProductionReachabilityTest scenario = fixtureSchedulingScenario();
+        scenario.world = world;
+        var diagnostic = json.valueToTree(scenario.diagnoseWorldMonsterTargetPreconditions());
+        assertThat(diagnostic.path("evaluated").asBoolean()).isTrue();
+        assertThat(diagnostic.path("worldSize").asInt()).isEqualTo(512);
+        assertThat(diagnostic.path("coordinateMax").asInt()).isEqualTo(511);
+        assertThat(diagnostic.path("center").path("x").asInt()).isEqualTo(256);
+        assertThat(diagnostic.path("center").path("y").asInt()).isEqualTo(256);
+        assertThat(diagnostic.path("distanceMetric").asText()).isEqualTo("CHEBYSHEV");
+        assertThat(diagnostic.path("maximumRingDistance").asInt()).isEqualTo(256);
+        assertThat(diagnostic.path("monsterLevelRing").asInt()).isEqualTo(32);
+        assertThat(diagnostic.path("formulaMaximumLevel").asInt()).isEqualTo(9);
+        assertThat(diagnostic.path("catalogMaximumLevel").asInt()).isEqualTo(50);
+        assertThat(diagnostic.path("naturalLevelUpperBound").asInt()).isEqualTo(9);
+        assertThat(diagnostic.path("naturalMonsterDensityPositive").asBoolean()).isTrue();
+        assertThat(diagnostic.path("actualTargetPresenceVerified").asBoolean()).isFalse();
+        assertThat(diagnostic.path("strategies").size()).isEqualTo(6);
+        int matureTargets = 0;
+        for (var strategy : diagnostic.path("strategies")) {
+            assertThat(strategy.path("monsterTarget").asInt()).isPositive();
+            assertThat(strategy.path("actualTargetPresenceVerified").asBoolean()).isFalse();
+            boolean mature = MATURE_CAPACITY_STRATEGIES.contains(strategy.path("strategy").asText());
+            assertThat(strategy.path("withinNaturalLevelUpperBound").asBoolean()).isEqualTo(!mature);
+            assertThat(strategy.path("blockedByNaturalGeneration").asBoolean()).isEqualTo(mature);
+            if (mature) {
+                matureTargets++;
+                assertThat(strategy.path("monsterTarget").asInt()).isEqualTo(40);
+            }
+        }
+        assertThat(matureTargets).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 自然等级上界遵守目录封顶且零密度声明全部目标受阻")
+    void fixtureWorldMonsterTargetPreconditionsRespectsCatalogCapAndZeroDensity() {
+        G01ProductionReachabilityTest scenario = fixtureSchedulingScenario();
+        scenario.world = org.mockito.Mockito.mock(WorldAppService.class);
+        WorldGenerator.Rules rules = world.rules();
+        WorldGenerator.Catalog catalog = world.catalog();
+        org.mockito.Mockito.when(scenario.world.rules()).thenReturn(rules);
+        org.mockito.Mockito.when(scenario.world.catalog()).thenReturn(new WorldGenerator.Catalog(
+                catalog.monsterIdsByLevel().subList(0, 4), catalog.resourceTypes()));
+        var capped = json.valueToTree(scenario.diagnoseWorldMonsterTargetPreconditions());
+        assertThat(capped.path("formulaMaximumLevel").asInt()).isEqualTo(9);
+        assertThat(capped.path("catalogMaximumLevel").asInt()).isEqualTo(4);
+        assertThat(capped.path("naturalLevelUpperBound").asInt()).isEqualTo(4);
+        for (var strategy : capped.path("strategies")) {
+            assertThat(strategy.path("blockedByNaturalGeneration").asBoolean())
+                    .isEqualTo(strategy.path("monsterTarget").asInt() > 4);
+        }
+
+        org.mockito.Mockito.when(scenario.world.catalog()).thenReturn(catalog);
+        org.mockito.Mockito.when(scenario.world.rules()).thenReturn(new WorldGenerator.Rules(
+                rules.worldSize(), rules.chunkSize(), rules.viewportChunks(), rules.payloadMaxBytes(),
+                0L, rules.resourceDensityFixed(), rules.monsterLevelRing(), rules.spawnMargin(), rules.seed()));
+        var empty = json.valueToTree(scenario.diagnoseWorldMonsterTargetPreconditions());
+        assertThat(empty.path("naturalMonsterDensityPositive").asBoolean()).isFalse();
+        assertThat(empty.path("naturalLevelUpperBound").asInt()).isEqualTo(9);
+        for (var strategy : empty.path("strategies")) {
+            assertThat(strategy.path("blockedByNaturalGeneration").asBoolean()).isTrue();
+            assertThat(strategy.path("actualTargetPresenceVerified").asBoolean()).isFalse();
+        }
+    }
+
+    @Test
+    @DisplayName("G01 fixture 严格Lv40失败摘要保留输入前提快照且不重读世界")
+    void fixtureWorldMonsterTargetPreconditionsSurvivesFailedStrictSummary() throws Exception {
+        Path directory = Files.createTempDirectory("ironoath-world-target-failed-");
+        try {
+            G01ProductionReachabilityTest scenario = fixtureMatureCapacityGoal(9, 9);
+            WorldGenerator.Rules rules = world.rules();
+            WorldGenerator.Catalog catalog = world.catalog();
+            org.mockito.Mockito.when(scenario.world.rules()).thenReturn(rules);
+            org.mockito.Mockito.when(scenario.world.catalog()).thenReturn(catalog);
+            scenario.worldMonsterTargetPreconditions = scenario.diagnoseWorldMonsterTargetPreconditions();
+            var capturedInputs = json.valueToTree(scenario.worldMonsterTargetPreconditions);
+            org.mockito.Mockito.when(scenario.world.rules()).thenThrow(new AssertionError("unexpected input reread"));
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> scenario.finishExperiment(directory, true))
+                    .isInstanceOf(AssertionError.class).hasMessageContaining("original Lv40 target within 180 days");
+            var summary = json.readTree(Files.readString(directory.resolve("summary.json")));
+            assertThat(summary.path("completed").asBoolean()).isFalse();
+            assertThat(summary.path("matureMonsterGoal").path("requiredLevel").asInt()).isEqualTo(40);
+            assertThat(summary.path("matureMonsterGoal").path("met").asBoolean()).isFalse();
+            assertThat(summary.path("worldMonsterTargetPreconditions")).isEqualTo(capturedInputs);
+            assertThat(summary.path("accounts").size()).isEqualTo(2);
+            for (var account : summary.path("accounts")) {
+                assertThat(account.path("milestones").size()).isEqualTo(4);
+            }
+        } finally {
+            Files.deleteIfExists(directory.resolve("summary.json"));
+            Files.deleteIfExists(directory);
         }
     }
 

@@ -652,3 +652,6 @@ mvn -f server/pom.xml -pl game-web -am -Dtest=G01MatureCapacityReachabilityIT#re
 ```
 
 2026-12-08 的有效 RED 为七项断言失败，错误和跳过均零。GREEN 新增七项与全部一百二十五项 fixture 全过。严格入口实际运行一项并在原 Lv40 目标处失败。完整时间线二十三万四千三百五十三事件经独立逐行核验，两成熟策略最高均实际战胜 Lv9，胜数一百八十六与三百零九，末日生产容量和有效目标六百三十五与九百九十，可用兵均满容量。三次 Maven 退出为零、零、一，三次 sweeper 均真实等待退出零。证据位于 `D:/tmp/ironoath-g01-capacity-root-runprep-20261208-15/runs`，两台账 #2712 记录源码身份与独审。此结果保留有限策略的失败，后续实验须按真实战斗目标和养成来源继续定位。
+
+
+G01 输入快照和 `finally` 摘要保存同一份 `worldMonsterTargetPreconditions`，分别列出地图公式上界、怪物目录封顶、密度和各策略目标。`actualTargetPresenceVerified=false` 保留实际种子目标及战斗观察的验证范围。512 世界合法坐标为0至511，中心256，切比雪夫最大距离256及环宽32给出自然等级上界9。WorldCore使用完整50级目录遍历全部262144格，固定种子实际生成5377怪及29个9级。原Lv40与180日严格目标和失败仍保留。
