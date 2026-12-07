@@ -289,11 +289,17 @@ class G01ProductionReachabilityTest {
         return false;
     }
 
+    // A separate first-thirty-stage candidate avoids a facility unused by its declared army.
+    boolean usesNoSiegeConstruction() {
+        return false;
+    }
+
     int observationDays() {
         return 180;
     }
 
     private String policyVariant() {
+        if (usesNoSiegeConstruction()) return "tech-earned-treatment-iron-reserve-cavalry-lookahead4-no-siege-seven-day-v1";
         if (usesCavalryLookahead()) return "tech-earned-treatment-iron-reserve-cavalry-lookahead4-seven-day-v1";
         if (usesTreatmentAndCavalryReserve()) return "tech-earned-treatment-iron-reserve-frontier-cavalry-seven-day-v1";
         if (usesOfflineTraining()) return "tech-earned-treatment-one-iron-offline-training-seven-day-v1";
@@ -358,6 +364,9 @@ class G01ProductionReachabilityTest {
                             "frontierCavalryReservePolicy", usesCavalryLookahead()
                                     ? "current cavalry-only frontier or an unfinished cavalry-only stage within four configured stages including the current frontier of the same chapter; cumulative three stars release demand; another unfinished restriction or missing stage entry stops lookahead; reallocates the existing troop target minus twenty quest infantry across unlocked cavalry; wounded are not ready troops; ordinary hunts and other stages retain cavalry"
                                     : "only the current cavalry-only frontier reallocates existing troop target minus twenty quest infantry across unlocked cavalry; wounded are not ready troops; ordinary hunts and other stages retain cavalry",
+                            "noSiegeConstructionStrategies", usesNoSiegeConstruction()
+                                    ? List.of(PRIORITY_RESEARCH_STRATEGY) : List.of(),
+                            "noSiegeConstructionPolicy", "filter siege_workshop only after both building candidate sources merge; first thirty configured stages; unchanged training plan and existing budgets",
                             "stageInteractionMillis", STAGE_INTERACTION_MILLIS,
                             "stageTreatmentRecoveryStrategies", usesStageTreatmentRecovery()
                                     ? List.of(PRIORITY_RESEARCH_STRATEGY) : List.of(),
@@ -2192,6 +2201,128 @@ class G01ProductionReachabilityTest {
     }
 
     @Test
+    @DisplayName("G01 fixture 无攻城设施候选完整保留四关前瞻与七日三十关严格入口")
+    void fixtureNoSiegeConstructionKeepsStrictGoalAndControls() {
+        G01ProductionReachabilityTest candidate = new B09TechEarnedTreatmentIronCavalryLookaheadNoSiegeSevenDayReachabilityIT();
+        assertThat(candidate.requiresSevenDayStageGoal()).isTrue();
+        assertThat(candidate.observationDays()).isEqualTo(7);
+        assertThat(candidate.usesTechEarnedPolicy()).isTrue();
+        assertThat(candidate.usesStageTreatmentRecovery()).isTrue();
+        assertThat(candidate.usesBoundedTreatmentIron()).isTrue();
+        assertThat(candidate.usesOfflineTraining()).isTrue();
+        assertThat(candidate.usesTreatmentAndCavalryReserve()).isTrue();
+        assertThat(candidate.usesCavalryLookahead()).isTrue();
+        assertThat(candidate.usesNoSiegeConstruction()).isTrue();
+        assertThat(candidate.policyVariant()).isEqualTo("tech-earned-treatment-iron-reserve-cavalry-lookahead4-no-siege-seven-day-v1");
+        for (G01ProductionReachabilityTest control : List.of(new G01ProductionReachabilityTest(),
+                new B09SevenDayReachabilityIT(), new B09TechEarnedSevenDayReachabilityIT(),
+                new B09TechEarnedTreatmentSevenDayReachabilityIT(),
+                new B09TechEarnedTreatmentIronSevenDayReachabilityIT(),
+                new B09TechEarnedTreatmentIronOfflineTrainingSevenDayReachabilityIT(),
+                new B09TechEarnedTreatmentIronCavalryReserveSevenDayReachabilityIT(),
+                new B09TechEarnedTreatmentIronCavalryLookaheadSevenDayReachabilityIT())) {
+            assertThat(control.usesNoSiegeConstruction()).isFalse();
+        }
+        for (int slot = 0; slot < STRATEGIES.size(); slot++) {
+            assertThat(candidate.noSiegeConstructionEnabled(new Account(STRATEGIES.get(slot),
+                    "fixture-no-siege-eligibility-" + slot, "fixture-device"))).isEqualTo(slot == 6);
+        }
+    }
+
+    @Test
+    @DisplayName("G01 fixture 无攻城设施候选过滤尚未建造的攻城工坊")
+    void fixtureNoSiegeConstructionFiltersMissingWorkshop() {
+        assertNoSiegeConstructionFiltersWorkshop(0);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 无攻城设施候选过滤已有一级攻城工坊的升级")
+    void fixtureNoSiegeConstructionFiltersLevelOneWorkshop() {
+        assertNoSiegeConstructionFiltersWorkshop(1);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 无攻城设施候选过滤已有五级攻城工坊的升级")
+    void fixtureNoSiegeConstructionFiltersLevelFiveWorkshop() {
+        assertNoSiegeConstructionFiltersWorkshop(5);
+    }
+
+    private void assertNoSiegeConstructionFiltersWorkshop(int workshopLevel) {
+        G01ProductionReachabilityTest control = fixtureSchedulingScenario();
+        G01ProductionReachabilityTest candidate = org.mockito.Mockito.spy(fixtureSchedulingScenario());
+        org.mockito.Mockito.doReturn(true).when(candidate).usesNoSiegeConstruction();
+        Account account = new Account(STRATEGIES.get(6), "fixture-no-siege-" + workshopLevel, "fixture-device");
+        CityListResp view = noSiegeConstructionCityFixture(10, workshopLevel);
+        List<String> original = control.buildingCandidates(account, view);
+
+        List<String> actual = candidate.buildingCandidates(account, view);
+
+        assertThat(original).contains("siege_workshop");
+        assertThat(actual).containsExactlyElementsOf(original.stream()
+                .filter(id -> !id.equals("siege_workshop")).toList());
+        assertThat(actual).doesNotContain("siege_workshop");
+        org.mockito.Mockito.verifyNoInteractions(control.city, control.army, control.stages,
+                candidate.city, candidate.army, candidate.stages);
+        assertThat(control.clock.nowMillis()).isEqualTo(START);
+        assertThat(candidate.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 无攻城设施开关保留前六档建筑候选与原始顺序")
+    void fixtureNoSiegeConstructionLeavesFirstSixStrategiesAndOriginalOrder() {
+        G01ProductionReachabilityTest control = fixtureSchedulingScenario();
+        G01ProductionReachabilityTest candidate = org.mockito.Mockito.spy(fixtureSchedulingScenario());
+        org.mockito.Mockito.doReturn(true).when(candidate).usesNoSiegeConstruction();
+        for (int workshopLevel : List.of(0, 1, 5)) {
+            CityListResp view = noSiegeConstructionCityFixture(10, workshopLevel);
+            for (int slot = 0; slot < 6; slot++) {
+                Account account = new Account(STRATEGIES.get(slot),
+                        "fixture-no-siege-control-" + slot + "-" + workshopLevel, "fixture-device");
+                assertThat(candidate.buildingCandidates(account, view))
+                        .containsExactlyElementsOf(control.buildingCandidates(account, view));
+            }
+        }
+        org.mockito.Mockito.verifyNoInteractions(control.city, control.army, control.stages,
+                candidate.city, candidate.army, candidate.stages);
+        assertThat(control.clock.nowMillis()).isEqualTo(START);
+        assertThat(candidate.clock.nowMillis()).isEqualTo(START);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 无攻城设施候选保留早期主城并核对真实前三十关用途")
+    void fixtureNoSiegeConstructionKeepsEarlyMainCityAndConfiguredPurpose() {
+        G01ProductionReachabilityTest candidate = org.mockito.Mockito.spy(fixtureSchedulingScenario());
+        org.mockito.Mockito.doReturn(true).when(candidate).usesNoSiegeConstruction();
+        Account account = new Account(STRATEGIES.get(6), "fixture-no-siege-early", "fixture-device");
+        assertThat(candidate.buildingCandidates(account, noSiegeConstructionCityFixture(2, 0)))
+                .containsExactly("main_city");
+        assertThat(sevenDayStages()).hasSize(30);
+        assertThat(sevenDayStages().stream().map(row -> row.unitRestriction().name()).toList())
+                .containsOnly("NONE", "NO_SIEGE", "CAVALRY_ONLY");
+        assertThat(configs.get(BuildingCfg.class, "main_city").requireBuilding()).isNull();
+        org.mockito.Mockito.verifyNoInteractions(candidate.city, candidate.army, candidate.stages);
+        assertThat(candidate.clock.nowMillis()).isEqualTo(START);
+    }
+
+    private CityListResp noSiegeConstructionCityFixture(int mainLevel, int workshopLevel) {
+        List<BuildingView> buildings = new ArrayList<>();
+        for (String id : List.of("main_city", "barracks", "lumber_camp", "quarry", "farm",
+                "iron_mine", "warehouse", "hospital", "stable", "archery_range", "academy")) {
+            buildings.add(new BuildingView("fixture-" + id, id, id, mainLevel, 0, 0,
+                    com.ironoath.web.dto.generated.BuildingStatus.IDLE,
+                    null, null, 0L, 0L, 0L, 0));
+        }
+        if (workshopLevel > 0) {
+            buildings.add(new BuildingView("fixture-siege", "siege_workshop", "攻城工坊",
+                    workshopLevel, 0, 0, com.ironoath.web.dto.generated.BuildingStatus.IDLE,
+                    null, null, 0L, 0L, 0L, 0));
+        }
+        CityListResp view = org.mockito.Mockito.mock(CityListResp.class);
+        org.mockito.Mockito.when(view.buildings()).thenReturn(buildings);
+        return view;
+    }
+
+    @Test
     @DisplayName("G01 fixture 治疗铁和骑兵预留仅由新七日入口启用")
     void fixtureTreatmentReserveKeepsStrictGoalAndControls() {
         G01ProductionReachabilityTest candidate = new B09TechEarnedTreatmentIronCavalryReserveSevenDayReachabilityIT();
@@ -3487,6 +3618,10 @@ class G01ProductionReachabilityTest {
         return result;
     }
 
+    private boolean noSiegeConstructionEnabled(Account account) {
+        return usesNoSiegeConstruction() && PRIORITY_RESEARCH_STRATEGY.equals(account.strategy.name());
+    }
+
     private boolean treatmentAndCavalryReserveEnabled(Account account) {
         return usesTreatmentAndCavalryReserve() && PRIORITY_RESEARCH_STRATEGY.equals(account.strategy.name());
     }
@@ -4470,7 +4605,10 @@ class G01ProductionReachabilityTest {
         if (levels.getOrDefault("hospital", 0) < Math.min(main, 8)) {
             result.add("hospital");
         }
-        return new ArrayList<>(new LinkedHashSet<>(result));
+        List<String> candidates = new ArrayList<>(new LinkedHashSet<>(result));
+        // Missing infrastructure and planned army buildings can both nominate this optional facility.
+        if (noSiegeConstructionEnabled(account)) candidates.remove("siege_workshop");
+        return candidates;
     }
 
     private List<UnitCfg> plannedUnits(Account account) {
@@ -5304,6 +5442,12 @@ class G01ProductionReachabilityTest {
                         : fields("maxDraws", MAX_GACHA_DRAWS, "drawsPerSession", 1, "sources", "original three-draw strategy"),
                 "capabilities", capabilities(account));
         result.putAll(account.profile);
+        if (noSiegeConstructionEnabled(account)) {
+            result.put("noSiegeConstructionPolicy", fields("excludedBuilding", "siege_workshop",
+                    "scope", "only the declared first-thirty-stage candidate",
+                    "candidateSources", List.of("missing infrastructure", "planned army buildings"),
+                    "trainingPlanUnchanged", true, "existingBudgetsUnchanged", true));
+        }
         if (usesCavalryLookahead()) {
             result.put("cavalryLookaheadPolicy", fields("windowStagesIncludingFrontier", CAVALRY_LOOKAHEAD_STAGE_COUNT,
                     "sameChapterOnly", true, "stopsAtOtherUnfinishedRestriction", true,
