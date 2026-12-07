@@ -352,10 +352,12 @@ test('字号恢复后normal-short Header/Queue/资源自身盒分开，消息避
     assert.equal(overlaps(own(header), own(queue)), false); assert.equal(overlaps(own(header), own(collect)), false); assert.equal(overlaps(own(queue), own(collect)), false)
     const plate = own(city.node.getChildByName('ResourcePlate')!), first = city.node.getChildByName('Resource-0-0')!
     assert.ok(own(queue).bottom - own(first).top >= 4)
-    for (let column = 0; column < 2; column++) for (let row = 0; row < 3; row++) {
-      const node = city.node.getChildByName('Resource-' + row + '-' + column)!, box = own(node)
+    const resources = city.node.children.filter(node => node.name.startsWith('Resource-'))
+    assert.equal(resources.length, 6)
+    for (const [index, node] of resources.entries()) {
+      const box = own(node)
       assert.ok(box.left >= plate.left && box.right <= plate.right && box.top <= plate.top && box.bottom >= plate.bottom)
-      if (row > 0) assert.equal(overlaps(box, own(city.node.getChildByName('Resource-' + (row - 1) + '-' + column)!)), false)
+      for (const previous of resources.slice(0, index)) assert.equal(overlaps(box, own(previous)), false)
     }
     const message = own(city.node.getChildByName('Message')!)
     assert.equal(overlaps(message, own(action(city, 'DetailBuildButton'))), false); assert.equal(overlaps(message, own(city.node.getChildByName('TechOpenButton')!)), false)

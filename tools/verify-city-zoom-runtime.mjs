@@ -126,7 +126,7 @@ await openCity()
  * 这条路不依赖"世界原点在哪儿"（它在设计区左下角，不在屏幕中心 —— 量具里抄错过一次，
  * 见 `tools/lib/node-screen-pos.mjs` 的注释），也不受视口像素与设计分辨率的比例影响。
  */
-const readView = (options = {}) => page.evaluate(({ keepName, moveResourcePlate }) => {
+const readView = (options = {}) => page.evaluate(({ keepName, moveResourcePlate, moveNonMainCaptionToResource }) => {
   const scene = window.cc.director.getScene()
   const game = scene.getChildByName('Canvas')?.getChildByName('Game') ?? null
   const city = game?.children.find((child) => child.name === 'city') ?? null
@@ -254,6 +254,29 @@ const readView = (options = {}) => page.evaluate(({ keepName, moveResourcePlate 
     node.children.forEach((child, index) => recordOrder(child, [...siblings, index]))
   }
   if (city) recordOrder(city)
+  const resourcePlate = find(city, 'ResourcePlate')
+  // 非主堡负控只移动真实框/名字/等级，移动与相机投影在同轮读取，避免生产刷新抢先还原。
+  let resourceCaptionNegative = null
+  if (moveNonMainCaptionToResource) {
+    const row = (cityView?.panel?.rows ?? []).find(row => row.configId !== 'main_city' && row.level > 0)
+    const refs = row ? cityView.gridTiles.find(tile => tile.plate.gridX === row.gridX && tile.plate.gridY === row.gridY) : null
+    const anchorBox = refs?.labelAnchor?.getComponent('cc.UITransform') ?? null
+    const plateBox = resourcePlate?.getComponent('cc.UITransform') ?? null
+    const frameBox = refs?.nameplate?.getComponent('cc.UITransform') ?? null
+    const nodes = [refs?.nameplate, refs?.nameLabel?.node, refs?.levelLabel?.node]
+    if (anchorBox && plateBox && frameBox && nodes.every(node => node?.activeInHierarchy)
+      && drawable(resourcePlate, resourcePlate.getComponent('cc.Graphics'))) {
+      const destination = anchorBox.convertToNodeSpaceAR(plateBox.convertToWorldSpaceAR(new window.cc.Vec3(
+        (0.5 - plateBox.anchorX) * plateBox.width, (0.5 - plateBox.anchorY) * plateBox.height, 0)))
+      const dx = destination.x - refs.nameplate.position.x - (0.5 - frameBox.anchorX) * frameBox.width
+      const dy = destination.y - refs.nameplate.position.y - (0.5 - frameBox.anchorY) * frameBox.height
+      if ([dx, dy].every(Number.isFinite)) {
+        globalThis.__cityZoomResourceCaptionRestore = nodes.map(node => ({ node, position: node.position.clone() }))
+        for (const node of nodes) node.setPosition(new window.cc.Vec3(node.position.x + dx, node.position.y + dy, node.position.z))
+        resourceCaptionNegative = { tile: refs.node.name, id: row.id, configId: row.configId }
+      }
+    }
+  }
   const buildings = grid.children.filter(tile => /^Grid-\d+$/.test(tile.name)).flatMap(tile => {
     const icon = tile.getChildByName('BuildingIcon')
     const sprite = icon?.getComponent('cc.Sprite') ?? null
@@ -295,7 +318,6 @@ const readView = (options = {}) => page.evaluate(({ keepName, moveResourcePlate 
   // HUD 与建筑使用同一真实相机口径；登记绘制不代表没有被后绘制的操作栏盖住。
   const selectionBar = find(city, 'SelectionBar')
   const selectionBackground = selectionBar?.getChildByName('SelectionBarBackground') ?? null
-  const resourcePlate = find(city, 'ResourcePlate')
   const resourceGraphics = resourcePlate?.getComponent('cc.Graphics') ?? null
   // 负控移动和几何读取在同一浏览器轮次完成，避免秒级生产重画先对移动后的HUD重新取景。
   let resourceNegativePosition = null
@@ -338,6 +360,10 @@ const readView = (options = {}) => page.evaluate(({ keepName, moveResourcePlate 
     keepDrawable,
     keepScreenBox: screenBox(keepIcon),
     resourceNegativePosition,
+    resourceCaptionNegative,
+    // 与screenBox同为浏览器CSS像素，屏内集合不能用设计分辨率或建筑脚点代替。
+    screenViewport: canvas ? { x: canvas.left + canvas.width / 2, y: canvas.top + canvas.height / 2,
+      width: canvas.width, height: canvas.height, verified: canvas.width > 0 && canvas.height > 0 } : null,
     giftPopup: { present: giftPopup !== null, active: giftPopup?.activeInHierarchy === true },
     hud: { selectionBar: { box: screenBox(selectionBar),
       backgroundMetadata: selectionBackground?.getComponent('cc.Graphics') != null,
@@ -371,7 +397,8 @@ const readView = (options = {}) => page.evaluate(({ keepName, moveResourcePlate 
     buildingFootSource: artFamilyEntry?.[0] ?? null,
     viewport: { width: visible.width, height: visible.height },
   }
-}, { keepName: KEEP_NAME, moveResourcePlate: options.moveResourcePlate === true })
+}, { keepName: KEEP_NAME, moveResourcePlate: options.moveResourcePlate === true,
+  moveNonMainCaptionToResource: options.moveNonMainCaptionToResource === true })
 
 /** 真鼠标点 HUD 键，坐标由仓库共用的相机往返/引擎 hitTest 验证。 */
 const tapNode = async (name) => {
@@ -407,19 +434,45 @@ const buildingSourceFailures = (snapshot) => {
   return failures
 }
 
-/** 只钉默认镜头的实际 HUD 遮挡；玩家主动拖动后的裁切由玩家控制。 */
-const defaultHudFailures = (snapshot) => {
+const validBox = box => box?.verified === true
+  && [box.x, box.y, box.width, box.height].every(Number.isFinite) && box.width > 0 && box.height > 0
+const overlaps = (...boxes) => Math.min(...boxes.map(box => box.x + box.width / 2))
+  > Math.max(...boxes.map(box => box.x - box.width / 2))
+  && Math.min(...boxes.map(box => box.y + box.height / 2))
+  > Math.max(...boxes.map(box => box.y - box.height / 2))
+
+/** 只比较真实投影、屏内交集与实测绘制次序，不复制资源排版或镜头构图公式。 */
+const resourceCaptionFailures = snapshot => {
+  const resource = snapshot.hud?.resourcePlate
+  if (!resource?.drawable || !validBox(resource.box)) return []
+  if (!validBox(snapshot.screenViewport)) return ['默认HUD门：屏内铭牌缺少实际画布像素边界']
   const failures = []
+  for (const building of snapshot.buildings) {
+    for (const [key, drawableKey] of [['nameBox', 'nameDrawable'], ['levelBox', 'levelDrawable']]) {
+      if (building[drawableKey] !== true) continue
+      const box = building[key]
+      if (!validBox(box)) { failures.push(`默认HUD门：${building.tile}.${key}真实投影缺失`); continue }
+      if (!overlaps(box, snapshot.screenViewport)) continue
+      const captionOrder = building.renderOrder?.[key]
+      const resourceOrder = resource.renderOrder
+      if (!captionOrder?.camera || captionOrder.camera !== resourceOrder?.camera
+        || !Number.isFinite(captionOrder.index) || !Number.isFinite(resourceOrder?.index)) {
+        failures.push(`默认HUD门：${building.tile}.${key}与资源板的同相机绘制顺序缺失`)
+      } else if (resourceOrder.index > captionOrder.index && overlaps(box, resource.box, snapshot.screenViewport)) {
+        failures.push(`默认HUD门：${building.tile}.${key}与后绘制实际ResourcePlate重叠`)
+      }
+    }
+  }
+  return failures
+}
+
+/** 默认镜头检查全部屏内铭牌；主动拖缩后用真实收起资源验证玩家出口。 */
+const defaultHudFailures = (snapshot) => {
+  const failures = [...resourceCaptionFailures(snapshot)]
   const mains = snapshot.buildings.filter(building => building.configId === 'main_city')
   if (mains.length !== 1) return ['默认HUD门：必须有且仅有一栋真实主堡']
   const main = mains[0]
   const hud = snapshot.hud
-  const validBox = box => box?.verified === true
-    && [box.x, box.y, box.width, box.height].every(Number.isFinite) && box.width > 0 && box.height > 0
-  const overlaps = (a, b) => Math.min(a.x + a.width / 2, b.x + b.width / 2)
-    > Math.max(a.x - a.width / 2, b.x - b.width / 2)
-    && Math.min(a.y + a.height / 2, b.y + b.height / 2)
-    > Math.max(a.y - a.height / 2, b.y - b.height / 2)
   if (!snapshot.keepDrawable || !validBox(snapshot.keepScreenBox)) failures.push('默认HUD门：主堡真实Sprite投影或登记绘制缺失')
   if (!main.frameDrawable || !main.nameDrawable || !main.levelDrawable) failures.push('默认HUD门：主堡薄框、名字或级数未登记绘制')
   if (hud?.selectionBar?.backgroundMetadata !== true || !validBox(hud?.selectionBar?.box)) failures.push('默认HUD门：实际SelectionBar背景元数据或四角投影缺失')
@@ -478,13 +531,14 @@ const verifyResourceControls = async (label, initial) => {
   report(`${label}资源初始完整显示，收展与回主堡入口登记绘制`, before.length === 0, before.join('；'))
   report(`${label}真点击收起资源入口`, await tapNode('ResourceToggleButton'))
   const hidden = await readView()
-  const hiddenFailures = resourceStateFailures(hidden, false)
+  const hiddenFailures = [...resourceStateFailures(hidden, false), ...resourceCaptionFailures(hidden)]
   report(`${label}收起后实底与六槽均退出绘制且未误选地图`, hiddenFailures.length === 0
     && hidden.selectionState.selectedId === initial.selectionState.selectedId
     && near(hidden.stageX, initial.stageX) && near(hidden.stageY, initial.stageY), hiddenFailures.join('；'))
   await page.waitForTimeout(1200)
   const refreshed = await readView()
-  report(`${label}数据刷新保留资源收起选择`, resourceStateFailures(refreshed, false).length === 0)
+  report(`${label}数据刷新保留资源收起，屏内全部建筑文字无资源板覆盖`, resourceStateFailures(refreshed, false).length === 0
+    && resourceCaptionFailures(refreshed).length === 0)
   await page.screenshot({ path: path.join(OUT, `city-zoom-${label}-resources-hidden.png`) })
   report(`${label}真点击查看资源入口`, await tapNode('ResourceToggleButton'))
   const restored = await readView()
@@ -671,9 +725,44 @@ const resourceNegativeRestored = await readView()
 report('资源实底负控还原后同门恢复绿，实际盒回到初始位置', defaultHudFailures(resourceNegativeRestored).length === 0
   && JSON.stringify(resourceNegativeRestored.hud.resourcePlate.box) === JSON.stringify(first.hud.resourcePlate.box))
 const initialHudFailures = defaultHudFailures(first)
-hudEvidence.push({ phase: '默认主堡与真实HUD无覆盖', snapshot: first, failures: initialHudFailures })
-report('默认主堡铭牌避开实际操作栏，主体避开Header/Queue文字', initialHudFailures.length === 0,
+hudEvidence.push({ phase: '默认主堡与全部屏内建筑文字避开真实资源HUD', snapshot: first, failures: initialHudFailures })
+report('默认全部屏内建筑名字与等级避开资源板，主堡避开实际HUD', initialHudFailures.length === 0,
   initialHudFailures.length ? initialHudFailures.join('；') : JSON.stringify({ main: first.keepScreenBox, hud: first.hud }))
+
+// 同门负控：真实非主堡铭牌移入资源板，主堡与资源板本身保持本相原位。
+if (first.buildings.some(building => building.configId !== 'main_city')) {
+  const hidden = await readView({ moveNonMainCaptionToResource: true })
+  const target = hidden.resourceCaptionNegative
+  report('非主堡资源负控前置：真实非主堡框/名字/等级移入资源实底', target !== null)
+  try {
+    if (target !== null) {
+      const building = hidden.buildings.find(building => building.tile === target.tile)
+      const deviations = defaultHudFailures(hidden)
+      const expected = ['nameBox', 'levelBox'].map(key => `默认HUD门：${target.tile}.${key}与后绘制实际ResourcePlate重叠`)
+      report('非主堡资源负控：真实名字与等级仍绘制且同一默认HUD门逐项翻红', building?.nameDrawable === true
+        && building.levelDrawable === true && target.configId !== 'main_city' && expected.every(item => deviations.includes(item))
+        && JSON.stringify(hidden.keepScreenBox) === JSON.stringify(first.keepScreenBox)
+        && JSON.stringify(hidden.hud.resourcePlate.box) === JSON.stringify(first.hud.resourcePlate.box), deviations.join('；'))
+      hudEvidence.push({ phase: '负控：非主堡真实名字与等级被资源板覆盖', target, snapshot: hidden, failures: deviations })
+      await page.screenshot({ path: path.join(OUT, 'city-zoom-negative-non-main-resource-caption.png') })
+    }
+  } finally {
+    await page.evaluate(() => {
+      for (const entry of globalThis.__cityZoomResourceCaptionRestore ?? []) entry.node.setPosition(entry.position)
+      delete globalThis.__cityZoomResourceCaptionRestore
+    })
+  }
+  const restored = await readView()
+  const deviations = defaultHudFailures(restored)
+  const boxes = snapshot => snapshot.buildings.map(building => [building.tile, building.frame, building.nameBox, building.levelBox])
+  report('非主堡资源负控还原后所有铭牌投影恢复且同门恢复绿', deviations.length === 0
+    && JSON.stringify(boxes(restored)) === JSON.stringify(boxes(first)), deviations.join('；'))
+  hudEvidence.push({ phase: '非主堡资源负控还原', snapshot: restored, failures: deviations })
+  await page.screenshot({ path: path.join(OUT, 'city-zoom-restored-non-main-resource-caption.png') })
+} else {
+  console.log('[city-zoom][PREREQ] 当前号只有主堡，非主堡资源遮挡负控未执行；需接续至少两栋真实建筑账号')
+  hudEvidence.push({ phase: '负控：非主堡真实名字与等级被资源板覆盖', notExecuted: '当前生产号只有主堡' })
+}
 
 // 同门负控：先经生产renderSelection展开真实栏，再把真实铭牌与文字移到栏心。
 const putMainCaptionInBar = () => page.evaluate(() => {
@@ -994,8 +1083,8 @@ for (const [label, width, height] of [
   }
   const failures = [...defaultHudFailures(initial), ...buildingSourceFailures(initial), ...captionOrderFailures(initial)]
   viewportEvidence.push({ label, viewport: { width, height }, initial, failures })
-  hudEvidence.push({ phase: `${label}主堡主体与铭牌实际联合边界避开HUD`, snapshot: initial, failures })
-  report(`${label}默认主堡主体及薄框/名字/等级均位于实际HUD间隙`, failures.length === 0,
+  hudEvidence.push({ phase: `${label}默认全部屏内建筑文字避开资源板且主堡避开HUD`, snapshot: initial, failures })
+  report(`${label}默认全部屏内建筑名字与等级避开资源板且主堡位于HUD间隙`, failures.length === 0,
     failures.length ? failures.slice(0, 4).join('；') : JSON.stringify({ main: initial.keepScreenBox, hud: initial.hud }))
   report(`${label}默认1.5倍且舞台铺满边界有效`, near(initial.zoom, ZOOM_DEFAULT)
     && Math.abs(initial.stageX) <= initial.viewport.width * (initial.zoom - 1) / 2 + 1
@@ -1033,9 +1122,11 @@ for (const [label, width, height] of [
   const selected = await readView()
   report(`${label}真实点击主堡名称可选中对应生产建筑`, clicked.clicked === true
     && selected.selectionState.selectedId === initial.buildings.find(building => building.configId === 'main_city')?.id)
+  report(`${label}玩家拖缩前真实收起资源以查看全部建筑文字`, await tapNode('ResourceToggleButton'))
   report(`${label}放大键实际命中`, await tapNode('ZoomInButton'))
   const zoomed = await readView()
-  report(`${label}放大键确实改变倍数`, near(zoomed.zoom, ZOOM_DEFAULT + ZOOM_STEP, 0.03))
+  report(`${label}放大键确实改变倍数且资源保持收起`, near(zoomed.zoom, ZOOM_DEFAULT + ZOOM_STEP, 0.03)
+    && resourceStateFailures(zoomed, false).length === 0 && resourceCaptionFailures(zoomed).length === 0)
   reportFollow(`${label}真点击放大后所有建筑框/文字仍随脚面同比例`, selected, zoomed)
   const origin = zoomed.keepScreenBox ? { x: zoomed.keepScreenBox.x, y: zoomed.keepScreenBox.y } : null
   report(`${label}拖动前置：真实主堡投影中心存在`, origin !== null)
@@ -1051,8 +1142,12 @@ for (const [label, width, height] of [
       && Math.abs(refreshed.stageY - moved.stageY) <= 1,
       JSON.stringify({ moved: [moved.stageX, moved.stageY], refreshed: [refreshed.stageX, refreshed.stageY] }))
     reportFollow(`${label}刷新后框/文字仍随原建筑`, moved, refreshed)
+    report(`${label}真缩放拖动与刷新后收起保持，屏内全部建筑文字无资源板覆盖`,
+      resourceStateFailures(refreshed, false).length === 0 && resourceCaptionFailures(refreshed).length === 0)
+    hudEvidence.push({ phase: `${label}玩家真缩放拖动后资源收起出口`, snapshot: refreshed, failures: resourceCaptionFailures(refreshed) })
     viewportEvidence.push({ label, afterInput: refreshed, dragDistance: distance })
     await page.screenshot({ path: path.join(OUT, `city-zoom-${label}-after-input.png`) })
+    report(`${label}回主堡前真实恢复资源展开`, await tapNode('ResourceToggleButton'))
     report(`${label}拖缩后回主堡入口实际命中`, await tapNode('ReturnMainCityButton'))
     const returned = await readView()
     const returnedFailures = defaultHudFailures(returned)
@@ -1134,7 +1229,8 @@ await page.waitForFunction(previousCard => {
   return Math.abs(window.cc.view.getVisibleSize().height - 640) < 0.1 && view?.card?.uuid !== previousCard
 }, resizeBefore.identity.cardUuid, { timeout: 5000 })
 const resized = await readView()
-report('同页resize重建资源板后保留收起且六槽退出绘制', resourceStateFailures(resized, false).length === 0
+report('同页resize重建资源板后保留收起且全部建筑文字无资源覆盖', resourceStateFailures(resized, false).length === 0
+  && resourceCaptionFailures(resized).length === 0
   && resized.identity.documentTimeOrigin === resizeBefore.identity.documentTimeOrigin
   && resized.identity.cityUuid === resizeBefore.identity.cityUuid && resized.identity.cardUuid !== resizeBefore.identity.cardUuid
   && resized.selectionState.selectedId === resizeBefore.selectionState.selectedId)

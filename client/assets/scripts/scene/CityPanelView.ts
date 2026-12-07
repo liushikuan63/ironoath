@@ -869,13 +869,13 @@ export class CityPanelView extends Component {
     const queueHeight = this.queueLabel.node.getComponent(UITransform)!.height
     this.queueLabel.node.setPosition(new Vec3(textLeft, top - headerHeight - 4 - queueHeight / 2, 0))
 
-    // 资源条只占左上角一块，不横跨整屏 —— 满屏城景下横跨会把城压成一条缝，
-    // 而两列三行的底板右缘停在画面中线以左，不会盖住主堡（实测三列会盖住）。
-    const columnWidth = Math.min(165, safeWidth / 5.4)
+    // 六个资源槽排成较矮的两行，给左上建筑铭牌留出纵向净区。
+    // 三列仍占原两列的总宽，避免资源板越过主堡默认取景的水平净区。
+    const columnWidth = Math.min(110, safeWidth / 8.1)
     const blockLeft = -this.contentWidth / 2 + this.safeInsets.left + 14
     let blockTop = this.queueLabel.node.position.y - queueHeight / 2 - 4
-    const rows = 3
-    const columns = 2
+    const rows = 2
+    const columns = 3
     const blockWidth = columnWidth * columns + 12
     // 整块资源区要一块实底：顶部渐变到第二行已经淡得托不住字
     // （实测「木材 5000/20000」糊在亮山脊上读不出），六行字的对比度
@@ -1548,6 +1548,21 @@ export class CityPanelView extends Component {
         const width = 2 * (centerX - right - LANDMARK_HUD_GAP) / zoom
         if (width > 0) preferredSize = Math.min(preferredSize, width)
         else top = Math.min(top, low)
+        framing = fit()
+      }
+    }
+    // 资源板变矮后可留出更大的主堡，但主体右缘仍须避开底部消息的实际盒。
+    const message = this.messageLabel?.node
+    const messageBox = message?.getComponent(UITransform)
+    if (message != null && messageBox != null) {
+      body = bounds()
+      const left = message.position.x - messageBox.anchorX * messageBox.width
+      const right = message.position.x + (1 - messageBox.anchorX) * messageBox.width
+      const low = message.position.y - messageBox.anchorY * messageBox.height
+      const high = message.position.y + (1 - messageBox.anchorY) * messageBox.height
+      if (body.left < right + LANDMARK_HUD_GAP && body.right > left - LANDMARK_HUD_GAP && body.top > low - LANDMARK_HUD_GAP
+          && body.bottom < high + LANDMARK_HUD_GAP) {
+        preferredSize = Math.min(preferredSize, Math.max(1, 2 * (left - centerX - LANDMARK_HUD_GAP) / zoom))
         framing = fit()
       }
     }
