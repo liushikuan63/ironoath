@@ -155,6 +155,7 @@ import com.ironoath.web.tech.TechAppService;
  * 独立离线训练子类仅为第七档放开末批四十兵自定上限，按真实容量、余额及既定次日会话限量。
  * 该批沿用每会话八次训练写预算，保留真实 finishAt，第七日不得借第八日完成时间。
  * 独立预留子类保留真实医院治疗铁，为当前骑兵前沿重分原配额，并将同关每会话尝试限为一次。
+ * 独立四关前瞻子类将该预留延伸至同章当前关及后三关，遇其他未满三星限制关即止。
  * 原六档偏移不变，第七档在实验日起点后二十二小时开始，九十分钟内结束。
  * 本实验不包含微信客户端、Mongo 重启、扫荡、付费、经验书投放和完整 Bot 调度。
  */
@@ -189,6 +190,7 @@ class G01ProductionReachabilityTest {
     private static final List<TechEffectAttr> PRIORITY_RESEARCH_EFFECTS = List.of(
             TechEffectAttr.TRAIN_SPEED, TechEffectAttr.UNIT_ATTACK,
             TechEffectAttr.UNIT_DEFENSE, TechEffectAttr.HOSPITAL_CAPACITY);
+    private static final int CAVALRY_LOOKAHEAD_STAGE_COUNT = 4;
     private static final int MAX_STAGE_ATTEMPTS_PER_SESSION = 40;
     private static final int MAX_STAGE_ATTEMPTS_PER_STAGE_PER_SESSION = 2;
     private static final long STAGE_INTERACTION_MILLIS = Duration.ofSeconds(15).toMillis();
@@ -282,11 +284,17 @@ class G01ProductionReachabilityTest {
         return false;
     }
 
+    // A separately named candidate sees at most this frontier and three later same-chapter stages.
+    boolean usesCavalryLookahead() {
+        return false;
+    }
+
     int observationDays() {
         return 180;
     }
 
     private String policyVariant() {
+        if (usesCavalryLookahead()) return "tech-earned-treatment-iron-reserve-cavalry-lookahead4-seven-day-v1";
         if (usesTreatmentAndCavalryReserve()) return "tech-earned-treatment-iron-reserve-frontier-cavalry-seven-day-v1";
         if (usesOfflineTraining()) return "tech-earned-treatment-one-iron-offline-training-seven-day-v1";
         if (usesBoundedTreatmentIron()) return "tech-earned-treatment-one-iron-seven-day-v1";
@@ -347,7 +355,9 @@ class G01ProductionReachabilityTest {
                                     ? List.of(PRIORITY_RESEARCH_STRATEGY) : List.of(),
                             "reservePolicyStageAttemptsPerStagePerSession", 1,
                             "treatmentIronReservePolicy", "actual unpaid whole-hospital treatment iron before building, research and training; release after real treatment debit",
-                            "frontierCavalryReservePolicy", "only the current cavalry-only frontier reallocates existing troop target minus twenty quest infantry across unlocked cavalry; wounded are not ready troops; ordinary hunts and other stages retain cavalry",
+                            "frontierCavalryReservePolicy", usesCavalryLookahead()
+                                    ? "current cavalry-only frontier or an unfinished cavalry-only stage within four configured stages including the current frontier of the same chapter; cumulative three stars release demand; another unfinished restriction or missing stage entry stops lookahead; reallocates the existing troop target minus twenty quest infantry across unlocked cavalry; wounded are not ready troops; ordinary hunts and other stages retain cavalry"
+                                    : "only the current cavalry-only frontier reallocates existing troop target minus twenty quest infantry across unlocked cavalry; wounded are not ready troops; ordinary hunts and other stages retain cavalry",
                             "stageInteractionMillis", STAGE_INTERACTION_MILLIS,
                             "stageTreatmentRecoveryStrategies", usesStageTreatmentRecovery()
                                     ? List.of(PRIORITY_RESEARCH_STRATEGY) : List.of(),
@@ -2462,6 +2472,268 @@ class G01ProductionReachabilityTest {
         }
     }
 
+    @Test
+    @DisplayName("G01 fixture 四关骑兵前瞻仅由独立严格七日入口启用")
+    void fixtureCavalryLookaheadKeepsStrictGoalAndControls() {
+        G01ProductionReachabilityTest candidate = new B09TechEarnedTreatmentIronCavalryLookaheadSevenDayReachabilityIT();
+        assertThat(candidate.requiresSevenDayStageGoal()).isTrue();
+        assertThat(candidate.observationDays()).isEqualTo(7);
+        assertThat(candidate.usesTechEarnedPolicy()).isTrue();
+        assertThat(candidate.usesStageTreatmentRecovery()).isTrue();
+        assertThat(candidate.usesBoundedTreatmentIron()).isTrue();
+        assertThat(candidate.usesOfflineTraining()).isTrue();
+        assertThat(candidate.usesTreatmentAndCavalryReserve()).isTrue();
+        assertThat(candidate.usesCavalryLookahead()).isTrue();
+        assertThat(candidate.policyVariant()).isEqualTo("tech-earned-treatment-iron-reserve-cavalry-lookahead4-seven-day-v1");
+        assertThat(CAVALRY_LOOKAHEAD_STAGE_COUNT).isEqualTo(4);
+        assertThat(new G01ProductionReachabilityTest().usesCavalryLookahead()).isFalse();
+        assertThat(new B09TechEarnedTreatmentIronCavalryReserveSevenDayReachabilityIT().usesCavalryLookahead()).isFalse();
+        assertThat(new G01ProductionReachabilityTest().observationDays()).isEqualTo(180);
+        assertThat(MAX_TRAIN_BATCHES_PER_SESSION).isEqualTo(8);
+        assertThat(MAX_GROWTH_ACTIONS_PER_SESSION).isEqualTo(16);
+        assertThat(MAX_PRIORITY_RESEARCH_REQUESTS_PER_SESSION).isEqualTo(8);
+        assertThat(TRAIN_INTERACTION_MILLIS).isEqualTo(15_000L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 四关窗口包含03_04到03_07且未来骑兵关仍未解锁")
+    void fixtureCavalryLookaheadIncludesTheFourthConfiguredStage() {
+        G01ProductionReachabilityTest scenario = fixtureCavalryLookaheadScenario();
+        Account account = new Account(STRATEGIES.get(6), "fixture-lookahead-window", "fixture-device");
+        for (String frontier : List.of("stage_03_04", "stage_03_05", "stage_03_06")) {
+            List<StageEntry> rows = fixtureCavalryLookaheadRows(scenario, frontier, Map.of(), Map.of());
+            fixtureCavalryLookaheadList(scenario, account, rows);
+            assertThat(rows.stream().filter(row -> row.stageId().equals("stage_03_07")).findFirst().orElseThrow().unlocked()).isFalse();
+            assertThat(scenario.nextTrainingRestriction(account)).isEqualTo(StageUnitRule.CAVALRY_ONLY);
+            assertThat(scenario.reservesFrontierCavalry(account)).isTrue();
+        }
+        org.mockito.Mockito.doReturn(false).when(scenario).usesCavalryLookahead();
+        assertThat(scenario.nextTrainingRestriction(account)).isEqualTo(StageUnitRule.NONE);
+        assertThat(scenario.reservesFrontierCavalry(account)).isFalse();
+    }
+
+    @Test
+    @DisplayName("G01 fixture 前瞻不越四关不跨章且第八日与其他档不预留")
+    void fixtureCavalryLookaheadStopsAtWindowChapterAndPolicyBoundaries() {
+        G01ProductionReachabilityTest scenario = fixtureCavalryLookaheadScenario();
+        Account account = new Account(STRATEGIES.get(6), "fixture-lookahead-bounds", "fixture-device");
+        fixtureCavalryLookaheadList(scenario, account, fixtureCavalryLookaheadRows(scenario,
+                "stage_03_02", Map.of("stage_03_03", 3), Map.of()));
+        assertThat(scenario.reservesFrontierCavalry(account)).isFalse();
+        fixtureCavalryLookaheadList(scenario, account, fixtureCavalryLookaheadRows(scenario,
+                "stage_02_10", Map.of(), Map.of()));
+        assertThat(scenario.reservesFrontierCavalry(account)).isFalse();
+        fixtureCavalryLookaheadList(scenario, account, fixtureCavalryLookaheadRows(scenario,
+                "stage_03_04", Map.of(), Map.of()));
+        scenario.day = 8;
+        assertThat(scenario.reservesFrontierCavalry(account)).isFalse();
+        scenario.day = 7;
+        for (int slot = 0; slot < 6; slot++) {
+            assertThat(scenario.reservesFrontierCavalry(new Account(STRATEGIES.get(slot),
+                    "fixture-lookahead-control-" + slot, "fixture-device"))).isFalse();
+        }
+    }
+
+    @Test
+    @DisplayName("G01 fixture 已通关未满三星骑兵关仍预留且累计三星后释放")
+    void fixtureCavalryLookaheadUsesCumulativeThreeStarCompletion() {
+        G01ProductionReachabilityTest scenario = fixtureCavalryLookaheadScenario();
+        Account account = new Account(STRATEGIES.get(6), "fixture-lookahead-stars", "fixture-device");
+        Map<String, Integer> stars = new LinkedHashMap<>();
+        scenario.sevenDayStages().forEach(stage -> stars.put(stage.id(), 3));
+        stars.put("stage_03_04", 2);
+        stars.put("stage_03_07", 2);
+        fixtureCavalryLookaheadList(scenario, account, fixtureCavalryLookaheadRows(scenario, "stage_03_04", stars, Map.of()));
+        assertThat(scenario.reservesFrontierCavalry(account)).isTrue();
+        stars.put("stage_03_07", 3);
+        fixtureCavalryLookaheadList(scenario, account, fixtureCavalryLookaheadRows(scenario, "stage_03_04", stars, Map.of()));
+        assertThat(scenario.reservesFrontierCavalry(account)).isFalse();
+    }
+
+    @Test
+    @DisplayName("G01 fixture 当前或中间其他兵种限制与缺失进度阻止骑兵前瞻")
+    void fixtureCavalryLookaheadRespectsOtherRestrictionsAndMissingProgress() {
+        G01ProductionReachabilityTest scenario = fixtureCavalryLookaheadScenario();
+        Account account = new Account(STRATEGIES.get(6), "fixture-lookahead-restriction", "fixture-device");
+        fixtureCavalryLookaheadList(scenario, account, fixtureCavalryLookaheadRows(scenario, "stage_03_04", Map.of(),
+                Map.of("stage_03_04", StageUnitRule.RANGED_ONLY)));
+        assertThat(scenario.nextTrainingRestriction(account)).isEqualTo(StageUnitRule.RANGED_ONLY);
+        assertThat(scenario.reservesFrontierCavalry(account)).isFalse();
+        fixtureCavalryLookaheadList(scenario, account, fixtureCavalryLookaheadRows(scenario, "stage_03_04", Map.of(),
+                Map.of("stage_03_05", StageUnitRule.RANGED_ONLY)));
+        assertThat(scenario.reservesFrontierCavalry(account)).isFalse();
+        List<StageEntry> missing = fixtureCavalryLookaheadRows(scenario, "stage_03_04", Map.of(), Map.of()).stream()
+                .filter(row -> !row.stageId().equals("stage_03_05")).toList();
+        fixtureCavalryLookaheadList(scenario, account, missing);
+        assertThat(scenario.reservesFrontierCavalry(account)).isFalse();
+    }
+
+    @Test
+    @DisplayName("G01 fixture 03_04至03_06普通关保留34骑兵并在03_07合法部署")
+    void fixtureCavalryLookaheadPreservesCavalryAcrossTheObservedOrdinaryGap() {
+        G01ProductionReachabilityTest scenario = fixtureCavalryLookaheadScenario();
+        Account account = new Account(STRATEGIES.get(6), "fixture-lookahead-stage-sequence", "fixture-device");
+        account.marchHeroes = List.of("fixture-hero");
+        List<String> sequence = List.of("stage_03_04", "stage_03_05", "stage_03_06", "stage_03_07");
+        int[] frontier = {0};
+        org.mockito.Mockito.when(scenario.stages.list(account.uid)).thenAnswer(invocation ->
+                new com.ironoath.web.dto.generated.StageListResp(fixtureCavalryLookaheadRows(scenario,
+                        frontier[0] < sequence.size() ? sequence.get(frontier[0]) : null, Map.of(), Map.of()),
+                        100, scenario.clock.nowMillis()));
+        var hospital = new com.ironoath.web.dto.generated.HospitalView(800L, 0L, false, null, 0L, 6L, 3_000L);
+        org.mockito.Mockito.when(scenario.army.list(account.uid)).thenAnswer(invocation -> new ArmyListResp(
+                List.of(unitFixture("unit_infantry_t1", UnitType.INFANTRY, 1, 19L, 0L, 0L, true),
+                        unitFixture("unit_cavalry_t1", UnitType.CAVALRY, 1, 34L, 0L, 0L, true)),
+                400L, 53L, 0L, 0, 1, hospital, null, scenario.clock.nowMillis()));
+        List<String> challenged = new ArrayList<>();
+        List<List<StageUnit>> sent = new ArrayList<>();
+        org.mockito.Mockito.doAnswer(invocation -> {
+            challenged.add(invocation.<StageCfg>getArgument(1).id());
+            sent.add(new ArrayList<>(invocation.<List<StageUnit>>getArgument(2)));
+            frontier[0]++;
+            return true;
+        }).when(scenario).verifyStageChallenge(org.mockito.ArgumentMatchers.same(account),
+                org.mockito.ArgumentMatchers.any(StageCfg.class), org.mockito.ArgumentMatchers.anyList(),
+                org.mockito.ArgumentMatchers.any(ArmyListResp.class));
+
+        scenario.challengeStagesWithinBudget(account, START + 60_000L);
+
+        assertThat(challenged).containsExactlyElementsOf(sequence);
+        assertThat(sent).hasSize(4);
+        for (int slot = 0; slot < 3; slot++) {
+            assertThat(sent.get(slot)).containsExactly(new StageUnit("unit_infantry_t1", 19L));
+        }
+        assertThat(sent.get(3)).containsExactly(new StageUnit("unit_cavalry_t1", 34L));
+        assertThat(scenario.clock.nowMillis()).isEqualTo(START + 60_000L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 前瞻保留骑兵后不足20普通兵不打野")
+    void fixtureCavalryLookaheadRetainsCavalryFromOrdinaryHunting() {
+        G01ProductionReachabilityTest scenario = fixtureCavalryLookaheadScenario();
+        Account account = new Account(STRATEGIES.get(6), "fixture-lookahead-hunt", "fixture-device");
+        account.marchHeroes = List.of("fixture-hero");
+        fixtureCavalryLookaheadList(scenario, account,
+                fixtureCavalryLookaheadRows(scenario, "stage_03_04", Map.of(), Map.of()));
+        var hospital = new com.ironoath.web.dto.generated.HospitalView(800L, 0L, false, null, 0L, 6L, 3_000L);
+        org.mockito.Mockito.when(scenario.army.list(account.uid)).thenReturn(new ArmyListResp(
+                List.of(unitFixture("unit_infantry_t1", UnitType.INFANTRY, 1, 19L, 0L, 0L, true),
+                        unitFixture("unit_cavalry_t1", UnitType.CAVALRY, 1, 34L, 0L, 0L, true)),
+                400L, 53L, 0L, 0, 1, hospital, null, START));
+        assertThat(scenario.huntOnce(account, START + 60_000L)).isFalse();
+        org.mockito.Mockito.verifyNoInteractions(scenario.marchService);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 前瞻训练继续使用原目标真实费用容量与最后一次写预算")
+    void fixtureCavalryLookaheadTrainingKeepsExistingQuotaCostsAndCapacity() {
+        OfflineTrainingFixture fixture = fixtureOfflineTraining();
+        fixtureEnableCavalryLookaheadTraining(fixture);
+        fixture.perUnitSeconds = 1L;
+        fixture.state.deduct(OfflineTrainingFixture.UNIT, 55L);
+        fixture.state.admitWounded(Map.of("unit_cavalry_t1", 380L), 800L);
+        fixture.state.startTreatment(2L * DAY / 1_000L, Map.of(), fixture.scenario.clock.nowMillis());
+        fixture.account.trainingBatches = MAX_TRAIN_BATCHES_PER_SESSION - 1;
+
+        fixture.prepare(55_000L);
+
+        assertThat(fixture.requestCounts).containsExactly(40L);
+        assertThat(fixture.state.countOf("unit_cavalry_t1")).isEqualTo(40L);
+        assertThat(fixture.state.countOf(OfflineTrainingFixture.UNIT)).isEqualTo(20L);
+        assertThat(fixture.state.totalWounded()).isEqualTo(380L);
+        assertThat(fixture.account.trainingBatches).isEqualTo(MAX_TRAIN_BATCHES_PER_SESSION);
+        assertThat(fixture.state.totalTroops() + fixture.state.totalTraining()).isLessThanOrEqualTo(fixture.troopCap);
+        assertThat(fixture.balance("IRON")).isEqualTo(3_559L);
+        assertThat(fixture.balance("GRAIN")).isEqualTo(14_587L);
+    }
+
+    @Test
+    @DisplayName("G01 fixture 前瞻不突破原训练交互写次数余额和容量边界")
+    void fixtureCavalryLookaheadTrainingHonorsExistingHardBoundaries() {
+        OfflineTrainingFixture time = fixtureOfflineTraining();
+        fixtureEnableCavalryLookaheadTraining(time);
+        time.prepare(TRAIN_INTERACTION_MILLIS - 1L);
+        assertThat(time.requestCounts).isEmpty();
+
+        OfflineTrainingFixture writes = fixtureOfflineTraining();
+        fixtureEnableCavalryLookaheadTraining(writes);
+        writes.account.trainingBatches = MAX_TRAIN_BATCHES_PER_SESSION;
+        writes.prepare(60_000L);
+        assertThat(writes.requestCounts).isEmpty();
+
+        OfflineTrainingFixture iron = fixtureOfflineTraining();
+        fixtureEnableCavalryLookaheadTraining(iron);
+        iron.putBalance("IRON", 29L);
+        iron.prepare(60_000L);
+        assertThat(iron.requestCounts).isEmpty();
+        assertThat(iron.balance("IRON")).isEqualTo(29L);
+
+        OfflineTrainingFixture capacity = fixtureOfflineTraining();
+        fixtureEnableCavalryLookaheadTraining(capacity);
+        capacity.troopCap = 75L;
+        capacity.prepare(60_000L);
+        assertThat(capacity.requestCounts).isEmpty();
+    }
+
+    @Test
+    @DisplayName("G01 fixture 前瞻训练仍保留真实尚未支付的治疗铁")
+    void fixtureCavalryLookaheadTrainingKeepsOutstandingTreatmentIron() {
+        OfflineTrainingFixture fixture = fixtureOfflineTraining();
+        fixtureEnableCavalryLookaheadTraining(fixture);
+        fixture.state.admitWounded(Map.of(OfflineTrainingFixture.UNIT, 10L), 800L);
+        fixture.putBalance("IRON", 38L);
+        org.mockito.Mockito.when(fixture.scenario.army.treat(org.mockito.ArgumentMatchers.eq(fixture.account.uid),
+                org.mockito.ArgumentMatchers.any(TreatReq.class)))
+                .thenThrow(new BizException(ErrorCode.RESOURCE_NOT_ENOUGH, "actual 38 iron cannot fund 90 iron treatment"));
+
+        fixture.prepare(30_000L);
+
+        assertThat(fixture.requestCounts).isEmpty();
+        assertThat(fixture.balance("IRON")).isEqualTo(38L);
+    }
+
+    private G01ProductionReachabilityTest fixtureCavalryLookaheadScenario() {
+        G01ProductionReachabilityTest scenario = org.mockito.Mockito.spy(fixtureSchedulingScenario());
+        org.mockito.Mockito.doReturn(true).when(scenario).usesTreatmentAndCavalryReserve();
+        org.mockito.Mockito.doReturn(true).when(scenario).usesCavalryLookahead();
+        scenario.day = 7;
+        return scenario;
+    }
+
+    private void fixtureEnableCavalryLookaheadTraining(OfflineTrainingFixture fixture) {
+        org.mockito.Mockito.doReturn(true).when(fixture.scenario).usesTreatmentAndCavalryReserve();
+        org.mockito.Mockito.doReturn(true).when(fixture.scenario).usesCavalryLookahead();
+        fixture.cavalryFrontier = true;
+        fixtureCavalryLookaheadList(fixture.scenario, fixture.account,
+                fixtureCavalryLookaheadRows(fixture.scenario, "stage_03_04", Map.of(), Map.of()));
+    }
+
+    private List<StageEntry> fixtureCavalryLookaheadRows(G01ProductionReachabilityTest scenario, String frontier,
+            Map<String, Integer> progress, Map<String, StageUnitRule> restrictions) {
+        List<StageCfg> required = scenario.sevenDayStages();
+        int frontierIndex = frontier == null ? required.size() : required.stream().map(StageCfg::id).toList().indexOf(frontier);
+        assertThat(frontierIndex).isGreaterThanOrEqualTo(0);
+        List<StageEntry> rows = new ArrayList<>();
+        for (int index = 0; index < required.size(); index++) {
+            StageCfg stage = required.get(index);
+            int stars = progress.getOrDefault(stage.id(), index < frontierIndex ? 3 : 0);
+            StageUnitRule rule = restrictions.getOrDefault(stage.id(), StageUnitRule.valueOf(stage.unitRestriction().name()));
+            rows.add(new StageEntry(stage.id(), stage.chapterId(), stage.stageNo(), stage.name(),
+                    stage.staminaCost(), stage.roundLimit(),
+                    com.ironoath.web.dto.generated.UnitRestriction.valueOf(rule.name()),
+                    com.ironoath.web.dto.generated.BossMechanic.valueOf(stage.bossMechanic().name()),
+                    index <= frontierIndex || stars > 0, null, stars > 0,
+                    new com.ironoath.web.dto.generated.StageProgressView(stage.id(), stars, stars > 0,
+                            stars >= 2, stars >= 3, 0, 0, 0)));
+        }
+        return rows;
+    }
+
+    private void fixtureCavalryLookaheadList(G01ProductionReachabilityTest scenario, Account account, List<StageEntry> rows) {
+        org.mockito.Mockito.when(scenario.stages.list(account.uid)).thenAnswer(invocation ->
+                new com.ironoath.web.dto.generated.StageListResp(rows, 100, scenario.clock.nowMillis()));
+    }
+
     private void fixtureReserveFrontier(G01ProductionReachabilityTest scenario, Account account, String frontier) {
         List<StageEntry> entries = scenario.sevenDayStages().stream().map(stage -> new StageEntry(
                 stage.id(), stage.chapterId(), stage.stageNo(), stage.name(), stage.staminaCost(), stage.roundLimit(),
@@ -4553,15 +4825,35 @@ class G01ProductionReachabilityTest {
 
     private StageUnitRule nextTrainingRestriction(Account account) {
         if (day > 7) return StageUnitRule.NONE;
-        Set<String> required = new LinkedHashSet<>();
-        sevenDayStages().forEach(row -> required.add(row.id()));
-        List<StageEntry> unfinished = audit(account, "training:stage-frontier", () -> stages.list(account.uid))
-                .stages().stream().filter(row -> required.contains(row.stageId()) && row.unlocked()
+        List<StageCfg> required = sevenDayStages();
+        Set<String> requiredIds = new LinkedHashSet<>();
+        required.forEach(row -> requiredIds.add(row.id()));
+        List<StageEntry> listed = audit(account, "training:stage-frontier", () -> stages.list(account.uid)).stages();
+        List<StageEntry> unfinished = listed.stream()
+                .filter(row -> requiredIds.contains(row.stageId()) && row.unlocked()
                         && row.progress().stars() < 3).toList();
         if (unfinished.isEmpty()) return StageUnitRule.NONE;
         StageEntry frontier = unfinished.stream().filter(row -> !row.progress().cleared()).findFirst()
                 .orElse(unfinished.get(0));
-        return StageUnitRule.valueOf(frontier.unitRestriction().name());
+        StageUnitRule restriction = StageUnitRule.valueOf(frontier.unitRestriction().name());
+        if (!usesCavalryLookahead() || !treatmentAndCavalryReserveEnabled(account)
+                || restriction != StageUnitRule.NONE) return restriction;
+        Map<String, StageEntry> byId = new LinkedHashMap<>();
+        listed.forEach(row -> byId.put(row.stageId(), row));
+        int start = required.stream().map(StageCfg::id).toList().indexOf(frontier.stageId());
+        if (start < 0) return restriction;
+        // Only public configured stages and their real cumulative progress inform the policy.
+        // Locked future cavalry may reserve troops, but never becomes a challenge candidate here.
+        for (StageCfg stage : required.subList(start, Math.min(required.size(), start + CAVALRY_LOOKAHEAD_STAGE_COUNT))) {
+            if (!stage.chapterId().equals(frontier.chapterId())) break;
+            StageEntry row = byId.get(stage.id());
+            if (row == null) break;
+            if (row.progress().stars() >= 3) continue;
+            StageUnitRule futureRule = StageUnitRule.valueOf(row.unitRestriction().name());
+            if (futureRule == StageUnitRule.CAVALRY_ONLY) return futureRule;
+            if (futureRule != StageUnitRule.NONE) break;
+        }
+        return restriction;
     }
 
     private static long trainingQuota(List<UnitView> planned, long troopTarget) {
@@ -5012,6 +5304,12 @@ class G01ProductionReachabilityTest {
                         : fields("maxDraws", MAX_GACHA_DRAWS, "drawsPerSession", 1, "sources", "original three-draw strategy"),
                 "capabilities", capabilities(account));
         result.putAll(account.profile);
+        if (usesCavalryLookahead()) {
+            result.put("cavalryLookaheadPolicy", fields("windowStagesIncludingFrontier", CAVALRY_LOOKAHEAD_STAGE_COUNT,
+                    "sameChapterOnly", true, "stopsAtOtherUnfinishedRestriction", true,
+                    "completionBasis", "cumulative three stars",
+                    "basis", "existing training quotas and ordinary-battle reservation within the original budgets"));
+        }
         if (usesBoundedTreatmentIron()) {
             result.put("treatmentIronPolicy", fields("maxExtraShelfAttemptsPerAccount", 1,
                     "maxExtraBoxesPerAccount", 1, "purchaseAttempted", account.treatmentIronAttempted,

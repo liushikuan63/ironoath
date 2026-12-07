@@ -514,6 +514,16 @@ mvn -f server/pom.xml -pl game-web -am -Dtest=B09TechEarnedTreatmentIronOfflineT
 
 2026-12-07 本轮新增十项及全部一百零二项 fixture 均通过，错误及跳过为零。显式严格实验实际执行一项并在三十关累计三星目标处失败。第七日科技优先档通关二十六关，其中十三关累计三星，累计训练四百一十二兵、可用一百六十一、伤兵一百四十四、死亡一百零七、在训零，铁二百六十。当前预留仅看已解锁前沿，三个普通间隔关消耗了后续骑兵。后续策略须独立声明并重验原目标，原始证据与独审位于两台账 #2692。
 
+`B09TechEarnedTreatmentIronCavalryLookaheadSevenDayReachabilityIT` 独立启用 `tech-earned-treatment-iron-reserve-cavalry-lookahead4-seven-day-v1`。预留窗口覆盖同章当前前沿和后三关，遇其他未满三星的兵种限制即停止。未来锁定关只提供预留依据，挑战仍受生产解锁条件约束。原训练配额、真实资源扣费、治疗铁、七日会话预算及三十关累计三星判据继续生效。
+
+```bash
+source scripts/env.sh
+REVISION="$(git rev-parse HEAD)"
+mvn -f server/pom.xml -pl game-web -am -Dtest=B09TechEarnedTreatmentIronCavalryLookaheadSevenDayReachabilityIT -Dsurefire.failIfNoSpecifiedTests=false "-Dironoath.g01.revision=$REVISION" -Dironoath.g01.evidenceDir=D:/tmp/ironoath-b09-cavalry-lookahead-seven-day/timeline test
+```
+
+2026-12-07 四相实验的资格一项、新增十项及全部一百一十二项 fixture 均通过，错误和跳过为零。严格七日专项实际执行一项，在三十关累计三星目标处失败。科技优先档主城十级，累计训练四百一十六兵、可用七十六、伤兵一百九十七、死亡一百四十三、在训零，铁一百三十七。本次保留失败目标和原始时间线，后续策略须据实际兵力与挑战回执继续诊断。证据位于 `D:/tmp/ironoath-b09-lookahead-root-runprep-20261207-05/runs/root01` 及两台账 #2702。
+
 当前只配置Surefire，默认 `mvn test` 发现G01，`*IT`须显式指定，`mvn verify`也不会自动补跑。`surefire.failIfNoSpecifiedTests=false`服务于reactor前置模块，也可能掩盖拼错目标名，所以必须读取本次game-web中对应类的JUnit XML，确认tests大于0、skipped为0及`recordsReachabilityThroughProductionServicesWithoutGrantingFixtureAssets`实际存在，并核对本次revision、evidenceDir、父类与所选入口的源码SHA256清单及timeline的runId、配置指纹和连续事件数。读取旧报告或其他suite不算执行。普通门禁、G01观测、B09专项分别记录实际结果，专项未执行或失败都不能宣称七日目标通过。
 
 ## B09 离线量具的玩家准入边界
