@@ -9606,3 +9606,5 @@ TEST_EXIT=0
 | #2694 城市完整边界与两轮取消量具 | 本格verify-city-zoom-runtime及新增city-hud-edge-evidence、DEVELOPMENT和两台账原子提交；原相位及负控保留 | root离线合成38项全过，Node两文件syntax均0；四宽暂停缩放后真实恢复及升级取消，再独立循环直接取消PAUSED，两轮唯一请求且幂等键不同；实际输入与业务仍NO_RUN | D:/tmp/ironoath-hud-direct-paused-prep-20261207-04/root-helper-offline.actual.json；helper SHA80c4ae39eb525272f9cbce4f4816427e0d37514f684df3d7fa6f0e9f401b28cf | 原runner摘要只计首轮1次取消，directPausedCancel字段须独立读取。铭牌互遮为观察而非视觉通过；新Web及城市四宽五相实图待验，普通1倍和微信原生仍独立验收 |
 
 | #2695 科研队列显式保持单行 | 本格TechPanelView与既有TechPanelViewLayout及两台账原子提交 | runtime04第10相实际捕获wrap=true，新增断言有效RED为16总15过1红；局部false后16全过0跳过，headless及testcheck退出0 | D:/tmp/ironoath-tech-queue-nowrap-20261207-06；原04科研normal首红回执不改写 | 四相真实科研绘制、新Web和本批全门待验；不全局改capWidth。普通1倍长流程仍独立运行，原自然尝试预算保持 |
+
+| #2696 结算历史最好重复前缀修复 | 本格StagePanelView及既有Layout测试和两台账原子提交 | 实际attachChallenge新增3例先6总3过3红，修复后StagePanel和Layout合计35全过0跳过，headless及testcheck退出0 | D:/tmp/ironoath-stage-summary-copy-actual-20261207-06；原截图与外置候选来源保留 | 新Web真实结算截图待验，不把节点桩文字验收等同真实绘制；保持原自然尝试3次预算和严格七日目标边界 |

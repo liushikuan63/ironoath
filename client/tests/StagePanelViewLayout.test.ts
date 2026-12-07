@@ -11,7 +11,7 @@ import { buildStaminaBoard } from '../assets/scripts/game/stage/StaminaBoard'
 import { dialogLayout, dialogBodyFlow } from '../assets/scripts/game/ui/DialogLayout'
 import { PANEL_IRON_INSET } from '../assets/scripts/game/art/ArtFamilies'
 import * as uiTokens from '../assets/scripts/game/ui/UiTokens'
-import type { StageListResp } from '../assets/scripts/net/generated/StageProtocol'
+import type { ChallengeStageResp, StageListResp } from '../assets/scripts/net/generated/StageProtocol'
 
 class Vec3 { constructor(public x = 0, public y = 0, public z = 0) {} }
 class Vec2 { constructor(public x = 0, public y = 0) {} }
@@ -81,7 +81,7 @@ function exportsFor(name: string, bindings: Record<string, unknown>): Record<str
     Node, Component, Color, Graphics, Label, UITransform, Vec2, Vec3, Size, Sprite, Mask, ScrollView, ...bindings })
   return exports
 }
-interface Harness { node: Node; onLoad(): void; attach(data: StageListResp): void; showBlocked(text: string): void }
+interface Harness { node: Node; onLoad(): void; attach(data: StageListResp): void; attachChallenge(data: ChallengeStageResp): void; showBlocked(text: string): void }
 function setup(height: number): Harness {
   const view = { getVisibleSize: () => ({ width: 960, height }) }
   const art = (n: Node, _key: string, w: number, h: number): boolean => { n.getComponent(UITransform)!.setContentSize(w, h); return false }
@@ -124,5 +124,38 @@ for (const height of [360, 443.6018957345971, 640]) {
     assert.equal(find(stage.node, 'SummaryPanel')!.active, false)
     assert.ok(stage.node.children.some(n => n.name === 'StageRow' && n.active))
     assert.equal(stage.node.children.filter(n => n.getComponent(Label)?.string.includes('页')).map(n => n.getComponent(Label)!.string).join(','), pageBefore)
+  })
+}
+
+for (const result of [
+  { name: '失败零星', currentStars: 0, historyStars: 0, earned: 0, newBest: false,
+    firstLine: '0 星（历史最好） · 本次未得新星' },
+  { name: '历史三星后的低星结算', currentStars: 1, historyStars: 3, earned: 0, newBest: false,
+    firstLine: '3 星（历史最好） · 本次未得新星' },
+  { name: '刷新历史新纪录', currentStars: 3, historyStars: 3, earned: 1, newBest: true,
+    firstLine: '3 星（历史最好） · 本次新得 1 星' },
+]) {
+  test(`挑战结算首行只展示一次历史最好：${result.name}`, () => {
+    const stage = setup(640)
+    stage.attachChallenge({
+      reportId: 'fixture-stage-report',
+      stars: { cleared: result.currentStars > 0, noLoss: result.currentStars >= 2,
+        withinRounds: result.currentStars >= 3, total: result.currentStars },
+      starsEarned: result.earned,
+      newBest: result.newBest,
+      rewards: [], losses: [], staminaCost: 6,
+      staminaCharged: result.currentStars > 0 ? 6 : 0,
+      progress: { stageId: 'stage_0', stars: result.historyStars,
+        cleared: result.historyStars > 0, noLoss: result.historyStars >= 2,
+        withinRounds: result.historyStars >= 3,
+        bestRounds: result.historyStars > 0 ? 1 : 0,
+        clearedAt: result.historyStars > 0 ? 1 : 0, sweepCount: 0 },
+      serverNow: 1,
+    })
+    const summary = find(stage.node, 'SummaryText')!.getComponent(Label)!
+    assert.equal(find(stage.node, 'SummaryPanel')!.active, true, '真实结算摘要必须可见')
+    assert.equal(summary.string.split('\n')[0], result.firstLine)
+    assert.equal(summary.string.includes('★ 新纪录'), result.newBest)
+    assert.equal(summary.string.includes('本次未通关，体力已退回'), result.currentStars === 0)
   })
 }

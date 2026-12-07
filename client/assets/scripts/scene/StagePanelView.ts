@@ -227,7 +227,7 @@ export class StagePanelView extends Component {
   attachChallenge(resp: ChallengeStageResp): void {
     const summary = buildChallengeSummary(resp)
     const lines: string[] = [
-      `历史最好 ${summary.starsText} · ${summary.earnedText}`,
+      `${summary.starsText} · ${summary.earnedText}`,
       summary.conditionText,
       summary.staminaText,
     ]
