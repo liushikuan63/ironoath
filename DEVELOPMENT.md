@@ -598,3 +598,5 @@ mvn -f server/pom.xml -pl game-web -am -Dtest=B09TechEarnedTreatmentIronOfflineT
 探针先检查真实 `OfflineReport`。弹层激活时先保存截图，经引擎命中核验的真实 pointer 点击“知道了”，等待弹层关闭并保存 `offline-report-exit.actual.json`。随后通过礼包自己的 `close` 玩家出口关闭已出现的礼包，核对命中及隐藏状态，保存 `gift-popup-read.actual.json` 与 `gift-popup-exit.actual.json`。礼包关闭会恢复此前抑制的有效引导帧，因此全部弹层退出后再调用已有引导隐藏工具。最后保存 `armory-pointer.actual.json`，点击武将行入口并等待装备页实际激活，才记录入口通过。
 
 空装备账号的入口与空态可以单独验收。逐行对账、实际强化和灰键对照需要相应装备及资源状态，探针中的这些 SKIP 仍须列为未验证。同号自然取得装备、首次强化及精确扣费继续按各自真实回执验收。
+
+真实强化后，装备探针重新读取同号 `/equip/instances`，再等待唯一活动装备面板的同 UID 灰键移除生产强化回调，随后检查真实 pointer 与零新增强化请求。强化前的实例列表不能证明强化后的资格。单次补验允许客户端正常连接自有同号 `/ws`，需结合实际运行 JAR 的入站分派、绑定日志、前后装备及资源和持久账本核对业务变化。原失败回执及其规则更正依据分别保留。

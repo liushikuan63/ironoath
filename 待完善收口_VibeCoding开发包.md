@@ -9608,3 +9608,5 @@ TEST_EXIT=0
 | #2695 科研队列显式保持单行 | 本格TechPanelView与既有TechPanelViewLayout及两台账原子提交 | runtime04第10相实际捕获wrap=true，新增断言有效RED为16总15过1红；局部false后16全过0跳过，headless及testcheck退出0 | D:/tmp/ironoath-tech-queue-nowrap-20261207-06；原04科研normal首红回执不改写 | 四相真实科研绘制、新Web和本批全门待验；不全局改capWidth。普通1倍长流程仍独立运行，原自然尝试预算保持 |
 
 | #2696 结算历史最好重复前缀修复 | 本格StagePanelView及既有Layout测试和两台账原子提交 | 实际attachChallenge新增3例先6总3过3红，修复后StagePanel和Layout合计35全过0跳过，headless及testcheck退出0 | D:/tmp/ironoath-stage-summary-copy-actual-20261207-06；原截图与外置候选来源保留 | 新Web真实结算截图待验，不把节点桩文字验收等同真实绘制；保持原自然尝试3次预算和严格七日目标边界 |
+
+| #2697 装备灰键列表刷新及自然05单缺项后验收 | 本格verify-equip-runtime、DEVELOPMENT和两台账原子提交 | root离线14全过、syntax0、候选SHAa2d47b7f匹配。单次灰键原FAIL保留，独审PASS_INDEPENDENT_POST_AUDIT，pointer完整且生产handlerfalse、零强化、装备及队列不变、铁净扣0，10恶化反例全拒绝 | D:/tmp/ironoath-equip-refresh-actual-20261207-06；自然05supplement灰键audit SHA506499c2，root实看两种新SHA截图 | 原runner零WS限制过严，未改原claim及manifest及summary、未重跑。原自然attempt3总体PARTIAL不抹除，帧载荷及生产鉴权及微信原生仍未验；新量具下一runtime再验 |

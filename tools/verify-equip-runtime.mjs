@@ -27,7 +27,7 @@ import { clickNodeViaCocos } from './lib/cocos-click.mjs'
  *
  * <p>普通账号可经生产关卡的章节宝箱取得装备，首章通关奖励为竹符。
  * 真后端相需先完成合法通章，核对实际装备 uid、资源及强化资格。
- * 新号空库会保留强化相关 SKIP；仅有一件可强化装备时，仍缺同次列表中的灰键对照。
+ * 新号空库会保留强化相关 SKIP；真实强化后重读服务端实例，再寻找灰键对照。
  * 夹具提供一件可强化装备与一件满级装备，覆盖强化请求体、幂等键和灰键零请求。
  * fixture 结果与普通账号实际取装、强化结果分别记录，不能互相代替。
  */
@@ -385,11 +385,31 @@ if (forgeable === undefined) {
   await page.screenshot({ path: path.join(OUT, 'equip-forge-after.png') })
 }
 
-// 对照组：不能强化的那一件，点了必须**零请求**（灰键不吃触摸）
-const blocked = instancesList.find((item) => item.canForge === false)
+// 真实强化会改变等级、铁矿和资格，灰键对照必须使用强化后的服务端实例。
+// 桩模式保留同一份夹具，其强化请求体与灰键判据不变。
+const blockedInstances = STUB ? instancesList : (await fetchJson('/equip/instances', playerId)).instances
+const blocked = blockedInstances.find((item) => item.canForge === false)
 if (blocked === undefined) {
   skip('后端没有一件 canForge=false 的装备 ⇒ 灰键那条对照组未验证')
 } else {
+  if (!STUB) {
+    // 等真实视图完成刷新，避免把上一帧仍可强化的键当成灰键再提交一次。
+    await page.waitForFunction(uid => {
+      const cc = window.cc
+      const game = cc.director.getScene()?.getChildByName('Canvas')?.getChildByName('Game')
+      const panels = (game?.children ?? []).filter(node => node.name === 'equipPanel'
+        && node.activeInHierarchy && cc.isValid(node, true))
+      if (panels.length !== 1) return false
+      const matches = []
+      const walk = node => {
+        if (!node.activeInHierarchy || !cc.isValid(node, true)) return
+        if (node.name === 'forge-' + uid) matches.push(node)
+        for (const child of node.children) walk(child)
+      }
+      walk(panels[0])
+      return matches.length === 1 && !matches[0].hasEventListener('touch-end')
+    }, blocked.uid, { timeout: 5000 })
+  }
   const beforeBlocked = forgePosts.length
   const clickedBlocked = await clickForge(blocked.uid)
   await page.waitForTimeout(900)
