@@ -19,7 +19,7 @@ import type {
   CityHarvestLearningResp, CityCancelResp, CityCollectResp, CityListResp, SpeedUpSource,
 } from '../net/generated/CityProtocol'
 import { ChoiceOverlay } from './ChoiceOverlay'
-import { applyDialogButton, createDialogScroll, dialogContentRect, observeDialogSize, paintCompactDialogFrame } from './DialogStyle'
+import { DIALOG_SCRIM, applyDialogButton, createDialogScroll, dialogContentRect, fitExistingDialog, observeDialogSize, paintCompactDialogFrame } from './DialogStyle'
 import { dialogLayout } from '../game/ui/DialogLayout'
 import {
   applyAnyIconSprite, applyCommandButton, applyIconSprite, applySimpleSprite,
@@ -292,6 +292,7 @@ export class CityPanelView extends Component {
   private resourcesExpanded = true
   private resourceToggleLabel: Label | null = null
   private queueLabel: Label | null = null
+  private queueDetails: { node: Node; labels: readonly Label[]; layout: (reset?: boolean) => void } | null = null
   private readonly resourceLabels: Label[] = []
   private messageLabel: Label | null = null
 
@@ -313,6 +314,7 @@ export class CityPanelView extends Component {
   private harvestLearning: CityHarvestLearningResp | null = null
   private collectAllButton: Node | null = null
   private resourceTutor: Node | null = null
+  /** 沿用既有城内 Guide 抑制回调；多个本地详情打开时按可见并集通知。 */
   onResourceTutorialVisibility: ((visible: boolean) => void) | null = null
   onOpenHarvestQuest: (() => void) | null = null
 
@@ -338,7 +340,7 @@ export class CityPanelView extends Component {
     dialog.layer = this.node.layer; this.node.addChild(dialog); dialog.addComponent(UITransform)
     dialog.on('touch-start', () => {}, this)
     this.resourceTutor = dialog
-    this.onResourceTutorialVisibility?.(true)
+    this.publishCityModalVisibility()
     const title = this.addLabel(dialog, 'ResourceTutorialTitle', 0, 0, COLOR_COPPER_GOLD, 22)
     title.string = resource.name + ' · ' + (index + 1) + '/' + learning.resources.length
     const wrapped = createDialogScroll(dialog, 'ResourceTutorialViewport', 1, 1, 0, 0)
@@ -348,7 +350,7 @@ export class CityPanelView extends Component {
       : '本资源只需了解用途，不计入四种手动采集。') + '\n\n' + learning.unlockReason
     const close = () => {
       dialog.destroy(); if (this.resourceTutor === dialog) this.resourceTutor = null
-      this.onResourceTutorialVisibility?.(false)
+      this.publishCityModalVisibility()
     }
     const actions: Array<{ name: string; caption: string; enabled: boolean; action: () => void }> = [
       { name: 'ResourceTutorialPrev', caption: '上一种', enabled: index > 0, action: () => this.openResourceTutorial(index - 1) },
@@ -471,6 +473,7 @@ export class CityPanelView extends Component {
   private teardown(): void {
     this.buildPicker?.hide()
     this.buildPicker = null
+    this.closeQueueDetails()
     this.backgroundNode?.destroy()
     this.backgroundNode = null
     // 舞台是 Background 的子节点，随它一起销毁；这里只断引用，免得留着指已销毁的节点
@@ -527,7 +530,8 @@ export class CityPanelView extends Component {
   override onDestroy(): void {
     this.resourceTutor?.destroy()
     this.resourceTutor = null
-    this.onResourceTutorialVisibility?.(false)
+    this.closeQueueDetails()
+    this.publishCityModalVisibility()
     this.onResourceTutorialVisibility = null
     this.onOpenHarvestQuest = null
     this.gridTiles.length = 0
@@ -866,8 +870,12 @@ export class CityPanelView extends Component {
     this.headerLabel = this.addLabel(card, 'Header', textLeft, 0, COLOR_COPPER_GOLD, 22, true, titleCap)
     const headerY = top - HEADER_CONTROL_HEIGHT / 2
     this.headerLabel.node.setPosition(new Vec3(textLeft, headerY, 0))
-    this.queueLabel = this.addLabel(card, 'Queue', queueLeft, headerY, COLOR_TEXT, 16, true,
+    this.queueLabel = this.addLabel(card, 'Queue', queueLeft, headerY, COLOR_COPPER_GOLD, 16, true,
       Math.max(1, queueRight - queueLeft))
+    this.queueLabel.node.on('touch-start', (event?: EventTouch) => {
+      if (event !== undefined) event.propagationStopped = true
+      this.openQueueDetails()
+    }, this)
 
     // 三列两行给完整资源数字留宽，右边界仍在Guide左缘之前。
     const blockLeft = -this.contentWidth / 2 + this.safeInsets.left + 14
@@ -936,6 +944,78 @@ export class CityPanelView extends Component {
     this.resourceOverflowLabel.node.setPosition(new Vec3(messageLeft,
       -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT - 4 - overflowHeight / 2, 0))
     this.setResourcesExpanded(this.resourcesExpanded)
+  }
+
+  private publishCityModalVisibility(): void {
+    this.onResourceTutorialVisibility?.(this.resourceTutor !== null || this.queueDetails !== null)
+  }
+
+  private closeQueueDetails(): void {
+    const details = this.queueDetails
+    if (details === null) return
+    this.queueDetails = null
+    details.node.destroy()
+    this.publishCityModalVisibility()
+  }
+
+  /** 顶栏只放可辨读的占用摘要，完整服务端说明交给既有可滚动详情样式。 */
+  private openQueueDetails(): void {
+    const panel = this.panel, card = this.card
+    if (panel === null || this.resp === null || card === null || this.queueDetails !== null) return
+    this.buildPicker?.hide()
+    const dialog = new Node('QueueDetailsPanel')
+    dialog.layer = card.layer
+    card.addChild(dialog)
+    dialog.addComponent(UITransform).setContentSize(520, 360)
+    dialog.on('touch-start', (event?: EventTouch) => {
+      if (event !== undefined) event.propagationStopped = true
+    }, this)
+    const scrim = new Node('scrim')
+    scrim.layer = dialog.layer
+    dialog.addChild(scrim)
+    scrim.addComponent(UITransform).setContentSize(4000, 4000)
+    const mask = scrim.addComponent(Graphics)
+    mask.fillColor = DIALOG_SCRIM
+    mask.rect(-2000, -2000, 4000, 4000)
+    mask.fill()
+    scrim.on('touch-start', (event?: EventTouch) => {
+      if (event !== undefined) event.propagationStopped = true
+    }, this)
+    const title = this.addLabel(dialog, 'title', 0, 0, COLOR_COPPER_GOLD, 22)
+    title.string = '建造队列详情'
+    const labels = ['QueueStatus', 'QueueExpansion', 'QueueLimit', 'QueueUnplaced'].map(name => {
+      const label = this.addLabel(dialog, name, 0, 0, name === 'QueueUnplaced' ? COLOR_WARNING : COLOR_TEXT, 18)
+      label.horizontalAlign = Label.HorizontalAlign.LEFT
+      return label
+    })
+    const close = new Node('QueueDetailsClose')
+    close.layer = dialog.layer
+    dialog.addChild(close)
+    close.addComponent(UITransform)
+    applyDialogButton(close, true, 160, 36)
+    this.addLabel(close, 'Caption', 0, 0, COLOR_TEXT, 16).string = '返回城内'
+    close.on('touch-start', (event?: EventTouch) => {
+      if (event !== undefined) event.propagationStopped = true
+      this.closeQueueDetails()
+    }, this)
+    const layout = fitExistingDialog(dialog, dialog, [title.node, ...labels.map(label => label.node)],
+      [close], 'ui.panel.iron', 520, 360, { flow: true })
+    this.queueDetails = { node: dialog, labels, layout }
+    this.publishCityModalVisibility()
+    this.renderQueueDetails(buildCityGrid(panel.rows, panel.gridSize ?? CITY_GRID_FALLBACK_SIZE))
+  }
+
+  /** 后台刷新更新已打开的内容，继续保留同一弹窗与滚动位置。 */
+  private renderQueueDetails(grid: CityGrid): void {
+    const details = this.queueDetails, panel = this.panel, resp = this.resp
+    if (details === null || panel === null || resp === null) return
+    const texts = [panel.queueText, panel.queueExpandText ?? '', `总上限 ${resp.queues.max} 条`,
+      grid.unplaced.length === 0 ? '' : `${grid.unplaced.length} 栋坐标异常`]
+    details.labels.forEach((label, index) => {
+      label.string = texts[index] ?? ''
+      label.node.active = label.string.length > 0
+    })
+    details.layout(false)
   }
 
   /** 按钮留在标题行的既有净区，与队列、Guide 和资源读数分别占槽。 */
@@ -1394,17 +1474,18 @@ export class CityPanelView extends Component {
     this.selectedId = selected?.id ?? null
 
     const placedCount = grid.cells.reduce((count, cell) => count + (cell === null ? 0 : 1), 0)
-    const unplacedText = grid.unplaced.length === 0 ? '' : ` · ${grid.unplaced.length} 栋坐标异常`
     if (this.headerLabel !== null) {
       this.headerLabel.string = panel.collectHint ?? `内城 · 建筑 ${placedCount}/${gridSize * gridSize}`
       this.headerLabel.color = panel.collectHint === null ? COLOR_COPPER_GOLD : COLOR_GOOD
     }
     if (this.queueLabel !== null) {
-      const queue = panel.queueExpandText === null
-        ? panel.queueText
-        : `${panel.queueText} · ${panel.queueExpandText}`
-      this.queueLabel.string = `${queue}${unplacedText}`
+      // 直接消费结构化队列数值，不从完整中文说明中反解数字。
+      const queues = this.resp?.queues
+      const queue = queues === undefined ? panel.queueText : `队列${queues.used}/${queues.available}`
+      this.queueLabel.string = `${queue} ${grid.unplaced.length === 0 ? '详情' : '异常'}`
+      this.queueLabel.color = grid.unplaced.length === 0 ? COLOR_COPPER_GOLD : COLOR_WARNING
     }
+    this.renderQueueDetails(grid)
     panel.resourceLines.forEach((line, index) => {
       const label = this.resourceLabels[index]
       if (label !== undefined) {

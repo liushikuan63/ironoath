@@ -14,18 +14,21 @@ import type { CityHarvestLearningResp, CityListResp } from '../assets/scripts/ne
 import type { GuideStepView } from '../assets/scripts/net/generated/GuideProtocol'
 import { PANEL_FRAME_BAND, buildingArtFootRatio } from '../assets/scripts/game/art/ArtFamilies'
 import { guideBubbleLayout } from '../assets/scripts/game/ui/GuideLayout'
+import { dialogLayout } from '../assets/scripts/game/ui/DialogLayout'
 
 class Vec3 { constructor(public x = 0, public y = 0, public z = 0) {} }
 class Size { constructor(public width: number, public height: number) {} }
+class Vec2 { constructor(public x = 0, public y = 0) {} }
 class UITransform {
   width = 0; height = 0; anchorX = .5; anchorY = .5
   setContentSize(size: Size | number, height?: number): void { this.width = typeof size === 'number' ? size : size.width; this.height = typeof size === 'number' ? height! : size.height }
   setAnchorPoint(x: number, y: number): void { this.anchorX = x; this.anchorY = y }
 }
 class Label {
-  static Overflow = { NONE: 0, SHRINK: 2 }; static HorizontalAlign = { CENTER: 1, LEFT: 0 }; static VerticalAlign = { CENTER: 1 }
+  static Overflow = { NONE: 0, SHRINK: 2, RESIZE_HEIGHT: 3 }; static HorizontalAlign = { CENTER: 1, LEFT: 0 }; static VerticalAlign = { CENTER: 1, TOP: 0 }
   node!: Node; string = ''; fontSize = 0; lineHeight = 40; color: unknown; enableWrapText = true
   overflow = 0; horizontalAlign = 0; verticalAlign = 0
+  updateRenderData(): void {}
 }
 class Graphics {
   fillColor: unknown; strokeColor: unknown; lineWidth = 0
@@ -54,8 +57,48 @@ class Node {
   getChildByName(name: string): Node | null { return this.children.find(node => node.name === name) ?? null }
   on(type: string, handler: (event?: unknown) => void): void { this.events.set(type, handler) }
   off(type: string): void { this.events.delete(type) }
+  removeFromParent(): void {
+    const parent = this.parent
+    if (parent !== null) parent.children.splice(parent.children.indexOf(this), 1)
+    this.parent = null
+  }
+  destroy(): boolean {
+    this.children.slice().forEach(child => child.destroy())
+    this.events.clear(); resizeObservers.delete(this); this.removeFromParent()
+    this.active = false
+    return true
+  }
   hasEventListener(type: string): boolean { return this.events.has(type) }
   emit(type: string, event?: unknown): void { this.events.get(type)?.(event) }
+}
+const resizeObservers = new Map<Node, () => void>()
+const dialogFits = new Map<Node, { body: readonly Node[]; footer: readonly Node[]; key: string; flow: boolean; layouts: number }>()
+function dialogStubs(height: number): Record<string, unknown> {
+  return {
+    DIALOG_SCRIM: new Color(), dialogLayout,
+    dialogContentRect: () => ({ x: -480, y: -height / 2, width: 960, height }),
+    observeDialogSize: (node: Node, layout: () => void) => { resizeObservers.set(node, layout) },
+    paintCompactDialogFrame: () => {},
+    applyDialogButton: (node: Node, _enabled: boolean, width: number, h: number) => {
+      node.getComponent(UITransform)!.setContentSize(width, h)
+    },
+    createDialogScroll: (parent: Node, name: string) => {
+      const node = new Node(name), content = new Node('content')
+      parent.addChild(node); node.addChild(content)
+      node.addComponent(UITransform); content.addComponent(UITransform)
+      return { node, content, scroll: { getScrollOffset: () => ({ x: 0, y: 0 }), scrollToOffset: () => {} } }
+    },
+    // This stub checks scene wiring and lifecycle, and does not claim real layout or drawing.
+    // Shared dialog geometry is additionally checked by DialogLayout.test.ts.
+    fitExistingDialog: (parent: Node, _card: Node, body: readonly Node[], footer: readonly Node[], key: string,
+                        _width: number, _height: number, options: { flow?: boolean }) => {
+      const fit = { body, footer, key, flow: options.flow === true, layouts: 0 }
+      dialogFits.set(parent, fit)
+      const layout = () => { fit.layouts++ }
+      resizeObservers.set(parent, layout)
+      return layout
+    },
+  }
 }
 class Component { node = new Node('city'); isValid = true }
 class Color { constructor(..._values: number[]) {} }
@@ -73,6 +116,10 @@ interface CityHarness {
   zoom: number; focusX: number; focusY: number; resourcesExpanded: boolean
   viewAdjusted: boolean; gridTiles: Array<{ node: Node; icon: Node; plate: anchors.ProjectedPlate }>
   buildPicker: Picker; selectionBar: Node; selectedTitle: Label; selectedStatus: Label
+  queueDetails: { node: Node; labels: readonly Label[] } | null
+  resourceTutor: Node | null
+  onResourceTutorialVisibility: ((visible: boolean) => void) | null
+  teardown(): void; onDestroy(): void
   onUpgrade: ((id: string, x?: number, y?: number) => void) | null
   onCollect: ((id: string | null) => void) | null
   onStamina: (() => void) | null
@@ -100,7 +147,7 @@ function exportsFor(file: string, values: Record<string, unknown>, transformSour
   const stripped = ts.createPrinter().printFile(ts.factory.updateSourceFile(ast, ast.statements.filter(s => !ts.isImportDeclaration(s))))
   const code = ts.transpileModule(stripped, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, experimentalDecorators: true } }).outputText
   const exports: Record<string, unknown> = {}
-  runInNewContext(code + (file === 'CityPanelView' ? '\nexports.buildingIconSize = buildingIconSize; exports.nameplateBaseScale = NAMEPLATE_BASE_SCALE;' : ''), { exports, _decorator: { ccclass: () => (klass: unknown) => klass }, Node, Component, Color, Vec3, Size, UITransform, Label, Graphics, Sprite, NodePool, ...values })
+  runInNewContext(code + (file === 'CityPanelView' ? '\nexports.buildingIconSize = buildingIconSize; exports.nameplateBaseScale = NAMEPLATE_BASE_SCALE;' : ''), { exports, _decorator: { ccclass: () => (klass: unknown) => klass }, Node, Component, Color, Vec2, Vec3, Size, UITransform, Label, Graphics, Sprite, NodePool, ...values })
   return exports
 }
 function response(): CityListResp {
@@ -111,11 +158,11 @@ function response(): CityListResp {
     // 网格边长由服务端下发（city_rule.city_rule_grid_size）⇒ 夹具必须带它。
     gridSize: 6, serverNow: 1000 }
 }
-function setup(height = 443.6018957345971, themed = true): { city: CityHarness; commands: string[]; view: { getVisibleSize(): { width: number; height: number } }; buildingSize(id: string, width: number, height: number): number } {
+function setup(height = 443.6018957345971, themed = true, transformSource?: (source: string) => string): { city: CityHarness; commands: string[]; view: { getVisibleSize(): { width: number; height: number } }; buildingSize(id: string, width: number, height: number): number } {
   const commands: string[] = [], view = { getVisibleSize: () => ({ width: 960, height }) }
   const font = exportsFor('UiFont', {})
   const applyCommandButton = (node: Node): boolean => { commands.push(node.name); return themed }
-  const sceneExports = exportsFor('CityPanelView', { ...anchors, PANEL_FRAME_BAND, buildingArtFootRatio, CITY_GRID_FALLBACK_SIZE, buildCityGrid, buildCityPanel, buildBuildChoices, guideBubbleLayout, ...font, view, sys: { now: () => 1000 }, applyCommandButton })
+  const sceneExports = exportsFor('CityPanelView', { ...anchors, PANEL_FRAME_BAND, buildingArtFootRatio, CITY_GRID_FALLBACK_SIZE, buildCityGrid, buildCityPanel, buildBuildChoices, guideBubbleLayout, ...font, ...dialogStubs(height), view, sys: { now: () => 1000 }, applyCommandButton }, transformSource)
   const City = sceneExports['CityPanelView'] as new () => CityHarness
   const city = new City(); city.contentWidth = 960; city.contentHeight = height; city.card = city.node
   // R8 actual logical viewport/capsule/insets, rather than a zero-inset screen.
@@ -733,4 +780,206 @@ test('资源与回主堡两个入口在长短横屏标题净区内，不压标�
     }
     assert.equal(overlaps(own(buttons[0]!), own(buttons[1]!)), false)
   }
+})
+
+
+function queueEntry(city: CityHarness): Node {
+  const queue = city.node.getChildByName('Queue')
+  assert.ok(queue)
+  return queue
+}
+function openQueue(city: CityHarness): NonNullable<CityHarness['queueDetails']> {
+  const queue = queueEntry(city), touch = { propagationStopped: false }
+  assert.equal(queue.hasEventListener('touch-start'), true, '队列摘要必须有真实查看入口')
+  queue.emit('touch-start', touch)
+  assert.equal(touch.propagationStopped, true, '查看队列不得透传给城景')
+  assert.ok(city.queueDetails, '点摘要后必须建立队列详情')
+  return city.queueDetails
+}
+function teachResource(city: CityHarness): Node {
+  city.attachHarvestLearning({ resources: [{ type: 'WOOD', name: '木材', description: '服务端资源说明',
+    manualRequired: true, manuallyCollected: false, collectableBuildingId: 'bld_main_city' }],
+    collectAllUnlocked: false, unlockReason: '先完成手动采集', requiredMainLevel: 5, serverNow: 1000 })
+  city.openResourceTutorial()
+  assert.ok(city.resourceTutor)
+  return city.resourceTutor
+}
+function closeQueue(city: CityHarness): void {
+  const details = city.queueDetails
+  assert.ok(details)
+  const close = details.node.getChildByName('QueueDetailsClose')
+  assert.ok(close)
+  const touch = { propagationStopped: false }
+  close.emit('touch-start', touch)
+  assert.equal(touch.propagationStopped, true)
+  assert.equal(city.queueDetails, null)
+}
+
+test('队列摘要在四档逻辑高度保留原字号与槽位，完整说明由可点击详情承接', () => {
+  for (const height of [443.6018957345971, 540, 600, 640]) {
+    const { city } = setup(height), queue = queueEntry(city), label = queue.getComponent(Label)!
+    assert.equal(label.string, '队列0/2 详情')
+    assert.equal(label.fontSize, 16)
+    const box = own(queue), header = own(city.node.getChildByName('Header')!)
+    assert.equal((box.top + box.bottom) / 2, (header.top + header.bottom) / 2)
+    assert.equal(overlaps(box, header), false)
+    for (const name of ['ResourcePlate', 'ResourceToggleButton', 'ReturnMainCityButton']) {
+      assert.equal(overlaps(box, own(city.node.getChildByName(name)!)), false)
+    }
+    const top = height / 2 - city.safeInsets.top
+    const bottom = -height / 2 + city.safeInsets.bottom + 76
+    const guide = guideBubbleLayout({ x: -480 + city.safeInsets.left, y: bottom,
+      width: 960 - city.safeInsets.left - city.safeInsets.right, height: top - bottom },
+      960, height, 'city', { width: 420, height: 150, margin: 24, buttonWidth: 150 })
+    assert.ok(box.right <= guide.x - guide.width / 2 - 8)
+    const details = openQueue(city), fit = dialogFits.get(details.node)
+    assert.deepEqual(Array.from(details.labels, item => item.string),
+      ['建造队列 0/2', '可开启第 3 条队列（上限 3）', '总上限 3 条', ''])
+    assert.ok(fit)
+    assert.equal(fit.key, 'ui.panel.iron')
+    assert.equal(fit.flow, true, '详情通过共用正文流排保留滚动可达性')
+    assert.equal(fit.footer.length, 1)
+    assert.equal(details.node.getChildByName('scrim')!.hasEventListener('touch-start'), true)
+    closeQueue(city)
+  }
+})
+
+test('队列详情从结构化服务器数值取新数据，保留下一条、上限与完整未落位警示', () => {
+  const { city } = setup(600)
+  city.resp = { ...response(), queues: { used: 7, available: 9, max: 12 }, buildings: [
+    ...response().buildings, { ...response().buildings[0]!, id: 'unplaced1', gridX: 99 },
+  ] }
+  city.panel = buildCityPanel(city.resp, 0, 1000)
+  city.render()
+  assert.equal(queueEntry(city).getComponent(Label)!.string, '队列7/9 异常')
+  const details = openQueue(city)
+  assert.deepEqual(Array.from(details.labels, label => label.string),
+    ['建造队列 7/9', '可开启第 10 条队列（上限 12）', '总上限 12 条', '1 栋坐标异常'])
+  const callbacks: boolean[] = []
+  city.onResourceTutorialVisibility = visible => callbacks.push(visible)
+  city.resp = { ...city.resp, queues: { used: 4, available: 4, max: 4 }, buildings: [
+    ...city.resp.buildings, { ...response().buildings[0]!, id: 'unplaced2', gridY: -1 },
+  ] }
+  city.panel = buildCityPanel(city.resp, 0, 1000)
+  city.render()
+  assert.equal(city.queueDetails?.node, details.node, '后台刷新应更新当前详情')
+  assert.equal(queueEntry(city).getComponent(Label)!.string, '队列4/4 异常')
+  assert.deepEqual(Array.from(details.labels, label => label.string),
+    ['建造队列 4/4', '', '总上限 4 条', '2 栋坐标异常'])
+  assert.equal(details.labels[1]!.node.active, false)
+  assert.ok(dialogFits.get(details.node)!.layouts >= 2)
+  assert.deepEqual(callbacks, [], '刷新不得先关闭再重开模态')
+  closeQueue(city)
+  const reopened = openQueue(city)
+  assert.equal(reopened.labels[2]!.string, '总上限 4 条')
+})
+
+test('资源教学和队列详情可见性按并集汇报，任一关闭都不提前恢复Guide', () => {
+  for (const first of ['queue', 'resource'] as const) {
+    for (const closeFirst of ['queue', 'resource'] as const) {
+      const { city } = setup(600), visible: boolean[] = []
+      city.onResourceTutorialVisibility = value => visible.push(value)
+      let tutor: Node
+      if (first === 'queue') { openQueue(city); tutor = teachResource(city) }
+      else { tutor = teachResource(city); openQueue(city) }
+      assert.equal(visible.at(-1), true)
+      if (closeFirst === 'queue') {
+        closeQueue(city)
+        assert.equal(visible.at(-1), true, '资源教学仍打开时Guide应继续受抑制')
+        tutor.getChildByName('ResourceTutorialClose')!.emit('touch-end')
+      } else {
+        tutor.getChildByName('ResourceTutorialClose')!.emit('touch-end')
+        assert.equal(visible.at(-1), true, '队列详情仍打开时Guide应继续受抑制')
+        closeQueue(city)
+      }
+      assert.equal(visible.at(-1), false)
+      assert.equal(city.resourceTutor, null)
+      assert.equal(city.queueDetails, null)
+    }
+  }
+})
+
+test('队列详情重复打开不叠监听，关闭、resize teardown与dispose均释放自有模态', () => {
+  for (const finish of ['close', 'resize', 'dispose'] as const) {
+    const { city } = setup(600), visible: boolean[] = []
+    city.onResourceTutorialVisibility = value => visible.push(value)
+    const details = openQueue(city)
+    queueEntry(city).emit('touch-start')
+    assert.equal(city.queueDetails?.node, details.node)
+    assert.equal(visible.filter(Boolean).length, 1)
+    assert.equal(resizeObservers.has(details.node), true)
+    const close = details.node.getChildByName('QueueDetailsClose')!
+    if (finish === 'close') closeQueue(city)
+    if (finish === 'resize') city.teardown()
+    if (finish === 'dispose') city.onDestroy()
+    assert.equal(city.queueDetails, null)
+    assert.equal(resizeObservers.has(details.node), false)
+    assert.equal(close.hasEventListener('touch-start'), false)
+    assert.equal(details.node.active, false)
+    assert.equal(visible.at(-1), false)
+  }
+})
+
+test('摘要不解析展示文案且零队列仍为服务端的0/0，满额详情始终保留总上限0', () => {
+  const { city } = setup(600)
+  city.resp = { ...response(), queues: { used: 0, available: 0, max: 0 } }
+  city.panel = { ...buildCityPanel(city.resp, 0, 1000), queueText: '本地化后的完整占用说明' }
+  city.render()
+  assert.equal(queueEntry(city).getComponent(Label)!.string, '队列0/0 详情')
+  const details = openQueue(city)
+  assert.equal(details.labels[0]!.string, '本地化后的完整占用说明')
+  assert.equal(details.labels[1]!.node.active, false)
+  assert.equal(details.labels[2]!.string, '总上限 0 条')
+  assert.equal(details.labels[3]!.node.active, false)
+})
+
+test('resize只清理Card内队列详情，独立资源教学继续抑制Guide，dispose随后全部释放', () => {
+  const { city } = setup(600), visible: boolean[] = []
+  // Production keeps Card and the independent resource tutorial as siblings.
+  // The ordinary event harness puts Card at the root, so model this ownership explicitly here.
+  city.card = new Node('ResizeCard')
+  city.node.addChild(city.card)
+  city.onResourceTutorialVisibility = value => visible.push(value)
+  const details = openQueue(city), tutor = teachResource(city)
+  city.teardown()
+  assert.equal(city.queueDetails, null)
+  assert.equal(resizeObservers.has(details.node), false)
+  assert.equal(city.resourceTutor, tutor)
+  assert.equal(tutor.active, true)
+  assert.equal(visible.at(-1), true)
+  city.onDestroy()
+  assert.equal(city.resourceTutor, null)
+  assert.equal(tutor.active, false)
+  assert.equal(resizeObservers.has(tutor), false)
+  assert.equal(visible.at(-1), false)
+  assert.equal(city.onResourceTutorialVisibility, null)
+})
+
+test('负控：丢队列扩展说明、丢上限、漏刷新或提前恢复Guide均被同一断言拒绝', () => {
+  for (const mutation of [
+    { before: "panel.queueExpandText ?? ''", after: "''", index: 1, expected: '可开启第 3 条队列（上限 3）' },
+    { before: '`总上限 ${resp.queues.max} 条`', after: "''", index: 2, expected: '总上限 3 条' },
+  ]) {
+    const { city } = setup(600, true, source => replaceExactlyOnce(source,
+      mutation.before, mutation.after, 'queue detail information'))
+    const details = openQueue(city)
+    assert.throws(() => assert.equal(details.labels[mutation.index]!.string, mutation.expected),
+      { code: 'ERR_ASSERTION' })
+  }
+  const { city: stale } = setup(600, true, source => replaceExactlyOnce(source,
+    '    this.renderQueueDetails(grid)\n', '', 'open queue refresh'))
+  const details = openQueue(stale)
+  stale.resp = { ...response(), queues: { used: 4, available: 4, max: 4 } }
+  stale.panel = buildCityPanel(stale.resp, 0, 1000)
+  stale.render()
+  assert.throws(() => assert.equal(details.labels[2]!.string, '总上限 4 条'), { code: 'ERR_ASSERTION' })
+  const { city: early } = setup(600, true, source => replaceExactlyOnce(source,
+    'this.resourceTutor !== null || this.queueDetails !== null', 'this.resourceTutor !== null',
+    'city modal visibility union'))
+  const visible: boolean[] = []
+  early.onResourceTutorialVisibility = value => visible.push(value)
+  openQueue(early)
+  const tutor = teachResource(early)
+  tutor.getChildByName('ResourceTutorialClose')!.emit('touch-end')
+  assert.throws(() => assert.equal(visible.at(-1), true), { code: 'ERR_ASSERTION' })
 })
