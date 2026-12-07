@@ -19,6 +19,7 @@ import { startPreviewServer } from './lib/preview-server.mjs'
 import { hideGuideOverlay } from './lib/guide-overlay.mjs'
 import { clickNodeViaCocos, resolveCocosClickPoint } from './lib/cocos-click.mjs'
 import { observeNameplateIntersections, runCityHudEdgeMatrix } from './lib/city-hud-edge-evidence.mjs'
+import { runCityQueueMatrix } from './lib/city-queue-runtime-evidence.mjs'
 
 const ROOT = 'client/build/web-mobile'
 const BACKEND = process.env.BACKEND_ORIGIN ?? 'http://localhost:8080'
@@ -1317,6 +1318,9 @@ const hudEdgeEvidence = await runCityHudEdgeMatrix({ page, backend: BACKEND, pla
   openCity, readView, report, captureScreenshot, out: OUT, zoomDefault: ZOOM_DEFAULT, zoomStep: ZOOM_STEP,
   resolveCocosClickPoint, clickNodeViaCocos, defaultHudFailures })
 
+const queueDetailsEvidence = await runCityQueueMatrix({ page, openCity, report, captureScreenshot, out: OUT,
+  resolveCocosClickPoint, clickNodeViaCocos, playerId: init.data.playerId })
+
 report('同号重入至少一次实际关闭离线汇总并记录真实命中与关闭状态', modalExitEvidence.some(item => item.beforeVisible
   && item.dismissOfflineReport && item.point?.clicked === true && item.point.verified === true && item.afterVisible === false))
 report('每次要求关闭的离线汇总均真实退出后才验城景输入', modalExitEvidence.every(item => !item.dismissOfflineReport
@@ -1324,7 +1328,7 @@ report('每次要求关闭的离线汇总均真实退出后才验城景输入', 
 writeFileSync(path.join(OUT, 'city-nameplate-follow.json'), JSON.stringify({
   backend: BACKEND, deviceId, expectedBuildings: EXPECT_BUILDINGS, initial: first,
   hudEvidence, resourceControlEvidence, modalExitEvidence, buildCancelEvidence, samePageResizeEvidence, captionEvidence, followEvidence, viewportEvidence,
-  hudEdgeEvidence, nameplateOverlapEvidence, errors,
+  hudEdgeEvidence, queueDetailsEvidence, nameplateOverlapEvidence, errors,
 }, null, 2))
 
 await browser.close()
