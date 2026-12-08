@@ -131,7 +131,7 @@ interface CityHarness {
   onCollect: ((id: string | null) => void) | null
   onStamina: (() => void) | null
   attachHarvestLearning(resp: CityHarvestLearningResp): void
-  openResourceTutorial(): void
+  openResourceTutorial(): void; showBlocked(message: string): void
   buildActionBar(parent: Node): void; renderSelection(row: BuildingRow | null): void
   buildCard(): void; buildGrid(): void
   renderGrid(grid: CityGrid): void; render(): void; paintTile(): void; syncPreviews(): void
@@ -194,12 +194,16 @@ function setup(height = 443.6018957345971, themed = true, transformSource?: (sou
   return { city, commands, view, buildingSize: sceneExports.buildingIconSize as (id: string, width: number, height: number) => number }
 }
 function setupPainter(height = 600, transformSource?: (source: string) => string,
-                      safeInsets = { left: 53.4597156398104, right: 53.4597156398104, top: 58.0473933649289, bottom: 23.8862559241706 }): PainterCity {
+                      safeInsets = { left: 53.4597156398104, right: 53.4597156398104, top: 58.0473933649289, bottom: 23.8862559241706 },
+                      reference = false): PainterCity {
   const font = exportsFor('UiFont', {})
   const sceneExports = exportsFor('CityPanelView', {
     ...anchors, PANEL_FRAME_BAND, buildingArtFootRatio, CITY_GRID_FALLBACK_SIZE,
     buildCityGrid, buildCityPanel, buildBuildChoices, guideBubbleLayout, ...font,
     view: { getVisibleSize: () => ({ width: 960, height }) }, sys: { now: () => 1000 },
+    viewportSafeInsets: () => safeInsets, ChoiceOverlay: Picker,
+    artFrame: () => ({ originalSize: { width: 1536, height: 1024 } }),
+    applySimpleSprite: (_node: Node, key: string) => key === 'city.scene.reference',
     applyCommandButton: () => true, buildingArtKey: () => 'fixture-art',
     applyAnyIconSprite: (node: Node, _key: string, width: number, height: number) => {
       node.getComponent(UITransform)!.setContentSize(new Size(width, height)); return true
@@ -212,7 +216,7 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
   city.resp = { ...response(), buildings: [] }
   city.panel = buildCityPanel(city.resp, 0, 1000); city.selectedId = null; city.viewAdjusted = true
   city.syncPreviews = () => {}
-  city.gridTiles = anchors.projectSceneLayout(960, height, 0).plates.map(plate => {
+  const tiles = (plates: readonly anchors.ProjectedPlate[]) => plates.map(plate => {
     const node = new Node('Grid-' + (plate.gridY * 6 + plate.gridX))
     const graphics = node.addComponent(Graphics)
     const icon = new Node('BuildingIcon'); icon.addComponent(UITransform).setContentSize(new Size(48, 48))
@@ -232,10 +236,76 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
     nameLabel.node.addComponent(UITransform).setContentSize(new Size(54, 27))
     return { node, icon, plate, graphics, labelAnchor, nameplate, nameplateGraphics, levelLabel, nameLabel }
   })
-  city.buildGrid = () => {}
-  city.buildPicker = new Picker(); city.buildCard(); city.render()
+  if (reference) {
+    const terrain = city as unknown as TerrainCity
+    city.buildGrid = () => { city.gridTiles = tiles(terrain.sceneLayout.plates) }
+    terrain.setup(960, height)
+  } else {
+    city.gridTiles = tiles(anchors.projectSceneLayout(960, height, 0).plates)
+    city.buildGrid = () => {}
+    city.buildPicker = new Picker(); city.buildCard()
+  }
+  city.render()
   return city
 }
+
+test('生产setup到cover格位和render默认主堡须与实际Guide保持12px净区', () => {
+  for (const height of [360, 600, 640, 960]) {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true) as unknown as PainterCity & TerrainCity
+    city.resp = response(); city.panel = buildCityPanel(city.resp, 0, 1000)
+    city.viewAdjusted = false; city.render()
+    assert.equal(city.sceneLayout.scale, Math.max(960 / 1000, height / 625))
+    const tile = city.gridTiles.find(tile => tile.plate.gridX === 3 && tile.plate.gridY === 3)!
+    const size = tile.icon.getComponent(UITransform)!.height, ratio = buildingArtFootRatio('main_city')
+    const footX = tile.plate.x * city.zoom + city.stage.position.x
+    const footY = tile.plate.y * city.zoom + city.stage.position.y
+    const guide = city.defaultGuideLayout()
+    const gap = Math.max(guide.x - guide.width / 2 - (footX + size * city.zoom / 2),
+      footX - size * city.zoom / 2 - (guide.x + guide.width / 2),
+      guide.y - guide.height / 2 - (footY + size * (1 - ratio) * city.zoom),
+      footY - size * ratio * city.zoom - (guide.y + guide.height / 2))
+    console.log(JSON.stringify({ scope: 'production cover setup/render headless fixture', height,
+      size, footX, footY, stage: city.stage.position, guide, gap }))
+    assert.ok(gap >= 12 - 1e-7, `生产cover默认主堡在${height}高被Guide覆盖，gap=${gap}`)
+  }
+})
+
+test('生产cover下320/360高默认主城铭牌、资源反馈与操作栏互不遮挡', () => {
+  const scenarios = [[320, hud320Insets[0]!], [320, hud320Insets[1]!], [360, hud320Insets[1]!]] as const
+  for (const [height, safe] of scenarios) {
+    const city = setupPainter(height, undefined, safe, true) as PainterCity & TerrainCity
+    city.resp = response()
+    city.panel = { ...buildCityPanel(city.resp, 0, 1000), resourceLines: sevenResourceLines() }
+    city.selectedId = 'bld_main_city'
+    city.viewAdjusted = false
+    city.render()
+    city.showBlocked('资源不足')
+
+    const tile = city.gridTiles.find(tile => tile.plate.gridX === 3 && tile.plate.gridY === 3)!
+    assert.ok(tile.labelAnchor.activeInHierarchy)
+    assert.equal(tile.nameLabel.string, '主城')
+    const caption = projectedNameplate(city, tile)
+    const message = city.card.getChildByName('Message')!
+    const overflow = city.card.getChildByName('ResourceOverflow')!
+    assert.equal(message.getComponent(Label)!.string, '资源不足')
+    assert.equal(overflow.getComponent(Label)!.string, '另有 1 项资源未显示')
+    const visibleActions = city.selectionBar.children.filter(node => node.name.startsWith('Detail') && node.activeInHierarchy)
+    assert.ok(visibleActions.some(node => node.name === 'DetailUpgradeButton'))
+    const status = [city.selectedTitle, city.selectedStatus]
+    assert.ok(status.every(label => label.node.activeInHierarchy && label.string.length > 0))
+
+    for (const node of [message, overflow]) {
+      const box = own(node)
+      const scenario = height + ' high, safeTop ' + safe.top
+      assert.ok(box.right - box.left >= 120, node.name + ' text too narrow at ' + scenario)
+      assert.ok(box.bottom >= -height / 2 + safe.bottom + 76, node.name + ' overlaps navigation at ' + scenario)
+      assert.equal(overlaps(box, caption), false, node.name + ' overlaps main nameplate at ' + scenario)
+      for (const other of [...status.map(label => label.node), ...visibleActions, node === message ? overflow : message]) {
+        assert.equal(overlaps(box, own(other)), false, node.name + ' overlaps ' + other.name + ' at ' + scenario)
+      }
+    }
+  }
+})
 
 function terrainCity(frameAvailable: boolean, imageApplied: boolean): TerrainCity {
   const values = exportsFor('CityPanelView', {
@@ -1153,7 +1223,7 @@ test('资源教学入口避开Guide及其余控件，点击仍开五按钮教学
     for (const node of city.node.children.filter(node => ['Header', 'Queue', 'ResourceToggleButton',
       'ReturnMainCityButton', 'ResourcePlate', 'SelectionBar', 'TechOpenButton', 'Message',
       'ResourceOverflow', 'ZoomInButton', 'ZoomOutButton'].includes(node.name))) {
-      assert.equal(overlaps(box, own(node)), false, '教学入口压住 ' + node.name)
+      assert.equal(overlaps(box, own(node)), false, '教学入口压住 ' + node.name + JSON.stringify({ height, box, other: own(node) }))
     }
     const visible: boolean[] = []
     city.onResourceTutorialVisibility = value => visible.push(value)
@@ -1233,13 +1303,18 @@ test('320/360/600及中间高度的教学入口避开缩放、队列、Guide和�
   }
 })
 
+function sevenResourceLines(): CityData['resourceLines'] {
+  return Array.from({ length: 7 }, (_, index) => ({ text: '服务端资源 ' + index, type: 'WOOD' }))
+}
+
 test('320/360/600与安全区下Guide、资源提示、三个入口及潜在操作槽使用同一投影且互不相挡', () => {
   for (const height of [320, 330, 340, 350, 360, 400, 443.6018957345971, 600]) {
     for (const safe of hud320Insets) {
       const { city } = setup(height, true, undefined, safe)
-      city.panel = { ...city.panel, resourceLines: Array.from({ length: 7 }, (_, index) => ({
-        text: '服务端资源 ' + index, type: 'WOOD' as const })) }; city.render()
-      city.node.getChildByName('Message')!.getComponent(Label)!.string = '服务端操作反馈'
+      city.panel = { ...city.panel, resourceLines: sevenResourceLines() }
+      city.render()
+      city.showBlocked('资源不足')
+      assert.equal(city.node.getChildByName('Message')!.getComponent(Label)!.string, '资源不足')
       const Guide = exportsFor('GuideView', { guideBubbleLayout, applySlicedSprite: () => false,
         DIALOG_SCRIM: new Color() })['GuideView'] as new () => {
         node: Node; bubble: Node; openPanelKey: () => string
@@ -1270,14 +1345,16 @@ test('320/360/600与安全区下Guide、资源提示、三个入口及潜在操�
           const exclusive = [previous.name, node.name].sort().join(',')
           if (['DetailCollectButton,DetailUpgradeButton', 'DetailPauseButton,DetailResumeButton'].includes(exclusive)) continue
           assert.equal(overlaps(box, own(previous)), false,
-            `${node.name} overlaps ${previous.name} at ${height} ${JSON.stringify(safe)}`)
+            `${node.name} overlaps ${previous.name} at ${height} ${JSON.stringify({safe, box, other: own(previous), guide: expected, controls: controls.map(control => [control.name, own(control)])})}`)
         }
       }
       assert.equal(city.node.getChildByName('ResourceOverflow')!.getComponent(Label)!.string, '另有 1 项资源未显示')
       const message = own(city.node.getChildByName('Message')!)
-      assert.ok(message.right - message.left >= 120, '正常320/360/600净区仍有完整消息槽')
+      assert.ok(message.right - message.left >= 120,
+        '消息保留可读宽度 ' + JSON.stringify({ height, safe, message, guide: expected, controls: controls.map(control => [control.name, own(control)]) }))
       const overflow = own(city.node.getChildByName('ResourceOverflow')!)
-      assert.ok(overflow.right - overflow.left >= 120, '第七项资源提示保留可读的自身盒')
+      assert.ok(overflow.right - overflow.left >= 120,
+        '第七项资源提示保留可读的自身盒 ' + JSON.stringify({ height, safe, overflow, message }))
       for (const name of ['TechOpenButton', 'CollectAllButton']) {
         const label = city.node.getChildByName(name)!.getChildByName('Caption')!.getComponent(Label)!
         assert.equal(label.fontSize, 15, name + '保留原目标字号')
@@ -1295,7 +1372,7 @@ test('消息净宽正值、零与负值保留至少1px且中心不会反向越�
         // 注入净区边界，保留生产夹取、anchor与定位。改变safe right会同时改变Guide宽度，不能充当固定净宽反例。
         const { city } = setup(height, true, source => replaceExactlyOnce(source,
           'const messageWidth = Math.max(1, messageRight - messageLeft)',
-          `messageRight = messageLeft + ${netWidth}\n    const messageWidth = Math.max(1, messageRight - messageLeft)`, 'fixed message net width'), safe)
+          `const messageWidth = Math.max(1, ${netWidth})`, 'fixed message net width'), safe)
         const message = own(city.node.getChildByName('Message')!)
         assert.equal(message.right - message.left, Math.max(1, netWidth))
         assert.equal(message.left, initial.left, '净宽夹取后仍从消息左边界排版')
@@ -1358,8 +1435,8 @@ test('Queue移至Game后onDisable仍释放自有模态和Guide抑制，延迟销
 
 test('教学压缩放、Card内Queue层序和仅依赖destroy停用均由同一断言拒绝', () => {
   const { city: oldTeaching } = setup(320, true, source => replaceExactlyOnce(source,
-    '    const teachingLeft = this.layoutHarvestButton(card)\n',
-    '    this.collectAllButton!.setPosition(new Vec3(this.card!.getChildByName("ZoomInButton")!.position.x, this.card!.getChildByName("ZoomInButton")!.position.y, 0))\n    const teachingLeft = this.collectAllButton!.position.x - 66\n', 'teaching overlaps zoom'), hud320Insets[0])
+    '    this.layoutHarvestButton(card)\n',
+    '    this.collectAllButton!.setPosition(new Vec3(this.card!.getChildByName("ZoomInButton")!.position.x, this.card!.getChildByName("ZoomInButton")!.position.y, 0))\n', 'teaching overlaps zoom'), hud320Insets[0])
   assert.throws(() => assertTeachingHudClear(oldTeaching), /教学入口压住 Zoom(?:In|Out)Button/)
   const { city: oldLayer } = setup(360, true, source => replaceExactlyOnce(source,
     '    ;(this.node.parent ?? this.node).addChild(dialog)\n',

@@ -936,26 +936,79 @@ export class CityPanelView extends Component {
     for (const { label, row } of labels) {
       label.node.setPosition(new Vec3(label.node.position.x, blockTop - rowInset - rowHeight / 2 - row * rowStep, 0))
     }
-    const teachingLeft = this.layoutHarvestButton(card)
-    // 消息起点让开默认主堡铭牌；低可用高度时沿资源板右缘取净区。
-    const messageY = -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT + 26
-    const messageLeft = guide.inlinePosition ? blockLeft + blockWidth + 8
-      : NAMEPLATE_WIDTH * CITY_ZOOM_DEFAULT / 2 + 12
-    // 只消费与消息同行的真实遮挡，教学入口移到下排后不再压缩消息净宽。
-    const teaching = this.collectAllButton!, teachingBox = teaching.getComponent(UITransform)!
-    const teachingTop = teaching.position.y + teachingBox.height / 2
-    const teachingBottom = teaching.position.y - teachingBox.height / 2
-    let messageRight = this.contentWidth / 2 - this.safeInsets.right - 12
-    if (messageY + oneLineFloorHeight() / 2 > guide.y - guide.height / 2
-        && messageY - oneLineFloorHeight() / 2 < guide.y + guide.height / 2) {
-      messageRight = Math.min(messageRight, guide.x - guide.width / 2 - 8)
+    this.layoutHarvestButton(card)
+    const navTop = -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT
+    const messageHeight = oneLineFloorHeight()
+    // 紧凑引导下方按实际 Guide 排消息，并至少留在导航上方。
+    let messageY = guide.inlinePosition
+      ? Math.max(navTop, guide.y - guide.height / 2 - 8 - messageHeight) + messageHeight / 2
+      : navTop + ACTION_HEIGHT + 26
+    const messageStart = guide.inlinePosition ? blockLeft : NAMEPLATE_WIDTH * CITY_ZOOM_DEFAULT / 2 + 12
+    // 消息用实际的 HUD 盒分出横向净区，包含所有可能出现的动作。
+    type MessageRect = { left: number; right: number; bottom: number; top: number }
+    const rect = (node: Node): MessageRect => {
+      const box = node.getComponent(UITransform)!
+      let x = node.position.x, y = node.position.y
+      for (let parent = node.parent; parent !== null && parent !== card; parent = parent.parent) {
+        x += parent.position.x; y += parent.position.y
+      }
+      return { left: x - box.anchorX * box.width, right: x + (1 - box.anchorX) * box.width,
+        bottom: y - box.anchorY * box.height, top: y + (1 - box.anchorY) * box.height }
     }
-    if (messageY + oneLineFloorHeight() / 2 > teachingBottom
-        && messageY - oneLineFloorHeight() / 2 < teachingTop) messageRight = Math.min(messageRight, teachingLeft - 8)
+    const messageLeftBound = Math.max(-this.contentWidth / 2 + this.safeInsets.left, messageStart)
+    const messageRightBound = this.contentWidth / 2 - this.safeInsets.right - 12
+    // 只把会挡住玩家文字的 HUD 自身盒列为障碍。CardFrame/TopShade/场景节点是绘制底层，
+    // 它们覆盖整屏但不占用消息的可读净区；若把它们算进来会让窄屏退回 1px 伪槽。
+    const messageHudNames = new Set(['Header', 'Queue', 'ResourceToggleButton', 'ReturnMainCityButton',
+      'ResourcePlate', 'CollectAllButton', 'TechOpenButton', 'ZoomInButton', 'ZoomOutButton'])
+    const hudBoxes = [
+      ...card.children.filter(node => messageHudNames.has(node.name)),
+      ...(this.selectionBar?.children ?? []).filter(node => node.name.startsWith('Detail')
+        || ['SelectedTitle', 'SelectedStatus'].includes(node.name)),
+    ].map(rect)
+    hudBoxes.push({ left: guide.x - guide.width / 2, right: guide.x + guide.width / 2,
+      bottom: guide.y - guide.height / 2, top: guide.y + guide.height / 2 })
+    const clearSlot = (y: number, height: number, left: number, right: number): { left: number; right: number } => {
+      const cuts = hudBoxes.filter(box => box.top > y - height / 2 - 4 && box.bottom < y + height / 2 + 4)
+        .map(box => ({ left: Math.max(left, box.left - 8), right: Math.min(right, box.right + 8) }))
+        .filter(box => box.left < box.right).sort((a, b) => a.left - b.left)
+      const segments: Array<{ left: number; right: number }> = []
+      let from = left
+      for (const cut of cuts) {
+        if (cut.left > from) segments.push({ left: from, right: cut.left })
+        from = Math.max(from, cut.right)
+      }
+      if (from < right) segments.push({ left: from, right })
+      return segments.sort((a, b) => (b.right - b.left) - (a.right - a.left))[0]
+        ?? { left, right: left }
+    }
+    const messageSlotAt = (y: number): { left: number; right: number } => {
+      if (!guide.inlinePosition) return clearSlot(y, messageHeight, messageLeftBound, messageRightBound)
+      // 默认镜头将主城置于中间，紧凑消息从两侧选净槽。左侧还要留出铭牌的状态点。
+      const captionScale = NAMEPLATE_BASE_SCALE * CITY_ZOOM_DEFAULT
+      const captionHalfWidth = NAMEPLATE_WIDTH / 2 * captionScale
+      const leftSlot = clearSlot(y, messageHeight, messageLeftBound, -captionHalfWidth - 8 * captionScale - 8)
+      const rightSlot = clearSlot(y, messageHeight, captionHalfWidth + 8, messageRightBound)
+      return leftSlot.right - leftSlot.left >= rightSlot.right - rightSlot.left ? leftSlot : rightSlot
+    }
+    const inlineRowTop = this.selectionBar!.position.y - 4
+    let messageSlot = messageSlotAt(messageY)
+    if (guide.inlinePosition && messageSlot.right - messageSlot.left < 120) {
+      // 引导行在中间高度可能跨入上排入口，动作栏下排仍有独立的可读槽。
+      const actionY = inlineRowTop - messageHeight / 2
+      const actionSlot = messageSlotAt(actionY)
+      if (actionSlot.right - actionSlot.left > messageSlot.right - messageSlot.left) {
+        messageSlot = actionSlot
+        messageY = actionY
+      }
+    }
+    const messageLeft = messageSlot.left
+    const messageRight = messageSlot.right
     const messageWidth = Math.max(1, messageRight - messageLeft)
     this.messageLabel = this.addLabel(card, 'Message', messageLeft + messageWidth / 2,
       messageY,
       COLOR_WARNING, 15, false, messageWidth)
+    hudBoxes.push(rect(this.messageLabel.node))
     // 多余资源提示复用详情上排的空位，不占恢复字号后的资源板或操作入口。
     const zoom = card.getChildByName('ZoomInButton')
     const zoomBox = zoom?.getComponent(UITransform)
@@ -970,10 +1023,25 @@ export class CityPanelView extends Component {
     this.resourceOverflowLabel = this.addLabel(card, 'ResourceOverflow', overflowLeft, 0,
       COLOR_TEXT_DIM, 12, true, Math.max(1, overflowRight - overflowLeft))
     const overflowHeight = this.resourceOverflowLabel.node.getComponent(UITransform)!.height
-    const overflowY = guide.inlinePosition
-      ? this.selectionBar!.position.y - 4 - overflowHeight / 2
-      : -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT - 4 - overflowHeight / 2
-    this.resourceOverflowLabel.node.setPosition(new Vec3(overflowLeft, overflowY, 0))
+    let overflowY = guide.inlinePosition
+      ? inlineRowTop - overflowHeight / 2
+      : messageY - messageHeight / 2 - 4 - overflowHeight / 2
+    // 消息只会占用与其高度区间相交的行。动作栏不够显示整句时，在资源板和引导之间另找一行。
+    let overflowSlot = clearSlot(overflowY, overflowHeight, overflowLeft, overflowRight)
+    if (guide.inlinePosition && overflowSlot.right - overflowSlot.left < 120) {
+      const resourceY = blockTop - blockHeight / 2
+      if (resourceY - overflowHeight / 2 >= navTop) {
+        const resourceSlot = clearSlot(resourceY, overflowHeight,
+          blockLeft + blockWidth + 8, guide.x - guide.width / 2 - 8)
+        if (resourceSlot.right - resourceSlot.left > overflowSlot.right - overflowSlot.left) {
+          overflowSlot = resourceSlot
+          overflowY = resourceY
+        }
+      }
+    }
+    this.resourceOverflowLabel.node.getComponent(UITransform)!.setContentSize(
+      new Size(Math.max(1, overflowSlot.right - overflowSlot.left), overflowHeight))
+    this.resourceOverflowLabel.node.setPosition(new Vec3(overflowSlot.left, overflowY, 0))
     this.setResourcesExpanded(this.resourcesExpanded)
   }
 
@@ -1862,7 +1930,8 @@ export class CityPanelView extends Component {
       const high = message.position.y + (1 - messageBox.anchorY) * messageBox.height
       if (body.left < right + LANDMARK_HUD_GAP && body.right > left - LANDMARK_HUD_GAP && body.top > low - LANDMARK_HUD_GAP
           && body.bottom < high + LANDMARK_HUD_GAP) {
-        preferredSize = Math.min(preferredSize, Math.max(1, 2 * (left - centerX - LANDMARK_HUD_GAP) / zoom))
+        const distance = Math.max(left - centerX, centerX - right) - LANDMARK_HUD_GAP
+        preferredSize = Math.min(preferredSize, Math.max(1, 2 * distance / zoom))
         framing = fit()
       }
     }
