@@ -204,6 +204,23 @@ const ZOOM_BUTTON_HEIGHT = 34
 
 type RowAction = 'build' | 'upgrade' | 'speedAd' | 'speedGold' | 'collect' | 'pause' | 'resume' | 'cancel'
 
+interface HudBounds {
+  left: number
+  right: number
+  bottom: number
+  top: number
+}
+
+/** 铭牌保护区包含左侧暂停点和下方进度条。 */
+function projectNameplateBounds(x: number, y: number, zoom: number, stageX: number, stageY: number): HudBounds {
+  return {
+    left: (x - 56 * NAMEPLATE_BASE_SCALE) * zoom + stageX,
+    right: (x + 48 * NAMEPLATE_BASE_SCALE) * zoom + stageX,
+    bottom: (y + (NAMEPLATE_Y - 15) * NAMEPLATE_BASE_SCALE) * zoom + stageY,
+    top: (y + (NAMEPLATE_Y + 13.5) * NAMEPLATE_BASE_SCALE) * zoom + stageY,
+  }
+}
+
 interface GridTileRefs {
   readonly node: Node
   readonly graphics: Graphics
@@ -280,6 +297,9 @@ export class CityPanelView extends Component {
   private queueDetails: { node: Node; labels: readonly Label[]; layout: (reset?: boolean) => void } | null = null
   private readonly resourceLabels: Label[] = []
   private messageLabel: Label | null = null
+  private messageFramingBounds: HudBounds | null = null
+  private layoutFeedbackForNameplate: ((caption: HudBounds | null, showMessage: boolean, showOverflow: boolean) => void) | null = null
+  private mainNameplate: Node | null = null
 
   private readonly gridTiles: GridTileRefs[] = []
   private readonly previewNodes = new Map<string, Node>()
@@ -309,7 +329,8 @@ export class CityPanelView extends Component {
     const button = this.collectAllButton
     if (button !== null) {
       button.getChildByName('Caption')!.getComponent(Label)!.string = resp.collectAllUnlocked ? '一键收割' : '资源教学'
-      applyCommandButton(button, 'normal', 132, 34)
+      const box = button.getComponent(UITransform)!
+      applyCommandButton(button, 'normal', box.width, box.height)
     }
     if (!unlockedBefore && resp.collectAllUnlocked) this.showMessage(resp.unlockReason, COLOR_GOOD)
     this.renderSelection(this.panel?.rows.find(row => row.id === this.selectedId) ?? null)
@@ -477,6 +498,9 @@ export class CityPanelView extends Component {
     this.headerLabel = null
     this.queueLabel = null
     this.messageLabel = null
+    this.messageFramingBounds = null
+    this.layoutFeedbackForNameplate = null
+    this.mainNameplate = null
     this.selectedTitle = null
     this.selectedStatus = null
     this.selectionBar = null
@@ -776,6 +800,22 @@ export class CityPanelView extends Component {
     const x = Math.max(-maxX, Math.min(maxX, -this.focusX * this.zoom))
     const y = Math.max(-maxY, Math.min(maxY, -this.focusY * this.zoom))
     stage.setPosition(new Vec3(x, y, 0))
+    this.refreshFeedbackLayout()
+  }
+
+  private refreshFeedbackLayout(): void {
+    const showMessage = !!this.messageLabel?.string
+    const showOverflow = this.resourcesExpanded && !!this.resourceOverflowLabel?.string
+    if (!showMessage && !showOverflow) {
+      this.layoutFeedbackForNameplate?.(null, false, false)
+      return
+    }
+    const anchor = this.mainNameplate
+    const stage = this.stage
+    const caption = anchor?.active && stage !== null
+      ? projectNameplateBounds(anchor.position.x, anchor.position.y, this.zoom, stage.position.x, stage.position.y)
+      : null
+    this.layoutFeedbackForNameplate?.(caption, showMessage, showOverflow)
   }
 
   /** 右下角两颗缩放键。滚轮只在 Web 上有、捏合在真机上容易和拖动打架，键是那条兜底路径。 */
@@ -937,112 +977,181 @@ export class CityPanelView extends Component {
       label.node.setPosition(new Vec3(label.node.position.x, blockTop - rowInset - rowHeight / 2 - row * rowStep, 0))
     }
     this.layoutHarvestButton(card)
+    this.buildFeedback(card, plate, guide)
+    this.setResourcesExpanded(this.resourcesExpanded)
+  }
+
+  private buildFeedback(card: Node, plate: Node, guide: ReturnType<typeof guideBubbleLayout>): void {
+    const plateBox = plate.getComponent(UITransform)!
+    const blockLeft = plate.position.x - plateBox.width / 2
+    const blockRight = plate.position.x + plateBox.width / 2
     const navTop = -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT
-    const messageHeight = oneLineFloorHeight()
-    // 紧凑引导下方按实际 Guide 排消息，并至少留在导航上方。
-    let messageY = guide.inlinePosition
-      ? Math.max(navTop, guide.y - guide.height / 2 - 8 - messageHeight) + messageHeight / 2
+    const lineHeight = oneLineFloorHeight()
+    const minimumWidth = 120
+    const rowY = guide.inlinePosition
+      ? Math.max(navTop, guide.y - guide.height / 2 - 8 - lineHeight) + lineHeight / 2
       : navTop + ACTION_HEIGHT + 26
     const messageStart = guide.inlinePosition ? blockLeft : NAMEPLATE_WIDTH * CITY_ZOOM_DEFAULT / 2 + 12
-    // 消息用实际的 HUD 盒分出横向净区，包含所有可能出现的动作。
-    type MessageRect = { left: number; right: number; bottom: number; top: number }
-    const rect = (node: Node): MessageRect => {
+    const messageLeft = Math.max(-this.contentWidth / 2 + this.safeInsets.left, messageStart)
+    const messageRight = this.contentWidth / 2 - this.safeInsets.right - 12
+    const inlineShelfY = this.selectionBar!.position.y - 4 - lineHeight / 2
+
+    const rect = (node: Node): HudBounds => {
       const box = node.getComponent(UITransform)!
       let x = node.position.x, y = node.position.y
       for (let parent = node.parent; parent !== null && parent !== card; parent = parent.parent) {
         x += parent.position.x; y += parent.position.y
       }
-      return { left: x - box.anchorX * box.width, right: x + (1 - box.anchorX) * box.width,
-        bottom: y - box.anchorY * box.height, top: y + (1 - box.anchorY) * box.height }
+      return {
+        left: x - box.anchorX * box.width, right: x + (1 - box.anchorX) * box.width,
+        bottom: y - box.anchorY * box.height, top: y + (1 - box.anchorY) * box.height,
+      }
     }
-    const messageLeftBound = Math.max(-this.contentWidth / 2 + this.safeInsets.left, messageStart)
-    const messageRightBound = this.contentWidth / 2 - this.safeInsets.right - 12
-    // 只把会挡住玩家文字的 HUD 自身盒列为障碍。CardFrame/TopShade/场景节点是绘制底层，
-    // 它们覆盖整屏但不占用消息的可读净区；若把它们算进来会让窄屏退回 1px 伪槽。
-    const messageHudNames = new Set(['Header', 'Queue', 'ResourceToggleButton', 'ReturnMainCityButton',
+    // 场景与底板只负责绘制。交互槽按可能出现的动作预留，切换建筑时文字也能保持可读。
+    const names = new Set(['Header', 'Queue', 'ResourceToggleButton', 'ReturnMainCityButton',
       'ResourcePlate', 'CollectAllButton', 'TechOpenButton', 'ZoomInButton', 'ZoomOutButton'])
     const hudBoxes = [
-      ...card.children.filter(node => messageHudNames.has(node.name)),
-      ...(this.selectionBar?.children ?? []).filter(node => node.name.startsWith('Detail')
-        || ['SelectedTitle', 'SelectedStatus'].includes(node.name)),
+      ...card.children.filter(node => names.has(node.name)),
+      ...this.selectionBar!.children.filter(node => node.name.startsWith('Detail')),
     ].map(rect)
-    hudBoxes.push({ left: guide.x - guide.width / 2, right: guide.x + guide.width / 2,
-      bottom: guide.y - guide.height / 2, top: guide.y + guide.height / 2 })
-    const clearSlot = (y: number, height: number, left: number, right: number): { left: number; right: number } => {
-      const cuts = hudBoxes.filter(box => box.top > y - height / 2 - 4 && box.bottom < y + height / 2 + 4)
+    hudBoxes.push({
+      left: guide.x - guide.width / 2, right: guide.x + guide.width / 2,
+      bottom: guide.y - guide.height / 2, top: guide.y + guide.height / 2,
+    })
+
+    const title = this.selectedTitle!
+    const status = this.selectedStatus!
+    const titleBox = rect(title.node)
+    const statusBox = rect(status.node)
+    const compactTitle = { ...titleBox, bottom: titleBox.top - title.lineHeight - 1 }
+    const compactStatusTop = compactTitle.bottom - 4
+    const compactStatus = { ...statusBox, top: compactStatusTop, bottom: compactStatusTop - status.lineHeight - 1 }
+    const fullHud = [...hudBoxes, titleBox, statusBox]
+    const compactHud = [...hudBoxes, compactTitle, compactStatus]
+
+    const width = (box: HudBounds): number => box.right - box.left
+    const conflicts = (slot: HudBounds, obstacle: HudBounds): boolean =>
+      slot.left < obstacle.right + 8 && slot.right > obstacle.left - 8
+      && slot.bottom < obstacle.top + 4 && slot.top > obstacle.bottom - 4
+    const slotsAt = (y: number, left: number, right: number, obstacles: readonly HudBounds[],
+                     height = lineHeight): HudBounds[] => {
+      const bottom = y - height / 2, top = y + height / 2
+      const cuts = obstacles.filter(box => box.top > bottom - 4 && box.bottom < top + 4)
         .map(box => ({ left: Math.max(left, box.left - 8), right: Math.min(right, box.right + 8) }))
         .filter(box => box.left < box.right).sort((a, b) => a.left - b.left)
-      const segments: Array<{ left: number; right: number }> = []
+      const slots: HudBounds[] = []
       let from = left
       for (const cut of cuts) {
-        if (cut.left > from) segments.push({ left: from, right: cut.left })
+        if (cut.left > from) slots.push({ left: from, right: cut.left, bottom, top })
         from = Math.max(from, cut.right)
       }
-      if (from < right) segments.push({ left: from, right })
-      return segments.sort((a, b) => (b.right - b.left) - (a.right - a.left))[0]
-        ?? { left, right: left }
+      if (right > from) slots.push({ left: from, right, bottom, top })
+      return slots
     }
-    const messageSlotAt = (y: number): { left: number; right: number } => {
-      if (!guide.inlinePosition) return clearSlot(y, messageHeight, messageLeftBound, messageRightBound)
-      // 默认镜头将主城置于中间，紧凑消息从两侧选净槽。左侧还要留出铭牌的状态点。
+    const slotAt = (y: number, left: number, right: number, obstacles: readonly HudBounds[]): HudBounds =>
+      slotsAt(y, left, right, obstacles).sort((a, b) => width(b) - width(a))[0]
+      ?? { left, right: left, bottom: y - lineHeight / 2, top: y + lineHeight / 2 }
+    const messageAt = (y: number, obstacles: readonly HudBounds[], reserveDefaultCaption: boolean): HudBounds => {
+      if (!reserveDefaultCaption || !guide.inlinePosition) return slotAt(y, messageLeft, messageRight, obstacles)
       const captionScale = NAMEPLATE_BASE_SCALE * CITY_ZOOM_DEFAULT
       const captionHalfWidth = NAMEPLATE_WIDTH / 2 * captionScale
-      const leftSlot = clearSlot(y, messageHeight, messageLeftBound, -captionHalfWidth - 8 * captionScale - 8)
-      const rightSlot = clearSlot(y, messageHeight, captionHalfWidth + 8, messageRightBound)
-      return leftSlot.right - leftSlot.left >= rightSlot.right - rightSlot.left ? leftSlot : rightSlot
+      const left = slotAt(y, messageLeft, -captionHalfWidth - 8 * captionScale - 8, obstacles)
+      const right = slotAt(y, captionHalfWidth + 8, messageRight, obstacles)
+      return width(left) >= width(right) ? left : right
     }
-    const inlineRowTop = this.selectionBar!.position.y - 4
-    let messageSlot = messageSlotAt(messageY)
-    if (guide.inlinePosition && messageSlot.right - messageSlot.left < 120) {
-      // 引导行在中间高度可能跨入上排入口，动作栏下排仍有独立的可读槽。
-      const actionY = inlineRowTop - messageHeight / 2
-      const actionSlot = messageSlotAt(actionY)
-      if (actionSlot.right - actionSlot.left > messageSlot.right - messageSlot.left) {
-        messageSlot = actionSlot
-        messageY = actionY
-      }
+    const messageSlot = (obstacles: readonly HudBounds[], reserveDefaultCaption: boolean): HudBounds => {
+      const preferred = messageAt(rowY, obstacles, reserveDefaultCaption)
+      if (!guide.inlinePosition || width(preferred) >= minimumWidth) return preferred
+      const alternate = messageAt(inlineShelfY, obstacles, reserveDefaultCaption)
+      return width(alternate) > width(preferred) ? alternate : preferred
     }
-    const messageLeft = messageSlot.left
-    const messageRight = messageSlot.right
-    const messageWidth = Math.max(1, messageRight - messageLeft)
-    this.messageLabel = this.addLabel(card, 'Message', messageLeft + messageWidth / 2,
-      messageY,
-      COLOR_WARNING, 15, false, messageWidth)
-    hudBoxes.push(rect(this.messageLabel.node))
-    // 多余资源提示复用详情上排的空位，不占恢复字号后的资源板或操作入口。
+    const inlineOverflowLeft = rect(this.selectedStatus!.node).right + 8
+    const inlineOverflowRight = rect(this.selectionBar!.getChildByName('DetailUpgradeButton')!).left - 8
     const zoom = card.getChildByName('ZoomInButton')
-    const zoomBox = zoom?.getComponent(UITransform)
-    const overflowLeft = guide.inlinePosition
-      ? this.selectedStatus!.node.position.x + this.selectedStatus!.node.getComponent(UITransform)!.width + 8
-      : messageLeft
-    const firstAction = this.selectionBar!.getChildByName('DetailUpgradeButton')!
-    const overflowRight = guide.inlinePosition
-      ? firstAction.position.x - firstAction.getComponent(UITransform)!.width / 2 - 8
-      : zoom != null && zoomBox != null
-      ? zoom.position.x - zoomBox.anchorX * zoomBox.width - 8 : messageRight
-    this.resourceOverflowLabel = this.addLabel(card, 'ResourceOverflow', overflowLeft, 0,
-      COLOR_TEXT_DIM, 12, true, Math.max(1, overflowRight - overflowLeft))
-    const overflowHeight = this.resourceOverflowLabel.node.getComponent(UITransform)!.height
-    let overflowY = guide.inlinePosition
-      ? inlineRowTop - overflowHeight / 2
-      : messageY - messageHeight / 2 - 4 - overflowHeight / 2
-    // 消息只会占用与其高度区间相交的行。动作栏不够显示整句时，在资源板和引导之间另找一行。
-    let overflowSlot = clearSlot(overflowY, overflowHeight, overflowLeft, overflowRight)
-    if (guide.inlinePosition && overflowSlot.right - overflowSlot.left < 120) {
-      const resourceY = blockTop - blockHeight / 2
-      if (resourceY - overflowHeight / 2 >= navTop) {
-        const resourceSlot = clearSlot(resourceY, overflowHeight,
-          blockLeft + blockWidth + 8, guide.x - guide.width / 2 - 8)
-        if (resourceSlot.right - resourceSlot.left > overflowSlot.right - overflowSlot.left) {
-          overflowSlot = resourceSlot
-          overflowY = resourceY
+    const overflowSlot = (message: HudBounds, obstacles: readonly HudBounds[]): HudBounds => {
+      if (!guide.inlinePosition) {
+        return slotAt(message.bottom - 4 - lineHeight / 2, message.left,
+          zoom === null ? message.right : rect(zoom).left - 8, obstacles)
+      }
+      const preferred = slotAt(inlineShelfY, inlineOverflowLeft, inlineOverflowRight, obstacles)
+      const resourceY = plate.position.y
+      if (width(preferred) >= minimumWidth || resourceY - lineHeight / 2 < navTop) return preferred
+      const alternate = slotAt(resourceY, blockRight + 8, guide.x - guide.width / 2 - 8, obstacles)
+      return width(alternate) > width(preferred) ? alternate : preferred
+    }
+    const baseMessage = messageSlot(fullHud, true)
+    const baseOverflow = overflowSlot(baseMessage, [...fullHud, baseMessage])
+    this.messageFramingBounds = baseMessage
+    const message = this.addLabel(card, 'Message', 0, 0, COLOR_WARNING, 15, false, Math.max(1, width(baseMessage)))
+    const overflow = this.addLabel(card, 'ResourceOverflow', 0, 0, COLOR_TEXT_DIM, 12, true, Math.max(1, width(baseOverflow)))
+    this.messageLabel = message
+    this.resourceOverflowLabel = overflow
+    const place = (label: Label, slot: HudBounds, parentY = 0): void => {
+      const box = label.node.getComponent(UITransform)!
+      const nextWidth = Math.max(1, width(slot))
+      const height = slot.top - slot.bottom
+      const x = slot.left + box.anchorX * nextWidth
+      const y = slot.bottom + box.anchorY * height - parentY
+      if (box.width !== nextWidth || box.height !== height) box.setContentSize(new Size(nextWidth, height))
+      if (label.node.position.x !== x || label.node.position.y !== y) label.node.setPosition(new Vec3(x, y, 0))
+    }
+    const placeFeedback = (messageBox: HudBounds, overflowBox: HudBounds, compact = false): void => {
+      const barY = this.selectionBar!.position.y
+      place(title, compact ? compactTitle : titleBox, barY)
+      place(status, compact ? compactStatus : statusBox, barY)
+      place(message, messageBox)
+      place(overflow, overflowBox)
+    }
+    const safeLeft = -this.contentWidth / 2 + this.safeInsets.left
+    const safeTop = this.contentHeight / 2 - this.safeInsets.top
+    const upperRowTop = rect(plate).top - 2
+    const compactMessageHeight = message.lineHeight + 1
+    const compactOverflowHeight = overflow.lineHeight + 1
+    // 选择栏收掉行高之外的留白，给原字号的两条反馈留出独立行盒。
+    const compactSlots = (height: number, obstacles: readonly HudBounds[]): HudBounds[] => {
+      return [navTop + height / 2, upperRowTop - height / 2,
+        upperRowTop - compactMessageHeight - 4 - height / 2]
+        .filter(y => y - height / 2 >= navTop && y + height / 2 <= safeTop)
+        .flatMap(y => slotsAt(y, safeLeft, messageRight, obstacles, height))
+        .filter(slot => width(slot) >= minimumWidth)
+    }
+    // 常态使用初始槽，保护区进入文字行时才重新切分。
+    let atBaseSlots = true
+    this.layoutFeedbackForNameplate = (caption, showMessage, showOverflow) => {
+      const blocksMessage = showMessage && caption !== null && conflicts(baseMessage, caption)
+      const blocksOverflow = showOverflow && caption !== null && conflicts(baseOverflow, caption)
+      if (caption === null || (!blocksMessage && !blocksOverflow)) {
+        if (!atBaseSlots) placeFeedback(baseMessage, baseOverflow)
+        atBaseSlots = true
+        return
+      }
+      atBaseSlots = false
+      const obstacles = [...fullHud, caption]
+      const nextMessage = blocksMessage
+        ? messageSlot(showOverflow ? [...obstacles, baseOverflow] : obstacles, false) : baseMessage
+      const nextOverflow = showOverflow && (blocksOverflow || (showMessage && conflicts(baseOverflow, nextMessage)))
+        ? overflowSlot(nextMessage, showMessage ? [...obstacles, nextMessage] : obstacles) : baseOverflow
+
+      const messageTooNarrow = showMessage && width(nextMessage) < minimumWidth
+      const overflowTooNarrow = showOverflow && width(nextOverflow) < minimumWidth
+      if (guide.inlinePosition && (messageTooNarrow || overflowTooNarrow)) {
+        const compactObstacles = [...compactHud, caption]
+        const messageSlots = messageTooNarrow ? compactSlots(compactMessageHeight, compactObstacles) : [nextMessage]
+        if (showMessage && !messageTooNarrow && showOverflow) {
+          messageSlots.push(...compactSlots(compactMessageHeight, compactObstacles))
+        }
+        for (const candidate of messageSlots) {
+          const occupied = showMessage ? [...compactObstacles, candidate] : compactObstacles
+          const overflowBox = showOverflow ? compactSlots(compactOverflowHeight, occupied)[0] : baseOverflow
+          if (overflowBox !== undefined) {
+            placeFeedback(candidate, overflowBox, true)
+            return
+          }
         }
       }
+      placeFeedback(nextMessage, nextOverflow)
     }
-    this.resourceOverflowLabel.node.getComponent(UITransform)!.setContentSize(
-      new Size(Math.max(1, overflowSlot.right - overflowSlot.left), overflowHeight))
-    this.resourceOverflowLabel.node.setPosition(new Vec3(overflowSlot.left, overflowY, 0))
-    this.setResourcesExpanded(this.resourcesExpanded)
+    placeFeedback(baseMessage, baseOverflow)
   }
 
   /** 短横屏保留完整教学键，避让现有HUD的真实盒及尚未显示的操作槽。 */
@@ -1202,6 +1311,7 @@ export class CityPanelView extends Component {
     if (plate != null) plate.active = expanded
     for (const label of this.resourceLabels) label.node.active = expanded
     if (this.resourceOverflowLabel !== null) this.resourceOverflowLabel.node.active = expanded
+    this.refreshFeedbackLayout()
     if (this.resourceToggleLabel !== null) this.resourceToggleLabel.string = expanded ? '收起资源' : '查看资源'
   }
 
@@ -1682,9 +1792,7 @@ export class CityPanelView extends Component {
 
   private renderGrid(grid: CityGrid): void {
     // 主堡在哪一格由服务端下发（gridX/gridY），所以默认对焦点要现读，不能写死坐标。
-    let keepX = Number.NaN
-    let keepY = Number.NaN
-    let keepSize = 0
+    let keepTile: GridTileRefs | undefined
     this.gridTiles.forEach((tile) => {
       // 按格位取格子，不按数组下标：下标一旦和锚点表的顺序耦合，改投影就会改玩法
       const index = tile.plate.gridY * grid.size + tile.plate.gridX
@@ -1703,10 +1811,7 @@ export class CityPanelView extends Component {
         return
       }
       if (row.configId === 'main_city') {
-        keepX = tile.plate.x
-        const iconBox = tile.icon.getComponent(UITransform)
-        keepY = tile.plate.y
-        keepSize = iconBox?.height ?? 0
+        keepTile = tile
       }
       tile.node.on('touch-start', (_event: EventTouch) => {
         this.buildMode = false
@@ -1717,11 +1822,15 @@ export class CityPanelView extends Component {
     })
     // 默认主体与铭牌都要位于顶部文字和操作栏之间；只居中楼体会吞掉窄横屏的铭牌。
     // 玩家自己缩放过或拖动过就不再抢镜头 —— 否则每次数据刷新都把人拽回主堡。
-    if (!Number.isNaN(keepX)) {
-      const framing = this.mainCityFraming(keepY, keepSize, keepX)
-      if (!this.viewAdjusted) this.setFocus(keepX, -framing.stageY / this.zoom)
-      this.layoutNameplates(keepX, keepY, framing.stageY)
+    if (keepTile !== undefined) {
+      const { x, y } = keepTile.plate
+      const size = keepTile.icon.getComponent(UITransform)?.height ?? 0
+      const framing = this.mainCityFraming(y, size, x)
+      if (!this.viewAdjusted) this.setFocus(x, -framing.stageY / this.zoom)
+      this.layoutNameplates(x, y, framing.stageY)
     }
+    this.mainNameplate = keepTile?.labelAnchor ?? null
+    this.refreshFeedbackLayout()
   }
 
   /** 用默认镜头的局部坐标稳定避让，拖缩和秒级刷新不会把铭牌钉回屏幕。 */
@@ -1769,10 +1878,7 @@ export class CityPanelView extends Component {
       + Math.max(0, Math.min(box.right, region.right) - Math.max(box.left, region.left))
       * Math.max(0, Math.min(box.top, region.top) - Math.max(box.bottom, region.bottom)), 0)
     // 包含27高字盒、左侧暂停点和框下进度条，所有状态与文字使用同一个锚点。
-    const bounds = (x: number, y: number): Box => ({ left: (x - 56 * NAMEPLATE_BASE_SCALE) * zoom + stageX,
-      right: (x + 48 * NAMEPLATE_BASE_SCALE) * zoom + stageX,
-      bottom: (y + (NAMEPLATE_Y - 15) * NAMEPLATE_BASE_SCALE) * zoom + offsetY,
-      top: (y + (NAMEPLATE_Y + 13.5) * NAMEPLATE_BASE_SCALE) * zoom + offsetY })
+    const bounds = (x: number, y: number): Box => projectNameplateBounds(x, y, zoom, stageX, offsetY)
     // 焦点夹取只在两个阈值切换，阈值之间的舞台投影随倍率线性变化。
     // 求四条相交不等式的共同区间，覆盖双指缩放的连续值且保留稳定本地锚点。
     const teachingScales = [CITY_ZOOM_MIN, CITY_ZOOM_MAX]
@@ -1920,14 +2026,9 @@ export class CityPanelView extends Component {
       }
     }
     // 资源板变矮后可留出更大的主堡，但主体右缘仍须避开底部消息的实际盒。
-    const message = this.messageLabel?.node
-    const messageBox = message?.getComponent(UITransform)
-    if (message != null && messageBox != null) {
+    if (this.messageFramingBounds !== null) {
       body = bounds()
-      const left = message.position.x - messageBox.anchorX * messageBox.width
-      const right = message.position.x + (1 - messageBox.anchorX) * messageBox.width
-      const low = message.position.y - messageBox.anchorY * messageBox.height
-      const high = message.position.y + (1 - messageBox.anchorY) * messageBox.height
+      const { left, right, bottom: low, top: high } = this.messageFramingBounds
       if (body.left < right + LANDMARK_HUD_GAP && body.right > left - LANDMARK_HUD_GAP && body.top > low - LANDMARK_HUD_GAP
           && body.bottom < high + LANDMARK_HUD_GAP) {
         const distance = Math.max(left - centerX, centerX - right) - LANDMARK_HUD_GAP
@@ -2259,6 +2360,7 @@ export class CityPanelView extends Component {
     }
     this.messageLabel.string = text
     this.messageLabel.color = color
+    this.refreshFeedbackLayout()
   }
 }
 

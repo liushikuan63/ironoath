@@ -147,6 +147,7 @@ interface TerrainCity extends CityHarness {
   layoutCard(): void
   setFocus(x: number, y: number): void
   zoomTo(target: number): void
+  update(): void
 }
 type PainterTile = CityHarness['gridTiles'][number] & {
   graphics: Graphics
@@ -195,12 +196,13 @@ function setup(height = 443.6018957345971, themed = true, transformSource?: (sou
 }
 function setupPainter(height = 600, transformSource?: (source: string) => string,
                       safeInsets = { left: 53.4597156398104, right: 53.4597156398104, top: 58.0473933649289, bottom: 23.8862559241706 },
-                      reference = false): PainterCity {
+                      reference = false,
+                      view = { getVisibleSize: () => ({ width: 960, height }) }): PainterCity {
   const font = exportsFor('UiFont', {})
   const sceneExports = exportsFor('CityPanelView', {
     ...anchors, PANEL_FRAME_BAND, buildingArtFootRatio, CITY_GRID_FALLBACK_SIZE,
     buildCityGrid, buildCityPanel, buildBuildChoices, guideBubbleLayout, ...font,
-    view: { getVisibleSize: () => ({ width: 960, height }) }, sys: { now: () => 1000 },
+    view, sys: { now: () => 1000 },
     viewportSafeInsets: () => safeInsets, ChoiceOverlay: Picker,
     artFrame: () => ({ originalSize: { width: 1536, height: 1024 } }),
     applySimpleSprite: (_node: Node, key: string) => key === 'city.scene.reference',
@@ -304,6 +306,108 @@ test('生产cover下320/360高默认主城铭牌、资源反馈与操作栏互�
         assert.equal(overlaps(box, own(other)), false, node.name + ' overlaps ' + other.name + ' at ' + scenario)
       }
     }
+  }
+})
+
+test('放大后同页调至320高，反馈槽按当前镜头避开主城铭牌', () => {
+  let height = 360
+  const view = { getVisibleSize: () => ({ width: 960, height }) }
+  const city = setupPainter(height, undefined, hud320Insets[0]!, true, view) as PainterCity & TerrainCity
+  city.resp = response()
+  city.panel = buildCityPanel(city.resp, 0, 1000)
+  city.viewAdjusted = false
+  city.render()
+
+  const camera = () => [city.focusX, city.focusY, city.stage.position.x, city.stage.position.y]
+  const oldCard = city.card
+  oldCard.getChildByName('ZoomInButton')!.emit('touch-start')
+  assert.equal(city.zoom, 1.8)
+  assert.equal(city.viewAdjusted, true)
+  const zoomedCamera = camera()
+
+  height = 320
+  city.update()
+  assert.notEqual(city.card, oldCard)
+  assert.equal(city.contentHeight, height)
+  assert.equal(city.viewAdjusted, true)
+  assert.equal(city.zoom, 1.8)
+  assert.deepEqual(camera(), zoomedCamera)
+
+  city.panel = { ...buildCityPanel(city.resp, 0, 1000), resourceLines: sevenResourceLines() }
+  city.render()
+  city.showBlocked('资源不足')
+  assert.deepEqual(camera(), zoomedCamera)
+  const message = city.card.getChildByName('Message')!
+  const overflow = city.card.getChildByName('ResourceOverflow')!
+  assert.equal(message.getComponent(Label)!.string, '资源不足')
+  assert.equal(overflow.getComponent(Label)!.string, '另有 1 项资源未显示')
+  const tile = city.gridTiles.find(tile => tile.plate.gridX === 3 && tile.plate.gridY === 3)!
+  assert.equal(tile.nameLabel.string, '主城')
+  const caption = projectedMainNameplate(city, tile)
+  for (const node of [message, overflow]) {
+    const box = own(node)
+    assert.ok(box.right - box.left >= 120, node.name + ' text too narrow')
+    assert.ok(box.bottom >= -height / 2 + 76, node.name + ' overlaps navigation')
+    const otherText = [message, overflow].filter(other => other !== node)
+    for (const other of [...otherText, city.selectedTitle.node, city.selectedStatus.node]) {
+      assert.equal(overlaps(box, own(other)), false, node.name + ' overlaps ' + other.name)
+    }
+    assert.equal(overlaps(box, caption), false, node.name + ' overlaps live main nameplate '
+      + JSON.stringify({ box, caption }))
+  }
+})
+
+test('320高R8拖动后保留可读资源溢出提示及已亮起的详情动作', () => {
+  const safe = hud320Insets[1]!
+  const city = setupPainter(320, undefined, safe, true) as PainterCity & TerrainCity
+  city.resp = response()
+  city.panel = { ...buildCityPanel(city.resp, 0, 1000), resourceLines: sevenResourceLines() }
+  city.viewAdjusted = false
+  city.render()
+  city.showBlocked('资源不足')
+
+  const overflow = city.card.getChildByName('ResourceOverflow')!
+  const message = city.card.getChildByName('Message')!
+  const oldOverflowSlot = own(overflow)
+  const tile = city.gridTiles.find(tile => tile.plate.gridX === 3 && tile.plate.gridY === 3)!
+  city.card.getChildByName('ZoomInButton')!.emit('touch-start')
+  const deltaY = -15.24 - city.stage.position.y
+  city.stage.emit('touch-start', { getAllTouches: () => [], getUILocation: () => ({ x: 0, y: 0 }) })
+  city.stage.emit('touch-move', { getAllTouches: () => [], getUILocation: () => ({ x: 0, y: deltaY }) })
+  assert.ok(Math.abs(city.stage.position.y + 15.24) < 1e-7)
+  assert.ok(overlaps(oldOverflowSlot, projectedMainNameplate(city, tile)), 'drag must cross the former overflow slot')
+
+  const checkFeedback = () => {
+    const caption = projectedMainNameplate(city, tile)
+    const details = city.selectionBar.children.filter(node => node.name.startsWith('Detail') && node.activeInHierarchy)
+    for (const node of [message, overflow]) {
+      const box = own(node)
+      assert.ok(box.right - box.left >= 120, node.name + ' text too narrow ' + JSON.stringify(box))
+      assert.ok(box.bottom >= -160 + safe.bottom + 76)
+      assert.equal(overlaps(box, caption), false, node.name + ' overlaps main nameplate')
+      const other = node === message ? overflow : message
+      for (const obstacle of [other, city.selectedTitle.node, city.selectedStatus.node, ...details]) {
+        assert.equal(overlaps(box, own(obstacle)), false, node.name + ' overlaps ' + obstacle.name)
+      }
+    }
+  }
+  assert.equal(message.getComponent(Label)!.string, '资源不足')
+  assert.equal(overflow.getComponent(Label)!.string, '另有 1 项资源未显示')
+  checkFeedback()
+  tile.node.emit('touch-start')
+  assert.ok(city.selectionBar.getChildByName('DetailUpgradeButton')!.active)
+  checkFeedback()
+
+  const row = city.panel.rows.find(row => row.id === city.selectedId)!
+  city.panel = { ...city.panel, rows: [{ ...row, upgrading: true, countdownText: '01:00', progressText: '0%' }] }
+  city.render()
+  for (const name of ['DetailSpeedAdButton', 'DetailSpeedGoldButton', 'DetailPauseButton', 'DetailCancelButton']) {
+    assert.ok(city.selectionBar.getChildByName(name)!.active, name)
+  }
+  checkFeedback()
+  assert.ok(Math.abs(city.stage.position.y + 15.24) < 1e-7)
+  for (const node of [message, overflow, city.selectedTitle.node, city.selectedStatus.node]) {
+    assert.ok(node.getComponent(UITransform)!.height >= node.getComponent(Label)!.lineHeight + 1, node.name)
   }
 })
 
@@ -711,8 +815,8 @@ test('十五栋真实坐标的默认铭牌避开资源板及相邻文字，移�
     return city
   }
   for (const height of [443.6018957345971, 540, 600, 640]) assertNameplateLayout(prepare(height))
-  const removed = prepare(443.6018957345971, source => source.replace(
-    'this.layoutNameplates(keepX, keepY, framing.stageY)', 'void framing.stageY'))
+  const removed = prepare(443.6018957345971, source => replaceExactlyOnce(source,
+    'this.layoutNameplates(x, y, framing.stageY)', 'void framing.stageY', 'nameplate collision layout'))
   assert.throws(() => assertNameplateLayout(removed), /overlaps|visible area/,
     'The real fixture must fail when the production collision pass is removed')
 })
@@ -1178,6 +1282,22 @@ function projectedNameplate(city: PainterCity, tile: PainterTile): ReturnType<ty
     top: (anchor.y + local.top * scale.y) * city.zoom + stageY }
 }
 
+function projectedMainNameplate(city: PainterCity & TerrainCity, tile: PainterTile): ReturnType<typeof own> {
+  const nameplate = tile.nameplate.position
+  const anchor = tile.labelAnchor
+  const scale = anchor.scale.x * city.zoom
+  const x = anchor.position.x * city.zoom + city.stage.position.x
+  const y = anchor.position.y * city.zoom + city.stage.position.y
+  const text = projectedNameplate(city, tile)
+  // 浏览器也保留铭牌左侧暂停点和下方进度条的位置。
+  return {
+    left: Math.min(text.left, x + (nameplate.x - 56) * scale),
+    right: Math.max(text.right, x + (nameplate.x + 48) * scale),
+    bottom: Math.min(text.bottom, y + (nameplate.y - 15) * scale),
+    top: Math.max(text.top, y + (nameplate.y + 13.5) * scale),
+  }
+}
+
 function assertHarvestClearAtEveryZoom(city: PainterCity): void {
   const button = own(city.node.getChildByName('CollectAllButton')!)
   const anchors = city.gridTiles.map(tile => ({ x: tile.labelAnchor.position.x, y: tile.labelAnchor.position.y }))
@@ -1371,8 +1491,9 @@ test('消息净宽正值、零与负值保留至少1px且中心不会反向越�
       for (const netWidth of [3, 0, -3]) {
         // 注入净区边界，保留生产夹取、anchor与定位。改变safe right会同时改变Guide宽度，不能充当固定净宽反例。
         const { city } = setup(height, true, source => replaceExactlyOnce(source,
-          'const messageWidth = Math.max(1, messageRight - messageLeft)',
-          `const messageWidth = Math.max(1, ${netWidth})`, 'fixed message net width'), safe)
+          'const nextWidth = Math.max(1, width(slot))',
+          `const nextWidth = label === message ? Math.max(1, ${netWidth}) : Math.max(1, width(slot))`,
+          'fixed message net width'), safe)
         const message = own(city.node.getChildByName('Message')!)
         assert.equal(message.right - message.left, Math.max(1, netWidth))
         assert.equal(message.left, initial.left, '净宽夹取后仍从消息左边界排版')
