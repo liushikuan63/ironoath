@@ -2233,7 +2233,7 @@ export class CityPanelView extends Component {
     if (this.selectedStatus !== null) {
       this.selectedStatus.string = row === null
         ? (this.buildMode ? '金色落点可以建造，点选后选择建筑' : '点建筑查看详情，或点「建造」放置新建筑')
-        : selectionStatus(row)
+        : selectionStatus(row, this.defaultGuideLayout().inlinePosition)
       this.selectedStatus.color = row?.paused ? COLOR_WARNING : COLOR_TEXT_DIM
     }
     this.wireActionButtons(row)
@@ -2364,7 +2364,7 @@ export class CityPanelView extends Component {
   }
 }
 
-function selectionStatus(row: BuildingRow): string {
+function selectionStatus(row: BuildingRow, compact: boolean): string {
   const parts = [row.statusText]
   if (row.progressText !== null) {
     parts.push(row.progressText)
@@ -2375,5 +2375,5 @@ function selectionStatus(row: BuildingRow): string {
   if (row.helpText !== null) {
     parts.push(row.helpText)
   }
-  return parts.join(' · ')
+  return parts.join(compact ? '·' : ' · ')
 }

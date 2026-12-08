@@ -399,8 +399,11 @@ test('320高R8拖动后保留可读资源溢出提示及已亮起的详情动作
   checkFeedback()
 
   const row = city.panel.rows.find(row => row.id === city.selectedId)!
-  city.panel = { ...city.panel, rows: [{ ...row, upgrading: true, countdownText: '01:00', progressText: '0%' }] }
+  city.panel = { ...city.panel, rows: [{
+    ...row, upgrading: true, statusText: '升级中', countdownText: '01分00秒', progressText: '40%',
+  }] }
   city.render()
+  assert.equal(city.selectedStatus.string, '升级中·40%·01分00秒')
   for (const name of ['DetailSpeedAdButton', 'DetailSpeedGoldButton', 'DetailPauseButton', 'DetailCancelButton']) {
     assert.ok(city.selectionBar.getChildByName(name)!.active, name)
   }
