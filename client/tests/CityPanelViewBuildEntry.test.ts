@@ -2,6 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
@@ -228,13 +229,14 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
                       safeInsets = { left: 53.4597156398104, right: 53.4597156398104, top: 58.0473933649289, bottom: 23.8862559241706 },
                       reference = false,
                       view = { getVisibleSize: () => ({ width: 960, height }) },
-                      productionHierarchy = false): PainterCity {
+                      productionHierarchy = false, productionGrid = false): PainterCity {
   const font = exportsFor('UiFont', {})
   const sceneExports = exportsFor('CityPanelView', {
     ...anchors, PANEL_FRAME_BAND, buildingArtFootRatio, CITY_GRID_FALLBACK_SIZE,
     buildCityGrid, buildCityPanel, buildBuildChoices, guideBubbleLayout, ...font,
     view, sys: { now: () => 1000 },
     viewportSafeInsets: () => safeInsets, ChoiceOverlay: Picker,
+    LabelOutline: class { color: unknown; width = 0 },
     artFrame: () => ({ originalSize: { width: 1536, height: 1024 } }),
     applySimpleSprite: (_node: Node, key: string) => key === 'city.scene.reference',
     applyCommandButton: () => true, buildingArtKey: () => 'fixture-art',
@@ -277,7 +279,7 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
   })
   if (reference) {
     const terrain = city as unknown as TerrainCity
-    city.buildGrid = (parent?: Node) => { city.gridTiles = tiles(terrain.sceneLayout.plates, parent) }
+    if (!productionGrid) city.buildGrid = (parent?: Node) => { city.gridTiles = tiles(terrain.sceneLayout.plates, parent) }
     terrain.setup(960, height)
   } else {
     city.gridTiles = tiles(anchors.projectSceneLayout(960, height, 0).plates)
@@ -615,6 +617,56 @@ function terrainCity(frameAvailable: boolean, imageApplied: boolean): TerrainCit
   city.setup(960, 320)
   return city
 }
+
+test('#2726 reference生产地块p55的完整脚印落在东南草地，建造与已有实例共用真实节点和格位', () => {
+  // Source-pixel clearing inspected in city-base-v2.png. Recertify it if the terrain changes.
+  const image = readFileSync(path.join(repo, 'client/assets/resources/ui/generated/city/city-base-v2.png'))
+  assert.equal(createHash('sha256').update(image).digest('hex'),
+    '2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf')
+  // This source-pixel rectangle is the uninterrupted grass between the upper road and
+  // the foreground rock/tree band, reviewed in tmp/terrain2726/p55-clear-candidates-20261209.png.
+  const clearing = { left: 1150, right: 1250, top: 775, bottom: 825 }
+  for (const height of [600, 360]) {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true) as PainterCity & TerrainCity
+    const tile = city.gridTiles.find(ref => ref.plate.gridX === 5 && ref.plate.gridY === 5)!
+    const reference = city.stage.getChildByName('CityReferenceScene')!.getComponent(UITransform)!
+    assert.equal(tile.node.parent!.name, 'CityGrid')
+    assert.equal(tile.node.parent!.parent, city.stage, 'must execute the production buildGrid hierarchy')
+    const input = city.gridTiles.map(ref => [ref.plate.gridX, ref.plate.gridY])
+    action(city, 'DetailBuildButton').emit('touch-start')
+    tile.node.emit('touch-start')
+    const sent: unknown[] = []
+    city.onUpgrade = (...args) => sent.push(args)
+    city.buildPicker.choose('barracks')
+    assert.deepEqual(sent, [['barracks', 5, 5]], 'display relocation must retain server grid identity')
+    city.resp = { ...city.resp, buildings: [{ ...response().buildings[0]!, id: 'p55-existing',
+      configId: 'lumber_camp', name: '伐木场', gridX: 5, gridY: 5, level: 1 }] }
+    city.panel = buildCityPanel(city.resp, 0, 1000)
+    city.render()
+    assert.ok(tile.icon.active && tile.labelAnchor.active)
+    assert.deepEqual(city.gridTiles.map(ref => [ref.plate.gridX, ref.plate.gridY]), input)
+    for (const zoom of [1, 1.5, 2.4]) {
+      city.zoomTo(zoom)
+      city.setFocus(tile.plate.x, tile.plate.y)
+      const center = reference.convertToNodeSpaceAR(tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3()))
+      const sourceX = (center.x / reference.width + .5) * 1536
+      const sourceY = (.5 - center.y / reference.height) * 1024
+      const rx = tile.plate.width / reference.width * 1536 / 2
+      const ry = tile.plate.height / reference.height * 1024 / 2
+      const footprint = { left: sourceX - rx, right: sourceX + rx, top: sourceY - ry, bottom: sourceY + ry }
+      assert.ok(footprint.left >= clearing.left && footprint.right <= clearing.right
+        && footprint.top >= clearing.top && footprint.bottom <= clearing.bottom,
+      `p55 foundation reaches foreground rocks/trees at height=${height}, zoom=${zoom}: ${JSON.stringify(footprint)}`)
+      const iconFoot = tile.icon.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3())
+      const tileFoot = tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3())
+      assert.deepEqual(iconFoot, tileFoot, 'painted building and input origin must share the ground contact')
+      tile.node.emit('touch-start')
+      assert.equal(city.selectedId, 'p55-existing')
+      assert.equal(city.selectedTitle.string, '伐木场 Lv1')
+    }
+  }
+})
 
 test('reference真实setup让地形与格位共用登记比例，zoom1可以拖入裁口外但不露底', () => {
   const city = terrainCity(true, true)
