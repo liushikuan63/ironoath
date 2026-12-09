@@ -748,3 +748,9 @@ CityPanelView.guideObstacleNodes()提供当前有效、可见且自身盒有面�
 本格实现提交后继续新SHA Web、冻结、真实Chromium新图与指针建造和选中，未验不能由headless通过替代。#2726的e530beff已推，既有CI48309545595与48309545273含verify/probes在本次只读回执中均completed/success，回执`tmp/terrain2726/ci-terminal.actual.json`；不dispatch/rerun。整体接地林岩岸线道路长阶、微信原生、strict G01/B09及runtime partial/skip和科研剩0边界不变。
 
 本格源码提交`4b08d667629e31025f6c840f90e8e5b05e5567a7`的340文件新Web脚本exit0、Cocos原始36与missing0分列，冻结`tmp/terrain2727/frozen-4b08d667/inputs.json`的SHA256为`e63ab02a75ff9e69edfd17decb27bbbeb1ee243fcf242cbafc498543d8f423d1`。`tmp/terrain2727/web-4b08d667/browser02`真实Chromium exit0，真实鼠标拖动后建造和选中仍发送`barracks,gridX=5,gridY=4`，同页1440×900到960×600及960×360保留玩家相机。实际UITransform脚印映射原图x1124.352至1210.368、y548.096至591.104，位于既定草地区；页面、console、静态请求和意外外发错误均0，源码及Web无漂移。12张图实看7张，另看原图生产脚印4倍局部。browser01的360高遮挡图保留，不当视觉通过；browser02经真实拖动后的局部脚面与完整铭牌可见。仅p45局部接地通过，金色选地提示生命周期、其它地形与微信原生仍未验。HTTP/WS为隔离fixture；预览端口60317、49924已释放可重绑，browser在finally请求close但未独立核所有子PID。详细命令、输入和截图在`tmp/terrain2727/delivery.actual.json`，普通批推与本次自动CI终态继续读回。
+
+### #2728 东北p05从岩树带退到净草地
+
+p05的旧显示落点`(860,235)`完整脚印在冻结原图x1277.952至1363.968、y371.456至414.464，压东北树根和岩石。只将CitySceneAnchors显示坐标改为`(700,490)`，服务端`gridX=5,gridY=0`、suburb区、56乘28脚印及道路身份不变。数个候选含道路或林岩已被原图局部检查否决，最终草地范围固定为x1020至1125、y755至812，底图SHA256仍为`2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf`。
+
+回归实际调用生产buildGrid和节点坐标换算，在未修锚点90项89通过1失败0跳过、exit1；修后三项TypeScript门exit0、focused90及完整client1773全过0失败0跳过，四输入无漂移。在600和360高及zoom1、1.5、2.4核整个脚印留在净区、不与其它35格脚印重叠；建造请求和已有实例选中仍5,0，图标落脚和格位原点一致。证据为`tmp/terrain2728/red.actual.json`和`integrated01/result.actual.json`。新提交Web、冻结及真实Chromium截图和指针交互仍待，不以替身验证代表微信原生或整体地形。strict G01/B09、runtime partial/skip和科研零预算边界保留。
