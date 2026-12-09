@@ -11,7 +11,7 @@ import { buildBuildChoices } from '../assets/scripts/game/session/Choices'
 import { GuideDriver } from '../assets/scripts/game/guide/GuideDriver'
 import * as anchors from '../assets/scripts/game/city/CitySceneAnchors'
 import type { CityHarvestLearningResp, CityListResp } from '../assets/scripts/net/generated/CityProtocol'
-import type { GuideStepView } from '../assets/scripts/net/generated/GuideProtocol'
+import type { GuideScriptResp, GuideStepView } from '../assets/scripts/net/generated/GuideProtocol'
 import { PANEL_FRAME_BAND, buildingArtFootRatio } from '../assets/scripts/game/art/ArtFamilies'
 import { guideBubbleLayout } from '../assets/scripts/game/ui/GuideLayout'
 import { dialogLayout } from '../assets/scripts/game/ui/DialogLayout'
@@ -20,9 +20,12 @@ class Vec3 { constructor(public x = 0, public y = 0, public z = 0) {} }
 class Size { constructor(public width: number, public height: number) {} }
 class Vec2 { constructor(public x = 0, public y = 0) {} }
 class UITransform {
+  node!: Node
   width = 0; height = 0; anchorX = .5; anchorY = .5
   setContentSize(size: Size | number, height?: number): void { this.width = typeof size === 'number' ? size : size.width; this.height = typeof size === 'number' ? height! : size.height }
   setAnchorPoint(x: number, y: number): void { this.anchorX = x; this.anchorY = y }
+  convertToWorldSpaceAR(point: Vec3): Vec3 { return transformedPoint(this.node, point, false) }
+  convertToNodeSpaceAR(point: Vec3): Vec3 { return transformedPoint(this.node, point, true) }
 }
 class Label {
   static Overflow = { NONE: 0, SHRINK: 2, RESIZE_HEIGHT: 3 }; static HorizontalAlign = { CENTER: 1, LEFT: 0 }; static VerticalAlign = { CENTER: 1, TOP: 0 }
@@ -46,7 +49,7 @@ class Graphics {
 }
 class Sprite {}
 class Node {
-  active = true; layer = 1; parent: Node | null = null; position = new Vec3(); scale = new Vec3(1, 1, 1); readonly children: Node[] = []
+  active = true; layer = 1; angle = 0; parent: Node | null = null; position = new Vec3(); scale = new Vec3(1, 1, 1); readonly children: Node[] = []
   private readonly components = new Map<unknown, unknown>(); private readonly events = new Map<string, (event?: unknown) => void>()
   constructor(readonly name: string) {}
   get activeInHierarchy(): boolean { return this.active && (this.parent?.activeInHierarchy ?? true) }
@@ -58,6 +61,11 @@ class Node {
   addComponent<T extends object>(type: new () => T): T { const value = new type(); Object.assign(value, { node: this }); this.components.set(type, value); return value }
   getComponent<T>(type: new () => T): T | null { return this.components.get(type) as T | undefined ?? null }
   getChildByName(name: string): Node | null { return this.children.find(node => node.name === name) ?? null }
+  setSiblingIndex(index: number): void {
+    if (this.parent === null) return
+    const children = this.parent.children
+    children.splice(children.indexOf(this), 1); children.splice(index, 0, this)
+  }
   on(type: string, handler: (event?: unknown) => void): void { this.events.set(type, handler) }
   off(type: string): void { this.events.delete(type) }
   removeFromParent(): void {
@@ -76,6 +84,27 @@ class Node {
   }
   hasEventListener(type: string): boolean { return this.events.has(type) }
   emit(type: string, event?: unknown): void { this.events.get(type)?.(event) }
+}
+function transformedPoint(node: Node, point: Vec3, inverse: boolean): Vec3 {
+  const chain: Node[] = []
+  for (let parent: Node | null = node; parent !== null; parent = parent.parent) chain.push(parent)
+  let x = point.x, y = point.y, z = point.z
+  const apply = (current: Node): void => {
+    if (inverse) {
+      x -= current.position.x; y -= current.position.y; z -= current.position.z
+      const angle = -current.angle * Math.PI / 180
+      const rx = x * Math.cos(angle) - y * Math.sin(angle), ry = x * Math.sin(angle) + y * Math.cos(angle)
+      x = rx / current.scale.x; y = ry / current.scale.y; z /= current.scale.z
+    } else {
+      x *= current.scale.x; y *= current.scale.y; z *= current.scale.z
+      const angle = current.angle * Math.PI / 180
+      const rx = x * Math.cos(angle) - y * Math.sin(angle), ry = x * Math.sin(angle) + y * Math.cos(angle)
+      x = rx + current.position.x; y = ry + current.position.y; z += current.position.z
+    }
+  }
+  if (inverse) chain.reverse().forEach(apply)
+  else chain.forEach(apply)
+  return new Vec3(x, y, z)
 }
 const resizeObservers = new Map<Node, () => void>()
 const dialogFits = new Map<Node, { body: readonly Node[]; footer: readonly Node[]; key: string; flow: boolean; layouts: number }>()
@@ -137,6 +166,7 @@ interface CityHarness {
   renderGrid(grid: CityGrid): void; render(): void; paintTile(): void; syncPreviews(): void
   mainCityFraming(footY: number, preferred: number, footX?: number): { size: number; stageY: number }
   layoutNameplates(mainX: number, mainY: number, stageY: number): void
+  guideObstacleNodes(): readonly Node[]
 }
 
 interface TerrainCity extends CityHarness {
@@ -197,7 +227,8 @@ function setup(height = 443.6018957345971, themed = true, transformSource?: (sou
 function setupPainter(height = 600, transformSource?: (source: string) => string,
                       safeInsets = { left: 53.4597156398104, right: 53.4597156398104, top: 58.0473933649289, bottom: 23.8862559241706 },
                       reference = false,
-                      view = { getVisibleSize: () => ({ width: 960, height }) }): PainterCity {
+                      view = { getVisibleSize: () => ({ width: 960, height }) },
+                      productionHierarchy = false): PainterCity {
   const font = exportsFor('UiFont', {})
   const sceneExports = exportsFor('CityPanelView', {
     ...anchors, PANEL_FRAME_BAND, buildingArtFootRatio, CITY_GRID_FALLBACK_SIZE,
@@ -212,17 +243,23 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
     },
   }, transformSource)
   const City = sceneExports['CityPanelView'] as new () => CityHarness
-  const city = new City() as unknown as PainterCity
+  const city = (productionHierarchy ? new Node('city').addComponent(City) : new City()) as unknown as PainterCity
   city.contentWidth = 960; city.contentHeight = height; city.card = city.node
   city.safeInsets = safeInsets
   city.resp = { ...response(), buildings: [] }
   city.panel = buildCityPanel(city.resp, 0, 1000); city.selectedId = null; city.viewAdjusted = true
   city.syncPreviews = () => {}
-  const tiles = (plates: readonly anchors.ProjectedPlate[]) => plates.map(plate => {
+  const tiles = (plates: readonly anchors.ProjectedPlate[], parent?: Node) => plates.map(plate => {
     const node = new Node('Grid-' + (plate.gridY * 6 + plate.gridX))
+    if (productionHierarchy) { parent!.addChild(node); node.setPosition(new Vec3(plate.x, plate.y)) }
     const graphics = node.addComponent(Graphics)
     const icon = new Node('BuildingIcon'); icon.addComponent(UITransform).setContentSize(new Size(48, 48))
     const labelAnchor = new Node('LabelAnchor')
+    if (productionHierarchy) {
+      node.addChild(icon); parent!.addChild(labelAnchor)
+      const hit = labelAnchor.addComponent(UITransform)
+      hit.setContentSize(96, 22); hit.setAnchorPoint(.5, .5 + 16 / 22)
+    }
     labelAnchor.setPosition(new Vec3(plate.x, plate.y, 0))
     const captionScale = sceneExports.nameplateBaseScale as number
     assert.equal(captionScale, 5 / 6)
@@ -240,7 +277,7 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
   })
   if (reference) {
     const terrain = city as unknown as TerrainCity
-    city.buildGrid = () => { city.gridTiles = tiles(terrain.sceneLayout.plates) }
+    city.buildGrid = (parent?: Node) => { city.gridTiles = tiles(terrain.sceneLayout.plates, parent) }
     terrain.setup(960, height)
   } else {
     city.gridTiles = tiles(anchors.projectSceneLayout(960, height, 0).plates)
@@ -250,6 +287,155 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
   city.render()
   return city
 }
+
+interface WiredGuide {
+  node: Node; bubble: Node; layoutKey: string
+  cityObstacleNodes: (() => readonly Node[]) | null
+  attach(resp: GuideScriptResp): void; update(): void; onDestroy(): void
+  cityObstacleRects(): Array<{ x: number; y: number; width: number; height: number }>
+}
+
+/** Runs the real bootstrap method and its real panel lookup, rather than copying its callback. */
+function wireCityGuide(city: PainterCity & TerrainCity, view: { getVisibleSize(): { width: number; height: number } }): WiredGuide {
+  const font = exportsFor('UiFont', {})
+  const Guide = exportsFor('GuideView', { ...font, view, GuideDriver, guideBubbleLayout,
+    applySlicedSprite: () => false, applyCommandButton: () => true, DIALOG_SCRIM: new Color() }).GuideView as new () => WiredGuide
+  const Bootstrap = exportsFor('GameBootstrap', { GuideView: Guide, CityPanelView: city.constructor }).GameBootstrap as new () => {
+    node: Node; nav: { current(): string; contentRectFor(): { x: number; y: number; width: number; height: number } }
+    guide: WiredGuide; buildGuideLayer(): void
+  }
+  const game = new Node('Game'), boot = game.addComponent(Bootstrap)
+  game.addChild(city.node)
+  boot.nav = { current: () => 'city', contentRectFor: () => {
+    const { width, height } = view.getVisibleSize(), safe = city.safeInsets
+    const y = -height / 2 + safe.bottom + 60
+    return { x: -width / 2 + safe.left, y, width: width - safe.left - safe.right,
+      height: height / 2 - safe.top - y }
+  } }
+  boot.buildGuideLayer()
+  const table = JSON.parse(readFileSync(path.join(repo, 'contract/config/guide.json'), 'utf8')) as { version: number; rows: GuideStepView[] }
+  boot.guide.attach({ version: String(table.version), applies: true, nextStepIndex: table.rows[0]!.stepIndex,
+    steps: table.rows, serverNow: 1000 })
+  return boot.guide
+}
+
+function worldBounds(node: Node): ReturnType<typeof own> {
+  const ui = node.getComponent(UITransform)!
+  const points = [-ui.anchorX * ui.width, (1 - ui.anchorX) * ui.width].flatMap(x =>
+    [-ui.anchorY * ui.height, (1 - ui.anchorY) * ui.height].map(y => ui.convertToWorldSpaceAR(new Vec3(x, y))))
+  return { left: Math.min(...points.map(p => p.x)), right: Math.max(...points.map(p => p.x)),
+    bottom: Math.min(...points.map(p => p.y)), top: Math.max(...points.map(p => p.y)) }
+}
+function boxGap(a: ReturnType<typeof own>, b: ReturnType<typeof own>): number {
+  return Math.max(a.left - b.right, b.left - a.right, a.bottom - b.top, b.bottom - a.top)
+}
+function assertGuideClear(guide: WiredGuide, nodes: readonly Node[], context: string): void {
+  const bubble = worldBounds(guide.bubble)
+  for (const node of nodes) {
+    assert.ok(boxGap(bubble, worldBounds(node)) >= -1e-7,
+      `${context}: Guide overlaps ${node.name} ${JSON.stringify({ bubble, obstacle: worldBounds(node) })}`)
+  }
+}
+
+test('#2725生产City→Bootstrap→Guide连续320→360→600保持镜头且避开主城图标/铭牌', () => {
+  let height = 320
+  const view = { getVisibleSize: () => ({ width: 960, height }) }
+  const city = setupPainter(height, undefined, hud320Insets[0]!, true, view, true) as PainterCity & TerrainCity
+  city.resp = response(); city.panel = buildCityPanel(city.resp, 0, 1000)
+  city.viewAdjusted = false; city.render()
+  const guide = wireCityGuide(city, view)
+  city.card.getChildByName('ZoomInButton')!.emit('touch-start')
+  city.card.getChildByName('ZoomOutButton')!.emit('touch-start')
+  const camera = () => [city.zoom, city.focusX, city.focusY, city.stage.position.x, city.stage.position.y, city.viewAdjusted]
+  const lens = camera()
+  assert.equal(city.zoom, 1.5); assert.equal(city.viewAdjusted, true)
+  for (const next of [320, 360, 600]) {
+    height = next; city.update(); guide.update()
+    assert.deepEqual(camera(), lens, 'layout must not rewrite the player lens')
+    const tile = city.gridTiles.find(tile => tile.plate.gridX === 3 && tile.plate.gridY === 3)!
+    assert.ok(tile.icon.activeInHierarchy && tile.labelAnchor.activeInHierarchy)
+    assertGuideClear(guide, [tile.icon, tile.labelAnchor], 'continuous ' + height)
+  }
+  assert.deepEqual(Array.from(guide.cityObstacleNodes!()), Array.from(city.guideObstacleNodes()), 'bootstrap must call current City getter')
+  guide.onDestroy()
+})
+
+test('#2725生产接线在同尺寸相机改变后重新签名，四角转Guide-local且静止帧不重复重排', () => {
+  const view = { getVisibleSize: () => ({ width: 960, height: 600 }) }
+  const city = setupPainter(600, undefined, hud320Insets[0]!, true, view, true) as PainterCity & TerrainCity
+  city.resp = response(); city.panel = buildCityPanel(city.resp, 0, 1000)
+  city.viewAdjusted = false; city.render()
+  const guide = wireCityGuide(city, view), beforeKey = guide.layoutKey
+  const initial = worldBounds(guide.bubble)
+  const defaultLayout = city.defaultGuideLayout()
+  assert.equal(guide.bubble.position.x, defaultLayout.x); assert.equal(guide.bubble.position.y, defaultLayout.y)
+  const tile = city.gridTiles.find(tile => tile.plate.gridX === 3 && tile.plate.gridY === 3)!
+  city.zoomTo(2.4); city.setFocus(-150, 0)
+  assert.ok(overlaps(initial, worldBounds(tile.icon)), 'camera must move the main icon into the old Guide slot')
+  const camera = [city.zoom, city.focusX, city.focusY, city.stage.position.x, city.stage.position.y]
+  guide.update()
+  assert.notEqual(guide.layoutKey, beforeKey, 'obstacle geometry must participate in the signature at the same viewport')
+  assertGuideClear(guide, city.guideObstacleNodes(), 'same-size lens change')
+  assert.deepEqual([city.zoom, city.focusX, city.focusY, city.stage.position.x, city.stage.position.y], camera)
+  guide.node.setPosition(new Vec3(17, -9)); guide.node.setScale(new Vec3(.9, 1.1)); guide.node.angle = 6
+  const guideUi = guide.node.getComponent(UITransform)!
+  guideUi.setContentSize(960, 600)
+  const rects = guide.cityObstacleRects(), nodes = city.guideObstacleNodes()
+  assert.equal(rects.length, nodes.length)
+  nodes.forEach((node, index) => {
+    const ui = node.getComponent(UITransform)!
+    const points = [-ui.anchorX * ui.width, (1 - ui.anchorX) * ui.width].flatMap(x =>
+      [-ui.anchorY * ui.height, (1 - ui.anchorY) * ui.height].map(y =>
+        transformedPoint(guide.node, transformedPoint(node, new Vec3(x, y), false), true)))
+    assert.deepEqual({ ...rects[index]! }, { x: Math.min(...points.map(p => p.x)), y: Math.min(...points.map(p => p.y)),
+      width: Math.max(...points.map(p => p.x)) - Math.min(...points.map(p => p.x)),
+      height: Math.max(...points.map(p => p.y)) - Math.min(...points.map(p => p.y)) })
+  })
+  guide.node.setPosition(new Vec3()); guide.node.setScale(new Vec3(1, 1, 1)); guide.node.angle = 0
+  guide.update()
+  const stableKey = guide.layoutKey, stable = guide.bubble.position
+  guide.update()
+  assert.equal(guide.layoutKey, stableKey); assert.equal(guide.bubble.position, stable, 'unchanged geometry must not repaint')
+  guide.onDestroy()
+})
+
+test('#2725生产障碍含R8非空资源不足/Overflow/选中说明和活动动作，直开600保原位12px', () => {
+  for (const [height, safe] of [[360, hud320Insets[1]!], [600, hud320Insets[0]!]] as const) {
+    const view = { getVisibleSize: () => ({ width: 960, height }) }
+    const city = setupPainter(height, undefined, safe, true, view, true) as PainterCity & TerrainCity
+    city.resp = response(); city.panel = { ...buildCityPanel(city.resp, 0, 1000), resourceLines: sevenResourceLines() }
+    city.selectedId = 'bld_main_city'; city.viewAdjusted = false; city.render()
+    const guide = wireCityGuide(city, view), initial = guide.bubble.position
+    if (height === 600) {
+      const expected = city.defaultGuideLayout()
+      assert.equal(initial.x, expected.x); assert.equal(initial.y, expected.y, 'direct600 clear slot must remain exact')
+      const tile = city.gridTiles.find(tile => tile.plate.gridX === 3 && tile.plate.gridY === 3)!
+      assert.ok(Math.abs(boxGap(worldBounds(guide.bubble), worldBounds(tile.icon)) - 12) < 1e-7)
+    }
+    const message = city.card.getChildByName('Message')!, overflow = city.card.getChildByName('ResourceOverflow')!
+    assert.equal(city.guideObstacleNodes().includes(message), false, 'empty Message does not reserve space')
+    city.showBlocked('资源不足'); guide.update()
+    assert.equal(message.getComponent(Label)!.string, '资源不足')
+    assert.equal(overflow.getComponent(Label)!.string, '另有 1 项资源未显示')
+    const nodes = city.guideObstacleNodes()
+    const mainTile = city.gridTiles.find(tile => tile.plate.gridX === 3 && tile.plate.gridY === 3)!
+    for (const node of [message, overflow, city.selectedTitle.node, city.selectedStatus.node,
+      mainTile.icon, mainTile.labelAnchor, mainTile.levelLabel.node, mainTile.nameLabel.node,
+      ...city.selectionBar.children.filter(node => node.name.startsWith('Detail') && node.activeInHierarchy)]) {
+      assert.ok(nodes.includes(node), 'missing live obstacle ' + node.name)
+    }
+    assert.equal(nodes.includes(city.selectionBar), false)
+    assert.ok(city.selectionBar.children.some(node => node.name.startsWith('Detail') && !node.activeInHierarchy && !nodes.includes(node)))
+    assertGuideClear(guide, nodes, height + ' text and actions')
+    const row = city.panel.rows.find(row => row.id === city.selectedId)!
+    city.panel = { ...city.panel, rows: [{ ...row, upgrading: true, statusText: '升级中', countdownText: '01分00秒', progressText: '40%' }] }
+    city.render(); guide.update()
+    assert.equal(city.selectedStatus.string, city.defaultGuideLayout().inlinePosition
+      ? '升级中·40%·01分00秒' : '升级中 · 40% · 01分00秒')
+    assertGuideClear(guide, city.guideObstacleNodes(), height + ' four active upgrade actions')
+    guide.onDestroy()
+  }
+})
 
 test('生产setup到cover格位和render默认主堡须与实际Guide保持12px净区', () => {
   for (const height of [360, 600, 640, 960]) {

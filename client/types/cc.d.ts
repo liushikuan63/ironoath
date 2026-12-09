@@ -156,6 +156,8 @@ declare module 'cc' {
     setAnchorPoint(x: number, y: number): void
     /** 世界（UI 屏幕）坐标折到本节点局部系：地图点选命中用的就是它。 */
     convertToNodeSpaceAR(worldPoint: Vec3): Vec3
+    /** 本地锚点相对坐标转世界坐标；Guide避让用它将镜头子节点四角转入Guide局部系。 */
+    convertToWorldSpaceAR(localPoint: Vec3): Vec3
   }
 
   /** 矢量绘图组件。占位美术用它在运行时画纯色块，不需要任何图片资源。 */

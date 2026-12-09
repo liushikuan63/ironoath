@@ -299,6 +299,8 @@ export class CityPanelView extends Component {
   private messageLabel: Label | null = null
   private messageFramingBounds: HudBounds | null = null
   private layoutFeedbackForNameplate: ((caption: HudBounds | null, showMessage: boolean, showOverflow: boolean) => void) | null = null
+  /** 主城图标与铭牌是真实城景镜头子节点，供Guide按当前相机避让。 */
+  private mainCityIcon: Node | null = null
   private mainNameplate: Node | null = null
 
   private readonly gridTiles: GridTileRefs[] = []
@@ -322,6 +324,34 @@ export class CityPanelView extends Component {
   /** 沿用既有城内 Guide 抑制回调；多个本地详情打开时按可见并集通知。 */
   onResourceTutorialVisibility: ((visible: boolean) => void) | null = null
   onOpenHarvestQuest: (() => void) | null = null
+
+  /**
+   * 当前Guide可见的真实障碍节点。只提供玩家此刻能看见的主堡与文字/动作自身盒，
+   * 不把整条选择栏或空消息槽当障碍；Guide负责用UITransform四角换到自己的局部坐标。
+   */
+  guideObstacleNodes(): readonly Node[] {
+    const nodes: Node[] = []
+    const add = (node: Node | null, requireText = false): void => {
+      if (node === null || !node.activeInHierarchy) return
+      const box = node.getComponent(UITransform)
+      if (box === null || box.width <= 0 || box.height <= 0) return
+      if (requireText && (node.getComponent(Label)?.string ?? '').trim().length === 0) return
+      nodes.push(node)
+    }
+    add(this.mainCityIcon)
+    add(this.mainNameplate)
+    for (const node of this.mainNameplate?.children ?? []) {
+      if (node.getComponent(Label) !== null) add(node, true)
+    }
+    add(this.messageLabel?.node ?? null, true)
+    add(this.resourceOverflowLabel?.node ?? null, true)
+    add(this.selectedTitle?.node ?? null, true)
+    add(this.selectedStatus?.node ?? null, true)
+    if (this.selectionBar?.activeInHierarchy) {
+      for (const [button] of this.actionButtons) add(button)
+    }
+    return nodes
+  }
 
   attachHarvestLearning(resp: CityHarvestLearningResp): void {
     const unlockedBefore = this.harvestLearning?.collectAllUnlocked === true
@@ -500,6 +530,7 @@ export class CityPanelView extends Component {
     this.messageLabel = null
     this.messageFramingBounds = null
     this.layoutFeedbackForNameplate = null
+    this.mainCityIcon = null
     this.mainNameplate = null
     this.selectedTitle = null
     this.selectedStatus = null
@@ -1829,6 +1860,7 @@ export class CityPanelView extends Component {
       if (!this.viewAdjusted) this.setFocus(x, -framing.stageY / this.zoom)
       this.layoutNameplates(x, y, framing.stageY)
     }
+    this.mainCityIcon = keepTile?.icon ?? null
     this.mainNameplate = keepTile?.labelAnchor ?? null
     this.refreshFeedbackLayout()
   }

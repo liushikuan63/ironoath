@@ -395,7 +395,7 @@ export class GameBootstrap extends Component {
    * 引导层（B18）。节点在 PanelNav 之后挂上 ⇒ 同层兄弟里它排在最后，遮罩自然压住面板与导航条，
    * 不必给任何面板加"让位"的逻辑（那会在每个面板里各写一遍）。
    *
-   * <p>它只装四根线：现在开着哪个面板、那块面板的可用区域、埋点出口、上报一步。
+   * <p>它装配当前面板、可用区域、可见城景障碍、埋点出口与上报一步。
    * 一帧该长什么样、该不该有这一帧，全在 GuideDriver（那部分有 CI 用例）。
    */
   private buildGuideLayer(): void {
@@ -406,6 +406,7 @@ export class GameBootstrap extends Component {
     this.guide = layer
     layer.openPanelKey = () => this.nav?.current() ?? null
     layer.contentRectFor = key => this.nav?.contentRectFor(key) ?? null
+    layer.cityObstacleNodes = () => this.panel(CityPanelView, 'city')?.guideObstacleNodes() ?? []
     layer.onTrack = (action, stepId, version) => this.root?.trackGuideStep(action, stepId, version)
     layer.onReport = (stepId, action) => {
       // 回执才能改位置：advanced=false 时服务端给回来的还是当前那一步，界面就留在原步等玩家。

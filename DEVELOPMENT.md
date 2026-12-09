@@ -720,3 +720,9 @@ reference原图按固定1000×625工作视图登记，`referenceSceneSize`将登
 8c340759 的浏览器验收在四档测量中记录 32 项通过、1 项失败。360→320 同页重排和 R8 实选后纵拖均通过，实际铭牌净区、两条非空反馈及动作位置满足判据。在同一视图注入生产未完成升级行后，140 px 的状态盒把「升级中 · 40% · 01分00秒」由 14 缩至 12。原帧、控件坐标和所有运行回执保存在 tmp/cover-hud2722/runtime-message8c34-01。
 
 短横屏仅去掉状态段之间的空格，「升级中·40%·01分00秒」保留同一组状态、进度和倒计时。以 Chromium 和相同系统字栈在 14 px 测量，本项宽度从 155.03 降至 138.46 px。短横屏回归核对完整字符串、两条反馈、原镜头和四个升级中动作。新 SHA 的实际字号、截图与批次交付读回在验收后归档。
+
+### 2026-12-09 Guide按城市当前可见几何避让（#2725）
+
+CityPanelView.guideObstacleNodes()提供当前有效、可见且自身盒有面积的主城图标与铭牌、非空Message和ResourceOverflow、SelectedTitle和SelectedStatus以及活动详情按钮。GameBootstrap在buildGuideLayer中连接真实城市面板。Guide通过UITransform四角从世界坐标转入Guide-local，再把障碍几何纳入布局签名，使同视口镜头变化也会重排。默认槽没有实际相交时精确保留旧坐标；相交时从障碍边缘选净槽，优先12px间距，短屏空间不足时保护真实自身盒。direct600图标12px仍是独立严格断言。玩家相机、步骤判据、反馈恢复及layoutNameplates算法保持原样。
+
+旧冻结Chromium连续320→360→600为16通过1失败，失败是Guide盖主城图标，作为原首红保留且不重跑。新增场景回归实际执行CityPanel到Bootstrap到Guide的生产路径：在HEAD场景源码叠加上三条均指定断言失败，当前源码三项TypeScript门exit0、81定向及1770完整client全过，0失败0跳过，五输入前后SHA一致。证据在tmp/cover-hud2722/guide2725-red01及guide2725-integrated01。替身验证覆盖同尺寸镜头变化、四角转换、R8非空反馈与活动动作，真实绘制和交互须由新提交Web、冻结输入及Chromium实图补验；微信原生和整体地形视觉仍未通过。

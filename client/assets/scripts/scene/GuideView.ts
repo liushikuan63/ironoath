@@ -12,8 +12,8 @@
  * 洞 = 面板可用区域（由 {@code PanelNav.contentRectFor} 给出）∩ 服务端给的矩形遮罩。
  * 跨面板 STATE_REACHED 另保留导航条的真实自身盒，允许玩家去完成状态目标；其他暗区仍拦截。
  *
- * <p><b>不参与 node:test</b>：本文件 import 'cc'，与 scene/ 下其它文件同一条边界。
- * 因此"遮罩真的挡住了导航条"这件事在编辑器/真机里看过才算验证过，这里只有类型与构建保证。
+ * <p>场景回归通过 Cocos 替身执行生产装配与布局；真实绘制、字体和触摸仍须在浏览器/真机验收。
+ * 替身坐标与调用链通过不等于"遮罩真的挡住了导航条"或玩家能读清文字。
  */
 
 import { _decorator, Color, Component, EventTouch, Graphics, Label, Node, Size, UITransform, Vec3, view } from 'cc'
@@ -71,6 +71,8 @@ export class GuideView extends Component {
   openPanelKey: (() => string | null) | null = null
   /** 该面板的可用区域（挖洞的那一块）。null 表示这一号没有可挖的区域。 */
   contentRectFor: ((key: string | null) => GuideRect | null) | null = null
+  /** 城市面板提供当前可见的真实UI节点；不缓存，镜头移动后逐帧转换并签名。 */
+  cityObstacleNodes: (() => readonly Node[]) | null = null
 
   private readonly blockerNodes: Node[] = []
   private bubble: Node | null = null
@@ -139,6 +141,7 @@ export class GuideView extends Component {
 
   private draw(frame: GuideFrame): void {
     const size = view.getVisibleSize()
+    this.ensureGuideTransform(size.width, size.height)
     const area = this.maskAreaOf(frame, size.width, size.height)
     const hole = this.holeOf(size.width, size.height)
     this.layoutKey = this.geometryKey(size.width, size.height, hole)
@@ -198,9 +201,45 @@ export class GuideView extends Component {
     }).join(';')
     const quest = this.node.parent?.getChildByName('quest')
     const nav = this.navigationRect()
+    const city = this.cityObstacleRects().map(rect =>
+      `${rect.x}:${rect.y}:${rect.width}:${rect.height}`).join(';')
     return `${width}:${height}:${this.openPanelKey?.() ?? ''}:${hole.x}:${hole.y}:${hole.width}:${hole.height}`
       + `:${this.node.position.x}:${this.node.position.y}:${quest?.position.x}:${quest?.position.y}:${tabs}`
-      + `:${nav?.x}:${nav?.y}:${nav?.width}:${nav?.height}`
+      + `:${nav?.x}:${nav?.y}:${nav?.width}:${nav?.height}:city=${city}`
+  }
+
+  private ensureGuideTransform(width: number, height: number): UITransform {
+    let transform = this.node.getComponent(UITransform)
+    if (transform === null) transform = this.node.addComponent(UITransform)
+    if (transform.width !== width || transform.height !== height) {
+      transform.setContentSize(new Size(width, height))
+    }
+    return transform
+  }
+
+  /** CityPanel自身/舞台/父级镜头变换都通过引擎四角坐标转换折入Guide-local。 */
+  private cityObstacleRects(): GuideRect[] {
+    if (this.openPanelKey?.() !== 'city' || this.cityObstacleNodes === null) return []
+    const guideTransform = this.ensureGuideTransform(view.getVisibleSize().width, view.getVisibleSize().height)
+    const rects: GuideRect[] = []
+    for (const node of this.cityObstacleNodes()) {
+      if (!node.activeInHierarchy) continue
+      const obstacle = node.getComponent(UITransform)
+      if (obstacle === null || obstacle.width <= 0 || obstacle.height <= 0) continue
+      const left = -obstacle.anchorX * obstacle.width
+      const right = (1 - obstacle.anchorX) * obstacle.width
+      const bottom = -obstacle.anchorY * obstacle.height
+      const top = (1 - obstacle.anchorY) * obstacle.height
+      const corners = [
+        new Vec3(left, bottom, 0), new Vec3(left, top, 0),
+        new Vec3(right, bottom, 0), new Vec3(right, top, 0),
+      ].map(point => guideTransform.convertToNodeSpaceAR(obstacle.convertToWorldSpaceAR(point)))
+      const xs = corners.map(point => point.x), ys = corners.map(point => point.y)
+      const x = Math.min(...xs), y = Math.min(...ys)
+      const width = Math.max(...xs) - x, height = Math.max(...ys) - y
+      if (width > 0 && height > 0) rects.push({ x, y, width, height })
+    }
+    return rects
   }
 
   /** 状态目标允许跨面板操作；只放行导航自身盒，不扩大面板洞或绕过服务端完成判定。 */
@@ -481,12 +520,15 @@ export class GuideView extends Component {
     if (this.bubble === null) {
       return
     }
-    const layout = guideBubbleLayout(this.bubbleArea(hole), width, height, this.openPanelKey?.() ?? null,
+    const area = this.bubbleArea(hole)
+    const layout = guideBubbleLayout(area, width, height, this.openPanelKey?.() ?? null,
       { width: 420, height: BUBBLE_HEIGHT, margin: BUBBLE_MARGIN, buttonWidth: BUTTON_WIDTH })
+    const obstacles = this.cityObstacleRects()
+    const position = this.cityBubblePosition(layout, area, obstacles)
     this.inlinePosition = layout.inlinePosition
     const bubble = this.bubble
     bubble.getComponent(UITransform)!.setContentSize(layout.width, layout.height)
-    bubble.setPosition(new Vec3(layout.x, layout.y, 0))
+    bubble.setPosition(new Vec3(position.x, position.y, 0))
     const plate = bubble.getChildByName('GuideBubblePlate')!
     plate.getComponent(UITransform)!.setContentSize(layout.width, layout.height)
     const graphics = bubble.getComponent(Graphics)!
@@ -524,6 +566,45 @@ export class GuideView extends Component {
       }
       button.getChildByName('caption')?.getComponent(UITransform)?.setContentSize(layout.buttonWidth - 12, BUTTON_HEIGHT)
     }
+  }
+
+  /** 仅在默认槽确实遮挡可见城市内容时移动；原槽净空时精确保留旧坐标。 */
+  private cityBubblePosition(layout: ReturnType<typeof guideBubbleLayout>, area: GuideRect,
+                             obstacles: readonly GuideRect[]): { x: number; y: number } {
+    if (obstacles.length === 0) return { x: layout.x, y: layout.y }
+    const overlapsObstacle = (x: number, y: number, gap: number): boolean => obstacles.some(obstacle =>
+      x - layout.width / 2 < obstacle.x + obstacle.width + gap
+      && x + layout.width / 2 > obstacle.x - gap
+      && y - layout.height / 2 < obstacle.y + obstacle.height + gap
+      && y + layout.height / 2 > obstacle.y - gap)
+    if (!overlapsObstacle(layout.x, layout.y, 0)) return { x: layout.x, y: layout.y }
+
+    const minX = area.x + 12 + layout.width / 2
+    const maxX = area.x + area.width - 12 - layout.width / 2
+    const minY = area.y + 12 + layout.height / 2
+    const maxY = area.y + area.height - 12 - layout.height / 2
+    if (minX > maxX || minY > maxY) return { x: layout.x, y: layout.y }
+    // 障碍边缘是净空槽的边界；比固定步长采样精确，也不会漏掉不足一步宽的槽。
+    // 矮屏先争取12px，空间不足时仍必须保护真实自身盒；无碰撞原槽早已在上面返回。
+    for (const gap of [12, 0]) {
+      const xs = [minX, maxX, Math.max(minX, Math.min(maxX, layout.x))]
+      const ys = [minY, maxY, Math.max(minY, Math.min(maxY, layout.y))]
+      for (const obstacle of obstacles) {
+        xs.push(obstacle.x - gap - layout.width / 2, obstacle.x + obstacle.width + gap + layout.width / 2)
+        ys.push(obstacle.y - gap - layout.height / 2, obstacle.y + obstacle.height + gap + layout.height / 2)
+      }
+      let best: { x: number; y: number; distance: number } | null = null
+      for (const y of new Set(ys.filter(y => y >= minY && y <= maxY))) {
+        for (const x of new Set(xs.filter(x => x >= minX && x <= maxX))) {
+          if (overlapsObstacle(x, y, gap)) continue
+          const dx = x - layout.x, dy = y - layout.y
+          const distance = dx * dx + dy * dy
+          if (best === null || distance < best.distance) best = { x, y, distance }
+        }
+      }
+      if (best !== null) return { x: best.x, y: best.y }
+    }
+    return { x: layout.x, y: layout.y }
   }
 
   private complete(): void {

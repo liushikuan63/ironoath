@@ -9666,3 +9666,5 @@ TEST_EXIT=0
 | #2723 内城短视口缩放与拖动反馈避让 | 城市 HUD 和两条生产调用链回归随本格提交 | 三项编译退出 0，78 定向及 1767 完整客户端全部通过，0 失败 0 跳过 | tmp/cover-hud2722/integrated2723.actual.json、resize-red01-focused.log、resize-red02-focused.log 和 runtime-message369b-01 保留完整回执及两类首红 | 当前铭牌投影参与选槽，最紧凑布局保留完整反馈与动作。新 SHA 的四档浏览器、同页重排与 R8 拖动截图在构建冻结后核验 |
 
 | #2724 短横屏升级状态实际字号 | 短横屏紧凑状态分隔及完整状态回归 | 8c340759 真实浏览器 32 过 1 败，唯一失败为选中主城升级中文字实际 12 小于设定 14；消息和 R8 拖动判据通过 | tmp/cover-hud2722/runtime-message8c34-01 保留原图和回执。相同字栈 14 px 测宽由 155.03 降至 138.46 | 完整保留状态、进度及倒计时，沿用既有两条反馈、导航和动作的判据在新 SHA 复验 |
+
+| #2725 Guide真实障碍生产接线与连续镜头 | 本格五源码和测试、两台账及DEVELOPMENT原子提交 | 三项TypeScript门exit0，81定向与1770完整client全过，0失败0跳过；当前五输入SHA与完整运行前后相同 | tmp/cover-hud2722/guide2725-integrated01/result.actual.json；guide2725-red01在未修HEAD场景源码上新增三条均失败，旧真实冻结RED保留 | 实际执行City getter、Bootstrap buildGuideLayer和panel、Guide attach及update；覆盖320到360到600、同尺寸缩放平移和旋转四角、R8非空资源不足及七资源溢出与四活动升级动作；direct600无碰撞原位和图标12px净距保持。未改玩家相机、步骤判据及layoutNameplates；新提交Web和Chromium画面、真实交互及批推读回仍待，不能以替身回归替代视觉与原生验收 |
