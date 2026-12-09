@@ -761,4 +761,9 @@ p05的旧显示落点`(860,235)`完整脚印在冻结原图x1277.952至1363.968�
 
 真实215a0f39的600高图在建造兵营后仍残留金色“请选择一块空地”。原因是退出buildMode只复原选择栏，没有清理Message。CityPanel现在只给本次选地指令标记归属，在选中地块打开选择器、取消、点回建筑、回主堡及attach退出阶段时清除该指令；showMessage接收任何新反馈时撤销归属，因此showBlocked的资源不足或即使相同文本的外部警告都不会被清空。不改玩家相机、错误公共通路、Guide判据或layoutNameplates。
 
-`tmp/terrain2729/red.actual.json`保留未修事件92项91过1败0跳exit1，唯一失败为地块选择后仍显示过时指令。修后三项TypeScript检查退出0、focused92及完整client1775全过0失败0跳，四输入无漂移。回归覆盖确认、取消、关闭选择器、回建筑和attach，保留真实反馈文案与警告颜色。新SHA Web、冻结与真实Chromium点击确认取消和非空资源不足回执仍待，不以空Message替代错误反馈验收；局部地形及原生微信、严格/runtime目标与科研零预算边界保持。
+`tmp/terrain2729/red.actual.json`保留未修事件92项91过1败0跳exit1，唯一失败为地块选择后仍显示过时指令。修后三项TypeScript检查退出0、focused92及完整client1775全过0失败0跳，四输入无漂移。回归覆盖确认、取消、关闭选择器、回建筑和attach，保留真实反馈文案与警告颜色。新SHA Web、冻结与真实Chromium点击确认取消和非空资源不足回执仍待，不以空Message替代错误反馈验收；局部地形及原生微信、严格/runtime目标与科研零预算边界保持。 状态追注：提交时的待验项现已由browser01完成，浏览器报告绑定6024e419、exit0、输入无漂移，五张截图实看；“资源不足”非空错误反馈保留。证据与限制见tmp/terrain2729/delivery.actual.json。
+
+
+### #2729 选地提示与资源错误反馈的Web验收
+
+新SHA `6024e4190fd0003a35ad22798a48d93027175877` 的340文件Web已冻结；浏览器复用回执 `tmp/terrain2729/web-6024e419/browser01/browser-report.actual.json`，Playwright Chromium真实鼠标交互exit0。建造选择后提示清除；取消选地/关闭选择器后不留金色指令；实际走客户端错误反馈通路的非空“资源不足”保持橙红色。1440×900、960×600和960×360均执行场景，实看5张新截图。HTTP/WS响应来自隔离内存fixture，无真实服务端、玩家数据或微信依据；完整命令、输入及图像哈希见 `tmp/terrain2729/delivery.actual.json`。
