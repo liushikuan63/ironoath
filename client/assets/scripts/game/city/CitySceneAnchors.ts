@@ -127,7 +127,8 @@ const TABLE: ReadonlyArray<readonly [number, number, SceneDistrict, number, numb
   [1, 4, 'military', 405, 455, 56, 28, '营区南道'],
   [2, 4, 'military', 310, 465, 58, 28, '马厩南场'],
   [3, 4, 'military', 340, 530, 56, 28, '校场东道'],
-  [5, 4, 'military', 910, 460, 56, 28, '东营道'],
+  // p45从东侧斜路/岩树带移到p14与p25之间的净草地，保留服务器格位和所属区。
+  [5, 4, 'military', 760, 350, 56, 28, '东营道'],
   [0, 5, 'military', 150, 530, 54, 28, '门西外场'],
   [1, 5, 'military', 245, 540, 54, 28, '门西墙道'],
   [2, 5, 'military', 695, 530, 54, 28, '门东营道'],

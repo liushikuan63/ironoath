@@ -738,3 +738,11 @@ CityPanelView.guideObstacleNodes()提供当前有效、可见且自身盒有面�
 `tmp/terrain2726/web-6bc41993/browser04`为真实headless Chromium、隔离HTTP与WebSocket夹具，命令退出0。玩家鼠标拖动把p55带入视口，再经生产Cocos命中背书点击建造、地块、兵营选项与建后选中；请求仍为`configId=barracks,gridX=5,gridY=5`，建造和选中不改玩家调整后的镜头。同页1440×900到960×600及960×360继续真实拖动和选中，UITransform坐标转换得到实际绘制脚印原图边界x1156.608到1239.552及y778.496到821.504，均在净区。最小42px输入热区比地面椭圆高，不能用热区替代脚印。源码与Web输入无漂移，无页面、console、静态资源或意外外部请求错误。
 
 首轮画布外点击、第二轮错误空Message断言、第三轮误把输入热区当脚印的量具失败均保留各自回执和截图。实际6张新图查看4张，证据和观察见`tmp/terrain2726/visual-review.actual.json`。只有p55脚面净区通过；360高调整镜头中的铭牌被选择栏遮挡、建后保留金色选地提示，以及其它地块接地、林岩岸线与道路长阶仍未通过。隔离夹具不证明真实服务端或微信原生；旧门09、513独审、check、城市五相、十runtime不重跑，科研剩余0、G01与B09严格目标失败及runtime八完整两PARTIAL一SKIP的原边界继续保留。详情、输入哈希和命令退出码在`tmp/terrain2726/delivery.actual.json`。
+
+### #2727 东营p45避开斜路岩树，存档格位不变
+
+冻结原图`city-base-v2.png`的SHA256仍为`2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf`。p45旧显示落点`(910,460)`的生产UITransform脚印映射到原图x1354.752至1440.768、y717.056至760.064，压住东侧道路及岩树。只将CitySceneAnchors中的p45重标为`(760,350)`，落到p14与p25之间净草地；服务器`gridX=5,gridY=4`、military区、56乘28脚印和道路标识不变。画面换位不改账号或存档，也不改玩家相机与铭牌算法。
+
+`tmp/terrain2727/red.actual.json`保留未修生产源码的88过1败0跳及exit1。回归执行真实buildGrid和节点坐标转换，在600和360高、zoom1、1.5和2.4核完整脚印在原图x1110至1225、y522至598草地内；补建造回调仍5,4、已有实例显示选择仍5,4。修后三项TypeScript均exit0、focused89和完整client1772全部通过，0失败0跳过，四输入无漂移，详见`tmp/terrain2727/integrated01/result.actual.json`。
+
+本格实现提交后继续新SHA Web、冻结、真实Chromium新图与指针建造和选中，未验不能由headless通过替代。#2726的e530beff已推，既有CI48309545595与48309545273含verify/probes在本次只读回执中均completed/success，回执`tmp/terrain2726/ci-terminal.actual.json`；不dispatch/rerun。整体接地林岩岸线道路长阶、微信原生、strict G01/B09及runtime partial/skip和科研剩0边界不变。

@@ -668,6 +668,56 @@ test('#2726 reference生产地块p55的完整脚印落在东南草地，建造�
   }
 })
 
+test('#2727 reference生产地块p45的完整脚印避开东侧斜路与岩树带，保留服务器格位', () => {
+  // Source bounds reviewed in tmp/terrain2727/p45-760-350-candidate.png against this frozen image.
+  const image = readFileSync(path.join(repo, 'client/assets/resources/ui/generated/city/city-base-v2.png'))
+  assert.equal(createHash('sha256').update(image).digest('hex'),
+    '2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf')
+  const clearing = { left: 1110, right: 1225, top: 522, bottom: 598 }
+  for (const height of [600, 360]) {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true) as PainterCity & TerrainCity
+    const tile = city.gridTiles.find(ref => ref.plate.gridX === 5 && ref.plate.gridY === 4)!
+    const reference = city.stage.getChildByName('CityReferenceScene')!.getComponent(UITransform)!
+    assert.equal(tile.node.parent!.name, 'CityGrid')
+    assert.equal(tile.node.parent!.parent, city.stage, 'must execute the production buildGrid hierarchy')
+    assert.deepEqual([tile.plate.gridX, tile.plate.gridY], [5, 4], 'visual relocation must preserve the server slot')
+    const slot = anchors.sceneAnchorAt(5, 4)!
+    assert.deepEqual([slot.anchorId, slot.district, slot.footprintWidth, slot.footprintDepth, slot.road],
+      ['p45', 'military', 56, 28, '东营道'])
+    action(city, 'DetailBuildButton').emit('touch-start')
+    tile.node.emit('touch-start')
+    const sent: unknown[] = []
+    city.onUpgrade = (...args) => sent.push(args)
+    city.buildPicker.choose('barracks')
+    assert.deepEqual(sent, [['barracks', 5, 4]], 'display relocation must retain the actual build request')
+    city.resp = { ...city.resp, buildings: [{ ...response().buildings[0]!, id: 'p45-existing',
+      configId: 'barracks', name: '兵营', gridX: 5, gridY: 4, level: 1 }] }
+    city.panel = buildCityPanel(city.resp, 0, 1000)
+    city.render()
+    assert.ok(tile.icon.active && tile.labelAnchor.active)
+    for (const zoom of [1, 1.5, 2.4]) {
+      city.zoomTo(zoom)
+      city.setFocus(tile.plate.x, tile.plate.y)
+      const center = reference.convertToNodeSpaceAR(tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3()))
+      const sourceX = (center.x / reference.width + .5) * 1536
+      const sourceY = (.5 - center.y / reference.height) * 1024
+      const rx = tile.plate.width / reference.width * 1536 / 2
+      const ry = tile.plate.height / reference.height * 1024 / 2
+      const footprint = { left: sourceX - rx, right: sourceX + rx, top: sourceY - ry, bottom: sourceY + ry }
+      assert.ok(footprint.left >= clearing.left && footprint.right <= clearing.right
+        && footprint.top >= clearing.top && footprint.bottom <= clearing.bottom,
+      `p45 foundation reaches the east road or rock/tree band at height=${height}, zoom=${zoom}: ${JSON.stringify(footprint)}`)
+      const iconFoot = tile.icon.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3())
+      const tileFoot = tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3())
+      assert.deepEqual(iconFoot, tileFoot, 'painted building and input origin must share the ground contact')
+      tile.node.emit('touch-start')
+      assert.equal(city.selectedId, 'p45-existing')
+      assert.equal(city.selectedTitle.string, '兵营 Lv1')
+    }
+  }
+})
+
 test('reference真实setup让地形与格位共用登记比例，zoom1可以拖入裁口外但不露底', () => {
   const city = terrainCity(true, true)
   const image = city.stage.getChildByName('CityReferenceScene')!.getComponent(UITransform)!
