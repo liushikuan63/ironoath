@@ -297,6 +297,8 @@ export class CityPanelView extends Component {
   private queueDetails: { node: Node; labels: readonly Label[]; layout: (reset?: boolean) => void } | null = null
   private readonly resourceLabels: Label[] = []
   private messageLabel: Label | null = null
+  /** 只清理选地流程自己的提示，showBlocked 写入的真实反馈由公共消息通路保留。 */
+  private buildPromptVisible = false
   private messageFramingBounds: HudBounds | null = null
   private layoutFeedbackForNameplate: ((caption: HudBounds | null, showMessage: boolean, showOverflow: boolean) => void) | null = null
   /** 主城图标与铭牌是真实城景镜头子节点，供Guide按当前相机避让。 */
@@ -608,6 +610,7 @@ export class CityPanelView extends Component {
       return
     }
     this.resp = resp
+    this.clearBuildPrompt()
     this.buildMode = false
     this.panel = buildCityPanel(resp, offsetMs, sys.now())
     this.lastRenderedSecond = -1
@@ -1351,6 +1354,7 @@ export class CityPanelView extends Component {
     const main = this.panel?.rows.find(row => row.configId === 'main_city')
     if (main === undefined) return
     this.buildPicker?.hide()
+    this.clearBuildPrompt()
     this.buildMode = false
     this.buildSelectionId = null
     this.selectedId = main.id
@@ -1845,6 +1849,7 @@ export class CityPanelView extends Component {
         keepTile = tile
       }
       tile.node.on('touch-start', (_event: EventTouch) => {
+        this.clearBuildPrompt()
         this.buildMode = false
         this.buildSelectionId = null
         this.selectedId = row.id
@@ -2077,6 +2082,7 @@ export class CityPanelView extends Component {
       this.showMessage('没有可建造的建筑', COLOR_TEXT_DIM)
       return
     }
+    this.clearBuildPrompt()
     // 选择器是模态：底部选择栏让位。否则两层提示叠在画面上（审计 §2.5 第三条），
     // 而且选择栏那行文字说的是"点空地"，此刻已经点过了。
     const bar = this.selectionBar
@@ -2097,6 +2103,7 @@ export class CityPanelView extends Component {
   }
 
   private closeBuildSelection(): void {
+    this.clearBuildPrompt()
     this.buildMode = false
     const row = this.panel?.rows.find((it) => it.id === this.buildSelectionId) ?? null
     this.buildSelectionId = null
@@ -2303,6 +2310,7 @@ export class CityPanelView extends Component {
           this.buildMode = true
           this.selectedId = null
           this.showMessage('请选择一块空地', COLOR_COPPER_GOLD)
+          this.buildPromptVisible = true
           this.renderSelection(null)
           this.renderGrid(buildCityGrid(this.panel?.rows ?? []))
           return
@@ -2387,12 +2395,17 @@ export class CityPanelView extends Component {
   }
 
   private showMessage(text: string, color: Color): void {
+    this.buildPromptVisible = false
     if (this.messageLabel === null) {
       return
     }
     this.messageLabel.string = text
     this.messageLabel.color = color
     this.refreshFeedbackLayout()
+  }
+
+  private clearBuildPrompt(): void {
+    if (this.buildPromptVisible) this.showMessage('', COLOR_TEXT_DIM)
   }
 }
 

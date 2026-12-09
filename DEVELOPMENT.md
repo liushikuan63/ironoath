@@ -756,3 +756,9 @@ p05的旧显示落点`(860,235)`完整脚印在冻结原图x1277.952至1363.968�
 回归实际调用生产buildGrid和节点坐标换算，在未修锚点90项89通过1失败0跳过、exit1；修后三项TypeScript门exit0、focused90及完整client1773全过0失败0跳过，四输入无漂移。在600和360高及zoom1、1.5、2.4核整个脚印留在净区、不与其它35格脚印重叠；建造请求和已有实例选中仍5,0，图标落脚和格位原点一致。证据为`tmp/terrain2728/red.actual.json`和`integrated01/result.actual.json`。新提交Web、冻结及真实Chromium截图和指针交互仍待，不以替身验证代表微信原生或整体地形。strict G01/B09、runtime partial/skip和科研零预算边界保留。
 
 本格源码`215a0f398bb07497459e9dd59dd8d1c8c9b55ac6`已新构建340文件Web，脚本exit0、Cocos原始36和missing0分列，冻结`tmp/terrain2728/frozen-215a0f39/inputs.json`的SHA256为`ace0d0eb91dd08a10ca8b77e36346c94dfc44f10b5fd1a2b0b1fef70d95b3466`。真实Chromium `web-215a0f39/browser01` exit0，真实指针拖动建造选中请求仍`barracks,gridX=5,gridY=0`且建造和选中不改相机；同页1440×900到960×600和960×360的生产UITransform脚印原图x1032.192至1118.208、y763.136至806.144位于锁定草地区。6图实看4图，360高脚面和完整铭牌在HUD上方可见；金色选地提示残留保留未修。源码及Web无漂移，console、页面及静态和意外外部请求错误均0。隔离HTTP/WS不证明真实后端或微信，browser finally close但未独立核所有子PID，预览端口已可重绑。只有p05局部接地通过，整体地形及其它严格/runtime边界仍未通过；命令、输入与图证详见`tmp/terrain2728/delivery.actual.json`，继续普通批推和本SHA自动CI终态读取。
+
+### #2729 选地提示的生命周期与公共错误反馈
+
+真实215a0f39的600高图在建造兵营后仍残留金色“请选择一块空地”。原因是退出buildMode只复原选择栏，没有清理Message。CityPanel现在只给本次选地指令标记归属，在选中地块打开选择器、取消、点回建筑、回主堡及attach退出阶段时清除该指令；showMessage接收任何新反馈时撤销归属，因此showBlocked的资源不足或即使相同文本的外部警告都不会被清空。不改玩家相机、错误公共通路、Guide判据或layoutNameplates。
+
+`tmp/terrain2729/red.actual.json`保留未修事件92项91过1败0跳exit1，唯一失败为地块选择后仍显示过时指令。修后三项TypeScript检查退出0、focused92及完整client1775全过0失败0跳，四输入无漂移。回归覆盖确认、取消、关闭选择器、回建筑和attach，保留真实反馈文案与警告颜色。新SHA Web、冻结与真实Chromium点击确认取消和非空资源不足回执仍待，不以空Message替代错误反馈验收；局部地形及原生微信、严格/runtime目标与科研零预算边界保持。

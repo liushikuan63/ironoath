@@ -161,6 +161,7 @@ interface CityHarness {
   onCollect: ((id: string | null) => void) | null
   onStamina: (() => void) | null
   attachHarvestLearning(resp: CityHarvestLearningResp): void
+  attach(resp: CityListResp, offsetMs: number): void
   openResourceTutorial(): void; showBlocked(message: string): void
   buildActionBar(parent: Node): void; renderSelection(row: BuildingRow | null): void
   buildCard(): void; buildGrid(): void
@@ -930,6 +931,52 @@ test('选择器取消恢复原主3/升级/建造，退出后的空地不继续�
   assert.equal(city.buildMode, false); assert.equal(city.selectedId, 'bld_main_city'); assert.equal(city.selectedTitle.string, '主城 Lv3')
   assert.equal(action(city, 'DetailUpgradeButton').active, true); assert.equal(action(city, 'DetailBuildButton').active, true)
   assert.equal(empty(city).hasEventListener('touch-start'), false); empty(city).emit('touch-start'); assert.equal(writes, 0)
+})
+test('#2729选地提示只在选地阶段显示，确认取消回建筑和数据刷新均清理且不改玩家镜头', () => {
+  for (const exit of ['confirm', 'cancel', 'picker-close', 'select-building', 'attach'] as const) {
+    const { city } = setup(600)
+    const message = city.node.getChildByName('Message')!.getComponent(Label)!
+    const camera = [city.zoom, city.focusX, city.focusY, city.viewAdjusted]
+    const writes: unknown[] = []
+    city.onUpgrade = (...args) => writes.push(args)
+    action(city, 'DetailBuildButton').emit('touch-start')
+    assert.equal(message.string, '请选择一块空地', exit)
+    assert.equal(city.buildMode, true)
+    if (exit === 'confirm' || exit === 'picker-close') {
+      empty(city).emit('touch-start')
+      assert.equal(city.buildPicker.active, true)
+      assert.equal(message.string, '', 'after a plot is chosen the instruction must yield to the picker')
+      if (exit === 'confirm') city.buildPicker.choose('barracks')
+      else city.buildPicker.hide()
+    } else if (exit === 'cancel') action(city, 'DetailBuildButton').emit('touch-start')
+    else if (exit === 'attach') city.attach(response(), 0)
+    else city.gridTiles.find(tile => tile.plate.gridX === 3 && tile.plate.gridY === 3)!.node.emit('touch-start')
+    assert.equal(message.string, '', exit + ' must not leave the obsolete gold instruction')
+    assert.equal(city.buildMode, false, exit)
+    assert.deepEqual([city.zoom, city.focusX, city.focusY, city.viewAdjusted], camera, exit)
+    assert.deepEqual(writes, exit === 'confirm' ? [['barracks', 1, 2]] : [], exit)
+  }
+})
+test('#2729退出选地不清掉真实资源不足反馈，包括与提示相同文本的外部反馈', () => {
+  for (const text of ['资源不足', '请选择一块空地']) {
+    for (const exit of ['cancel', 'picker-close', 'select-building', 'attach'] as const) {
+      const { city } = setup(360)
+      const message = city.node.getChildByName('Message')!.getComponent(Label)!
+      action(city, 'DetailBuildButton').emit('touch-start')
+      city.showBlocked(text)
+      const warning = message.color
+      if (exit === 'picker-close') {
+        empty(city).emit('touch-start')
+        assert.equal(message.string, text, 'picker must retain feedback from the common error channel')
+        city.buildPicker.hide()
+      } else if (exit === 'cancel') action(city, 'DetailBuildButton').emit('touch-start')
+      else if (exit === 'attach') city.attach(response(), 0)
+      else city.gridTiles.find(tile => tile.plate.gridX === 3 && tile.plate.gridY === 3)!.node.emit('touch-start')
+      assert.equal(message.string, text, exit)
+      assert.equal(message.color, warning, exit)
+      assert.equal(city.buildMode, false, exit)
+    }
+  }
 })
 test('负控：删除建造模式标记后现有绘制判据必须变红', () => {
   const city = setupPainter(600, source => replaceExactlyOnce(source,
