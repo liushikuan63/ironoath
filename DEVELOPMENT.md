@@ -728,3 +728,13 @@ CityPanelView.guideObstacleNodes()提供当前有效、可见且自身盒有面�
 旧冻结Chromium连续320→360→600为16通过1失败，失败是Guide盖主城图标，作为原首红保留且不重跑。新增场景回归实际执行CityPanel到Bootstrap到Guide的生产路径：在HEAD场景源码叠加上三条均指定断言失败，当前源码三项TypeScript门exit0、81定向及1770完整client全过，0失败0跳过，五输入前后SHA一致。证据在tmp/cover-hud2722/guide2725-red01及guide2725-integrated01。替身验证覆盖同尺寸镜头变化、四角转换、R8非空反馈与活动动作，真实绘制和交互须由新提交Web、冻结输入及Chromium实图补验；微信原生和整体地形视觉仍未通过。
 
 本格新提交a42dec8a83e302725c9dbd4d9bb49e9da0fe3e3f已构建340文件Web，wrapper与脚本退出0，Cocos原始36单列。冻结tmp/frontend2725-candidate/inputs.json的SHA256为7484f2cec4ec7308bea96724c3cd8dddebfab5768036c28c4320488dd69977ea，复用门09未变JAR及48配置。tmp/cover-hud2722/runtime-guide2725-a42d-01的Chromium验收26通过0失败0跳过、三阶段全部完成；连续镜头、同尺寸真实缩放与拖动刷新签名、direct600原位和12px、R8双反馈与选中说明及四活动升级动作、GuideNext仍未达成与反馈恢复均通过。输入前后相同，自有进程退出、9855/9856释放。本根实际查看15张新图中的7张并记录SHA和观察，余8图未称实看；R8安全区、七资源/资源不足和升级行是明确恢复的view-model/API夹具，微信原生不在此次证明范围。交付详见tmp/cover-hud2722/guide2725-delivery.actual.json。整体地形接地、林岩岸线、道路长阶视觉仍FAIL；G01/B09严格目标和科研零预算原边界不改。
+
+### 2026-12-09 p55净草地落点与建造格位（#2726）
+
+`CitySceneAnchors`把p55的显示落点从`(885,530)`移到`(780,500)`。服务端格位`(5,5)`、脚印54×28、所属区和道路身份保持。底图SHA256为`2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf`，原图净草地范围为x1150到1250及y775到825。回归实际执行生产buildGrid、renderGrid、建造选择和已有实例绘制，在600与360高及1、1.5、2.4倍验证脚印留在净区，不能据此推断其余35格已通过。
+
+`tmp/terrain2726/strict-red01`保留未修生产源码的87通过1失败0跳过及exit1；`green02`三项TypeScript检查退出0，focused88与完整客户端1771全部通过，0失败0跳过。四份输入哈希匹配源码提交`6bc41993dd28fcf57025c553b05aafeaf05625c7`。同SHA新Web脚本退出0、Cocos原始36分列、340文件，冻结`tmp/terrain2726/frozen-6bc41993/inputs.json`的SHA256为`761ba8a036a24fdbc1493e57f41f3f289b4552b1448178193f4d63c2f235e048`。
+
+`tmp/terrain2726/web-6bc41993/browser04`为真实headless Chromium、隔离HTTP与WebSocket夹具，命令退出0。玩家鼠标拖动把p55带入视口，再经生产Cocos命中背书点击建造、地块、兵营选项与建后选中；请求仍为`configId=barracks,gridX=5,gridY=5`，建造和选中不改玩家调整后的镜头。同页1440×900到960×600及960×360继续真实拖动和选中，UITransform坐标转换得到实际绘制脚印原图边界x1156.608到1239.552及y778.496到821.504，均在净区。最小42px输入热区比地面椭圆高，不能用热区替代脚印。源码与Web输入无漂移，无页面、console、静态资源或意外外部请求错误。
+
+首轮画布外点击、第二轮错误空Message断言、第三轮误把输入热区当脚印的量具失败均保留各自回执和截图。实际6张新图查看4张，证据和观察见`tmp/terrain2726/visual-review.actual.json`。只有p55脚面净区通过；360高调整镜头中的铭牌被选择栏遮挡、建后保留金色选地提示，以及其它地块接地、林岩岸线与道路长阶仍未通过。隔离夹具不证明真实服务端或微信原生；旧门09、513独审、check、城市五相、十runtime不重跑，科研剩余0、G01与B09严格目标失败及runtime八完整两PARTIAL一SKIP的原边界继续保留。详情、输入哈希和命令退出码在`tmp/terrain2726/delivery.actual.json`。
