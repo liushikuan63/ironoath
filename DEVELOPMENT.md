@@ -783,3 +783,9 @@ p03对应服务器格位`(3,0)`，旧显示`(815,465)`的完整脚印在原图x1
 真实生产buildGrid与UITransform四角回归先编译0、focused94项93过1败0跳exit1，首红red01及最终净区red02均保留。修后三项TypeScript门0、focused94及完整client1777全过0失败0跳，四输入无漂移；600与360高和三zoom核完整脚印净区、其它35脚印无重叠，真实建造回调及已有实例选择仍3,0且镜头保持。证据`tmp/terrain2731/red.actual.json`及`green01/result.actual.json`。新SHA Web冻结与Chromium实图和真实指针仍待；仅此脚印局部，不推广邻接满城楼体或整体地形与微信原生，strict/runtime/PARTIAL及科研零预算边界保持。
 
 本格交付补注：补注：源码188fbbe4的新Web脚本0、CocosRaw36及missing0，340文件冻结清单SHA256 fa74f3489258eff316729728aaadcf7dcb3e7c6d83aa6e32b19b9425800fc52f。复用browser01 exit0，真实鼠标拖动后建造和选中请求仍barracks/3,0、镜头保持；1440乘900、960乘600、960乘360的真实四角脚印原图x1247.232至1333.248/y778.496至821.504在既定草地。6张新图实看4张并看2精确局部；600高脚面与完整铭牌可见，360高文字可读但铭牌下边框被SelectionBar遮住，完整铭牌净距不判通过。HTTP与WS隔离内存fixture非真后端或微信，源码和340文件逐SHA无漂移，页面/console/静态及意外外发错误0；预览62535实际重绑成功，未独立核所有Chromium子PID。证据tmp/terrain2731/delivery.actual.json和visual-review.actual.json；整体视觉FAIL、微信NO_RUN、strict/runtime与科研零预算边界保持。
+
+### 2026-12-10 CityStage全地形拖动命中范围（#2732）
+
+城市 reference 背景加载成功时，CityStage 的 `UITransform` 触摸范围必须与完整地形贴图的 `terrainWidth × terrainHeight` 一致。视口小于地形是有意允许滚动的场景；只按Canvas/可见尺寸设框会令屏外区域虽可见、却无法从该点继续拖动。此处只更新命中框，玩家镜头、初始取景与铭牌排布算法不受影响；参考资源缺失的回退路径保持原契约。
+
+#2732回归实际运行生产 `buildBackground` 和触摸事件：未修源码95项94过1败0跳exit1；修复后三项TypeScript门0，focused95及完整client1778全过0失败0跳。新提交Web冻结340文件，真实Chromium在960×360从旧框外可见草地开始拖动，再建造`barracks`且请求格位仍3,0；1440×900及960×600图也实看。拖动前1.75px左右的铭牌/活动详情框相交和拖动后24.25px间距分别记录，不据此宣称整体城市布局通过。证据与截图哈希见 `tmp/terrain2732/delivery.actual.json` 和 `tmp/terrain2732/visual-review.actual.json`。六项适用文档门在最后补注后复跑6/6 exit0，回执 `tmp/terrain2732/docs-gates-final/result.actual.json`。HTTP/WS为内存fixture，因此真实后端和微信原生仍未验。
