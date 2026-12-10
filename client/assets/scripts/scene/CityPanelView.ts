@@ -685,6 +685,8 @@ export class CityPanelView extends Component {
       this.referenceStage = true
       this.terrainWidth = cover.width
       this.terrainHeight = cover.height
+      // reference可拖入默认裁口外，触摸框也须覆盖整块地形，否则可见草地会失去后续拖动。
+      stage.getComponent(UITransform)!.setContentSize(new Size(cover.width, cover.height))
       this.applyStageTransform()
       return
     }

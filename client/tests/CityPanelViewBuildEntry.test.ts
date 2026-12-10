@@ -901,6 +901,65 @@ test('#2731 reference生产地块p03完整脚印离开东北斜路，建造与�
   }
 })
 
+test('#2732 reference地形拖出默认裁口后，可见草地仍在生产舞台触摸框内并能继续拖出完整铭牌', () => {
+  const height = 360
+  const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    { getVisibleSize: () => ({ width: 960, height }) }, true, true) as PainterCity & TerrainCity
+  city.attach({ ...response(), buildings: [...response().buildings, { ...response().buildings[0]!,
+    id: 'p03-existing', configId: 'barracks', name: '兵营', gridX: 3, gridY: 0, level: 1,
+    status: 'UPGRADING', startedAt: 1000, totalSeconds: 900, remainingSeconds: 900,
+    finishAt: 901000, progress: 0 }] }, 0)
+  const tile = city.gridTiles.find(ref => ref.plate.gridX === 3 && ref.plate.gridY === 0)!
+  city.zoomTo(1.5)
+  city.viewAdjusted = true
+  // Frozen #2731 browser: CSS foot (729.6,176), Canvas origin (480,180), stage (-240,274).
+  city.setFocus(160, -(184 - 180 - tile.plate.y * 1.5) / 1.5)
+  tile.node.emit('touch-start')
+  const stageBox = city.stage.getComponent(UITransform)!
+  const containsWorld = (point: Vec3): boolean => {
+    const local = stageBox.convertToNodeSpaceAR(point), epsilon = 1e-7
+    return local.x >= -stageBox.anchorX * stageBox.width - epsilon
+      && local.x <= (1 - stageBox.anchorX) * stageBox.width + epsilon
+      && local.y >= -stageBox.anchorY * stageBox.height - epsilon
+      && local.y <= (1 - stageBox.anchorY) * stageBox.height + epsilon
+  }
+  const worldBox = (node: Node): ReturnType<typeof own> => {
+    const ui = node.getComponent(UITransform)!
+    const corners = [-ui.anchorX, 1 - ui.anchorX].flatMap(x =>
+      [-ui.anchorY, 1 - ui.anchorY].map(y => ui.convertToWorldSpaceAR(new Vec3(x * ui.width, y * ui.height))))
+    return { left: Math.min(...corners.map(p => p.x)), right: Math.max(...corners.map(p => p.x)),
+      bottom: Math.min(...corners.map(p => p.y)), top: Math.max(...corners.map(p => p.y)) }
+  }
+  const capturedAnchor = { ...tile.labelAnchor.position }
+  assert.equal(overlaps(worldBox(tile.nameplate), worldBox(city.selectionBar)), true,
+    'fixture must retain the actual partial caption before continuing the player drag')
+  // The real mouse starts at CSS (595.2,180), so this is (115.2,0) in the centered Card.
+  const start = new Vec3(115.2, 0)
+  assert.ok(containsWorld(start), 'visible grass at the frozen p03 drag start is outside the production CityStage UITransform: '
+    + JSON.stringify({ stage: city.stage.position, stageWidth: stageBox.width, stageHeight: stageBox.height, start }))
+  const touch = (y: number) => ({ getAllTouches: () => [{ getUILocation: () => ({ x: start.x, y }) }],
+    getUILocation: () => ({ x: start.x, y }) })
+  city.stage.emit('touch-start', touch(start.y))
+  city.stage.emit('touch-move', touch(start.y + 26))
+  assert.equal(overlaps(worldBox(tile.nameplate), worldBox(city.selectionBar)), false,
+    'actual single-pointer continuation must bring the complete caption above SelectionBar')
+  assert.deepEqual({ ...tile.labelAnchor.position }, capturedAnchor, 'player drag must retain the existing layoutNameplates anchor')
+  assert.equal(city.selectedId, 'p03-existing')
+  assert.equal(city.selectedTitle.string, '兵营 Lv1')
+  assert.equal(city.zoom, 1.5)
+  assert.equal(city.viewAdjusted, true)
+  assert.ok(Math.abs(city.stage.position.y - 300) < 1e-7)
+  for (const zoom of [1, 1.5, 2.4]) {
+    city.zoomTo(zoom)
+    for (const sign of [-1, 1]) {
+      city.setFocus(sign * 100000, sign * 100000)
+      for (const x of [-480, 0, 480]) for (const y of [-height / 2, 0, height / 2]) {
+        assert.ok(containsWorld(new Vec3(x, y)), `visible map must remain draggable at zoom=${zoom}, sign=${sign}, x=${x}, y=${y}`)
+      }
+    }
+  }
+})
+
 test('reference真实setup让地形与格位共用登记比例，zoom1可以拖入裁口外但不露底', () => {
   const city = terrainCity(true, true)
   const image = city.stage.getChildByName('CityReferenceScene')!.getComponent(UITransform)!
