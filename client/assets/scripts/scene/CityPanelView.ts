@@ -313,6 +313,8 @@ export class CityPanelView extends Component {
   private buildSelectionId: string | null = null
   private selectedTitle: Label | null = null
   private selectedStatus: Label | null = null
+  /** 仅选中态避让的基准锚点；下一次场景布局前先恢复，避免把补偿累积进默认铭牌布局。 */
+  private selectedNameplateBase: { readonly anchor: Node; readonly position: Vec3 } | null = null
   private selectionBar: Node | null = null
   private selectionBarBackground: Node | null = null
   private readonly actionButtons = new Map<Node, RowAction>()
@@ -536,6 +538,7 @@ export class CityPanelView extends Component {
     this.mainNameplate = null
     this.selectedTitle = null
     this.selectedStatus = null
+    this.selectedNameplateBase = null
     this.selectionBar = null
     this.selectionBarBackground = null
     this.frameGraphics = null
@@ -837,6 +840,7 @@ export class CityPanelView extends Component {
     const y = Math.max(-maxY, Math.min(maxY, -this.focusY * this.zoom))
     stage.setPosition(new Vec3(x, y, 0))
     this.refreshFeedbackLayout()
+    this.layoutSelectedNameplate(this.panel?.rows.find(row => row.id === this.selectedId) ?? null)
   }
 
   private refreshFeedbackLayout(): void {
@@ -1378,6 +1382,7 @@ export class CityPanelView extends Component {
     const ordered = scenePlatesBackToFront(this.sceneLayout.plates)
     const nameplates = new Node('CityNameplates')
     nameplates.layer = grid.layer
+    nameplates.addComponent(UITransform).setContentSize(new Size(this.contentWidth, this.contentHeight))
     for (const plate of ordered) {
       // 这里的 index 只是**节点名**（`Grid-35`），不参与任何查表 ⇒ 用锚点表自己的网格宽度。
       // 查表那一侧走 `grid.size`（服务端下发的边长），两件事别混。
@@ -1828,6 +1833,7 @@ export class CityPanelView extends Component {
   }
 
   private renderGrid(grid: CityGrid): void {
+    this.restoreSelectedNameplateBase()
     // 主堡在哪一格由服务端下发（gridX/gridY），所以默认对焦点要现读，不能写死坐标。
     let keepTile: GridTileRefs | undefined
     this.gridTiles.forEach((tile) => {
@@ -1870,6 +1876,89 @@ export class CityPanelView extends Component {
     this.mainCityIcon = keepTile?.icon ?? null
     this.mainNameplate = keepTile?.labelAnchor ?? null
     this.refreshFeedbackLayout()
+    this.layoutSelectedNameplate(this.panel?.rows.find(row => row.id === this.selectedId) ?? null)
+  }
+
+  /** 把当前选中铭牌放在玩家镜头下的活动HUD上方；无相交就保留原锚点。 */
+  private layoutSelectedNameplate(row: BuildingRow | null): void {
+    this.restoreSelectedNameplateBase()
+    if (row === null || this.selectionBar?.activeInHierarchy !== true) return
+    const tile = this.gridTiles.find(candidate => candidate.plate.gridX === row.gridX
+      && candidate.plate.gridY === row.gridY && candidate.nameplate?.activeInHierarchy === true)
+    const card = this.card
+    const cardTransform = card?.getComponent(UITransform)
+    const anchorTransform = tile?.labelAnchor.getComponent(UITransform)
+    const parentTransform = tile?.labelAnchor.parent?.getComponent(UITransform)
+    const bar = this.selectionBar
+    if (tile === undefined || card === null || cardTransform === null || cardTransform === undefined
+        || anchorTransform === null || anchorTransform === undefined
+        || parentTransform === null || parentTransform === undefined || bar === null) return
+
+    const bounds = (node: Node): HudBounds | null => {
+      if (!node.activeInHierarchy) return null
+      const transform = node.getComponent(UITransform)
+      if (transform === null || transform.width <= 0 || transform.height <= 0) return null
+      const left = -transform.anchorX * transform.width, right = (1 - transform.anchorX) * transform.width
+      const bottom = -transform.anchorY * transform.height, top = (1 - transform.anchorY) * transform.height
+      const corners = [new Vec3(left, bottom, 0), new Vec3(left, top, 0),
+        new Vec3(right, bottom, 0), new Vec3(right, top, 0)]
+        .map(point => cardTransform.convertToNodeSpaceAR(transform.convertToWorldSpaceAR(point)))
+      const xs = corners.map(point => point.x), ys = corners.map(point => point.y)
+      return { left: Math.min(...xs), right: Math.max(...xs), bottom: Math.min(...ys), top: Math.max(...ys) }
+    }
+    const caption = bounds(tile.nameplate)
+    const barBounds = bounds(bar)
+    if (caption === null || barBounds === null) return
+
+    // The existing nameplate pass owns the base position. Only current-camera overlaps can
+    // request a temporary offset; a clear selection remains pixel-for-pixel stable.
+    const hudNames = new Set(['Header', 'Queue', 'ResourceToggleButton', 'ReturnMainCityButton',
+      'ResourcePlate', 'CollectAllButton', 'TechOpenButton', 'ZoomInButton', 'ZoomOutButton',
+      'Message', 'ResourceOverflow'])
+    const blockers = [
+      { bounds: barBounds, clearance: 12 },
+      ...Array.from(card.children).filter(node => hudNames.has(node.name)).flatMap(node => {
+        const box = bounds(node)
+        return box === null ? [] : [{ bounds: box, clearance: 8 }]
+      }),
+      ...this.gridTiles.filter(other => other !== tile && other.nameplate !== undefined).flatMap(other => {
+        const box = bounds(other.nameplate)
+        return box === null ? [] : [{ bounds: box, clearance: 4 }]
+      }),
+    ].filter(blocker => caption.left < blocker.bounds.right + blocker.clearance
+      && caption.right > blocker.bounds.left - blocker.clearance)
+    const requiredShift = Math.max(0, ...blockers.map(blocker =>
+      blocker.bounds.top + blocker.clearance - caption.bottom))
+    if (requiredShift <= 0) return
+
+    const base = tile.labelAnchor.position
+    this.selectedNameplateBase = { anchor: tile.labelAnchor, position: new Vec3(base.x, base.y, base.z) }
+    const originWorld = anchorTransform.convertToWorldSpaceAR(new Vec3(0, 0, 0))
+    const originCard = cardTransform.convertToNodeSpaceAR(originWorld)
+    const minY = -this.contentHeight / 2 + this.safeInsets.bottom + 4
+    const maxY = this.contentHeight / 2 - this.safeInsets.top - 4
+    const intersects = (a: HudBounds, b: HudBounds, gap: number): boolean =>
+      a.left < b.right + gap && a.right > b.left - gap
+      && a.bottom < b.top + gap && a.top > b.bottom - gap
+
+    // Search upward from the smallest sufficient movement. Keep the selected building near
+    // its projected anchor and preserve a 12 UI-pixel clearance above the active detail bar.
+    for (let shift = requiredShift; shift <= requiredShift + 120; shift += 4) {
+      const targetWorld = cardTransform.convertToWorldSpaceAR(new Vec3(originCard.x, originCard.y + shift, 0))
+      const targetParent = parentTransform.convertToNodeSpaceAR(targetWorld)
+      tile.labelAnchor.setPosition(new Vec3(targetParent.x, targetParent.y, base.z))
+      const placed = bounds(tile.nameplate)
+      if (placed === null || placed.bottom < minY || placed.top > maxY) continue
+      if (blockers.some(blocker => intersects(placed, blocker.bounds, blocker.clearance))) continue
+      return
+    }
+    this.restoreSelectedNameplateBase()
+  }
+
+  private restoreSelectedNameplateBase(): void {
+    const saved = this.selectedNameplateBase
+    this.selectedNameplateBase = null
+    if (saved !== null && saved.anchor.parent !== null) saved.anchor.setPosition(saved.position)
   }
 
   /** 用默认镜头的局部坐标稳定避让，拖缩和秒级刷新不会把铭牌钉回屏幕。 */
@@ -2278,6 +2367,7 @@ export class CityPanelView extends Component {
       this.selectedStatus.color = row?.paused ? COLOR_WARNING : COLOR_TEXT_DIM
     }
     this.wireActionButtons(row)
+    this.layoutSelectedNameplate(row)
   }
 
   private wireActionButtons(row: BuildingRow | null): void {

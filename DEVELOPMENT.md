@@ -799,3 +799,9 @@ p03对应服务器格位`(3,0)`，旧显示`(815,465)`的完整脚印在原图x1
 新SHA Web冻结、真实Chromium指针及截图实看继续验收；本格局部门绿不代表整体视觉。本格仅p02局部；整体地形FAIL及candidate04 REJECTED_VISUAL、微信原生NO_RUN、strict G01与B09 FAIL、runtime八完整两PARTIAL一SKIP且exit2、科研预算0保持。p03铭牌1.75 UI遮挡首红仍保留，未随本格修复；不改玩家镜头或layoutNameplates，不重跑旧门。
 
 交付补注：源码3358a8e463fc16a91e580225c1c48bdf0e140120的新Web脚本exit0、CocosRaw36及missing0分列，冻结340文件清单SHA256 bd3ab3d9f92abcbed6579b3095dce7db4903186df963efcbf54988208c3d2d41。真实Chromium browser01 exit0，1440乘900到960乘600及960乘360真实鼠标拖动建造选中请求仍barracks及2,0，建造与选择不改玩家镜头；实际UITransform完整脚印原图x540.672至626.688及y468.224至511.232在锁定草地。6张新图实看4张，p02脚面与铭牌可读；360高玩家拖动后主堡塔顶裁切保留，不称整城通过。源码、冻结340文件及截图逐SHA一致无漂移，页面console静态与意外外发错误0。HTTP和WS仅隔离内存fixture，无真后端/微信依据；预览56636实际重绑成功，finally close但未独立核全Chromium子PID。p03的1.75 UI遮挡首红、整体视觉FAIL、微信NO_RUN、strict G01/B09与runtime partial及科研0边界不变；证据tmp/terrain2733/p02-delivery.actual.json与p02-visual-review.actual.json；普通批推及自动CI终态随后读回。
+
+### 2026-12-11 p03矮屏铭牌与活动详情栏（#2734）
+
+960×360的玩家调整镜头中，p03建筑被选中时铭牌与活动`SelectionBar`实际四角相交约1.75 UI，首红保留在`tmp/terrain2733/red01`和`p03-red04`。`CityPanelView`只在已选建筑与当前活动HUD有真实相交时临时移动铭牌；每次网格布局前先恢复保存的`layoutNameplates`锚点，再按当前镜头重算。无相交时锚点保持不变，切换选中后旧项恢复；不改玩家相机或既有`layoutNameplates`算法。
+
+当前headless、testcheck、compile三项TypeScript门退出0；名称过滤的64项focused运行是3通过、61按pattern跳过，不能按全量64通过解释；完整客户端为1780/1780通过、0失败、0跳过。回执`tmp/terrain2733/p03-verify07.actual.json`。本段写入时新SHA Web、冻结输入和Chromium图像/真实点击仍待验；局部回归不代表整体地形、真实后端或微信原生验收。candidate04整体视觉REJECTED_VISUAL，微信NO_RUN、strict G01/B09失败、runtime八完整两PARTIAL一SKIP且exit2及科研预算0均保留。

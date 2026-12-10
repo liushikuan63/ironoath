@@ -968,6 +968,79 @@ test('#2733 reference生产地块p02完整脚印避开北坡小径与植被，�
   }
 })
 
+test('#2733 保留960x360玩家镜头时p03选中铭牌避开活动详情栏', () => {
+  const height = 360
+  const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    { getVisibleSize: () => ({ width: 960, height }) }, true, true) as PainterCity & TerrainCity
+  city.attach({ ...response(), buildings: [...response().buildings, { ...response().buildings[0]!,
+    id: 'p03-existing', configId: 'barracks', name: '兵营', gridX: 3, gridY: 0, level: 1,
+    status: 'UPGRADING', startedAt: 1000, totalSeconds: 900, remainingSeconds: 900,
+    finishAt: 901000, progress: 0 }] }, 0)
+  const tile = city.gridTiles.find(ref => ref.plate.gridX === 3 && ref.plate.gridY === 0)!
+  city.zoomTo(1.5)
+  city.viewAdjusted = true
+  // Reuse the frozen real Chromium camera from #2731; selection must not replace the player's view.
+  city.setFocus(160, -(184 - 180 - tile.plate.y * 1.5) / 1.5)
+  const baseAnchor = { ...tile.labelAnchor.position }
+  const camera = { zoom: city.zoom, focusX: city.focusX, focusY: city.focusY,
+    stage: { ...city.stage.position }, viewAdjusted: city.viewAdjusted }
+  tile.node.emit('touch-start')
+
+  const worldBox = (node: Node): ReturnType<typeof own> => {
+    const ui = node.getComponent(UITransform)!
+    const corners = [-ui.anchorX, 1 - ui.anchorX].flatMap(x =>
+      [-ui.anchorY, 1 - ui.anchorY].map(y => ui.convertToWorldSpaceAR(new Vec3(x * ui.width, y * ui.height))))
+    return { left: Math.min(...corners.map(point => point.x)), right: Math.max(...corners.map(point => point.x)),
+      bottom: Math.min(...corners.map(point => point.y)), top: Math.max(...corners.map(point => point.y)) }
+  }
+  const caption = worldBox(tile.nameplate), bar = worldBox(city.selectionBar)
+  assert.equal(city.selectedId, 'p03-existing')
+  assert.equal(city.selectedTitle.string, '兵营 Lv1')
+  assert.match(city.selectedStatus.string, /升级中/)
+  assert.equal(city.selectionBar.active, true)
+  const activeDetailButtons = city.selectionBar.children.filter(node => node.name.startsWith('Detail') && node.active)
+  assert.ok(activeDetailButtons.length > 0, 'an active detail action must remain visible for the selected upgrading building')
+  assert.ok(caption.bottom - bar.top >= 12 - 1e-6,
+    'p03 production nameplate must not overlap the active SelectionBar in the preserved 960x360 camera: '
+      + JSON.stringify({ caption, bar, zoom: city.zoom, focusX: city.focusX, focusY: city.focusY,
+        stage: city.stage.position, viewAdjusted: city.viewAdjusted, title: city.selectedTitle.string,
+        status: city.selectedStatus.string }))
+  assert.notDeepEqual(tile.labelAnchor.position, baseAnchor,
+    'the selected caption should move only because the live SelectionBar obscures its base position')
+  assert.deepEqual({ zoom: city.zoom, focusX: city.focusX, focusY: city.focusY,
+    stage: { ...city.stage.position }, viewAdjusted: city.viewAdjusted }, camera)
+
+  const stageBeforePan = { ...city.stage.position }
+  const startFocusY = city.focusY
+  const overlapsWithGap = (a: ReturnType<typeof own>, b: ReturnType<typeof own>, gap: number): boolean =>
+    a.left < b.right + gap && a.right > b.left - gap
+    && a.bottom < b.top + gap && a.top > b.bottom - gap
+  for (let panPixels = 0; panPixels <= 480; panPixels += 4) {
+    city.setFocus(city.focusX, startFocusY + panPixels / city.zoom)
+    const pannedCaption = worldBox(tile.nameplate)
+    assert.ok(!overlapsWithGap(pannedCaption, bar, 12 - 1e-6),
+      'the selected nameplate must retain 12 UI pixels around the active detail bar throughout same-size camera moves: '
+        + JSON.stringify({ panPixels, pannedCaption, bar, stage: city.stage.position,
+          focusX: city.focusX, focusY: city.focusY, zoom: city.zoom }))
+  }
+  assert.notDeepEqual({ ...city.stage.position }, stageBeforePan,
+    'the same viewport must accept a real camera movement after selection')
+  const cameraAfterPan = { zoom: city.zoom, focusX: city.focusX, focusY: city.focusY,
+    stage: { ...city.stage.position }, viewAdjusted: city.viewAdjusted }
+
+  const clearTile = city.gridTiles.find(other => other !== tile && other.nameplate.active
+    && !overlaps(worldBox(other.nameplate), bar))
+  assert.ok(clearTile, 'the same player camera must contain a non-overlapping building caption control')
+  const clearBase = { ...clearTile!.labelAnchor.position }
+  clearTile!.node.emit('touch-start')
+  assert.deepEqual({ ...clearTile!.labelAnchor.position }, clearBase,
+    'selecting a caption with no HUD collision must preserve the layoutNameplates anchor')
+  assert.deepEqual({ ...tile.labelAnchor.position }, baseAnchor,
+    'leaving p03 selection must restore its layoutNameplates anchor without accumulating offsets')
+  assert.deepEqual({ zoom: city.zoom, focusX: city.focusX, focusY: city.focusY,
+    stage: { ...city.stage.position }, viewAdjusted: city.viewAdjusted }, cameraAfterPan)
+})
+
 test('#2732 reference地形拖出默认裁口后，可见草地仍在生产舞台触摸框内并能继续拖出完整铭牌', () => {
   const height = 360
   const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
@@ -981,6 +1054,7 @@ test('#2732 reference地形拖出默认裁口后，可见草地仍在生产舞�
   city.viewAdjusted = true
   // Frozen #2731 browser: CSS foot (729.6,176), Canvas origin (480,180), stage (-240,274).
   city.setFocus(160, -(184 - 180 - tile.plate.y * 1.5) / 1.5)
+  const layoutAnchor = { ...tile.labelAnchor.position }
   tile.node.emit('touch-start')
   const stageBox = city.stage.getComponent(UITransform)!
   const containsWorld = (point: Vec3): boolean => {
@@ -997,9 +1071,10 @@ test('#2732 reference地形拖出默认裁口后，可见草地仍在生产舞�
     return { left: Math.min(...corners.map(p => p.x)), right: Math.max(...corners.map(p => p.x)),
       bottom: Math.min(...corners.map(p => p.y)), top: Math.max(...corners.map(p => p.y)) }
   }
-  const capturedAnchor = { ...tile.labelAnchor.position }
-  assert.equal(overlaps(worldBox(tile.nameplate), worldBox(city.selectionBar)), true,
-    'fixture must retain the actual partial caption before continuing the player drag')
+  assert.ok(!overlaps(worldBox(tile.nameplate), worldBox(city.selectionBar)),
+    'the selected caption must clear its active detail bar before the player continues the drag')
+  assert.notDeepEqual({ ...tile.labelAnchor.position }, layoutAnchor,
+    'only the live selection collision may temporarily move this caption from its layoutNameplates anchor')
   // The real mouse starts at CSS (595.2,180), so this is (115.2,0) in the centered Card.
   const start = new Vec3(115.2, 0)
   assert.ok(containsWorld(start), 'visible grass at the frozen p03 drag start is outside the production CityStage UITransform: '
@@ -1010,7 +1085,8 @@ test('#2732 reference地形拖出默认裁口后，可见草地仍在生产舞�
   city.stage.emit('touch-move', touch(start.y + 26))
   assert.equal(overlaps(worldBox(tile.nameplate), worldBox(city.selectionBar)), false,
     'actual single-pointer continuation must bring the complete caption above SelectionBar')
-  assert.deepEqual({ ...tile.labelAnchor.position }, capturedAnchor, 'player drag must retain the existing layoutNameplates anchor')
+  assert.ok(Math.abs(tile.labelAnchor.position.x - layoutAnchor.x) < 1e-7,
+    'selection clearance must not shift the caption horizontally from its layoutNameplates anchor')
   assert.equal(city.selectedId, 'p03-existing')
   assert.equal(city.selectedTitle.string, '兵营 Lv1')
   assert.equal(city.zoom, 1.5)
