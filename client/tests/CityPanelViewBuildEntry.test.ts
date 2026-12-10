@@ -901,6 +901,73 @@ test('#2731 reference生产地块p03完整脚印离开东北斜路，建造与�
   }
 })
 
+test('#2733 reference生产地块p02完整脚印避开北坡小径与植被，保留格位和玩家镜头', () => {
+  // Source pixels x536..632/y465..516 are the grass below the north-slope path.
+  // Review: tmp/terrain2733/p02-final-grass-scale5.png; unrelated p03 RED remains in red01.
+  const image = readFileSync(path.join(repo, 'client/assets/resources/ui/generated/city/city-base-v2.png'))
+  assert.equal(createHash('sha256').update(image).digest('hex'),
+    '2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf')
+  const clearing = { left: 536, right: 632, top: 465, bottom: 516 }
+  const pathSurface = { left: 498, right: 510, top: 398, bottom: 410 }
+  for (const height of [600, 360]) {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true) as PainterCity & TerrainCity
+    const tile = city.gridTiles.find(ref => ref.plate.gridX === 2 && ref.plate.gridY === 0)!
+    const reference = city.stage.getChildByName('CityReferenceScene')!.getComponent(UITransform)!
+    assert.equal(tile.node.parent!.name, 'CityGrid')
+    assert.equal(tile.node.parent!.parent, city.stage, 'must execute the production buildGrid hierarchy')
+    const slot = anchors.sceneAnchorAt(2, 0)!
+    assert.deepEqual([slot.anchorId, slot.district, slot.footprintWidth, slot.footprintDepth, slot.road],
+      ['p02', 'suburb', 56, 28, '北坡田埂'])
+    for (const zoom of [1, 1.5, 2.4]) {
+      city.zoomTo(zoom)
+      city.setFocus(tile.plate.x, tile.plate.y)
+      const ui = tile.node.getComponent(UITransform)!
+      // Convert the painted foundation corners, not the larger touch-target rectangle.
+      const source = [-tile.plate.width / 2, tile.plate.width / 2].flatMap(x =>
+        [-tile.plate.height / 2, tile.plate.height / 2].map(y => {
+          const point = reference.convertToNodeSpaceAR(ui.convertToWorldSpaceAR(new Vec3(x, y)))
+          return { x: (point.x / reference.width + .5) * 1536,
+            y: (.5 - point.y / reference.height) * 1024 }
+        }))
+      const footprint = { left: Math.min(...source.map(p => p.x)), right: Math.max(...source.map(p => p.x)),
+        top: Math.min(...source.map(p => p.y)), bottom: Math.max(...source.map(p => p.y)) }
+      assert.ok(footprint.right <= pathSurface.left || footprint.left >= pathSurface.right
+        || footprint.bottom <= pathSurface.top || footprint.top >= pathSurface.bottom,
+      `p02 foundation intersects the reviewed north-slope stone path at height=${height}, zoom=${zoom}: ${JSON.stringify(footprint)}`)
+      assert.ok(footprint.left >= clearing.left && footprint.right <= clearing.right
+        && footprint.top >= clearing.top && footprint.bottom <= clearing.bottom,
+      `p02 foundation reaches north-slope path/vegetation at height=${height}, zoom=${zoom}: ${JSON.stringify(footprint)}`)
+      for (const other of city.gridTiles) {
+        if (other === tile) continue
+        assert.ok(Math.abs(tile.plate.x - other.plate.x) >= (tile.plate.width + other.plate.width) / 2
+          || Math.abs(tile.plate.y - other.plate.y) >= (tile.plate.height + other.plate.height) / 2,
+        `p02 relocation overlaps production footprint ${other.plate.gridX},${other.plate.gridY}`)
+      }
+    }
+    action(city, 'DetailBuildButton').emit('touch-start')
+    tile.node.emit('touch-start')
+    const camera = { zoom: city.zoom, focusX: city.focusX, focusY: city.focusY,
+      stage: { ...city.stage.position }, viewAdjusted: city.viewAdjusted }
+    const sent: unknown[] = []
+    city.onUpgrade = (...args) => sent.push(args)
+    city.buildPicker.choose('barracks')
+    assert.deepEqual(sent, [['barracks', 2, 0]], 'visual relocation must retain the actual build request')
+    city.resp = { ...city.resp, buildings: [{ ...response().buildings[0]!, id: 'p02-existing',
+      configId: 'barracks', name: '兵营', gridX: 2, gridY: 0, level: 1 }] }
+    city.panel = buildCityPanel(city.resp, 0, 1000)
+    city.render()
+    tile.node.emit('touch-start')
+    assert.equal(city.selectedId, 'p02-existing')
+    assert.equal(city.selectedTitle.string, '兵营 Lv1')
+    assert.deepEqual({ zoom: city.zoom, focusX: city.focusX, focusY: city.focusY,
+      stage: { ...city.stage.position }, viewAdjusted: city.viewAdjusted }, camera)
+    assert.deepEqual(tile.icon.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3()),
+      tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3()),
+      'painted building and input origin must share ground contact')
+  }
+})
+
 test('#2732 reference地形拖出默认裁口后，可见草地仍在生产舞台触摸框内并能继续拖出完整铭牌', () => {
   const height = 360
   const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,

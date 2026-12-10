@@ -789,3 +789,11 @@ p03对应服务器格位`(3,0)`，旧显示`(815,465)`的完整脚印在原图x1
 城市 reference 背景加载成功时，CityStage 的 `UITransform` 触摸范围必须与完整地形贴图的 `terrainWidth × terrainHeight` 一致。视口小于地形是有意允许滚动的场景；只按Canvas/可见尺寸设框会令屏外区域虽可见、却无法从该点继续拖动。此处只更新命中框，玩家镜头、初始取景与铭牌排布算法不受影响；参考资源缺失的回退路径保持原契约。
 
 #2732回归实际运行生产 `buildBackground` 和触摸事件：未修源码95项94过1败0跳exit1；修复后三项TypeScript门0，focused95及完整client1778全过0失败0跳。新提交Web冻结340文件，真实Chromium在960×360从旧框外可见草地开始拖动，再建造`barracks`且请求格位仍3,0；1440×900及960×600图也实看。拖动前1.75px左右的铭牌/活动详情框相交和拖动后24.25px间距分别记录，不据此宣称整体城市布局通过。证据与截图哈希见 `tmp/terrain2732/delivery.actual.json` 和 `tmp/terrain2732/visual-review.actual.json`。六项适用文档门在最后补注后复跑6/6 exit0，回执 `tmp/terrain2732/docs-gates-final/result.actual.json`。HTTP/WS为内存fixture，因此真实后端和微信原生仍未验。
+
+### #2733 p02北坡基座避开石径
+
+生产`buildGrid`中p02对应服务器格位`(2,0)`。旧显示`(340,240)`的四角映射到底图原像素x479.232至565.248、y379.136至422.144，确与已实看的北坡石径x498至510、y398至410相交。最终只把显示落点改为`(380,298)`，稳定id、suburb区、56乘28脚印和道路身份保持。冻结底图SHA256为`2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf`，最终草地合同为原图x536至632、y465至516。初候选380,320导致十五建筑默认可见铭牌数量下降，按未改判据拒绝；现有layoutNameplates与相机不变。
+
+回归真实执行生产层级与UITransform四角转换，600和360高各三种zoom核新脚印x540.672至626.688、y468.224至511.232及其它35格零重叠，建造与已有建筑选择仍2,0、玩家镜头保持。最终未修RED为96项95过1败0跳、exit1；修后三项TypeScript门exit0、focused96及完整client1779全过0失败0跳，源码输入无漂移。十五建筑四档铭牌与移除避让的反例保持原规则并通过。详情`tmp/terrain2733/p02-red-green.actual.json`；独立p03的1.75 UI铭牌遮挡首红仍在red01，不作为地形证据。
+
+新SHA Web冻结、真实Chromium指针及截图实看继续验收；本格局部门绿不代表整体视觉。本格仅p02局部；整体地形FAIL及candidate04 REJECTED_VISUAL、微信原生NO_RUN、strict G01与B09 FAIL、runtime八完整两PARTIAL一SKIP且exit2、科研预算0保持。p03铭牌1.75 UI遮挡首红仍保留，未随本格修复；不改玩家镜头或layoutNameplates，不重跑旧门。
