@@ -775,3 +775,9 @@ p05的旧显示落点`(860,235)`完整脚印在冻结原图x1277.952至1363.968�
 新增回归实际执行buildGrid及UITransform四角转换，旧源码编译0、focused93项92过1败0跳exit1；最小修复后三TypeScript门0、focused93及完整client1776全部通过，失败和跳过均0、四输入无漂移。600与360高及zoom1、1.5、2.4核脚印留在净草地、不重叠其余35格，建造实际回调与已有实例选择仍5,2，过程不改变玩家镜头。首红与原日志见`tmp/terrain2730/red.actual.json`和`red01/result.actual.json`，GREEN见`green01/result.actual.json`。新SHA Web冻结、Chromium真实指针和新截图仍待；仅此局部脚印，不推广到整体地形或原生微信，strict/runtime/PARTIAL和科研零预算边界保持。
 
 新SHA Web与真实Chromium交付：交付补注：源码9bf463b91bf68b5f15068eb29502ff71316cc116新Web340文件，构建exit0、CocosRaw36和missing0分列，冻结inputs SHA256 896edb156da30a435cecf04a2f38c05395e864aac2bcc89957e8e0ba32fda428。browser01真实Chromium首轮exit0，真实拖动建造选中请求仍barracks及5,2，相机在建造选中间保持；1440乘900、960乘600、960乘360的UITransform四角原图x1245.696至1334.784及y548.096至591.104在锁定净草地区。6张图实看4张，360高经真实拖动脚面及完整铭牌可见，选地金色提示未残留。源码及冻结340文件SHA读回一致无漂移，页面console及静态与意外外发错误0。仅p25局部通过，整体视觉FAIL、微信NO_RUN与strict/runtime及科研零预算保持；HTTP和WS是隔离内存fixture，非真实后端。预览51724已可重绑，未见匹配runner，未独立核全Chromium子PID。交付tmp/terrain2730/delivery.actual.json及visual-review.actual.json；普通批推与本次自动CI随后读回。
+
+### #2731 东北p03完整脚印离开斜路
+
+p03对应服务器格位`(3,0)`，旧显示`(815,465)`的完整脚印在原图x1208.832至1294.848、y724.736至767.744，上缘压东北斜路。初候选`(815,500)`与p55脚印相交，生产修改前已拒绝。最终仅将显示落点改为`(840,500)`，保留suburb区、56乘28脚印、道路身份、服务器格位、玩家镜头和layoutNameplates算法。冻结原图SHA256为`2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf`，净区原图x1240至1340、y773至825。
+
+真实生产buildGrid与UITransform四角回归先编译0、focused94项93过1败0跳exit1，首红red01及最终净区red02均保留。修后三项TypeScript门0、focused94及完整client1777全过0失败0跳，四输入无漂移；600与360高和三zoom核完整脚印净区、其它35脚印无重叠，真实建造回调及已有实例选择仍3,0且镜头保持。证据`tmp/terrain2731/red.actual.json`及`green01/result.actual.json`。新SHA Web冻结与Chromium实图和真实指针仍待；仅此脚印局部，不推广邻接满城楼体或整体地形与微信原生，strict/runtime/PARTIAL及科研零预算边界保持。
