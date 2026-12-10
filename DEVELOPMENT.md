@@ -767,3 +767,9 @@ p05的旧显示落点`(860,235)`完整脚印在冻结原图x1277.952至1363.968�
 ### #2729 选地提示与资源错误反馈的Web验收
 
 新SHA `6024e4190fd0003a35ad22798a48d93027175877` 的340文件Web已冻结；浏览器复用回执 `tmp/terrain2729/web-6024e419/browser01/browser-report.actual.json`，Playwright Chromium真实鼠标交互exit0。建造选择后提示清除；取消选地/关闭选择器后不留金色指令；实际走客户端错误反馈通路的非空“资源不足”保持橙红色。1440×900、960×600和960×360均执行场景，实看5张新截图。HTTP/WS响应来自隔离内存fixture，无真实服务端、玩家数据或微信依据；完整命令、输入及图像哈希见 `tmp/terrain2729/delivery.actual.json`。
+
+### #2730 东坡p25完整脚印避开灌木
+
+生产锚点p25对应服务器格位`(5,2)`。当前底图中旧显示落点`(840,385)`的完整脚印为原图x1245.696至1334.784、y601.856至644.864，下缘压东坡灌木。仅将显示Y上移到350，保留格位、suburb区、58乘28脚印、道路身份、玩家镜头和layoutNameplates算法。净草地合同固定为原图x1238至1345及y540至598，底图SHA256仍为`2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf`。p53与candidate04离线固定城门的关系没有当前生产合同，故该候选已拒绝；早期未登记裁图与p52简写不作验收依据。
+
+新增回归实际执行buildGrid及UITransform四角转换，旧源码编译0、focused93项92过1败0跳exit1；最小修复后三TypeScript门0、focused93及完整client1776全部通过，失败和跳过均0、四输入无漂移。600与360高及zoom1、1.5、2.4核脚印留在净草地、不重叠其余35格，建造实际回调与已有实例选择仍5,2，过程不改变玩家镜头。首红与原日志见`tmp/terrain2730/red.actual.json`和`red01/result.actual.json`，GREEN见`green01/result.actual.json`。新SHA Web冻结、Chromium真实指针和新截图仍待；仅此局部脚印，不推广到整体地形或原生微信，strict/runtime/PARTIAL和科研零预算边界保持。

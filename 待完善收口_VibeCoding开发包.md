@@ -9679,3 +9679,5 @@ TEST_EXIT=0
 
 
 浏览器交付补注（2026-12-09 UTC）：复用 `tmp/terrain2729/web-6024e419/browser01/browser-report.actual.json`，绑定源码SHA `6024e4190fd0003a35ad22798a48d93027175877`，真实Chromium runner exit0，输入无漂移。真实鼠标完成建造、取消选择和选择器关闭；隔离fixture返回非空“资源不足”后，界面保留橙红反馈且没有金色选地指令。实看取消态、建造态、600高、360高及资源错误5张截图。340文件Web冻结清单SHA256 `2be0fe4470983d634b63abd98b1a6de7900a2484b618560fb3b665744b31299b`；详细输入、截图SHA、API/WS请求及边界见 `tmp/terrain2729/delivery.actual.json`。这是客户端Web与内存fixture验收，不是微信原生或真实服务端验收；runner退出后未独立清点全部Chromium子PID。
+
+| #2730 p25东坡脚印避开灌木且身份镜头不变 | 本格两源码及DEVELOPMENT和两台账原子提交；来源5fde8408 | 未修生产buildGrid及UITransform四角93项92过1败0跳exit1；最小Y385至350后三TypeScript门0、focused93及完整client1776全过0失败0跳，四输入无漂移 | tmp/terrain2730/red.actual.json、red01/result.actual.json及green01/result.actual.json；冻结底图2acbc87f，旧脚印x1245.696至1334.784/y601.856至644.864压东坡灌木；600和360高三zoom核净区x1238至1345/y540至598和其它35格无脚印重叠，真实建造回调及已有选择5,2且玩家镜头保持 | 新SHA Web冻结、Chromium真图和交互仍待；p53离线固定城门缺生产合同已拒绝，不继续无界扫图。仅p25局部，整体视觉仍FAIL，微信NO_RUN、strict G01/B09 FAIL、runtime八完整两PARTIAL一SKIP和科研零预算均保留 |
