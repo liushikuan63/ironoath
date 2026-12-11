@@ -968,6 +968,43 @@ test('#2733 reference生产地块p02完整脚印避开北坡小径与植被，�
   }
 })
 
+test('#2735 reference生产地块p15完整脚印不得压东岩采石的岩树带，先固定当前生产首红', () => {
+  // The current p15 anchor is the registered east quarry slot.  The source crop
+  // tmp/terrain2734-p14-source-crop.png is reviewed against this frozen image;
+  // the rock/tree band is a visual contract, not an offline work-view guess.
+  const image = readFileSync(path.join(repo, 'client/assets/resources/ui/generated/city/city-base-v2.png'))
+  assert.equal(createHash('sha256').update(image).digest('hex'),
+    '2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf')
+  const rockTreeBand = { left: 1290, right: 1410, top: 470, bottom: 560 }
+  for (const height of [600, 360]) {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true) as PainterCity & TerrainCity
+    const tile = city.gridTiles.find(ref => ref.plate.gridX === 5 && ref.plate.gridY === 1)!
+    const reference = city.stage.getChildByName('CityReferenceScene')!.getComponent(UITransform)!
+    assert.equal(tile.node.parent!.name, 'CityGrid')
+    assert.equal(tile.node.parent!.parent, city.stage, 'must execute the production buildGrid hierarchy')
+    const slot = anchors.sceneAnchorAt(5, 1)!
+    assert.deepEqual([slot.anchorId, slot.district, slot.footprintWidth, slot.footprintDepth, slot.road],
+      ['p15', 'suburb', 58, 28, '东岩采石'])
+    for (const zoom of [1, 1.5, 2.4]) {
+      city.zoomTo(zoom)
+      city.setFocus(tile.plate.x, tile.plate.y)
+      const ui = tile.node.getComponent(UITransform)!
+      const source = [-tile.plate.width / 2, tile.plate.width / 2].flatMap(x =>
+        [-tile.plate.height / 2, tile.plate.height / 2].map(y => {
+          const point = reference.convertToNodeSpaceAR(ui.convertToWorldSpaceAR(new Vec3(x, y)))
+          return { x: (point.x / reference.width + .5) * 1536,
+            y: (.5 - point.y / reference.height) * 1024 }
+        }))
+      const footprint = { left: Math.min(...source.map(p => p.x)), right: Math.max(...source.map(p => p.x)),
+        top: Math.min(...source.map(p => p.y)), bottom: Math.max(...source.map(p => p.y)) }
+      assert.ok(footprint.right <= rockTreeBand.left || footprint.left >= rockTreeBand.right
+        || footprint.bottom <= rockTreeBand.top || footprint.top >= rockTreeBand.bottom,
+      `p15 foundation intersects the east rock/tree band at height=${height}, zoom=${zoom}: ${JSON.stringify(footprint)}`)
+    }
+  }
+})
+
 test('#2733 保留960x360玩家镜头时p03选中铭牌避开活动详情栏', () => {
   const height = 360
   const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
