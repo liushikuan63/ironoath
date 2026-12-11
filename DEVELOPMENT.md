@@ -860,3 +860,15 @@ p03的1.75 UI首红保留为历史证据，#2734局部避让已完成本地Web/C
 本格交付补注：源码 SHA `57c9b717033d69c4d38c5d6e3a3552227ba396d9` 的新 Web 脚本 exit0、Cocos raw36、missing/invalid0；冻结 `tmp/terrain2738/frozen-57c9b717/web` 共340文件，manifest SHA256 `10a7de6e4e7f906bdea84a751b6195599a1686681724047e381adb0ba825e595`，最终 `inputs.json` 文件 SHA256 `8a4674a1f8f739219f99da5be551dd23c3d1fb853f36edcbab065a7b9677b919`。四项源码输入、完整冻结文件和七图SHA均重核一致。`tmp/terrain2738/verify-web2738.mjs` browser02 exit0：1440×900 → 960×600 → 960×360 真实指针拖动、非空“木材不足”反馈、重试、建造和选中，真实请求 `barracks/(2,5)`；生产完整四角一致 x519.168–602.112、y658.688–701.696，iconFoot=tileFoot。建造前后 zoom1.5、focus(-160,-85.33333333333334)、stage(240,128)、viewAdjusted=true完全一致；页面/console/请求异常全0，建后Message清空。五张图已实看，兵营脚面在草地、600和360高铭牌可读；主堡顶部裁切或离屏，不作为整体视觉通过。
 
 browser01 的实际请求/存档已为 `(2,5)`，失败原因是量具末尾残留 p20 的 `(0,2)` 预期；只纠正两条外置量具断言后重验同一冻结输入，未改产品，失败回执保留。资源不足来自内存fixture code19001且木材余额仍50000，ResourceOverflow是合成压力输入，均不证明真实服务端经济；无真实后端/玩家库/微信。runner finally等待browser/preview关闭，49492和58012两预览端口均实际重新bind成功，未独立盘点全部Chromium子PID。完整回执 `tmp/terrain2738/delivery.actual.json`、`visual-review.actual.json`、`final-input-check.actual.json`。上述新Web/Chromium待验是历史状态，现已本地验收；本批不push、不操作已封存CI，其余项目级FAIL/NO_RUN/PARTIAL/预算边界不变。
+
+### 2026-12-11 #2739 有界候选拒绝与 p02 CI 等待关闭
+
+既有 p02 run 48613972521 已自然 completed/success，绑定旧 SHA `5336082301c5132384ef4951293e55fc228997bf`；verify 于2026-12-10T19:34:03Z、probes 于19:34:50Z成功结束，run updatedAt 为19:34:51Z。Full build/tests 1779/1779、Static gates 摘要603 pass/0 fail、国家链路75/0只属于该旧输入。既有日志读取从8426052增长到50734258字节，最后增长观察19:37:47.899807Z晚于run终态，属于归档读取；最终55038587字节及SHA256 `01e35e4b66877894312194d6e91165aa03d0744ae81395130b0817e1ac4ebd65` 与本次本地读回一致，末条事件19:33:55.3851964Z。等待已关闭，无停滞需处理；未启动watch/collector，未cancel/rerun/dispatch/push。复用 `tmp/terrain2736/p02-ci-readback/result.actual.json`，不再轮询。
+
+本格 p54 首红为103项102 PASS/1 FAIL/0 SKIP、编译0，草地候选因与服务器格位(4,3)及p34脚印相交而拒绝；临时生产与测试实验已按快照撤回，证据保留于 `tmp/terrain2739/red01`、`green01` 和 `candidate-682-486`。p03历史1.75 UI首红保留，#2734局部Web/Chromium已验；本轮当前HEAD定向复核只有1 PASS/68名称筛选SKIP、0 FAIL且编译0，不代表完整client。
+
+p13仅形成新的生产几何RED，未做生产修复。`D:/Java/nodejs/node20.13.0/node.exe tmp/terrain2739/measure-p13-production.cjs` 使用当前源码内存转译、既有场景harness和真实生产buildGrid层级，UITransform为既有测试stub，不执行已封存测试套件。960×600及960×360各zoom1/1.5/2.4共6个几何断言，0 PASS/6 FAIL/0 SKIP、exit1；服务器(3,1)显示(650,390)的四角原图范围均为x952.32至1044.48、y608至654.08，与实看岩树框x980至1020/y613至646相交40×33像素，另外35格脚印无交叠，四输入无漂移。证据 `tmp/terrain2739/p13-red01/result.actual.json` 及原图坐标裁图 `p13-production-current-source-952-608-1045-655-scale5.png`。这6项是外置几何断言，不能称focused或完整client测试数。
+
+三个有界静态候选(590,380)、(640,350)、(700,400)的完整候选框仍含灌木或岩树，均拒绝，未写生产坐标、未建立GREEN。停止继续裁图/扫点；沿已保存p13首红处理，下一实现须先有可复核的净地完整脚印及35格无交集，再迁入正式focused回归和最小修复。不存在新源码SHA/Web/Chromium PASS，旧p02交付不重跑。一次误派terrain_candidate_select立即completed，未执行命令或写入；之后只由根执行，不再派审计。
+
+此条只收有限证据和状态，不作为功能交付：整体地形/candidate04仍FAIL/REJECTED_VISUAL，微信原生NO_RUN，G01严格Lv40/180日及B09七日30关三星FAIL，runtime八完整/两PARTIAL/一SKIP且整体exit2，科研7200秒预算剩0。隔离fixture不代表真实后端、玩家库或微信；本回合保持no-push和无CI操作，Goal active且未完成。
