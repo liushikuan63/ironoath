@@ -872,3 +872,13 @@ p13仅形成新的生产几何RED，未做生产修复。`D:/Java/nodejs/node20.
 三个有界静态候选(590,380)、(640,350)、(700,400)的完整候选框仍含灌木或岩树，均拒绝，未写生产坐标、未建立GREEN。停止继续裁图/扫点；沿已保存p13首红处理，下一实现须先有可复核的净地完整脚印及35格无交集，再迁入正式focused回归和最小修复。不存在新源码SHA/Web/Chromium PASS，旧p02交付不重跑。一次误派terrain_candidate_select立即completed，未执行命令或写入；之后只由根执行，不再派审计。
 
 此条只收有限证据和状态，不作为功能交付：整体地形/candidate04仍FAIL/REJECTED_VISUAL，微信原生NO_RUN，G01严格Lv40/180日及B09七日30关三星FAIL，runtime八完整/两PARTIAL/一SKIP且整体exit2，科研7200秒预算剩0。隔离fixture不代表真实后端、玩家库或微信；本回合保持no-push和无CI操作，Goal active且未完成。
+
+### 2026-12-11 #2740 p13完整基座离开岩树并保留前庭楼体分离
+
+本格承接 #2739 的 p13 生产几何首红。服务器 `(3,1)` 的显示落点 `(650,390)` 在冻结底图原图 x952.32至1044.48、y608至654.08，与实看岩树框相交40乘33像素。最终只改 `CitySceneAnchors` 中 p13 显示坐标为 `(820,470)`，保留 crown、60乘30脚印、王庭内阶道路身份、稳定id、服务器格位、玩家相机和 `layoutNameplates`；底图SHA256仍为 `2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf`。
+
+新正式回归执行生产buildGrid、CityGrid到stage层级及UITransform四角转换，在960乘600与960乘360下各zoom1、1.5、2.4核对完整脚印落在已实看草地合同 x1212至1307、y730至779，实际脚印x1213.44至1305.60、y730.88至776.96；与其他35格无相交，建造请求及已有建筑选择仍 `(3,1)`，建造/选中不改玩家镜头。原有主堡/前庭兵营/仓库四视口完整Sprite分离与负控断言不变。
+
+先前两个生产候选均拒绝而不放宽判据：(680,500)与既有p05地皮相交，green01为100 PASS/3 FAIL；(460,335)虽地面通过但撞主堡完整Sprite，green02为98 PASS/5 FAIL。失败回执保留。最终合同在未修源码上的 `python -B -X utf8 tmp/terrain2740/verify-client.py --name red03` 为编译exit0、focused103项102 PASS/1 FAIL/0 SKIP、exit1，唯一失败是旧p13岩树脚印；修后 `--name green03 --all` 的三TypeScript门均0、focused103/103、完整client1786/1786，0 FAIL/0 SKIP、四输入无漂移。几何预检见 `tmp/terrain2740/p13-820-470-production-preflight.actual.json`，原图图证 `p13-820-470-contract-1212-730-1307-779-scale5.png`；red01/red02及green01/green02保留，不当最终GREEN。
+
+当前记录时新SHA Web、冻结、Chromium图面与真实指针仍待，单测不替代该层；整体地形/candidate04仍FAIL/REJECTED_VISUAL，微信原生NO_RUN，严格G01 Lv40/180日和B09七日30关三星FAIL，runtime八完整/两PARTIAL/一SKIP且exit2，科研预算0。p03历史首红保留但#2734局部已验，p54首红与候选交叠拒绝仍未修；旧p02两CI成功只绑定53360823，等待已关闭，不重跑。当前本地批次不push、不操作CI，不触真实玩家库或27017/6379，Goal active且未完成。

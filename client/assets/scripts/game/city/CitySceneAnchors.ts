@@ -91,7 +91,8 @@ export interface SceneAnchor {
 const TABLE: ReadonlyArray<readonly [number, number, SceneDistrict, number, number, number, number, string]> = [
   // ── 王庭高地：主堡基座接在地面主轴，主体由 main_city 实例绘制。
   [3, 3, 'crown', 495, 270, 138, 52, '王庭主轴'],
-  [3, 1, 'crown', 650, 390, 60, 30, '王庭内阶'],
+  // p13完整基座离开岩树，落在东南草地；保持格位、王庭区、尺寸与前庭楼体分离。
+  [3, 1, 'crown', 820, 470, 60, 30, '王庭内阶'],
   [2, 2, 'crown', 300, 390, 60, 30, '主堡前庭西'],
   [4, 2, 'crown', 745, 390, 60, 30, '主堡前庭东'],
   [2, 1, 'crown', 680, 315, 56, 28, '王庭西阶'],

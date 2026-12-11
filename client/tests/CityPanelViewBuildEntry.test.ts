@@ -1187,6 +1187,67 @@ test('#2738 p52完整生产脚印避开前景树冠，建造与选择保持服�
   }
 })
 
+test('#2740 p13完整生产脚印离开岩树，保留服务器格位和玩家镜头', () => {
+  // Source pixels reviewed in tmp/terrain2740/p13-820-470-contract-1212-730-1307-779-scale5.png.
+  // The old foundation is on rocks and tree roots; test the full production plate, not its center or hit box.
+  const image = readFileSync(path.join(repo, 'client/assets/resources/ui/generated/city/city-base-v2.png'))
+  assert.equal(createHash('sha256').update(image).digest('hex'),
+    '2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf')
+  const clearing = { left: 1212, right: 1307, top: 730, bottom: 779 }
+  for (const height of [600, 360]) {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true) as PainterCity & TerrainCity
+    const tile = city.gridTiles.find(ref => ref.plate.gridX === 3 && ref.plate.gridY === 1)!
+    const reference = city.stage.getChildByName('CityReferenceScene')!.getComponent(UITransform)!
+    const slot = anchors.sceneAnchorAt(3, 1)!
+    assert.deepEqual([slot.anchorId, slot.district, slot.footprintWidth, slot.footprintDepth, slot.road],
+      ['p13', 'crown', 60, 30, '王庭内阶'])
+    assert.equal(tile.node.parent!.name, 'CityGrid')
+    assert.equal(tile.node.parent!.parent, city.stage, 'must execute production buildGrid under the real stage')
+    for (const zoom of [1, 1.5, 2.4]) {
+      city.zoomTo(zoom)
+      city.setFocus(tile.plate.x, tile.plate.y)
+      const transform = tile.node.getComponent(UITransform)!
+      const points = [-tile.plate.width / 2, tile.plate.width / 2].flatMap(x =>
+        [-tile.plate.height / 2, tile.plate.height / 2].map(y => {
+          const point = reference.convertToNodeSpaceAR(transform.convertToWorldSpaceAR(new Vec3(x, y)))
+          return { x: (point.x / reference.width + .5) * 1536,
+            y: (.5 - point.y / reference.height) * 1024 }
+        }))
+      const footprint = { left: Math.min(...points.map(p => p.x)), right: Math.max(...points.map(p => p.x)),
+        top: Math.min(...points.map(p => p.y)), bottom: Math.max(...points.map(p => p.y)) }
+      assert.ok(footprint.left >= clearing.left && footprint.right <= clearing.right
+        && footprint.top >= clearing.top && footprint.bottom <= clearing.bottom,
+        `p13 foundation reaches rocks and tree roots at height=${height}, zoom=${zoom}: ${JSON.stringify(footprint)}`)
+      for (const other of city.gridTiles) {
+        if (other === tile) continue
+        assert.ok(Math.abs(tile.plate.x - other.plate.x) >= (tile.plate.width + other.plate.width) / 2
+          || Math.abs(tile.plate.y - other.plate.y) >= (tile.plate.height + other.plate.height) / 2,
+          `p13 foundation overlaps server slot ${other.plate.gridX},${other.plate.gridY}`)
+      }
+    }
+    action(city, 'DetailBuildButton').emit('touch-start')
+    tile.node.emit('touch-start')
+    const camera = { zoom: city.zoom, focusX: city.focusX, focusY: city.focusY,
+      stage: { ...city.stage.position }, viewAdjusted: city.viewAdjusted }
+    const requests: unknown[] = []
+    city.onUpgrade = (...args) => requests.push(args)
+    city.buildPicker.choose('barracks')
+    assert.deepEqual(requests, [['barracks', 3, 1]])
+    city.resp = { ...city.resp, buildings: [{ ...response().buildings[0]!, id: 'p13-existing',
+      configId: 'barracks', name: '兵营', gridX: 3, gridY: 1, level: 1 }] }
+    city.panel = buildCityPanel(city.resp, 0, 1000)
+    city.render()
+    tile.node.emit('touch-start')
+    assert.equal(city.selectedId, 'p13-existing')
+    assert.equal(city.selectedTitle.string, '兵营 Lv1')
+    assert.deepEqual({ zoom: city.zoom, focusX: city.focusX, focusY: city.focusY,
+      stage: { ...city.stage.position }, viewAdjusted: city.viewAdjusted }, camera)
+    assert.deepEqual(tile.icon.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3()),
+      tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3()))
+  }
+})
+
 test('#2736 同列上方铭牌不相交时，选中建筑保持layoutNameplates原位', () => {
   const height = 600
   const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
