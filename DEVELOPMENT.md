@@ -807,3 +807,13 @@ p03对应服务器格位`(3,0)`，旧显示`(815,465)`的完整脚印在原图x1
 当前headless、testcheck、compile三项TypeScript门退出0；名称过滤的64项focused运行是3通过、61按pattern跳过，不能按全量64通过解释；完整客户端为1780/1780通过、0失败、0跳过。回执`tmp/terrain2733/p03-verify07.actual.json`。本段写入时新SHA Web、冻结输入和Chromium图像/真实点击仍待验；局部回归不代表整体地形、真实后端或微信原生验收。candidate04整体视觉REJECTED_VISUAL，微信NO_RUN、strict G01/B09失败、runtime八完整两PARTIAL一SKIP且exit2及科研预算0均保留。
 
 交付补注（2026-12-11）：#2734源码提交`684e5d4962ca1278506c596526c90e83877e1047`的Web脚本exit0，Cocos原始exit36、缺失/无效资源0；冻结340文件，输入清单SHA256 `1b856889d73a3c4090df8452d398db2d55e052adec0f8cbbb30479de4ededba6`，Web manifest SHA256 `e8e97b180ac04d01c1f2cc7e2387b444b0a63ca410e35d5a13ee4114e513fbb4`。Chromium browser02 exit0，源码输入前后无漂移；真实鼠标选择Grid-3后铭牌与活动SelectionBar净距47.5 UI，暂停成功并显示“已暂停”和恢复按钮，960×600对照净距286 UI。选择与暂停期间保留zoom 1.5、focus(160,-182.667)、stage(-240,274)；视口改为960×600后相机按窗口重新适配。四张新图已实看并逐SHA256核对，页面、console、请求异常均0，完整交付回执`tmp/terrain2733/p03-delivery.actual.json`，视觉记录`tmp/terrain2733/p03-visual-review.actual.json`。HTTP/WS仅隔离Playwright内存fixture，未触达真实后端、玩家数据或微信原生；浏览器/预览关闭均resolved且端口重绑通过，但未独立清点全部Chromium子PID。p02的48613972481与48613972521仅绑定SHA `5336082301c5132384ef4951293e55fc228997bf`并均成功，不能作为p03 SHA的CI；本次按当前指示不推送。
+
+### 2026-12-11 p15东岩采石带脚印接地（#2735）
+
+生产锚点p15对应服务端格位`(5,1)`，稳定id为`p15`，保持`suburb`区、58×28脚印和“东岩采石”道路身份。未修源码的生产`buildGrid`/UITransform四角首红为x1291.776至1380.864、y486.656至529.664，与底图东侧岩树带相交；底图SHA256为`2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf`。仅把显示落点从`(870,310)`移到`(700,420)`，不改服务端格位、玩家相机或`layoutNameplates`。
+
+首红compile exit0、focused 98项97过1败0跳，证据`tmp/terrain2734/red.actual.json`；修后三项TypeScript门exit0、focused 98/98、完整client 1781/1781，0失败0跳，证据`tmp/terrain2734/integrated01.result.actual.json`。源码提交为`b40097b56f008a8fe88213bd21a44fc59e774404`。
+
+新SHA Web脚本exit0、Cocos原始exit36、missing/invalid=0；冻结340文件，manifest SHA256 `711234222429dc4cc3dda9a305f288da770a766a3ff8da7082535bef73826128`，输入清单SHA256 `b5c955a82e274f3fc469d80dd88e4b7dde62002c1323851a04625ee53a900ddf`。Chromium browser07 exit0，真实鼠标拖动后建造/选中请求`barracks/(5,1)`，1440×900、960×600、960×360均完成；生产脚印实测x1030.656至1119.744、y655.616至698.624，在锁定岩树带内侧草地区。输入无漂移，页面、console、静态和意外API错误均0；实看`p15-after-build.png`、`p15-after-build-detail.png`、`p15-after-build-960x600.png`、`p15-after-build-960x360.png`。完整回执`tmp/terrain2734/web-b40097b5/browser07/browser-report.actual.json`。
+
+本格只证明p15局部地形和隔离HTTP/WS fixture交互；fixture未连接真实后端、玩家数据或微信原生。整体地形视觉/candidate04仍FAIL/REJECTED_VISUAL，微信NO_RUN，strict G01/B09 FAIL，runtime八完整两PARTIAL一SKIP且exit2，科研预算0；这些边界不因本格局部通过改变。
