@@ -1005,6 +1005,108 @@ test('#2735 reference生产地块p15完整脚印不得压东岩采石的岩树�
   }
 })
 
+test('#2736 p15完整生产脚印落在内侧草地，保留其它格位、建造回调和玩家镜头', () => {
+  // The source-pixel crop is reviewed in tmp/terrain2734/p15-inner-grass-candidate-scale4.png.
+  // Avoiding the former east band alone cannot prove that the relocated foundation is clear.
+  const image = readFileSync(path.join(repo, 'client/assets/resources/ui/generated/city/city-base-v2.png'))
+  assert.equal(createHash('sha256').update(image).digest('hex'),
+    '2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf')
+  const clearing = { left: 1000, right: 1150, top: 550, bottom: 615 }
+  for (const height of [600, 360]) {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true) as PainterCity & TerrainCity
+    const tile = city.gridTiles.find(ref => ref.plate.gridX === 5 && ref.plate.gridY === 1)!
+    const reference = city.stage.getChildByName('CityReferenceScene')!.getComponent(UITransform)!
+    const slot = anchors.sceneAnchorAt(5, 1)!
+    assert.deepEqual([slot.anchorId, slot.district, slot.footprintWidth, slot.footprintDepth, slot.road],
+      ['p15', 'suburb', 58, 28, '东岩采石'])
+    assert.equal(tile.node.parent!.parent, city.stage, 'must execute production buildGrid under the real stage')
+    for (const zoom of [1, 1.5, 2.4]) {
+      city.zoomTo(zoom)
+      city.setFocus(tile.plate.x, tile.plate.y)
+      const transform = tile.node.getComponent(UITransform)!
+      const points = [-tile.plate.width / 2, tile.plate.width / 2].flatMap(x =>
+        [-tile.plate.height / 2, tile.plate.height / 2].map(y => {
+          const point = reference.convertToNodeSpaceAR(transform.convertToWorldSpaceAR(new Vec3(x, y)))
+          return { x: (point.x / reference.width + .5) * 1536,
+            y: (.5 - point.y / reference.height) * 1024 }
+        }))
+      const footprint = { left: Math.min(...points.map(p => p.x)), right: Math.max(...points.map(p => p.x)),
+        top: Math.min(...points.map(p => p.y)), bottom: Math.max(...points.map(p => p.y)) }
+      assert.ok(footprint.left >= clearing.left && footprint.right <= clearing.right
+        && footprint.top >= clearing.top && footprint.bottom <= clearing.bottom,
+        `p15 foundation reaches the inner path or shrubs at height=${height}, zoom=${zoom}: ${JSON.stringify(footprint)}`)
+      for (const other of city.gridTiles) {
+        if (other === tile) continue
+        assert.ok(Math.abs(tile.plate.x - other.plate.x) >= (tile.plate.width + other.plate.width) / 2
+          || Math.abs(tile.plate.y - other.plate.y) >= (tile.plate.height + other.plate.height) / 2,
+          `p15 foundation overlaps server slot ${other.plate.gridX},${other.plate.gridY}`)
+      }
+    }
+    action(city, 'DetailBuildButton').emit('touch-start')
+    tile.node.emit('touch-start')
+    const camera = { zoom: city.zoom, focusX: city.focusX, focusY: city.focusY,
+      stage: { ...city.stage.position }, viewAdjusted: city.viewAdjusted }
+    const requests: unknown[] = []
+    city.onUpgrade = (...args) => requests.push(args)
+    city.buildPicker.choose('barracks')
+    assert.deepEqual(requests, [['barracks', 5, 1]])
+    city.resp = { ...city.resp, buildings: [{ ...response().buildings[0]!, id: 'p15-existing',
+      configId: 'barracks', name: '兵营', gridX: 5, gridY: 1, level: 1 }] }
+    city.panel = buildCityPanel(city.resp, 0, 1000)
+    city.render()
+    tile.node.emit('touch-start')
+    assert.equal(city.selectedId, 'p15-existing')
+    assert.equal(city.selectedTitle.string, '兵营 Lv1')
+    assert.deepEqual({ zoom: city.zoom, focusX: city.focusX, focusY: city.focusY,
+      stage: { ...city.stage.position }, viewAdjusted: city.viewAdjusted }, camera)
+    assert.deepEqual(tile.icon.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3()),
+      tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3()))
+  }
+})
+
+test('#2736 同列上方铭牌不相交时，选中建筑保持layoutNameplates原位', () => {
+  const height = 600
+  const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    { getVisibleSize: () => ({ width: 960, height }) }, true, true) as PainterCity & TerrainCity
+  city.attach({ ...response(), buildings: [...response().buildings,
+    { ...response().buildings[0]!, id: 'p03-clear', configId: 'barracks', name: '兵营', gridX: 3, gridY: 0, level: 1 },
+    { ...response().buildings[0]!, id: 'p25-above', configId: 'warehouse', name: '仓库', gridX: 5, gridY: 2, level: 1 },
+  ] }, 0)
+  city.zoomTo(1.5)
+  city.viewAdjusted = true
+  city.setFocus(160, -180)
+  const tile = city.gridTiles.find(ref => ref.plate.gridX === 3 && ref.plate.gridY === 0)!
+  const above = city.gridTiles.find(ref => ref.plate.gridX === 5 && ref.plate.gridY === 2)!
+  const message = city.card.getChildByName('Message')!
+  assert.equal(message.activeInHierarchy, true, 'keep the production feedback node active')
+  assert.equal(message.getComponent(Label)!.string, '', 'an empty feedback slot draws no obstacle')
+  const base = { ...tile.labelAnchor.position }, camera = { zoom: city.zoom,
+    focusX: city.focusX, focusY: city.focusY, stage: { ...city.stage.position } }
+  assert.ok(boxGap(worldBounds(tile.nameplate), worldBounds(city.selectionBar)) >= 12)
+  assert.ok(boxGap(worldBounds(tile.nameplate), worldBounds(above.nameplate)) >= 4)
+  tile.node.emit('touch-start')
+  assert.equal(city.selectedId, 'p03-clear')
+  assert.deepEqual({ ...tile.labelAnchor.position }, base,
+    'a horizontally aligned caption above the selected building must not trigger a vertical relocation')
+  city.render()
+  assert.deepEqual({ ...tile.labelAnchor.position }, base, 'repainting a clear selection must not accumulate offsets')
+  city.showBlocked('木材不足，无法升级')
+  tile.node.emit('touch-start')
+  city.render()
+  assert.equal(message.getComponent(Label)!.string, '木材不足，无法升级')
+  assert.ok(boxGap(worldBounds(tile.nameplate), worldBounds(message)) >= 8 - 1e-6,
+    'a nonempty resource warning must still block the selected caption')
+  assert.ok(boxGap(worldBounds(tile.nameplate), worldBounds(above.nameplate)) >= 4 - 1e-6,
+    'moving away from feedback must not introduce a collision with the upper caption')
+  assert.ok(boxGap(worldBounds(tile.nameplate), worldBounds(city.selectionBar)) >= 12 - 1e-6)
+  city.showBlocked('')
+  tile.node.emit('touch-start')
+  city.render()
+  assert.deepEqual({ ...tile.labelAnchor.position }, base, 'clearing feedback restores the unchanged base anchor')
+  assert.deepEqual({ zoom: city.zoom, focusX: city.focusX, focusY: city.focusY, stage: { ...city.stage.position } }, camera)
+})
+
 test('#2733 保留960x360玩家镜头时p03选中铭牌避开活动详情栏', () => {
   const height = 360
   const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,

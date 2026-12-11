@@ -817,3 +817,14 @@ p03对应服务器格位`(3,0)`，旧显示`(815,465)`的完整脚印在原图x1
 新SHA Web脚本exit0、Cocos原始exit36、missing/invalid=0；冻结340文件，manifest SHA256 `711234222429dc4cc3dda9a305f288da770a766a3ff8da7082535bef73826128`，输入清单SHA256 `b5c955a82e274f3fc469d80dd88e4b7dde62002c1323851a04625ee53a900ddf`。Chromium browser07 exit0，真实鼠标拖动后建造/选中请求`barracks/(5,1)`，1440×900、960×600、960×360均完成；生产脚印实测x1030.656至1119.744、y655.616至698.624，在锁定岩树带内侧草地区。输入无漂移，页面、console、静态和意外API错误均0；实看`p15-after-build.png`、`p15-after-build-detail.png`、`p15-after-build-960x600.png`、`p15-after-build-960x360.png`。完整回执`tmp/terrain2734/web-b40097b5/browser07/browser-report.actual.json`。
 
 本格只证明p15局部地形和隔离HTTP/WS fixture交互；fixture未连接真实后端、玩家数据或微信原生。整体地形视觉/candidate04仍FAIL/REJECTED_VISUAL，微信NO_RUN，strict G01/B09 FAIL，runtime八完整两PARTIAL一SKIP且exit2，科研预算0；这些边界不因本格局部通过改变。
+
+
+订正#2735（2026-12-11）：原落点(700,420)只避开东侧岩树带，生产脚印y655.616至698.624并未落入此前声明的草地槽y550至615，因此撤销“脚印接地通过”；精确四角与底图关系见#2736输入。
+
+### 2026-12-11 #2736 p15草地与选中铭牌反馈净空
+
+生产`buildGrid`/`UITransform`回归确认(700,420)越出草地判据；仅将p15显示锚点改为(700,360)，保留服务器格位(5,1)、suburb、58×28脚印及东岩采石道路。六种视口/缩放组合脚印原图均为x1030.656至1119.744、y563.456至606.464，重看像素放大图位于草地内。未改玩家相机和`layoutNameplates`。
+
+选中铭牌新增垂直重叠判定，并只把有实际文字的Message、展开的非空ResourceOverflow当作活动障碍。原生产首红red01含两处失败；green02曾100/100但关闭Message节点，不能覆盖真实空消息条件；保持Message活动的red02为99/100、1失败，证明空字符串占用的UI框仍造成误移。修复后headless、testcheck、compile三项TypeScript门均exit0，focused 100/100、完整client 1783/1783，0失败0跳过，四输入无漂移，详见`tmp/terrain2736/green03/result.actual.json`。
+
+p02 CI再次只读回读于`tmp/terrain2736/p02-ci-readback/result.actual.json`：48613972481与48613972521仍绑定5336082301c5132384ef4951293e55fc228997bf且completed/success；verify日志55038587字节、SHA256 `01e35e4b66877894312194d6e91165aa03d0744ae81395130b0817e1ac4ebd65`，与上次归档读数相同。Full build and tests已于2026-12-10T19:31:22Z完成，最后日志事件19:33:55Z，gh run watch退出0且无活跃gh进程；终态归档文件不再增长是预期结果，非停滞。未cancel/rerun/dispatch/push。新SHA Web、Chromium截图与交互仍待；整体地形/candidate04 FAIL、微信NO_RUN、strict G01/B09 FAIL、runtime八完整两PARTIAL一SKIP且exit2、科研预算0边界不变。

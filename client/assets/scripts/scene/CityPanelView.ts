@@ -1915,9 +1915,12 @@ export class CityPanelView extends Component {
     const hudNames = new Set(['Header', 'Queue', 'ResourceToggleButton', 'ReturnMainCityButton',
       'ResourcePlate', 'CollectAllButton', 'TechOpenButton', 'ZoomInButton', 'ZoomOutButton',
       'Message', 'ResourceOverflow'])
-    const blockers = [
+    const obstacles = [
       { bounds: barBounds, clearance: 12 },
-      ...Array.from(card.children).filter(node => hudNames.has(node.name)).flatMap(node => {
+      ...Array.from(card.children).filter(node => hudNames.has(node.name)
+        && (node.name !== 'Message' || (this.messageLabel?.string.length ?? 0) > 0)
+        && (node.name !== 'ResourceOverflow' || (this.resourcesExpanded
+          && (this.resourceOverflowLabel?.string.length ?? 0) > 0))).flatMap(node => {
         const box = bounds(node)
         return box === null ? [] : [{ bounds: box, clearance: 8 }]
       }),
@@ -1925,8 +1928,11 @@ export class CityPanelView extends Component {
         const box = bounds(other.nameplate)
         return box === null ? [] : [{ bounds: box, clearance: 4 }]
       }),
-    ].filter(blocker => caption.left < blocker.bounds.right + blocker.clearance
-      && caption.right > blocker.bounds.left - blocker.clearance)
+    ]
+    const blockers = obstacles.filter(blocker => caption.left < blocker.bounds.right + blocker.clearance
+      && caption.right > blocker.bounds.left - blocker.clearance
+      && caption.bottom < blocker.bounds.top + blocker.clearance
+      && caption.top > blocker.bounds.bottom - blocker.clearance)
     const requiredShift = Math.max(0, ...blockers.map(blocker =>
       blocker.bounds.top + blocker.clearance - caption.bottom))
     if (requiredShift <= 0) return
@@ -1949,7 +1955,7 @@ export class CityPanelView extends Component {
       tile.labelAnchor.setPosition(new Vec3(targetParent.x, targetParent.y, base.z))
       const placed = bounds(tile.nameplate)
       if (placed === null || placed.bottom < minY || placed.top > maxY) continue
-      if (blockers.some(blocker => intersects(placed, blocker.bounds, blocker.clearance))) continue
+      if (obstacles.some(blocker => intersects(placed, blocker.bounds, blocker.clearance))) continue
       return
     }
     this.restoreSelectedNameplateBase()
