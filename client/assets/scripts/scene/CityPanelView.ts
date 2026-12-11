@@ -315,6 +315,8 @@ export class CityPanelView extends Component {
   private selectedStatus: Label | null = null
   /** 仅选中态避让的基准锚点；下一次场景布局前先恢复，避免把补偿累积进默认铭牌布局。 */
   private selectedNameplateBase: { readonly anchor: Node; readonly position: Vec3 } | null = null
+  /** Temporary camera/HUD avoidance for the main-city caption while another building is selected. */
+  private mainNameplateBase: { readonly anchor: Node; readonly position: Vec3 } | null = null
   private selectionBar: Node | null = null
   private selectionBarBackground: Node | null = null
   private readonly actionButtons = new Map<Node, RowAction>()
@@ -539,6 +541,7 @@ export class CityPanelView extends Component {
     this.selectedTitle = null
     this.selectedStatus = null
     this.selectedNameplateBase = null
+    this.mainNameplateBase = null
     this.selectionBar = null
     this.selectionBarBackground = null
     this.frameGraphics = null
@@ -1352,6 +1355,7 @@ export class CityPanelView extends Component {
     for (const label of this.resourceLabels) label.node.active = expanded
     if (this.resourceOverflowLabel !== null) this.resourceOverflowLabel.node.active = expanded
     this.refreshFeedbackLayout()
+    this.layoutSelectedNameplate(this.panel?.rows.find(row => row.id === this.selectedId) ?? null)
     if (this.resourceToggleLabel !== null) this.resourceToggleLabel.string = expanded ? '收起资源' : '查看资源'
   }
 
@@ -1882,6 +1886,12 @@ export class CityPanelView extends Component {
   /** 把当前选中铭牌放在玩家镜头下的活动HUD上方；无相交就保留原锚点。 */
   private layoutSelectedNameplate(row: BuildingRow | null): void {
     this.restoreSelectedNameplateBase()
+    this.restoreMainNameplateBase()
+    this.layoutSelectedNameplateForRow(row)
+    this.layoutMainNameplate()
+  }
+
+  private layoutSelectedNameplateForRow(row: BuildingRow | null): void {
     if (row === null || this.selectionBar?.activeInHierarchy !== true) return
     const tile = this.gridTiles.find(candidate => candidate.plate.gridX === row.gridX
       && candidate.plate.gridY === row.gridY && candidate.nameplate?.activeInHierarchy === true)
@@ -1961,9 +1971,114 @@ export class CityPanelView extends Component {
     this.restoreSelectedNameplateBase()
   }
 
+  /** Keep the unselected main-city caption readable when the player's camera moves under the HUD. */
+  private layoutMainNameplate(): void {
+    const anchor = this.mainNameplate
+    const tile = this.gridTiles.find(candidate => candidate.labelAnchor === anchor
+      && candidate.nameplate?.activeInHierarchy === true)
+    const card = this.card
+    const cardTransform = card?.getComponent(UITransform)
+    const anchorTransform = anchor?.getComponent(UITransform)
+    const parentTransform = anchor?.parent?.getComponent(UITransform)
+    if (anchor == null || tile === undefined || card === null || cardTransform == null
+        || cardTransform === undefined || anchorTransform == null || anchorTransform === undefined
+        || parentTransform == null || parentTransform === undefined) return
+    const mainRow = this.panel?.rows.find(row => row.configId === 'main_city')
+    if (mainRow?.gridX === tile.plate.gridX && mainRow.gridY === tile.plate.gridY
+        && mainRow.id === this.selectedId) return
+
+    type Box = { left: number; right: number; bottom: number; top: number }
+    const bounds = (node: Node): Box | null => {
+      if (!node.activeInHierarchy) return null
+      const transform = node.getComponent(UITransform)
+      if (transform === null || transform.width <= 0 || transform.height <= 0) return null
+      const left = -transform.anchorX * transform.width, right = (1 - transform.anchorX) * transform.width
+      const bottom = -transform.anchorY * transform.height, top = (1 - transform.anchorY) * transform.height
+      const corners = [new Vec3(left, bottom, 0), new Vec3(left, top, 0),
+        new Vec3(right, bottom, 0), new Vec3(right, top, 0)]
+        .map(point => cardTransform.convertToNodeSpaceAR(transform.convertToWorldSpaceAR(point)))
+      const xs = corners.map(point => point.x), ys = corners.map(point => point.y)
+      return { left: Math.min(...xs), right: Math.max(...xs), bottom: Math.min(...ys), top: Math.max(...ys) }
+    }
+    const union = (nodes: readonly Node[]): Box | null => {
+      const parts = nodes.map(node => bounds(node)).filter((box): box is Box => box !== null)
+      if (parts.length === 0) return null
+      return { left: Math.min(...parts.map(box => box.left)), right: Math.max(...parts.map(box => box.right)),
+        bottom: Math.min(...parts.map(box => box.bottom)), top: Math.max(...parts.map(box => box.top)) }
+    }
+    const captionNodes = [tile.nameplate, tile.nameLabel.node, tile.levelLabel.node]
+    const caption = union(captionNodes)
+    if (caption === null) return
+    const intersects = (a: Box, b: Box, gap: number): boolean =>
+      a.left < b.right + gap && a.right > b.left - gap
+      && a.bottom < b.top + gap && a.top > b.bottom - gap
+    const hudNames = new Set(['Header', 'Queue', 'ResourceToggleButton', 'ReturnMainCityButton',
+      'ResourcePlate', 'CollectAllButton', 'TechOpenButton', 'ZoomInButton', 'ZoomOutButton',
+      'SelectionBar', 'Message', 'ResourceOverflow'])
+    const obstacles = [
+      ...Array.from(card.children).filter(node => hudNames.has(node.name)
+        && (node.name !== 'Message' || (this.messageLabel?.string.length ?? 0) > 0)
+        && (node.name !== 'ResourceOverflow' || (this.resourcesExpanded
+          && (this.resourceOverflowLabel?.string.length ?? 0) > 0))).flatMap(node => {
+        const box = bounds(node)
+        return box === null ? [] : [{ bounds: box, clearance: 8 }]
+      }),
+      ...this.gridTiles.filter(other => other !== tile && other.nameplate !== undefined).flatMap(other => {
+        const box = union([other.nameplate, other.nameLabel.node, other.levelLabel.node])
+        return box === null ? [] : [{ bounds: box, clearance: 4 }]
+      }),
+    ]
+    const initialBlockers = obstacles.filter(blocker => intersects(caption, blocker.bounds, blocker.clearance))
+    if (initialBlockers.length === 0) return
+
+    const base = anchor.position
+    this.mainNameplateBase = { anchor, position: new Vec3(base.x, base.y, base.z) }
+    const originWorld = anchorTransform.convertToWorldSpaceAR(new Vec3(0, 0, 0))
+    const originCard = cardTransform.convertToNodeSpaceAR(originWorld)
+    const minY = -this.contentHeight / 2 + this.safeInsets.bottom + 4
+    const maxY = this.contentHeight / 2 - this.safeInsets.top - 4
+    const upward = Math.max(0, ...initialBlockers.map(blocker =>
+      blocker.bounds.top + blocker.clearance - caption.bottom))
+    const downward = Math.max(0, ...initialBlockers.map(blocker =>
+      caption.top - blocker.bounds.bottom + blocker.clearance))
+    const directions = [{ sign: -1, distance: downward }, { sign: 1, distance: upward }]
+      .sort((a, b) => a.distance - b.distance)
+
+    // HUD boxes may be above (resources) or below (actions) the caption. Try the nearest
+    // clear side first, then cross additional blockers using live transformed corners.
+    for (const direction of directions) {
+      let shift = Math.ceil(direction.distance / 4) * 4
+      for (let attempt = 0; attempt <= obstacles.length; attempt++) {
+        const targetWorld = cardTransform.convertToWorldSpaceAR(
+          new Vec3(originCard.x, originCard.y + direction.sign * shift, 0))
+        const targetParent = parentTransform.convertToNodeSpaceAR(targetWorld)
+        anchor.setPosition(new Vec3(targetParent.x, targetParent.y, base.z))
+        const placed = union(captionNodes)
+        if (placed === null || placed.bottom < minY || placed.top > maxY) break
+        const blockers = obstacles.filter(blocker => intersects(placed, blocker.bounds, blocker.clearance))
+        if (blockers.length === 0) return
+        const nextDistance = Math.max(shift, ...blockers.map(blocker => direction.sign > 0
+          ? blocker.bounds.top + blocker.clearance - caption.bottom
+          : caption.top - blocker.bounds.bottom + blocker.clearance))
+        const nextShift = Math.ceil(nextDistance / 4) * 4
+        if (nextShift <= shift) break
+        shift = nextShift
+        if (shift > this.contentHeight) break
+      }
+      anchor.setPosition(base)
+    }
+    this.restoreMainNameplateBase()
+  }
+
   private restoreSelectedNameplateBase(): void {
     const saved = this.selectedNameplateBase
     this.selectedNameplateBase = null
+    if (saved !== null && saved.anchor.parent !== null) saved.anchor.setPosition(saved.position)
+  }
+
+  private restoreMainNameplateBase(): void {
+    const saved = this.mainNameplateBase
+    this.mainNameplateBase = null
     if (saved !== null && saved.anchor.parent !== null) saved.anchor.setPosition(saved.position)
   }
 
@@ -2500,6 +2615,7 @@ export class CityPanelView extends Component {
     this.messageLabel.string = text
     this.messageLabel.color = color
     this.refreshFeedbackLayout()
+    this.layoutSelectedNameplate(this.panel?.rows.find(row => row.id === this.selectedId) ?? null)
   }
 
   private clearBuildPrompt(): void {

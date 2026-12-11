@@ -2616,3 +2616,59 @@ test('教学压缩放、Card内Queue层序和仅依赖destroy停用均由同一�
   closeQueue(delayed)
   assert.throws(() => assert.equal(details.node.active, false), { code: 'ERR_ASSERTION' })
 })
+
+test('#2742 production UITransform main-city caption remains clear of ResourcePlate after player camera drag', () => {
+  const view = { getVisibleSize: () => ({ width: 960, height: 600 }) }
+  const city = setupPainter(600, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true, view, true, true) as PainterCity & TerrainCity
+  const initial = response()
+  const mainCity = initial.buildings[0]!
+  const barracks = { ...mainCity, id: 'fixture-barracks-p13', configId: 'barracks', name: '兵营', level: 1, gridX: 3, gridY: 1 }
+  city.resp = { ...initial, buildings: [mainCity, barracks] }
+  city.panel = { ...buildCityPanel(city.resp, 0, 1000), resourceLines: sevenResourceLines().slice(0, 6) }
+  city.selectedId = barracks.id
+  city.viewAdjusted = true
+  city.setFocus(160, -108)
+  city.render()
+
+  const main = city.gridTiles.find(tile => tile.plate.gridX === 3 && tile.plate.gridY === 3)!
+  const resourcePlate = city.card.getChildByName('ResourcePlate')!
+  const cardTransform = city.card.getComponent(UITransform)!
+  const boundsInCard = (node: Node) => {
+    const transform = node.getComponent(UITransform)!
+    const corners = [-transform.anchorX * transform.width, (1 - transform.anchorX) * transform.width]
+      .flatMap(x => [-transform.anchorY * transform.height, (1 - transform.anchorY) * transform.height]
+        .map(y => cardTransform.convertToNodeSpaceAR(transform.convertToWorldSpaceAR(new Vec3(x, y, 0)))))
+    return { left: Math.min(...corners.map(point => point.x)), right: Math.max(...corners.map(point => point.x)),
+      bottom: Math.min(...corners.map(point => point.y)), top: Math.max(...corners.map(point => point.y)) }
+  }
+  const captionParts = [main.nameplate, main.nameLabel.node, main.levelLabel.node]
+    .filter(node => node.activeInHierarchy).map(boundsInCard)
+  const caption = {
+    left: Math.min(...captionParts.map(box => box.left)), right: Math.max(...captionParts.map(box => box.right)),
+    bottom: Math.min(...captionParts.map(box => box.bottom)), top: Math.max(...captionParts.map(box => box.top)),
+  }
+  const plate = boundsInCard(resourcePlate)
+  console.log(JSON.stringify({ scope: 'production CityPanel UITransform after observed camera drag',
+    camera: { zoom: city.zoom, focusX: city.focusX, focusY: city.focusY,
+      stageX: city.stage.position.x, stageY: city.stage.position.y },
+    mainCaption: caption, resourcePlate: plate, mainName: main.nameLabel.string,
+    selectedId: city.selectedId, resourcesExpanded: city.resourcesExpanded }))
+  assert.equal(main.nameLabel.string, '主城')
+  assert.equal(resourcePlate.activeInHierarchy, true)
+  assert.equal(city.selectedId, barracks.id)
+  assert.deepEqual({ zoom: city.zoom, focusX: city.focusX, focusY: city.focusY },
+    { zoom: 1.5, focusX: 160, focusY: -108 }, "caption avoidance must not change the player's camera")
+  assert.ok(Math.abs(city.stage.position.x + 240) < 1e-7 && Math.abs(city.stage.position.y - 162) < 1e-7,
+    'fixture camera must match browser02 cameraAfterDrag')
+  assert.notEqual(main.labelAnchor.position.y, main.plate.y,
+    'the main-city caption should use a temporary offset only while this camera overlaps the resource plate')
+  assert.equal(overlaps(caption, plate), false,
+    'main-city name/level caption must remain readable when a different building is selected')
+  assert.ok(plate.bottom - caption.top >= 8 - 1e-7,
+    'the full name, level, and nameplate boxes must retain 8 UI pixels below the resource plate')
+
+  city.viewAdjusted = false
+  city.setFocus(main.plate.x, 0)
+  assert.deepEqual({ x: main.labelAnchor.position.x, y: main.labelAnchor.position.y },
+    { x: main.plate.x, y: main.plate.y }, 'a clear default-camera caption must restore its original layoutNameplates anchor')
+})

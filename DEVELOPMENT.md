@@ -886,3 +886,11 @@ p13仅形成新的生产几何RED，未做生产修复。`D:/Java/nodejs/node20.
 交付补注：源码7d115bce92eeb441fcba442157a3172ca0f43a7a新Web脚本0、Cocos raw36、missing0，冻结340文件manifest 86b285094f447ed9cca10900d264565301b3673c3470e802b02f800ed9cb95f8；browser02 exit0，三视口真实鼠标不足反馈/重试/建造/选中仍barracks/(3,1)，完整生产脚印x1213.44至1305.60/y730.88至776.96，相机建造前后不变，页面/console/请求异常0，5图实看与全部7图/340文件/四源码哈希无漂移。证据tmp/terrain2740/delivery.actual.json；此前待验为历史状态。browser01外层日志触发防覆盖守卫，未加载页面，失败保留；仅隔离HTTP/WS fixture、木材余额50000和合成Overflow，不证明真实经济/微信。观察到的6个本任务进程均退出、63485端口rebind成功，采样不能覆盖间隔内短命进程。主堡仍裁切/离屏且铭牌被资源板遮挡，整体视觉FAIL及其它未验边界保留，本批不push。
 
 冻结inputs.json文件SHA256为 `7c82bb56f0130d2ce556dc8a96b248845cfc39364117f9d3492fa3d8b0ac1116`，browser02报告SHA256为 `46a72005870d8a23259e62cb7e551da80e94a20ff474671806bd7e47c6784431`。资源不足反馈进入生产可见Message/Guide障碍，截图实看为非空“木材不足”；fixture code19001且余额未扣，ResourceOverflow为合成压力，分别记录。全部本地实现/测试/新Web/实图只关闭p13局部，未对项目整体视觉、真实后端经济或微信作通过结论。
+
+### 2026-12-12 #2742 玩家拖镜后主堡铭牌不再藏在资源板下
+
+#2740 的真实 Chromium 图显示：在 zoom 1.5、玩家拖动后的 focus `(160,-108)` 下，当前选中兵营 `(3,1)`，主城 `(3,3)` 的完整铭牌仍被展开的 ResourcePlate 遮挡。未修源码回归用生产 CityPanelView 节点/UITransform 四角，在冻结 Web 实际页面复现：铭牌联合框 `x=-307.2..-187.2,y=186.325..220.075`，资源板 `x=-466..-124,y=202..266`，实际相交 `18.075 UI`。首红证据在 `tmp/terrain2742/red01.actual.json`、`tmp/terrain2742/red01/browser/result.actual.json` 与 `main-nameplate-resource-1440x900.png`；测试和浏览器调用均在隔离 fixture，无真实后端。
+
+生产修复仅对非选中的主城名牌联合框（牌框、名称、等级）做当前相机临时避让：通过生产 UITransform 四角换算到 Card-local，遇 HUD/其他名牌时选择上下距离较近的净位；切换镜头、消息、资源板展开状态或重新布局时先恢复默认锚点。无交叠继续使用 `layoutNameplates` 结果；玩家相机、服务器格位和选中楼动作不变。修改文件 `client/assets/scripts/scene/CityPanelView.ts` 与 `client/tests/CityPanelViewBuildEntry.test.ts`。
+
+GREEN：Node 20 `tsc -p tsconfig.headless.json`、`tsc -p tsconfig.testcheck.json`、`tsc -p tsconfig.test.json` 均 exit 0；focused 三文件 104/104，完整 client 1787/1787，均 0 fail、0 skip，`inputDrift=false`。完整回执 `tmp/terrain2742/green02/result.actual.json`。当前提交前，修复 SHA 专属 Web 冻结、真实 Chromium 指针/截图及适用文档门仍待；不把此测试回执当视觉最终验收。整体地形和 candidate04 视觉仍 FAIL/REJECTED_VISUAL，微信 NO_RUN，严格 G01/B09 FAIL，runtime 8 完整/2 PARTIAL/1 SKIP 且 exit 2，科研预算为 0；goal 保持 active。
