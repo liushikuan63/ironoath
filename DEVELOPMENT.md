@@ -846,3 +846,13 @@ p02 CI再次只读回读于`tmp/terrain2736/p02-ci-readback/result.actual.json`�
 保留 browser01 量具把节点误写 Grid-13 的失败；正确生产节点 Grid-12，未因该失败改产品。资源不足来自隔离 HTTP/WS fixture 的 code19001，木材余额仍50000，只证明非空“木材不足”反馈渲染；ResourceOverflow 为合成压力输入，不证明真实服务端经济。runner finally 等待 browser.close；预览61448端口已实际重新bind，未独立盘点全部Chromium子PID。p02 CI两run 48613972481/48613972521已自然completed/success，最后job事件2026-12-10T19:33:55.3851964Z，run终态19:34:51Z；只绑定旧SHA `5336082301c5132384ef4951293e55fc228997bf`，不覆盖本地#2734至#2737。历史增长与归档证据复用 `tmp/terrain2736/p02-ci-readback/result.actual.json`，不再watch、不cancel/rerun/dispatch/push。
 
 p03的1.75 UI首红保留为历史证据，#2734局部避让已完成本地Web/Chromium验收，不能继续标成当前未修复。项目级整体地形/candidate04仍FAIL/REJECTED_VISUAL；微信原生NO_RUN、G01严格Lv40/180日与B09七日30关三星FAIL、runtime八完整两PARTIAL一SKIP/exit2、科研预算0保持。当前本地交付不推送，不重复旧封存门或已终态CI，Goal保持active且未完成。
+
+### 2026-12-11 #2738 p52完整基座离开前景树冠
+
+生产 `buildGrid` / CityGrid→stage / UITransform 四角确认服务器 `(2,5)`、稳定 id p52 的旧显示 `(695,530)` 落在底图原图 x1026.048–1108.992、y824.576–867.584，完整脚印覆盖前景树冠。只将显示落点改为 `(365,422)`，保留 military、54×28 脚印、门东营道道路身份、服务器格位、玩家相机和 `layoutNameplates`。底图 SHA256 `2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf` 不变；本格净草框固定原图 x515–607、y655–706，候选已看 `tmp/terrain2738/p52-365-422-proposal-scale5.png`。不采用缺乏生产合同的 candidate04 离线固定城门 p53，也不改底图。
+
+实际首红 `python -B -X utf8 tmp/terrain2738/verify-client.py --name red01`：编译0、focused102项101 PASS / 1 FAIL / 0 SKIP、exit1，唯一失败是上述树冠脚印。最小修复后同用例 `--name green01 --all` exit0：TypeScript headless/testcheck/compile各0、focused102/102、完整client1785/1785，0 FAIL / 0 SKIP、inputDrift=false。回归覆盖600/360高与zoom1/1.5/2.4完整四角、与另外35脚印无相交、建造回调/实例选择仍 `(2,5)`、玩家相机保持；原有铭牌断言未改。证据 `tmp/terrain2738/scene-contract.actual.json`、`red01/result.actual.json`、`green01/result.actual.json`。
+
+诊断枚举只执行生产几何，1测量通过/68按pattern跳过不能当验收；临时测试已按快照原字节撤掉，随后才增加正式回归。错误标注图 `p52-production-current-footprint-scale5.png` 的图框转换有误，改看明确命名的 `p52-production-current-footprint-scale5-corrected.png`，两文件均保留，未覆盖首错。当前记录时新SHA Web、冻结、Chromium真图与真实指针仍待；单测与源图不替代该层。
+
+保留整体地形/candidate04 FAIL/REJECTED_VISUAL、微信原生NO_RUN、严格G01 Lv40/180日及B09七日30关三星FAIL、runtime八完整两PARTIAL一SKIP/exit2、科研预算0；p03历史首红保留但#2734局部已验。p02既有CI两run成功只适用于旧SHA53360823，本批不push、不cancel/rerun/dispatch或重跑旧封存门，Goal active且未完成。

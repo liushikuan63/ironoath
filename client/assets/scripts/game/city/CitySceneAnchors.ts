@@ -137,7 +137,8 @@ const TABLE: ReadonlyArray<readonly [number, number, SceneDistrict, number, numb
   [5, 4, 'military', 760, 350, 56, 28, '东营道'],
   [0, 5, 'military', 150, 530, 54, 28, '门西外场'],
   [1, 5, 'military', 245, 540, 54, 28, '门西墙道'],
-  [2, 5, 'military', 695, 530, 54, 28, '门东营道'],
+  // p52完整基座离开前景树冠，移入营区净草地；服务器格位、军区、尺寸与道路身份不变。
+  [2, 5, 'military', 365, 422, 54, 28, '门东营道'],
   [4, 5, 'military', 790, 540, 56, 28, '门东外场'],
 
   // ── 城郭与通道：城门主轴与城墙沿线
