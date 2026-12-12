@@ -1259,7 +1259,12 @@ public class CityAppService {
             if (resource != null && target.level() > 0
                     && configs.get(com.ironoath.config.cfg.ResourceCfg.class, resource).manualLearningRequired())
                 player.confirmManualOutput(resource);
-            collected.add(toView(target, now));
+            // collected is this request's completed upgrades, not the manual-output target.
+            // A preceding list may already have settled the level; reporting it again makes
+            // the client announce another upgrade although this request only confirms output.
+            if (settlement.harvested().contains(requested)) {
+                collected.add(toView(target, now));
+            }
         } else {
             for (String id : settlement.harvested()) {
                 collected.add(toView(city.building(id), now));
