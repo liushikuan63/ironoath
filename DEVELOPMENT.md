@@ -906,3 +906,13 @@ RED 在 `tmp/city-art07-20261212/red2743/focused.log`：新增检查前 compile 
 源码处于本地 dirty 快照：HEAD `c1bd09022d8ac24b38a82ad98769bad65c7ea640`；`CityPanelView.ts` SHA256 `e7131e95d86cfb9113d60caa957fe7e8c8c2f25908a61fee2f7c9d2fbd702bfe`，`CityPanelViewBuildEntry.test.ts` SHA256 `8aeac738a9c63e48fdf1947062df6e265e845db19364f691f09d71ef87875d31`。改后 Cocos Web 脚本 exit0、原始 Cocos 码36、missing/invalid=0；新冻结目录340文件，manifest SHA256 `9de79e3da8f72712fe793d48114512992b01158658bb2fbd2eb78e99e79b9c61`。Chromium run04 exit0，五态状态值和截图齐全，页面异常、console errors、失败请求、未知 API、外部请求均0，关闭页面/browser/preview并实读清理；四项输入无漂移。修前与修后十张灰度/彩色PNG和报告保留在`tmp/city-art07-20261212-run03/`、`run04/`；修后资源不足局部清晰可读，空地有椭圆/十字提示，升级中显示文字/进度/倒计时，可收取显示文字/完整进度与动作，暂停显示“已暂停（倒计时不走）”与恢复动作。仅1440×900隔离HTTP/WS fixture；真实后端、玩家库、微信原生未验。
 
 另行按最新监督约束核对现有 candidate04 整体拒绝材料：规格1.2与CITY-ART-03/06给的是整体构图、实体轮廓和视口职责，candidate04 状态只给出整体 `REJECTED_VISUAL`；没有一个剩余、可从该拒绝回执中提取且尚未关闭的精确节点判据。本格不虚构候选点，也不重测p54/p33/road-axis。保留整体 candidate04 视觉 FAIL 与 p54 `102 PASS/1 FAIL` 首红，A19作为有明确合同的独立工作继续推进。科研预算0、微信NO_RUN、strict G01/B09 FAIL、runtime八完整/两PARTIAL/一SKIP/exit2均原样保持；Goal active，不push、不接触真实玩家数据库、不宣布完成。
+
+### 2026-12-12 #2744 CITY-ART-07 矮屏灰度状态矩阵补验
+
+沿 `art-src/内城场景美术_VibeCoding规格.md` A19/CITY-ART-07，在 #2743 提交 `5b24df9bc95c9be8156e90b7768d1a9781d59458` 的生产源码/冻结 Web 上补跑 960×360 与 960×600 两组真实 Cocos 浏览器流程；每档均通过实际点击覆盖空地建造、升级中、可收取、暂停及资源不足，并保存彩色/灰度共20图。两组报告均 exit 0，按钮Cocos hitTest verified=true，状态与响应文字准确，页面/console/失败请求/未知API/外部源均0、源码输入无漂移；全部灰度图已逐张实看。资源不足描边在矮屏仍清晰，升级进度/倒计时、完成待收割文字/收割动作、暂停文字/恢复动作及建造提示在灰度下均可区分。
+
+证据索引 `tmp/city-art07-20261212/viewport-matrix.actual.json`，包含各张截图SHA、状态读数、报告SHA和cleanup读回；原始报告在 `viewport-960x360/` 与 `viewport-960x600/`。960×360状态帧由真实拖镜到Grid-9后截取，只证明该局部状态及动作可读，不证明主城在该玩家视角完整可见，也不代表整体构图验收。两套HTTP/WS均为隔离fixture，不接真实服务、玩家库或微信原生。
+
+本格无源码修改，复用#2743已验客户端1788全过及匹配本次输入SHA的冻结Web，不重跑构建/测试。保留candidate04整体`REJECTED_VISUAL`、p54原始`102 PASS/1 FAIL`、strict G01/B09 FAIL、runtime 8完整/2 PARTIAL/1 SKIP且exit2、科研预算0及微信NO_RUN；不推送，Goal保持active。
+
+文档门：append-only exit0（5917基线行保留），台账表格门 exit0（自测10/10），新增表格列数 exit0，ledger-refs exit0（98引用命中、1893编号），dangling-test-refs exit0（待修0），`git diff --check` exit0。记录回执 `tmp/city-art07-20261212/viewport-matrix.actual.json`。
