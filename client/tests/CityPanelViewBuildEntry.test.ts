@@ -48,6 +48,7 @@ class Graphics {
   close(): void { this.calls.push({ name: 'close', args: [] }) }
   circle(...args: number[]): void { this.calls.push({ name: 'circle', args }) }
 }
+class LabelOutline { color: unknown; width = 0 }
 class Sprite {}
 class Node {
   active = true; layer = 1; angle = 0; parent: Node | null = null; position = new Vec3(); scale = new Vec3(1, 1, 1); readonly children: Node[] = []
@@ -137,7 +138,7 @@ function dialogStubs(height: number): Record<string, unknown> {
   }
 }
 class Component { node = new Node('city'); isValid = true }
-class Color { constructor(..._values: number[]) {} }
+class Color { constructor(public r = 0, public g = 0, public b = 0, public a = 0) {} }
 class NodePool { destroy(): void {} }
 class Picker {
   options: ReturnType<typeof buildBuildChoices> = []; active = false
@@ -197,7 +198,7 @@ function exportsFor(file: string, values: Record<string, unknown>, transformSour
   const stripped = ts.createPrinter().printFile(ts.factory.updateSourceFile(ast, ast.statements.filter(s => !ts.isImportDeclaration(s))))
   const code = ts.transpileModule(stripped, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, experimentalDecorators: true } }).outputText
   const exports: Record<string, unknown> = {}
-  runInNewContext(code + (file === 'CityPanelView' ? '\nexports.buildingIconSize = buildingIconSize; exports.nameplateBaseScale = NAMEPLATE_BASE_SCALE;' : ''), { exports, _decorator: { ccclass: () => (klass: unknown) => klass }, Node, Component, Color, Vec2, Vec3, Size, UITransform, Label, Graphics, Sprite, NodePool, ...values })
+  runInNewContext(code + (file === 'CityPanelView' ? '\nexports.buildingIconSize = buildingIconSize; exports.nameplateBaseScale = NAMEPLATE_BASE_SCALE;' : ''), { exports, _decorator: { ccclass: () => (klass: unknown) => klass }, Node, Component, Color, Vec2, Vec3, Size, UITransform, Label, LabelOutline, Graphics, Sprite, NodePool, ...values })
   return exports
 }
 function response(): CityListResp {
@@ -237,7 +238,6 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
     buildCityGrid, buildCityPanel, buildBuildChoices, guideBubbleLayout, ...font,
     view, sys: { now: () => 1000 },
     viewportSafeInsets: () => safeInsets, ChoiceOverlay: Picker,
-    LabelOutline: class { color: unknown; width = 0 },
     artFrame: () => ({ originalSize: { width: 1536, height: 1024 } }),
     applySimpleSprite: (_node: Node, key: string) => key === 'city.scene.reference',
     applyCommandButton: () => true, buildingArtKey: () => 'fixture-art',
@@ -2671,4 +2671,31 @@ test('#2742 production UITransform main-city caption remains clear of ResourcePl
   city.setFocus(main.plate.x, 0)
   assert.deepEqual({ x: main.labelAnchor.position.x, y: main.labelAnchor.position.y },
     { x: main.plate.x, y: main.plate.y }, 'a clear default-camera caption must restore its original layoutNameplates anchor')
+})
+
+
+test('#2743 城景资源不足反馈须有独立暗描边并保持原文字槽', () => {
+  for (const height of [320, 360, 600]) {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true) as PainterCity & TerrainCity
+    city.attach(response(), 0)
+    const message = city.card.getChildByName('Message')!
+    const label = message.getComponent(Label)!
+    city.showBlocked('木材不足')
+    assert.equal(label.string, '木材不足')
+    const outline = message.getComponent(LabelOutline)
+    assert.ok(outline !== null && outline.width >= 1,
+      `${height}: terrain feedback needs a dark glyph edge to remain distinguishable in grayscale`)
+    const edge = outline.color as Color
+    assert.ok(Math.max(edge.r, edge.g, edge.b) <= 16 && edge.a >= 180,
+      'the glyph edge must stay visibly dark after grayscale conversion')
+    const activeSlot = worldBounds(message)
+    assert.ok(activeSlot.right - activeSlot.left >= 120, 'the existing minimum message width remains available')
+    city.render()
+    assert.equal(label.string, '木材不足', 'the real feedback survives a scene repaint')
+    assert.equal(message.getComponent(LabelOutline), outline, 'repainting must not stack outline components')
+    assert.deepEqual(worldBounds(message), activeSlot, 'feedback rendering preserves the active HUD slot')
+    city.showBlocked('')
+    assert.equal(label.string, '', 'clearing feedback leaves no visible message')
+  }
 })

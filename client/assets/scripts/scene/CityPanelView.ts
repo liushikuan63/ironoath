@@ -1126,6 +1126,7 @@ export class CityPanelView extends Component {
     const baseOverflow = overflowSlot(baseMessage, [...fullHud, baseMessage])
     this.messageFramingBounds = baseMessage
     const message = this.addLabel(card, 'Message', 0, 0, COLOR_WARNING, 15, false, Math.max(1, width(baseMessage)))
+    this.outlineFor(message)
     const overflow = this.addLabel(card, 'ResourceOverflow', 0, 0, COLOR_TEXT_DIM, 12, true, Math.max(1, width(baseOverflow)))
     this.messageLabel = message
     this.resourceOverflowLabel = overflow
