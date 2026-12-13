@@ -1,0 +1,1641 @@
+{
+  "task": "CITY-ART-03 registered-camera legibility supplement (#2757)",
+  "sourceHead": "23fa8a3b200c071092ac38b8570e2fc19bf15acb",
+  "builtHead": "e833f0d6fde2d992ada487a64a595cc8bf38e1bd",
+  "fixture": {
+    "id": "city-art03-camera-fixture",
+    "playerId": "fixture-city-art03-layout",
+    "deviceId": "fixture-device-city-art03-layout",
+    "realBackendReached": false,
+    "buildings": [
+      {
+        "configId": "main_city",
+        "name": "主城",
+        "gridX": 3,
+        "gridY": 3
+      },
+      {
+        "configId": "barracks",
+        "name": "兵营",
+        "gridX": 0,
+        "gridY": 2
+      },
+      {
+        "configId": "warehouse",
+        "name": "仓库",
+        "gridX": 4,
+        "gridY": 0
+      },
+      {
+        "configId": "academy",
+        "name": "学院",
+        "gridX": 3,
+        "gridY": 1
+      },
+      {
+        "configId": "farm",
+        "name": "农田",
+        "gridX": 0,
+        "gridY": 5
+      }
+    ]
+  },
+  "runtime": {
+    "isolatedWebRoot": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art03-runtime-20261213-e833f0d6\\source-worktree\\client\\build\\web-mobile",
+    "previewOrigin": "http://127.0.0.1:63628",
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/ops/app/version",
+        "body": {
+          "clientVersion": "1.0.0",
+          "playerId": null
+        },
+        "phase": "load:960x360"
+      },
+      {
+        "method": "POST",
+        "path": "/player/init",
+        "body": {
+          "requestId": "req-1797190766585-2",
+          "deviceId": "fixture-device-city-art03-layout",
+          "nickName": "无名君主",
+          "clientTime": 1797190766585,
+          "wxCode": ""
+        },
+        "phase": "load:960x360"
+      },
+      {
+        "method": "GET",
+        "path": "/city/list",
+        "body": null,
+        "phase": "load:960x360"
+      },
+      {
+        "method": "GET",
+        "path": "/army/list",
+        "body": null,
+        "phase": "load:960x360"
+      },
+      {
+        "method": "GET",
+        "path": "/hero/list",
+        "body": null,
+        "phase": "load:960x360"
+      },
+      {
+        "method": "GET",
+        "path": "/bag/list",
+        "body": null,
+        "phase": "load:960x360"
+      },
+      {
+        "method": "GET",
+        "path": "/resource/detail",
+        "body": null,
+        "phase": "load:960x360"
+      },
+      {
+        "method": "GET",
+        "path": "/stage/list",
+        "body": null,
+        "phase": "load:960x360"
+      },
+      {
+        "method": "GET",
+        "path": "/stamina",
+        "body": null,
+        "phase": "load:960x360"
+      },
+      {
+        "method": "GET",
+        "path": "/social/summary",
+        "body": null,
+        "phase": "load:960x360"
+      },
+      {
+        "method": "GET",
+        "path": "/player/power",
+        "body": null,
+        "phase": "load:960x360"
+      },
+      {
+        "method": "GET",
+        "path": "/world/marches",
+        "body": null,
+        "phase": "load:960x360"
+      },
+      {
+        "method": "GET",
+        "path": "/quest/list",
+        "body": null,
+        "phase": "load:960x360"
+      },
+      {
+        "method": "GET",
+        "path": "/social/reddot",
+        "body": null,
+        "phase": "load:960x360"
+      },
+      {
+        "method": "GET",
+        "path": "/city/harvest-learning",
+        "body": null,
+        "phase": "load:960x360"
+      },
+      {
+        "method": "GET",
+        "path": "/social/helpRequests",
+        "body": null,
+        "phase": "load:960x360"
+      },
+      {
+        "method": "GET",
+        "path": "/gift/popup",
+        "body": null,
+        "phase": "load:960x360"
+      },
+      {
+        "method": "GET",
+        "path": "/battle/reports",
+        "body": null,
+        "phase": "load:960x360"
+      },
+      {
+        "method": "GET",
+        "path": "/world/reports",
+        "body": null,
+        "phase": "load:960x360"
+      },
+      {
+        "method": "GET",
+        "path": "/city/list",
+        "body": null,
+        "phase": "load:960x360"
+      },
+      {
+        "method": "GET",
+        "path": "/city/harvest-learning",
+        "body": null,
+        "phase": "load:960x360"
+      }
+    ],
+    "fixtureFallbacks": [
+      {
+        "method": "GET",
+        "path": "/army/list"
+      },
+      {
+        "method": "GET",
+        "path": "/hero/list"
+      },
+      {
+        "method": "GET",
+        "path": "/bag/list"
+      },
+      {
+        "method": "GET",
+        "path": "/resource/detail"
+      },
+      {
+        "method": "GET",
+        "path": "/stage/list"
+      },
+      {
+        "method": "GET",
+        "path": "/stamina"
+      },
+      {
+        "method": "GET",
+        "path": "/social/summary"
+      },
+      {
+        "method": "GET",
+        "path": "/quest/list"
+      },
+      {
+        "method": "GET",
+        "path": "/social/reddot"
+      },
+      {
+        "method": "POST",
+        "path": "/alliance/sync",
+        "reason": "fixture denied write"
+      },
+      {
+        "method": "GET",
+        "path": "/social/helpRequests"
+      }
+    ],
+    "blocked": [],
+    "failed": [],
+    "pageErrors": [],
+    "consoleErrors": [],
+    "cleanup": {
+      "browserClosed": true,
+      "previewClosed": true
+    }
+  },
+  "captures": [
+    {
+      "viewport": {
+        "width": 960,
+        "height": 360
+      },
+      "configId": "main_city",
+      "name": "主城",
+      "registeredGrid": {
+        "x": 3,
+        "y": 3
+      },
+      "node": "Grid-21",
+      "initialScreenPoint": {
+        "x": 480,
+        "y": 157.5
+      },
+      "framing": {
+        "configId": "main_city",
+        "goal": {
+          "x": 480,
+          "y": 230
+        },
+        "finalPoint": {
+          "x": 475.2,
+          "y": 213.66666666666666
+        },
+        "framed": true,
+        "camera": {
+          "zoom": 1,
+          "focusX": 0,
+          "focusY": 74.46666666666665,
+          "viewAdjusted": true,
+          "stage": {
+            "x": 0,
+            "y": -74.46666666666665,
+            "z": 0
+          }
+        },
+        "actions": []
+      },
+      "zoomFallbacks": [
+        {
+          "name": "ZoomOutButton",
+          "hit": {
+            "verified": true,
+            "reason": null,
+            "node": "ZoomOutButton",
+            "x": 910,
+            "y": 265,
+            "engine": {
+              "x": 910,
+              "y": 95
+            },
+            "dpr": 1,
+            "camera": "Camera",
+            "attempts": [
+              {
+                "camera": "Camera",
+                "engine": {
+                  "x": 910,
+                  "y": 95
+                },
+                "css": {
+                  "x": 910,
+                  "y": 265
+                },
+                "roundTripDrift": 2.2737367544323206e-13,
+                "roundTripOk": true,
+                "hitTest": true,
+                "insideCanvas": true
+              }
+            ],
+            "compare": []
+          },
+          "click": {
+            "clicked": true,
+            "verified": true,
+            "reason": null,
+            "node": "ZoomOutButton",
+            "x": 910,
+            "y": 265,
+            "engine": {
+              "x": 910,
+              "y": 95
+            },
+            "dpr": 1,
+            "camera": "Camera",
+            "attempts": [
+              {
+                "camera": "Camera",
+                "engine": {
+                  "x": 910,
+                  "y": 95
+                },
+                "css": {
+                  "x": 910,
+                  "y": 265
+                },
+                "roundTripDrift": 2.2737367544323206e-13,
+                "roundTripOk": true,
+                "hitTest": true,
+                "insideCanvas": true
+              }
+            ],
+            "compare": []
+          },
+          "before": {
+            "zoom": 1.5,
+            "focusX": -4.8,
+            "focusY": 74.46666666666665,
+            "viewAdjusted": true,
+            "stage": {
+              "x": 7.199999999999999,
+              "y": -111.69999999999999,
+              "z": 0
+            }
+          },
+          "after": {
+            "zoom": 1.2,
+            "focusX": -4.8,
+            "focusY": 74.46666666666665,
+            "viewAdjusted": true,
+            "stage": {
+              "x": 5.76,
+              "y": -89.35999999999999,
+              "z": 0
+            }
+          }
+        },
+        {
+          "name": "ZoomOutButton",
+          "hit": {
+            "verified": true,
+            "reason": null,
+            "node": "ZoomOutButton",
+            "x": 910,
+            "y": 265,
+            "engine": {
+              "x": 910,
+              "y": 95
+            },
+            "dpr": 1,
+            "camera": "Camera",
+            "attempts": [
+              {
+                "camera": "Camera",
+                "engine": {
+                  "x": 910,
+                  "y": 95
+                },
+                "css": {
+                  "x": 910,
+                  "y": 265
+                },
+                "roundTripDrift": 2.2737367544323206e-13,
+                "roundTripOk": true,
+                "hitTest": true,
+                "insideCanvas": true
+              }
+            ],
+            "compare": []
+          },
+          "click": {
+            "clicked": true,
+            "verified": true,
+            "reason": null,
+            "node": "ZoomOutButton",
+            "x": 910,
+            "y": 265,
+            "engine": {
+              "x": 910,
+              "y": 95
+            },
+            "dpr": 1,
+            "camera": "Camera",
+            "attempts": [
+              {
+                "camera": "Camera",
+                "engine": {
+                  "x": 910,
+                  "y": 95
+                },
+                "css": {
+                  "x": 910,
+                  "y": 265
+                },
+                "roundTripDrift": 2.2737367544323206e-13,
+                "roundTripOk": true,
+                "hitTest": true,
+                "insideCanvas": true
+              }
+            ],
+            "compare": []
+          },
+          "before": {
+            "zoom": 1.2,
+            "focusX": -4.8,
+            "focusY": 74.46666666666665,
+            "viewAdjusted": true,
+            "stage": {
+              "x": 5.76,
+              "y": -89.35999999999999,
+              "z": 0
+            }
+          },
+          "after": {
+            "zoom": 1,
+            "focusX": 0,
+            "focusY": 74.46666666666665,
+            "viewAdjusted": true,
+            "stage": {
+              "x": 0,
+              "y": -74.46666666666665,
+              "z": 0
+            }
+          }
+        }
+      ],
+      "finalScreenPoint": {
+        "x": 475.2,
+        "y": 213.66666666666666
+      },
+      "camera": {
+        "zoom": 1,
+        "focusX": 0,
+        "focusY": 74.46666666666665,
+        "viewAdjusted": true,
+        "stage": {
+          "x": 0,
+          "y": -74.46666666666665,
+          "z": 0
+        }
+      },
+      "screenshot": "tmp/city-art03-camera-20261214-run07/city-art03-camera-960x360-main_city.png",
+      "bytes": 703506,
+      "sha256": "6a4d52760bd35af966261341e3898d4d462381df4140c281405f4cd2e354d070"
+    },
+    {
+      "viewport": {
+        "width": 960,
+        "height": 360
+      },
+      "configId": "barracks",
+      "name": "兵营",
+      "registeredGrid": {
+        "x": 0,
+        "y": 2
+      },
+      "node": "Grid-12",
+      "initialScreenPoint": {
+        "x": 288,
+        "y": 357.66666666666663
+      },
+      "framing": {
+        "configId": "barracks",
+        "goal": {
+          "x": 480,
+          "y": 230
+        },
+        "finalPoint": {
+          "x": 288,
+          "y": 229.66666666666663
+        },
+        "framed": true,
+        "camera": {
+          "zoom": 1,
+          "focusX": 0,
+          "focusY": -53.533333333333346,
+          "viewAdjusted": true,
+          "stage": {
+            "x": 0,
+            "y": 53.533333333333346,
+            "z": 0
+          }
+        },
+        "actions": [
+          {
+            "attempt": 0,
+            "remaining": {
+              "x": 192,
+              "y": 0.33333333333337123
+            },
+            "delta": {
+              "x": 192,
+              "y": 0.33333333333337123
+            },
+            "source": {
+              "name": "Grid-15",
+              "point": {
+                "x": 379.2,
+                "y": 191.26666666666662
+              },
+              "end": {
+                "x": 571.2,
+                "y": 191.6
+              },
+              "score": 102.4775964676074
+            },
+            "before": {
+              "zoom": 1,
+              "focusX": 0,
+              "focusY": -53.533333333333346,
+              "viewAdjusted": true,
+              "stage": {
+                "x": 0,
+                "y": 53.533333333333346,
+                "z": 0
+              }
+            },
+            "after": {
+              "zoom": 1,
+              "focusX": 0,
+              "focusY": -53.533333333333346,
+              "viewAdjusted": true,
+              "stage": {
+                "x": 0,
+                "y": 53.533333333333346,
+                "z": 0
+              }
+            },
+            "buildingPointAfter": {
+              "x": 288,
+              "y": 229.66666666666663
+            },
+            "focusChanged": false
+          }
+        ]
+      },
+      "zoomFallbacks": [],
+      "finalScreenPoint": {
+        "x": 288,
+        "y": 229.66666666666663
+      },
+      "camera": {
+        "zoom": 1,
+        "focusX": 0,
+        "focusY": -53.533333333333346,
+        "viewAdjusted": true,
+        "stage": {
+          "x": 0,
+          "y": 53.533333333333346,
+          "z": 0
+        }
+      },
+      "screenshot": "tmp/city-art03-camera-20261214-run07/city-art03-camera-960x360-barracks.png",
+      "bytes": 712244,
+      "sha256": "e13d0784c981b8e2249788d8f7c08df4dc38b2968e2fe4d03a12d46e7d8fbd38"
+    },
+    {
+      "viewport": {
+        "width": 960,
+        "height": 360
+      },
+      "configId": "warehouse",
+      "name": "仓库",
+      "registeredGrid": {
+        "x": 4,
+        "y": 0
+      },
+      "node": "Grid-4",
+      "initialScreenPoint": {
+        "x": 739.2,
+        "y": 56.866666666666674
+      },
+      "framing": {
+        "configId": "warehouse",
+        "goal": {
+          "x": 480,
+          "y": 230
+        },
+        "finalPoint": {
+          "x": 739.2,
+          "y": 229.86666666666667
+        },
+        "framed": true,
+        "camera": {
+          "zoom": 1,
+          "focusX": 0,
+          "focusY": 119.46666666666665,
+          "viewAdjusted": true,
+          "stage": {
+            "x": 0,
+            "y": -119.46666666666665,
+            "z": 0
+          }
+        },
+        "actions": [
+          {
+            "attempt": 0,
+            "remaining": {
+              "x": -259.20000000000005,
+              "y": 0.13333333333332575
+            },
+            "delta": {
+              "x": -220,
+              "y": 0.11316872427982894
+            },
+            "source": {
+              "name": "Grid-10",
+              "point": {
+                "x": 652.8,
+                "y": 229.86666666666667
+              },
+              "end": {
+                "x": 432.79999999999995,
+                "y": 229.9798353909465
+              },
+              "score": 181.97924179544336
+            },
+            "before": {
+              "zoom": 1,
+              "focusX": 0,
+              "focusY": 119.46666666666665,
+              "viewAdjusted": true,
+              "stage": {
+                "x": 0,
+                "y": -119.46666666666665,
+                "z": 0
+              }
+            },
+            "after": {
+              "zoom": 1,
+              "focusX": 0,
+              "focusY": 119.46666666666665,
+              "viewAdjusted": true,
+              "stage": {
+                "x": 0,
+                "y": -119.46666666666665,
+                "z": 0
+              }
+            },
+            "buildingPointAfter": {
+              "x": 739.2,
+              "y": 229.86666666666667
+            },
+            "focusChanged": false
+          }
+        ]
+      },
+      "zoomFallbacks": [],
+      "finalScreenPoint": {
+        "x": 739.2,
+        "y": 229.86666666666667
+      },
+      "camera": {
+        "zoom": 1,
+        "focusX": 0,
+        "focusY": 119.46666666666665,
+        "viewAdjusted": true,
+        "stage": {
+          "x": 0,
+          "y": -119.46666666666665,
+          "z": 0
+        }
+      },
+      "screenshot": "tmp/city-art03-camera-20261214-run07/city-art03-camera-960x360-warehouse.png",
+      "bytes": 685007,
+      "sha256": "071fa2f73b0090c907ba851c09a64eb0c661c3a8ac5f2208debe149d58651ff0"
+    },
+    {
+      "viewport": {
+        "width": 960,
+        "height": 360
+      },
+      "configId": "academy",
+      "name": "学院",
+      "registeredGrid": {
+        "x": 3,
+        "y": 1
+      },
+      "node": "Grid-9",
+      "initialScreenPoint": {
+        "x": 787.2,
+        "y": 450.66666666666663
+      },
+      "framing": {
+        "configId": "academy",
+        "goal": {
+          "x": 480,
+          "y": 230
+        },
+        "finalPoint": {
+          "x": 787.2,
+          "y": 229.66666666666663
+        },
+        "framed": true,
+        "camera": {
+          "zoom": 1,
+          "focusX": 0,
+          "focusY": -101.53333333333335,
+          "viewAdjusted": true,
+          "stage": {
+            "x": 0,
+            "y": 101.53333333333335,
+            "z": 0
+          }
+        },
+        "actions": [
+          {
+            "attempt": 0,
+            "remaining": {
+              "x": -307.20000000000005,
+              "y": 0.33333333333337123
+            },
+            "delta": {
+              "x": -220,
+              "y": 0.23871527777780488
+            },
+            "source": {
+              "name": "Grid-25",
+              "point": {
+                "x": 388.8,
+                "y": 215.26666666666662
+              },
+              "end": {
+                "x": 168.8,
+                "y": 215.50538194444442
+              },
+              "score": 100.60247401419994
+            },
+            "before": {
+              "zoom": 1,
+              "focusX": 0,
+              "focusY": -101.53333333333335,
+              "viewAdjusted": true,
+              "stage": {
+                "x": 0,
+                "y": 101.53333333333335,
+                "z": 0
+              }
+            },
+            "after": {
+              "zoom": 1,
+              "focusX": 0,
+              "focusY": -101.53333333333335,
+              "viewAdjusted": true,
+              "stage": {
+                "x": 0,
+                "y": 101.53333333333335,
+                "z": 0
+              }
+            },
+            "buildingPointAfter": {
+              "x": 787.2,
+              "y": 229.66666666666663
+            },
+            "focusChanged": false
+          }
+        ]
+      },
+      "zoomFallbacks": [],
+      "finalScreenPoint": {
+        "x": 787.2,
+        "y": 229.66666666666663
+      },
+      "camera": {
+        "zoom": 1,
+        "focusX": 0,
+        "focusY": -101.53333333333335,
+        "viewAdjusted": true,
+        "stage": {
+          "x": 0,
+          "y": 101.53333333333335,
+          "z": 0
+        }
+      },
+      "screenshot": "tmp/city-art03-camera-20261214-run07/city-art03-camera-960x360-academy.png",
+      "bytes": 708175,
+      "sha256": "5feefe004ce4981b24ac31aa967f642db0615f768b97c2aef7bb9361d5348b6e"
+    },
+    {
+      "viewport": {
+        "width": 960,
+        "height": 360
+      },
+      "configId": "farm",
+      "name": "农田",
+      "registeredGrid": {
+        "x": 0,
+        "y": 5
+      },
+      "node": "Grid-30",
+      "initialScreenPoint": {
+        "x": 144.00000000000003,
+        "y": 287.26666666666665
+      },
+      "framing": {
+        "configId": "farm",
+        "goal": {
+          "x": 480,
+          "y": 230
+        },
+        "finalPoint": {
+          "x": 144.00000000000003,
+          "y": 248.80000000000004
+        },
+        "framed": true,
+        "camera": {
+          "zoom": 1,
+          "focusX": 0,
+          "focusY": -139.99999999999994,
+          "viewAdjusted": true,
+          "stage": {
+            "x": 0,
+            "y": 139.99999999999994,
+            "z": 0
+          }
+        },
+        "actions": [
+          {
+            "attempt": 0,
+            "remaining": {
+              "x": 336,
+              "y": -18.80000000000004
+            },
+            "delta": {
+              "x": 220,
+              "y": -12.309523809523835
+            },
+            "source": {
+              "name": "Grid-25",
+              "point": {
+                "x": 388.8,
+                "y": 176.8
+              },
+              "end": {
+                "x": 608.8,
+                "y": 164.4904761904762
+              },
+              "score": 91.2876771530528
+            },
+            "before": {
+              "zoom": 1,
+              "focusX": 0,
+              "focusY": -139.99999999999994,
+              "viewAdjusted": true,
+              "stage": {
+                "x": 0,
+                "y": 139.99999999999994,
+                "z": 0
+              }
+            },
+            "after": {
+              "zoom": 1,
+              "focusX": 0,
+              "focusY": -139.99999999999994,
+              "viewAdjusted": true,
+              "stage": {
+                "x": 0,
+                "y": 139.99999999999994,
+                "z": 0
+              }
+            },
+            "buildingPointAfter": {
+              "x": 144.00000000000003,
+              "y": 248.80000000000004
+            },
+            "focusChanged": false
+          }
+        ]
+      },
+      "zoomFallbacks": [],
+      "finalScreenPoint": {
+        "x": 144.00000000000003,
+        "y": 248.80000000000004
+      },
+      "camera": {
+        "zoom": 1,
+        "focusX": 0,
+        "focusY": -139.99999999999994,
+        "viewAdjusted": true,
+        "stage": {
+          "x": 0,
+          "y": 139.99999999999994,
+          "z": 0
+        }
+      },
+      "screenshot": "tmp/city-art03-camera-20261214-run07/city-art03-camera-960x360-farm.png",
+      "bytes": 709030,
+      "sha256": "b311402d5a821e7c00818ca98c26d7d1f9a9d951bda720f064e39c2c8abc8212"
+    }
+  ],
+  "viewports": [
+    {
+      "viewport": {
+        "width": 960,
+        "height": 360
+      },
+      "zoomControls": [],
+      "finalCamera": {
+        "zoom": 1,
+        "focusX": 0,
+        "focusY": -139.99999999999994,
+        "viewAdjusted": true,
+        "stage": {
+          "x": 0,
+          "y": 139.99999999999994,
+          "z": 0
+        }
+      },
+      "captures": [
+        {
+          "viewport": {
+            "width": 960,
+            "height": 360
+          },
+          "configId": "main_city",
+          "name": "主城",
+          "registeredGrid": {
+            "x": 3,
+            "y": 3
+          },
+          "node": "Grid-21",
+          "initialScreenPoint": {
+            "x": 480,
+            "y": 157.5
+          },
+          "framing": {
+            "configId": "main_city",
+            "goal": {
+              "x": 480,
+              "y": 230
+            },
+            "finalPoint": {
+              "x": 475.2,
+              "y": 213.66666666666666
+            },
+            "framed": true,
+            "camera": {
+              "zoom": 1,
+              "focusX": 0,
+              "focusY": 74.46666666666665,
+              "viewAdjusted": true,
+              "stage": {
+                "x": 0,
+                "y": -74.46666666666665,
+                "z": 0
+              }
+            },
+            "actions": []
+          },
+          "zoomFallbacks": [
+            {
+              "name": "ZoomOutButton",
+              "hit": {
+                "verified": true,
+                "reason": null,
+                "node": "ZoomOutButton",
+                "x": 910,
+                "y": 265,
+                "engine": {
+                  "x": 910,
+                  "y": 95
+                },
+                "dpr": 1,
+                "camera": "Camera",
+                "attempts": [
+                  {
+                    "camera": "Camera",
+                    "engine": {
+                      "x": 910,
+                      "y": 95
+                    },
+                    "css": {
+                      "x": 910,
+                      "y": 265
+                    },
+                    "roundTripDrift": 2.2737367544323206e-13,
+                    "roundTripOk": true,
+                    "hitTest": true,
+                    "insideCanvas": true
+                  }
+                ],
+                "compare": []
+              },
+              "click": {
+                "clicked": true,
+                "verified": true,
+                "reason": null,
+                "node": "ZoomOutButton",
+                "x": 910,
+                "y": 265,
+                "engine": {
+                  "x": 910,
+                  "y": 95
+                },
+                "dpr": 1,
+                "camera": "Camera",
+                "attempts": [
+                  {
+                    "camera": "Camera",
+                    "engine": {
+                      "x": 910,
+                      "y": 95
+                    },
+                    "css": {
+                      "x": 910,
+                      "y": 265
+                    },
+                    "roundTripDrift": 2.2737367544323206e-13,
+                    "roundTripOk": true,
+                    "hitTest": true,
+                    "insideCanvas": true
+                  }
+                ],
+                "compare": []
+              },
+              "before": {
+                "zoom": 1.5,
+                "focusX": -4.8,
+                "focusY": 74.46666666666665,
+                "viewAdjusted": true,
+                "stage": {
+                  "x": 7.199999999999999,
+                  "y": -111.69999999999999,
+                  "z": 0
+                }
+              },
+              "after": {
+                "zoom": 1.2,
+                "focusX": -4.8,
+                "focusY": 74.46666666666665,
+                "viewAdjusted": true,
+                "stage": {
+                  "x": 5.76,
+                  "y": -89.35999999999999,
+                  "z": 0
+                }
+              }
+            },
+            {
+              "name": "ZoomOutButton",
+              "hit": {
+                "verified": true,
+                "reason": null,
+                "node": "ZoomOutButton",
+                "x": 910,
+                "y": 265,
+                "engine": {
+                  "x": 910,
+                  "y": 95
+                },
+                "dpr": 1,
+                "camera": "Camera",
+                "attempts": [
+                  {
+                    "camera": "Camera",
+                    "engine": {
+                      "x": 910,
+                      "y": 95
+                    },
+                    "css": {
+                      "x": 910,
+                      "y": 265
+                    },
+                    "roundTripDrift": 2.2737367544323206e-13,
+                    "roundTripOk": true,
+                    "hitTest": true,
+                    "insideCanvas": true
+                  }
+                ],
+                "compare": []
+              },
+              "click": {
+                "clicked": true,
+                "verified": true,
+                "reason": null,
+                "node": "ZoomOutButton",
+                "x": 910,
+                "y": 265,
+                "engine": {
+                  "x": 910,
+                  "y": 95
+                },
+                "dpr": 1,
+                "camera": "Camera",
+                "attempts": [
+                  {
+                    "camera": "Camera",
+                    "engine": {
+                      "x": 910,
+                      "y": 95
+                    },
+                    "css": {
+                      "x": 910,
+                      "y": 265
+                    },
+                    "roundTripDrift": 2.2737367544323206e-13,
+                    "roundTripOk": true,
+                    "hitTest": true,
+                    "insideCanvas": true
+                  }
+                ],
+                "compare": []
+              },
+              "before": {
+                "zoom": 1.2,
+                "focusX": -4.8,
+                "focusY": 74.46666666666665,
+                "viewAdjusted": true,
+                "stage": {
+                  "x": 5.76,
+                  "y": -89.35999999999999,
+                  "z": 0
+                }
+              },
+              "after": {
+                "zoom": 1,
+                "focusX": 0,
+                "focusY": 74.46666666666665,
+                "viewAdjusted": true,
+                "stage": {
+                  "x": 0,
+                  "y": -74.46666666666665,
+                  "z": 0
+                }
+              }
+            }
+          ],
+          "finalScreenPoint": {
+            "x": 475.2,
+            "y": 213.66666666666666
+          },
+          "camera": {
+            "zoom": 1,
+            "focusX": 0,
+            "focusY": 74.46666666666665,
+            "viewAdjusted": true,
+            "stage": {
+              "x": 0,
+              "y": -74.46666666666665,
+              "z": 0
+            }
+          },
+          "screenshot": "tmp/city-art03-camera-20261214-run07/city-art03-camera-960x360-main_city.png",
+          "bytes": 703506,
+          "sha256": "6a4d52760bd35af966261341e3898d4d462381df4140c281405f4cd2e354d070"
+        },
+        {
+          "viewport": {
+            "width": 960,
+            "height": 360
+          },
+          "configId": "barracks",
+          "name": "兵营",
+          "registeredGrid": {
+            "x": 0,
+            "y": 2
+          },
+          "node": "Grid-12",
+          "initialScreenPoint": {
+            "x": 288,
+            "y": 357.66666666666663
+          },
+          "framing": {
+            "configId": "barracks",
+            "goal": {
+              "x": 480,
+              "y": 230
+            },
+            "finalPoint": {
+              "x": 288,
+              "y": 229.66666666666663
+            },
+            "framed": true,
+            "camera": {
+              "zoom": 1,
+              "focusX": 0,
+              "focusY": -53.533333333333346,
+              "viewAdjusted": true,
+              "stage": {
+                "x": 0,
+                "y": 53.533333333333346,
+                "z": 0
+              }
+            },
+            "actions": [
+              {
+                "attempt": 0,
+                "remaining": {
+                  "x": 192,
+                  "y": 0.33333333333337123
+                },
+                "delta": {
+                  "x": 192,
+                  "y": 0.33333333333337123
+                },
+                "source": {
+                  "name": "Grid-15",
+                  "point": {
+                    "x": 379.2,
+                    "y": 191.26666666666662
+                  },
+                  "end": {
+                    "x": 571.2,
+                    "y": 191.6
+                  },
+                  "score": 102.4775964676074
+                },
+                "before": {
+                  "zoom": 1,
+                  "focusX": 0,
+                  "focusY": -53.533333333333346,
+                  "viewAdjusted": true,
+                  "stage": {
+                    "x": 0,
+                    "y": 53.533333333333346,
+                    "z": 0
+                  }
+                },
+                "after": {
+                  "zoom": 1,
+                  "focusX": 0,
+                  "focusY": -53.533333333333346,
+                  "viewAdjusted": true,
+                  "stage": {
+                    "x": 0,
+                    "y": 53.533333333333346,
+                    "z": 0
+                  }
+                },
+                "buildingPointAfter": {
+                  "x": 288,
+                  "y": 229.66666666666663
+                },
+                "focusChanged": false
+              }
+            ]
+          },
+          "zoomFallbacks": [],
+          "finalScreenPoint": {
+            "x": 288,
+            "y": 229.66666666666663
+          },
+          "camera": {
+            "zoom": 1,
+            "focusX": 0,
+            "focusY": -53.533333333333346,
+            "viewAdjusted": true,
+            "stage": {
+              "x": 0,
+              "y": 53.533333333333346,
+              "z": 0
+            }
+          },
+          "screenshot": "tmp/city-art03-camera-20261214-run07/city-art03-camera-960x360-barracks.png",
+          "bytes": 712244,
+          "sha256": "e13d0784c981b8e2249788d8f7c08df4dc38b2968e2fe4d03a12d46e7d8fbd38"
+        },
+        {
+          "viewport": {
+            "width": 960,
+            "height": 360
+          },
+          "configId": "warehouse",
+          "name": "仓库",
+          "registeredGrid": {
+            "x": 4,
+            "y": 0
+          },
+          "node": "Grid-4",
+          "initialScreenPoint": {
+            "x": 739.2,
+            "y": 56.866666666666674
+          },
+          "framing": {
+            "configId": "warehouse",
+            "goal": {
+              "x": 480,
+              "y": 230
+            },
+            "finalPoint": {
+              "x": 739.2,
+              "y": 229.86666666666667
+            },
+            "framed": true,
+            "camera": {
+              "zoom": 1,
+              "focusX": 0,
+              "focusY": 119.46666666666665,
+              "viewAdjusted": true,
+              "stage": {
+                "x": 0,
+                "y": -119.46666666666665,
+                "z": 0
+              }
+            },
+            "actions": [
+              {
+                "attempt": 0,
+                "remaining": {
+                  "x": -259.20000000000005,
+                  "y": 0.13333333333332575
+                },
+                "delta": {
+                  "x": -220,
+                  "y": 0.11316872427982894
+                },
+                "source": {
+                  "name": "Grid-10",
+                  "point": {
+                    "x": 652.8,
+                    "y": 229.86666666666667
+                  },
+                  "end": {
+                    "x": 432.79999999999995,
+                    "y": 229.9798353909465
+                  },
+                  "score": 181.97924179544336
+                },
+                "before": {
+                  "zoom": 1,
+                  "focusX": 0,
+                  "focusY": 119.46666666666665,
+                  "viewAdjusted": true,
+                  "stage": {
+                    "x": 0,
+                    "y": -119.46666666666665,
+                    "z": 0
+                  }
+                },
+                "after": {
+                  "zoom": 1,
+                  "focusX": 0,
+                  "focusY": 119.46666666666665,
+                  "viewAdjusted": true,
+                  "stage": {
+                    "x": 0,
+                    "y": -119.46666666666665,
+                    "z": 0
+                  }
+                },
+                "buildingPointAfter": {
+                  "x": 739.2,
+                  "y": 229.86666666666667
+                },
+                "focusChanged": false
+              }
+            ]
+          },
+          "zoomFallbacks": [],
+          "finalScreenPoint": {
+            "x": 739.2,
+            "y": 229.86666666666667
+          },
+          "camera": {
+            "zoom": 1,
+            "focusX": 0,
+            "focusY": 119.46666666666665,
+            "viewAdjusted": true,
+            "stage": {
+              "x": 0,
+              "y": -119.46666666666665,
+              "z": 0
+            }
+          },
+          "screenshot": "tmp/city-art03-camera-20261214-run07/city-art03-camera-960x360-warehouse.png",
+          "bytes": 685007,
+          "sha256": "071fa2f73b0090c907ba851c09a64eb0c661c3a8ac5f2208debe149d58651ff0"
+        },
+        {
+          "viewport": {
+            "width": 960,
+            "height": 360
+          },
+          "configId": "academy",
+          "name": "学院",
+          "registeredGrid": {
+            "x": 3,
+            "y": 1
+          },
+          "node": "Grid-9",
+          "initialScreenPoint": {
+            "x": 787.2,
+            "y": 450.66666666666663
+          },
+          "framing": {
+            "configId": "academy",
+            "goal": {
+              "x": 480,
+              "y": 230
+            },
+            "finalPoint": {
+              "x": 787.2,
+              "y": 229.66666666666663
+            },
+            "framed": true,
+            "camera": {
+              "zoom": 1,
+              "focusX": 0,
+              "focusY": -101.53333333333335,
+              "viewAdjusted": true,
+              "stage": {
+                "x": 0,
+                "y": 101.53333333333335,
+                "z": 0
+              }
+            },
+            "actions": [
+              {
+                "attempt": 0,
+                "remaining": {
+                  "x": -307.20000000000005,
+                  "y": 0.33333333333337123
+                },
+                "delta": {
+                  "x": -220,
+                  "y": 0.23871527777780488
+                },
+                "source": {
+                  "name": "Grid-25",
+                  "point": {
+                    "x": 388.8,
+                    "y": 215.26666666666662
+                  },
+                  "end": {
+                    "x": 168.8,
+                    "y": 215.50538194444442
+                  },
+                  "score": 100.60247401419994
+                },
+                "before": {
+                  "zoom": 1,
+                  "focusX": 0,
+                  "focusY": -101.53333333333335,
+                  "viewAdjusted": true,
+                  "stage": {
+                    "x": 0,
+                    "y": 101.53333333333335,
+                    "z": 0
+                  }
+                },
+                "after": {
+                  "zoom": 1,
+                  "focusX": 0,
+                  "focusY": -101.53333333333335,
+                  "viewAdjusted": true,
+                  "stage": {
+                    "x": 0,
+                    "y": 101.53333333333335,
+                    "z": 0
+                  }
+                },
+                "buildingPointAfter": {
+                  "x": 787.2,
+                  "y": 229.66666666666663
+                },
+                "focusChanged": false
+              }
+            ]
+          },
+          "zoomFallbacks": [],
+          "finalScreenPoint": {
+            "x": 787.2,
+            "y": 229.66666666666663
+          },
+          "camera": {
+            "zoom": 1,
+            "focusX": 0,
+            "focusY": -101.53333333333335,
+            "viewAdjusted": true,
+            "stage": {
+              "x": 0,
+              "y": 101.53333333333335,
+              "z": 0
+            }
+          },
+          "screenshot": "tmp/city-art03-camera-20261214-run07/city-art03-camera-960x360-academy.png",
+          "bytes": 708175,
+          "sha256": "5feefe004ce4981b24ac31aa967f642db0615f768b97c2aef7bb9361d5348b6e"
+        },
+        {
+          "viewport": {
+            "width": 960,
+            "height": 360
+          },
+          "configId": "farm",
+          "name": "农田",
+          "registeredGrid": {
+            "x": 0,
+            "y": 5
+          },
+          "node": "Grid-30",
+          "initialScreenPoint": {
+            "x": 144.00000000000003,
+            "y": 287.26666666666665
+          },
+          "framing": {
+            "configId": "farm",
+            "goal": {
+              "x": 480,
+              "y": 230
+            },
+            "finalPoint": {
+              "x": 144.00000000000003,
+              "y": 248.80000000000004
+            },
+            "framed": true,
+            "camera": {
+              "zoom": 1,
+              "focusX": 0,
+              "focusY": -139.99999999999994,
+              "viewAdjusted": true,
+              "stage": {
+                "x": 0,
+                "y": 139.99999999999994,
+                "z": 0
+              }
+            },
+            "actions": [
+              {
+                "attempt": 0,
+                "remaining": {
+                  "x": 336,
+                  "y": -18.80000000000004
+                },
+                "delta": {
+                  "x": 220,
+                  "y": -12.309523809523835
+                },
+                "source": {
+                  "name": "Grid-25",
+                  "point": {
+                    "x": 388.8,
+                    "y": 176.8
+                  },
+                  "end": {
+                    "x": 608.8,
+                    "y": 164.4904761904762
+                  },
+                  "score": 91.2876771530528
+                },
+                "before": {
+                  "zoom": 1,
+                  "focusX": 0,
+                  "focusY": -139.99999999999994,
+                  "viewAdjusted": true,
+                  "stage": {
+                    "x": 0,
+                    "y": 139.99999999999994,
+                    "z": 0
+                  }
+                },
+                "after": {
+                  "zoom": 1,
+                  "focusX": 0,
+                  "focusY": -139.99999999999994,
+                  "viewAdjusted": true,
+                  "stage": {
+                    "x": 0,
+                    "y": 139.99999999999994,
+                    "z": 0
+                  }
+                },
+                "buildingPointAfter": {
+                  "x": 144.00000000000003,
+                  "y": 248.80000000000004
+                },
+                "focusChanged": false
+              }
+            ]
+          },
+          "zoomFallbacks": [],
+          "finalScreenPoint": {
+            "x": 144.00000000000003,
+            "y": 248.80000000000004
+          },
+          "camera": {
+            "zoom": 1,
+            "focusX": 0,
+            "focusY": -139.99999999999994,
+            "viewAdjusted": true,
+            "stage": {
+              "x": 0,
+              "y": 139.99999999999994,
+              "z": 0
+            }
+          },
+          "screenshot": "tmp/city-art03-camera-20261214-run07/city-art03-camera-960x360-farm.png",
+          "bytes": 709030,
+          "sha256": "b311402d5a821e7c00818ca98c26d7d1f9a9d951bda720f064e39c2c8abc8212"
+        }
+      ]
+    }
+  ],
+  "visualReview": {
+    "status": "PENDING_MANUAL_REVIEW",
+    "framedCaptureCount": 5,
+    "captureCount": 5,
+    "noDefaultViewAcceptanceClaim": true
+  },
+  "boundaries": {
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN",
+    "productSourceChanged": false,
+    "complete": false
+  },
+  "error": null,
+  "exit": 0,
+  "finishedAtUtc": "2026-12-13T19:39:33.497Z"
+}

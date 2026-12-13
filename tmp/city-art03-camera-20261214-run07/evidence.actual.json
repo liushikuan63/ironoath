@@ -1,0 +1,224 @@
+{
+  "task": "CITY-ART-03 #2757 registered camera reachability and minimum viewport visual review",
+  "goalStatus": "active",
+  "projectComplete": false,
+  "threadId": "01a267e7-3609-79f1-bc30-9f79fc27f216",
+  "branch": "codex/actionable-main-20261205",
+  "sourceHead": "23fa8a3b200c071092ac38b8570e2fc19bf15acb",
+  "builtHead": "e833f0d6fde2d992ada487a64a595cc8bf38e1bd",
+  "productSourceDiffFromBuildHeadExit": 0,
+  "contract": "art-src/内城场景美术_VibeCoding规格.md:161-163,185,188",
+  "run07": {
+    "command": "node tmp/city-art03-camera-20261214-run07/verify-city-art03-camera.mjs",
+    "node": "v24.19.0",
+    "exitCode": 0,
+    "viewport": "960x360",
+    "zoom": 1.0,
+    "captures": 5,
+    "framed": 5,
+    "apiRequests": 21,
+    "fixtureFallbacks": 11,
+    "blocked": 0,
+    "failed": 0,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "cleanup": {
+      "browserClosed": true,
+      "previewClosed": true
+    },
+    "realBackendReached": false,
+    "report": "tmp/city-art03-camera-20261214-run07/report.actual.json",
+    "execution": "tmp/city-art03-camera-20261214-run07/execution.actual.json",
+    "verifier": "tmp/city-art03-camera-20261214-run07/verify-city-art03-camera.mjs",
+    "verifierSha256": "75AA818BD9F825469CA90C530BFC085D056A1BCAA9F218A2F8977E411F829EF0"
+  },
+  "captures": [
+    {
+      "configId": "main_city",
+      "name": "主城",
+      "grid": {
+        "x": 3,
+        "y": 3
+      },
+      "zoom": 1,
+      "framed": true,
+      "point": {
+        "x": 475.2,
+        "y": 213.66666666666666
+      },
+      "path": "tmp/city-art03-camera-20261214-run07/city-art03-camera-960x360-main_city.png",
+      "bytes": 703506,
+      "sha256": "6a4d52760bd35af966261341e3898d4d462381df4140c281405f4cd2e354d070"
+    },
+    {
+      "configId": "barracks",
+      "name": "兵营",
+      "grid": {
+        "x": 0,
+        "y": 2
+      },
+      "zoom": 1,
+      "framed": true,
+      "point": {
+        "x": 288,
+        "y": 229.66666666666663
+      },
+      "path": "tmp/city-art03-camera-20261214-run07/city-art03-camera-960x360-barracks.png",
+      "bytes": 712244,
+      "sha256": "e13d0784c981b8e2249788d8f7c08df4dc38b2968e2fe4d03a12d46e7d8fbd38"
+    },
+    {
+      "configId": "warehouse",
+      "name": "仓库",
+      "grid": {
+        "x": 4,
+        "y": 0
+      },
+      "zoom": 1,
+      "framed": true,
+      "point": {
+        "x": 739.2,
+        "y": 229.86666666666667
+      },
+      "path": "tmp/city-art03-camera-20261214-run07/city-art03-camera-960x360-warehouse.png",
+      "bytes": 685007,
+      "sha256": "071fa2f73b0090c907ba851c09a64eb0c661c3a8ac5f2208debe149d58651ff0"
+    },
+    {
+      "configId": "academy",
+      "name": "学院",
+      "grid": {
+        "x": 3,
+        "y": 1
+      },
+      "zoom": 1,
+      "framed": true,
+      "point": {
+        "x": 787.2,
+        "y": 229.66666666666663
+      },
+      "path": "tmp/city-art03-camera-20261214-run07/city-art03-camera-960x360-academy.png",
+      "bytes": 708175,
+      "sha256": "5feefe004ce4981b24ac31aa967f642db0615f768b97c2aef7bb9361d5348b6e"
+    },
+    {
+      "configId": "farm",
+      "name": "农田",
+      "grid": {
+        "x": 0,
+        "y": 5
+      },
+      "zoom": 1,
+      "framed": true,
+      "point": {
+        "x": 144.00000000000003,
+        "y": 248.80000000000004
+      },
+      "path": "tmp/city-art03-camera-20261214-run07/city-art03-camera-960x360-farm.png",
+      "bytes": 709030,
+      "sha256": "b311402d5a821e7c00818ca98c26d7d1f9a9d951bda720f064e39c2c8abc8212"
+    }
+  ],
+  "visualReview": "tmp/city-art03-camera-20261214-run07/visual-review.actual.json",
+  "visualReviewSha256": "5333604A52C0C32D9DC5CE63F31176BF609392180D0938B3912DD82E2AFCD3FC",
+  "attempts": [
+    "run01 exit1 harness ReferenceError serverNow is not defined before visual proof",
+    "run02 exit0 but only 6/10 framed; not acceptance",
+    "run03 generation failed then syntax error phase=load:x; no browser",
+    "run04 exit0, 10/10 framed at zoom2.4 but minimum viewport still clipped/overlapped",
+    "run05 exit1 stale zoom assertion, 0 captures",
+    "run06 exit1 reporter expected10 vs actual5; all five framed, error null, teardown clean",
+    "run07 exit0 after changing only expected capture count 10 to 5"
+  ],
+  "result": {
+    "cameraReachability": "PASS for five registered anchors",
+    "minimumViewportLegibility": "PARTIAL_FAIL: academy partly occluded by 资源教学 button",
+    "CITY_ART_03": "FAIL",
+    "CITY_ART_06": "NOT_TESTED",
+    "defaultView": "FAIL retained from #2756; not rerun",
+    "overallVisual": "FAIL",
+    "projectComplete": false
+  },
+  "boundaries": {
+    "wechatNative": "NO_RUN",
+    "runtime": "8 complete/2 PARTIAL/1 SKIP/exit2",
+    "push": "NO",
+    "newCI": "NO",
+    "playerDatabase": "NO_RUN",
+    "productSourceChanged": false,
+    "issue2749": "exit1/PARTIAL_NOT_ACCEPTED",
+    "strict": "G01/B09 FAIL",
+    "candidate04": "REJECTED_VISUAL",
+    "researchBudget": 0,
+    "p54": "102PASS/1FAIL",
+    "realBackend": "NO_RUN"
+  },
+  "fallbackRoutes": [
+    {
+      "method": "GET",
+      "path": "/army/list"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina"
+    },
+    {
+      "method": "GET",
+      "path": "/social/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot"
+    },
+    {
+      "method": "POST",
+      "path": "/alliance/sync",
+      "reason": "fixture denied write"
+    },
+    {
+      "method": "GET",
+      "path": "/social/helpRequests"
+    }
+  ],
+  "preserved": "run01-run06, prior untracked and ignored artifacts unchanged",
+  "validation": {
+    "appendOnly": "node scripts/check-checklist-append-only.js 收口清单.md",
+    "appendOnlyExit": 0,
+    "appendOnlyOriginalNonemptyLines": 5930,
+    "tableWidth": "node scripts/check-checklist-table.js 收口清单.md",
+    "tableWidthExit": 0,
+    "newTableRows": "node scripts/check-new-table-rows.js 验收矩阵.md 上线检查清单.md 待完善收口_VibeCoding开发包.md CC开发全流程.md DSH线台账_2026-10-19.md 客户端发送口缺口清单.md",
+    "newTableRowsExit": 0,
+    "newTableRowsChanged": 0,
+    "fixtureSuite": "node --test scripts/check-new-table-rows.test.mjs",
+    "fixtureSuiteExit": 0,
+    "fixturePass": 10,
+    "fixtureFail": 0,
+    "fixtureSkip": 0,
+    "gitDiffCheck": "git diff --check -- four closeout files",
+    "gitDiffCheckExit": 0,
+    "pngShaVerified": true,
+    "runnerLogSha256": "6F7CF236334DBB388E84E83295F2BCF2DD4716AF10B8534A6DDA5C05E919D9C6",
+    "reviewHtmlSha256": "4F34AED714FA26AD37893D3811CFF9568B02D5CC8334109CDEAAB4A2008325AC"
+  }
+}

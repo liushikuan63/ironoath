@@ -1,0 +1,11 @@
+task=CITY-ART-03 #2757 bounded camera legibility supplement
+purpose=correct run06 report-only assertion: 5 requested 960x360 captures, not 10
+sourceRun=tmp/city-art03-camera-20261214-run06/verify-city-art03-camera.mjs
+sourceScriptSha256=DCBA589FFB92A5DFF38D46A39DFE2BBA6F87122E80269A2CD571A9CF2FB3574C
+newScriptSha256=75AA818BD9F825469CA90C530BFC085D056A1BCAA9F218A2F8977E411F829EF0
+sourceHead=23fa8a3b200c071092ac38b8570e2fc19bf15acb
+builtHead=e833f0d6fde2d992ada487a64a595cc8bf38e1bd
+webRoot=tmp/city-art03-runtime-20261213-e833f0d6/source-worktree/client/build/web-mobile
+command=node --check tmp\city-art03-camera-20261214-run07\verify-city-art03-camera.mjs; then node tmp\city-art03-camera-20261214-run07\verify-city-art03-camera.mjs
+prepareTimeUtc=2026-12-13T19:38:10.3604848Z
+testProfile=isolated local API fixture; real backend/player database/WeChat not used
