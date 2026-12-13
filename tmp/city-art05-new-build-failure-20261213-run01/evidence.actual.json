@@ -1,0 +1,136 @@
+{
+  "contract": "CITY-ART-05 new-build failure: full queue and occupied coordinate",
+  "worktree": "D:/tmp/ironoath-release-20261205",
+  "branch": "codex/actionable-main-20261205",
+  "headBeforeTest": "8570a4e2277da0e2a7da6038c14781cb6814f1c9",
+  "command": "D:/Java/maven/apache-maven-3.8.7/bin/mvn.cmd -f server/pom.xml -pl game-web -am -Dtest=CityArt05NewBuildFailureContractTest -Dsurefire.failIfNoSpecifiedTests=false -Dsurefire.reportsDirectory=tmp/city-art05-new-build-failure-20261213-run01/surefire-reports test",
+  "mavenExitCode": 0,
+  "javaVersion": "17.0.12",
+  "testProfile": "test",
+  "backingStore": "in-memory repositories; fixed ClockSource",
+  "testStartedLocal": "09:02:35.392",
+  "mavenFinishedLocal": "2026-12-13T09:02:39+08:00",
+  "surefire": {
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "scenarios": [
+    {
+      "name": "full-queue",
+      "request": {
+        "requestId": "req-8b436f5a-0226-4013-ace6-ad72ac23cdad",
+        "configId": "farm",
+        "gridX": 1,
+        "gridY": 2
+      },
+      "response": {
+        "httpStatus": 200,
+        "code": 3003,
+        "data": null,
+        "exactMessageCaptured": false
+      },
+      "before": {
+        "resources": {
+          "WOOD": 4600,
+          "STONE": 4600,
+          "IRON": 2000,
+          "GRAIN": 8000,
+          "GOLD": 200,
+          "STAMINA": 100
+        },
+        "buildings": [
+          "lumber_camp@1,1:0:UPGRADING:1790000020000",
+          "main_city@3,3:1:IDLE:null",
+          "quarry@2,1:0:UPGRADING:1790000020000"
+        ],
+        "queue": {
+          "used": 2,
+          "available": 2,
+          "max": 3
+        }
+      },
+      "after": {
+        "resources": {
+          "WOOD": 4600,
+          "STONE": 4600,
+          "IRON": 2000,
+          "GRAIN": 8000,
+          "GOLD": 200,
+          "STAMINA": 100
+        },
+        "buildings": [
+          "lumber_camp@1,1:0:UPGRADING:1790000020000",
+          "main_city@3,3:1:IDLE:null",
+          "quarry@2,1:0:UPGRADING:1790000020000"
+        ],
+        "queue": {
+          "used": 2,
+          "available": 2,
+          "max": 3
+        }
+      },
+      "authoritativeStateUnchanged": true
+    },
+    {
+      "name": "occupied-coordinate",
+      "request": {
+        "requestId": "req-610fd8ce-f11a-45ed-8ade-d02dec1a9ae3",
+        "configId": "quarry",
+        "gridX": 1,
+        "gridY": 1
+      },
+      "response": {
+        "httpStatus": 200,
+        "code": 3007,
+        "data": null,
+        "exactMessageCaptured": false
+      },
+      "before": {
+        "resources": {
+          "WOOD": 5000,
+          "STONE": 4600,
+          "IRON": 2000,
+          "GRAIN": 8000,
+          "GOLD": 200,
+          "STAMINA": 100
+        },
+        "buildings": [
+          "lumber_camp@1,1:0:UPGRADING:1790000020000",
+          "main_city@3,3:1:IDLE:null"
+        ],
+        "queue": {
+          "used": 1,
+          "available": 2,
+          "max": 3
+        }
+      },
+      "after": {
+        "resources": {
+          "WOOD": 5000,
+          "STONE": 4600,
+          "IRON": 2000,
+          "GRAIN": 8000,
+          "GOLD": 200,
+          "STAMINA": 100
+        },
+        "buildings": [
+          "lumber_camp@1,1:0:UPGRADING:1790000020000",
+          "main_city@3,3:1:IDLE:null"
+        ],
+        "queue": {
+          "used": 1,
+          "available": 2,
+          "max": 3
+        }
+      },
+      "authoritativeStateUnchanged": true
+    }
+  ],
+  "evidenceNotes": [
+    "Surefire report directory property was recorded but project plugin wrote to server/game-web/target/surefire-reports; original XML and TXT were copied into this run directory.",
+    "The Maven console capture transcodes Chinese responseMessage text; exact message text is omitted here. MockMvc asserted HTTP 200, the response code and null data; scenario state snapshots and IDs are preserved.",
+    "No real backend, player database, or WeChat-native service was used. No screenshot applies to this API-only contract."
+  ]
+}
