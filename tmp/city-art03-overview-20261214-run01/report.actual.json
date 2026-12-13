@@ -1,0 +1,345 @@
+{
+  "task": "#2759 CITY-ART-03 minimum-zoom full-scene overview probe",
+  "sourceHead": "9d78ebf313abf86fe471234091c2a628db62788c",
+  "builtHead": "e833f0d6fde2d992ada487a64a595cc8bf38e1bd",
+  "productSourceDiffExit": 0,
+  "viewport": {
+    "width": 960,
+    "height": 360,
+    "deviceScaleFactor": 1
+  },
+  "fixture": {
+    "id": "city-art03-overview-fixture",
+    "realBackendReached": false,
+    "anchors": [
+      {
+        "id": "fixture-main-city",
+        "configId": "main_city",
+        "gridX": 3,
+        "gridY": 3
+      },
+      {
+        "id": "fixture-barracks",
+        "configId": "barracks",
+        "gridX": 0,
+        "gridY": 2
+      },
+      {
+        "id": "fixture-warehouse",
+        "configId": "warehouse",
+        "gridX": 4,
+        "gridY": 0
+      },
+      {
+        "id": "fixture-academy",
+        "configId": "academy",
+        "gridX": 3,
+        "gridY": 1
+      },
+      {
+        "id": "fixture-farm",
+        "configId": "farm",
+        "gridX": 0,
+        "gridY": 5
+      }
+    ]
+  },
+  "controls": {
+    "before": {
+      "zoom": 1.5,
+      "focusX": -4.8,
+      "focusY": 25.799999999999997,
+      "viewAdjusted": false,
+      "selectedId": null,
+      "stage": {
+        "x": 7.199999999999999,
+        "y": -38.699999999999996,
+        "z": 0
+      }
+    },
+    "zoomActions": [
+      {
+        "expectedZoom": 1.2,
+        "hit": {
+          "verified": true,
+          "reason": null,
+          "node": "ZoomOutButton",
+          "x": 910,
+          "y": 265,
+          "engine": {
+            "x": 910,
+            "y": 95
+          },
+          "dpr": 1,
+          "camera": "Camera",
+          "attempts": [
+            {
+              "camera": "Camera",
+              "engine": {
+                "x": 910,
+                "y": 95
+              },
+              "css": {
+                "x": 910,
+                "y": 265
+              },
+              "roundTripDrift": 2.2737367544323206e-13,
+              "roundTripOk": true,
+              "hitTest": true,
+              "insideCanvas": true
+            }
+          ],
+          "compare": []
+        },
+        "click": {
+          "clicked": true,
+          "verified": true,
+          "reason": null,
+          "node": "ZoomOutButton",
+          "x": 910,
+          "y": 265,
+          "engine": {
+            "x": 910,
+            "y": 95
+          },
+          "dpr": 1,
+          "camera": "Camera",
+          "attempts": [
+            {
+              "camera": "Camera",
+              "engine": {
+                "x": 910,
+                "y": 95
+              },
+              "css": {
+                "x": 910,
+                "y": 265
+              },
+              "roundTripDrift": 2.2737367544323206e-13,
+              "roundTripOk": true,
+              "hitTest": true,
+              "insideCanvas": true
+            }
+          ],
+          "compare": []
+        },
+        "after": {
+          "zoom": 1.2,
+          "focusX": -4.8,
+          "focusY": 25.799999999999997,
+          "viewAdjusted": true,
+          "selectedId": null,
+          "stage": {
+            "x": 5.76,
+            "y": -30.959999999999994,
+            "z": 0
+          }
+        }
+      },
+      {
+        "expectedZoom": 1,
+        "hit": {
+          "verified": true,
+          "reason": null,
+          "node": "ZoomOutButton",
+          "x": 910,
+          "y": 265,
+          "engine": {
+            "x": 910,
+            "y": 95
+          },
+          "dpr": 1,
+          "camera": "Camera",
+          "attempts": [
+            {
+              "camera": "Camera",
+              "engine": {
+                "x": 910,
+                "y": 95
+              },
+              "css": {
+                "x": 910,
+                "y": 265
+              },
+              "roundTripDrift": 2.2737367544323206e-13,
+              "roundTripOk": true,
+              "hitTest": true,
+              "insideCanvas": true
+            }
+          ],
+          "compare": []
+        },
+        "click": {
+          "clicked": true,
+          "verified": true,
+          "reason": null,
+          "node": "ZoomOutButton",
+          "x": 910,
+          "y": 265,
+          "engine": {
+            "x": 910,
+            "y": 95
+          },
+          "dpr": 1,
+          "camera": "Camera",
+          "attempts": [
+            {
+              "camera": "Camera",
+              "engine": {
+                "x": 910,
+                "y": 95
+              },
+              "css": {
+                "x": 910,
+                "y": 265
+              },
+              "roundTripDrift": 2.2737367544323206e-13,
+              "roundTripOk": true,
+              "hitTest": true,
+              "insideCanvas": true
+            }
+          ],
+          "compare": []
+        },
+        "after": {
+          "zoom": 1,
+          "focusX": 0,
+          "focusY": 25.799999999999997,
+          "viewAdjusted": true,
+          "selectedId": null,
+          "stage": {
+            "x": 0,
+            "y": -25.799999999999997,
+            "z": 0
+          }
+        }
+      }
+    ],
+    "after": {
+      "zoom": 1,
+      "focusX": 0,
+      "focusY": 25.799999999999997,
+      "viewAdjusted": true,
+      "selectedId": null,
+      "stage": {
+        "x": 0,
+        "y": -25.799999999999997,
+        "z": 0
+      }
+    },
+    "dragPerformed": false,
+    "buildingSelected": false
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/ops/app/version"
+    },
+    {
+      "method": "POST",
+      "path": "/player/init"
+    },
+    {
+      "method": "GET",
+      "path": "/city/list"
+    },
+    {
+      "method": "GET",
+      "path": "/army/list"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina"
+    },
+    {
+      "method": "GET",
+      "path": "/social/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/player/power"
+    },
+    {
+      "method": "GET",
+      "path": "/world/marches"
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning"
+    },
+    {
+      "method": "GET",
+      "path": "/social/helpRequests"
+    },
+    {
+      "method": "GET",
+      "path": "/gift/popup"
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/world/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/city/list"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning"
+    }
+  ],
+  "deniedWrites": [],
+  "blocked": [],
+  "failed": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "screenshot": {
+    "path": "tmp/city-art03-overview-20261214-run01/city-art03-overview-960x360-minzoom.png",
+    "bytes": 709419,
+    "sha256": "5efe8633171917f76291e4853987d350a7efb2ea701342f542800c89fef44e75"
+  },
+  "cleanup": {
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "error": null,
+  "exit": 0,
+  "finishedAtUtc": "2026-12-13T21:26:05.656Z",
+  "boundaries": {
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN",
+    "productSourceChanged": false,
+    "complete": false
+  }
+}

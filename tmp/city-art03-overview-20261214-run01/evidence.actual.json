@@ -1,0 +1,171 @@
+{
+  "task": "#2759 CITY-ART-03 minimum-zoom overview",
+  "recordedAtUtc": "2026-12-13T21:26:05.656Z",
+  "writerThread": "01a267e7-3609-79f1-bc30-9f79fc27f216",
+  "worktree": "D:/tmp/ironoath-release-20261205",
+  "branch": "codex/actionable-main-20261205",
+  "sourceHead": "9d78ebf313abf86fe471234091c2a628db62788c",
+  "builtHead": "e833f0d6fde2d992ada487a64a595cc8bf38e1bd",
+  "productionSourceDiffExit": 0,
+  "nodeVersion": "v24.19.0",
+  "commands": [
+    {
+      "exitCode": 0,
+      "command": "node --check tmp/city-art03-overview-20261214-run01/verify-city-art03-overview.mjs"
+    },
+    {
+      "exitCode": 0,
+      "command": "node tmp/city-art03-overview-20261214-run01/verify-city-art03-overview.mjs"
+    },
+    {
+      "exitCode": 0,
+      "command": "git diff --quiet e833f0d6fde2d992ada487a64a595cc8bf38e1bd HEAD -- client/assets/scripts client/assets/resources"
+    }
+  ],
+  "bundle": {
+    "indexSha256": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+    "path": "tmp/city-art03-runtime-20261213-e833f0d6/source-worktree/client/build/web-mobile"
+  },
+  "fixture": {
+    "failed": 0,
+    "deniedNonInitWrites": 0,
+    "requests": 21,
+    "consoleErrors": 0,
+    "viewport": "960x360",
+    "pageErrors": 0,
+    "realBackendReached": false,
+    "id": "city-art03-overview-fixture",
+    "blocked": 0,
+    "registeredBuildings": [
+      {
+        "id": "fixture-main-city",
+        "configId": "main_city",
+        "gridX": 3,
+        "gridY": 3
+      },
+      {
+        "id": "fixture-barracks",
+        "configId": "barracks",
+        "gridX": 0,
+        "gridY": 2
+      },
+      {
+        "id": "fixture-warehouse",
+        "configId": "warehouse",
+        "gridX": 4,
+        "gridY": 0
+      },
+      {
+        "id": "fixture-academy",
+        "configId": "academy",
+        "gridX": 3,
+        "gridY": 1
+      },
+      {
+        "id": "fixture-farm",
+        "configId": "farm",
+        "gridX": 0,
+        "gridY": 5
+      }
+    ]
+  },
+  "input": {
+    "startingZoom": 1.5,
+    "startingFocus": {
+      "y": 25.799999999999997,
+      "x": -4.8
+    },
+    "selectedId": null,
+    "zoomClicks": [
+      {
+        "cocosHitVerified": true,
+        "node": "ZoomOutButton",
+        "expectedZoom": 1.2,
+        "css": {
+          "y": 265,
+          "x": 910
+        },
+        "observedZoom": 1.2
+      },
+      {
+        "cocosHitVerified": true,
+        "node": "ZoomOutButton",
+        "expectedZoom": 1,
+        "css": {
+          "y": 265,
+          "x": 910
+        },
+        "observedZoom": 1
+      }
+    ],
+    "buildingSelectionPerformed": false,
+    "endingZoom": 1,
+    "dragPerformed": false
+  },
+  "screenshot": {
+    "path": "tmp/city-art03-overview-20261214-run01/city-art03-overview-960x360-minzoom.png",
+    "bytes": 709419,
+    "sha256": "5efe8633171917f76291e4853987d350a7efb2ea701342f542800c89fef44e75"
+  },
+  "manualVisualReview": {
+    "allFiveRegisteredTypesSimultaneouslyIdentifiable": false,
+    "unresolvedTypes": [
+      "barracks",
+      "academy",
+      "farm"
+    ],
+    "clearlyIdentifiable": [
+      "main_city",
+      "warehouse"
+    ],
+    "partiallyObscured": [
+      "lower-left structure behind bottom navigation"
+    ],
+    "verdict": "FAIL",
+    "reason": "The single overview frame does not make all five registered building types individually identifiable at once; a UI badge alone is not a building silhouette."
+  },
+  "runtime": {
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "harnessError": null,
+  "exitCode": 0,
+  "boundaries": {
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN",
+    "productSourceChanged": false,
+    "complete": false
+  },
+  "fileSha256": {
+    "runner.actual.log": "0b81855f37bac24b5bafbc008d7116201d58039169f227e838a3a72b4b0573d9",
+    "run-plan.actual.txt": "64a896b8b8dd68d7900e34efd5453971a52d9a8459419ac13f479dabb5085dda",
+    "city-art03-overview-960x360-minzoom.png": "5efe8633171917f76291e4853987d350a7efb2ea701342f542800c89fef44e75",
+    "verify-city-art03-overview.mjs": "5b68c67d79c43e1d423ac9d8a21f8f9ba2cdd208b40271e66203d4e6665c9b7e",
+    "report.actual.json": "f20fce647d04b2181afb09ecb10be4d64ba55a046cafa8e47c8ebc76da9f6721",
+    "visual-review.actual.json": "5799b98d4ca1a66c9cd40aaef4e99a4ff72e8ef4b9bde03735100cded3f243d6"
+  },
+  "closeoutValidation": {
+    "checklistTableExitCode": 0,
+    "appendOnly": {
+      "exitCode": 0,
+      "previousNonemptyLinesRetained": 5932
+    },
+    "newTableRows": {
+      "exitCode": 0,
+      "changedDocuments": 1,
+      "newRows": 1,
+      "rowMatchesHeaderWidth": true
+    },
+    "tableCheckerTests": {
+      "exitCode": 0,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "tempPath": "C:/Users/Admin/.codex/visualizations/2026/12/12/01a267e7-3609-79f1-bc30-9f79fc27f216/check-new-table-rows-fixtures"
+    },
+    "gitDiffCheckExitCode": 0
+  }
+}

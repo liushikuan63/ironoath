@@ -1,0 +1,20 @@
+{
+  "exit": 0,
+  "error": null,
+  "zoomBefore": 1.5,
+  "zoomAfter": 1,
+  "zoomClickCount": 2,
+  "selectedId": null,
+  "screenshot": {
+    "path": "tmp/city-art03-overview-20261214-run01/city-art03-overview-960x360-minzoom.png",
+    "bytes": 709419,
+    "sha256": "5efe8633171917f76291e4853987d350a7efb2ea701342f542800c89fef44e75"
+  },
+  "cleanup": {
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "report": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art03-overview-20261214-run01\\report.actual.json"
+}
