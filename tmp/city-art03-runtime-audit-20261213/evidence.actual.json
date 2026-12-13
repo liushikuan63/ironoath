@@ -1,0 +1,92 @@
+{
+  "recordedAtUtc": "2026-12-13T09:03:16.4248681Z",
+  "task": "#2755 CITY-ART-03 and old-client A/B artifact read-only audit",
+  "head": "a14fe56431b08705763cc4384f2ecbae6bfc0414",
+  "cityArt03Contract": {
+    "requirement": "实际视口中主堡、兵营、仓库、学院、农田可辨；同一光向且基座与地面不漂浮；布局评审截图逐项标注",
+    "path": "art-src/内城场景美术_VibeCoding规格.md:185"
+  },
+  "currentSource": {
+    "sha256": "E2190DC7DAA8774EBA33B9F92A41571F36A068D472F9BA810D78498F99F0501D",
+    "lastWriteUtc": "2026-12-13T07:45:37.0922572Z",
+    "path": "client/assets/scripts/scene/CityPanelView.ts"
+  },
+  "availableBuild": [
+    {
+      "bytes": 2157,
+      "lastWriteUtc": "2026-12-12T06:52:44.627856Z",
+      "path": "client/build/web-mobile/index.html"
+    },
+    {
+      "bytes": 922581,
+      "lastWriteUtc": "2026-12-12T06:52:43.4719551Z",
+      "path": "client/build/web-mobile/assets/main/index.js"
+    }
+  ],
+  "newHitRouterSearch": {
+    "exitCode": 1,
+    "matches": [],
+    "argv": [
+      "rg",
+      "-l",
+      "selectBuildingAt|scenePointInFootprint",
+      "client/build/web-mobile"
+    ]
+  },
+  "cityArt03RunDirectories": [],
+  "oldClientBinarySearch": {
+    "matches": [],
+    "exitCode": 1,
+    "filter": "legacy/old-client/economic A/B or apk/aab/zip/bin filenames",
+    "argv": [
+      "rg",
+      "--files",
+      "client",
+      "tmp/city-art05-new-build-failure-20261213-run01",
+      "tmp/city-art05-same-device-relogin-20261213-run01"
+    ]
+  },
+  "oldClientContractSearch": {
+    "hits": [
+      "待完善收口_VibeCoding开发包.md:9720"
+    ],
+    "exitCode": 0,
+    "files": [
+      "验收矩阵.md",
+      "上线检查清单.md",
+      "待完善收口_VibeCoding开发包.md",
+      "CC开发全流程.md",
+      "DSH线台账_2026-10-19.md",
+      "客户端发送口缺口清单.md",
+      "art-src/内城场景美术_VibeCoding规格.md"
+    ]
+  },
+  "result": "No current-source runtime/screenshot artifact is available for CITY-ART-03. The only located web-mobile build is dated 2026-12-12, lacks the #2754 hit-router symbols, and cannot prove the actual-viewport contract. The targeted old-client A/B artifact/contract check found no historical binary and no executable A/B acceptance contract.",
+  "noProductChange": true,
+  "noScreenshotCaptured": true,
+  "closeoutValidators": {
+    "log": "tmp/city-art03-runtime-audit-20261213/closeout-validator.log",
+    "aggregateExitCode": 0,
+    "checks": [
+      {
+        "command": "node scripts/check-checklist-append-only.js 收口清单.md",
+        "exitCode": 0
+      },
+      {
+        "command": "node scripts/check-checklist-table.js 收口清单.md",
+        "exitCode": 0
+      },
+      {
+        "command": "node scripts/check-new-table-rows.js over six closeout docs",
+        "exitCode": 0
+      },
+      {
+        "fail": 0,
+        "pass": 10,
+        "command": "node --test scripts/check-new-table-rows.test.mjs",
+        "skip": 0,
+        "exitCode": 0
+      }
+    ]
+  }
+}
