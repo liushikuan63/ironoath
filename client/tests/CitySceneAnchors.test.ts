@@ -17,6 +17,7 @@ import path from 'node:path'
 import {
   SCENE_ANCHORS, SCENE_GRID_WIDTH, SCENE_GRID_HEIGHT, sceneAnchorAt, DISTRICT_NAMES,
   SCENE_VIEW_WIDTH, SCENE_VIEW_HEIGHT,
+  scenePointInFootprint,
 } from '../assets/scripts/game/city/CitySceneAnchors'
 
 function repoRoot(): string {
@@ -29,6 +30,18 @@ function repoRoot(): string {
   }
   throw new Error('找不到 contract/config/hero.json')
 }
+
+test('SC3 base-footprint hit accepts diamond edges and rejects transparent bounding-box corners', () => {
+  assert.equal(scenePointInFootprint(0, 0, 60, 30), true)
+  assert.equal(scenePointInFootprint(30, 0, 60, 30), true, 'base side vertex is inside')
+  assert.equal(scenePointInFootprint(0, 15, 60, 30), true, 'base front/back vertex is inside')
+  assert.equal(scenePointInFootprint(29, 14, 60, 30), false,
+    'point inside the rectangular UITransform corner must remain transparent')
+  assert.equal(scenePointInFootprint(31, 0, 60, 30), false)
+  assert.equal(scenePointInFootprint(0, 16, 60, 30), false)
+  assert.equal(scenePointInFootprint(0, 0, 0, 30), false)
+  assert.equal(scenePointInFootprint(Number.NaN, 0, 60, 30), false)
+})
 
 test('锚点数与格位覆盖：6×6 一格不多不少，anchorId 唯一', () => {
   assert.equal(SCENE_ANCHORS.length, SCENE_GRID_WIDTH * SCENE_GRID_HEIGHT)

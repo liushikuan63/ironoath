@@ -2699,3 +2699,121 @@ test('#2743 城景资源不足反馈须有独立暗描边并保持原文字槽',
     assert.equal(label.string, '', 'clearing feedback leaves no visible message')
   }
 })
+
+
+test('#2754 SC3 transparent, adjacent, overlapping, tall, wall and edge hit samples respect registered bases', () => {
+  const view = { getVisibleSize: () => ({ width: 960, height: 600 }) }
+  const city = setupPainter(600, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    view, true, true) as PainterCity & TerrainCity
+  const skip = (p: anchors.ProjectedPlate) => (p.gridX === 4 && p.gridY === 5) || (p.gridX === 3 && p.gridY === 3)
+  const pair = city.gridTiles.flatMap(front => city.gridTiles.map(rear => {
+    const dx = rear.plate.x - front.plate.x, dy = rear.plate.y - front.plate.y
+    const covers = Math.abs(dx) < front.plate.width / 2 && dy > front.plate.height / 2 && dy < front.plate.width
+    const onFrontBase = Math.abs(dx) / (front.plate.width / 2) + Math.abs(dy) / (front.plate.height / 2) <= 1
+    return front !== rear && !skip(front.plate) && !skip(rear.plate) && front.plate.depth > rear.plate.depth
+      && covers && !onFrontBase ? { front, rear } : null
+  })).find(value => value !== null)
+  assert.ok(pair, 'use an overlapping case from registered plate geometry, excluding sealed p54/p33')
+  const base = response(), template = base.buildings[0]!
+  const makeRow = (id: string, configId: string, tile: PainterTile) => ({ ...template, id, configId,
+    gridX: tile.plate.gridX, gridY: tile.plate.gridY })
+  const mount = (target: PainterCity & TerrainCity, frontConfig: string, rearConfig = 'quarry') => {
+    const front = makeRow('fixture-front', frontConfig, pair.front)
+    const rear = makeRow('fixture-rear', rearConfig, pair.rear)
+    target.attach({ ...base, buildings: [front, rear] }, 0)
+    target.selectedId = null
+    return { front, rear }
+  }
+  const dispatch = (origin: Node, point: Vec3) => {
+    const event = { getAllTouches: () => [], getUILocation: () => point, propagationStopped: false }
+    for (let node: Node | null = origin; node !== null; node = node.parent) {
+      node.emit('touch-start', event)
+      if (event.propagationStopped) break
+    }
+  }
+  const center = (tile: PainterTile) => tile.node.getComponent(UITransform)!
+    .convertToWorldSpaceAR(new Vec3(0, 0, 0))
+  const samePlate = (target: PainterCity & TerrainCity, source: PainterTile) => target.gridTiles.find(tile =>
+    tile.plate.gridX === source.plate.gridX && tile.plate.gridY === source.plate.gridY)!
+
+  // Adjacent samples: each registered base center selects its own building.
+  const adjacent = mount(city, 'lumber_camp')
+  const adjacentSelections: Array<string | null> = []
+  dispatch(pair.front.node, center(pair.front))
+  assert.equal(city.selectedId, adjacent.front.id, 'front base center selects itself')
+  adjacentSelections.push(city.selectedId)
+  city.selectedId = null
+  dispatch(pair.rear.node, center(pair.rear))
+  assert.equal(city.selectedId, adjacent.rear.id, 'rear base center selects itself')
+  adjacentSelections.push(city.selectedId)
+
+  // An overlapping full Sprite rectangle targets the later-drawn front node, but the rear base polygon wins.
+  const overlapCity = setupPainter(600, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    view, true, true) as PainterCity & TerrainCity
+  const overlap = mount(overlapCity, 'lumber_camp')
+  const overlapFront = samePlate(overlapCity, pair.front), overlapRear = samePlate(overlapCity, pair.rear)
+  const rearPoint = center(overlapRear)
+  const frontLocal = overlapFront.node.getComponent(UITransform)!.convertToNodeSpaceAR(rearPoint)
+  const overlapBox = overlapFront.icon.getComponent(UITransform)!
+  assert.ok(Math.abs(frontLocal.x) <= overlapBox.width / 2
+    && frontLocal.y > 0 && frontLocal.y < overlapBox.height * (1 - buildingArtFootRatio('lumber_camp')),
+  'rear base center must be inside the front Sprite rectangle')
+  assert.ok(Math.abs(frontLocal.x) > overlapFront.plate.width / 2
+    || Math.abs(frontLocal.y) > overlapFront.plate.height / 2, 'overlap sample is outside the front base rectangle')
+  dispatch(overlapFront.icon, rearPoint)
+  assert.equal(overlapCity.selectedId, overlap.rear.id,
+    'a front Sprite hit must resolve against the rear diamond rather than its rectangular bounds')
+
+  // Tall-tower sample: the main-city transparent upper Sprite overlaps the same neighboring base.
+  const tallCity = setupPainter(600, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    view, true, true) as PainterCity & TerrainCity
+  const tall = mount(tallCity, 'main_city')
+  const tallFront = samePlate(tallCity, pair.front), tallRear = samePlate(tallCity, pair.rear)
+  const tallLocal = tallFront.node.getComponent(UITransform)!.convertToNodeSpaceAR(center(tallRear))
+  const tallBox = tallFront.icon.getComponent(UITransform)!
+  assert.ok(tallLocal.y > 0 && tallLocal.y < tallBox.height * (1 - buildingArtFootRatio('main_city')),
+    'rear base center must lie in the main-city tall Sprite while remaining outside its foundation')
+  const transparentY = tallBox.height * (1 - buildingArtFootRatio('main_city')) * 0.7
+  const transparentPoint = tallFront.node.getComponent(UITransform)!
+    .convertToWorldSpaceAR(new Vec3(0, transparentY, 0))
+  const frontTransparentLocal = tallFront.node.getComponent(UITransform)!.convertToNodeSpaceAR(transparentPoint)
+  const rearTransparentLocal = tallRear.node.getComponent(UITransform)!.convertToNodeSpaceAR(transparentPoint)
+  assert.equal(anchors.scenePointInFootprint(frontTransparentLocal.x, frontTransparentLocal.y,
+    tallFront.plate.width, tallFront.plate.height), false, 'transparent tower area is outside its base diamond')
+  assert.equal(anchors.scenePointInFootprint(rearTransparentLocal.x, rearTransparentLocal.y,
+    tallRear.plate.width, tallRear.plate.height), false, 'transparent tower sample does not overlap the neighboring base')
+  dispatch(tallFront.icon, transparentPoint)
+  const transparentSelection = tallCity.selectedId
+  assert.equal(transparentSelection, null, 'clicking transparent Sprite area must not select a building')
+  dispatch(tallFront.icon, center(tallRear))
+  assert.equal(tallCity.selectedId, tall.rear.id, 'tall transparent Sprite area cannot steal the neighboring base')
+
+  // Occluding wall sample uses a real wall building row over the same production geometry.
+  const wallCity = setupPainter(600, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    view, true, true) as PainterCity & TerrainCity
+  const wall = mount(wallCity, 'wall')
+  const wallFront = samePlate(wallCity, pair.front), wallRear = samePlate(wallCity, pair.rear)
+  const wallLocal = wallFront.node.getComponent(UITransform)!.convertToNodeSpaceAR(center(wallRear))
+  const wallBox = wallFront.icon.getComponent(UITransform)!
+  assert.ok(Math.abs(wallLocal.x) <= wallBox.width / 2
+    && wallLocal.y > 0 && wallLocal.y < wallBox.height * (1 - buildingArtFootRatio('wall')),
+  'rear base center must lie inside the registered foreground wall Sprite')
+  dispatch(wallFront.icon, center(wallRear))
+  assert.equal(wallCity.selectedId, wall.rear.id, 'foreground wall art must not block the rear base hit')
+
+  // Edge sample: use the leftmost registered production plate, not a fabricated coordinate.
+  const edgeCity = setupPainter(600, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    view, true, true) as PainterCity & TerrainCity
+  const edge = edgeCity.gridTiles.filter(tile => !skip(tile.plate)).reduce((left, right) =>
+    right.plate.x < left.plate.x ? right : left)
+  const edgeRow = makeRow('fixture-edge', 'farm', edge)
+  edgeCity.attach({ ...base, buildings: [edgeRow] }, 0); edgeCity.selectedId = null
+  dispatch(edge.node, center(edge))
+  console.log(JSON.stringify({ scope: 'production CityPanelView coordinate hit matrix',
+    adjacent: [[adjacent.front.gridX, adjacent.front.gridY], [adjacent.rear.gridX, adjacent.rear.gridY]],
+    overlap: [[overlap.front.gridX, overlap.front.gridY], [overlap.rear.gridX, overlap.rear.gridY]],
+    tallConfig: 'main_city', transparent: transparentSelection, wallConfig: 'wall', edge: [edgeRow.gridX, edgeRow.gridY],
+    selected: { adjacent: adjacentSelections, overlap: overlapCity.selectedId,
+      tall: tallCity.selectedId, wall: wallCity.selectedId, edge: edgeCity.selectedId } }))
+  assert.equal(edgeCity.selectedId, edgeRow.id, 'left-edge base center must remain hittable')
+})

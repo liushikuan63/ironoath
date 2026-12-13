@@ -31,7 +31,8 @@ import { viewportSafeInsets } from './ViewportSafeArea'
 import { guideBubbleLayout } from '../game/ui/GuideLayout'
 import {
   DISTRICT_TINT_RGB, SCENE_GRID_WIDTH, SCENE_RUNTIME_HEIGHT, SCENE_RUNTIME_WIDTH,
-  SCENE_STAGE_HEIGHT, SCENE_STAGE_WIDTH, buildingIconSize, referenceSceneSize, scenePanLimit, fitSceneLandmark, projectSceneLayout, scenePlatesBackToFront,
+  SCENE_STAGE_HEIGHT, SCENE_STAGE_WIDTH, buildingIconSize, referenceSceneSize, scenePanLimit,
+  fitSceneLandmark, projectSceneLayout, scenePlatesBackToFront, scenePointInFootprint,
 } from '../game/city/CitySceneAnchors'
 import type { ProjectedPlate, SceneDistrict, SceneLayout } from '../game/city/CitySceneAnchors'
 
@@ -1837,6 +1838,34 @@ export class CityPanelView extends Component {
     this.renderSelection(selected)
   }
 
+  /** Route scene touches by registered base diamonds, frontmost hit first. */
+  private selectBuildingAt(point: Vec2): void {
+    const panel = this.panel
+    if (panel === null) return
+    for (const plate of scenePlatesBackToFront(this.sceneLayout.plates).reverse()) {
+      const tile = this.gridTiles.find(candidate => candidate.plate.gridX === plate.gridX
+        && candidate.plate.gridY === plate.gridY)
+      if (tile === undefined) continue
+      const transform = tile.node.getComponent(UITransform)
+      if (transform === null) continue
+      const local = transform.convertToNodeSpaceAR(new Vec3(point.x, point.y, 0))
+      if (!scenePointInFootprint(local.x, local.y, plate.width, plate.height)) continue
+      const row = panel.rows.find(candidate => candidate.gridX === plate.gridX && candidate.gridY === plate.gridY)
+      if (row === undefined) continue
+      this.selectBuilding(row)
+      return
+    }
+  }
+
+  private selectBuilding(row: BuildingRow): void {
+    if (this.selectedId === row.id && !this.buildMode) return
+    this.clearBuildPrompt()
+    this.buildMode = false
+    this.buildSelectionId = null
+    this.selectedId = row.id
+    this.renderSelection(row)
+  }
+
   private renderGrid(grid: CityGrid): void {
     this.restoreSelectedNameplateBase()
     // 主堡在哪一格由服务端下发（gridX/gridY），所以默认对焦点要现读，不能写死坐标。
@@ -1861,12 +1890,12 @@ export class CityPanelView extends Component {
       if (row.configId === 'main_city') {
         keepTile = tile
       }
-      tile.node.on('touch-start', (_event: EventTouch) => {
-        this.clearBuildPrompt()
-        this.buildMode = false
-        this.buildSelectionId = null
-        this.selectedId = row.id
-        this.renderSelection(row)
+      tile.node.on('touch-start', (event?: EventTouch) => {
+        if (event !== undefined) {
+          this.selectBuildingAt(event.getUILocation())
+          return
+        }
+        this.selectBuilding(row)
       }, this)
     })
     // 默认主体与铭牌都要位于顶部文字和操作栏之间；只居中楼体会吞掉窄横屏的铭牌。

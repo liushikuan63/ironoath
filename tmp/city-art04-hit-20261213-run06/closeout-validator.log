@@ -1,0 +1,29 @@
+> node scripts/check-checklist-append-only.js 收口清单.md
+[check-checklist-append-only] HEAD 的 5927 个非空行全部仍在 收口清单.md（前 60 字符逐行匹配）⇒ 只增未删 ✓
+exitCode=0
+> node scripts/check-checklist-table.js 收口清单.md
+[check-checklist-table] 收口清单.md 每一行的单元格数都不多于所在表头，无内容会被丢掉。
+exitCode=0
+> node scripts/check-new-table-rows.js 验收矩阵.md 上线检查清单.md 待完善收口_VibeCoding开发包.md CC开发全流程.md DSH线台账_2026-10-19.md 客户端发送口缺口清单.md
+[new-table-rows] 6 份文档相对 HEAD 新增或改写 0 行，格数均与表头一致；历史短行未回填。
+exitCode=0
+> node --test scripts/check-new-table-rows.test.mjs
+✔ historical short row remains allowed without an exemption list (310.3781ms)
+✔ new short row fails and names the new row (243.6441ms)
+✔ editing a historical short row counts as a new row (248.7489ms)
+✔ new complete row and escaped pipe remain valid (280.6004ms)
+✔ copying an old short row does not gain another historical allowance (278.2571ms)
+✔ a new pipe example inside a fenced code block is not a table row (253.6529ms)
+✔ a new checklist row must keep its final pipe (283.0737ms)
+✔ a late implementation row after a heading still uses the existing table header (273.6099ms)
+✔ an unreadable base commit fails even when every current row is full width (224.97ms)
+✔ hostile inherited Git environment cannot redirect fixture repositories or checker (248.9321ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2713.0046
+exitCode=0

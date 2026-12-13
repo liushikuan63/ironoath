@@ -235,6 +235,12 @@ export function scenePanLimit(viewExtent: number, terrainExtent: number, zoom: n
   return Math.max(0, (Math.max(viewExtent, terrainExtent) * zoom - viewExtent) / 2)
 }
 
+/** Test a pointer against a registered isometric base diamond in plate-local coordinates. */
+export function scenePointInFootprint(localX: number, localY: number, width: number, depth: number): boolean {
+  if (![localX, localY, width, depth].every(Number.isFinite) || width <= 0 || depth <= 0) return false
+  return Math.abs(localX) / (width / 2) + Math.abs(localY) / (depth / 2) <= 1
+}
+
 /** 深度来自画面落地位置，不能用服务端 gridY 代替；锚点表刻意不按网格行布景。 */
 export function scenePlatesBackToFront(plates: readonly ProjectedPlate[]): ProjectedPlate[] {
   return [...plates].sort((a, b) => a.depth - b.depth || a.x - b.x
