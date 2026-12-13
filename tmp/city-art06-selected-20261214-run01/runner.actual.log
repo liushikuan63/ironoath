@@ -1,0 +1,16 @@
+{
+  "exit": 1,
+  "error": {
+    "name": "TimeoutError",
+    "message": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"",
+    "stack": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\n    at waitCity (D:\\tmp\\ironoath-release-20261205\\tmp\\city-art06-selected-20261214-run01\\verify-city-art06-selected.mjs:39:169)\n    at D:\\tmp\\ironoath-release-20261205\\tmp\\city-art06-selected-20261214-run01\\verify-city-art06-selected.mjs:65:29"
+  },
+  "screenshot": null,
+  "cleanup": {
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "report": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art06-selected-20261214-run01\\report.actual.json"
+}

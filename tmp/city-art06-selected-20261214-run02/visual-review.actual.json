@@ -1,0 +1,19 @@
+{
+  "task": "#2758 manual screenshot review",
+  "screenshot": "tmp/city-art06-selected-20261214-run02/city-art06-selected-960x360-main-city.png",
+  "sha256": "11f76d0688e7f7d36c597202ab5e09f3934ea6db2825541856bd75fecae1d5f0",
+  "viewport": "960x360",
+  "review": "PASS for this bounded selected-detail/HUD condition",
+  "observations": [
+    "The six resource values and queue label are legible at the top of the screenshot.",
+    "The selected main-city title and idle status are readable; the active Upgrade control is visible in the selection bar.",
+    "All eight bottom navigation entries are visible and readable.",
+    "The selection bar ends at y=284 and the navigation begins at y=300, leaving 16 pixels between them; the visible Upgrade button ends at y=282.",
+    "The resource plate, queue, selected detail, action button and navigation do not cover one another in this screenshot."
+  ],
+  "limitations": [
+    "This is one 960x360 Web fixture screenshot, not a full CITY-ART-06 multi-resolution acceptance.",
+    "The fixture does not prove real-backend, player-database, WeChat-native or native-device behavior.",
+    "CITY-ART-03 and overall visual acceptance remain FAIL."
+  ]
+}
