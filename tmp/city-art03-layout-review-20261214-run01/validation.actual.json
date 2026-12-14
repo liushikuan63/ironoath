@@ -1,0 +1,84 @@
+{
+  "task": "#2764 final artifact audit",
+  "originalsByteIdentical": true,
+  "eachViewportHasFiveRegisteredLabels": true,
+  "checks": [
+    {
+      "viewport": "960x360",
+      "copyEqual": true,
+      "reportSha": "dc9f1e40e0bd831f79b434edb109f278d558bedd315638f9000b6a7a86fc057c",
+      "originalSha256": "dc9f1e40e0bd831f79b434edb109f278d558bedd315638f9000b6a7a86fc057c",
+      "copySha256": "dc9f1e40e0bd831f79b434edb109f278d558bedd315638f9000b6a7a86fc057c",
+      "annotationSha256": "4aa57d2cdba1d84e3214de73498f41d8d81907d88863d6581e3d87c4d5fc4dfa",
+      "anchors": 5
+    },
+    {
+      "viewport": "960x600",
+      "copyEqual": true,
+      "reportSha": "8e535f5c7bb5d5d979becf5dbf8114543d86b754935c12fce2d27b56da4ebd4d",
+      "originalSha256": "8e535f5c7bb5d5d979becf5dbf8114543d86b754935c12fce2d27b56da4ebd4d",
+      "copySha256": "8e535f5c7bb5d5d979becf5dbf8114543d86b754935c12fce2d27b56da4ebd4d",
+      "annotationSha256": "4b3d8331ffb7b39b182eebbbdcf6db1986e8ccb922da92dcdbe7540f2c24ec41",
+      "anchors": 5
+    },
+    {
+      "viewport": "1440x900",
+      "copyEqual": true,
+      "reportSha": "72a463a8ed54e4a61f6e06296674a8de60fb58237c9b718d55eeda743e64a3e8",
+      "originalSha256": "72a463a8ed54e4a61f6e06296674a8de60fb58237c9b718d55eeda743e64a3e8",
+      "copySha256": "72a463a8ed54e4a61f6e06296674a8de60fb58237c9b718d55eeda743e64a3e8",
+      "annotationSha256": "5e97ba988aa86549fd8a51726b689be650f56a5b3624fe5335646215374bf99d",
+      "anchors": 5
+    }
+  ],
+  "annotatedFiles": [
+    {
+      "path": "tmp/city-art03-layout-review-20261214-run01/annotated-960x360.png",
+      "sha256": "4aa57d2cdba1d84e3214de73498f41d8d81907d88863d6581e3d87c4d5fc4dfa"
+    },
+    {
+      "path": "tmp/city-art03-layout-review-20261214-run01/annotated-960x600.png",
+      "sha256": "4b3d8331ffb7b39b182eebbbdcf6db1986e8ccb922da92dcdbe7540f2c24ec41"
+    },
+    {
+      "path": "tmp/city-art03-layout-review-20261214-run01/annotated-1440x900.png",
+      "sha256": "5e97ba988aa86549fd8a51726b689be650f56a5b3624fe5335646215374bf99d"
+    }
+  ],
+  "composite": {
+    "path": "tmp/city-art03-layout-review-20261214-run01/CITY-ART-03-layout-review-sheet.png",
+    "sha256": "619ef524db617e013427028a7dffb6ffb7320ad51bdd18bdeab46551d0d95dfd",
+    "dimensions": {
+      "width": 1440,
+      "height": 2076
+    }
+  },
+  "allJsonParsed": true,
+  "productSourceChanged": false,
+  "controlsAndLabelChecks": [
+    {
+      "viewport": "960x360",
+      "zoom": 0.6,
+      "actions": [],
+      "drag": false,
+      "selected": false,
+      "matchedLabels": 5
+    },
+    {
+      "viewport": "960x600",
+      "zoom": 0.95,
+      "actions": [],
+      "drag": false,
+      "selected": false,
+      "matchedLabels": 5
+    },
+    {
+      "viewport": "1440x900",
+      "zoom": 0.95,
+      "actions": [],
+      "drag": false,
+      "selected": false,
+      "matchedLabels": 5
+    }
+  ]
+}

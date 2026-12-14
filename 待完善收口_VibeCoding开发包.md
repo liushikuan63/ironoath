@@ -9815,3 +9815,11 @@ run01 保留 PowerShell 参数解析首红：未引用 `-Dsurefire.failIfNoSpeci
 - 结果：Node v24.19.0，960x360和1440x900两次runtime均exit0；选中主城Lv3/空闲、六项资源、队列0/2、启用升级按钮、8个底栏入口均读回。详情栏与底栏间隔分别16px/24px。每次21个本地fixture请求、11 fallback，其中POST `/alliance/sync` 被fixture拒绝；blocked/failed/page/console错误均0，page/context/browser/preview清理四项true。两张原始全尺寸图已人工复核并验SHA。
 - 证据：合并清单 `tmp/city-art06-current-20261214/evidence.actual.json`；两视口各自 `report.actual.json`、`evidence.actual.json`、`visual-review.actual.json`、PNG与runner/exit位于 `run01-960x360/`、`run02-1440x900/`。本格仅PASS所测current-source两个视口的选中详情/HUD，不代表真实服务/微信，也不关闭全部CITY-ART-06或项目总验收。
 - 边界：realBackend/playerDatabase/wechatNative=NO_RUN；candidate04 REJECTED_VISUAL；p54 102PASS/1FAIL；strict G01/B09 FAIL；runtime 8完整/2PARTIAL/1SKIP/exit2；科研预算0；#2749 exit1/PARTIAL_NOT_ACCEPTED；整体visual/project incomplete。
+
+### #2764 CITY-ART-03 五建筑标注布局评审图（bounded artifact pass）
+- 输入与方法：保留的 Cocos 原图来自 #2760 960x360、#2761 960x600、#2762 1440x900；每张标注严格使用其来源运行报告登记的五个 projected base 坐标。合成页 1440x2076，将三张视口图按原像素尺寸排列；另保存逐视口标注图与整数 3x 最近邻细节裁图。没有重跑 Cocos/浏览器验收门，没有改产品源码。
+- 原图核验：三张原图均与来源报告 SHA256 一致，逐字节副本一致；三张标注图及总览逐一实看。15 个标签/引线点全部对应对应视口的主堡、兵营、仓库、学院、农田登记基座；10 个 960x600/1440x900 细节裁图哈希与尺寸通过脚本核对。检查结果 tmp/city-art03-layout-review-20261214-run01/validation.actual.json。
+- 视觉观察：两套较大视口的五栋基座均可见与地面接触，无明显漂浮缝；屋顶/墙面呈大致一致左上来光观感。该结论仅为截图目视，不替代素材源灯光向量检查。原图未改。
+- 来源限制：三图不是同一构建。960x360 来源 fbed67aa8a43b87d13c78da5dd1dd23e582bf5d2、CityPanelView SHA ab77d069cb493af1bf9e257dc18c40677a0b9997c20cdb5cd6184855ce8214f6；960x600 与1440x900来源 CityPanelView SHA c0f6644a17a61dd4d93379449fcb6a053fbe1fad063473422d95b8d06b9c8a1c。早期360源码差异只涉及后来增加的600高缩放分支/辅助函数和入口复用；360高 0.6 分支不变。不得表述三图来自同一二进制。
+- 交付：tmp/city-art03-layout-review-20261214-run01/CITY-ART-03-layout-review-sheet.png SHA256 619ef524db617e013427028a7dffb6ffb7320ad51bdd18bdeab46551d0d95dfd；证据/人工复核/清单分别在同目录 evidence.actual.json、visual-review.actual.json、annotation-manifest.actual.json。本项仅通过标注评审图交付子条件，不关闭 CITY-ART-03、历史#2756/#2759失败或项目总验收。
+- 边界：candidate04 REJECTED_VISUAL；p54 102PASS/1FAIL；strict G01/B09 FAIL；runtime 8完整/2PARTIAL/1SKIP/exit2；科研预算0；#2749 exit1/PARTIAL_NOT_ACCEPTED；realBackend/playerDatabase/wechatNative=NO_RUN；overall visual/project incomplete.

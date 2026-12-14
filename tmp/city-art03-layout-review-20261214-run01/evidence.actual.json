@@ -1,0 +1,408 @@
+{
+  "task": "#2764 CITY-ART-03 annotated layout review deliverable",
+  "writerThread": "01a267e7-3609-79f1-bc30-9f79fc27f216",
+  "headAtReview": "5a1cf0d9362391d129152a9b25ac6ce0846f45f1",
+  "branch": "codex/actionable-main-20261205",
+  "spec": "art-src/内城场景美术_VibeCoding规格.md:185",
+  "annotationManifest": "tmp/city-art03-layout-review-20261214-run01/annotation-manifest.actual.json",
+  "reviewSheet": {
+    "path": "tmp/city-art03-layout-review-20261214-run01/CITY-ART-03-layout-review-sheet.png",
+    "sha256": "619ef524db617e013427028a7dffb6ffb7320ad51bdd18bdeab46551d0d95dfd",
+    "dimensions": {
+      "width": 1440,
+      "height": 2076,
+      "bytes": 5305102
+    },
+    "nativePixelsPreserved": true
+  },
+  "sourceScreenshots": [
+    {
+      "viewport": "960x360",
+      "sourceReport": "tmp/city-art03-minzoom-20261214-run21-default-runtime/report.actual.json",
+      "originalPath": "tmp/city-art03-minzoom-20261214-run21-default-runtime/city-art03-default-overview-960x360.png",
+      "sha256": "dc9f1e40e0bd831f79b434edb109f278d558bedd315638f9000b6a7a86fc057c",
+      "dimensions": {
+        "width": 960,
+        "height": 360,
+        "bytes": 499160
+      },
+      "sourceHead": "fbed67aa8a43b87d13c78da5dd1dd23e582bf5d2",
+      "cityPanelViewSha256": "ab77d069cb493af1bf9e257dc18c40677a0b9997c20cdb5cd6184855ce8214f6",
+      "zoom": 0.6,
+      "byteCopyEqual": true,
+      "annotatedPath": "tmp/city-art03-layout-review-20261214-run01/annotated-960x360.png",
+      "annotatedSha256": "4aa57d2cdba1d84e3214de73498f41d8d81907d88863d6581e3d87c4d5fc4dfa",
+      "registeredAnchors": [
+        {
+          "configId": "main_city",
+          "gridX": 3,
+          "gridY": 3,
+          "found": true,
+          "layoutScale": 0.96,
+          "screenX": 477.12,
+          "screenY": 143.52000000000004
+        },
+        {
+          "configId": "barracks",
+          "gridX": 0,
+          "gridY": 2,
+          "found": true,
+          "layoutScale": 0.96,
+          "screenX": 364.8,
+          "screenY": 229.92000000000002
+        },
+        {
+          "configId": "warehouse",
+          "gridX": 4,
+          "gridY": 0,
+          "found": true,
+          "layoutScale": 0.96,
+          "screenX": 635.52,
+          "screenY": 126.24000000000004
+        },
+        {
+          "configId": "academy",
+          "gridX": 3,
+          "gridY": 1,
+          "found": true,
+          "layoutScale": 0.96,
+          "screenX": 664.3199999999999,
+          "screenY": 258.72
+        },
+        {
+          "configId": "farm",
+          "gridX": 0,
+          "gridY": 5,
+          "found": true,
+          "layoutScale": 0.96,
+          "screenX": 278.4,
+          "screenY": 293.28
+        }
+      ]
+    },
+    {
+      "viewport": "960x600",
+      "sourceReport": "tmp/city-art03-960x600-20261214-run46-runtime/report.actual.json",
+      "originalPath": "tmp/city-art03-960x600-20261214-run46-runtime/city-art03-default-overview-960x600.png",
+      "sha256": "8e535f5c7bb5d5d979becf5dbf8114543d86b754935c12fce2d27b56da4ebd4d",
+      "dimensions": {
+        "width": 960,
+        "height": 600,
+        "bytes": 1170934
+      },
+      "sourceHead": "e78d50154778bdd5ed0385243683cb3bd202c7ba",
+      "cityPanelViewSha256": "c0f6644a17a61dd4d93379449fcb6a053fbe1fad063473422d95b8d06b9c8a1c",
+      "zoom": 0.95,
+      "byteCopyEqual": true,
+      "annotatedPath": "tmp/city-art03-layout-review-20261214-run01/annotated-960x600.png",
+      "annotatedSha256": "4b3d8331ffb7b39b182eebbbdcf6db1986e8ccb922da92dcdbe7540f2c24ec41",
+      "registeredAnchors": [
+        {
+          "configId": "main_city",
+          "gridX": 3,
+          "gridY": 3,
+          "found": true,
+          "layoutScale": 0.96,
+          "screenX": 475.44,
+          "screenY": 265.23999999999995
+        },
+        {
+          "configId": "barracks",
+          "gridX": 0,
+          "gridY": 2,
+          "found": true,
+          "layoutScale": 0.96,
+          "screenX": 297.6,
+          "screenY": 402.03999999999996
+        },
+        {
+          "configId": "warehouse",
+          "gridX": 4,
+          "gridY": 0,
+          "found": true,
+          "layoutScale": 0.96,
+          "screenX": 726.24,
+          "screenY": 237.87999999999994
+        },
+        {
+          "configId": "academy",
+          "gridX": 3,
+          "gridY": 1,
+          "found": true,
+          "layoutScale": 0.96,
+          "screenX": 771.8399999999999,
+          "screenY": 447.63999999999993
+        },
+        {
+          "configId": "farm",
+          "gridX": 0,
+          "gridY": 5,
+          "found": true,
+          "layoutScale": 0.96,
+          "screenX": 160.8,
+          "screenY": 502.3599999999999
+        }
+      ]
+    },
+    {
+      "viewport": "1440x900",
+      "sourceReport": "tmp/city-art03-1440x900-20261214-run03-runtime/report.actual.json",
+      "originalPath": "tmp/city-art03-1440x900-20261214-run03-runtime/city-art03-default-overview-1440x900.png",
+      "sha256": "72a463a8ed54e4a61f6e06296674a8de60fb58237c9b718d55eeda743e64a3e8",
+      "dimensions": {
+        "width": 1440,
+        "height": 900,
+        "bytes": 2441210
+      },
+      "sourceHead": "613e57e1c6c2d22b210ef762bef531d63e237f7b",
+      "cityPanelViewSha256": "c0f6644a17a61dd4d93379449fcb6a053fbe1fad063473422d95b8d06b9c8a1c",
+      "zoom": 0.95,
+      "byteCopyEqual": true,
+      "annotatedPath": "tmp/city-art03-layout-review-20261214-run01/annotated-1440x900.png",
+      "annotatedSha256": "5e97ba988aa86549fd8a51726b689be650f56a5b3624fe5335646215374bf99d",
+      "registeredAnchors": [
+        {
+          "configId": "main_city",
+          "gridX": 3,
+          "gridY": 3,
+          "found": true,
+          "layoutScale": 0.96,
+          "screenX": 713.16,
+          "screenY": 397.8599999999999
+        },
+        {
+          "configId": "barracks",
+          "gridX": 0,
+          "gridY": 2,
+          "found": true,
+          "layoutScale": 0.96,
+          "screenX": 446.40000000000003,
+          "screenY": 603.06
+        },
+        {
+          "configId": "warehouse",
+          "gridX": 4,
+          "gridY": 0,
+          "found": true,
+          "layoutScale": 0.96,
+          "screenX": 1089.36,
+          "screenY": 356.81999999999994
+        },
+        {
+          "configId": "academy",
+          "gridX": 3,
+          "gridY": 1,
+          "found": true,
+          "layoutScale": 0.96,
+          "screenX": 1157.76,
+          "screenY": 671.4599999999999
+        },
+        {
+          "configId": "farm",
+          "gridX": 0,
+          "gridY": 5,
+          "found": true,
+          "layoutScale": 0.96,
+          "screenX": 241.2,
+          "screenY": 753.54
+        }
+      ]
+    }
+  ],
+  "manualDetailReview": {
+    "method": "Viewed each full original viewport and each annotated viewport at full resolution, then made integer 3x nearest-neighbor crops from the original 960x600 and 1440x900 screenshots.",
+    "crops": [
+      {
+        "name": "main-city",
+        "path": "tmp/city-art03-layout-review-20261214-run01/detail-crops/main-city-scale3.png",
+        "sourceViewport": "1440x900",
+        "sourceRect": [
+          590,
+          180,
+          825,
+          445
+        ],
+        "scale": 3,
+        "sha256": "8ed3c42f5fa500e09b0b3fe65e89952bd27cd0478ddb4b5e6bd5462c2812a43f",
+        "dimensions": {
+          "width": 705,
+          "height": 795,
+          "bytes": 205889
+        }
+      },
+      {
+        "name": "barracks",
+        "path": "tmp/city-art03-layout-review-20261214-run01/detail-crops/barracks-scale3.png",
+        "sourceViewport": "1440x900",
+        "sourceRect": [
+          355,
+          490,
+          535,
+          650
+        ],
+        "scale": 3,
+        "sha256": "533bd4169b98324e981caaa85ff7132c5f874eb6cd5fc495a588bbd6360b891f",
+        "dimensions": {
+          "width": 540,
+          "height": 480,
+          "bytes": 88989
+        }
+      },
+      {
+        "name": "warehouse",
+        "path": "tmp/city-art03-layout-review-20261214-run01/detail-crops/warehouse-scale3.png",
+        "sourceViewport": "1440x900",
+        "sourceRect": [
+          1010,
+          250,
+          1200,
+          400
+        ],
+        "scale": 3,
+        "sha256": "561955c076ccbba683272360bff12f788a1efaa7918e1dccfb5af300ce8a9d40",
+        "dimensions": {
+          "width": 570,
+          "height": 450,
+          "bytes": 89960
+        }
+      },
+      {
+        "name": "academy",
+        "path": "tmp/city-art03-layout-review-20261214-run01/detail-crops/academy-scale3.png",
+        "sourceViewport": "1440x900",
+        "sourceRect": [
+          1070,
+          555,
+          1260,
+          735
+        ],
+        "scale": 3,
+        "sha256": "6993cb8a294884b1c640ab736c0ed3cac7cc122d88543bb84728528947b6f996",
+        "dimensions": {
+          "width": 570,
+          "height": 540,
+          "bytes": 109294
+        }
+      },
+      {
+        "name": "farm",
+        "path": "tmp/city-art03-layout-review-20261214-run01/detail-crops/farm-scale3.png",
+        "sourceViewport": "1440x900",
+        "sourceRect": [
+          150,
+          670,
+          335,
+          820
+        ],
+        "scale": 3,
+        "sha256": "0c1684e918a208b9babec76ebd92477a65b94f54f493716405b58694da746c1f",
+        "dimensions": {
+          "width": 555,
+          "height": 450,
+          "bytes": 91017
+        }
+      },
+      {
+        "name": "main-city",
+        "path": "tmp/city-art03-layout-review-20261214-run01/detail-crops-960x600/main-city-scale3.png",
+        "sourceViewport": "960x600",
+        "sourceRect": [
+          385,
+          110,
+          575,
+          325
+        ],
+        "scale": 3,
+        "sha256": "c7412a39fcfbee716bfa9423e2099aa07f2c8f3f9113dff90a482504b5931d70",
+        "dimensions": {
+          "width": 570,
+          "height": 645,
+          "bytes": 143583
+        }
+      },
+      {
+        "name": "barracks",
+        "path": "tmp/city-art03-layout-review-20261214-run01/detail-crops-960x600/barracks-scale3.png",
+        "sourceViewport": "960x600",
+        "sourceRect": [
+          225,
+          315,
+          380,
+          450
+        ],
+        "scale": 3,
+        "sha256": "0c73f857cec7d3a313f8d942ebab52a479991f6568c63f77899a45fb4deb56c2",
+        "dimensions": {
+          "width": 465,
+          "height": 405,
+          "bytes": 70547
+        }
+      },
+      {
+        "name": "warehouse",
+        "path": "tmp/city-art03-layout-review-20261214-run01/detail-crops-960x600/warehouse-scale3.png",
+        "sourceViewport": "960x600",
+        "sourceRect": [
+          655,
+          165,
+          810,
+          300
+        ],
+        "scale": 3,
+        "sha256": "0ebb955453196eb27304e516adf71d5fb34dfa09973d8d7fb2020bd605c36bc1",
+        "dimensions": {
+          "width": 465,
+          "height": 405,
+          "bytes": 71743
+        }
+      },
+      {
+        "name": "academy",
+        "path": "tmp/city-art03-layout-review-20261214-run01/detail-crops-960x600/academy-scale3.png",
+        "sourceViewport": "960x600",
+        "sourceRect": [
+          690,
+          375,
+          855,
+          505
+        ],
+        "scale": 3,
+        "sha256": "66045636d222efe712c6cdf935b6b9687d35b1ae8e29e65241e65aaef216c9c3",
+        "dimensions": {
+          "width": 495,
+          "height": 390,
+          "bytes": 73940
+        }
+      },
+      {
+        "name": "farm",
+        "path": "tmp/city-art03-layout-review-20261214-run01/detail-crops-960x600/farm-scale3.png",
+        "sourceViewport": "960x600",
+        "sourceRect": [
+          90,
+          430,
+          245,
+          555
+        ],
+        "scale": 3,
+        "sha256": "370d770888f20bc51bf78a3d7430b0d4aa2e565849867c1d25932fe66e98e9d0",
+        "dimensions": {
+          "width": 465,
+          "height": 375,
+          "bytes": 65467
+        }
+      }
+    ],
+    "baseContact": "Across both final-source screenshots, all five crops show visible structure-to-terrain contact; no clear floating gaps were observed.",
+    "lightDirection": "Roof and wall shading gives a broadly consistent upper-left light impression across inspected screenshots. This is a visual impression only, not asset-source/light-vector validation.",
+    "annotationCheck": "Each label and leader point corresponds to the registered building-base screen coordinate in that viewport’s browser report."
+  },
+  "sourceCaveat": "Viewport screenshots are from three recorded Cocos runs, not one identical bundle. The 960x360 image was built with CityPanelView SHA AB77D069CB493AF1BF9E257DC18C40677A0B9997C20CDB5CD6184855CE8214F6; comparing that complete source file to final SHA C0F6644A17A61DD4D93379449FCB6A053FBE1FAD063473422D95B8D06B9C8A1C shows the only changes are the later 960x600 adaptive zoom helper/threshold and its initial/return callers. The <=360 default zoom branch remains 0.6 and unchanged. The 960x600 and 1440x900 captures use the final CityPanelView SHA. Each original report records the unadjusted view in controls.before.zoom and controls.after.zoom. No zoom, drag or selection occurred.",
+  "productSourceChanged": false,
+  "sourceImagesUnchanged": true,
+  "realBackend": "NO_RUN",
+  "playerDatabase": "NO_RUN",
+  "wechatNative": "NO_RUN",
+  "overallCityArt03": "INCOMPLETE",
+  "projectAcceptance": "INCOMPLETE"
+}
