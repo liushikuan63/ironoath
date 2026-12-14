@@ -1,0 +1,86 @@
+{
+  "task": "#2761 CITY-ART-03 960x600 untouched default-view review",
+  "sourceHead": "e78d50154778bdd5ed0385243683cb3bd202c7ba",
+  "baseHead": "e78d50154778bdd5ed0385243683cb3bd202c7ba",
+  "sourceAudit": null,
+  "build": {
+    "wrapperExitCode": 0,
+    "cocosRawExitCode": 36,
+    "missingOrInvalidCount": 0,
+    "profilerDisabled": true,
+    "indexSha256": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+    "applicationSha256": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2"
+  },
+  "viewport": {
+    "width": 960,
+    "height": 600,
+    "deviceScaleFactor": 1
+  },
+  "fixture": {
+    "id": "city-art03-960x600-fixture",
+    "realBackendReached": false,
+    "anchors": [
+      {
+        "configId": "main_city",
+        "gridX": 3,
+        "gridY": 3
+      },
+      {
+        "configId": "barracks",
+        "gridX": 0,
+        "gridY": 2
+      },
+      {
+        "configId": "warehouse",
+        "gridX": 4,
+        "gridY": 0
+      },
+      {
+        "configId": "academy",
+        "gridX": 3,
+        "gridY": 1
+      },
+      {
+        "configId": "farm",
+        "gridX": 0,
+        "gridY": 5
+      }
+    ]
+  },
+  "controls": {
+    "before": null,
+    "zoomActions": [],
+    "after": null,
+    "dragPerformed": false,
+    "buildingSelected": false
+  },
+  "projectedAnchors": null,
+  "requests": [],
+  "fallbacks": [],
+  "deniedWrites": [],
+  "blocked": [],
+  "failed": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "screenshot": null,
+  "cleanup": {
+    "pageClosed": false,
+    "contextClosed": false,
+    "browserClosed": false,
+    "previewClosed": false
+  },
+  "error": {
+    "name": "AssertionError",
+    "message": "isolated worktree must differ in exactly the reviewed CityPanelView source\n+ actual - expected\n\n+ []\n- [\n-   'client/assets/scripts/scene/CityPanelView.ts'\n- ]\n",
+    "stack": "AssertionError [ERR_ASSERTION]: isolated worktree must differ in exactly the reviewed CityPanelView source\n+ actual - expected\n\n+ []\n- [\n-   'client/assets/scripts/scene/CityPanelView.ts'\n- ]\n\n    at file:///D:/tmp/ironoath-release-20261205/tmp/city-art03-960x600-20261214-run26-runtime/verify-city-art03-960x600-default.mjs:144:10\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)"
+  },
+  "exit": 1,
+  "finishedAtUtc": "2026-12-14T02:12:34.302Z",
+  "boundaries": {
+    "localFixtureOnly": true,
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN",
+    "complete": false
+  }
+}

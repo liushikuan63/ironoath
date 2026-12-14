@@ -1,0 +1,25 @@
+{
+  "task": "#2761 CITY-ART-03 960x600 untouched default-open camera",
+  "reviewedOriginal": "tmp/city-art03-960x600-20261214-run46-runtime/city-art03-default-overview-960x600.png",
+  "sha256": "8E535F5C7BB5D5D979BECF5DBF8114543D86B754935C12FCE2D27B56DA4EBD4D",
+  "viewport": "960x600",
+  "initialCamera": { "zoom": 0.95, "zoomActions": 0, "dragPerformed": false, "buildingSelected": false },
+  "registeredBuildings": [
+    { "configId": "main_city", "grid": [3, 3], "baseScreen": [475.44, 265.24], "silhouette": "identifiable", "nameplate": "visible" },
+    { "configId": "barracks", "grid": [0, 2], "baseScreen": [297.6, 402.04], "silhouette": "identifiable", "nameplate": "visible" },
+    { "configId": "warehouse", "grid": [4, 0], "baseScreen": [726.24, 237.88], "silhouette": "identifiable", "nameplate": "visible" },
+    { "configId": "academy", "grid": [3, 1], "baseScreen": [771.84, 447.64], "silhouette": "identifiable", "nameplate": "visible" },
+    { "configId": "farm", "grid": [0, 5], "baseScreen": [160.8, 502.36], "silhouette": "identifiable", "nameplate": "visible with about 38px clearance above bottom navigation" }
+  ],
+  "fixedUi": {
+    "resourcePlate": "visible and readable at the top left",
+    "queueAndTopActions": "visible across the top",
+    "resourceTeachingButton": "visible at the upper right",
+    "zoomControls": "visible at the lower right",
+    "bottomNavigation": "visible across the bottom",
+    "occlusion": "no registered building label is hidden by the bottom navigation; the farm label is closest"
+  },
+  "scene": { "darkSideMargins": "about 24px on each side", "crop": "no registered building is cropped", "composition": "all five registered buildings occupy one frame at a larger scale than the 0.9 candidate" },
+  "verdict": "PASS for this bounded 960x600 default-open viewport only; full CITY-ART-03 and overall visual acceptance remain incomplete",
+  "reviewMethod": "Manual review of the original Cocos Chromium PNG; no resized or cropped image used for the verdict."
+}

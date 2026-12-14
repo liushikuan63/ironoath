@@ -1,0 +1,8 @@
+{
+  "reviewedOriginal": "tmp/city-art03-960x600-20261214-run42-runtime/city-art03-default-overview-960x600.png",
+  "sha256": "dfa56a4d0fcf9cd4c255df676b6c0c47a1cae8210a82058cc81fd0e84d4fc431",
+  "viewport": "960x600",
+  "defaultZoom": 0.9,
+  "review": "All five structures and labels are readable with bottom clearance, but the side backing margins are about 48px and the composition is smaller than the final 0.95 candidate.",
+  "verdict": "LEGIBILITY_PASS with framing tradeoff; superseded by 0.95"
+}

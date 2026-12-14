@@ -1,0 +1,3 @@
+Run27 correction: the Web artifact and source worktree are both at exact commit e78d50154778bdd5ed0385243683cb3bd202c7ba.
+Therefore sourceAudit must expect zero changed tracked source files, and primary/isolated CityPanelView SHA256 values must still match.
+Runtime command and 960x600 initial-view assertions otherwise match #2761 run26. Preserve run26 pre-browser harness failure.

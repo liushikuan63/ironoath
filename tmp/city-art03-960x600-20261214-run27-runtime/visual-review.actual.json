@@ -1,0 +1,15 @@
+{
+  "task": "#2761 baseline observation at exact source commit e78d50154778bdd5ed0385243683cb3bd202c7ba",
+  "reviewedOriginal": "tmp/city-art03-960x600-20261214-run27-runtime/city-art03-default-overview-960x600.png",
+  "viewport": "960x600",
+  "camera": "untouched initial default, zoom1.5",
+  "review": {
+    "mainKeep": "identifiable",
+    "warehouse": "identifiable",
+    "barracks": "outside the useful scene view",
+    "academy": "outside the useful scene view",
+    "farm": "outside the useful scene view",
+    "verdict": "FAIL: the five-building actual-viewport contract is not met at baseline"
+  },
+  "note": "The run27 verifier later returned exit1 because its reporter referenced the obsolete 960x360 screenshot path. The original 960x600 image and browser report are retained; this harness exit does not change the manual visual finding."
+}

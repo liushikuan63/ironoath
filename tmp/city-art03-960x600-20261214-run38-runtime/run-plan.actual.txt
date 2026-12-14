@@ -1,0 +1,1 @@
+Run38: preserve prior run33/34 stale-harness failures and run35 0.6 screenshot. Fresh build run37 contains only tested CityPanelView source at zoom1.0 for heights 361..600 and 0.6 at <=360. Assert source SHA A9F8525019F05C9AD4E3BDDEE049D799DE847578FF9E39E23459E947FE3F27C6, viewport default zoom1.0, no interactions; capture original 960x600 PNG.

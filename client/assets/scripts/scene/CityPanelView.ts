@@ -202,11 +202,18 @@ const CORNER_KEY_WIDTH = 132
 const CITY_ZOOM_MIN = 0.6
 const CITY_ZOOM_MAX = 2.4
 const CITY_ZOOM_DEFAULT = 1.5
+const CITY_ZOOM_MID_VIEW = 0.95
 const CITY_ZOOM_STEP = 0.3
 const ZOOM_BUTTON_WIDTH = 40
 const ZOOM_BUTTON_HEIGHT = 34
 
 type RowAction = 'build' | 'upgrade' | 'speedAd' | 'speedGold' | 'collect' | 'pause' | 'resume' | 'cancel'
+
+function defaultCityZoom(height: number): number {
+  if (height <= 360) return CITY_ZOOM_MIN
+  if (height <= 600) return CITY_ZOOM_MID_VIEW
+  return CITY_ZOOM_DEFAULT
+}
 
 interface HudBounds {
   left: number
@@ -501,7 +508,7 @@ export class CityPanelView extends Component {
     this.contentWidth = width
     this.contentHeight = height
     if (!this.viewAdjusted) {
-      this.zoom = height <= 360 ? CITY_ZOOM_MIN : CITY_ZOOM_DEFAULT
+      this.zoom = defaultCityZoom(height)
       this.focusX = 0
       this.focusY = 0
     }
@@ -833,7 +840,7 @@ export class CityPanelView extends Component {
   }
 
   private defaultCameraZoom(): number {
-    return this.contentHeight <= 360 ? CITY_ZOOM_MIN : CITY_ZOOM_DEFAULT
+    return defaultCityZoom(this.contentHeight)
   }
 
   private setFocus(x: number, y: number): void {

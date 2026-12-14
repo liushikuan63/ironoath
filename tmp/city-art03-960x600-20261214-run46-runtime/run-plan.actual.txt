@@ -1,0 +1,1 @@
+Run46 final 960x600 source-headless and original PNG check. Build run45 at e78d5015 with only CityPanelView.ts SHA C0F6644A17A61DD4D93379449FCB6A053FBE1FAD063473422D95B8D06B9C8A1C. Verify untouched initial camera zoom0.95, five registered anchors, local-only APIs, no errors, cleanup, then inspect original image for legibility/overlap and margins.

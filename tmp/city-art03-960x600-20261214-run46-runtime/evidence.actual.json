@@ -1,0 +1,112 @@
+{
+  "task": "#2761 CITY-ART-03 960x600 untouched default-view verification",
+  "source": {
+    "baseHead": "e78d50154778bdd5ed0385243683cb3bd202c7ba",
+    "isolatedWorktreeHead": "e78d50154778bdd5ed0385243683cb3bd202c7ba",
+    "overlay": "client/assets/scripts/scene/CityPanelView.ts",
+    "overlaySha256": "C0F6644A17A61DD4D93379449FCB6A053FBE1FAD063473422D95B8D06B9C8A1C",
+    "productionTest": "client/tests/CityPanelViewBuildEntry.test.ts",
+    "productionTestChange": "960x600 default camera zoom and registered-base HUD/navigation clearance; return-to-main default zoom expectation"
+  },
+  "contract": {
+    "spec": "art-src/内城场景美术_VibeCoding规格.md:185",
+    "registeredAnchors": [
+      { "configId": "main_city", "gridX": 3, "gridY": 3, "screenX": 475.44, "screenY": 265.24 },
+      { "configId": "barracks", "gridX": 0, "gridY": 2, "screenX": 297.6, "screenY": 402.04 },
+      { "configId": "warehouse", "gridX": 4, "gridY": 0, "screenX": 726.24, "screenY": 237.88 },
+      { "configId": "academy", "gridX": 3, "gridY": 1, "screenX": 771.84, "screenY": 447.64 },
+      { "configId": "farm", "gridX": 0, "gridY": 5, "screenX": 160.8, "screenY": 502.36 }
+    ],
+    "cameraInput": "none; initial zoom remained 0.95, selectedId null, no drag or selection"
+  },
+  "red": {
+    "baselineSource": "exact commit e78d50154778bdd5ed0385243683cb3bd202c7ba",
+    "baselineImage": "tmp/city-art03-960x600-20261214-run27-runtime/city-art03-default-overview-960x600.png",
+    "baselineRuntimeExit": 1,
+    "baselineVisual": "At zoom 1.5 only main keep and warehouse were reliably identifiable; barracks, academy and farm lay outside the viewport. The nonzero status was also affected by a stale 360p screenshot-path field in the reporter; run27 JSON records browser cleanup and geometry.",
+    "regression": "client/tests/CityPanelViewBuildEntry.test.ts #2761; run39 compile exit 0, focused RED exit 1 against default zoom 1.0; later run43 RED exit 1 against reviewed 0.9 candidate while requiring 0.95. Both RED outcomes are preserved with logs and exit codes.",
+    "rejectedCandidates": [
+      "zoom 0.6: all five fit but scene scale was too small (run35 original image)",
+      "zoom 1.0: improved size, but farm label was pressed against/obscured by bottom navigation (run38 original image)",
+      "zoom 0.9: visually legible with extra bottom clearance, but left/right dark backing margins were about 48px (run42 original image)"
+    ]
+  },
+  "fix": {
+    "file": "client/assets/scripts/scene/CityPanelView.ts",
+    "policy": "Keep minimum zoom 0.6; choose initial/default zoom 0.6 at height <=360, 0.95 at height <=600, otherwise 1.5. Reuse the same policy on return-to-main. No service grid coordinates or registered anchors changed.",
+    "why": "At 0.95, all five registered bases remain within the scene with adequate separation above bottom navigation, while reducing the dark side margins seen at 0.9."
+  },
+  "verification": {
+    "redTest": { "directory": "tmp/city-art03-960x600-20261214-run43-red", "compileExit": 0, "testExit": 1 },
+    "greenTests": {
+      "directory": "tmp/city-art03-960x600-20261214-run44-tests",
+      "command": "node node_modules/typescript/bin/tsc -p tsconfig.test.json --outDir ../tmp/city-art03-960x600-20261214-run44-tests/build-test; node --test ../tmp/city-art03-960x600-20261214-run44-tests/build-test/tests/CityPanelViewBuildEntry.test.js; npm run typecheck",
+      "compileExit": 0,
+      "cityPanelTests": { "exit": 0, "passed": 75, "failed": 0, "skipped": 0 },
+      "typecheckExit": 0
+    },
+    "isolatedBuild": {
+      "directory": "tmp/city-art03-960x600-20261214-run45-build",
+      "command": "C:\\Program Files\\Git\\bin\\bash.exe scripts/build-webmobile.sh",
+      "wrapperExit": 0,
+      "cocosRawExit": 36,
+      "missingOrInvalid": 0,
+      "profilerDisabled": true,
+      "indexHtmlSha256": "6AAF5A4EB7F3F2849E9247C102B8D1216618A8631CD9CBA023ECFE9DB75701CC",
+      "applicationSha256": "359F85DD922E2568AA991AF95A5C356A0102042C8918252987BFBD37F2153EB2"
+    },
+    "browser": {
+      "directory": "tmp/city-art03-960x600-20261214-run46-runtime",
+      "nodeVersion": "v24.19.0",
+      "syntaxExit": 0,
+      "runtimeExit": 0,
+      "viewport": "960x600",
+      "requests": 21,
+      "fixtureFallbackRoutes": 10,
+      "deniedWrites": 0,
+      "blockedRequests": 0,
+      "failedRequests": 0,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "cleanup": { "pageClosed": true, "contextClosed": true, "browserClosed": true, "previewClosed": true },
+      "screenshot": {
+        "path": "tmp/city-art03-960x600-20261214-run46-runtime/city-art03-default-overview-960x600.png",
+        "bytes": 1170934,
+        "sha256": "8E535F5C7BB5D5D979BECF5DBF8114543D86B754935C12FCE2D27B56DA4EBD4D"
+      },
+      "bundle": "local isolated in-memory HTTP/WS fixture only; no real backend, player database or native client"
+    },
+    "manualVisualReview": "PASS for the bounded 960x600 default-open view: all five registered building silhouettes and labels are distinguishable; resource HUD, queue, zoom controls and bottom navigation remain visible; farm nameplate clears the bottom navigation; 24px dark backing margins remain at the scene sides.",
+    "failedHarnessAttempts": [
+      "run26: source-diff assertion still expected an overlay although build and source tree were both exact e78d5015; failure occurred before browser startup.",
+      "run27: browser capture succeeded and cleaned up, but reporter read the obsolete 960x360 filename and returned exit 1; original 960x600 screenshot retained.",
+      "run33: verifier still expected zoom 1.5 after the adaptive 0.6 source change; no screenshot was produced.",
+      "run34: screenshot was captured at zoom 0.6 but final report verdict still expected 1.5; exit 1, preserved.",
+      "run35: corrected 0.6 runtime exit 0; image was legible geometrically but scene appeared too small.",
+      "run38: corrected 1.0 runtime exit 0; manual review found farm/nameplate crowded at the bottom navigation.",
+      "run42: corrected 0.9 runtime exit 0; manual review passed readability but showed wider dark side margins."
+    ]
+  },
+  "boundaries": {
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN",
+    "candidate04": "REJECTED_VISUAL",
+    "p54": "102PASS/1FAIL",
+    "strictG01B09": "FAIL",
+    "runtime": "8 complete / 2 PARTIAL / 1 SKIP / exit2",
+    "researchBudget": 0,
+    "2749": "exit1/PARTIAL_NOT_ACCEPTED",
+    "overallVisualAndProject": "INCOMPLETE"
+  },
+  "closeoutValidation": {
+    "node scripts/check-checklist-table.js 收口清单.md": 0,
+    "node scripts/check-checklist-append-only.js 收口清单.md": 0,
+    "appendOnlyPriorNonemptyLinesRetained": 5934,
+    "node scripts/check-new-table-rows.js 收口清单.md 待完善收口_VibeCoding开发包.md .qoder-work-queue.md tmp/handoff-after04/HANDOFF.md": 0,
+    "node --test scripts/check-new-table-rows.test.mjs": { "exit": 0, "passed": 10, "failed": 0, "skipped": 0 },
+    "git diff --check": 0,
+    "jsonParseAndScreenshotSha256Match": true
+  },
+  "finishedAtUtc": "2026-12-14T04:51:05.041Z"
+}

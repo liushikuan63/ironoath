@@ -1,0 +1,8 @@
+{
+  "reviewedOriginal": "tmp/city-art03-960x600-20261214-run35-runtime/city-art03-default-overview-960x600.png",
+  "sha256": "973c6514b7c1a21325e33702d12213f4af4b7badac15f6206e00918dc2530747",
+  "viewport": "960x600",
+  "defaultZoom": 0.6,
+  "review": "All five registered anchors fit geometrically, but the scene and building sprites are too small for the intended actual-view readability; rejected as final framing.",
+  "verdict": "FAIL for target legibility; retained as a bounded candidate iteration"
+}

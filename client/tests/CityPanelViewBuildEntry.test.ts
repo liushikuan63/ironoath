@@ -312,6 +312,20 @@ test('#2760 960×360 minimum zoom frames all five registered building bases abov
     `registered building bases must fall between the fixed resource HUD and bottom navigation: ${JSON.stringify(projected)}`)
 })
 
+test('#2761 960×600 untouched default camera keeps all five registered building bases inside the HUD-safe scene', () => {
+  const height = 600
+  const view = { getVisibleSize: () => ({ width: 960, height }) }
+  const city = setupPainter(height, undefined, undefined, true, view, true, true, true) as unknown as TerrainCity
+  assert.equal(city.zoom, 0.95, 'the 960×600 initial overview must maximize readable terrain while preserving bottom clearance')
+  const configSlots = [[3, 3], [0, 2], [4, 0], [3, 1], [0, 5]] as const
+  const projected = configSlots.map(([gridX, gridY]) => {
+    const plate = city.sceneLayout.plates.find(item => item.gridX === gridX && item.gridY === gridY)!
+    return { gridX, gridY, screenY: height / 2 - plate.y * city.zoom - city.stage.position.y }
+  })
+  assert.ok(projected.every(item => item.screenY >= 98 && item.screenY <= 500),
+    `registered bases must clear the fixed resource HUD and leave sprite/nameplate room above navigation: ${JSON.stringify(projected)}`)
+})
+
 interface WiredGuide {
   node: Node; bubble: Node; layoutKey: string
   cityObstacleNodes: (() => readonly Node[]) | null
@@ -2073,7 +2087,7 @@ test('资源板显式收展保留服务端文本，刷新不重新展开，按�
 
 test('回主堡防御性处理器关闭建造选择器并恢复默认焦点，主动拖缩后刷新保留焦点', () => {
   const { city: defaultCity } = setup()
-  defaultCity.viewAdjusted = false
+  defaultCity.viewAdjusted = false; defaultCity.zoom = 0.95; defaultCity.focusX = 0; defaultCity.focusY = 0
   defaultCity.render()
   const defaultFocus = { x: defaultCity.focusX, y: defaultCity.focusY }
   assert.notDeepEqual(defaultFocus, { x: 100, y: -40 }, '参考默认焦点必须与本例拖动焦点不同')
@@ -2094,7 +2108,7 @@ test('回主堡防御性处理器关闭建造选择器并恢复默认焦点，�
   assert.equal(city.buildPicker.active, false)
   assert.equal(city.buildMode, false)
   assert.equal(city.selectedId, 'bld_main_city')
-  assert.equal(city.zoom, 1.5)
+  assert.equal(city.zoom, 0.95)
   assert.equal(city.focusX, defaultFocus.x, '回主堡应恢复同输入的默认横向焦点')
   assert.equal(city.focusY, defaultFocus.y, '回主堡应恢复同输入的默认纵向焦点')
   assert.equal(city.viewAdjusted, false)

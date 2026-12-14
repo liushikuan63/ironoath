@@ -9795,3 +9795,11 @@ run01 保留 PowerShell 参数解析首红：未引用 `-Dsurefire.failIfNoSpeci
 - 图像：`tmp/city-art03-minzoom-20261214-run21-default-runtime/city-art03-default-overview-960x360.png` SHA256 `dc9f1e40e0bd831f79b434edb109f278d558bedd315638f9000b6a7a86fc057c`。人工检查五栋均在 HUD 与底栏间；农田体量小但图像和铭牌未被底栏遮挡。仅 960x360 默认构图子条件通过；CITY-ART-03 其余视口及整体合同未通过。
 - 证据：同目录 `evidence.actual.json`、`visual-review.actual.json`、`report.actual.json`、runner、exit code、verifier；isolated build 在 `tmp/city-art03-minzoom-20261214-run20-build/`；测试在 `tmp/city-art03-minzoom-20261214-run19-final-tests/`。
 - 边界：realBackend/playerDatabase/wechatNative=NO_RUN；candidate04 REJECTED_VISUAL；p54 102PASS/1FAIL；strict G01/B09 FAIL；runtime 8完整/2PARTIAL/1SKIP/exit2；科研预算0；#2749 exit1/PARTIAL_NOT_ACCEPTED；整体 visual/project incomplete。下一项 #2761 为当前源码 960x600 默认视口截图与五建筑遮挡复核。
+### #2761 CITY-ART-03 960x600 default-open overview
+
+- 合同：`art-src/内城场景美术_VibeCoding规格.md:185` 要求主堡、兵营、仓库、学院、农田在实际视口可辨。#2756 960x600 旧首屏基线只有主堡/仓库清晰；#2761 以精确基线 e78d50154778bdd5ed0385243683cb3bd202c7ba 重采并补适配。
+- RED/修复：run28 在原默认 zoom1.5 下编译0、回归1；run39 证明zoom1.0仍贴底栏；run43 证明zoom0.9而非0.95满足不了更大可视构图目标。`CityPanelView.ts` 按初始高度设默认zoom：<=360为0.6，<=600为0.95，其余1.5；回主堡采用同一规则，未改注册锚点或服务格位。
+- 测试：run44 TypeScript测试编译0，CityPanelView 75/75通过、0失败/跳过；`npm run typecheck` 退出0。完整日志和退出码位于 `tmp/city-art03-960x600-20261214-run44-tests/`。
+- 实图：run45 隔离Cocos构建wrapper0/raw36/missing-invalid0。run46 Node v24.19.0在960x600未操作默认相机zoom0.95运行0，21条本地fixture请求、10条fallback、零拒绝写/blocked/failed/page/console errors，浏览器与preview均关闭。原图 `tmp/city-art03-960x600-20261214-run46-runtime/city-art03-default-overview-960x600.png` SHA256 `8E535F5C7BB5D5D979BECF5DBF8114543D86B754935C12FCE2D27B56DA4EBD4D` 人工审阅PASS：五楼轮廓/铭牌可辨，农田铭牌离底栏约38px，固定HUD、队列、缩放按钮、底栏可见，左右暗边各约24px。
+- 结论/边界：只关闭CITY-ART-03的960x600默认视口子条件。1440x900默认视口仍沿用#2756失败证据并列为下一项#2762；CITY-ART-03整体和项目未验。realBackend/playerDatabase/wechatNative=NO_RUN；candidate04 REJECTED_VISUAL；p54 102PASS/1FAIL；strict G01/B09 FAIL；runtime 8完整/2PARTIAL/1SKIP/exit2；科研预算0；#2749 exit1/PARTIAL_NOT_ACCEPTED。
+- 证据：`tmp/city-art03-960x600-20261214-run46-runtime/evidence.actual.json`、`visual-review.actual.json`、report、verifier、PNG；隔离构建run45；RED run28/run39/run43；全测run44。早期量具失败及0.6/1.0/0.9候选原图均保留在run26–42，不覆盖。
