@@ -1,0 +1,97 @@
+{
+  "task": "#2760 CITY-ART-03 adaptive default camera at 960x360",
+  "sourceHead": "fbed67aa8a43b87d13c78da5dd1dd23e582bf5d2",
+  "primarySource": "client/assets/scripts/scene/CityPanelView.ts",
+  "primarySourceSha256": "AB77D069CB493AF1BF9E257DC18C40677A0B9997C20CDB5CD6184855CE8214F6",
+  "isolatedBuild": "tmp/city-art03-minzoom-20261214-run20-build/source-worktree/client/build/web-mobile",
+  "isolatedBuildBase": "fbed67aa8a43b87d13c78da5dd1dd23e582bf5d2",
+  "isolatedBuildSourceChanges": [
+    "client/assets/scripts/scene/CityPanelView.ts"
+  ],
+  "build": {
+    "command": "C:\\Program Files\\Git\\bin\\bash.exe scripts/build-webmobile.sh",
+    "wrapperExit": 0,
+    "cocosCreatorExit": 36,
+    "missingOrInvalid": 0,
+    "profiler": "off",
+    "log": "tmp/city-art03-minzoom-20261214-run20-build/build.actual.log"
+  },
+  "verifier": "tmp/city-art03-minzoom-20261214-run21-default-runtime/verify-city-art03-default-overview.mjs",
+  "verifierSha256": "4E66CBFB61B229DB83C25AF96AB4846B5AB0673CE8F142360A73A52E6CD48615",
+  "runtimeCommand": "node tmp/city-art03-minzoom-20261214-run21-default-runtime/verify-city-art03-default-overview.mjs",
+  "runtimeExit": 0,
+  "viewport": {
+    "width": 960,
+    "height": 360,
+    "initialZoom": 0.6,
+    "finalZoom": 0.6,
+    "focusX": 0,
+    "focusY": -19.999999999999954,
+    "stageX": 0,
+    "stageY": 11.999999999999972,
+    "selectedBuilding": null,
+    "pointerZoomActions": 0,
+    "dragPerformed": false,
+    "buildingSelected": false
+  },
+  "registeredAnchors": [
+    {"configId":"main_city","gridX":3,"gridY":3,"screenX":477.12,"screenY":143.52000000000004},
+    {"configId":"barracks","gridX":0,"gridY":2,"screenX":364.8,"screenY":229.92000000000002},
+    {"configId":"warehouse","gridX":4,"gridY":0,"screenX":635.52,"screenY":126.24000000000004},
+    {"configId":"academy","gridX":3,"gridY":1,"screenX":664.3199999999999,"screenY":258.72},
+    {"configId":"farm","gridX":0,"gridY":5,"screenX":278.4,"screenY":293.28}
+  ],
+  "fixture": {
+    "network": "local in-memory HTTP/WS only",
+    "requests": 21,
+    "fallbackRoutes": 10,
+    "blocked": 0,
+    "failed": 0,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "cleanup": {"pageClosed":true,"contextClosed":true,"browserClosed":true,"previewClosed":true}
+  },
+  "screenshot": {
+    "path": "tmp/city-art03-minzoom-20261214-run21-default-runtime/city-art03-default-overview-960x360.png",
+    "bytes": 499160,
+    "sha256": "dc9f1e40e0bd831f79b434edb109f278d558bedd315638f9000b6a7a86fc057c"
+  },
+  "visualReview": "The default-open image places all five registered silhouettes and their bases between the resource area and bottom navigation. The low-profile farm remains small, but its artwork and nameplate are in canvas above the navigation. The bounded 960x360 default-camera framing condition passes; CITY-ART-03 remains unaccepted for the other required viewports and full visual contract.",
+  "validation": {
+    "testCompileExit": 0,
+    "cityPanelTestExit": 0,
+    "cityPanelTests": 74,
+    "passed": 74,
+    "failed": 0,
+    "skipped": 0,
+    "typecheckCommand": "npm run typecheck",
+    "typecheckExit": 0,
+    "redEvidence": [
+      "tmp/city-art03-minzoom-20261214-run08-red/",
+      "tmp/city-art03-minzoom-20261214-run12-default-red/"
+    ],
+    "supersededHarnessOrFixtureFailuresRemainPreserved": true
+  },
+  "closeoutValidation": {
+    "finalRun": "tmp/city-art03-minzoom-20261214-run24-final-closeout-validation/",
+    "checkChecklistTableExit": 0,
+    "checkChecklistAppendOnlyExit": 0,
+    "checklistPriorNonemptyLinesRetained": 5933,
+    "checkNewTableRowsExit": 0,
+    "checkNewTableRowsRegressionExit": 0,
+    "checkNewTableRowsRegressionPassed": 10,
+    "gitDiffCheckExit": 0,
+    "priorAttempts": [
+      "run22 wrapper parse error before commands ran",
+      "run22 table validator rejected the initial six-cell row; corrected to the five-column ledger schema",
+      "run23 validators passed and regression tests passed 10/10; git diff check found one extra blank line at EOF, removed before run24"
+    ]
+  },
+  "acceptanceBoundaries": {
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN",
+    "overallVisual": "INCOMPLETE",
+    "project": "INCOMPLETE"
+  }
+}

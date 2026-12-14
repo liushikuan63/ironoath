@@ -9786,3 +9786,12 @@ run01 保留 PowerShell 参数解析首红：未引用 `-Dsurefire.failIfNoSpeci
 实图 `tmp/city-art03-overview-20261214-run01/city-art03-overview-960x360-minzoom.png` SHA256 `5efe8633171917f76291e4853987d350a7efb2ea701342f542800c89fef44e75`。人工检查：主堡和仓库较易辨认，左下建筑被底栏部分盖住；五类登记建筑未能在单帧内全部分别识别，UI文字徽标不等同建筑主体。故镜头缩小操作可达，但 CITY-ART-03 同屏辨识失败；#2756 默认视口 FAIL、#2757 单栋取景 PARTIAL_FAIL 均保留。本次不改产品源码，也不代表原生或真实服务验收。
 
 证据：`tmp/city-art03-overview-20261214-run01/evidence.actual.json`、`visual-review.actual.json`、`report.actual.json`、`runner.actual.log`、`exit-code.txt`、verifier与原图。`realBackend/playerDatabase/wechatNative=NO_RUN`；candidate04 REJECTED_VISUAL、p54 102PASS/1FAIL、strict G01/B09 FAIL、runtime 8完整/2PARTIAL/1SKIP/exit2、科研预算0、#2749 exit1/PARTIAL_NOT_ACCEPTED保留，项目未完成。下一项 #2760：对照五个已登记锚点检查相机投影和固定HUD/底栏遮挡，按 CITY-ART-03 合同做最小有依据修复并以隔离当前源实图验收，不改服务端格位、不新增虚构坐标。
+### #2760 CITY-ART-03 960x360 adaptive default camera
+
+- 触发：#2759 的 zoom1.0 总览仍未让五类建筑在 960x360 默认视图同屏可辨；#2756 更大视口也未通过。
+- RED：`tmp/city-art03-minzoom-20261214-run08-red/` 证明最低缩放0.5的建筑轮廓过小；`tmp/city-art03-minzoom-20261214-run12-default-red/` 证明 960x360 默认相机仍为1.5。
+- 最小修复：`client/assets/scripts/scene/CityPanelView.ts` 将最小缩放设为0.6；未被用户调整的360高视口启动时使用0.6并在场景范围内上移相机；其它高度保留1.5默认值；下限以下教学仿真钳制非负。未改服务格位或建筑锚点。测试负控更新变量改名后的精确 mutation anchor。
+- 验证：run19 测试编译0，全 `CityPanelViewBuildEntry.test.ts` 74/74、0失败/跳过，`npm run typecheck` 0。run20 独立 Cocos build wrapper0/raw36/missing-invalid0/profiler off。run21 Node v24.19.0 default-open 960x360 runtime0；initial/final zoom0.6、无输入、五锚点位于可视带、21本地fixture请求、10 fallback、blocked/failed/page/console错误0、清理全真。
+- 图像：`tmp/city-art03-minzoom-20261214-run21-default-runtime/city-art03-default-overview-960x360.png` SHA256 `dc9f1e40e0bd831f79b434edb109f278d558bedd315638f9000b6a7a86fc057c`。人工检查五栋均在 HUD 与底栏间；农田体量小但图像和铭牌未被底栏遮挡。仅 960x360 默认构图子条件通过；CITY-ART-03 其余视口及整体合同未通过。
+- 证据：同目录 `evidence.actual.json`、`visual-review.actual.json`、`report.actual.json`、runner、exit code、verifier；isolated build 在 `tmp/city-art03-minzoom-20261214-run20-build/`；测试在 `tmp/city-art03-minzoom-20261214-run19-final-tests/`。
+- 边界：realBackend/playerDatabase/wechatNative=NO_RUN；candidate04 REJECTED_VISUAL；p54 102PASS/1FAIL；strict G01/B09 FAIL；runtime 8完整/2PARTIAL/1SKIP/exit2；科研预算0；#2749 exit1/PARTIAL_NOT_ACCEPTED；整体 visual/project incomplete。下一项 #2761 为当前源码 960x600 默认视口截图与五建筑遮挡复核。

@@ -1,0 +1,91 @@
+{"scope":"production cover setup/render headless fixture","height":360,"size":85.15811088295688,"footX":0,"footY":22.5,"stage":{"x":7.199999999999999,"y":-38.699999999999996,"z":0},"guide":{"width":324,"height":150,"x":306,"y":93,"inset":12,"innerWidth":300,"buttonWidth":144,"inlinePosition":false},"gap":80.13141683778234}
+{"scope":"production cover setup/render headless fixture","height":600,"size":150.5511293634497,"footX":0,"footY":-88.80000000000001,"stage":{"x":7.199999999999999,"y":-150,"z":0},"guide":{"width":420,"height":150,"x":258,"y":213,"inset":16,"innerWidth":388,"buttonWidth":150,"inlinePosition":false},"gap":12.000000000000028}
+{"scope":"production cover setup/render headless fixture","height":640,"size":168.7181930184805,"footX":0,"footY":-94.72,"stage":{"x":7.68,"y":-160,"z":0},"guide":{"width":420,"height":150,"x":258,"y":233,"inset":16,"innerWidth":388,"buttonWidth":150,"inlinePosition":false},"gap":12.000000000000028}
+{"scope":"production cover setup/render headless fixture","height":960,"size":300,"footX":0,"footY":-142.07999999999998,"stage":{"x":11.52,"y":-240,"z":0},"guide":{"width":420,"height":150,"x":258,"y":393,"inset":16,"innerWidth":388,"buttonWidth":150,"inlinePosition":false},"gap":32.052656249999984}
+{"scope":"pure production geometry, not native draw","height":443.6018957345971,"framing":{"size":86.32736780300449,"stageY":-40.66208530805687},"nameplateGap":6.25,"castleGuideHorizontalGap":25.79475850793625,"castleGuideSeparatingAxisGap":25.79475850793625,"castleGuideOwnOverlap":false}
+{"scope":"pure production geometry, not native draw","height":600,"framing":{"size":99.22241144966605,"stageY":-134.8137440758294},"nameplateGap":6.25,"castleGuideHorizontalGap":-79.87652422705992,"castleGuideSeparatingAxisGap":12,"castleGuideOwnOverlap":false}
+{"scope":"pure production geometry, not native draw","height":640,"framing":{"size":106.66666666666667,"stageY":-133.3875},"nameplateGap":27.676244075829402,"castleGuideHorizontalGap":-85.45971563981038,"castleGuideSeparatingAxisGap":19.952606635071106,"castleGuideOwnOverlap":false}
+{"scope":"production CityPanel UITransform after observed camera drag","camera":{"zoom":1.5,"focusX":160,"focusY":-108,"stageX":-240,"stageY":162},"mainCaption":{"left":-307.2,"right":-187.2,"bottom":158.325,"top":192.075},"resourcePlate":{"left":-466,"right":-124,"bottom":202,"top":266},"mainName":"主城","selectedId":"fixture-barracks-p13","resourcesExpanded":true}
+{"scope":"production CityPanelView coordinate hit matrix","adjacent":[[5,4],[5,3]],"overlap":[[5,4],[5,3]],"tallConfig":"main_city","transparent":null,"wallConfig":"wall","edge":[0,3],"selected":{"adjacent":["fixture-front","fixture-rear"],"overlap":"fixture-rear","tall":"fixture-rear","wall":"fixture-rear","edge":"fixture-edge"}}
+✔ #2760 960×360 minimum zoom frames all five registered building bases above the bottom navigation (352.4936ms)
+✔ #2725生产City→Bootstrap→Guide连续320→360→600保持镜头且避开主城图标/铭牌 (333.5299ms)
+✔ #2725生产接线在同尺寸相机改变后重新签名，四角转Guide-local且静止帧不重复重排 (234.9079ms)
+✔ #2725生产障碍含R8非空资源不足/Overflow/选中说明和活动动作，直开600保原位12px (356.0055ms)
+✔ 生产setup到cover格位和render默认主堡须与实际Guide保持12px净区 (403.7213ms)
+✔ 生产cover下320/360高默认主城铭牌、资源反馈与操作栏互不遮挡 (305.2628ms)
+✔ 放大后同页调至320高，反馈槽按当前镜头避开主城铭牌 (88.8201ms)
+✔ 320高R8拖动后保留可读资源溢出提示及已亮起的详情动作 (93.7707ms)
+✔ #2726 reference生产地块p55的完整脚印落在东南草地，建造与已有实例共用真实节点和格位 (172.5861ms)
+✔ #2727 reference生产地块p45的完整脚印避开东侧斜路与岩树带，保留服务器格位 (202.4035ms)
+✔ #2728 reference生产地块p05的完整脚印离开东北岩树，建造和选择保留服务器格位 (199.891ms)
+✔ #2730 reference生产地块p25完整脚印避开东坡灌木，建造与选择保持服务器格位和玩家镜头 (216.0319ms)
+✔ #2731 reference生产地块p03完整脚印离开东北斜路，建造与选择保持服务器格位和玩家镜头 (204.8377ms)
+✔ #2733 reference生产地块p02完整脚印避开北坡小径与植被，保留格位和玩家镜头 (210.628ms)
+✔ #2735 reference生产地块p15完整脚印不得压东岩采石的岩树带，先固定当前生产首红 (207.9995ms)
+✔ #2736 p15完整生产脚印落在内侧草地，保留其它格位、建造回调和玩家镜头 (227.0415ms)
+✔ #2737 p20完整生产脚印避开西侧树冠和小径，建造与选择保持格位和玩家镜头 (197.7074ms)
+✔ #2738 p52完整生产脚印避开前景树冠，建造与选择保持服务器格位和玩家镜头 (261.7632ms)
+✔ #2740 p13完整生产脚印离开岩树，保留服务器格位和玩家镜头 (238.5955ms)
+✔ #2736 同列上方铭牌不相交时，选中建筑保持layoutNameplates原位 (118.5891ms)
+✔ #2733 保留960x360玩家镜头时p03选中铭牌避开活动详情栏 (122.7355ms)
+✔ #2732 reference地形拖出默认裁口后，可见草地仍在生产舞台触摸框内并能继续拖出完整铭牌 (102.9619ms)
+✔ reference真实setup让地形与格位共用登记比例，zoom1可以拖入裁口外但不露底 (91.6772ms)
+✔ reference frame缺失或贴图失败都回落contain与视口夹取，不沿用失败前的地形尺寸 (188.8961ms)
+✔ 生产setFocus夹取遵守真实地形四边，显式夹取回1后清除不可见空拖累计 (95.1476ms)
+✔ 生产zoomTo放大拖边后缩回1，小拖立即移动，再放大不恢复隐藏focus (186.9978ms)
+✔ 收割入口在无权威回执或未解锁时只打开资源教学，服务端开启后才发送批量请求 (123.0513ms)
+✔ 建筑已空闲时也根据服务端的待确认产出显示手动收割键，不以本地计时冒充学习状态 (118.2101ms)
+✔ Guide1主城3遗留选中仍有真实建造事件，原升级继续可用 (109.0885ms)
+✔ 真实Army生产导航回城保留主3，Army服务端步骤自然隐藏且建造可达 (132.7231ms)
+✔ 真实buildMode挂空地事件，服务端兵营候选只走既有placement回调 (118.3579ms)
+✔ 选择器取消恢复原主3/升级/建造，退出后的空地不继续建造 (102.7612ms)
+✔ #2729选地提示只在选地阶段显示，确认取消回建筑和数据刷新均清理且不改玩家镜头 (553.8411ms)
+✔ #2729退出选地不清掉真实资源不足反馈，包括与提示相同文本的外部反馈 (878.2675ms)
+✔ 负控：删除建造模式标记后现有绘制判据必须变红 (120.2172ms)
+✔ 负控：退出建造模式漏清理后现有清理判据必须变红 (134.5949ms)
+✔ 生产空地绘制只在建造模式出现，重复重绘不累积且确认/取消/关闭都会清理并解绑 (389.144ms)
+✔ 选地可取消恢复原选择，秒级render不丢目标或发请求 (133.522ms)
+✔ 无服务端buildOptions不造候选，存量升级仍可用 (112.3352ms)
+✔ 短屏/常规屏入口自身盒在净区并避开研究/升级，主题child文字完整容纳 (372.7407ms)
+✔ 详情动作完整盒与固定缩放键留有净隙，标题状态不侵入最左动作 (357.8976ms)
+✔ 缺主题仍有Graphics同入口，选中升级状态也不丢建造/取消 (145.5411ms)
+✔ 真实City标签不继承40行高：限宽标题/状态/队列/资源保持字号，caption自身盒在按钮内 (101.6333ms)
+✔ 字号恢复后normal-short Header/Queue/资源自身盒分开，消息避研究/建造并完整在净区 (333.1533ms)
+✔ 城市顶栏合并标题与队列，六资源保列宽且消息宽度不依赖资源板 (314.8947ms)
+✔ 十五栋真实坐标的默认铭牌避开资源板及相邻文字，移除生产避让会被判红 (625.2534ms)
+✔ 铭牌偏移在拖缩刷新与新增建筑后保持确定，暂停点和进度与铭牌共用绘制锚点 (151.361ms)
+✔ 首次默认Guide真实placeBubble不覆盖完整City Header/Queue及资源教学入口自身盒 (387.1598ms)
+✔ HUD重排后的真实default mainCityFraming保铭牌4px净区，各档主堡与Guide二维相隔12px (403.1856ms)
+✔ 服务端展示行超过现有六槽时原提示仍完整显示，自己的盒不占消息/详情/建造/研究/缩放键 (365.8067ms)
+✔ 体力那一行按资源种类（STAMINA）认，不按中文名前缀：中文名改了也不影响可点性 (115.643ms)
+✔ 非 STAMINA 的行不可点：按种类认，不会把别的资源误当成体力 (123.2852ms)
+✔ 资源板显式收展保留服务端文本，刷新不重新展开，按钮及实底阻断地图误触 (118.9876ms)
+✔ 回主堡防御性处理器关闭建造选择器并恢复默认焦点，主动拖缩后刷新保留焦点 (220.4246ms)
+✔ 资源与回主堡两个入口在长短横屏标题净区内，不压标题、队列或资源实底 (346.1699ms)
+✔ 队列摘要在四档逻辑高度保留原字号与槽位，完整说明由可点击详情承接 (459.0579ms)
+✔ 队列详情从结构化服务器数值取新数据，保留下一条、上限与完整未落位警示 (107.5882ms)
+✔ 资源教学和队列详情可见性按并集汇报，任一关闭都不提前恢复Guide (530.9493ms)
+✔ 队列详情重复打开不叠监听，关闭、resize teardown与dispose均释放自有模态 (332.529ms)
+✔ 摘要不解析展示文案且零队列仍为服务端的0/0，满额详情始终保留总上限0 (102.9463ms)
+✔ resize清理城市自有队列详情，独立资源教学继续抑制Guide，dispose随后全部释放 (116.6081ms)
+✔ 负控：丢队列扩展说明、丢上限、漏刷新或提前恢复Guide均被同一断言拒绝 (474.7307ms)
+✔ 资源教学四宽及两种inset覆盖1至2.4连续缩放，铭牌避让且本地锚点稳定 (21704.6055ms)
+✔ 资源教学入口避开Guide及其余控件，点击仍开五按钮教学并恢复Guide (489.317ms)
+✔ 移除缩小档教学避让会被同一真实铭牌投影判红 (130.7419ms)
+✔ 320/360/600及中间高度的教学入口避开缩放、队列、Guide和操作栏控件，保留按钮动作 (1538.3784ms)
+✔ 320/360/600与安全区下Guide、资源提示、三个入口及潜在操作槽使用同一投影且互不相挡 (2300.1068ms)
+✔ 消息净宽正值、零与负值保留至少1px且中心不会反向越过左边界 (2590.2311ms)
+✔ Queue与Tech同Game层且在导航后，关闭和重新打开只保留一个活动模态 (210.7548ms)
+✔ Queue移至Game后onDisable仍释放自有模态和Guide抑制，延迟销毁可同帧重开 (89.5078ms)
+✔ 教学压缩放、Card内Queue层序和仅依赖destroy停用均由同一断言拒绝 (561.2349ms)
+✔ #2742 production UITransform main-city caption remains clear of ResourcePlate after player camera drag (140.2183ms)
+✔ #2743 城景资源不足反馈须有独立暗描边并保持原文字槽 (386.7749ms)
+✔ #2754 SC3 transparent, adjacent, overlapping, tall, wall and edge hit samples respect registered bases (515.2958ms)
+ℹ tests 74
+ℹ suites 0
+ℹ pass 74
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45943.602

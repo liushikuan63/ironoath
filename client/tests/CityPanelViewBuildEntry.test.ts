@@ -231,7 +231,7 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
                       safeInsets = { left: 53.4597156398104, right: 53.4597156398104, top: 58.0473933649289, bottom: 23.8862559241706 },
                       reference = false,
                       view = { getVisibleSize: () => ({ width: 960, height }) },
-                      productionHierarchy = false, productionGrid = false): PainterCity {
+                      productionHierarchy = false, productionGrid = false, defaultCamera = false): PainterCity {
   const font = exportsFor('UiFont', {})
   const sceneExports = exportsFor('CityPanelView', {
     ...anchors, PANEL_FRAME_BAND, buildingArtFootRatio, CITY_GRID_FALLBACK_SIZE,
@@ -250,7 +250,7 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
   city.contentWidth = 960; city.contentHeight = height; city.card = city.node
   city.safeInsets = safeInsets
   city.resp = { ...response(), buildings: [] }
-  city.panel = buildCityPanel(city.resp, 0, 1000); city.selectedId = null; city.viewAdjusted = true
+  city.panel = buildCityPanel(city.resp, 0, 1000); city.selectedId = null; city.viewAdjusted = !defaultCamera
   city.syncPreviews = () => {}
   const tiles = (plates: readonly anchors.ProjectedPlate[], parent?: Node) => plates.map(plate => {
     const node = new Node('Grid-' + (plate.gridY * 6 + plate.gridX))
@@ -290,6 +290,27 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
   city.render()
   return city
 }
+
+test('#2760 960×360 minimum zoom frames all five registered building bases above the bottom navigation', () => {
+  const view = { getVisibleSize: () => ({ width: 960, height: 360 }) }
+  const city = setupPainter(360, undefined, undefined, true, view, true, true, true) as unknown as TerrainCity
+  assert.equal(city.zoom, 0.6, 'the minimum supported viewport should open directly in its readable overview')
+  assert.ok(city.stage.position.y > 0, 'the initial overview should use bounded upward terrain slack')
+  const main = city.sceneLayout.plates.find(plate => plate.gridX === 3 && plate.gridY === 3)!
+  city.setFocus(main.x, main.y)
+  city.zoomTo(0.3)
+
+  assert.equal(city.zoom, 0.6, 'the minimum zoom must keep building silhouettes large enough to inspect')
+  assert.ok(Math.abs(city.stage.position.x) < 1e-7 && city.stage.position.y > 0,
+    'the overview must use available terrain slack to lift the outer anchors above the bottom bar')
+  const configSlots = [[3, 3], [0, 2], [4, 0], [3, 1], [0, 5]] as const
+  const projected = configSlots.map(([gridX, gridY]) => {
+    const plate = city.sceneLayout.plates.find(item => item.gridX === gridX && item.gridY === gridY)!
+    return { gridX, gridY, screenY: 180 - plate.y * city.zoom - city.stage.position.y }
+  })
+  assert.ok(projected.every(item => item.screenY >= 98 && item.screenY <= 300),
+    `registered building bases must fall between the fixed resource HUD and bottom navigation: ${JSON.stringify(projected)}`)
+})
 
 interface WiredGuide {
   node: Node; bubble: Node; layoutKey: string
@@ -1860,7 +1881,7 @@ test('十五栋真实坐标的默认铭牌避开资源板及相邻文字，移�
   }
   for (const height of [443.6018957345971, 540, 600, 640]) assertNameplateLayout(prepare(height))
   const removed = prepare(443.6018957345971, source => replaceExactlyOnce(source,
-    'this.layoutNameplates(x, y, framing.stageY)', 'void framing.stageY', 'nameplate collision layout'))
+    'this.layoutNameplates(x, y, stageY)', 'void stageY', 'nameplate collision layout'))
   assert.throws(() => assertNameplateLayout(removed), /overlaps|visible area/,
     'The real fixture must fail when the production collision pass is removed')
 })

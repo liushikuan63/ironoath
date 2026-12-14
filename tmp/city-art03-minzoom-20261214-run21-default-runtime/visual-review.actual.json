@@ -1,0 +1,13 @@
+{
+  "reviewedImage": "tmp/city-art03-minzoom-20261214-run21-default-runtime/city-art03-default-overview-960x360.png",
+  "sha256": "dc9f1e40e0bd831f79b434edb109f278d558bedd315638f9000b6a7a86fc057c",
+  "viewport": "960x360 CSS pixels; initial unselected city state; no pointer input",
+  "observations": [
+    "The main city, barracks, warehouse, academy, and farm are all present inside the visible scene.",
+    "Resource HUD remains above the main city artwork; bottom navigation no longer overlaps the farm base or its label.",
+    "The farm remains low-profile at this scale, but the artwork and nameplate are visible above navigation.",
+    "No building is selected; the screenshot shows the initial camera, not a manually zoomed or dragged view."
+  ],
+  "verdict": "PASS for the bounded CITY-ART-03 960x360 default-camera framing condition only; overall CITY-ART-03 remains unaccepted because other required viewports and the full visual contract remain open.",
+  "reviewedBy": "manual pixel review of the original PNG"
+}

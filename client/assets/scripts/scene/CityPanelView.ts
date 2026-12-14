@@ -196,7 +196,10 @@ const CORNER_KEY_WIDTH = 132
  * <p>**缩放的是"城景舞台"这一个容器**（底图 + 36 格），HUD（资源条 / 选择栏 / 提示）不跟着缩：
  * 读数与按钮的尺寸是排版契约，缩放了就会与量具钉的几何分家。
  */
-const CITY_ZOOM_MIN = 1
+// At the minimum supported landscape viewport the registered outer anchors must fit
+// between the fixed resource plate and bottom navigation without shrinking the buildings
+// below a readable scale. The stationary backing canvas permits this sub-1 overview.
+const CITY_ZOOM_MIN = 0.6
 const CITY_ZOOM_MAX = 2.4
 const CITY_ZOOM_DEFAULT = 1.5
 const CITY_ZOOM_STEP = 0.3
@@ -497,6 +500,11 @@ export class CityPanelView extends Component {
   private setup(width: number, height: number): void {
     this.contentWidth = width
     this.contentHeight = height
+    if (!this.viewAdjusted) {
+      this.zoom = height <= 360 ? CITY_ZOOM_MIN : CITY_ZOOM_DEFAULT
+      this.focusX = 0
+      this.focusY = 0
+    }
     this.safeInsets = viewportSafeInsets(width, height)
     const fit = artFrame('city.scene.reference') === null ? 'contain' : 'cover'
     this.sceneLayout = projectSceneLayout(width, height, 0, fit)
@@ -511,7 +519,8 @@ export class CityPanelView extends Component {
     this.card = card
     this.buildCard()
     this.layoutCard()
-    this.setFocus(this.focusX, this.focusY)
+    if (!this.viewAdjusted && this.zoom === CITY_ZOOM_MIN) this.zoomTo(this.zoom)
+    else this.setFocus(this.focusX, this.focusY)
     this.buildPicker = new ChoiceOverlay(card, '选择要建造的建筑', width - 24)
   }
 
@@ -814,7 +823,17 @@ export class CityPanelView extends Component {
   private zoomTo(target: number): void {
     this.zoom = Math.min(CITY_ZOOM_MAX, Math.max(CITY_ZOOM_MIN, target))
     // 缩小同时收回焦点，避免舞台已贴边而focus还在旧范围，吞掉下一次小拖。
+    // 最小总览把地形余量用于上移舞台，让最外围基座落在固定资源板与底栏之间。
+    if (this.zoom === CITY_ZOOM_MIN) {
+      const maxY = scenePanLimit(this.contentHeight, this.terrainHeight, this.zoom)
+      this.setFocus(0, -maxY / this.zoom)
+      return
+    }
     this.setFocus(this.focusX, this.focusY)
+  }
+
+  private defaultCameraZoom(): number {
+    return this.contentHeight <= 360 ? CITY_ZOOM_MIN : CITY_ZOOM_DEFAULT
   }
 
   private setFocus(x: number, y: number): void {
@@ -1370,7 +1389,7 @@ export class CityPanelView extends Component {
     this.buildMode = false
     this.buildSelectionId = null
     this.selectedId = main.id
-    this.zoom = CITY_ZOOM_DEFAULT
+    this.zoom = this.defaultCameraZoom()
     this.viewAdjusted = false
     this.render()
   }
@@ -1904,8 +1923,10 @@ export class CityPanelView extends Component {
       const { x, y } = keepTile.plate
       const size = keepTile.icon.getComponent(UITransform)?.height ?? 0
       const framing = this.mainCityFraming(y, size, x)
-      if (!this.viewAdjusted) this.setFocus(x, -framing.stageY / this.zoom)
-      this.layoutNameplates(x, y, framing.stageY)
+      const stageY = this.zoom === CITY_ZOOM_MIN
+        ? scenePanLimit(this.contentHeight, this.terrainHeight, this.zoom) : framing.stageY
+      if (!this.viewAdjusted) this.setFocus(this.zoom === CITY_ZOOM_MIN ? 0 : x, -stageY / this.zoom)
+      this.layoutNameplates(x, y, stageY)
     }
     this.mainCityIcon = keepTile?.icon ?? null
     this.mainNameplate = keepTile?.labelAnchor ?? null
@@ -2166,12 +2187,16 @@ export class CityPanelView extends Component {
       if (threshold > CITY_ZOOM_MIN && threshold < CITY_ZOOM_MAX) teachingScales.push(threshold)
     }
     teachingScales.sort((a, b) => a - b)
-    const teachingViews = teachingScales.map(scale => ({ scale,
-      dx: -Math.max(-this.contentWidth * (scale - 1) / (2 * scale),
-        Math.min(this.contentWidth * (scale - 1) / (2 * scale), mainX)) * scale,
-      dy: Math.max(-this.contentHeight * (scale - 1) / 2,
-        Math.min(this.contentHeight * (scale - 1) / 2, stageY * scale / zoom)),
-    }))
+    const teachingViews = teachingScales.map(scale => {
+      // A sub-1 stage is centered over the unscaled backing canvas; negative pan
+      // limits would invert clamp() and invent a translation that production forbids.
+      const maxFocusX = Math.max(0, this.contentWidth * (scale - 1) / (2 * scale))
+      const maxStageY = Math.max(0, this.contentHeight * (scale - 1) / 2)
+      return { scale,
+        dx: -Math.max(-maxFocusX, Math.min(maxFocusX, mainX)) * scale,
+        dy: Math.max(-maxStageY, Math.min(maxStageY, stageY * scale / zoom)),
+      }
+    })
     const teachingClear = (x: number, y: number): boolean => {
       const obstacle = teaching
       if (obstacle === null) return true
