@@ -1,0 +1,68 @@
+{
+  "task": "#2762 CITY-ART-03 current-source 1440x900 default view",
+  "writerThread": "01a267e7-3609-79f1-bc30-9f79fc27f216",
+  "source": {
+    "commit": "613e57e1c6c2d22b210ef762bef531d63e237f7b",
+    "branch": "codex/actionable-main-20261205",
+    "workingTreeCleanAtBuild": true,
+    "isolatedClientDiff": [],
+    "cityPanelViewSha256": "c0f6644a17a61dd4d93379449fcb6a053fbe1fad063473422d95b8d06b9c8a1c"
+  },
+  "build": {
+    "command": "C:\\Program Files\\Git\\bin\\bash.exe scripts/build-webmobile.sh",
+    "directory": "tmp/city-art03-1440x900-20261214-run01-build/source-worktree",
+    "wrapperExitCode": 0,
+    "cocosRawExitCode": 36,
+    "missingOrInvalid": 0,
+    "profilerDisabled": true,
+    "webIndexSha256": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+    "applicationSha256": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2"
+  },
+  "runtime": {
+    "nodeVersion": "v24.19.0",
+    "syntaxCheckExitCode": 0,
+    "command": "node tmp/city-art03-1440x900-20261214-run03-runtime/verify-city-art03-1440x900-default.mjs",
+    "exitCode": 0,
+    "screenshot": "tmp/city-art03-1440x900-20261214-run03-runtime/city-art03-default-overview-1440x900.png",
+    "screenshotBytes": 2441210,
+    "screenshotSha256": "72a463a8ed54e4a61f6e06296674a8de60fb58237c9b718d55eeda743e64a3e8",
+    "viewport": { "width": 1440, "height": 900, "deviceScaleFactor": 1 },
+    "logicalContent": { "width": 960, "height": 600 },
+    "untouchedDefaultZoom": 0.95,
+    "selectedBuilding": null,
+    "registeredBuildingsPresent": 5,
+    "localFixtureRequests": 21,
+    "fallbackRoutes": 10,
+    "deniedWrites": 0,
+    "blockedRequests": 0,
+    "failedRequests": 0,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "cleanup": { "pageClosed": true, "contextClosed": true, "browserClosed": true, "previewClosed": true },
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN"
+  },
+  "manualReview": "PASS only for this bounded 1440x900 current-source default view; see visual-review.actual.json",
+  "firstAttempt": {
+    "path": "tmp/city-art03-1440x900-20261214-run02-runtime/report.actual.json",
+    "syntaxCheckExitCode": 0,
+    "runtimeExitCode": 1,
+    "failure": "The copied 960x600 harness expected zoom 1.5; browser proved the 1440x900 CSS viewport maps to 960x600 Cocos logical content and production correctly selects zoom 0.95. It exited before screenshot; all resources cleaned up."
+  },
+  "validation": {
+    "jsonEvidenceAndReportParse": true,
+    "screenshotHashMatchesReport": true,
+    "historical2756OlderFailurePreserved": true,
+    "checkChecklistTableExitCode": 0,
+    "checkChecklistAppendOnlyExitCode": 0,
+    "priorNonemptyChecklistLinesRetained": 5935,
+    "checkNewTableRowsExitCode": 0,
+    "checkNewTableRowsTests": { "exitCode": 0, "passed": 10, "failed": 0, "skipped": 0 },
+    "gitDiffCheckExitCode": 0,
+    "handoffAndQueueUpdated": true,
+    "localCommitOnly": true,
+    "overallVisualAcceptance": "INCOMPLETE",
+    "projectAcceptance": "INCOMPLETE"
+  }
+}
