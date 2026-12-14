@@ -1,0 +1,30 @@
+{
+  "taskId": "#2765",
+  "screenshot": {
+    "path": "tmp/city-art02-new-account-20261214-run08-runtime/city-art02-new-account-1440x900.png",
+    "bytes": 2106759,
+    "sha256": "e43030b1d051c86a763d8ad85ed5b8b2f84453fda97e2fa8e9ec64f95a7d4bf6"
+  },
+  "reviewedViewport": "1440×900 physical pixels, deviceScaleFactor 1; Cocos logical content 960×600",
+  "method": "Manually inspected the complete original screenshot at native resolution; no crop, interaction, selection, or zoom action was applied.",
+  "observations": [
+    "Only the centered 主城 Lv1 structure and its nameplate are visible as a built city entity; no unbuilt building icons or nameplates appear elsewhere on the 6×6 terrain.",
+    "Resource labels, queue 0/2, top controls, 资源教学 button, 学院·研究 and 建造 actions, detail panel, zoom controls, and all eight bottom navigation items are visible and legible in this screenshot.",
+    "The scene is in default state: selectedId null, buildMode false, zoom 0.95."
+  ],
+  "runtimeAssertions": {
+    "gridSize": 6,
+    "totalTiles": 36,
+    "buildingRows": 1,
+    "activeBuildingTiles": 1,
+    "previewNodes": 0,
+    "referenceStage": true
+  },
+  "verdict": "PASS for CITY-ART-02 new-account-only-building first-view subcondition",
+  "notEstablished": [
+    "Mid-game saved-state representation",
+    "Coverage of every legal grid position/layout",
+    "Full CITY-ART-02 or overall visual acceptance",
+    "Real backend, player database, or WeChat native behavior"
+  ]
+}
