@@ -1,0 +1,7 @@
+#2763 current-source CITY-ART-06 selected detail/HUD
+
+Source: Cocos Web bundle from clean committed source 613e57e1c6c2d22b210ef762bef531d63e237f7b; current branch head at run is docs-only 112341acb726827449afd9f239f5f3901574fe7b with client source diff exit 0.
+Viewports: 960x360 minimum and 1440x900 design view, deviceScaleFactor=1.
+Input: real Cocos hit-tested click on registered CityGrid/Grid-21 main_city at grid(3,3), then read selected detail and visible UI state. No component mutation/game-state write.
+Fixture: isolated local HTTP/WS in-memory routes only; non-fixture routes fail closed; real backend, player database, WeChat native not run.
+Closeout: preserve the #2758 older-source evidence, retain overall visual and project incomplete; no push.
