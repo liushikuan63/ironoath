@@ -1,0 +1,205 @@
+{
+  "task": "#2772 CITY-ART-04 foreground wall does not block rear base hit",
+  "scope": "Test-profile HTTP-created in-memory account plus isolated frozen Cocos local runtime; no production source changes",
+  "contract": {
+    "source": "art-src/内城场景美术_VibeCoding规格.md:159-161,186",
+    "required": "A foreground wall sprite must not block a rear building base-center hit; the selected instance and details must match the authoritative row."
+  },
+  "fixtureTest": {
+    "source": "server/game-web/src/test/java/com/ironoath/web/CityArt04WallOverlapHttpContractTest.java",
+    "profile": "test",
+    "repositories": "in-memory",
+    "fixedClockEpochMs": 1797250177000,
+    "mainCityLevel4": true,
+    "mainCityUpgradeCount": 3,
+    "builds": [
+      {
+        "configId": "wall",
+        "grid": [
+          0,
+          2
+        ],
+        "level": 1,
+        "status": "IDLE",
+        "instanceId": "bld_8ede8b39_wall"
+      },
+      {
+        "configId": "quarry",
+        "grid": [
+          2,
+          2
+        ],
+        "level": 1,
+        "status": "IDLE",
+        "instanceId": "bld_8ede8b39_quarry"
+      }
+    ],
+    "initializationAndSameDeviceRelogin": "actual POST /player/init, same device maps back to same player; pre/post /city/list match",
+    "finalQueue": {
+      "used": 0,
+      "available": 2
+    },
+    "finalResources": {
+      "WOOD": 601,
+      "STONE": 101,
+      "IRON": 1904,
+      "GRAIN": 8019,
+      "GOLD": 200,
+      "STAMINA": 100
+    },
+    "fixturePath": "tmp/city-art04-wall-overlap-20261216-run04/wall-overlap-http-fixture.actual.json",
+    "fixtureSha256": "0cd8d93b53d7106273513ce63e7397141c64c705614282808e7819a642ed818d",
+    "maven": {
+      "java": "17.0.12",
+      "maven": "3.8.7",
+      "command": "mvn -o -f server/pom.xml -pl game-web -am -Dtest=CityArt04WallOverlapHttpContractTest -Dsurefire.failIfNoSpecifiedTests=false -DcityArt04.fixtureOutput=<run04>/wall-overlap-http-fixture.actual.json test",
+      "exitCode": 0,
+      "tests": {
+        "run": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "log": "tmp/city-art04-wall-overlap-20261216-run04/maven.log"
+    }
+  },
+  "runtime": {
+    "report": "tmp/city-art04-wall-overlap-runtime-20261216-run01/north/report.actual.json",
+    "exitCode": 0,
+    "viewport": [
+      1440,
+      900
+    ],
+    "cocosCreator": "3.8.7",
+    "isolatedSourceHead": "613e57e1c6c2d22b210ef762bef531d63e237f7b",
+    "cityPanelViewSha256": "c0f6644a17a61dd4d93379449fcb6a053fbe1fad063473422d95b8d06b9c8a1c",
+    "fixtureSha256": "0cd8d93b53d7106273513ce63e7397141c64c705614282808e7819a642ed818d",
+    "localRequests": 21,
+    "fallbacks": 8,
+    "deniedWrites": 0,
+    "blocked": 0,
+    "failed": 0,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "cleanup": {
+      "page": true,
+      "context": true,
+      "browser": true,
+      "preview": true
+    }
+  },
+  "geometry": {
+    "wall": {
+      "grid": [
+        0,
+        2
+      ],
+      "plate": {
+        "x": -192,
+        "y": -103.2,
+        "width": 57.599999999999994,
+        "height": 28.799999999999997,
+        "depth": 420
+      },
+      "iconBoundsCss": {
+        "left": 392.25,
+        "right": 500.55000000000007,
+        "top": 512.5279687499999,
+        "bottom": 620.8279687499999
+      }
+    },
+    "rear": {
+      "configId": "quarry",
+      "grid": [
+        2,
+        2
+      ],
+      "plate": {
+        "x": -192,
+        "y": -74.39999999999999,
+        "width": 57.599999999999994,
+        "height": 28.799999999999997,
+        "depth": 390
+      },
+      "baseCss": {
+        "x": 446.4,
+        "y": 562.02
+      }
+    },
+    "delta": {
+      "x": 0,
+      "y": 28.80000000000001
+    },
+    "rearBaseInsideWallSpriteRect": true,
+    "wallFootprintContainsRearBase": false,
+    "frontDepthGreaterThanRear": true,
+    "projectHitTest": {
+      "wallSpriteHitTest": true,
+      "rearGridHitTest": true,
+      "insideCanvas": true,
+      "roundTripDrift": 0
+    }
+  },
+  "steps": [
+    {
+      "node": "Grid-14",
+      "target": "quarry",
+      "selectedId": "bld_8ede8b39_quarry",
+      "selectedTitle": "采石场 Lv1",
+      "selectedStatus": "空闲",
+      "hitTest": true,
+      "roundTripDrift": 0,
+      "requests": [],
+      "screenshot": "tmp/city-art04-wall-overlap-runtime-20261216-run01/north/1-quarry.png",
+      "sha256": "854103f17301d1c0d299bfe3f36ab5bb7ddcf29404612c476e00156577aa4296"
+    },
+    {
+      "node": "Grid-12",
+      "target": "wall",
+      "selectedId": "bld_8ede8b39_wall",
+      "selectedTitle": "城墙 Lv1",
+      "selectedStatus": "空闲",
+      "hitTest": true,
+      "roundTripDrift": 2.842170943040401e-14,
+      "requests": [],
+      "screenshot": "tmp/city-art04-wall-overlap-runtime-20261216-run01/north/2-wall.png",
+      "sha256": "cb8eacb6d6526d25720e178b7c6ffd5cfc8d521f976974b4429cde4f3acca531"
+    },
+    {
+      "node": "Grid-14",
+      "target": "quarry",
+      "selectedId": "bld_8ede8b39_quarry",
+      "selectedTitle": "采石场 Lv1",
+      "selectedStatus": "空闲",
+      "hitTest": true,
+      "roundTripDrift": 0,
+      "requests": [],
+      "screenshot": "tmp/city-art04-wall-overlap-runtime-20261216-run01/north/3-quarry.png",
+      "sha256": "854103f17301d1c0d299bfe3f36ab5bb7ddcf29404612c476e00156577aa4296"
+    }
+  ],
+  "preservedFailures": [
+    {
+      "run": "tmp/city-art04-wall-overlap-20261216-run01",
+      "exitCode": 1,
+      "cause": "wall upgrade rejected before setup because main_city was Lv1; code3000 exact msg: 需要主城 4 级，当前主城 1 级"
+    },
+    {
+      "run": "tmp/city-art04-wall-overlap-20261216-run02",
+      "exitCode": 1,
+      "cause": "draft asserted main_city level1 but authoritative API read back level4"
+    },
+    {
+      "run": "tmp/city-art04-wall-overlap-20261216-run03",
+      "exitCode": 0,
+      "cause": "test succeeded before same-device relogin data was added; superseded by run04 fixture"
+    }
+  ],
+  "verdict": "PASS_FOREGROUND_WALL_REAR_BASE_HIT_ONLY",
+  "cityArt04Accepted": false,
+  "overallVisualAccepted": false,
+  "overallProjectAccepted": false,
+  "realBackend": "NO_RUN",
+  "playerDatabase": "NO_RUN",
+  "wechatNative": "NO_RUN"
+}

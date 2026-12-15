@@ -9848,3 +9848,6 @@ run01 保留 PowerShell 参数解析首红：未引用 `-Dsurefire.failIfNoSpeci
 |---|---|---|---|---|
 | #2769 CITY-ART-04 相邻基座 | 本地已提交 | 采石场→仓库→采石场，ID、Lv1、空闲逐步一致；隔离 Cocos exit0，21请求/8 fallback，清理成功 | tmp/city-art04-adjacent-20261216-run01/evidence.actual.json | 仅相邻样例；#2768 边缘失败保留 |
 | #2770 CITY-ART-04 重叠基座 | 本地待提交 | north 马厩(2,2)与兵营(0,2)图标矩形重叠137.8944×101.7279 CSS px，马厩基座位于兵营图标范围；Grid-14→12→14 三次命中正确实例/详情。Cocos exit0，21请求/8 fallback，错误0，清理成功 | tmp/city-art04-overlap-20261216-run01/evidence.actual.json、north/report.actual.json、3张 PNG | 只通过重叠样例；主城透明上部与wall遮挡待#2771/#2772，整体视觉/项目仍未完成 |
+
+| #2771 CITY-ART-04 主城透明像素点击 | 实际alpha像素及注册基座中心用Cocos真实输入验证 | run05 exit0，像素(120,80) alpha0；透明点击无选择，Grid-21选中主城；21本地请求/8 fallback，错误0，清理全成功 | tmp/city-art04-transparent-20261216-run06/evidence.actual.json、visual-review.actual.json、run05原图 | 仅一个透明像素样例通过；#2768边缘失败保留，整体视觉与项目未完成 |
+| #2772 CITY-ART-04 前景墙不阻后景基座 | Test-profile HTTP建主城Lv4、墙(0,2)、采石场(2,2)并同设备重登，再用冻结Cocos点选 | Maven run04 exit0 1/0/0/0；run01/02失败保留；Cocos Grid-14→12→14选对实例，exit0，21请求/8 fallback、错误0、清理成功 | tmp/city-art04-wall-overlap-runtime-20261216-run02/evidence.actual.json、visual-review.actual.json；HTTP夹具run04、原图及报告在runtime run01 | 仅一个墙体重叠样例通过；CITY-ART-04及整体视觉/项目未完成，#2773边缘点击待验 |

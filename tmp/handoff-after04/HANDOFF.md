@@ -1,4 +1,8 @@
-[CURRENT #2770 CITY-ART-04 重叠基座双向命中通过；#2768 边缘遮挡失败保留]
+[CURRENT #2771 主城真透明像素不选中通过；#2772 前景墙不阻后景基座通过；#2768 边缘失败保留]
+唯一writer 01a267e7-3609-79f1-bc30-9f79fc27f216，branch codex/actionable-main-20261205，提交基线 b9cefdfdccf8a390837be166f31ddc1af6e2bd0e，Goal active。#2771 run05真alpha像素(120,80)点击不选中，随后Grid-21正确选中主城；Cocos exit0。#2772 test-profile服务端正常建造并同设备重登；Maven run04 exit0 1/0/0/0，冻结Cocos 1440×900 Grid-14→12→14均选中正确实例，exit0，错误0，清理全成功。证据分别在tmp/city-art04-transparent-20261216-run06/和tmp/city-art04-wall-overlap-runtime-20261216-run02/。
+#2768旧边缘覆盖失败保留；#2771/#2772只过透明像素/墙体两个样例，CITY-ART-04及整体视觉仍未完成。candidate04 REJECTED_VISUAL、p54 102PASS/1FAIL、strict G01/B09 FAIL、runtime 8完整/2PARTIAL/1SKIP/exit2、预算0、#2749 exit1/PARTIAL_NOT_ACCEPTED、old binary A/B未核实、realBackend/playerDatabase/wechatNative=NO_RUN均保持。
+下一项#2773：沿现有合同做一个登记边缘基座实际Cocos点击样例，先按任务源证据确定合法建筑实例和可用的无覆盖层HTTP夹具；不重放#2768 run08，不改产品源码。项目目标保持未完成。
+[PRIOR #2770 CITY-ART-04 重叠基座双向命中]
 唯一 writer 01a267e7-3609-79f1-bc30-9f79fc27f216，基线 0ea06093，Goal active。north 1440×900 采石场→仓库→采石场，3/3 实例、详情、状态匹配，exit0，21请求/8周边fallback，清理全成功。证据 tmp/city-art04-adjacent-20261216-run01/evidence.actual.json。只接受相邻样例，整体视觉和项目未完成。
  #2770 已完成：north 马厩与兵营图标矩形重叠137.8944×101.7279 CSS px，马厩基座位于兵营图标范围；Grid-14→12→14 命中正确实例，exit0，21请求/8 fallback，错误0，清理成功。证据 tmp/city-art04-overlap-20261216-run01/evidence.actual.json。仅重叠样例通过。下一项 #2771/#2772：主城透明上部与wall前景遮挡样例。
 

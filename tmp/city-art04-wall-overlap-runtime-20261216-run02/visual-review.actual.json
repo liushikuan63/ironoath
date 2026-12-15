@@ -1,0 +1,32 @@
+{
+  "task": "#2772 visual review",
+  "method": "Inspected all three original 1440x900 Cocos screenshots at native resolution; checked geometry and report alongside images.",
+  "images": [
+    {
+      "path": "tmp/city-art04-wall-overlap-runtime-20261216-run01/north/1-quarry.png",
+      "sha256": "854103f17301d1c0d299bfe3f36ab5bb7ddcf29404612c476e00156577aa4296",
+      "review": "Rear quarry selected while its base sits inside foreground wall sprite rectangle; detail panel says 采石场 Lv1 / 空闲."
+    },
+    {
+      "path": "tmp/city-art04-wall-overlap-runtime-20261216-run01/north/2-wall.png",
+      "sha256": "cb8eacb6d6526d25720e178b7c6ffd5cfc8d521f976974b4429cde4f3acca531",
+      "review": "Foreground wall base remains independently selectable; detail panel says 城墙 Lv1 / 空闲."
+    },
+    {
+      "path": "tmp/city-art04-wall-overlap-runtime-20261216-run01/north/3-quarry.png",
+      "sha256": "854103f17301d1c0d299bfe3f36ab5bb7ddcf29404612c476e00156577aa4296",
+      "review": "Returning to the rear quarry restores its own detail; no stale selection."
+    }
+  ],
+  "observations": [
+    "Production plate geometry has delta x=0, delta y=28.8; the rear base lies inside the wall icon UITransform rectangle but outside the wall base diamond.",
+    "Cocos hitTest succeeds for both wall sprite and rear Grid node at the same base-center coordinate; runtime route selects rear instance.",
+    "Details panel covers portions of lower scene labels in these screenshots; this hit-routing sample does not claim full-city readability."
+  ],
+  "limits": [
+    "Only one wall/rear overlap and two instances are covered.",
+    "CITY-ART-04 edge sample remains failed/open; overall city visual acceptance remains open.",
+    "realBackend/playerDatabase/wechatNative remain NO_RUN."
+  ],
+  "verdict": "Bounded wall overlap sample passes; full CITY-ART-04 and overall project remain open."
+}
