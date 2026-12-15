@@ -1,0 +1,19 @@
+{
+  "command": "D:/Java/maven/apache-maven-3.8.7/bin/mvn.cmd -o -f server/pom.xml -pl game-web -am -Dtest=CityArt02LegalLayoutsHttpContractTest -Dsurefire.failIfNoSpecifiedTests=false -DcityArt02.layoutDir=D:/tmp/ironoath-release-20261205/tmp/city-art02-layouts-20261215-run02 test",
+  "java": "17.0.12 D:/Java/jdk/microsoft-jdk-17",
+  "mavenExitCode": 0,
+  "surefire": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 7.981
+  },
+  "totalSeconds": 23.393,
+  "log": "tmp/city-art02-layouts-20261215-run02/maven.log",
+  "finalLines": [
+    "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0",
+    "[INFO] BUILD SUCCESS"
+  ],
+  "capturedFromSuccessfulRun": true
+}

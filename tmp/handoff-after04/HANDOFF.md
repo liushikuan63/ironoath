@@ -1,8 +1,10 @@
-[CURRENT #2766 CITY-ART-02 三实例映射 PASS，完整合同 OPEN]
-唯一 writer 01a267e7-3609-79f1-bc30-9f79fc27f216，Goal active，codex/actionable-main-20261205，输入 3ae9eb732c63bdba5068afc31a7ab0dca57b1ed3。用户指定留当前聊天，原生压缩计数未核实。
-tmp/city-art02-midgame-20261215-run03/ 的 report.actual.json、visual-review.actual.json 及 PNG。主城(3,3)、伐木场(1,1)、采石场(2,1)均 Lv1 IDLE，六项余额与仓储相符。伐木场铭牌遮住部分屋顶。
-MockMvc 内存仓储 Maven exit0，1/0/0/0。隔离 Cocos 613e57e1 1440×900 run03 exit0，21请求/10 fallback/错误0/清理四项真。run01 12 !== 14、run02 缺少封套时间引发 NaN × 2000 和 /ops/crash，均量具 exit1。run03 封套沿用初始时间，城市数据晚40秒。中期进度和全合法格仍待验。
-下一项 #2767 通过 test-profile 建造、升级及惰性结算推进主城，同设备重登取同一时刻的账号与城市回执。跨存档覆盖中心、边缘与内部格，逐实例核对隔离 Cocos 实图。
+[CURRENT #2767 CITY-ART-02 服务端全格位实例映射通过，实图可读性仍开放]
+唯一 writer 01a267e7-3609-79f1-bc30-9f79fc27f216，Goal active，branch codex/actionable-main-20261205，基线 53385266289f646d1fa83a6580bd01435c9b7618。当前 list_agents 仅 /root。
+测试证据 tmp/city-art02-layouts-20261215-run02/ 与 run06/。CityArt02LegalLayoutsHttpContractTest 使用 test profile、内存仓储、固定时钟及真实 MockMvc 初始化/升级/建造/结算/同设备重登。3份满布局各15栋，1份中期布局8栋；四份回执合并覆盖6×6全部36格、15种配置。逐实例ID/配置/等级/状态/坐标对照权威存储与 Cocos 实际节点，15种 sprite-frame UUID 一致。不是所有建筑配置与格位的笛卡尔积覆盖。Maven exit0，1/0/0/0。
+视觉证据 tmp/city-art02-layouts-20261215-run05/。冻结 Cocos 3.8.7 构建 613e57e1，4个 1440×900 runtime exit0，21或22本地请求、8 fallback，错误0，清理成功。run06/evidence.actual.json 与 visual-review.actual.json 记录四张原图哈希和目视结果。partial左下建造按钮遮兵营铭牌，north学院/研究控件遮攻城工坊，south/mixed有边缘标签重叠。格位/实例映射通过，CITY-ART-02可读性和整体验收仍开放。
+保留首红与量具失败。run01 Maven 1/0/1/0，ActivityRuleHistory 报“活动修订时钟倒退，拒绝改写规则历史”；run03社交夹具缺 events，客户端 filter 异常并 /ops/crash；run04离线汇总弹窗遮图。run05通过项目 Cocos 命中点击真实关闭弹窗再截图。详见 run01至run06原始报告与脚本。
+下一项 #2768 为 CITY-ART-04 单次边缘遮挡命中样例。冻结 north 布局，在 (0,3) 攻城工坊基座用项目 Cocos 命中工具点击，核对选中 ID 与详情。仅作单一样例，不宣称相邻/重叠/高塔/边缘四类覆盖，不改产品源码。
+保留 candidate04 REJECTED_VISUAL、p54 102PASS/1FAIL、strict G01/B09 FAIL、runtime 8完整/2PARTIAL/1SKIP/exit2、科研预算0、#2749 exit1/PARTIAL_NOT_ACCEPTED、旧经济二进制 A/B 未验、realBackend/playerDatabase/wechatNative=NO_RUN，整体 visual/project incomplete。压缩次数未核实。
 candidate04 REJECTED_VISUAL，p54 102PASS/1FAIL，strict G01/B09 FAIL，runtime 8完整/2PARTIAL/1SKIP/exit2，科研预算0，#2749 exit1/PARTIAL_NOT_ACCEPTED，旧经济二进制 A/B 未验，realBackend/playerDatabase/wechatNative=NO_RUN，整体视觉和项目未完成。本地提交，未推。
 
 [CURRENT #2765 RESULT — CITY-ART-02 新号首屏仅显示已建主体 / bounded subcondition PASS]
