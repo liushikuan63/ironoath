@@ -1,9 +1,9 @@
-[CURRENT #2767 CITY-ART-02 服务端全格位实例映射通过，实图可读性仍开放]
+[CURRENT #2768 CITY-ART-04 边缘遮挡命中样例失败，可读性/选中性仍开放]
 唯一 writer 01a267e7-3609-79f1-bc30-9f79fc27f216，Goal active，branch codex/actionable-main-20261205，基线 53385266289f646d1fa83a6580bd01435c9b7618。当前 list_agents 仅 /root。
 测试证据 tmp/city-art02-layouts-20261215-run02/ 与 run06/。CityArt02LegalLayoutsHttpContractTest 使用 test profile、内存仓储、固定时钟及真实 MockMvc 初始化/升级/建造/结算/同设备重登。3份满布局各15栋，1份中期布局8栋；四份回执合并覆盖6×6全部36格、15种配置。逐实例ID/配置/等级/状态/坐标对照权威存储与 Cocos 实际节点，15种 sprite-frame UUID 一致。不是所有建筑配置与格位的笛卡尔积覆盖。Maven exit0，1/0/0/0。
 视觉证据 tmp/city-art02-layouts-20261215-run05/。冻结 Cocos 3.8.7 构建 613e57e1，4个 1440×900 runtime exit0，21或22本地请求、8 fallback，错误0，清理成功。run06/evidence.actual.json 与 visual-review.actual.json 记录四张原图哈希和目视结果。partial左下建造按钮遮兵营铭牌，north学院/研究控件遮攻城工坊，south/mixed有边缘标签重叠。格位/实例映射通过，CITY-ART-02可读性和整体验收仍开放。
 保留首红与量具失败。run01 Maven 1/0/1/0，ActivityRuleHistory 报“活动修订时钟倒退，拒绝改写规则历史”；run03社交夹具缺 events，客户端 filter 异常并 /ops/crash；run04离线汇总弹窗遮图。run05通过项目 Cocos 命中点击真实关闭弹窗再截图。详见 run01至run06原始报告与脚本。
-下一项 #2768 为 CITY-ART-04 单次边缘遮挡命中样例。冻结 north 布局，在 (0,3) 攻城工坊基座用项目 Cocos 命中工具点击，核对选中 ID 与详情。仅作单一样例，不宣称相邻/重叠/高塔/边缘四类覆盖，不改产品源码。
+#2768 结果：run07 缺少 /tech/list techs 字段并触发 TypeError；run08 使用有效 HTTP200/code0 空 tech 列表后无页面/控制台错误，Grid-18 基座命中与坐标往返通过，但研究覆盖层打开，攻城工坊未选中（selectedId=null），退出1。failure-state.png SHA256 ca8e0444df42410bcde77fed11622c86fc41e24bcc19719b104d421b3533e412。证据与目视复核在 tmp/city-art02-layouts-20261215-run08/。保留整体视觉/项目未完成边界。
 保留 candidate04 REJECTED_VISUAL、p54 102PASS/1FAIL、strict G01/B09 FAIL、runtime 8完整/2PARTIAL/1SKIP/exit2、科研预算0、#2749 exit1/PARTIAL_NOT_ACCEPTED、旧经济二进制 A/B 未验、realBackend/playerDatabase/wechatNative=NO_RUN，整体 visual/project incomplete。压缩次数未核实。
 candidate04 REJECTED_VISUAL，p54 102PASS/1FAIL，strict G01/B09 FAIL，runtime 8完整/2PARTIAL/1SKIP/exit2，科研预算0，#2749 exit1/PARTIAL_NOT_ACCEPTED，旧经济二进制 A/B 未验，realBackend/playerDatabase/wechatNative=NO_RUN，整体视觉和项目未完成。本地提交，未推。
 

@@ -1,0 +1,8 @@
+{
+  "task": "#2768 CITY-ART-04 one north-edge base hit sample",
+  "scope": "single frozen Cocos north-layout sample at grid (0,3), siege workshop base center under Academy/Research control",
+  "run07": {"exit":1,"cause":"missing /tech/list techs caused buildTechPanel TypeError; POST /ops/crash 19001","hitTest":true,"selectedId":null},
+  "run08": {"exit":1,"techFixture":{"httpStatus":200,"code":0,"academyLevel":1,"techCount":0},"hitTest":true,"roundTripDrift":5.684341886080802e-14,"selectedId":null,"expectedId":"bld_d347bd68_siege_workshop","pageErrors":0,"consoleErrors":0,"requests":22,"fallbacks":8,"deniedWrites":0,"cleanup":true,"failureScreenshotSha256":"ca8e0444df42410bcde77fed11622c86fc41e24bcc19719b104d421b3533e412"},
+  "finding": "Project hit-test reached Grid-18 at target base center, but research overlay opened and selection stayed null; bounded click-selection acceptance failed.",
+  "boundaries": ["no production source edit","does not establish four overlap classes","overall visual/project acceptance remains open","realBackend/playerDatabase/wechatNative=NO_RUN"]
+}

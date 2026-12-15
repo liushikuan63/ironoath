@@ -1,0 +1,5 @@
+{
+  "review": "run08 failure screenshot shows the Research overlay covering the lower-left north layout; Academy/Research control overlaps the siege workshop region.",
+  "screenshot": {"path": "tmp/city-art02-layouts-20261215-run08/north/failure-state.png", "sha256": "ca8e0444df42410bcde77fed11622c86fc41e24bcc19719b104d421b3533e412"},
+  "verdict": "CITY-ART-04 bounded sample FAIL: hit target is geometrically reached but building selection/details are not reachable beneath the control."
+}
