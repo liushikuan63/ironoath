@@ -1,0 +1,40 @@
+[
+  {
+    "name": "TechOpenButton",
+    "active": true,
+    "enabled": true,
+    "children": [
+      "Caption"
+    ]
+  },
+  {
+    "name": "techPanel",
+    "active": false,
+    "enabled": false,
+    "children": []
+  },
+  {
+    "name": "close",
+    "active": false,
+    "enabled": true,
+    "children": [
+      "Caption"
+    ]
+  },
+  {
+    "name": "CloseButton",
+    "active": false,
+    "enabled": true,
+    "children": [
+      "Caption"
+    ]
+  },
+  {
+    "name": "CreditsCloseButton",
+    "active": false,
+    "enabled": true,
+    "children": [
+      "DialogButtonArt"
+    ]
+  }
+]

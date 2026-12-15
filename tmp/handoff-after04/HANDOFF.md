@@ -678,3 +678,7 @@ session87810已真实收取，外层exit0，green04编译0、focused **74 PASS /
 03:51真实inspect：本聊天**成功压缩5、连续失败0、count_known=true、rotation_due=true**，最后compact 2026-12-07T19:49:29.892Z。本writer已停止源码/测试/构建/Git写入，下一原生轮转/写入权核验和旧聊归档由新监督完成。未自操桌面、未声称新原生接管成功或旧聊归档。不要重复创建竞争执行者。
 
 不碰真实玩家库/27017/6379；不reset/stash/clean/npm install/ci。科研7200秒预算已耗尽0，原exit1、账号/Mongo保留，不重跑、重置、购买或消费。G01 strict Lv40/180日、B09七日30关三星仍FAIL，不降目标、不改自然分布。Maven后异步sweeper并收wait（本格无新Maven）。构建与消费共享产物串行。旧代理已完成，不重派。
+#2773 CITY-ART-04 edge sample (2026-12-16)
+- Contract edge sample is the registered leftmost production plate: siege_workshop at grid (0,3), node Grid-18; no coordinates invented.
+- Frozen north fixture runtime runs #2773 run02-run07 preserved. Cocos click utility reports Grid-18 hitTest/roundtrip true at base CSS (200.16,657.78), but the visible Research layer remains over the scene. Scene-tree probe reports techPanel/close inactive, so clickNodeViaCocos refuses with reason "node-inactive"; selectedId stays null. This is an overlay/fixture reachability red, not accepted edge routing.
+- Runtime remained local fixture only: 22 requests, 8 fallbacks, zero denied/blocked/failed/page/console errors, cleanup true. Preserve run02 first failure and run03-run07 diagnostics; no product source changed. CITY-ART-04 remains incomplete; next work must provide a bounded, source-backed way to dismiss/control this existing overlay before retrying the registered edge point.

@@ -9851,3 +9851,5 @@ run01 保留 PowerShell 参数解析首红：未引用 `-Dsurefire.failIfNoSpeci
 
 | #2771 CITY-ART-04 主城透明像素点击 | 实际alpha像素及注册基座中心用Cocos真实输入验证 | run05 exit0，像素(120,80) alpha0；透明点击无选择，Grid-21选中主城；21本地请求/8 fallback，错误0，清理全成功 | tmp/city-art04-transparent-20261216-run06/evidence.actual.json、visual-review.actual.json、run05原图 | 仅一个透明像素样例通过；#2768边缘失败保留，整体视觉与项目未完成 |
 | #2772 CITY-ART-04 前景墙不阻后景基座 | Test-profile HTTP建主城Lv4、墙(0,2)、采石场(2,2)并同设备重登，再用冻结Cocos点选 | Maven run04 exit0 1/0/0/0；run01/02失败保留；Cocos Grid-14→12→14选对实例，exit0，21请求/8 fallback、错误0、清理成功 | tmp/city-art04-wall-overlap-runtime-20261216-run02/evidence.actual.json、visual-review.actual.json；HTTP夹具run04、原图及报告在runtime run01 | 仅一个墙体重叠样例通过；CITY-ART-04及整体视觉/项目未完成，#2773边缘点击待验 |
+#2773 CITY-ART-04 edge sample (2026-12-16)
+- Registered siege_workshop (0,3) Grid-18 measured true hitTest/roundtrip, but Research overlay remained visible and scene close node was inactive; utility refused click (node-inactive), selectedId null. Local fixture only; CITY-ART-04 remains open.
