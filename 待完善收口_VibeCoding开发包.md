@@ -9832,3 +9832,7 @@ run01 保留 PowerShell 参数解析首红：未引用 `-Dsurefire.failIfNoSpeci
 - 保留非产品首红：run01因PowerShell拆分参数报 `Unknown lifecycle phase ".failIfNoSpecifiedTests=false"`、exit1且未进reactor；run07 harness因假定referenceStage必须创建Plan-*节点而失败；校正断言后run08 exit0。首红不归类为产品失败。
 - 结论与边界：仅CITY-ART-02新号子条件PASS；中期状态、全合法格位、完整CITY-ART-02及整体视觉仍OPEN。隔离内存fixture，不触达真实后端/玩家库/微信。candidate04 REJECTED_VISUAL；p54 102PASS/1FAIL；strict G01/B09 FAIL；runtime 8完整/2PARTIAL/1SKIP/exit2；科研预算0；#2749 exit1/PARTIAL_NOT_ACCEPTED；overall visual/project incomplete。
 - 下一项 #2766：由test-profile服务端API及权威内存仓储构造至少一个中期多建筑状态，格位按服务端接受结果取得；把同一HTTP回执送入冻结Cocos fixture并逐栋核建筑画面与真实实例。不得手造城市快照，不宣称全部合法格位已覆盖。
+
+| 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
+|---|---|---|---|---|
+| #2766 CITY-ART-02 三实例映射 | 本笔本地，未推 | CityArt02MidgameInstancesHttpContractTest，Java 17 Maven exit0 1/0/0/0，初始化、两次建造及结算均 HTTP 200/code0。隔离 Cocos 613e57e1 1440×900 run03 exit0，21请求/10 fallback，错误0，四项清理成功 | tmp/city-art02-midgame-20261215-run03/ 的 report.actual.json、visual-review.actual.json 及 PNG。主城(3,3)、伐木场(1,1)、采石场(2,1)均 Lv1 IDLE，六项余额与仓储相符。伐木场铭牌遮住部分屋顶。 SHA256 9a220c1a19bec03a4286cc15ae9990f6cf2e5e0c912e08da8bef5ffc8b1a5f72 | run01 12 !== 14，run02 时间字段缺失导致 NaN × 2000，量具均 exit1。run03 封套比城市数据早40秒，主城 Lv1，仅静态实例映射通过。下一项 #2767 通过 test-profile 建造、升级及惰性结算推进主城，同设备重登取同一时刻的账号与城市回执。跨存档覆盖中心、边缘与内部格，逐实例核对隔离 Cocos 实图。 candidate04 REJECTED_VISUAL，p54 102PASS/1FAIL，strict G01/B09 FAIL，runtime 8完整/2PARTIAL/1SKIP/exit2，科研预算0，#2749 exit1/PARTIAL_NOT_ACCEPTED，旧经济二进制 A/B 未验，realBackend/playerDatabase/wechatNative=NO_RUN，整体视觉和项目未完成。 |

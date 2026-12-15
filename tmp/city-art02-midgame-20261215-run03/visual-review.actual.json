@@ -1,0 +1,14 @@
+{
+  "task": "#2766 CITY-ART-02",
+  "verdict": "PASS_THREE_INSTANCES_ONLY",
+  "source": "city-art02-midgame-1440x900.png",
+  "sha256": "9a220c1a19bec03a4286cc15ae9990f6cf2e5e0c912e08da8bef5ffc8b1a5f72",
+  "manualReview": "原尺寸 1440×900，左侧伐木场、中间主城、右侧采石场均可辨，铭牌均为 1 级。伐木场铭牌覆盖了部分屋顶。未见第四栋功能建筑或额外铭牌。",
+  "serviceGridToImage": [
+    { "id": "bld_main_city", "cell": [3, 3], "label": "主城", "screen": "center" },
+    { "id": "bld_5f38415a_lumber_camp", "cell": [1, 1], "label": "伐木场", "screen": "left" },
+    { "id": "bld_5f38415a_quarry", "cell": [2, 1], "label": "采石场", "screen": "right" }
+  ],
+  "hud": { "buildings": "3/36", "queue": "0/2", "WOOD": 4602, "STONE": 4602, "IRON": 2001, "GRAIN": 8004, "GOLD": 200, "STAMINA": 100 },
+  "limits": "账号仅经历 40 秒，主城 Lv1。夹具响应封套沿用初始化时刻，城市数据时刻晚 40000ms。仅评价静态实例映射。中期存档、全合法格、时间同步及完整视觉另验。"
+}

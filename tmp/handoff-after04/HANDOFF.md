@@ -1,3 +1,10 @@
+[CURRENT #2766 CITY-ART-02 三实例映射 PASS，完整合同 OPEN]
+唯一 writer 01a267e7-3609-79f1-bc30-9f79fc27f216，Goal active，codex/actionable-main-20261205，输入 3ae9eb732c63bdba5068afc31a7ab0dca57b1ed3。用户指定留当前聊天，原生压缩计数未核实。
+tmp/city-art02-midgame-20261215-run03/ 的 report.actual.json、visual-review.actual.json 及 PNG。主城(3,3)、伐木场(1,1)、采石场(2,1)均 Lv1 IDLE，六项余额与仓储相符。伐木场铭牌遮住部分屋顶。
+MockMvc 内存仓储 Maven exit0，1/0/0/0。隔离 Cocos 613e57e1 1440×900 run03 exit0，21请求/10 fallback/错误0/清理四项真。run01 12 !== 14、run02 缺少封套时间引发 NaN × 2000 和 /ops/crash，均量具 exit1。run03 封套沿用初始时间，城市数据晚40秒。中期进度和全合法格仍待验。
+下一项 #2767 通过 test-profile 建造、升级及惰性结算推进主城，同设备重登取同一时刻的账号与城市回执。跨存档覆盖中心、边缘与内部格，逐实例核对隔离 Cocos 实图。
+candidate04 REJECTED_VISUAL，p54 102PASS/1FAIL，strict G01/B09 FAIL，runtime 8完整/2PARTIAL/1SKIP/exit2，科研预算0，#2749 exit1/PARTIAL_NOT_ACCEPTED，旧经济二进制 A/B 未验，realBackend/playerDatabase/wechatNative=NO_RUN，整体视觉和项目未完成。本地提交，未推。
+
 [CURRENT #2765 RESULT — CITY-ART-02 新号首屏仅显示已建主体 / bounded subcondition PASS]
 唯一writer 01a267e7-3609-79f1-bc30-9f79fc27f216；Goal active；model auto/gpt-6.1-sol / ultra；tree D:/tmp/ironoath-release-20261205，branch codex/actionable-main-20261205。list_agents仅/root，本回合无代理。
 HTTP证据 tmp/city-art02-new-account-20261214-run06/new-account-http-fixture.actual.json：test profile + in-memory repositories + fixed clock；/player/init与/city/list均HTTP200，code0；唯一建筑bld_main_city/main_city Lv1 IDLE at (3,3)，gridSize6，buildOptions14，queue 0/2/3，六类资源；stored CityState与响应一致；focused Maven exit0，1 run/0 fail/0 error/0 skip。
