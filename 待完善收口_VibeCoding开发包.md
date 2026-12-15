@@ -9843,3 +9843,7 @@ run01 保留 PowerShell 参数解析首红：未引用 `-Dsurefire.failIfNoSpeci
 - run08 仅修正量具 fixture：`/tech/list` HTTP200/code0、`techs:[]`、academyLevel=1；请求22、fallback8、页面/控制台错误0、拒绝写0、清理全成功。研究覆盖层打开，攻城工坊 `bld_d347bd68_siege_workshop` 未被选中（selectedId=null），退出1。
 - 失败截图 `tmp/city-art02-layouts-20261215-run08/north/failure-state.png` SHA256 `ca8e0444df42410bcde77fed11622c86fc41e24bcc19719b104d421b3533e412`；该样例证明几何命中到达控件覆盖区域，不关闭 CITY-ART-04、CITY-ART-02 可读性或整体视觉/项目门。
 - 保留 realBackend/playerDatabase/wechatNative=NO_RUN、candidate04 REJECTED_VISUAL、p54 102PASS/1FAIL、strict/runtime/预算边界；无产品源码改动。
+
+| 格 | 提交 | 验证读数 | 截图/证据 | 未做 |
+|---|---|---|---|---|
+| #2769 CITY-ART-04 相邻基座 | 本地未推 | 采石场→仓库→采石场，ID、Lv1、空闲逐步一致。隔离 Cocos exit0，21请求/8周边fallback，点击期间无请求，四项清理成功；Node20 直接运行内城 101/101、0跳过 | tmp/city-art04-adjacent-20261216-run01/evidence.actual.json 与 north/report.actual.json、三张原图 | Node24 目录导入及 Node20 npm 启动器分别 exit1，非用例失败。详情覆盖下方部分铭牌，#2768 仍 FAIL。下一项 #2770 重叠样例。 |

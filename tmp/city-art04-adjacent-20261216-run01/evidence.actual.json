@@ -1,0 +1,67 @@
+{
+  "task": "#2769 CITY-ART-04 相邻基座选中切换",
+  "scope": "north / 1440×900 / 隔离 Web / 仅相邻双向切换",
+  "baseline": "0ea06093e642f3fd0e866a42e1b351e9ccecef63",
+  "contract": "art-src/内城场景美术_VibeCoding规格.md:186",
+  "runtime": {
+    "command": "& ./tmp/city-art04-adjacent-20261216-run01/runner.ps1",
+    "node": "v24.19.0",
+    "report": "north/report.actual.json",
+    "exit": 0,
+    "requests": 21,
+    "fallbacks": 8,
+    "requestsDuringSteps": [
+      0,
+      0,
+      0
+    ],
+    "cleanup": [
+      "page",
+      "context",
+      "browser",
+      "preview"
+    ],
+    "errors": 0,
+    "skippedSteps": 0
+  },
+  "visualReview": [
+    "Grid-4 采石场 Lv1 / 空闲 → Grid-10 仓库 Lv1 / 空闲 → Grid-4 采石场 Lv1 / 空闲。两种详情画面可读，升级按钮可见，首尾 PNG 哈希一致。",
+    "详情面板遮住下方部分铭牌；学院·研究仍覆盖攻城工坊。#2768 FAIL 保留。"
+  ],
+  "screenshots": {
+    "north/1-quarry.png": "94c3da87dd61719f75411e7b1917737f368a98529a1f42f916af4438506e10ae",
+    "north/2-warehouse.png": "358f0b9a4bfb59e6eca3ab3e20e84c4110f8e2f5462a4ec77fa98c361ea70879",
+    "north/3-quarry.png": "94c3da87dd61719f75411e7b1917737f368a98529a1f42f916af4438506e10ae"
+  },
+  "clientTests": {
+    "source": "terminal receipts, abbreviated",
+    "attempts": [
+      {
+        "command": "npm run test --prefix client",
+        "node": "v24.19.0",
+        "exit": 1,
+        "error": "ERR_UNSUPPORTED_DIR_IMPORT: build-test/tests/",
+        "businessTestsStarted": false
+      },
+      {
+        "command": "npm run test --prefix client (Node 20 first on process PATH)",
+        "node": "v20.13.0",
+        "exit": 1,
+        "error": "MODULE_NOT_FOUND: npm/bin/npm-cli.js",
+        "businessTestsStarted": false
+      },
+      {
+        "cwd": "client",
+        "command": "D:/Java/nodejs/node20.13.0/node.exe --test --import ./build-test/tests/_resourceNamesSetup.js build-test/tests/CityPanelViewBuildEntry.test.js build-test/tests/CityPanel.test.js",
+        "exit": 0,
+        "tests": 101,
+        "passed": 101,
+        "failed": 0,
+        "skipped": 0,
+        "durationMs": 42694.0517
+      }
+    ]
+  },
+  "verdict": "PASS_ADJACENT_ONLY",
+  "overallAccepted": false
+}

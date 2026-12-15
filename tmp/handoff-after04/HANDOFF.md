@@ -1,4 +1,8 @@
-[CURRENT #2768 CITY-ART-04 边缘遮挡命中样例失败，可读性/选中性仍开放]
+[CURRENT #2769 CITY-ART-04 相邻双向切换通过；#2768 边缘遮挡失败保留]
+唯一 writer 01a267e7-3609-79f1-bc30-9f79fc27f216，基线 0ea06093，Goal active。north 1440×900 采石场→仓库→采石场，3/3 实例、详情、状态匹配，exit0，21请求/8周边fallback，清理全成功。证据 tmp/city-art04-adjacent-20261216-run01/evidence.actual.json。只接受相邻样例，整体视觉和项目未完成。
+下一项 #2770：north 画面中马厩(2,2)与兵营(0,2)上下重叠，核对两栋各自基座中心命中与详情；仅用冻结 Web 和原 HTTP 夹具，不改产品源码。
+
+[PRIOR #2768 CITY-ART-04 边缘遮挡命中样例失败，可读性/选中性仍开放]
 唯一 writer 01a267e7-3609-79f1-bc30-9f79fc27f216，Goal active，branch codex/actionable-main-20261205，基线 53385266289f646d1fa83a6580bd01435c9b7618。当前 list_agents 仅 /root。
 测试证据 tmp/city-art02-layouts-20261215-run02/ 与 run06/。CityArt02LegalLayoutsHttpContractTest 使用 test profile、内存仓储、固定时钟及真实 MockMvc 初始化/升级/建造/结算/同设备重登。3份满布局各15栋，1份中期布局8栋；四份回执合并覆盖6×6全部36格、15种配置。逐实例ID/配置/等级/状态/坐标对照权威存储与 Cocos 实际节点，15种 sprite-frame UUID 一致。不是所有建筑配置与格位的笛卡尔积覆盖。Maven exit0，1/0/0/0。
 视觉证据 tmp/city-art02-layouts-20261215-run05/。冻结 Cocos 3.8.7 构建 613e57e1，4个 1440×900 runtime exit0，21或22本地请求、8 fallback，错误0，清理成功。run06/evidence.actual.json 与 visual-review.actual.json 记录四张原图哈希和目视结果。partial左下建造按钮遮兵营铭牌，north学院/研究控件遮攻城工坊，south/mixed有边缘标签重叠。格位/实例映射通过，CITY-ART-02可读性和整体验收仍开放。
