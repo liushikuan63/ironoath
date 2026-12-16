@@ -1,9 +1,14 @@
-[CURRENT #2777 A16 composition-to-runtime and anchor-map reconciliation]
-唯一writer 01a267e7-3609-79f1-bc30-9f79fc27f216；branch codex/actionable-main-20261205；Goal active。起点为已完成的#2776本地收口；本阶段只读复核概念图、锚点方案与运行场景，不重跑旧门、不扫坐标、不直接改产品素材。
-用户给出的原始A16 SHA256 aaabb34cabeb2f4fc6055ad9dc08d8d80186d64609b2a36cffdab7e794fceb70；参考图只作空间构图参考，不能替代Cocos运行证据。
-检查 art-src/generated/concepts/a16-city-composition/A16_构图与锚点方案.md 与 client/assets/scripts/game/city/CitySceneAnchors.ts 的定义和坐标空间。现有记录指出A16文档将p33标为 civic (560,366)，运行映射则为 crown/main_city (495,270)；先证实是否同一坐标系/同一语义，不得擅自挪格或改点。
-将A16中的主堡、环墙/城门、中央轴路、集市/区块与当前 city-base-v2 的实际场景逐项对照；没有产品规格支持时只记录差异与待裁决项。保留CITY-ART-01/02/03/04及整体视觉缺口，不宣称概念图通过运行验收。
-不得重查或重跑p54、road-axis、#2743/#2744、旧严格门/预算、#2748/#2749；真实后端/玩家库/微信仍NO_RUN。若该只读复核没有明确可修复合同，则封存差异并转向队列中独立且有明确验收标准的任务。
+[CURRENT #2778 CITY-ART-01 默认16:9城门/短墙可见性回归与最小布局修复]
+唯一writer 01a267e7-3609-79f1-bc30-9f79fc27f216；branch codex/actionable-main-20261205；Goal active。#2777只读结论及截图记录在 tmp/city-art07-a16-reconciliation-20261217/。
+合同依据 art-src/内城场景美术_VibeCoding规格.md:23-25,183：真实初始内城必须可读出城堡、城墙、道路与高差；HUD需给关键场景留安全空间。#2775保留的1280x720 Cocos图（exit0）里，主堡/道路可见，但下沿入口没有读成城门，短墙未构成清楚入口；client/assets/scripts/scene/CityPanelView.ts已有CityGateWall和两侧短墙节点，注释也指出底部导航曾遮住城门。
+先以现有16:9真实夹具/构建做 focused RED；只调整CityGateWall/CityWallWest/CityWallEast显示布局和必要的无引擎投影逻辑/测试。成功条件：1280x720默认画面下城门与两侧墙清楚可辨、道路接入门洞，且不被详情栏/底栏遮挡；保留主堡与已有建筑命中/详情。
+不得改服务端gridX/gridY或锚点逻辑身份，不编辑/生成图片，不重跑p54、road-axis、#2743/#2744、旧严格门/预算、#2748/#2749；隔离测试profile，真实后端/玩家库/微信原生均NO_RUN。单视口子条件通过不代表CITY-ART-01或整体视觉完成。
+
+[PRIOR #2777 COMPLETED — A16 composition-to-runtime read-only reconciliation]
+证据 tmp/city-art07-a16-reconciliation-20261217/evidence.actual.json 与 visual-review.actual.json；未改产品代码或素材，未重跑旧suite。
+A16原图 SHA256 aaabb34cabeb2f4fc6055ad9dc08d8d80186d64609b2a36cffdab7e794fceb70 描绘中央高堡、围合城墙、下沿城门、主轴路、市集广场与分区。实跑1280x720图 tmp/city-art04-tall-20261216-run08/runtime/1-main_city.png SHA256 06131b8e8a7056738db4d8f1775cb9b858018793c2da4620d073c31a27e73e53，exit0；地形路网可见，但下沿入口/广场不清楚，整体组合仍未验收。city-base-v2 是地形道路底图，SHA256 2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf。
+A16文档p33为逻辑(3,3)/civic/广场东廊，概念工作视图1000x563；运行锚点p33仍为服务逻辑(3,3)，映射到crown/main_city并用1000x625视图坐标(495,270)。逻辑格一致但画布不同，不能比较裸像素偏移；district语义文档漂移不授权迁移存档。
+关闭#2777只读审查并按明确CITY-ART-01合同接续#2778。candidate04 REJECTED_VISUAL、p54 102PASS/1FAIL、strict G01/B09 FAIL、runtime 8完整/2PARTIAL/1SKIP/exit2、科研预算0、#2749 exit1/PARTIAL_NOT_ACCEPTED、旧经济二进制A/B未验、realBackend/playerDatabase/wechatNative=NO_RUN；整体视觉/项目保持未完成。
 
 [PRIOR #2776 COMPLETED — CITY-ART-07 A19 current-camera grayscale regression; local closeout]
 唯一writer 01a267e7-3609-79f1-bc30-9f79fc27f216；branch codex/actionable-main-20261205；阶段起点HEAD f11df88e890b1521297df3b49378718ee1788a9a；仅验收工具与文档，无产品源码修改、不push。

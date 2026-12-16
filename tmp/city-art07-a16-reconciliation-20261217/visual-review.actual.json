@@ -1,0 +1,24 @@
+{
+  "reviewId": "A16-2777-01",
+  "evidence": "tmp/city-art07-a16-reconciliation-20261217/evidence.actual.json",
+  "images": [
+    {
+      "path": "art-src/generated/concepts/a16-city-composition/a16-city-composition-v0-raw.png",
+      "view": "Original composition: keep, ring wall, gate, axial road, plaza and surrounding districts."
+    },
+    {
+      "path": "client/assets/resources/ui/generated/city/city-base-v2.png",
+      "view": "Ground-only terrain and crossing roads."
+    },
+    {
+      "path": "tmp/city-art04-tall-20261216-run08/runtime/1-main_city.png",
+      "view": "Actual 1280x720 Cocos scene with 15-building fixture and selected main city; gate/short walls are not legible as a clear city entrance in the composed viewport."
+    }
+  ],
+  "result": "PARTIAL_COMPOSITION_GAP",
+  "reviewerNotes": [
+    "Visual comparison only; no image was edited or re-generated.",
+    "Existing source already draws a gate and short wall pieces; the focused defect is their visibility/composition under current framing/HUD.",
+    "Concept remains a design reference and does not substitute for runtime acceptance."
+  ]
+}

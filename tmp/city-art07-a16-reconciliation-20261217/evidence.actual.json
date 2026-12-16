@@ -1,0 +1,60 @@
+{
+  "taskId": 2777,
+  "status": "READ_ONLY_GAP_CONFIRMED",
+  "threadId": "01a267e7-3609-79f1-bc30-9f79fc27f216",
+  "branch": "codex/actionable-main-20261205",
+  "head": "96e618f9a90184dc012db020e1c412d7f118f7a0",
+  "reference": {
+    "image": "art-src/generated/concepts/a16-city-composition/a16-city-composition-v0-raw.png",
+    "dimensions": "1792x1024",
+    "sha256": "AAABB34CABEB2F4FC6055AD9DC08D8D80186D64609B2A36CFFDAB7E794FCEB70",
+    "documentSha256": "04DA65D1AD185F0FF9C9200AC40AF2E5583CEAEF7FD10D86CEA827B2FA0E0B59",
+    "sourceDocument": "art-src/generated/concepts/a16-city-composition/A16_构图与锚点方案.md"
+  },
+  "runtimeBase": {
+    "sha256": "2ACBC87FEDBEF5BC84C038140B51C341761C70046B3DED9CC28F7AEF048BC7BF",
+    "image": "client/assets/resources/ui/generated/city/city-base-v2.png"
+  },
+  "runtimeBaseSha256": "2ACBC87FEDBEF5BC84C038140B51C341761C70046B3DED9CC28F7AEF048BC7BF",
+  "runtime": {
+    "sha256": "06131B8E8A7056738DB4D8F1775CB9B858018793C2DA4620D073C31A27E73E53",
+    "runExitCode": 0,
+    "screenshot": "tmp/city-art04-tall-20261216-run08/runtime/1-main_city.png",
+    "report": "tmp/city-art04-tall-20261216-run08/runtime/report.actual.json",
+    "sourceScreenshot": "retained #2775 local Cocos capture; no replay performed",
+    "groundSourceSha256": "2ACBC87FEDBEF5BC84C038140B51C341761C70046B3DED9CC28F7AEF048BC7BF",
+    "viewport": "1280x720"
+  },
+  "anchorComparison": {
+    "runtime": "p33 (3,3), crown, main_city base at (495,270); runtime work view 1000x625",
+    "interpretation": "Same logical grid cell; display workspaces differ, so raw x/y are not directly comparable. District/semantic mapping drift is real, but does not change service coordinates or authorize automatic migration.",
+    "concept": "p33 (3,3), civic, plaza east corridor at (560,366); concept coordinate basis 1000x563"
+  },
+  "findings": [
+    "A16 composition shows high central keep, enclosing fortified wall, bottom-center gate, connected main axis, market plaza with fountain/stalls, and distinct surrounding districts.",
+    "Current ground-only base visually supplies forest/terrain and crossing stone roads. The retained 1280x720 runtime capture overlays real buildings and HUD, but the bottom gate/short-wall arrangement does not read as a clear entry; the road opens onto a clearing rather than an identifiable market plaza.",
+    "CityPanelView source has two short wall nodes and a CityGateWall node, so this is a placement/readability gap, not absence of any gate code. Its comments already warn that bottom navigation can cover the gate."
+  ],
+  "contracts": {
+    "source": "client/assets/scripts/scene/CityPanelView.ts:1611-1629; client/assets/scripts/game/city/CitySceneAnchors.ts:85-93",
+    "spec": "art-src/内城场景美术_VibeCoding规格.md:23-25,183",
+    "concept": "art-src/generated/concepts/a16-city-composition/A16_构图与锚点方案.md:19-22,56"
+  },
+  "disposition": "Close read-only reconciliation. Next #2778: focused CITY-ART-01 default 16:9 gate/short-wall visibility regression and minimal placement fix; do not alter server grid IDs, re-run sealed road/p54/gates, or claim full composition acceptance.",
+  "boundaries": {
+    "goal": "ACTIVE",
+    "wechatNative": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "noPush": true,
+    "overallVisual": "INCOMPLETE",
+    "realBackend": "NO_RUN"
+  },
+  "validation": {
+    "conceptShaVerified": true,
+    "baseShaVerified": true,
+    "runtimeScreenshotShaVerified": true,
+    "historicalCocosExitCode": 0,
+    "oldSuitesReplayed": false,
+    "productSourceChanged": false
+  }
+}
