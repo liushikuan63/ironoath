@@ -1,0 +1,15 @@
+{
+  "task": "#2773 CITY-ART-04 registered edge base hit",
+  "screenshot": {
+    "path": "tmp/city-art04-edge-20261216-run09/north/city-art04-edge-hit-1440x900.png",
+    "sha256": "ca8e0444df42410bcde77fed11622c86fc41e24bcc19719b104d421b3533e412",
+    "humanReview": "研究面板覆盖主城场景；边缘工坊未进入选中详情。"
+  },
+  "observations": [
+    "Research modal visibly covers the city after the edge-center click.",
+    "Underlying siege-workshop label is visible behind the modal but no building detail selection is shown.",
+    "HUD overlap is a functional edge-routing failure, not a screenshot-only readability claim."
+  ],
+  "verdict": "EDGE_BLOCKED_BY_HUD",
+  "overallAccepted": false
+}
