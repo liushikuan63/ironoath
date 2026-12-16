@@ -1,0 +1,1070 @@
+{
+  "task": "#2775 CITY-ART-04 tall main_city and legal rear-base availability",
+  "verdict": "PASS_MAIN_CITY_AND_WAREHOUSE_SELECTION_ONLY; TALL_REAR_BASE_INTERSECTION_NOT_AVAILABLE_IN_TESTED_LEGAL_VIEWPORTS",
+  "contract": {
+    "source": "art-src/内城场景美术_VibeCoding规格.md:186",
+    "requirement": "Each building base center must hit itself; samples must include adjacent, overlapping, tall and edge cases."
+  },
+  "provenance": {
+    "branch": "codex/actionable-main-20261205",
+    "currentSourceHeadAtRun": "59108544c46793d562233b2bbe44c07b9e59aa40",
+    "frozenBundleHead": "2bffb6ba682b64735d616d49b598dbd1a7f70298",
+    "frozenWorktreeStatus": "M client/assets/scripts/scene/CityPanelView.ts",
+    "CityPanelViewSha256": "ac74324c74f76ffb6c73041f5c2ccc4eee0b08b2e45353afc4ce6fb98e1d41ea",
+    "isolatedCityPanelViewSha256": "ac74324c74f76ffb6c73041f5c2ccc4eee0b08b2e45353afc4ce6fb98e1d41ea",
+    "buildIndexSha256": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+    "buildApplicationSha256": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2",
+    "build": "Reused the frozen Cocos Creator 3.8.7 web-mobile bundle built during #2774; no build was run in this stage."
+  },
+  "fixture": {
+    "path": "tmp/city-art02-layouts-20261215-run02/north.actual.json",
+    "sha256": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+    "layout": "north",
+    "profile": "test",
+    "backingStore": "in-memory repositories",
+    "playerId": "Pb8acddb72f1a4558a2136290d347bd68",
+    "gridSize": 6,
+    "buildingCount": 15,
+    "mainCity": {
+      "id": "bld_main_city",
+      "configId": "main_city",
+      "name": "主城",
+      "level": 8,
+      "gridX": 3,
+      "gridY": 3,
+      "status": "IDLE",
+      "finishAt": null,
+      "remainingSeconds": 0,
+      "progress": 10000,
+      "startedAt": 0,
+      "totalSeconds": 0,
+      "helpCount": 0
+    },
+    "warehouse": {
+      "id": "bld_d347bd68_warehouse",
+      "configId": "warehouse",
+      "name": "仓库",
+      "level": 1,
+      "gridX": 4,
+      "gridY": 1,
+      "status": "IDLE",
+      "finishAt": null,
+      "remainingSeconds": 0,
+      "progress": 10000,
+      "startedAt": 0,
+      "totalSeconds": 0,
+      "helpCount": 0
+    },
+    "fixtureOrigin": "Previously captured normal test-profile HTTP service response and stored-state readback; reused byte-identically."
+  },
+  "runtime": [
+    {
+      "run": "run04",
+      "command": "PowerShell ./tmp/city-art04-tall-20261216-run04/runner.ps1",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1
+      },
+      "zoom": 0.95,
+      "exitCode": 0,
+      "geometry": {
+        "tower": {
+          "id": "bld_main_city",
+          "configId": "main_city",
+          "gridX": 3,
+          "gridY": 3,
+          "sibling": 5,
+          "base": {
+            "x": 713.16,
+            "y": 397.85999999999984
+          },
+          "iconBounds": {
+            "left": 605.8923203285422,
+            "right": 820.4276796714579,
+            "top": 193.79999999999995,
+            "bottom": 408.3353593429157
+          }
+        },
+        "rearCells": [
+          {
+            "gridX": 1,
+            "gridY": 0,
+            "sibling": 1,
+            "base": {
+              "x": 391.68,
+              "y": 343.1399999999999
+            },
+            "inside": false
+          },
+          {
+            "gridX": 0,
+            "gridY": 0,
+            "sibling": 2,
+            "base": {
+              "x": 282.24,
+              "y": 356.8199999999998
+            },
+            "inside": false
+          },
+          {
+            "gridX": 4,
+            "gridY": 1,
+            "sibling": 3,
+            "base": {
+              "x": 966.24,
+              "y": 356.8199999999998
+            },
+            "inside": false
+          },
+          {
+            "gridX": 4,
+            "gridY": 0,
+            "sibling": 4,
+            "base": {
+              "x": 1089.3600000000001,
+              "y": 356.8199999999998
+            },
+            "inside": false
+          }
+        ],
+        "nearestRearBase": {
+          "gridX": 4,
+          "gridY": 1,
+          "sibling": 3,
+          "base": {
+            "x": 966.24,
+            "y": 356.8199999999998
+          },
+          "inside": false,
+          "distanceToTowerBounds": 145.8123203285421
+        },
+        "boundType": "axis-aligned Cocos UITransform of main_city icon",
+        "unit": "CSS px"
+      },
+      "transitions": [
+        {
+          "configId": "main_city",
+          "id": "bld_main_city",
+          "gridX": 3,
+          "gridY": 3,
+          "hitNode": "Grid-21",
+          "click": {
+            "clicked": true,
+            "verified": true,
+            "reason": null,
+            "node": "Grid-21",
+            "x": 713.16,
+            "y": 397.85999999999996,
+            "engine": {
+              "x": 713.16,
+              "y": 502.14000000000004
+            },
+            "dpr": 1,
+            "camera": "Camera",
+            "attempts": [
+              {
+                "camera": "Camera",
+                "engine": {
+                  "x": 713.16,
+                  "y": 502.14000000000004
+                },
+                "css": {
+                  "x": 713.16,
+                  "y": 397.85999999999996
+                },
+                "roundTripDrift": 0,
+                "roundTripOk": true,
+                "hitTest": true,
+                "insideCanvas": true
+              }
+            ],
+            "compare": []
+          },
+          "selectedId": "bld_main_city",
+          "selectedTitle": "主城 Lv8",
+          "selectedStatus": "空闲",
+          "screenshot": {
+            "path": "tmp/city-art04-tall-20261216-run04/runtime/1-main_city.png",
+            "bytes": 2126105,
+            "sha256": "455f6235783210019f8a9e01e29b4950195617693b084cfcf2ed189737872b7e"
+          }
+        },
+        {
+          "configId": "warehouse",
+          "id": "bld_d347bd68_warehouse",
+          "gridX": 4,
+          "gridY": 1,
+          "hitNode": "Grid-10",
+          "click": {
+            "clicked": true,
+            "verified": true,
+            "reason": null,
+            "node": "Grid-10",
+            "x": 966.2399999999999,
+            "y": 356.8199999999998,
+            "engine": {
+              "x": 966.2399999999999,
+              "y": 543.1800000000002
+            },
+            "dpr": 1,
+            "camera": "Camera",
+            "attempts": [
+              {
+                "camera": "Camera",
+                "engine": {
+                  "x": 966.2399999999999,
+                  "y": 543.1800000000002
+                },
+                "css": {
+                  "x": 966.2399999999999,
+                  "y": 356.8199999999998
+                },
+                "roundTripDrift": 0,
+                "roundTripOk": true,
+                "hitTest": true,
+                "insideCanvas": true
+              }
+            ],
+            "compare": []
+          },
+          "selectedId": "bld_d347bd68_warehouse",
+          "selectedTitle": "仓库 Lv1",
+          "selectedStatus": "空闲",
+          "screenshot": {
+            "path": "tmp/city-art04-tall-20261216-run04/runtime/2-warehouse.png",
+            "bytes": 2125673,
+            "sha256": "358f0b9a4bfb59e6eca3ab3e20e84c4110f8e2f5462a4ec77fa98c361ea70879"
+          }
+        },
+        {
+          "configId": "main_city",
+          "id": "bld_main_city",
+          "gridX": 3,
+          "gridY": 3,
+          "hitNode": "Grid-21",
+          "click": {
+            "clicked": true,
+            "verified": true,
+            "reason": null,
+            "node": "Grid-21",
+            "x": 713.16,
+            "y": 397.85999999999996,
+            "engine": {
+              "x": 713.16,
+              "y": 502.14000000000004
+            },
+            "dpr": 1,
+            "camera": "Camera",
+            "attempts": [
+              {
+                "camera": "Camera",
+                "engine": {
+                  "x": 713.16,
+                  "y": 502.14000000000004
+                },
+                "css": {
+                  "x": 713.16,
+                  "y": 397.85999999999996
+                },
+                "roundTripDrift": 0,
+                "roundTripOk": true,
+                "hitTest": true,
+                "insideCanvas": true
+              }
+            ],
+            "compare": []
+          },
+          "selectedId": "bld_main_city",
+          "selectedTitle": "主城 Lv8",
+          "selectedStatus": "空闲",
+          "screenshot": {
+            "path": "tmp/city-art04-tall-20261216-run04/runtime/3-main_city.png",
+            "bytes": 2126105,
+            "sha256": "455f6235783210019f8a9e01e29b4950195617693b084cfcf2ed189737872b7e"
+          }
+        }
+      ]
+    },
+    {
+      "run": "run05",
+      "command": "PowerShell ./tmp/city-art04-tall-20261216-run05/runner.ps1",
+      "viewport": {
+        "width": 960,
+        "height": 360,
+        "deviceScaleFactor": 1
+      },
+      "zoom": 0.6,
+      "exitCode": 0,
+      "geometry": {
+        "tower": {
+          "id": "bld_main_city",
+          "configId": "main_city",
+          "gridX": 3,
+          "gridY": 3,
+          "sibling": 5,
+          "base": {
+            "x": 477.12,
+            "y": 143.52000000000004
+          },
+          "iconBounds": {
+            "left": 451.57256673511296,
+            "right": 502.66743326488705,
+            "top": 94.92000000000002,
+            "bottom": 146.01486652977417
+          }
+        },
+        "rearCells": [
+          {
+            "gridX": 1,
+            "gridY": 0,
+            "sibling": 1,
+            "base": {
+              "x": 341.76,
+              "y": 120.48000000000002
+            },
+            "inside": false
+          },
+          {
+            "gridX": 0,
+            "gridY": 0,
+            "sibling": 2,
+            "base": {
+              "x": 295.68,
+              "y": 126.24000000000004
+            },
+            "inside": false
+          },
+          {
+            "gridX": 4,
+            "gridY": 1,
+            "sibling": 3,
+            "base": {
+              "x": 583.68,
+              "y": 126.24000000000004
+            },
+            "inside": false
+          },
+          {
+            "gridX": 4,
+            "gridY": 0,
+            "sibling": 4,
+            "base": {
+              "x": 635.52,
+              "y": 126.24000000000004
+            },
+            "inside": false
+          }
+        ],
+        "nearestRearBase": {
+          "gridX": 4,
+          "gridY": 1,
+          "sibling": 3,
+          "base": {
+            "x": 583.68,
+            "y": 126.24000000000004
+          },
+          "inside": false,
+          "distanceToTowerBounds": 81.0125667351129
+        },
+        "boundType": "axis-aligned Cocos UITransform of main_city icon",
+        "unit": "CSS px"
+      },
+      "transitions": [
+        {
+          "configId": "main_city",
+          "id": "bld_main_city",
+          "gridX": 3,
+          "gridY": 3,
+          "hitNode": "Grid-21",
+          "click": {
+            "clicked": true,
+            "verified": true,
+            "reason": null,
+            "node": "Grid-21",
+            "x": 477.12,
+            "y": 143.52,
+            "engine": {
+              "x": 477.12,
+              "y": 216.48
+            },
+            "dpr": 1,
+            "camera": "Camera",
+            "attempts": [
+              {
+                "camera": "Camera",
+                "engine": {
+                  "x": 477.12,
+                  "y": 216.48
+                },
+                "css": {
+                  "x": 477.12,
+                  "y": 143.52
+                },
+                "roundTripDrift": 5.684341886080802e-14,
+                "roundTripOk": true,
+                "hitTest": true,
+                "insideCanvas": true
+              }
+            ],
+            "compare": []
+          },
+          "selectedId": "bld_main_city",
+          "selectedTitle": "主城 Lv8",
+          "selectedStatus": "空闲",
+          "screenshot": {
+            "path": "tmp/city-art04-tall-20261216-run05/runtime/1-main_city.png",
+            "bytes": 393420,
+            "sha256": "d47ca14138f374edbca47ab2bfe5972007d0590ea5d9505cd725e7f13e8fa810"
+          }
+        },
+        {
+          "configId": "warehouse",
+          "id": "bld_d347bd68_warehouse",
+          "gridX": 4,
+          "gridY": 1,
+          "hitNode": "Grid-10",
+          "click": {
+            "clicked": true,
+            "verified": true,
+            "reason": null,
+            "node": "Grid-10",
+            "x": 583.68,
+            "y": 126.24000000000004,
+            "engine": {
+              "x": 583.68,
+              "y": 233.75999999999996
+            },
+            "dpr": 1,
+            "camera": "Camera",
+            "attempts": [
+              {
+                "camera": "Camera",
+                "engine": {
+                  "x": 583.68,
+                  "y": 233.75999999999996
+                },
+                "css": {
+                  "x": 583.68,
+                  "y": 126.24000000000004
+                },
+                "roundTripDrift": 2.842170943040401e-14,
+                "roundTripOk": true,
+                "hitTest": true,
+                "insideCanvas": true
+              }
+            ],
+            "compare": []
+          },
+          "selectedId": "bld_d347bd68_warehouse",
+          "selectedTitle": "仓库 Lv1",
+          "selectedStatus": "空闲",
+          "screenshot": {
+            "path": "tmp/city-art04-tall-20261216-run05/runtime/2-warehouse.png",
+            "bytes": 393252,
+            "sha256": "78e1b15388d4e22ccff3251f10f5ff0d2f7102b458460c46e9ca5efa5d40f976"
+          }
+        },
+        {
+          "configId": "main_city",
+          "id": "bld_main_city",
+          "gridX": 3,
+          "gridY": 3,
+          "hitNode": "Grid-21",
+          "click": {
+            "clicked": true,
+            "verified": true,
+            "reason": null,
+            "node": "Grid-21",
+            "x": 477.12,
+            "y": 143.52,
+            "engine": {
+              "x": 477.12,
+              "y": 216.48
+            },
+            "dpr": 1,
+            "camera": "Camera",
+            "attempts": [
+              {
+                "camera": "Camera",
+                "engine": {
+                  "x": 477.12,
+                  "y": 216.48
+                },
+                "css": {
+                  "x": 477.12,
+                  "y": 143.52
+                },
+                "roundTripDrift": 5.684341886080802e-14,
+                "roundTripOk": true,
+                "hitTest": true,
+                "insideCanvas": true
+              }
+            ],
+            "compare": []
+          },
+          "selectedId": "bld_main_city",
+          "selectedTitle": "主城 Lv8",
+          "selectedStatus": "空闲",
+          "screenshot": {
+            "path": "tmp/city-art04-tall-20261216-run05/runtime/3-main_city.png",
+            "bytes": 393420,
+            "sha256": "d47ca14138f374edbca47ab2bfe5972007d0590ea5d9505cd725e7f13e8fa810"
+          }
+        }
+      ]
+    },
+    {
+      "run": "run08",
+      "command": "PowerShell ./tmp/city-art04-tall-20261216-run08/runner.ps1",
+      "viewport": {
+        "width": 1280,
+        "height": 720,
+        "deviceScaleFactor": 1
+      },
+      "logicalView": {
+        "width": 960,
+        "height": 540
+      },
+      "zoom": 0.95,
+      "exitCode": 0,
+      "geometry": {
+        "mainCity": {
+          "gridX": 3,
+          "gridY": 3,
+          "labelAnchor": true,
+          "nameplate": true,
+          "icon": true,
+          "levelLabel": true,
+          "nameLabel": true,
+          "name": "主城",
+          "level": "8级",
+          "frameUuid": "8045c171-eb5d-428e-9eb7-38c7871e8af7@f9941",
+          "frameName": "building-main-city-v1",
+          "iconBounds": {
+            "left": 566.3644444444444,
+            "right": 701.4755555555555,
+            "top": 225.13944444444428,
+            "bottom": 360.2505555555555
+          },
+          "sibling": 5,
+          "base": {
+            "x": 633.92,
+            "y": 353.6533333333332
+          },
+          "label": {
+            "x": 633.92,
+            "y": 370.5422222222221
+          }
+        },
+        "rearCells": [
+          {
+            "gridX": 1,
+            "gridY": 0,
+            "sibling": 1,
+            "base": {
+              "x": 348.15999999999997,
+              "y": 305.0133333333332
+            },
+            "insideMainCityIconBounds": false,
+            "distanceToBoundsCssPx": 218.20444444444445
+          },
+          {
+            "gridX": 0,
+            "gridY": 0,
+            "sibling": 2,
+            "base": {
+              "x": 250.88000000000002,
+              "y": 317.1733333333332
+            },
+            "insideMainCityIconBounds": false,
+            "distanceToBoundsCssPx": 315.4844444444444
+          },
+          {
+            "gridX": 4,
+            "gridY": 1,
+            "sibling": 3,
+            "base": {
+              "x": 858.8799999999999,
+              "y": 317.1733333333332
+            },
+            "insideMainCityIconBounds": false,
+            "distanceToBoundsCssPx": 157.40444444444438
+          },
+          {
+            "gridX": 4,
+            "gridY": 0,
+            "sibling": 4,
+            "base": {
+              "x": 968.3199999999999,
+              "y": 317.1733333333332
+            },
+            "insideMainCityIconBounds": false,
+            "distanceToBoundsCssPx": 266.84444444444443
+          }
+        ],
+        "nearestRearBase": {
+          "gridX": 4,
+          "gridY": 1,
+          "sibling": 3,
+          "base": {
+            "x": 858.8799999999999,
+            "y": 317.1733333333332
+          },
+          "insideMainCityIconBounds": false,
+          "distanceToBoundsCssPx": 157.40444444444438
+        }
+      },
+      "requests": 21,
+      "fallbackRequests": 8,
+      "deniedWrites": 0,
+      "blocked": 0,
+      "failed": 0,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "cleanup": {
+        "pageClosed": true,
+        "contextClosed": true,
+        "browserClosed": true,
+        "previewClosed": true
+      },
+      "transitions": [
+        {
+          "configId": "main_city",
+          "id": "bld_main_city",
+          "gridX": 3,
+          "gridY": 3,
+          "hitNode": "Grid-21",
+          "hitTest": true,
+          "selectedId": "bld_main_city",
+          "selectedTitle": "主城 Lv8",
+          "selectedStatus": "空闲",
+          "screenshot": {
+            "path": "tmp/city-art04-tall-20261216-run08/runtime/1-main_city.png",
+            "bytes": 1481323,
+            "sha256": "06131b8e8a7056738db4d8f1775cb9b858018793c2da4620d073c31a27e73e53"
+          }
+        },
+        {
+          "configId": "warehouse",
+          "id": "bld_d347bd68_warehouse",
+          "gridX": 4,
+          "gridY": 1,
+          "hitNode": "Grid-10",
+          "hitTest": true,
+          "selectedId": "bld_d347bd68_warehouse",
+          "selectedTitle": "仓库 Lv1",
+          "selectedStatus": "空闲",
+          "screenshot": {
+            "path": "tmp/city-art04-tall-20261216-run08/runtime/2-warehouse.png",
+            "bytes": 1481025,
+            "sha256": "3a62177d938c0abdc8fbefe16c255b63dd68909c69feb82962328c01648fdd5c"
+          }
+        },
+        {
+          "configId": "main_city",
+          "id": "bld_main_city",
+          "gridX": 3,
+          "gridY": 3,
+          "hitNode": "Grid-21",
+          "hitTest": true,
+          "selectedId": "bld_main_city",
+          "selectedTitle": "主城 Lv8",
+          "selectedStatus": "空闲",
+          "screenshot": {
+            "path": "tmp/city-art04-tall-20261216-run08/runtime/3-main_city.png",
+            "bytes": 1481388,
+            "sha256": "648c0772c78587f7c0da90d0dbdd9191431b9197ff24374a279aa4ec605ad107"
+          }
+        }
+      ]
+    }
+  ],
+  "preservedHarnessFailures": [
+    {
+      "run": "run01",
+      "exitCode": 1,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '2bffb6ba682b64735d616d49b598dbd1a7f70298'\n- '613e57e1c6c2d22b210ef762bef531d63e237f7b'\n",
+      "classification": "stale expected isolated source HEAD; browser was not started"
+    },
+    {
+      "run": "run02",
+      "exitCode": 1,
+      "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'M client/assets/scripts/scene/CityPanelView.ts'\n- ''\n",
+      "classification": "stale clean-worktree expectation; #2774 frozen source intentionally contains the modified production file"
+    },
+    {
+      "run": "run03",
+      "exitCode": 1,
+      "error": "All three clicks/selection assertions succeeded, but the aggregate screenshot variable was not assigned, so runner reported exit1.",
+      "classification": "harness false negative; original report retained"
+    },
+    {
+      "run": "run07",
+      "exitCode": 1,
+      "error": "Expected values to be strictly equal:\n\n540 !== 600\n",
+      "failureScreenshot": {
+        "path": "tmp/city-art04-tall-20261216-run07/runtime/failure-state.png",
+        "bytes": 1742472,
+        "sha256": "bd7c84bf64119e377f3a6b2496d1849373d17345937054a01533011794c8e270"
+      },
+      "classification": "logical-height harness expectation stale (600 versus observed 540); no acceptance screenshot; diagnostic failure-state saved; runtime cleanup true"
+    }
+  ],
+  "bounds": {
+    "measuredLegalViewports": [
+      "1440x900 (logical 960x600, zoom 0.95)",
+      "960x360 (logical 960x360, zoom 0.6)",
+      "1280x720 (logical 960x540, zoom 0.95)"
+    ],
+    "rearGridCellsByActualSceneSiblingOrder": [
+      {
+        "gridX": 1,
+        "gridY": 0
+      },
+      {
+        "gridX": 0,
+        "gridY": 0
+      },
+      {
+        "gridX": 4,
+        "gridY": 1
+      },
+      {
+        "gridX": 4,
+        "gridY": 0
+      }
+    ],
+    "occupiedRearGridCells": [
+      {
+        "configId": "wall",
+        "gridX": 0,
+        "gridY": 0
+      },
+      {
+        "configId": "quarry",
+        "gridX": 4,
+        "gridY": 0
+      },
+      {
+        "configId": "warehouse",
+        "gridX": 4,
+        "gridY": 1
+      }
+    ],
+    "emptyRearGridCells": [
+      {
+        "gridX": 1,
+        "gridY": 0
+      }
+    ],
+    "testedRearBaseCentersWithinMainCityIconBounds": 0,
+    "conclusion": "The real main_city at p33 has no rear-grid base center within its active icon rectangle in the three tested legal viewports. The central A16 keep is fixed to this p33 projection; the tested north fixture does not supply a tall-city hit-stealing sample. The older static tall test injects main_city at a synthetic non-p33 cell, so it cannot substitute for this evidence.",
+    "rearCells16x9": [
+      {
+        "gridX": 1,
+        "gridY": 0,
+        "sibling": 1,
+        "base": {
+          "x": 348.15999999999997,
+          "y": 305.0133333333332
+        },
+        "insideMainCityIconBounds": false,
+        "distanceToBoundsCssPx": 218.20444444444445
+      },
+      {
+        "gridX": 0,
+        "gridY": 0,
+        "sibling": 2,
+        "base": {
+          "x": 250.88000000000002,
+          "y": 317.1733333333332
+        },
+        "insideMainCityIconBounds": false,
+        "distanceToBoundsCssPx": 315.4844444444444
+      },
+      {
+        "gridX": 4,
+        "gridY": 1,
+        "sibling": 3,
+        "base": {
+          "x": 858.8799999999999,
+          "y": 317.1733333333332
+        },
+        "insideMainCityIconBounds": false,
+        "distanceToBoundsCssPx": 157.40444444444438
+      },
+      {
+        "gridX": 4,
+        "gridY": 0,
+        "sibling": 4,
+        "base": {
+          "x": 968.3199999999999,
+          "y": 317.1733333333332
+        },
+        "insideMainCityIconBounds": false,
+        "distanceToBoundsCssPx": 266.84444444444443
+      }
+    ],
+    "nearestRearBase16x9": {
+      "gridX": 4,
+      "gridY": 1,
+      "sibling": 3,
+      "base": {
+        "x": 858.8799999999999,
+        "y": 317.1733333333332
+      },
+      "insideMainCityIconBounds": false,
+      "distanceToBoundsCssPx": 157.40444444444438
+    }
+  },
+  "sourceGeometryTrace": {
+    "cityStageCreatedAt": "client/assets/scripts/scene/CityPanelView.ts:691",
+    "gridBuiltUnderStageAt": "client/assets/scripts/scene/CityPanelView.ts:958, 1404-1464",
+    "zoomTransformAt": "client/assets/scripts/scene/CityPanelView.ts:866",
+    "implication": "For a fixed viewport layout, zoom applies a uniform CityStage scale/translation to both Grid base points and BuildingIcon bounds; zoom alone cannot create a base-center/bounds intersection absent from the captured layout. Viewport reflow can change layout, so only the two measured viewport layouts are covered.",
+    "projectedAnchorTable": "client/assets/scripts/game/city/CitySceneAnchors.ts:93,270",
+    "maxMainCitySize": "client/assets/scripts/game/city/CitySceneAnchors.ts:333-350; size cap <= 300 work-view units"
+  },
+  "runtimeSummary": {
+    "eachViewport": {
+      "loopbackRequests": 21,
+      "fixtureFallbacks": 8,
+      "deniedWrites": 0,
+      "blockedRequests": 0,
+      "failedRequests": 0,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "cleanup": {
+        "page": true,
+        "context": true,
+        "browser": true,
+        "preview": true
+      }
+    },
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN",
+    "testedViewports": [
+      "1440x900",
+      "960x360",
+      "1280x720"
+    ]
+  },
+  "boundaries": {
+    "noProductSourceChanged": true,
+    "cityArt04Complete": false,
+    "overallVisualAccepted": false,
+    "projectComplete": false
+  },
+  "designReference": {
+    "userAttachmentMatchesRepositoryOriginal": true,
+    "referenceImage": {
+      "path": "art-src/generated/concepts/a16-city-composition/a16-city-composition-v0-raw.png",
+      "sha256": "aaabb34cabeb2f4fc6055ad9dc08d8d80186d64609b2a36cffdab7e794fceb70",
+      "dimensions": "1792x1024",
+      "role": "A16 composition concept, not a runtime screenshot or packaged scene asset"
+    },
+    "referenceIntent": [
+      "central highland keep as dominant landmark",
+      "continuous city boundary and southern gate",
+      "gate-to-plaza-to-stairs-to-keep axial road",
+      "market stalls and civic, military and production districts around the keep"
+    ],
+    "companionDesign": {
+      "path": "art-src/generated/concepts/a16-city-composition/A16_构图与锚点方案.md:25-39,56",
+      "generator": "art-src/generated/concepts/a16-city-composition/make-a16-diagrams.mjs:66",
+      "p33InOriginalA16Table": "civic at grid (3,3), display (560,366)",
+      "implementationProjection": "client/assets/scripts/game/city/CitySceneAnchors.ts:93",
+      "p33Current": "crown at grid (3,3), display (495,270); actual main_city base"
+    },
+    "runtimeAtDesignRatio": {
+      "command": "PowerShell ./tmp/city-art04-tall-20261216-run08/runner.ps1",
+      "exitCode": 0,
+      "viewport": {
+        "width": 1280,
+        "height": 720,
+        "deviceScaleFactor": 1
+      },
+      "logicalView": "960x540",
+      "zoom": 0.95,
+      "screenshot": {
+        "path": "tmp/city-art04-tall-20261216-run08/runtime/3-main_city.png",
+        "bytes": 1481388,
+        "sha256": "648c0772c78587f7c0da90d0dbdd9191431b9197ff24374a279aa4ec605ad107"
+      },
+      "selectedTransitions": [
+        {
+          "id": "bld_main_city",
+          "title": "主城 Lv8",
+          "status": "空闲",
+          "screenshot": {
+            "path": "tmp/city-art04-tall-20261216-run08/runtime/1-main_city.png",
+            "bytes": 1481323,
+            "sha256": "06131b8e8a7056738db4d8f1775cb9b858018793c2da4620d073c31a27e73e53"
+          }
+        },
+        {
+          "id": "bld_d347bd68_warehouse",
+          "title": "仓库 Lv1",
+          "status": "空闲",
+          "screenshot": {
+            "path": "tmp/city-art04-tall-20261216-run08/runtime/2-warehouse.png",
+            "bytes": 1481025,
+            "sha256": "3a62177d938c0abdc8fbefe16c255b63dd68909c69feb82962328c01648fdd5c"
+          }
+        },
+        {
+          "id": "bld_main_city",
+          "title": "主城 Lv8",
+          "status": "空闲",
+          "screenshot": {
+            "path": "tmp/city-art04-tall-20261216-run08/runtime/3-main_city.png",
+            "bytes": 1481388,
+            "sha256": "648c0772c78587f7c0da90d0dbdd9191431b9197ff24374a279aa4ec605ad107"
+          }
+        }
+      ]
+    },
+    "currentTerrain": {
+      "path": "client/assets/resources/ui/generated/city/city-base-v2.png",
+      "sha256": "2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf",
+      "roleFromSource": "1536x1024 ground-only stage; no main city or functional buildings baked; actual buildings are drawn as server-backed instances (client/assets/scripts/game/art/ArtFamilies.ts:22-24)."
+    },
+    "visualComparison": {
+      "cuesRetained": [
+        "central keep on the main axis",
+        "surrounding separately rendered building instances",
+        "terrain and road"
+      ],
+      "missingInRuntimeShot": [
+        "continuous ring wall",
+        "southern gate structure",
+        "market stalls/plaza architecture"
+      ],
+      "interpretation": "A16 is a spatial composition reference only; it cannot supply functional building instances, runtime hit coordinates, or acceptance screenshots."
+    },
+    "anchorGeometry": {
+      "source": "client/assets/scripts/game/city/CitySceneAnchors.ts:93,270,333-350; client/assets/scripts/scene/CityPanelView.ts:691,866,958,1404-1464",
+      "mainCityGrid": [
+        3,
+        3
+      ],
+      "mainCityAnchorWorkView": {
+        "x": 495,
+        "y": 270
+      },
+      "rearCellsByCocosSibling": [
+        {
+          "gridX": 1,
+          "gridY": 0,
+          "sibling": 1,
+          "base": {
+            "x": 348.15999999999997,
+            "y": 305.0133333333332
+          },
+          "insideMainCityIconBounds": false,
+          "distanceToBoundsCssPx": 218.20444444444445
+        },
+        {
+          "gridX": 0,
+          "gridY": 0,
+          "sibling": 2,
+          "base": {
+            "x": 250.88000000000002,
+            "y": 317.1733333333332
+          },
+          "insideMainCityIconBounds": false,
+          "distanceToBoundsCssPx": 315.4844444444444
+        },
+        {
+          "gridX": 4,
+          "gridY": 1,
+          "sibling": 3,
+          "base": {
+            "x": 858.8799999999999,
+            "y": 317.1733333333332
+          },
+          "insideMainCityIconBounds": false,
+          "distanceToBoundsCssPx": 157.40444444444438
+        },
+        {
+          "gridX": 4,
+          "gridY": 0,
+          "sibling": 4,
+          "base": {
+            "x": 968.3199999999999,
+            "y": 317.1733333333332
+          },
+          "insideMainCityIconBounds": false,
+          "distanceToBoundsCssPx": 266.84444444444443
+        }
+      ],
+      "nearestRearBaseToMainCityBounds": {
+        "gridX": 4,
+        "gridY": 1,
+        "sibling": 3,
+        "base": {
+          "x": 858.8799999999999,
+          "y": 317.1733333333332
+        },
+        "insideMainCityIconBounds": false,
+        "distanceToBoundsCssPx": 157.40444444444438
+      },
+      "testedViewportCount": 3,
+      "result": "No rear base center in the tested legal north fixture lies within the actual main-city icon UITransform rectangle in 1440x900, 960x360, or 1280x720. The closest 16:9 rear base is p41/(4,1), 157.404 CSS px outside the rectangle. This is a bounded runtime result, not a claim about arbitrary future layouts."
+    },
+    "otherOverlayCandidates": {
+      "method": "actual active Cocos sprite UITransform axis-aligned bounds contain a later-drawn building base center; geometry only, not pixel-alpha or Cocos input evidence",
+      "pairs": [
+        {
+          "front": "iron_mine (2,1)",
+          "rear": "warehouse (4,1)",
+          "geometryOnly": true
+        },
+        {
+          "front": "barracks (0,2)",
+          "rear": "stable (2,2)",
+          "geometryOnly": true
+        },
+        {
+          "front": "hospital (4,3)",
+          "rear": "archery_range (4,2)",
+          "geometryOnly": true
+        },
+        {
+          "front": "embassy (2,4)",
+          "rear": "stable (2,2)",
+          "geometryOnly": true
+        },
+        {
+          "front": "embassy (2,4)",
+          "rear": "barracks (0,2)",
+          "geometryOnly": true
+        }
+      ],
+      "note": "The barracks/stable pair was already exercised as a real overlap in #2770; these pairs do not turn a main-city rear-base sample into a valid one."
+    },
+    "staticRegressionBoundary": {
+      "path": "client/tests/CityPanelViewBuildEntry.test.ts:2770,2778-2785,2829-2845",
+      "finding": "The test chooses a generic overlapping plate pair while excluding p33, injects two synthetic rows at that pair, then mounts main_city on the arbitrary front tile and directly dispatches to the icon. It verifies handler geometry but is not a normal HTTP state with main_city fixed at p33 and does not model Cocos topmost input routing."
+    },
+    "preservedHarnessFailure": {
+      "run": "tmp/city-art04-tall-20261216-run07",
+      "exitCode": 1,
+      "exactError": "Expected values to be strictly equal:\n\n540 !== 600\n",
+      "classification": "stale 960x600 logical-height assertion; actual 1280x720 viewport maps to 960x540; no acceptance screenshot; diagnostic failure-state saved; cleanup succeeded",
+      "diagnosticScreenshot": {
+        "path": "tmp/city-art04-tall-20261216-run07/runtime/failure-state.png",
+        "bytes": 1742472,
+        "sha256": "bd7c84bf64119e377f3a6b2496d1849373d17345937054a01533011794c8e270",
+        "acceptanceScreenshot": false
+      }
+    },
+    "overallVisualAcceptance": false
+  },
+  "staticRegressionBoundary": {
+    "path": "client/tests/CityPanelViewBuildEntry.test.ts:2770,2778-2785,2829-2845",
+    "finding": "The test chooses a generic overlapping plate pair while excluding p33, injects two synthetic rows at that pair, then mounts main_city on the arbitrary front tile and directly dispatches to the icon. It verifies handler geometry but is not a normal HTTP state with main_city fixed at p33 and does not model Cocos topmost input routing."
+  }
+}

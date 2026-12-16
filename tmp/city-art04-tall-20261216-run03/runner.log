@@ -1,0 +1,27 @@
+{
+  "exit": 1,
+  "overlay": {
+    "expected": false,
+    "before": false,
+    "click": null,
+    "after": false
+  },
+  "layout": "north",
+  "rows": 15,
+  "requests": 21,
+  "fallbacks": 8,
+  "deniedWrites": [],
+  "blocked": [],
+  "failed": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "screenshot": null,
+  "cleanup": {
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "error": null,
+  "report": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art04-tall-20261216-run03\\runtime\\report.actual.json"
+}
