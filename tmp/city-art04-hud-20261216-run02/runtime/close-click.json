@@ -1,0 +1,11 @@
+{
+  "clicked": false,
+  "verified": false,
+  "reason": "node-inactive",
+  "node": "close",
+  "x": null,
+  "y": null,
+  "engine": null,
+  "dpr": null,
+  "camera": null
+}

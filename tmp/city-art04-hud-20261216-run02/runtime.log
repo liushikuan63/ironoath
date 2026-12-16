@@ -1,0 +1,31 @@
+{
+  "exit": 0,
+  "overlay": {
+    "expected": false,
+    "before": false,
+    "click": null,
+    "after": false
+  },
+  "layout": "north",
+  "rows": 15,
+  "requests": 21,
+  "fallbacks": 8,
+  "deniedWrites": [],
+  "blocked": [],
+  "failed": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "screenshot": {
+    "path": "tmp/city-art04-hud-20261216-run02/runtime/city-art04-hud-interception-regression-1440x900.png",
+    "bytes": 2126317,
+    "sha256": "b25921a4ff8ed3b60cb2df2cffc6969315b68e20f068536544ace3606337af48"
+  },
+  "cleanup": {
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "error": null,
+  "report": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art04-hud-20261216-run02\\runtime\\report.actual.json"
+}

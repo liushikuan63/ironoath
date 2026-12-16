@@ -1,0 +1,46 @@
+{
+  "task": "#2774 isolated Cocos Creator build summary",
+  "tool": "Cocos Creator 3.8.7",
+  "command": "CocosCreator.exe --project <isolated-worktree>/client --build platform=web-mobile;debug=false;showFPS=false;startScene=<Boot UUID> --force",
+  "sourceHead": "2bffb6ba682b64735d616d49b598dbd1a7f70298",
+  "patchedCityPanelViewSha256": "ac74324c74f76ffb6c73041f5c2ccc4eee0b08b2e45353afc4ce6fb98e1d41ea",
+  "processExitCode": 36,
+  "terminalLines": [
+    "2026-12-16 08:43:15 - debug: build task(web-mobile) in 19321!",
+    "2026-12-16 08:43:15 - debug: ================================ build Task (web-mobile) Finished in (19 s)ms ================================"
+  ],
+  "stderr": [
+    "构建参数 mainBundleCompressionType (merge_dep) 校验失败,  compression type(undefined) is invalid for this platform!, 将会使用默认值 \"merge_dep\"",
+    "构建参数 debug (\"false\") 校验失败, typeof debug should be boolean but get false, 将会使用默认值 false"
+  ],
+  "artifacts": {
+    "indexHtml": {
+      "sha256": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+      "bytes": 2157
+    },
+    "applicationJs": {
+      "sha256": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2",
+      "bytes": 3302
+    }
+  },
+  "validation": {
+    "tool": "Cocos Creator 3.8.7",
+    "sourceHead": "2bffb6ba682b64735d616d49b598dbd1a7f70298",
+    "cocosCreatorProcessExitCode": 36,
+    "outputPresent": true,
+    "missingOrInvalidCount": 0,
+    "profilerDisabled": true,
+    "command": "CocosCreator.exe --project <isolated-worktree>/client --build platform=web-mobile;debug=false;showFPS=false;startScene=<Boot UUID> --force"
+  },
+  "rawLogs": {
+    "stdoutPath": "tmp/city-art04-hud-20261216-run01/cocos.stdout.log",
+    "stdoutSha256": "4b49ac4d62aa29cdf7c623c6065031fde0e27934cdd9875fcaa2138b5389dfae",
+    "stdoutBytes": 158471,
+    "stdoutArchivePath": "tmp/city-art04-hud-20261216-run01/cocos.stdout.log.zip",
+    "stdoutArchiveSha256": "4b3bb7d154a3fa757de56925bfb08a5ca262605d0cf2e4453ce3cf65958ecf44",
+    "stdoutArchiveBytes": 16616,
+    "stderrPath": "tmp/city-art04-hud-20261216-run01/cocos.stderr.log",
+    "stderrSha256": "deef30cf392aeb69aa735f09c1a223d38e9b9b5c467a0a276a061199c338aa9e",
+    "stderrBytes": 276
+  }
+}

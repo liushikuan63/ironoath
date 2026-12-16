@@ -1740,7 +1740,10 @@ export class CityPanelView extends Component {
       techGraphics.stroke()
     }
     this.addLabel(tech, 'Caption', 0, 0, COLOR_TEXT, 15).string = '学院 · 研究'
-    tech.on('touch-start', (_event: EventTouch) => this.onOpenTech?.(), this)
+    tech.on('touch-start', (event: EventTouch) => {
+      if (this.selectBuildingAt(event.getUILocation())) return
+      this.onOpenTech?.()
+    }, this)
   }
 
   private createActionButton(parent: Node, name: string, text: string, x: number,
@@ -1865,9 +1868,9 @@ export class CityPanelView extends Component {
   }
 
   /** Route scene touches by registered base diamonds, frontmost hit first. */
-  private selectBuildingAt(point: Vec2): void {
+  private selectBuildingAt(point: Vec2): boolean {
     const panel = this.panel
-    if (panel === null) return
+    if (panel === null) return false
     for (const plate of scenePlatesBackToFront(this.sceneLayout.plates).reverse()) {
       const tile = this.gridTiles.find(candidate => candidate.plate.gridX === plate.gridX
         && candidate.plate.gridY === plate.gridY)
@@ -1879,8 +1882,9 @@ export class CityPanelView extends Component {
       const row = panel.rows.find(candidate => candidate.gridX === plate.gridX && candidate.gridY === plate.gridY)
       if (row === undefined) continue
       this.selectBuilding(row)
-      return
+      return true
     }
+    return false
   }
 
   private selectBuilding(row: BuildingRow): void {

@@ -1,0 +1,390 @@
+TAP version 13
+# Subtest: \#2760 960×360 minimum zoom frames all five registered building bases above the bottom navigation
+ok 1 - \#2760 960×360 minimum zoom frames all five registered building bases above the bottom navigation # SKIP test name does not match pattern
+  ---
+  duration_ms: 2.1683
+  ...
+# Subtest: \#2761 960×600 untouched default camera keeps all five registered building bases inside the HUD-safe scene
+ok 2 - \#2761 960×600 untouched default camera keeps all five registered building bases inside the HUD-safe scene # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0802
+  ...
+# Subtest: \#2774 native topmost routing must preserve the north-edge base center under the research control
+ok 3 - \#2774 native topmost routing must preserve the north-edge base center under the research control
+  ---
+  duration_ms: 371.7261
+  ...
+# Subtest: \#2725生产City→Bootstrap→Guide连续320→360→600保持镜头且避开主城图标/铭牌
+ok 4 - \#2725生产City→Bootstrap→Guide连续320→360→600保持镜头且避开主城图标/铭牌 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0759
+  ...
+# Subtest: \#2725生产接线在同尺寸相机改变后重新签名，四角转Guide-local且静止帧不重复重排
+ok 5 - \#2725生产接线在同尺寸相机改变后重新签名，四角转Guide-local且静止帧不重复重排 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.4531
+  ...
+# Subtest: \#2725生产障碍含R8非空资源不足/Overflow/选中说明和活动动作，直开600保原位12px
+ok 6 - \#2725生产障碍含R8非空资源不足/Overflow/选中说明和活动动作，直开600保原位12px # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0585
+  ...
+# Subtest: 生产setup到cover格位和render默认主堡须与实际Guide保持12px净区
+ok 7 - 生产setup到cover格位和render默认主堡须与实际Guide保持12px净区 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0567
+  ...
+# Subtest: 生产cover下320/360高默认主城铭牌、资源反馈与操作栏互不遮挡
+ok 8 - 生产cover下320/360高默认主城铭牌、资源反馈与操作栏互不遮挡 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0526
+  ...
+# Subtest: 放大后同页调至320高，反馈槽按当前镜头避开主城铭牌
+ok 9 - 放大后同页调至320高，反馈槽按当前镜头避开主城铭牌 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0487
+  ...
+# Subtest: 320高R8拖动后保留可读资源溢出提示及已亮起的详情动作
+ok 10 - 320高R8拖动后保留可读资源溢出提示及已亮起的详情动作 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0924
+  ...
+# Subtest: \#2726 reference生产地块p55的完整脚印落在东南草地，建造与已有实例共用真实节点和格位
+ok 11 - \#2726 reference生产地块p55的完整脚印落在东南草地，建造与已有实例共用真实节点和格位 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0832
+  ...
+# Subtest: \#2727 reference生产地块p45的完整脚印避开东侧斜路与岩树带，保留服务器格位
+ok 12 - \#2727 reference生产地块p45的完整脚印避开东侧斜路与岩树带，保留服务器格位 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0455
+  ...
+# Subtest: \#2728 reference生产地块p05的完整脚印离开东北岩树，建造和选择保留服务器格位
+ok 13 - \#2728 reference生产地块p05的完整脚印离开东北岩树，建造和选择保留服务器格位 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0553
+  ...
+# Subtest: \#2730 reference生产地块p25完整脚印避开东坡灌木，建造与选择保持服务器格位和玩家镜头
+ok 14 - \#2730 reference生产地块p25完整脚印避开东坡灌木，建造与选择保持服务器格位和玩家镜头 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0893
+  ...
+# Subtest: \#2731 reference生产地块p03完整脚印离开东北斜路，建造与选择保持服务器格位和玩家镜头
+ok 15 - \#2731 reference生产地块p03完整脚印离开东北斜路，建造与选择保持服务器格位和玩家镜头 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0405
+  ...
+# Subtest: \#2733 reference生产地块p02完整脚印避开北坡小径与植被，保留格位和玩家镜头
+ok 16 - \#2733 reference生产地块p02完整脚印避开北坡小径与植被，保留格位和玩家镜头 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0647
+  ...
+# Subtest: \#2735 reference生产地块p15完整脚印不得压东岩采石的岩树带，先固定当前生产首红
+ok 17 - \#2735 reference生产地块p15完整脚印不得压东岩采石的岩树带，先固定当前生产首红 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0708
+  ...
+# Subtest: \#2736 p15完整生产脚印落在内侧草地，保留其它格位、建造回调和玩家镜头
+ok 18 - \#2736 p15完整生产脚印落在内侧草地，保留其它格位、建造回调和玩家镜头 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.1674
+  ...
+# Subtest: \#2737 p20完整生产脚印避开西侧树冠和小径，建造与选择保持格位和玩家镜头
+ok 19 - \#2737 p20完整生产脚印避开西侧树冠和小径，建造与选择保持格位和玩家镜头 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0619
+  ...
+# Subtest: \#2738 p52完整生产脚印避开前景树冠，建造与选择保持服务器格位和玩家镜头
+ok 20 - \#2738 p52完整生产脚印避开前景树冠，建造与选择保持服务器格位和玩家镜头 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.064
+  ...
+# Subtest: \#2740 p13完整生产脚印离开岩树，保留服务器格位和玩家镜头
+ok 21 - \#2740 p13完整生产脚印离开岩树，保留服务器格位和玩家镜头 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0343
+  ...
+# Subtest: \#2736 同列上方铭牌不相交时，选中建筑保持layoutNameplates原位
+ok 22 - \#2736 同列上方铭牌不相交时，选中建筑保持layoutNameplates原位 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0412
+  ...
+# Subtest: \#2733 保留960x360玩家镜头时p03选中铭牌避开活动详情栏
+ok 23 - \#2733 保留960x360玩家镜头时p03选中铭牌避开活动详情栏 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0251
+  ...
+# Subtest: \#2732 reference地形拖出默认裁口后，可见草地仍在生产舞台触摸框内并能继续拖出完整铭牌
+ok 24 - \#2732 reference地形拖出默认裁口后，可见草地仍在生产舞台触摸框内并能继续拖出完整铭牌 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.024
+  ...
+# Subtest: reference真实setup让地形与格位共用登记比例，zoom1可以拖入裁口外但不露底
+ok 25 - reference真实setup让地形与格位共用登记比例，zoom1可以拖入裁口外但不露底 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0229
+  ...
+# Subtest: reference frame缺失或贴图失败都回落contain与视口夹取，不沿用失败前的地形尺寸
+ok 26 - reference frame缺失或贴图失败都回落contain与视口夹取，不沿用失败前的地形尺寸 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0225
+  ...
+# Subtest: 生产setFocus夹取遵守真实地形四边，显式夹取回1后清除不可见空拖累计
+ok 27 - 生产setFocus夹取遵守真实地形四边，显式夹取回1后清除不可见空拖累计 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0234
+  ...
+# Subtest: 生产zoomTo放大拖边后缩回1，小拖立即移动，再放大不恢复隐藏focus
+ok 28 - 生产zoomTo放大拖边后缩回1，小拖立即移动，再放大不恢复隐藏focus # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0223
+  ...
+# Subtest: 收割入口在无权威回执或未解锁时只打开资源教学，服务端开启后才发送批量请求
+ok 29 - 收割入口在无权威回执或未解锁时只打开资源教学，服务端开启后才发送批量请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0215
+  ...
+# Subtest: 建筑已空闲时也根据服务端的待确认产出显示手动收割键，不以本地计时冒充学习状态
+ok 30 - 建筑已空闲时也根据服务端的待确认产出显示手动收割键，不以本地计时冒充学习状态 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0302
+  ...
+# Subtest: Guide1主城3遗留选中仍有真实建造事件，原升级继续可用
+ok 31 - Guide1主城3遗留选中仍有真实建造事件，原升级继续可用 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0249
+  ...
+# Subtest: 真实Army生产导航回城保留主3，Army服务端步骤自然隐藏且建造可达
+ok 32 - 真实Army生产导航回城保留主3，Army服务端步骤自然隐藏且建造可达 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0566
+  ...
+# Subtest: 真实buildMode挂空地事件，服务端兵营候选只走既有placement回调
+ok 33 - 真实buildMode挂空地事件，服务端兵营候选只走既有placement回调 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.027
+  ...
+# Subtest: 选择器取消恢复原主3/升级/建造，退出后的空地不继续建造
+ok 34 - 选择器取消恢复原主3/升级/建造，退出后的空地不继续建造 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0541
+  ...
+# Subtest: \#2729选地提示只在选地阶段显示，确认取消回建筑和数据刷新均清理且不改玩家镜头
+ok 35 - \#2729选地提示只在选地阶段显示，确认取消回建筑和数据刷新均清理且不改玩家镜头 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0252
+  ...
+# Subtest: \#2729退出选地不清掉真实资源不足反馈，包括与提示相同文本的外部反馈
+ok 36 - \#2729退出选地不清掉真实资源不足反馈，包括与提示相同文本的外部反馈 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0223
+  ...
+# Subtest: 负控：删除建造模式标记后现有绘制判据必须变红
+ok 37 - 负控：删除建造模式标记后现有绘制判据必须变红 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.064
+  ...
+# Subtest: 负控：退出建造模式漏清理后现有清理判据必须变红
+ok 38 - 负控：退出建造模式漏清理后现有清理判据必须变红 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0481
+  ...
+# Subtest: 生产空地绘制只在建造模式出现，重复重绘不累积且确认/取消/关闭都会清理并解绑
+ok 39 - 生产空地绘制只在建造模式出现，重复重绘不累积且确认/取消/关闭都会清理并解绑 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0221
+  ...
+# Subtest: 选地可取消恢复原选择，秒级render不丢目标或发请求
+ok 40 - 选地可取消恢复原选择，秒级render不丢目标或发请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0677
+  ...
+# Subtest: 无服务端buildOptions不造候选，存量升级仍可用
+ok 41 - 无服务端buildOptions不造候选，存量升级仍可用 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0215
+  ...
+# Subtest: 短屏/常规屏入口自身盒在净区并避开研究/升级，主题child文字完整容纳
+ok 42 - 短屏/常规屏入口自身盒在净区并避开研究/升级，主题child文字完整容纳 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0203
+  ...
+# Subtest: 详情动作完整盒与固定缩放键留有净隙，标题状态不侵入最左动作
+ok 43 - 详情动作完整盒与固定缩放键留有净隙，标题状态不侵入最左动作 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0217
+  ...
+# Subtest: 缺主题仍有Graphics同入口，选中升级状态也不丢建造/取消
+ok 44 - 缺主题仍有Graphics同入口，选中升级状态也不丢建造/取消 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0261
+  ...
+# Subtest: 真实City标签不继承40行高：限宽标题/状态/队列/资源保持字号，caption自身盒在按钮内
+ok 45 - 真实City标签不继承40行高：限宽标题/状态/队列/资源保持字号，caption自身盒在按钮内 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0218
+  ...
+# Subtest: 字号恢复后normal-short Header/Queue/资源自身盒分开，消息避研究/建造并完整在净区
+ok 46 - 字号恢复后normal-short Header/Queue/资源自身盒分开，消息避研究/建造并完整在净区 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0417
+  ...
+# Subtest: 城市顶栏合并标题与队列，六资源保列宽且消息宽度不依赖资源板
+ok 47 - 城市顶栏合并标题与队列，六资源保列宽且消息宽度不依赖资源板 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.024
+  ...
+# Subtest: 十五栋真实坐标的默认铭牌避开资源板及相邻文字，移除生产避让会被判红
+ok 48 - 十五栋真实坐标的默认铭牌避开资源板及相邻文字，移除生产避让会被判红 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0437
+  ...
+# Subtest: 铭牌偏移在拖缩刷新与新增建筑后保持确定，暂停点和进度与铭牌共用绘制锚点
+ok 49 - 铭牌偏移在拖缩刷新与新增建筑后保持确定，暂停点和进度与铭牌共用绘制锚点 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0232
+  ...
+# Subtest: 首次默认Guide真实placeBubble不覆盖完整City Header/Queue及资源教学入口自身盒
+ok 50 - 首次默认Guide真实placeBubble不覆盖完整City Header/Queue及资源教学入口自身盒 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0284
+  ...
+# Subtest: HUD重排后的真实default mainCityFraming保铭牌4px净区，各档主堡与Guide二维相隔12px
+ok 51 - HUD重排后的真实default mainCityFraming保铭牌4px净区，各档主堡与Guide二维相隔12px # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0217
+  ...
+# Subtest: 服务端展示行超过现有六槽时原提示仍完整显示，自己的盒不占消息/详情/建造/研究/缩放键
+ok 52 - 服务端展示行超过现有六槽时原提示仍完整显示，自己的盒不占消息/详情/建造/研究/缩放键 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0206
+  ...
+# Subtest: 体力那一行按资源种类（STAMINA）认，不按中文名前缀：中文名改了也不影响可点性
+ok 53 - 体力那一行按资源种类（STAMINA）认，不按中文名前缀：中文名改了也不影响可点性 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.046
+  ...
+# Subtest: 非 STAMINA 的行不可点：按种类认，不会把别的资源误当成体力
+ok 54 - 非 STAMINA 的行不可点：按种类认，不会把别的资源误当成体力 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0232
+  ...
+# Subtest: 资源板显式收展保留服务端文本，刷新不重新展开，按钮及实底阻断地图误触
+ok 55 - 资源板显式收展保留服务端文本，刷新不重新展开，按钮及实底阻断地图误触 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0215
+  ...
+# Subtest: 回主堡防御性处理器关闭建造选择器并恢复默认焦点，主动拖缩后刷新保留焦点
+ok 56 - 回主堡防御性处理器关闭建造选择器并恢复默认焦点，主动拖缩后刷新保留焦点 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0207
+  ...
+# Subtest: 资源与回主堡两个入口在长短横屏标题净区内，不压标题、队列或资源实底
+ok 57 - 资源与回主堡两个入口在长短横屏标题净区内，不压标题、队列或资源实底 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.024
+  ...
+# Subtest: 队列摘要在四档逻辑高度保留原字号与槽位，完整说明由可点击详情承接
+ok 58 - 队列摘要在四档逻辑高度保留原字号与槽位，完整说明由可点击详情承接 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0194
+  ...
+# Subtest: 队列详情从结构化服务器数值取新数据，保留下一条、上限与完整未落位警示
+ok 59 - 队列详情从结构化服务器数值取新数据，保留下一条、上限与完整未落位警示 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0248
+  ...
+# Subtest: 资源教学和队列详情可见性按并集汇报，任一关闭都不提前恢复Guide
+ok 60 - 资源教学和队列详情可见性按并集汇报，任一关闭都不提前恢复Guide # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0192
+  ...
+# Subtest: 队列详情重复打开不叠监听，关闭、resize teardown与dispose均释放自有模态
+ok 61 - 队列详情重复打开不叠监听，关闭、resize teardown与dispose均释放自有模态 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0207
+  ...
+# Subtest: 摘要不解析展示文案且零队列仍为服务端的0/0，满额详情始终保留总上限0
+ok 62 - 摘要不解析展示文案且零队列仍为服务端的0/0，满额详情始终保留总上限0 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0461
+  ...
+# Subtest: resize清理城市自有队列详情，独立资源教学继续抑制Guide，dispose随后全部释放
+ok 63 - resize清理城市自有队列详情，独立资源教学继续抑制Guide，dispose随后全部释放 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0222
+  ...
+# Subtest: 负控：丢队列扩展说明、丢上限、漏刷新或提前恢复Guide均被同一断言拒绝
+ok 64 - 负控：丢队列扩展说明、丢上限、漏刷新或提前恢复Guide均被同一断言拒绝 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0216
+  ...
+# Subtest: 资源教学四宽及两种inset覆盖1至2.4连续缩放，铭牌避让且本地锚点稳定
+ok 65 - 资源教学四宽及两种inset覆盖1至2.4连续缩放，铭牌避让且本地锚点稳定 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.021
+  ...
+# Subtest: 资源教学入口避开Guide及其余控件，点击仍开五按钮教学并恢复Guide
+ok 66 - 资源教学入口避开Guide及其余控件，点击仍开五按钮教学并恢复Guide # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0209
+  ...
+# Subtest: 移除缩小档教学避让会被同一真实铭牌投影判红
+ok 67 - 移除缩小档教学避让会被同一真实铭牌投影判红 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0236
+  ...
+# Subtest: 320/360/600及中间高度的教学入口避开缩放、队列、Guide和操作栏控件，保留按钮动作
+ok 68 - 320/360/600及中间高度的教学入口避开缩放、队列、Guide和操作栏控件，保留按钮动作 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0209
+  ...
+# Subtest: 320/360/600与安全区下Guide、资源提示、三个入口及潜在操作槽使用同一投影且互不相挡
+ok 69 - 320/360/600与安全区下Guide、资源提示、三个入口及潜在操作槽使用同一投影且互不相挡 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0309
+  ...
+# Subtest: 消息净宽正值、零与负值保留至少1px且中心不会反向越过左边界
+ok 70 - 消息净宽正值、零与负值保留至少1px且中心不会反向越过左边界 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0227
+  ...
+# Subtest: Queue与Tech同Game层且在导航后，关闭和重新打开只保留一个活动模态
+ok 71 - Queue与Tech同Game层且在导航后，关闭和重新打开只保留一个活动模态 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0256
+  ...
+# Subtest: Queue移至Game后onDisable仍释放自有模态和Guide抑制，延迟销毁可同帧重开
+ok 72 - Queue移至Game后onDisable仍释放自有模态和Guide抑制，延迟销毁可同帧重开 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0475
+  ...
+# Subtest: 教学压缩放、Card内Queue层序和仅依赖destroy停用均由同一断言拒绝
+ok 73 - 教学压缩放、Card内Queue层序和仅依赖destroy停用均由同一断言拒绝 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0221
+  ...
+# Subtest: \#2742 production UITransform main-city caption remains clear of ResourcePlate after player camera drag
+ok 74 - \#2742 production UITransform main-city caption remains clear of ResourcePlate after player camera drag # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0207
+  ...
+# Subtest: \#2743 城景资源不足反馈须有独立暗描边并保持原文字槽
+ok 75 - \#2743 城景资源不足反馈须有独立暗描边并保持原文字槽 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.024
+  ...
+# Subtest: \#2754 SC3 transparent, adjacent, overlapping, tall, wall and edge hit samples respect registered bases
+ok 76 - \#2754 SC3 transparent, adjacent, overlapping, tall, wall and edge hit samples respect registered bases # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0223
+  ...
+1..76
+# tests 76
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 75
+# todo 0
+# duration_ms 660.6972

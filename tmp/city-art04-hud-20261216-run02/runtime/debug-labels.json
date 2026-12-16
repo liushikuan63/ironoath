@@ -1,0 +1,137 @@
+[
+  {
+    "name": "Caption",
+    "text": "学院 · 研究",
+    "active": true,
+    "chain": [
+      {
+        "name": "Caption",
+        "active": true,
+        "enabled": true
+      },
+      {
+        "name": "TechOpenButton",
+        "active": true,
+        "enabled": true
+      },
+      {
+        "name": "Card",
+        "active": true,
+        "enabled": true
+      },
+      {
+        "name": "city",
+        "active": true,
+        "enabled": true
+      },
+      {
+        "name": "Game",
+        "active": true,
+        "enabled": true
+      },
+      {
+        "name": "Canvas",
+        "active": true,
+        "enabled": true
+      },
+      {
+        "name": "Boot",
+        "active": true,
+        "enabled": true
+      }
+    ],
+    "world": {
+      "x": 100,
+      "y": 169.00000000000006
+    },
+    "size": {
+      "width": 72.48779296875,
+      "height": 26.459999999999997
+    }
+  },
+  {
+    "name": "Caption",
+    "text": "关闭",
+    "active": false,
+    "chain": [
+      {
+        "name": "Caption",
+        "active": false,
+        "enabled": true
+      },
+      {
+        "name": "close",
+        "active": false,
+        "enabled": true
+      },
+      {
+        "name": "gachaDisclosure",
+        "active": false,
+        "enabled": false
+      },
+      {
+        "name": "Game",
+        "active": true,
+        "enabled": true
+      },
+      {
+        "name": "Canvas",
+        "active": true,
+        "enabled": true
+      },
+      {
+        "name": "Boot",
+        "active": true,
+        "enabled": true
+      }
+    ],
+    "world": {
+      "x": 480,
+      "y": 52.00000000000006
+    },
+    "size": {
+      "width": 100,
+      "height": 100
+    }
+  },
+  {
+    "name": "label",
+    "text": "关闭",
+    "active": false,
+    "chain": [
+      {
+        "name": "label",
+        "active": false,
+        "enabled": true
+      },
+      {
+        "name": "creditsOverlay",
+        "active": false,
+        "enabled": false
+      },
+      {
+        "name": "Game",
+        "active": true,
+        "enabled": true
+      },
+      {
+        "name": "Canvas",
+        "active": true,
+        "enabled": true
+      },
+      {
+        "name": "Boot",
+        "active": true,
+        "enabled": true
+      }
+    ],
+    "world": {
+      "x": 480,
+      "y": 114.00000000000006
+    },
+    "size": {
+      "width": 100,
+      "height": 100
+    }
+  }
+]

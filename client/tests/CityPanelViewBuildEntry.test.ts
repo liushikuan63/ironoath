@@ -326,6 +326,33 @@ test('#2761 960×600 untouched default camera keeps all five registered building
     `registered bases must clear the fixed resource HUD and leave sprite/nameplate room above navigation: ${JSON.stringify(projected)}`)
 })
 
+test('#2774 native topmost routing must preserve the north-edge base center under the research control', () => {
+  const view = { getVisibleSize: () => ({ width: 960, height: 600 }) }
+  const city = setupPainter(600, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true, view, true, true, true) as unknown as PainterCity & TerrainCity
+  const base = response()
+  const edgeRow = { ...base.buildings[0]!, id: 'bld_d347bd68_siege_workshop', configId: 'siege_workshop',
+    name: '攻城工坊', level: 1, gridX: 0, gridY: 3 }
+  const resp = { ...base, buildings: [edgeRow] }
+  city.resp = resp
+  city.panel = buildCityPanel(resp, 0, 1000)
+  city.render()
+  const edge = city.gridTiles.find(tile => tile.plate.gridX === 0 && tile.plate.gridY === 3)!
+  const point = edge.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(0, 0, 0))
+  const tech = city.node.children.flatMap(parent => parent.children).find(node => node.name === 'TechOpenButton')
+  assert.ok(tech, 'production hierarchy must expose the research control')
+  const techBox = worldBounds(tech)
+  assert.ok(point.x >= techBox.left && point.x <= techBox.right && point.y >= techBox.bottom && point.y <= techBox.top,
+    `the native edge sample must reproduce the HUD overlap: ${JSON.stringify({ point, techBox })}`)
+  let opened = false
+  ;(city as unknown as { onOpenTech: (() => void) | null }).onOpenTech = () => { opened = true }
+  tech.emit('touch-start', { getUILocation: () => point })
+  assert.equal(opened, false, 'a base-center touch routed through the overlapping research button must not open its panel')
+  assert.equal(city.selectedId, edgeRow.id, 'a HUD control must not steal an occupied building base center')
+  const freeButtonPoint = new Vec2(techBox.left + 12, (techBox.bottom + techBox.top) / 2)
+  tech.emit('touch-start', { getUILocation: () => freeButtonPoint })
+  assert.equal(opened, true, 'the research control must still open from its unobstructed area')
+})
+
 interface WiredGuide {
   node: Node; bubble: Node; layoutKey: string
   cityObstacleNodes: (() => readonly Node[]) | null
