@@ -1,0 +1,398 @@
+{
+  "task": "#2776 CITY-ART-07 A19 current-camera grayscale status regression",
+  "result": "PASS_CURRENT_CAMERA_SUBCONDITION_ONLY",
+  "recordedAtUtc": "2026-12-16T22:02:31.869Z",
+  "source": {
+    "branch": "codex/actionable-main-20261205",
+    "head": "f11df88e890b1521297df3b49378718ee1788a9a",
+    "productSourceChanged": false
+  },
+  "reusedBuild": {
+    "artifactHead": "2bffb6ba682b64735d616d49b598dbd1a7f70298",
+    "wrapperExit": 0,
+    "cocosRawExit": 36,
+    "missingOrInvalid": 0,
+    "fileCount": 340,
+    "manifestSha256": "af2087d5f7cd9d932665a0d27bc477dd04d4fb0e1822af0bfacb897194d69597",
+    "inputDrift": false
+  },
+  "fixture": {
+    "profile": "test",
+    "backingStore": "in-memory repositories",
+    "layout": "partial",
+    "buildingCount": 8,
+    "sourceSnapshot": "tmp/city-art02-layouts-20261215-run02/partial.actual.json",
+    "sourceSnapshotSha256": "eb6f87e4dbd5b549bbe5d66356e51d431621f7e2d06d7c5e75aa76fdf45a5bb5",
+    "target": {
+      "id": "bld_d347bd68_barracks",
+      "grid": "Grid-12"
+    },
+    "emptyBuildGrid": {
+      "nodeName": "Grid-13",
+      "gridX": 1,
+      "gridY": 2
+    },
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN"
+  },
+  "runs": [
+    {
+      "run": "run06",
+      "report": "tmp/city-art07-current-camera-20261217/run06/runtime/city-art-07-report.actual.json",
+      "reportSha256": "53543e6001f3ef2cf951e6aad0893e153d4a672ca691484e5279e59014696b99",
+      "exitCode": 0,
+      "viewport": {
+        "width": 960,
+        "height": 360
+      },
+      "cameraDefaultZoom": {
+        "expected": 0.6,
+        "actual": 0.6,
+        "logicalHeight": 360,
+        "viewport": {
+          "width": 960,
+          "height": 360
+        }
+      },
+      "apiRequestCount": 106,
+      "cityListReads": 10,
+      "upgradeRequest": {
+        "method": "POST",
+        "path": "/city/upgrade",
+        "body": {
+          "configId": "stable",
+          "gridX": 1,
+          "gridY": 2,
+          "requestId": "req-1797456293139-3"
+        }
+      },
+      "upgradeResponse": {
+        "status": 200,
+        "code": 19001,
+        "message": "木材不足，无法建造马厩"
+      },
+      "stateNames": [
+        "01-build-mode-empty-plot",
+        "02-building-upgrading",
+        "03-building-collectable",
+        "04-building-paused",
+        "05-resource-insufficient"
+      ],
+      "errorCounts": {
+        "unexpectedApiPaths": 0,
+        "blockedOrigins": 0,
+        "failedRequests": 0,
+        "pageErrors": 0,
+        "consoleErrors": 0
+      },
+      "cleanup": {
+        "pageClosed": true,
+        "contextClosed": true,
+        "browserClosed": true,
+        "previewClosed": true
+      },
+      "screenshots": [
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-01-before-dismiss.png",
+          "sha256": "14583e14244f18dbdaaaac2cb67f4578ae371d130ef12aadda1ba0d3a92d2eb9"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-01-dismissed.png",
+          "sha256": "27d508713cdb8ad999fac34a60ca7709ca1e09c752da5215c71808c0af3138dd"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-02-before-dismiss.png",
+          "sha256": "002c36790be68cf2e5252df1354c1204712fc7167742a1930f24322b037fc754"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-02-dismissed.png",
+          "sha256": "90e9603978f471191a4304e976fdf9dfb72d0e632b16a4dd85acbb99db02a6f9"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-03-before-dismiss.png",
+          "sha256": "c7ec5d6cd2caf5c690e685cc3ccfbc5f0499600dafb7f253ed41b21ee0459bc6"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-03-dismissed.png",
+          "sha256": "b95f0471f5228814a63b0a1e13571a598a2a8b9aea25d90b90000393511feef7"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-04-before-dismiss.png",
+          "sha256": "002c36790be68cf2e5252df1354c1204712fc7167742a1930f24322b037fc754"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-04-dismissed.png",
+          "sha256": "90e9603978f471191a4304e976fdf9dfb72d0e632b16a4dd85acbb99db02a6f9"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-05-before-dismiss.png",
+          "sha256": "0107ee0593c5748d0afca75bdc5749a56e1c346c7c1dca1f8de70ae1142515f4"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-05-dismissed.png",
+          "sha256": "c906145a2bbc15773d5827bef0319059128d87990609056d6500ace2fca71845"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/01-build-mode-empty-plot-color.png",
+          "sha256": "7f5d03ab7997ddea6296c0030bcd32e71eef0fb542ce39bb6c6e79a7129de486"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/01-build-mode-empty-plot-gray.png",
+          "sha256": "912c4f48279cd22f02dbbc7fc4e5200bebb042e27caf245e5089739007bb483b"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/02-building-upgrading-color.png",
+          "sha256": "ed7824486ba42852c22f6e22ec3f662032cd25a2627b01fb7672dcad4e29a9af"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/02-building-upgrading-gray.png",
+          "sha256": "54940c24803588f2cdacf62cc8674166b1f9200b4a620e31c071890c4385c213"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/03-building-collectable-color.png",
+          "sha256": "95fc868197a865bc3679e0181609c8bd2f41a8f722aa44653047fcb576a4502f"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/03-building-collectable-gray.png",
+          "sha256": "6e3c79bcc39543a08a159dfef7847580526c619d3c80314695763f147071fe85"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/04-building-paused-color.png",
+          "sha256": "f9cb7cddd42170a4135d7816179b69081fff19866ffca64be735a55b3ea96d98"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/04-building-paused-gray.png",
+          "sha256": "1bf879240f8dcb20c2ea8ca20ad19f0ec8215918205b1f5e2e93448396f197a7"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/05-resource-insufficient-color.png",
+          "sha256": "7d0a470ce38dc7c65db42d3e751a28a6c4802a70b25639c79ff0e816f23f0570"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/05-resource-insufficient-gray.png",
+          "sha256": "bca4c77e99abc89d0a38c2760f2368e1a729c2eb182a84eb022ec43622e6a4c2"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/initial-before-build.png",
+          "sha256": "27d508713cdb8ad999fac34a60ca7709ca1e09c752da5215c71808c0af3138dd"
+        }
+      ],
+      "screenshotManifestSha256": "559a27dead2851c77d577f90c469bf992d04c1f97f79dea581a1aa78594b3dff"
+    },
+    {
+      "run": "run02",
+      "report": "tmp/city-art07-current-camera-20261217/run02/runtime/city-art-07-report.actual.json",
+      "reportSha256": "51000e06d05f617855fb68b73660d4219aee0967a8d773af3cadee0d0c304776",
+      "exitCode": 0,
+      "viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "cameraDefaultZoom": {
+        "expected": 0.95,
+        "actual": 0.95,
+        "logicalHeight": 600,
+        "viewport": {
+          "width": 960,
+          "height": 600
+        }
+      },
+      "apiRequestCount": 106,
+      "cityListReads": 10,
+      "upgradeRequest": {
+        "method": "POST",
+        "path": "/city/upgrade",
+        "body": {
+          "configId": "stable",
+          "gridX": 1,
+          "gridY": 2,
+          "requestId": "req-1797456508295-3"
+        }
+      },
+      "upgradeResponse": {
+        "status": 200,
+        "code": 19001,
+        "message": "木材不足，无法建造马厩"
+      },
+      "stateNames": [
+        "01-build-mode-empty-plot",
+        "02-building-upgrading",
+        "03-building-collectable",
+        "04-building-paused",
+        "05-resource-insufficient"
+      ],
+      "errorCounts": {
+        "unexpectedApiPaths": 0,
+        "blockedOrigins": 0,
+        "failedRequests": 0,
+        "pageErrors": 0,
+        "consoleErrors": 0
+      },
+      "cleanup": {
+        "pageClosed": true,
+        "contextClosed": true,
+        "browserClosed": true,
+        "previewClosed": true
+      },
+      "screenshots": [
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-01-before-dismiss.png",
+          "sha256": "89bd4c367058551b0f4c1673075a8136514fa352a2d8afd68b7f3bd0dbaf811d"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-01-dismissed.png",
+          "sha256": "ac47dbb0da3e0ee6d2ff23a1091990ee72ed3c3609c7a5477c759e34ab8aad38"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-02-before-dismiss.png",
+          "sha256": "7179c5ee9c85ddb7ce0632be5b712d1b45b37c6041dbffd11d6dbb9a759e2e3b"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-02-dismissed.png",
+          "sha256": "0b66b62b3b71423f1170aaafa66f130fe278d9bda1a61f2b7a0c51b54796f59b"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-03-before-dismiss.png",
+          "sha256": "6ab7debe67d68d6b751bfaf83beadf376cfb69ca4963e320f8ea12574449130b"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-03-dismissed.png",
+          "sha256": "02fc6192b4f285706c19c059d18a8c70890caa89a60ff4182afbd66fd8498616"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-04-before-dismiss.png",
+          "sha256": "02731edfad5d40c90511ff9c907aedc57543af544d6914d308f14e6983b18a05"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-04-dismissed.png",
+          "sha256": "1563936dab492518f4f0b6dbab3414a86bbf26e4fc655a5f627e36a4ee48b398"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-05-before-dismiss.png",
+          "sha256": "b86dfd63bf59f7b68f23aa030232c7cf888aec46d2c126be88094cf3b260a518"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-05-dismissed.png",
+          "sha256": "2e15862235a6676f0190678ef5970dd8effa203a3a594f2071db274b0dea1f7d"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/01-build-mode-empty-plot-color.png",
+          "sha256": "867cf88ce219ef33226fef295573d91f727f56549cc027f69ff6d648c2803879"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/01-build-mode-empty-plot-gray.png",
+          "sha256": "3af41714ab0715fa33bcd165dcd1eecae22a6c0e3395c54239724a93e814dd25"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/02-building-upgrading-color.png",
+          "sha256": "66b6c76f874867611fbfae97384511fe0ff8a9dd6ce4da2bfd6250b3a8c3d2ed"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/02-building-upgrading-gray.png",
+          "sha256": "93469e230c445d378a7731402dfc79bdafd39b62829a4156f51690852a828a5a"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/03-building-collectable-color.png",
+          "sha256": "f3cbd7939f62a8647eeb534158cb458090bb2202a9d14f710f6ee089a6d2bcbe"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/03-building-collectable-gray.png",
+          "sha256": "72d143d1e6db7fd9d527ea069cb22f1d4d88f24c1a09e69de47b862cb690921f"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/04-building-paused-color.png",
+          "sha256": "da8d2a4121ebbf28687b1ce196d0e571659b882759a3fe9cd70afea950a108f6"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/04-building-paused-gray.png",
+          "sha256": "f7f95e04150edda9ef724970cec2e97119ef0b11bd3b597236a0cbccec743650"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/05-resource-insufficient-color.png",
+          "sha256": "bdc084bebf2ad3b19f62a0844df41d3e5d0e5de68f33faaffe15c71fe2665f0f"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/05-resource-insufficient-gray.png",
+          "sha256": "caf6c06afa4e654b9a0f84dda5963531952718d920e9f50e8654dc63f96adaa0"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/initial-before-build.png",
+          "sha256": "c1b4771b64dcfdcb49eceb5d6eee63a42e2a8ae774c31070484dfa32dab73a57"
+        }
+      ],
+      "screenshotManifestSha256": "559b71b3bc5a944cd63af7b8605a7b8582babf45a19ee9e04797635cd15f6671"
+    }
+  ],
+  "setupFailures": [
+    {
+      "path": "tmp/city-art07-current-camera-20261217/prepare-attempt01.failure.actual.json",
+      "attempt": 1,
+      "purpose": "prepare an isolated current-camera visual regression harness",
+      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value: assert(source.includes(\"row.id === 'bld_d347bd68_barracks'\")) at file:///D:/tmp/ironoath-release-20261205/tmp/city-art07-current-camera-20261217/prepare-current-camera.mjs:218:1",
+      "outcome": "preparation-only failure; no Cocos browser run started; existing build/profile manifests were generated and run01/run02 remain empty",
+      "cause": "source assertion used row.id while archived harness uses item.id in rowStatus lookup"
+    },
+    {
+      "path": "tmp/city-art07-current-camera-20261217/prepare-attempt02.failure.actual.json",
+      "attempt": 2,
+      "purpose": "prepare the current-camera visual regression harness",
+      "error": "ReferenceError: targetBuilding is not defined at prepare-current-camera-attempt02.mjs:244:74",
+      "outcome": "preparation-only failure; no Cocos browser run started; run01/run02 remain empty",
+      "cause": "the summary print referenced targetBuilding from the generated verifier scope instead of deriving it from the profile snapshot"
+    },
+    {
+      "path": "tmp/city-art07-current-camera-20261217/prepare-attempt03.failure.actual.json",
+      "attempt": 3,
+      "purpose": "prepare the current-camera visual regression harness",
+      "error": "ReferenceError: targetBuilding is not defined at prepare-current-camera-attempt03.mjs:245:32",
+      "outcome": "preparation-only failure; no Cocos browser run started; run01/run02 remain empty",
+      "cause": "the second summary field repeated the same verifier-scope variable leak"
+    }
+  ],
+  "preservedHarnessFailures": [
+    {
+      "run": "run01",
+      "exitCode": 1,
+      "line": 279,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal; frozenWeb actual path was tmp/city-art04-hud-20261216-run01/source-worktree/client/build/web-mobile, expected stale path tmp/city-art07-20261212/webbuild2743/frozen-web2743",
+      "diagnosis": "stale expected artifact path; no browser or state screenshots",
+      "runnerLog": "tmp/city-art07-current-camera-20261217/run01/runner.log",
+      "runtimeReport": "tmp/city-art07-current-camera-20261217/run01/runtime/city-art-07-report.actual.json",
+      "recordedExitCode": 1
+    },
+    {
+      "run": "run03",
+      "exitCode": 1,
+      "line": 357,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: false !== true",
+      "diagnosis": "offline-summary overlay blocked the build control; camera zoom was correct; zero states; cleanup succeeded",
+      "diagnosticScreenshot": "tmp/city-art07-current-camera-20261217/run03/runtime/failure.png",
+      "runnerLog": "tmp/city-art07-current-camera-20261217/run03/runner.log",
+      "runtimeReport": "tmp/city-art07-current-camera-20261217/run03/runtime/city-art-07-report.actual.json",
+      "recordedExitCode": 1,
+      "diagnosticScreenshotSha256": "dfe3b1e9fc170aae2a9ff53f6db49e710544f48c962b369004fe562cda9a6913"
+    },
+    {
+      "run": "run04",
+      "exitCode": 1,
+      "line": 398,
+      "error": "page.waitForFunction: Timeout 10000ms exceeded.",
+      "diagnosis": "waitForCity reload reopened the offline-summary overlay; harness later added real Cocos dismissal on every reload",
+      "runnerLog": "tmp/city-art07-current-camera-20261217/run04/runner.log",
+      "runtimeReport": "tmp/city-art07-current-camera-20261217/run04/runtime/city-art-07-report.actual.json",
+      "recordedExitCode": 1
+    },
+    {
+      "run": "run05",
+      "exitCode": 1,
+      "line": 426,
+      "error": "page.waitForFunction: Timeout 10000ms exceeded.",
+      "diagnosis": "harness clicked occupied Grid-12 while expecting build picker; nearest legal empty cell was derived from fixture as Grid-13",
+      "runnerLog": "tmp/city-art07-current-camera-20261217/run05/runner.log",
+      "runtimeReport": "tmp/city-art07-current-camera-20261217/run05/runtime/city-art-07-report.actual.json",
+      "recordedExitCode": 1
+    }
+  ],
+  "scope": "Only the A19 five-state grayscale status regression at 960x360 and 960x600 is accepted here. This does not close overall visual acceptance, CITY-ART-02/03/04, strict gates, runtime gates, native WeChat or production verification."
+}

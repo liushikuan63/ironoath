@@ -1,0 +1,19 @@
+{
+  "reason": "remove only extra final blank line introduced while inserting the #2776 current pointer",
+  "files": [
+    {
+      "path": ".qoder-work-queue.md",
+      "before": "4225c3de92ef4e703cd523496b606616a79b43449d47418ee898cf9e92f2af53",
+      "after": "4fda8756470d8fbcfebcd1877678a17ab2211aa2125d5bb097e181bb23df65a2",
+      "originalHadFinalNewline": true,
+      "removedExtraTrailingBlankLine": true
+    },
+    {
+      "path": "tmp/handoff-after04/HANDOFF.md",
+      "before": "ade39e83ad5b57c055815a7a2d113dcdfba3064cf7f2926f1381bfdfdfd5df7a",
+      "after": "76390b0830e9f83212196b24b0d5acdcd8825398a39fa98a01a264bbf7fa0643",
+      "originalHadFinalNewline": true,
+      "removedExtraTrailingBlankLine": true
+    }
+  ]
+}

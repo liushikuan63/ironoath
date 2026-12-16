@@ -1,0 +1,33 @@
+{
+  "task": "#2776 CITY-ART-07 current-camera closeout",
+  "recordedAtUtc": "2026-12-16T22:02:31.924Z",
+  "sourceHead": "f11df88e890b1521297df3b49378718ee1788a9a",
+  "files": [
+    {
+      "path": ".qoder-work-queue.md",
+      "beforeSha256": "4fda8756470d8fbcfebcd1877678a17ab2211aa2125d5bb097e181bb23df65a2",
+      "afterSha256": "2841a890aa091f79ce65d86ab8c19ae5ff149a5068fcb97427824763709f9206"
+    },
+    {
+      "path": "tmp/handoff-after04/HANDOFF.md",
+      "beforeSha256": "76390b0830e9f83212196b24b0d5acdcd8825398a39fa98a01a264bbf7fa0643",
+      "afterSha256": "7c0a4876f4b166cd990066753e65099440f953713fd3e75e80422eb469cc16e9"
+    },
+    {
+      "path": "待完善收口_VibeCoding开发包.md",
+      "beforeSha256": "7edbfdce46ccc77d0e903e862041c9246ac95b7639572dc5fbd9b7249684f939",
+      "afterSha256": "2e78b4f7a68a5e58a9488c7cafab0e3edda4fb3c5eb60fc4c9b1ab281780becc"
+    },
+    {
+      "path": "收口清单.md",
+      "beforeSha256": "bcc65e6c95b9299d2f0c1a6f7dc3fbc27464c11f57059ef026e037c624f9a618",
+      "afterSha256": "7d27c4cc59a857f921ba188179ede525b48757206d60d85884d1de09411ce5ee"
+    }
+  ],
+  "addedEvidence": [
+    "tmp/city-art07-current-camera-20261217/evidence.actual.json",
+    "tmp/city-art07-current-camera-20261217/visual-review.actual.json"
+  ],
+  "changedProductSource": false,
+  "postNormalization": "Removed one extra terminal CRLF from queue and handoff to preserve their prior final-newline convention; git diff --check now exits 0."
+}

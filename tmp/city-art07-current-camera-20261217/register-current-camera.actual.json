@@ -1,0 +1,22 @@
+{
+  "updatedAtUtc": "2026-12-16T20:34:06.617Z",
+  "currentHead": "f11df88e890b1521297df3b49378718ee1788a9a",
+  "activeTask": "#2776 CITY-ART-07 A19 current-camera grayscale status regression",
+  "priorTaskCommit": "f11df88e890b1521297df3b49378718ee1788a9a",
+  "noSourceChanges": true,
+  "noPush": true,
+  "documents": [
+    {
+      "path": ".qoder-work-queue.md",
+      "beforeSha256": "7dace9c05721f4e0cc08a98a85422badf3abf47e4af9b4ddf457aebc88eec355",
+      "afterSha256": "4225c3de92ef4e703cd523496b606616a79b43449d47418ee898cf9e92f2af53",
+      "currentBlockLines": 9
+    },
+    {
+      "path": "tmp/handoff-after04/HANDOFF.md",
+      "beforeSha256": "5a675157ab4e982f13e3e50c12b7dd87278d3e4bd0392ae4dc97a9f979c2677e",
+      "afterSha256": "ade39e83ad5b57c055815a7a2d113dcdfba3064cf7f2926f1381bfdfdfd5df7a",
+      "currentBlockLines": 9
+    }
+  ]
+}

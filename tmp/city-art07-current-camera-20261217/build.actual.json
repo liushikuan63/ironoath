@@ -1,0 +1,14 @@
+{
+  "startedAtUtc": null,
+  "sourceHead": "2bffb6ba682b64735d616d49b598dbd1a7f70298",
+  "wrapperExit": 0,
+  "cocosRawExit": 36,
+  "missingOrInvalid": 0,
+  "inputDrift": false,
+  "reusedFrom": "tmp/city-art04-tall-20261216-run08/runtime/report.actual.json",
+  "runtimeSourceHashes": {
+    "client/assets/scripts/game/city/CitySceneAnchors.ts": "9eae6df0988ae9de5f9c54709b817229390dfa506f1c6e6f33af079d9343be4e",
+    "client/assets/scripts/scene/CityPanelView.ts": "ac74324c74f76ffb6c73041f5c2ccc4eee0b08b2e45353afc4ce6fb98e1d41ea",
+    "client/assets/resources/ui/generated/city/city-base-v2.png": "2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf"
+  }
+}
