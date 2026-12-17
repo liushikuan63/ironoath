@@ -2290,10 +2290,22 @@ export class CityPanelView extends Component {
     const isMain = (tile: GridTileRefs): boolean => Math.abs(tile.plate.x - mainX) < 1e-7
       && Math.abs(tile.plate.y - mainY) < 1e-7
     const tiles = this.gridTiles.filter(tile => tile.labelAnchor.active).map(tile => {
-      const original = bounds(tile.plate.x, tile.plate.y)
+      const building = this.resp?.buildings.find(row => row.gridX === tile.plate.gridX
+        && row.gridY === tile.plate.gridY)
+      const iconHeight = tile.icon.getComponent(UITransform)?.height ?? 0
+      // The lumber shed roof rises close to the top of its square source canvas. Keep its
+      // plaque and hit area above that silhouette; never move the registered building anchor.
+      const roofY = tile.plate.y + iconHeight * (1 - buildingArtFootRatio('lumber_camp')) + 7
+      const roofBounds = bounds(tile.plate.x, roofY)
+      const defaultBounds = bounds(tile.plate.x, tile.plate.y)
+      const roofHasRoom = visibleArea(roofBounds) + 1e-7 >= visibleArea(defaultBounds)
+        && !hud.some(obstacle => intersects(roofBounds, obstacle))
+        && teachingClear(tile.plate.x, roofY)
+      const labelBaseY = building?.configId === 'lumber_camp' && roofHasRoom ? roofY : tile.plate.y
+      const original = bounds(tile.plate.x, labelBaseY)
       const originalArea = visibleArea(original)
       const candidates = (isMain(tile) ? [{ x: 0, y: 0 }] : offsets).flatMap(offset => {
-        const x = tile.plate.x + offset.x, y = tile.plate.y + offset.y
+        const x = tile.plate.x + offset.x, y = labelBaseY + offset.y
         const box = bounds(x, y)
         if (originalArea > 0) {
           if (hud.some(obstacle => intersects(box, obstacle))) return []

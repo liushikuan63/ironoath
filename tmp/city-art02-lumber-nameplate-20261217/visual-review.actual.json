@@ -1,0 +1,15 @@
+{
+  "task": "#2779 manual Cocos screenshot review",
+  "verdict": "PASS_LUMBER_NAMEPLATE_SAMPLE_ONLY",
+  "screenshot": "run04/city-art02-midgame-1440x900.png",
+  "sha256": "3e20977eb0ff6593fa29cf4610cfd23425b8a10c15f7c6a1d02a2c629b119c92",
+  "manualReview": "1440x900 final image inspected. Lumber-camp nameplate is visibly separated above the roof; name and level readable. Main city/quarry labels readable; all three buildings remain at fixture cells. Fixed action/detail and navigation HUD unobstructed. Resolves only this recorded overlap sample; no full visual acceptance.",
+  "comparison": {
+    "baseline": "run01/city-art02-midgame-1440x900.png",
+    "baselineSha256": "44545daf2e832cd8155b9721411090fbeb8a3ed85a5a909372bcc121712aae0a",
+    "final": "run04/city-art02-midgame-1440x900.png",
+    "finalSha256": "3e20977eb0ff6593fa29cf4610cfd23425b8a10c15f7c6a1d02a2c629b119c92"
+  },
+  "scope": "test profile/in-memory HTTP fixture, local preview and intercepted API/WS only",
+  "limits": "No asset edits; no service/grid/ID changes; realBackend/playerDatabase/wechatNative NO_RUN; CITY-ART-02 and global visual gate stay open."
+}

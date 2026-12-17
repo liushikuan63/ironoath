@@ -2981,3 +2981,24 @@ test('#2778 the 16:9 city entrance leaves an open road-width gap above the fixed
   assert.ok(lowestWallCorner(referenceEastTransform) >= barTopWorld.y + 4,
     'reference-stage east wall clears the fixed action bar')
 })
+
+test('#2779 moves the lumber-camp label above its roof without changing the building cell', () => {
+  const layout = (configId: string) => {
+    const city = setupPainter(600)
+    const tile = city.gridTiles.find(candidate => candidate.plate.gridX === 1 && candidate.plate.gridY === 1)
+    assert.ok(tile)
+    const row = { ...city.resp.buildings[0]!, id: 'bld_fixture', configId, name: configId, gridX: 1, gridY: 1 }
+    city.resp = { ...city.resp, buildings: [row] }
+    tile.labelAnchor.active = true
+    tile.nameplate.active = true
+    city.layoutNameplates(0, 0, 0)
+    return { city, tile }
+  }
+  const ordinary = layout('quarry')
+  const lumber = layout('lumber_camp')
+  assert.equal(lumber.tile.node.position.x, ordinary.tile.node.position.x, 'service grid x remains fixed')
+  assert.equal(lumber.tile.node.position.y, ordinary.tile.node.position.y, 'service grid y remains fixed')
+  assert.equal(lumber.tile.icon.position.y, ordinary.tile.icon.position.y, 'building artwork anchor remains fixed')
+  assert.ok(lumber.tile.labelAnchor.position.y - ordinary.tile.labelAnchor.position.y >= 3.5,
+    'lumber-camp plaque and touch area must move at least four logical units above its roof')
+})

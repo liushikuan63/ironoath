@@ -1,8 +1,12 @@
-[CURRENT #2779 CITY-ART-02 真实伐木场铭牌/屋顶可读性样例]
-唯一writer 01a267e7-3609-79f1-bc30-9f79fc27f216；branch codex/actionable-main-20261205；Goal active。#2778有界构图修复与实图记录在 tmp/city-art07-gate-20261217/。
-依据 art-src/内城场景美术_VibeCoding规格.md:185 的建筑可辨识/逐栋复核合同和 #2766 的权威三实例样例：tmp/city-art02-midgame-20261215-run03/visual-review.actual.json 已记录真实伐木场铭牌覆盖屋顶一部分。只针对此真实 legal fixture 的 lumber_camp 标签/图标空间关系做生产 RED→最小显示修复→隔离Cocos图像及受影响测试；保持HTTP建筑ID/格位/行为不变。
-真实初始服务使用test/in-memory回执，浏览器只拦截隔离本地HTTP/WS；不触达真实后端/玩家库/微信，不重跑#2766旧门。该标签样例仅CITY-ART-02子条件；整体视觉和项目继续未完成。
+[CURRENT #2780 CITY-ART-02 现有合法多建筑布局叠遮可读性复核]
+唯一writer 01a267e7-3609-79f1-bc30-9f79fc27f216；branch codex/actionable-main-20261205；Goal active。#2779仅通过单一三建筑伐木场铭牌样例，不代表 CITY-ART-02 整体验收。
+依据 #2767 已记录的 north/south/mixed 合法HTTP实例布局及 CITY-ART-02逐栋识别合同，复用这些既有fixtures，在当前production source + isolated Cocos下确认多建筑名称/等级/精灵/HUD是否仍有可读性冲突。先归纳已存在的确切冲突与截图位置，再只对有证据的单一显示冲突做RED与最小布局修复；保持服务ID、建筑实例、格位和交互行为不变。禁止重跑#2766全旧套件；不把一个布局的结果外推为完整项目视觉通过。
+仅test/in-memory与本地拦截；realBackend/playerDatabase/wechatNative=NO_RUN。candidate04 REJECTED_VISUAL、p54 102PASS/1FAIL、strict G01/B09 FAIL、runtime 8完整/2PARTIAL/1SKIP/exit2、科研预算0、#2749 exit1/PARTIAL_NOT_ACCEPTED及旧经济二进制A/B UNVERIFIED保持。
 
+[PRIOR #2779 COMPLETED BOUNDED / PARTIAL — CITY-ART-02 lumber-camp nameplate]
+依据 art-src/内城场景美术_VibeCoding规格.md:185 与 #2766 合法 test/in-memory 三实例夹具，生产首红 run01 exit0 实图确认伐木场牌匾压屋顶；run02 verifier git-status 空格期望不一致、浏览器未启动，作为量具失败保留。生产最小修复只在伐木场铭牌/触摸锚点获得足够视口与HUD空间时按图标高度抬高；短视口或教学冲突回退原避让，建筑贴图、基座、服务格位/ID不变。
+Node20 TypeScript exit0；focused 1/1；完整 CityPanelViewBuildEntry 78/78、0失败/跳过。完整首轮记录过两个短视口冲突，最终保护式回退修正后重跑通过。隔离Cocos 3.8.7 raw exit36（web-mobile完成、340输出），不改写原始码；最终 run04 1440x900 exit0、21请求/10 fallback、拒写/阻断/失败/page/console错误均0，所有清理true。最终截图 SHA256 3e20977eb0ff6593fa29cf4610cfd23425b8a10c15f7c6a1d02a2c629b119c92；实图检查铭牌清楚高于屋顶，其他两栋标签及HUD可读。
+证据 tmp/city-art02-lumber-nameplate-20261217/evidence.actual.json、visual-review.actual.json 与 run01/run02/run03/run04；本样例单点通过，CITY-ART-02与整体视觉仍OPEN。realBackend/playerDatabase/wechatNative=NO_RUN。下一项#2780复核既有多建筑合法布局中已报告的文字/精灵叠遮。
 [PRIOR #2778 COMPLETED BOUNDED / PARTIAL — CITY-ART-01 16:9 entrance framing]
 最小产品修复仅调整 CityPanelView 的现有 CityWallWest/East 尺寸、横向位置与HUD间距；未改建造行为、服务格位/锚点身份或素材。初始真实Cocos回归RED：中央CityGateWall堵住路；run01没有墙节点；run02墙脚压入操作栏34.67 CSS px。run03几何通过但图像墙片横穿前景楼体；run04为verifier source SHA pin失配，未启动浏览器；run05仍有前景遮挡。
 最终 #2778 run06 在1280x720 exit0，21隔离本地请求/8 fallback，错误0、清理全成功；两墙中心净空913.10 CSS px，操作栏净距5.33 px。最终图 tmp/city-art07-gate-20261217/runtime-run06/city-entrance.png SHA256 5132725de55124956efad6b28b489063ce6ecfd4b181f0473ff49a9fc2693cd2；截图看见城堡、主路、地势和两侧入口墙段，中央未被墙堵住，HUD清楚。77/77受影响测试通过。Cocos原始构建exit36（web-mobile产物340个文件，保留原始exit）。
