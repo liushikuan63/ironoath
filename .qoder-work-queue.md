@@ -1,7 +1,14 @@
-[CURRENT #2780 CITY-ART-02 现有合法多建筑布局叠遮可读性复核]
-唯一writer 01a267e7-3609-79f1-bc30-9f79fc27f216；branch codex/actionable-main-20261205；Goal active。#2779仅通过单一三建筑伐木场铭牌样例，不代表 CITY-ART-02 整体验收。
-依据 #2767 已记录的 north/south/mixed 合法HTTP实例布局及 CITY-ART-02逐栋识别合同，复用这些既有fixtures，在当前production source + isolated Cocos下确认多建筑名称/等级/精灵/HUD是否仍有可读性冲突。先归纳已存在的确切冲突与截图位置，再只对有证据的单一显示冲突做RED与最小布局修复；保持服务ID、建筑实例、格位和交互行为不变。禁止重跑#2766全旧套件；不把一个布局的结果外推为完整项目视觉通过。
-仅test/in-memory与本地拦截；realBackend/playerDatabase/wechatNative=NO_RUN。candidate04 REJECTED_VISUAL、p54 102PASS/1FAIL、strict G01/B09 FAIL、runtime 8完整/2PARTIAL/1SKIP/exit2、科研预算0、#2749 exit1/PARTIAL_NOT_ACCEPTED及旧经济二进制A/B UNVERIFIED保持。
+[CURRENT #2781 CITY-ART-02/06 320px zoom1 resource-teaching/nameplate collision]
+唯一writer 01a267e7-3609-79f1-bc30-9f79fc27f216；branch codex/actionable-main-20261205；Goal active。#2780 source/test commit 3c3015aa482001933f33b5819b46defd9a62f529；单一 partial 布局中的兵营铭牌避让建造按钮通过。
+下一合同只处理既有 CityPanelViewBuildEntry 的 test65：320高、1.0 zoom下马厩铭牌与资源教学入口重叠。沿现有安全区/相机投影合同做 RED→最小修复→受影响测试与有界实图；保持格位、实例ID、服务行为和固定锚点不变，不重放旧门。
+CITY-ART-02与整体视觉仍OPEN；全文件目前78/79，唯一首红为上述test65。candidate04 REJECTED_VISUAL、p54 102PASS/1FAIL、strict G01/B09 FAIL、runtime 8完整/2PARTIAL/1SKIP/exit2、预算0、#2749 exit1/PARTIAL_NOT_ACCEPTED、旧经济二进制A/B UNVERIFIED，以及realBackend/playerDatabase/wechatNative=NO_RUN均保留。
+
+[PRIOR #2780 COMPLETED BOUNDED / PARTIAL — CITY-ART-02 barracks plaque clears nested Build HUD]
+基于 tmp/city-art02-layouts-20261215-run02/partial.actual.json（SHA256 eb6f87e4dbd5b549bbe5d66356e51d431621f7e2d06d7c5e75aa76fdf45a5bb5），只解决 grid(0,2) barracks铭牌被 DetailBuildButton遮挡。生产源与回归测试提交 3c3015aa482001933f33b5819b46defd9a62f529；CityPanelView.ts SHA256 b0a19d2ab6ffd782b801d9ebcb0f0d3af6e443ec4d48197d5227f21bf46385a6。
+run62 focused #2780：Node20 tsc/testcheck exit0、1 pass/78 skip、exit0。run60 全 CityPanelViewBuildEntry：tsc/testcheck0、78 pass/1 fail、exit1；保留唯一既有test65红（马厩与资源教学入口在320高/zoom1重叠）。
+run61 Cocos Creator 3.8.7 原始 exit36、web-mobile 340 files；保留 asset-db trackTimeEnd failed 及 Error: Exit process with code:null, signal:SIGTERM in task build-script 和参数校验警告。run61 fixture verifier exit0：22请求/7 fallback、拒写/阻断/失败/page/console错误均0、清理全true；real backend/player DB/WeChat NO_RUN。
+run61 1440x900截图 SHA256 0c758a70865955c78c7bc4e1a55b93c613a6a2bad71636dbe21523f7bd2e2c75；geometry中grid(0,2) plate位置(-192,-103.2)不变，label anchor变为(-192,-87.2)，按钮card bounds[-302,-170]×[-148,-114]。人工图检确认该兵营铭牌在本partial视口高于且未遮挡建造按钮；仅本单点通过，不代表CITY-ART-02/整体视觉完成。完整输入、失败与截图见tmp/city-art02-multilayout-overlap-20261217/run60-full-client-testfile-after-visible-retain、run61-runtime-after-camera-projection及run62-focused-2780-final。
+
 
 [PRIOR #2779 COMPLETED BOUNDED / PARTIAL — CITY-ART-02 lumber-camp nameplate]
 依据 art-src/内城场景美术_VibeCoding规格.md:185 与 #2766 合法 test/in-memory 三实例夹具，生产首红 run01 exit0 实图确认伐木场牌匾压屋顶；run02 verifier git-status 空格期望不一致、浏览器未启动，作为量具失败保留。生产最小修复只在伐木场铭牌/触摸锚点获得足够视口与HUD空间时按图标高度抬高；短视口或教学冲突回退原避让，建筑贴图、基座、服务格位/ID不变。
