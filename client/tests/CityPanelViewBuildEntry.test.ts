@@ -231,7 +231,9 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
                       safeInsets = { left: 53.4597156398104, right: 53.4597156398104, top: 58.0473933649289, bottom: 23.8862559241706 },
                       reference = false,
                       view = { getVisibleSize: () => ({ width: 960, height }) },
-                      productionHierarchy = false, productionGrid = false, defaultCamera = false): PainterCity {
+                      productionHierarchy = false, productionGrid = false, defaultCamera = false,
+                      simpleSprite: (node: Node, key: string, width?: number, height?: number) => boolean =
+                        (_node, key) => key === 'city.scene.reference'): PainterCity {
   const font = exportsFor('UiFont', {})
   const sceneExports = exportsFor('CityPanelView', {
     ...anchors, PANEL_FRAME_BAND, buildingArtFootRatio, CITY_GRID_FALLBACK_SIZE,
@@ -239,7 +241,7 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
     view, sys: { now: () => 1000 },
     viewportSafeInsets: () => safeInsets, ChoiceOverlay: Picker,
     artFrame: () => ({ originalSize: { width: 1536, height: 1024 } }),
-    applySimpleSprite: (_node: Node, key: string) => key === 'city.scene.reference',
+    applySimpleSprite: simpleSprite,
     applyCommandButton: () => true, buildingArtKey: () => 'fixture-art',
     applyAnyIconSprite: (node: Node, _key: string, width: number, height: number) => {
       node.getComponent(UITransform)!.setContentSize(new Size(width, height)); return true
@@ -2878,4 +2880,104 @@ test('#2754 SC3 transparent, adjacent, overlapping, tall, wall and edge hit samp
     selected: { adjacent: adjacentSelections, overlap: overlapCity.selectedId,
       tall: tallCity.selectedId, wall: wallCity.selectedId, edge: edgeCity.selectedId } }))
   assert.equal(edgeCity.selectedId, edgeRow.id, 'left-edge base center must remain hittable')
+})
+
+test('#2778 the 16:9 city entrance leaves an open road-width gap above the fixed action bar', () => {
+  const height = 540
+  const view = { getVisibleSize: () => ({ width: 960, height }) }
+  const simpleSprite = (node: Node, key: string, width?: number, spriteHeight?: number): boolean => {
+    if (key === 'city.scene.reference') return true
+    if (key !== 'city.wall' || width === undefined || spriteHeight === undefined) return false
+    const transform = node.getComponent(UITransform) ?? node.addComponent(UITransform)
+    transform.setContentSize(new Size(width, spriteHeight))
+    return true
+  }
+  type GateCity = PainterCity & TerrainCity & {
+    referenceStage: boolean; decorScale: number; buildGround(grid: Node): void; layoutGateWalls(): void
+  }
+  const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    view, true, true, true, simpleSprite) as unknown as GateCity
+  city.referenceStage = false
+  const grid = new Node('CityGrid')
+  city.stage.addChild(grid)
+  city.buildGround(grid)
+
+  const gate = grid.getChildByName('CityGateWall')
+  assert.equal(gate, null, 'the central wall sprite must leave the main-road entrance open')
+  const west = grid.getChildByName('CityWallWest')!
+  const east = grid.getChildByName('CityWallEast')!
+  const westTransform = west.getComponent(UITransform)!
+  const eastTransform = east.getComponent(UITransform)!
+  assert.ok(westTransform.width <= 140 * city.decorScale && eastTransform.width <= 140 * city.decorScale,
+    'gate flanks stay short so they do not form a wall across the foreground buildings')
+  assert.ok(west.position.x <= -320 * city.decorScale && east.position.x >= 320 * city.decorScale,
+    'gate flanks stay toward the city edges around the central approach')
+  const westAngle = Math.abs(west.angle) * Math.PI / 180
+  const eastAngle = Math.abs(east.angle) * Math.PI / 180
+  const openingLeft = west.position.x + westTransform.width / 2 * Math.cos(westAngle)
+    + westTransform.height / 2 * Math.sin(westAngle)
+  const openingRight = east.position.x - eastTransform.width / 2 * Math.cos(eastAngle)
+    - eastTransform.height / 2 * Math.sin(eastAngle)
+  assert.ok(openingLeft < 0 && openingRight > 0 && openingRight - openingLeft >= 100,
+    'flanking walls leave a central opening: ' + openingLeft + '..' + openingRight)
+
+  const barTransform = city.selectionBar.getComponent(UITransform)!
+  const actionBarTop = city.selectionBar.position.y + barTransform.height / 2
+  const stageScale = city.stage.scale.y
+  const wallBottom = (wall: Node, transform: UITransform): number => {
+    const angle = Math.abs(wall.angle) * Math.PI / 180
+    const halfHeight = transform.width / 2 * Math.sin(angle) + transform.height / 2 * Math.cos(angle)
+    return city.stage.position.y + stageScale * (wall.position.y - halfHeight)
+  }
+  assert.ok(wallBottom(west, westTransform) >= actionBarTop + 4,
+    'west wall clears action bar: bottom=' + wallBottom(west, westTransform) + ', top=' + actionBarTop)
+  assert.ok(wallBottom(east, eastTransform) >= actionBarTop + 4,
+    'east wall clears action bar: bottom=' + wallBottom(east, eastTransform) + ', top=' + actionBarTop)
+
+  const groundGraphics = grid.getChildByName('Ground')!.getComponent(Graphics)!
+  const calls = groundGraphics.calls
+  const roadStart = calls.findIndex(call => call.name === 'moveTo' && call.args[0] === -18 && call.args[1] === 196)
+  assert.ok(roadStart >= 0, 'production ground draws the central road')
+  const roadEnd = calls.slice(roadStart + 1).find(call => call.name === 'stroke')
+  if (roadEnd === undefined) throw new Error('the central road finishes its path')
+  const endIndex = calls.indexOf(roadEnd)
+  const lineTos = calls.slice(roadStart + 1, endIndex).filter(call => call.name === 'lineTo')
+  const lastRoadPoint = lineTos[lineTos.length - 1]
+  if (lastRoadPoint === undefined) throw new Error('the central road has an endpoint')
+  const roadX = lastRoadPoint.args[0], roadY = lastRoadPoint.args[1]
+  if (roadX === undefined || roadY === undefined) throw new Error('the road endpoint has two coordinates')
+  assert.ok(Math.abs(roadX * city.decorScale) <= 1,
+    'the main-road endpoint lies inside the gate opening')
+  assert.ok(Math.abs(roadY * city.decorScale - west.position.y) <= 2,
+    'the main-road endpoint meets the flanking-wall line')
+
+  // The normal reference-art scene returns early from ground decoration setup,
+  // but must still render the same open gate walls over the reference sprite.
+  const referenceCity = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    view, true, true, true, simpleSprite) as unknown as GateCity
+  referenceCity.referenceStage = true
+  const referenceGrid = new Node('CityGrid')
+  referenceCity.stage.addChild(referenceGrid)
+  referenceCity.buildGround(referenceGrid)
+  referenceCity.layoutGateWalls()
+  const referenceWest = referenceGrid.getChildByName('CityWallWest')
+  const referenceEast = referenceGrid.getChildByName('CityWallEast')
+  assert.ok(referenceWest && referenceEast, 'reference-stage art must retain the gate flanks')
+  assert.equal(referenceGrid.getChildByName('Ground')?.getComponent(Graphics), null,
+    'reference-stage terrain must not draw a duplicate fallback ground')
+  const referenceWestTransform = referenceWest.getComponent(UITransform)!
+  const referenceEastTransform = referenceEast.getComponent(UITransform)!
+  const referenceOpening = referenceEast.position.x - referenceEastTransform.width / 2
+    - (referenceWest.position.x + referenceWestTransform.width / 2)
+  assert.ok(referenceOpening >= 100, 'reference-stage gate remains open: ' + referenceOpening)
+  const referenceBarTransform = referenceCity.selectionBar.getComponent(UITransform)!
+  const barTopWorld = referenceBarTransform.convertToWorldSpaceAR(
+    new Vec3(0, referenceBarTransform.height / 2, 0))
+  const lowestWallCorner = (transform: UITransform): number => Math.min(
+    transform.convertToWorldSpaceAR(new Vec3(-transform.width / 2, -transform.height / 2, 0)).y,
+    transform.convertToWorldSpaceAR(new Vec3(transform.width / 2, -transform.height / 2, 0)).y)
+  assert.ok(lowestWallCorner(referenceWestTransform) >= barTopWorld.y + 4,
+    'reference-stage west wall clears the fixed action bar')
+  assert.ok(lowestWallCorner(referenceEastTransform) >= barTopWorld.y + 4,
+    'reference-stage east wall clears the fixed action bar')
 })

@@ -182,8 +182,22 @@ const ACTION_BUTTON_HEIGHT = 32
  * 选择栏与提示文案要落在它上方 —— 否则会像审计里那条"底部导航盖住城门"一样互相压。
  */
 const NAV_BAR_HEIGHT = 76
+const CITY_WALL_WIDTH = 140
+const CITY_WALL_HEIGHT = 56
+const CITY_WALL_ANGLE = 7
+const CITY_GATE_HUD_CLEARANCE = 4
 /** 右上角「一键收割」与左下角「学院 · 研究」共用的键宽（origin 线的实测值）。 */
 const CORNER_KEY_WIDTH = 132
+
+/** Place the flanking wall band above the fixed city action controls after the live camera transform. */
+function cityGateWallCenterY(contentHeight: number, safeBottom: number, decorScale: number,
+                             stageY: number, stageScale: number): number {
+  const actionBarTop = -contentHeight / 2 + safeBottom + NAV_BAR_HEIGHT + ACTION_HEIGHT
+  const angle = CITY_WALL_ANGLE * Math.PI / 180
+  const halfHeight = decorScale * (CITY_WALL_WIDTH / 2 * Math.sin(angle)
+    + CITY_WALL_HEIGHT / 2 * Math.cos(angle))
+  return (actionBarTop + CITY_GATE_HUD_CLEARANCE - stageY) / stageScale + halfHeight
+}
 
 /**
  * 内城镜头（用户 2026-09-26：「内城地图要可以放大缩小，默认为放大，只显示主城周围建筑」）。
@@ -869,6 +883,7 @@ export class CityPanelView extends Component {
     const x = Math.max(-maxX, Math.min(maxX, -this.focusX * this.zoom))
     const y = Math.max(-maxY, Math.min(maxY, -this.focusY * this.zoom))
     stage.setPosition(new Vec3(x, y, 0))
+    this.layoutGateWalls()
     this.refreshFeedbackLayout()
     this.layoutSelectedNameplate(this.panel?.rows.find(row => row.id === this.selectedId) ?? null)
   }
@@ -957,6 +972,7 @@ export class CityPanelView extends Component {
     const stage = this.stage
     this.buildGrid(stage ?? card)
     this.buildActionBar(card)
+    this.layoutGateWalls()
     this.buildZoomControls(card)
 
     // 顶部信息条的底板：**分段渐变而不是一块硬黑边**。
@@ -1535,6 +1551,7 @@ export class CityPanelView extends Component {
     grid.addChild(ground)
     ground.addComponent(UITransform)
     if (this.referenceStage) {
+      this.buildGateWalls(grid)
       return
     }
     ground.setScale(new Vec3(this.decorScale, this.decorScale, 1))
@@ -1560,7 +1577,9 @@ export class CityPanelView extends Component {
 
     // 主轴和支路就是“像城”的第一语言，不能再靠格线暗示地块。
     paintRoad(graphics, [
-      [-18, 196], [-6, 140], [12, 88], [-2, 42], [4, -8], [-8, -76], [8, -142], [0, -184],
+      [-18, 196], [-6, 140], [12, 88], [-2, 42], [4, -8], [-8, -76], [8, -142],
+      [0, cityGateWallCenterY(this.contentHeight, this.safeInsets.bottom, this.decorScale,
+        this.stage?.position.y ?? 0, this.stage?.scale.y ?? this.zoom) / this.decorScale],
     ], 28)
     paintRoad(graphics, [[0, 32], [-105, 30], [-190, 4], [-270, -48]], 12)
     paintRoad(graphics, [[0, 32], [105, 30], [190, 4], [270, -48]], 12)
@@ -1608,29 +1627,56 @@ export class CityPanelView extends Component {
       paintTree(graphics, x, y, size)
     }
 
-    // 底部城门是主轴终点。两侧各留一段短墙，把城门框住但不遮住民居。
+    this.buildGateWalls(grid, graphics)
+  }
+
+  private buildGateWalls(grid: Node, shadowGraphics?: Graphics): void {
+    // 两段短墙把主路入口框起来，中央保持净空；将墙脚抬到固定操作栏上方。
+    const wallY = cityGateWallCenterY(this.contentHeight, this.safeInsets.bottom, this.decorScale,
+      this.stage?.position.y ?? 0, this.stage?.scale.y ?? this.zoom)
     const westWall = new Node('CityWallWest')
     westWall.layer = grid.layer
     grid.addChild(westWall)
-    westWall.setPosition(new Vec3(-252 * this.decorScale, -128 * this.decorScale, 0))
-    westWall.angle = 7
-    applySimpleSprite(westWall, 'city.wall', 238 * this.decorScale, 96 * this.decorScale)
+    westWall.setPosition(new Vec3(-330 * this.decorScale, wallY, 0))
+    westWall.angle = CITY_WALL_ANGLE
+    applySimpleSprite(westWall, 'city.wall', CITY_WALL_WIDTH * this.decorScale, CITY_WALL_HEIGHT * this.decorScale)
     const eastWall = new Node('CityWallEast')
     eastWall.layer = grid.layer
     grid.addChild(eastWall)
-    eastWall.setPosition(new Vec3(252 * this.decorScale, -128 * this.decorScale, 0))
-    eastWall.angle = -7
-    applySimpleSprite(eastWall, 'city.wall', 238 * this.decorScale, 96 * this.decorScale)
+    eastWall.setPosition(new Vec3(330 * this.decorScale, wallY, 0))
+    eastWall.angle = -CITY_WALL_ANGLE
+    applySimpleSprite(eastWall, 'city.wall', CITY_WALL_WIDTH * this.decorScale, CITY_WALL_HEIGHT * this.decorScale)
+    if (shadowGraphics !== undefined) {
+      shadowGraphics.fillColor = WALL_SHADOW
+      shadowGraphics.ellipse(0, wallY / this.decorScale - 18, 160, 18)
+      shadowGraphics.fill()
+    }
+    this.layoutGateWalls()
+  }
 
-    const gate = new Node('CityGateWall')
-    gate.layer = grid.layer
-    grid.addChild(gate)
-    gate.setPosition(new Vec3(0, -this.contentHeight / 2 + 82 * this.decorScale, 0))
-    applySimpleSprite(gate, 'city.wall', 300 * this.decorScale, 121 * this.decorScale)
-    graphics.fillColor = WALL_SHADOW
-    graphics.ellipse(0, -this.contentHeight / 2 + 76 * this.decorScale,
-      160 * this.decorScale, 18 * this.decorScale)
-    graphics.fill()
+  private layoutGateWalls(): void {
+    const stage = this.stage
+    const bar = this.selectionBar
+    const grid = stage?.getChildByName('CityGrid')
+    const stageTransform = stage?.getComponent(UITransform)
+    const barTransform = bar?.getComponent(UITransform)
+    if (stage === null || stage === undefined || grid === null || grid === undefined
+        || stageTransform === null || stageTransform === undefined
+        || bar === null || bar === undefined || barTransform === null || barTransform === undefined
+        || Math.abs(stage.scale.y) < 0.001) {
+      return
+    }
+    const barTopWorld = barTransform.convertToWorldSpaceAR(new Vec3(0, barTransform.height / 2, 0))
+    const barTopInStage = stageTransform.convertToNodeSpaceAR(barTopWorld)
+    const localClearance = CITY_GATE_HUD_CLEARANCE / Math.abs(stage.scale.y)
+    for (const name of ['CityWallWest', 'CityWallEast']) {
+      const wall = grid.getChildByName(name)
+      const transform = wall?.getComponent(UITransform)
+      if (wall === null || wall === undefined || transform === null || transform === undefined) continue
+      const angle = Math.abs(wall.angle) * Math.PI / 180
+      const halfHeight = transform.width / 2 * Math.sin(angle) + transform.height / 2 * Math.cos(angle)
+      wall.setPosition(new Vec3(wall.position.x, barTopInStage.y + localClearance + halfHeight, wall.position.z))
+    }
   }
 
   private buildActionBar(parent: Node): void {

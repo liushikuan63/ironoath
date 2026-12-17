@@ -1,0 +1,15 @@
+{
+  "reviewer": "manual screenshot inspection in the active session",
+  "image": "tmp/city-art07-gate-20261217/runtime-run06/city-entrance.png",
+  "sha256": "5132725de55124956efad6b28b489063ce6ecfd4b181f0473ff49a9fc2693cd2",
+  "viewport": "1280x720",
+  "observations": [
+    "The central stone road remains continuous to the lower edge and is unobstructed by a solid wall.",
+    "The castle is visible above the road with terrain elevation behind it.",
+    "Two wall-band flanks are visible near the far left and right edges; they no longer cross the middle foreground buildings as in run03 and run05.",
+    "The side-wall bounds clear the fixed action bar by 5.33 CSS px; the action bar and navigation remain readable.",
+    "The flanks are partially outside the viewport and there is no distinct arch or gatehouse silhouette, so this is a bounded entrance-framing improvement rather than an A16 composition pass."
+  ],
+  "verdict": "PARTIAL_PASS",
+  "projectVisualGate": "FAIL/OPEN"
+}
