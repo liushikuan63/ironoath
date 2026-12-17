@@ -2696,7 +2696,7 @@ test('#2742 production UITransform main-city caption remains clear of ResourcePl
 
   const main = city.gridTiles.find(tile => tile.plate.gridX === 3 && tile.plate.gridY === 3)!
   const resourcePlate = city.card.getChildByName('ResourcePlate')!
-  const cardTransform = city.card.getComponent(UITransform)!
+  const cardTransform = city.card.getComponent(UITransform) ?? city.card.addComponent(UITransform)
   const boundsInCard = (node: Node) => {
     const transform = node.getComponent(UITransform)!
     const corners = [-transform.anchorX * transform.width, (1 - transform.anchorX) * transform.width]
@@ -3001,4 +3001,76 @@ test('#2779 moves the lumber-camp label above its roof without changing the buil
   assert.equal(lumber.tile.icon.position.y, ordinary.tile.icon.position.y, 'building artwork anchor remains fixed')
   assert.ok(lumber.tile.labelAnchor.position.y - ordinary.tile.labelAnchor.position.y >= 3.5,
     'lumber-camp plaque and touch area must move at least four logical units above its roof')
+})
+
+test('#2780 projects the nested build button into nameplate coordinates', () => {
+  const city = setupPainter(600)
+  city.card.addComponent(UITransform)
+  const tile = city.gridTiles.find(candidate => candidate.plate.gridX === 0 && candidate.plate.gridY === 2)
+  assert.ok(tile)
+  const row = { ...city.resp.buildings[0]!, id: 'bld_partial_barracks', configId: 'barracks',
+    name: '兵营', gridX: 0, gridY: 2 }
+  city.resp = { ...city.resp, buildings: [row] }
+  for (const candidate of city.gridTiles) candidate.labelAnchor.active = candidate === tile
+  tile.labelAnchor.active = true
+  tile.nameplate.active = true
+  const button = action(city, 'DetailBuildButton')
+  const buttonTransform = button.getComponent(UITransform)!
+  const cardTransform = city.card.getComponent(UITransform)!
+  const buttonCenter = cardTransform.convertToNodeSpaceAR(buttonTransform.convertToWorldSpaceAR(new Vec3(0, 0, 0)))
+  button.setPosition(new Vec3(button.position.x - 236 - buttonCenter.x,
+    button.position.y - 131 - buttonCenter.y, button.position.z))
+  const bounds = (city as unknown as { buildButtonBoundsInCard(): { left: number; right: number; bottom: number; top: number } | null })
+    .buildButtonBoundsInCard()
+  assert.ok(bounds)
+  const mainTile = city.gridTiles.find(candidate => candidate.plate.gridX === 3 && candidate.plate.gridY === 3)
+  assert.ok(mainTile)
+  const mainSize = mainTile.icon.getComponent(UITransform)!.height
+  const framing = city.mainCityFraming(mainTile.plate.y, mainSize, mainTile.plate.x)
+  const plaqueBox = (x: number, y: number, zoom: number) => {
+    const maxFocusX = Math.max(0, city.contentWidth * (zoom - 1) / (2 * zoom))
+    const stageX = -Math.max(-maxFocusX, Math.min(maxFocusX, mainTile.plate.x)) * zoom
+    const maxStageY = Math.max(0, city.contentHeight * (zoom - 1) / 2)
+    const stageY = Math.max(-maxStageY, Math.min(maxStageY, framing.stageY * zoom / 1.5))
+    return {
+      left: (x - 56 * (5 / 6)) * zoom + stageX,
+      right: (x + 48 * (5 / 6)) * zoom + stageX,
+      bottom: (y + (-16 - 15) * (5 / 6)) * zoom + stageY,
+      top: (y + (-16 + 13.5) * (5 / 6)) * zoom + stageY,
+    }
+  }
+  const selectionBarTransform = city.selectionBar.getComponent(UITransform)!
+  const viewport = { left: -city.contentWidth / 2 + 4, right: city.contentWidth / 2 - 4,
+    bottom: city.selectionBar.position.y + (1 - selectionBarTransform.anchorY) * selectionBarTransform.height + 4,
+    top: city.contentHeight / 2 - city.safeInsets.top }
+  const viewportArea = (box: ReturnType<typeof plaqueBox>) =>
+    Math.max(0, Math.min(box.right, viewport.right) - Math.max(box.left, viewport.left))
+    * Math.max(0, Math.min(box.top, viewport.top) - Math.max(box.bottom, viewport.bottom))
+  const originalBox = plaqueBox(tile.labelAnchor.position.x, tile.labelAnchor.position.y, 0.95)
+  assert.ok(originalBox.left < bounds.right && originalBox.right > bounds.left,
+    'the transformed build-entry button must overlap the barracks plaque horizontally')
+  assert.ok(originalBox.bottom < bounds.top && originalBox.top > bounds.bottom,
+    'the transformed build-entry button must overlap the barracks plaque vertically')
+  city.layoutNameplates(mainTile.plate.x, mainTile.plate.y, framing.stageY)
+  assert.notDeepEqual({ x: tile.labelAnchor.position.x, y: tile.labelAnchor.position.y },
+    { x: tile.plate.x, y: tile.plate.y }, 'the obscured barracks plaque must move to a clear stable slot')
+  const obstacles = ['ResourcePlate','Header','Queue','ResourceToggleButton','ReturnMainCityButton',
+    'CollectAllButton','TechOpenButton','SelectionBar'].flatMap(name => {
+    const node = city.card.getChildByName(name), transform = node?.getComponent(UITransform)
+    if (!node || !transform) return []
+    return [{ name, left: node.position.x - transform.anchorX * transform.width,
+      right: node.position.x + (1 - transform.anchorX) * transform.width,
+      bottom: node.position.y - transform.anchorY * transform.height,
+      top: node.position.y + (1 - transform.anchorY) * transform.height }]
+  })
+  for (const zoom of [0.95, 1.5]) {
+    const finalBox = plaqueBox(tile.labelAnchor.position.x, tile.labelAnchor.position.y, zoom)
+    if (viewportArea(finalBox) === 0) continue
+    assert.ok(!obstacles.some(box => finalBox.left < box.right + 4 && finalBox.right > box.left - 4
+        && finalBox.bottom < box.top + 4 && finalBox.top > box.bottom - 4),
+      'the relocated barracks plaque must clear every sibling HUD control at zoom ' + zoom)
+    assert.ok(!(finalBox.left < bounds.right + 4 && finalBox.right > bounds.left - 4
+        && finalBox.bottom < bounds.top + 4 && finalBox.top > bounds.bottom - 4),
+      'the relocated barracks plaque must clear the transformed nested build-entry at zoom ' + zoom)
+  }
 })

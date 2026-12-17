@@ -275,6 +275,21 @@ interface GridTileRefs {
 
 @ccclass('CityPanelView')
 export class CityPanelView extends Component {
+  private buildButtonBoundsInCard(): HudBounds | null {
+    const button = this.selectionBar?.getChildByName('DetailBuildButton')
+    const transform = button?.getComponent(UITransform)
+    const cardTransform = this.card?.getComponent(UITransform)
+    if (button == null || transform == null || cardTransform == null) return null
+    const points = [
+      new Vec3(-transform.anchorX * transform.width, -transform.anchorY * transform.height, 0),
+      new Vec3((1 - transform.anchorX) * transform.width, -transform.anchorY * transform.height, 0),
+      new Vec3(-transform.anchorX * transform.width, (1 - transform.anchorY) * transform.height, 0),
+      new Vec3((1 - transform.anchorX) * transform.width, (1 - transform.anchorY) * transform.height, 0),
+    ].map(point => cardTransform.convertToNodeSpaceAR(transform.convertToWorldSpaceAR(point)))
+    return { left: Math.min(...points.map(point => point.x)), right: Math.max(...points.map(point => point.x)),
+      bottom: Math.min(...points.map(point => point.y)), top: Math.max(...points.map(point => point.y)) }
+  }
+
   private resp: CityListResp | null = null
   private panel: CityPanelData | null = null
   private offsetMs = 0
@@ -2193,10 +2208,6 @@ export class CityPanelView extends Component {
   /** 用默认镜头的局部坐标稳定避让，拖缩和秒级刷新不会把铭牌钉回屏幕。 */
   private layoutNameplates(mainX: number, mainY: number, stageY: number): void {
     const zoom = CITY_ZOOM_DEFAULT
-    const maxFocusX = this.contentWidth * (zoom - 1) / (2 * zoom)
-    const stageX = -Math.max(-maxFocusX, Math.min(maxFocusX, mainX)) * zoom
-    const maxStageY = this.contentHeight * (zoom - 1) / 2
-    const offsetY = Math.max(-maxStageY, Math.min(maxStageY, stageY))
     type Box = { left: number; right: number; bottom: number; top: number }
     const intersects = (a: Box, b: Box): boolean => a.left < b.right + 4 && a.right > b.left - 4
       && a.bottom < b.top + 4 && a.top > b.bottom - 4
@@ -2214,6 +2225,12 @@ export class CityPanelView extends Component {
       hud.push(bounds)
       if (node.name === 'CollectAllButton') teaching = bounds
     }
+    // This button is a child of the selection bar, not a sibling in card coordinates.
+    const buildButtonBounds = this.buildButtonBoundsInCard()
+    if (buildButtonBounds !== null) hud.push(buildButtonBounds)
+    // Resource teaching owns the full continuous-zoom sweep below; keep the
+    // default-placement checks for the other HUD boxes only.
+    const fixedHud = hud.filter(obstacle => obstacle !== teaching)
     const viewport = { left: -this.contentWidth / 2 + 4, right: this.contentWidth / 2 - 4,
       bottom: -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT + 4,
       top: this.contentHeight / 2 - this.safeInsets.top }
@@ -2231,14 +2248,25 @@ export class CityPanelView extends Component {
           .filter(box => box.left < box.right && box.bottom < box.top)
       })
     }
+    const viewportArea = (box: Box): number =>
+      Math.max(0, Math.min(box.right, viewport.right) - Math.max(box.left, viewport.left))
+      * Math.max(0, Math.min(box.top, viewport.top) - Math.max(box.bottom, viewport.bottom))
     const visibleArea = (box: Box): number => visibleRegions.reduce((area, region) => area
       + Math.max(0, Math.min(box.right, region.right) - Math.max(box.left, region.left))
       * Math.max(0, Math.min(box.top, region.top) - Math.max(box.bottom, region.bottom)), 0)
+    const defaultCameraZoom = this.defaultCameraZoom()
+    const cameraMaxFocusX = Math.max(0, this.contentWidth * (defaultCameraZoom - 1) / (2 * defaultCameraZoom))
+    const cameraStageX = -Math.max(-cameraMaxFocusX, Math.min(cameraMaxFocusX, mainX)) * defaultCameraZoom
+    const cameraMaxStageY = Math.max(0, this.contentHeight * (defaultCameraZoom - 1) / 2)
+    const cameraOffsetY = Math.max(-cameraMaxStageY,
+      Math.min(cameraMaxStageY, stageY * defaultCameraZoom / zoom))
     // 包含27高字盒、左侧暂停点和框下进度条，所有状态与文字使用同一个锚点。
-    const bounds = (x: number, y: number): Box => projectNameplateBounds(x, y, zoom, stageX, offsetY)
+    const bounds = (x: number, y: number): Box => projectNameplateBounds(x, y, defaultCameraZoom, cameraStageX, cameraOffsetY)
     // 焦点夹取只在两个阈值切换，阈值之间的舞台投影随倍率线性变化。
     // 求四条相交不等式的共同区间，覆盖双指缩放的连续值且保留稳定本地锚点。
-    const teachingScales = [CITY_ZOOM_MIN, CITY_ZOOM_MAX]
+    // The view-only pan envelope opens at 1.0; include its slope break so the
+    // interval test cannot miss a collision between sub-1 and default zoom.
+    const teachingScales = [CITY_ZOOM_MIN, 1, this.defaultCameraZoom(), CITY_ZOOM_DEFAULT, CITY_ZOOM_MAX]
     for (const [extent, focus] of [[this.contentWidth, mainX], [this.contentHeight, stageY / zoom]] as const) {
       const threshold = extent / (extent - 2 * Math.abs(focus))
       if (threshold > CITY_ZOOM_MIN && threshold < CITY_ZOOM_MAX) teachingScales.push(threshold)
@@ -2254,15 +2282,18 @@ export class CityPanelView extends Component {
         dy: Math.max(-maxStageY, Math.min(maxStageY, stageY * scale / zoom)),
       }
     })
-    const teachingClear = (x: number, y: number): boolean => {
-      const obstacle = teaching
-      if (obstacle === null) return true
-      const projected = teachingViews.map(view => ({
-        left: (x - 56 * NAMEPLATE_BASE_SCALE) * view.scale + view.dx,
-        right: (x + 48 * NAMEPLATE_BASE_SCALE) * view.scale + view.dx,
-        bottom: (y + (NAMEPLATE_Y - 15) * NAMEPLATE_BASE_SCALE) * view.scale + view.dy,
-        top: (y + (NAMEPLATE_Y + 13.5) * NAMEPLATE_BASE_SCALE) * view.scale + view.dy,
-      }))
+    const projectAtView = (x: number, y: number, view: typeof teachingViews[number]): Box =>
+      projectNameplateBounds(x, y, view.scale, view.dx, view.dy)
+    const placementViews = teachingViews.filter(view => view.scale === CITY_ZOOM_DEFAULT
+      || (view.scale === defaultCameraZoom && defaultCameraZoom !== CITY_ZOOM_MIN))
+    const clearAtPlacementViews = (x: number, y: number, obstacle: Box): boolean =>
+      placementViews.every(view => {
+        const box = projectAtView(x, y, view)
+        // A plaque outside this camera's HUD-safe viewport cannot be covered by a visible control.
+        return viewportArea(box) <= 1e-7 || !intersects(box, obstacle)
+      })
+    const clearAcrossZooms = (x: number, y: number, obstacle: Box): boolean => {
+      const projected = teachingViews.map(view => projectAtView(x, y, view))
       return projected.slice(1).every((last, index) => {
         const first = projected[index]!
         const distances = [
@@ -2274,12 +2305,14 @@ export class CityPanelView extends Component {
         let from = 0, to = 1
         for (const [begin, end] of distances) {
           if (begin <= 0 && end <= 0) return true
-          if (begin <= 0) from = Math.max(from, begin / (begin - end))
-          else if (end <= 0) to = Math.min(to, begin / (begin - end))
+          if (begin <= 0) to = Math.min(to, begin / (begin - end))
+          else if (end <= 0) from = Math.max(from, begin / (begin - end))
         }
         return from >= to
       })
     }
+    const teachingClear = (x: number, y: number): boolean => teaching === null
+      || clearAcrossZooms(x, y, teaching)
     const offsets: Array<{ x: number; y: number }> = []
     for (let y = -96; y <= 96; y += 8) {
       for (let x = -96; x <= 96; x += 8) offsets.push({ x, y })
@@ -2302,18 +2335,24 @@ export class CityPanelView extends Component {
         && !hud.some(obstacle => intersects(roofBounds, obstacle))
         && teachingClear(tile.plate.x, roofY)
       const labelBaseY = building?.configId === 'lumber_camp' && roofHasRoom ? roofY : tile.plate.y
+      const placementVisibility = placementViews.map(view => ({ view,
+        originalArea: visibleArea(projectAtView(tile.plate.x, labelBaseY, view)),
+      }))
+      const retainsPlacementVisibility = (x: number, y: number): boolean => placementVisibility.every(({ view, originalArea }) =>
+        originalArea <= 1e-7 || visibleArea(projectAtView(x, y, view)) + 1e-7 >= originalArea)
       const original = bounds(tile.plate.x, labelBaseY)
       const originalArea = visibleArea(original)
       const candidates = (isMain(tile) ? [{ x: 0, y: 0 }] : offsets).flatMap(offset => {
         const x = tile.plate.x + offset.x, y = labelBaseY + offset.y
         const box = bounds(x, y)
-        if (originalArea > 0) {
-          if (hud.some(obstacle => intersects(box, obstacle))) return []
-          // 候选已避开 HUD，其可见面积等于视口裁剪面积，无需再次遍历遮挡分片。
-          const area = Math.max(0, Math.min(box.right, viewport.right) - Math.max(box.left, viewport.left))
-            * Math.max(0, Math.min(box.top, viewport.top) - Math.max(box.bottom, viewport.bottom))
-          if (area + 1e-7 < originalArea) return []
-        }
+        if (!fixedHud.every(obstacle => clearAtPlacementViews(x, y, obstacle))) return []
+        // Keep originally visible plaques at least as visible while rejecting fully
+        // offscreen placements. When the original is completely obscured, seek any
+        // visible clear slot; if none exists, the caller falls back to the original.
+        const area = Math.max(0, Math.min(box.right, viewport.right) - Math.max(box.left, viewport.left))
+          * Math.max(0, Math.min(box.top, viewport.top) - Math.max(box.bottom, viewport.bottom))
+        if (originalArea > 0 ? area + 1e-7 < originalArea : area <= 0) return []
+        if (!retainsPlacementVisibility(x, y)) return []
         if (!teachingClear(x, y)) return []
         return [{ x, y, box }]
       })
