@@ -3080,3 +3080,50 @@ test('#2780 projects the nested build button into nameplate coordinates', () => 
       'the relocated barracks plaque must clear the transformed nested build-entry at zoom ' + zoom)
   }
 })
+
+test('#2782 keeps the north-layout siege-workshop plaque clear of the research control', () => {
+  const view = { getVisibleSize: () => ({ width: 960, height: 600 }) }
+  const city = setupPainter(600, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true, view, true, true, true) as unknown as PainterCity & TerrainCity
+  const positions: Array<[string, number, number]> = [
+    ['main_city', 3, 3], ['wall', 0, 0], ['lumber_camp', 2, 0], ['quarry', 4, 0],
+    ['farm', 0, 1], ['iron_mine', 2, 1], ['warehouse', 4, 1], ['barracks', 0, 2],
+    ['stable', 2, 2], ['archery_range', 4, 2], ['siege_workshop', 0, 3],
+    ['drill_ground', 2, 3], ['hospital', 4, 3], ['academy', 0, 4], ['embassy', 2, 4],
+  ]
+  const template = city.resp!.buildings[0]!
+  const buildings = positions.map(([configId, gridX, gridY], index) => ({
+    ...template, id: 'bld_north_' + index, configId,
+    name: configId === 'siege_workshop' ? '攻城工坊' : configId,
+    gridX, gridY, level: 1,
+  }))
+  city.resp = { ...city.resp!, buildings }
+  city.panel = buildCityPanel(city.resp, 0, 1000)
+  city.selectedId = null
+  city.viewAdjusted = false
+  city.render()
+
+  const tile = city.gridTiles.find(candidate => candidate.plate.gridX === 0 && candidate.plate.gridY === 3)
+  assert.ok(tile?.labelAnchor.active, 'the north-layout siege-workshop nameplate should be rendered')
+  const tech = city.node.children.flatMap(parent => parent.children).find(node => node.name === 'TechOpenButton')
+  assert.ok(tech)
+  const cardTransform = city.card!.getComponent(UITransform)!
+  const cardRect = (node: Node, localCorners: Vec3[]): { left: number; right: number; bottom: number; top: number } => {
+    const transform = node.getComponent(UITransform)!
+    const points = localCorners.map(point => cardTransform.convertToNodeSpaceAR(transform.convertToWorldSpaceAR(point)))
+    return { left: Math.min(...points.map(point => point.x)), right: Math.max(...points.map(point => point.x)),
+      bottom: Math.min(...points.map(point => point.y)), top: Math.max(...points.map(point => point.y)) }
+  }
+  const techTransform = tech.getComponent(UITransform)!
+  const techBox = cardRect(tech, [
+    new Vec3(-techTransform.anchorX * techTransform.width, -techTransform.anchorY * techTransform.height),
+    new Vec3((1 - techTransform.anchorX) * techTransform.width, (1 - techTransform.anchorY) * techTransform.height),
+  ])
+  const scale = 5 / 6
+  const plaque = cardRect(tile.labelAnchor, [
+    new Vec3(-56 * scale, (-16 - 15) * scale), new Vec3(48 * scale, (-16 + 13.5) * scale),
+  ])
+  const overlaps = plaque.left < techBox.right && plaque.right > techBox.left
+    && plaque.bottom < techBox.top && plaque.top > techBox.bottom
+  assert.equal(overlaps, false, 'north siege-workshop plaque must not overlap TechOpenButton: '
+    + JSON.stringify({ plaque, techBox }))
+})
