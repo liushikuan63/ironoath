@@ -1,0 +1,9 @@
+{
+  "issue": "CITY-ART-02 R8 current report inherited metadata label",
+  "run": "tmp/city-art02-message-current-20261219-run04/runtime/report.actual.json",
+  "field": "interaction.contract",
+  "rawValue": "#2783 CITY-ART-04 central high-tower base hit",
+  "reason": "Verifier was cloned from #2783 high-tower harness and this nonfunctional task label was not renamed before run04. The actual interaction.target and selectedId fields are bld_main_city/main_city; they are authoritative for the click. No response fields or runtime evidence have been rewritten.",
+  "target": "main_city / bld_main_city",
+  "status": "annotation only; preserve raw report"
+}
