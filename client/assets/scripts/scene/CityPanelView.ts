@@ -2213,6 +2213,7 @@ export class CityPanelView extends Component {
       && a.bottom < b.top + 4 && a.top > b.bottom - 4
     const hud: Box[] = []
     let teaching: Box | null = null
+    let resourcePlate: Box | null = null
     const nodes = ['ResourcePlate', 'Header', 'Queue', 'ResourceToggleButton', 'ReturnMainCityButton',
       'CollectAllButton', 'TechOpenButton', 'SelectionBar'].map(name => this.card?.getChildByName(name))
     for (const node of nodes) {
@@ -2223,6 +2224,7 @@ export class CityPanelView extends Component {
         bottom: node.position.y - box.anchorY * box.height,
         top: node.position.y + (1 - box.anchorY) * box.height }
       hud.push(bounds)
+      if (node.name === 'ResourcePlate') resourcePlate = bounds
       if (node.name === 'CollectAllButton') teaching = bounds
     }
     // This button is a child of the selection bar, not a sibling in card coordinates.
@@ -2230,7 +2232,8 @@ export class CityPanelView extends Component {
     if (buildButtonBounds !== null) hud.push(buildButtonBounds)
     // Resource teaching owns the full continuous-zoom sweep below; keep the
     // default-placement checks for the other HUD boxes only.
-    const fixedHud = hud.filter(obstacle => obstacle !== teaching)
+    const fixedHud = hud.filter(obstacle => obstacle !== teaching
+      && (this.defaultCameraZoom() !== CITY_ZOOM_MIN || obstacle !== resourcePlate))
     const viewport = { left: -this.contentWidth / 2 + 4, right: this.contentWidth / 2 - 4,
       bottom: -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT + 4,
       top: this.contentHeight / 2 - this.safeInsets.top }
@@ -2305,8 +2308,8 @@ export class CityPanelView extends Component {
         let from = 0, to = 1
         for (const [begin, end] of distances) {
           if (begin <= 0 && end <= 0) return true
-          if (begin <= 0) to = Math.min(to, begin / (begin - end))
-          else if (end <= 0) from = Math.max(from, begin / (begin - end))
+          if (begin <= 0) from = Math.max(from, begin / (begin - end))
+          else if (end <= 0) to = Math.min(to, begin / (begin - end))
         }
         return from >= to
       })
@@ -2356,9 +2359,12 @@ export class CityPanelView extends Component {
         if (!teachingClear(x, y)) return []
         return [{ x, y, box }]
       })
+      const teachingRisk = !teachingClear(tile.plate.x, labelBaseY)
       const horizontallyVisible = original.left >= viewport.left && original.right <= viewport.right
-      return { tile, original, candidates, priority: originalArea > 0 && horizontallyVisible }
+      return { tile, original, candidates, priority: originalArea > 0 && horizontallyVisible, teachingRisk }
     }).sort((a, b) => Number(isMain(b.tile)) - Number(isMain(a.tile))
+      // Labels that would cross the teaching control need a slot before safer labels reserve the room.
+      || Number(b.teachingRisk) - Number(a.teachingRisk)
       || Number(b.priority) - Number(a.priority)
       // 先安放可用位置少的铭牌，避免邻楼抢占资源板下唯一的近邻空位。
       || a.candidates.length - b.candidates.length

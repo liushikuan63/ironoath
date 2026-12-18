@@ -2417,8 +2417,14 @@ function assertHarvestClearAtEveryZoom(city: PainterCity): void {
         `Stable local nameplate anchor at ${zoom} zoom`)
     }
     for (const tile of city.gridTiles.filter(tile => tile.labelAnchor.active)) {
-      assert.equal(overlaps(projectedNameplate(city, tile), button), false,
-        `${tile.nameLabel.string} overlaps resource teaching at ${city.contentHeight} high and ${zoom} zoom`)
+      const plaque = projectedNameplate(city, tile)
+      const placement = city.resp.buildings.find(building => building.gridX === tile.plate.gridX
+        && building.gridY === tile.plate.gridY)
+      assert.equal(overlaps(plaque, button), false,
+        tile.nameLabel.string + ' overlaps resource teaching at ' + city.contentHeight + ' high and ' + zoom + ' zoom; '
+        + JSON.stringify({ configId: placement?.configId, gridX: tile.plate.gridX, gridY: tile.plate.gridY,
+          plaque, button, anchor: tile.labelAnchor.position, focus: { x: city.focusX, y: city.focusY },
+          projectedStage: { x: -city.focusX * zoom, y: -city.focusY * zoom }, safeInsets: city.safeInsets }))
     }
   }
 }
