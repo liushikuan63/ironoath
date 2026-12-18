@@ -114,5 +114,11 @@
     "projectComplete": false,
     "wechatNative": "NO_RUN",
     "playerDatabase": "NO_RUN"
+  },
+  "guideApiObservationCorrection": {
+    "oldVerifierObservedCount": 0,
+    "apiPrefixesIncludedGuide": false,
+    "noRequestInferenceValid": false,
+    "meaning": "The 0 count was a recorder allowlist blind spot. The old run used direct attach, so it proves only the visual layout. See #2787 route-corrected bootstrap run."
   }
 }
