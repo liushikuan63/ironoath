@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <image href="../city-art02-multilayout-overlap-20261217/run18-runtime-north-tech-geometry/before-click.png" x="0" y="0" width="1440" height="900"/>
+  <g fill="none" stroke="#39ff70" stroke-width="4" stroke-dasharray="10 6">
+    <rect x="600" y="188" width="226" height="248" rx="9"/>
+    <rect x="388" y="466" width="156" height="172" rx="9"/>
+    <rect x="882" y="267" width="158" height="130" rx="9"/>
+    <rect x="260" y="522" width="151" height="111" rx="9"/>
+    <rect x="145" y="374" width="143" height="129" rx="9"/>
+  </g>
+  <g font-family="Microsoft YaHei, sans-serif" font-size="22" font-weight="700" text-anchor="middle">
+    <g><circle cx="609" cy="197" r="19" fill="#ffdc36" stroke="#111" stroke-width="3"/><text x="609" y="205" fill="#111">1</text></g>
+    <g><circle cx="397" cy="475" r="19" fill="#ffdc36" stroke="#111" stroke-width="3"/><text x="397" y="483" fill="#111">2</text></g>
+    <g><circle cx="891" cy="276" r="19" fill="#ffdc36" stroke="#111" stroke-width="3"/><text x="891" y="284" fill="#111">3</text></g>
+    <g><circle cx="269" cy="531" r="19" fill="#ffdc36" stroke="#111" stroke-width="3"/><text x="269" y="539" fill="#111">4</text></g>
+    <g><circle cx="154" cy="383" r="19" fill="#ffdc36" stroke="#111" stroke-width="3"/><text x="154" y="391" fill="#111">5</text></g>
+  </g>
+  <g font-family="Microsoft YaHei, sans-serif" font-size="17" fill="#fff" stroke="#111" stroke-width="3" paint-order="stroke" font-weight="700">
+    <rect x="1080" y="34" width="330" height="220" rx="12" fill="#101820" fill-opacity="0.84" stroke="#ffffff" stroke-width="2"/>
+    <text x="1100" y="66" font-size="20">CITY-ART-03 · 默认首屏 1440×900</text>
+    <text x="1100" y="101">1 主城 · main_city · (3,3)</text>
+    <text x="1100" y="132">2 兵营 · barracks · (0,2)</text>
+    <text x="1100" y="163">3 仓库 · warehouse · (4,1)</text>
+    <text x="1100" y="194">4 学院 · academy · (0,4)</text>
+    <text x="1100" y="225">5 农田 · farm · (0,1)</text>
+  </g>
+</svg>

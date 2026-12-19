@@ -1,0 +1,142 @@
+{
+  "taskId": "#2789",
+  "contract": "CITY-ART-03 per-building identification at one default 1440x900 rendered viewport",
+  "verdict": "PASS_SUBCONDITION_ONLY",
+  "reviewMode": "Manual inspection of the existing current-source Cocos screenshot; no runtime rerun and no product source changes.",
+  "viewport": {
+    "screenshotPixels": [
+      1440,
+      900
+    ],
+    "cocosLogicalContent": [
+      960,
+      600
+    ],
+    "zoom": 0.95,
+    "cameraAdjusted": false,
+    "firstCapture": "before-click.png",
+    "firstCaptureReason": "Taken before the runner probe click; before-click, after-click, and final screenshot files have identical SHA256."
+  },
+  "source": {
+    "primaryTreeHead": "9555779671f0fb3393dbe162ef46ab139e5295bf",
+    "isolatedBuildHead": "41507d1765248621490b82ccafb9ed99d1994541",
+    "isolatedWorktreeClean": true,
+    "cityPanelViewSha256": "984919fe15684903f7bc2876b8a658fa1e401b6871fc62539318b0d850ef2df6",
+    "defaultZoomRule": "client/assets/scripts/scene/CityPanelView.ts:226-229; height<=600 yields CITY_ZOOM_MID_VIEW=0.95"
+  },
+  "fixture": {
+    "path": "tmp/city-art02-layouts-20261215-run02/north.actual.json",
+    "sha256": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+    "liveBuildings": 15,
+    "renderedNameplates": 15,
+    "gridTiles": 36
+  },
+  "screenshot": {
+    "path": "tmp/city-art02-multilayout-overlap-20261217/run18-runtime-north-tech-geometry/before-click.png",
+    "sha256": "16b2b1a6d7383ff4cc9340fc1f04433c863705ea1f73023425f87ac4d13d6f20"
+  },
+  "requiredBuildings": [
+    {
+      "annotation": 1,
+      "instanceId": "bld_main_city",
+      "configId": "main_city",
+      "name": "主城",
+      "grid": [
+        3,
+        3
+      ],
+      "screenLabel": "主城 | 8级",
+      "visibleAndLegible": true,
+      "identification": "central keep/castle sprite plus matching name/level plaque"
+    },
+    {
+      "annotation": 2,
+      "instanceId": "bld_d347bd68_barracks",
+      "configId": "barracks",
+      "name": "兵营",
+      "grid": [
+        0,
+        2
+      ],
+      "screenLabel": "兵营 | 1级",
+      "visibleAndLegible": true,
+      "identification": "barracks sprite plus matching name/level plaque"
+    },
+    {
+      "annotation": 3,
+      "instanceId": "bld_d347bd68_warehouse",
+      "configId": "warehouse",
+      "name": "仓库",
+      "grid": [
+        4,
+        1
+      ],
+      "screenLabel": "仓库 | 1级",
+      "visibleAndLegible": true,
+      "identification": "pitched-roof warehouse sprite plus matching name/level plaque"
+    },
+    {
+      "annotation": 4,
+      "instanceId": "bld_d347bd68_academy",
+      "configId": "academy",
+      "name": "学院",
+      "grid": [
+        0,
+        4
+      ],
+      "screenLabel": "学院 | 1级",
+      "visibleAndLegible": true,
+      "identification": "academy sprite plus matching name/level plaque; Research control remains visually separate"
+    },
+    {
+      "annotation": 5,
+      "instanceId": "bld_d347bd68_farm",
+      "configId": "farm",
+      "name": "农田",
+      "grid": [
+        0,
+        1
+      ],
+      "screenLabel": "农田 | 1级",
+      "visibleAndLegible": true,
+      "identification": "cultivated plot/farm sprite plus matching name/level plaque"
+    }
+  ],
+  "annotation": {
+    "path": "tmp/city-art03-default-1440-review-20261219-run01/city-art03-default-1440-annotated.svg",
+    "sha256": "64BFDF16934260229B02E70BC0A7F15BB1A04E31B73C1CD378D0816CFAB6B11D",
+    "meaning": "numbered visual pointers around each type and matching HUD label; rectangles are manually drawn review regions, not measured hitboxes"
+  },
+  "existingRuntime": {
+    "report": "tmp/city-art02-multilayout-overlap-20261217/run18-runtime-north-tech-geometry/report.actual.json",
+    "exitCode": 0,
+    "requests": 21,
+    "fallbacks": 7,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "deniedWrites": 0,
+    "blocked": 0,
+    "failed": 0,
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "build": {
+    "reusedExactSourceBuild": true,
+    "cocosCreator": "3.8.7",
+    "rawExitCode": 36,
+    "wrapperExitCode": 0,
+    "webMobileFiles": 340,
+    "missingOrInvalidFiles": 0
+  },
+  "scope": {
+    "onlyThisDefaultView": true,
+    "cityArt03Overall": "OPEN",
+    "overallVisual": "OPEN",
+    "otherViewportsLayoutsTerrainAndRemainingGates": "OPEN",
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN"
+  }
+}
