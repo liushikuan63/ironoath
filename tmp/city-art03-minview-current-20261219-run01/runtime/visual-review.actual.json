@@ -1,0 +1,161 @@
+{
+  "taskId": "#2790",
+  "contract": "CITY-ART-03: required building-type identification at the minimum supported 960x360 viewport",
+  "verdict": "PASS_SUBCONDITION_ONLY",
+  "reviewMode": "Isolated current-source Cocos runtime plus manual review of the native-size screenshot. No product source changes and no real backend.",
+  "viewport": {
+    "width": 960,
+    "height": 360,
+    "deviceScaleFactor": 1,
+    "logicalWidth": 960,
+    "logicalHeight": 360,
+    "defaultZoom": 0.6,
+    "cameraAdjusted": false,
+    "selectedId": null
+  },
+  "source": {
+    "primaryHead": "42da5d8adcc603639ab594107734d43f42dd0614",
+    "isolatedBuildHead": "41507d1765248621490b82ccafb9ed99d1994541",
+    "isolatedWorktreeStatus": "",
+    "primaryCityPanelViewSha256": "984919fe15684903f7bc2876b8a658fa1e401b6871fc62539318b0d850ef2df6",
+    "isolatedCityPanelViewSha256": "984919fe15684903f7bc2876b8a658fa1e401b6871fc62539318b0d850ef2df6",
+    "fixturePath": "tmp/city-art02-layouts-20261215-run02/north.actual.json",
+    "fixtureSha256": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+    "buildIndexSha256": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+    "buildApplicationSha256": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2"
+  },
+  "fixture": {
+    "buildingCount": 15,
+    "tileCount": 36,
+    "requiredConfigIds": [
+      "main_city",
+      "barracks",
+      "warehouse",
+      "academy",
+      "farm"
+    ]
+  },
+  "screenshot": {
+    "path": "tmp/city-art03-minview-current-20261219-run01/runtime/city-art03-five-types-default-960x360.png",
+    "sha256": "68b71bf1b7633225ecb1b47b6a1f32e69de9c70fc0db70b0405f1917ae8a9a49",
+    "annotationPath": "tmp/city-art03-minview-current-20261219-run01/runtime/city-art03-five-types-default-960x360-annotated.svg",
+    "annotationSha256": "6286718EA3D454C05D738CA23417B0BDFD9A66C6421CF8909D988C115FEE1A15",
+    "annotationDescription": "numbered legend maps required types to displayed Chinese native labels and authoritative instance rows; no sprite pixel or hitbox geometry is asserted"
+  },
+  "requiredBuildings": [
+    {
+      "number": 1,
+      "configId": "main_city",
+      "id": "bld_main_city",
+      "grid": [
+        3,
+        3
+      ],
+      "name": "主城",
+      "level": 8,
+      "visibleAtNativeSize": true,
+      "review": "Distinct central keep silhouette and matching high-contrast name/level plaque; visible and readable."
+    },
+    {
+      "number": 2,
+      "configId": "barracks",
+      "id": "bld_d347bd68_barracks",
+      "grid": [
+        0,
+        2
+      ],
+      "name": "兵营",
+      "level": 1,
+      "visibleAtNativeSize": true,
+      "review": "Barracks sprite and matching high-contrast name/level plaque remain inside the viewport."
+    },
+    {
+      "number": 3,
+      "configId": "warehouse",
+      "id": "bld_d347bd68_warehouse",
+      "grid": [
+        4,
+        1
+      ],
+      "name": "仓库",
+      "level": 1,
+      "visibleAtNativeSize": true,
+      "review": "Warehouse roof/sprite and matching high-contrast name/level plaque remain inside the viewport."
+    },
+    {
+      "number": 4,
+      "configId": "academy",
+      "id": "bld_d347bd68_academy",
+      "grid": [
+        0,
+        4
+      ],
+      "name": "学院",
+      "level": 1,
+      "visibleAtNativeSize": true,
+      "review": "Academy sprite and matching plaque are visible above the navigation; Academy Research control stays visually separate."
+    },
+    {
+      "number": 5,
+      "configId": "farm",
+      "id": "bld_d347bd68_farm",
+      "grid": [
+        0,
+        1
+      ],
+      "name": "农田",
+      "level": 1,
+      "visibleAtNativeSize": true,
+      "review": "Farm/field sprite and matching high-contrast name/level plaque are visible."
+    }
+  ],
+  "visualCaveat": "Native labels are small at 960x360; this bounded review finds the five required types identifiable from sprite plus nameplate, but does not claim all 15 labels are comfortable or that the full visual gate passes.",
+  "runtime": {
+    "exitCode": 0,
+    "requests": 21,
+    "fallbacks": 7,
+    "deniedWrites": 0,
+    "blocked": 0,
+    "failed": 0,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "cleanup": {
+      "pageClosed": true,
+      "contextClosed": true,
+      "browserClosed": true,
+      "previewClosed": true
+    },
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN"
+  },
+  "cocosBuild": {
+    "reusedExistingExactSourceBuild": true,
+    "tool": "Cocos Creator 3.8.7",
+    "wrapperExitCode": null,
+    "wrapperEvidence": "The earlier note said 0 and the original JSON said 36. Only raw Creator exit 36 is established for this reused build.",
+    "rawExitCode": 36,
+    "missingOrInvalidCount": 0,
+    "webMobileFiles": 340,
+    "rawExit36Retained": true
+  },
+  "scope": {
+    "cityArt03Overall": "OPEN",
+    "cityArt02": "OPEN",
+    "cityArt06": "OPEN",
+    "overallVisual": "OPEN",
+    "otherLayoutsAndViewports": "OPEN",
+    "terrainAndRemainingGates": "OPEN"
+  },
+  "harness": {
+    "node": "v20.13.0",
+    "command": "D:\\Java\\nodejs\\node20.13.0\\node.exe D:\\tmp\\ironoath-release-20261205\\tmp\\city-art03-minview-current-20261219-run01\\verify-five-types-default-960x360.mjs",
+    "verifierScript": "tmp/city-art03-minview-current-20261219-run01/verify-five-types-default-960x360.mjs",
+    "verifierSha256": "3482D6B96B9D37E790CAA5C7778876264ADCBD6427C7804CAE895BC04A96A777",
+    "launcher": "tmp/city-art03-minview-current-20261219-run01/run-runtime.ps1",
+    "launcherSha256": "D8DFE63F4834FDCE0794B6E44AD7B6D29498DA03A0BA6244B05DCAA77A1DF4EB",
+    "nodeExitCode": 0,
+    "committedVerifierSha256": "C169443B0F95B17764518B92508B1044B0C604FFBBB5042BFFD9921185E81A34",
+    "postRunNormalization": "After the successful runtime, removed only excess blank lines at EOF to satisfy git diff-check; JavaScript code unchanged. The normalized script passed Node --check exit0; runtime was not replayed."
+  }
+}

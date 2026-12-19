@@ -1,4 +1,14 @@
-[CURRENT #2782 CITY-ART-02 north-layout Academy/Research versus Siege Workshop]
+[CURRENT #2791 → #2792 CITY-ART-03 / A16 重排复核]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426；旧线程 01a267e7-3609-79f1-bc30-9f79fc27f216 已中断，用户本线程恢复目标。codex/actionable-main-20261205，接续基线42da5d8a。2026-12-19T07:35Z inspect-thread-compaction 实查成功0、连续失败0。
+#2790 暂存证据接续，960×360 north 新探针复现同一 PNG。#2791 960×600 与其他八组已抓取。下一步按 A16 重排显示与铭牌，回归原存档格位、点击及净空。仅本地构建与 fixture。
+
+[CURRENT #2791 CITY-ART-03 default 960x600 physical viewport five-type review]
+唯一writer 01a267e7-3609-79f1-bc30-9f79fc27f216；branch codex/actionable-main-20261205；Goal active。进入 #2790 前基线提交 42da5d8adcc603639ab594107734d43f42dd0614；#2789 已本地提交且 no-push。当前生产 CityPanelView SHA256 984919fe15684903f7bc2876b8a658fa1e401b6871fc62539318b0d850ef2df6，与隔离当前源码构建 HEAD 41507d1765248621490b82ccafb9ed99d1994541一致。
+#2789 仅通过一个 north/default 1440x900 输出（逻辑 960x600）的 CITY-ART-03 五类识别子项；逐项标注与实例对应，不能视为整门通过。#2790 使用同一干净 41507d17 隔离构建、同一 15 栋 north fixture，实际输出 960x360、默认 zoom0.6、无相机输入；主城/兵营/仓库/学院/农田五个 config 在 15 栋运行态并且图像与对应牌可辨。verifier exit0，21 requests/7 fallback，错误/denied/blocked/fail=0，cleanup全true；PNG SHA256 68b71bf1b7633225ecb1b47b6a1f32e69de9c70fc0db70b0405f1917ae8a9a49。最小视口标签较小；此结论只是识别子项，整体 CITY-ART-03 与整体视觉仍 OPEN。
+NEXT #2791：用同一精确源码 web-mobile 构建和 north fixture，在 Playwright 实际 960x600 viewport 首帧运行，源码默认 zoom 应为0.95，不触发任何缩放/相机输入；核五类真实实例、标签及画面，逐项标注，记录 API/console/cleanup。不要重建 Cocos（沿用 raw36/wrapper0/340-file 构建并保留 raw36），除非散列检查不符；当前只允许本地 fixture/127.0.0.1 preview，realBackend/playerDatabase/wechatNative=NO_RUN。
+保留项目边界：candidate04 REJECTED_VISUAL、p54 102PASS/1FAIL、strict G01/B09 FAIL、runtime 8完整/2PARTIAL/1SKIP/exit2、科研预算0、#2749 exit1/PARTIAL_NOT_ACCEPTED、legacy economic A/B UNVERIFIED。不得push、新增CI/费用/生产/外发/真实玩家库/微信原生或系统修改；整体 Goal 保持 active。
+
+[HISTORICAL CLOSED #2782 CITY-ART-02 north-layout Academy/Research versus Siege Workshop]
 唯一writer 01a267e7-3609-79f1-bc30-9f79fc27f216；branch codex/actionable-main-20261205；HEAD 4579bd0b4406b2483a9a8acaa4f1d3ca97835002；Goal active。#2781已本地提交4579bd0b4406b2483a9a8acaa4f1d3ca97835002；未push。
 既有证据 tmp/city-art02-layouts-20261215-run06/visual-review.actual.json:43-45 已明确：north布局中“学院·研究”控件覆盖攻城工坊sprite与nameplate。本合同只核对该既存布局/固定镜头、控件和真实实例，不改格位、实例ID、生产素材或服务行为；先验证对应受影响的生产逻辑和可执行测试，再对冻结north fixture做有界RED、最小修复、focused/full affected tests及新建目录的隔离Cocos图像核验。保留旧图/旧结论，不重复四布局全扫或历史门。
 #2781 evidence: code commit 4579bd0b4406b2483a9a8acaa4f1d3ca97835002; source CityPanelView SHA256 984919fe15684903f7bc2876b8a658fa1e401b6871fc62539318b0d850ef2df6；测试 Node20 run82 test65 1/1、78 skip、exit0，run83 全文件79/79、0 skip、exit0；tsc/testcheck/diff-check均exit0。isolated Cocos3.8.7 raw exit36且产出340 web-mobile files，保留warning与SIGTERM。run85 runtime exit0，960x360/zoom0.6，8 buildings/36 tiles，22 requests/7 fallback，deny/block/fail/page/console errors全0，cleanup全true；截图SHA256 af52e3a1227b5342d1ac7f155bc58ab8187ce39ad4d8642c5f8be592bad77dcf，人工图检确认当前partial fixture内铭牌与资源教学控件清晰分离。run84 modal遮挡截图不计；run84截图SHA256 3dbfcb69d7d7965d6369998f23a59be7cd8c25bc8b6f0d107f86526fa6dfdb08保留。review记录 tmp/city-art02-multilayout-overlap-20261217/run85-runtime-minview-dismissed/visual-review.actual.json。CITY-ART-02和整体视觉仍OPEN。
