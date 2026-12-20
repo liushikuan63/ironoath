@@ -94,28 +94,28 @@ const TABLE: ReadonlyArray<readonly [number, number, SceneDistrict, number, numb
   [3, 3, 'crown', 480, 201, 138, 52, '王庭主轴'],
   [3, 1, 'crown', 782, 264, 60, 30, '王庭内阶', 0.88],
   [2, 2, 'crown', 284, 336, 60, 30, '主堡前庭西'],
-  [4, 2, 'crown', 886, 284, 60, 30, '主堡前庭东'],
-  [2, 1, 'crown', 176, 364, 56, 28, '王庭西阶', 0.8],
-  [4, 1, 'crown', 802, 235, 58, 28, '王庭东阶', 0.94],
+  [4, 2, 'crown', 888, 284, 60, 30, '主堡前庭东'],
+  [2, 1, 'crown', 162, 364, 56, 28, '王庭西阶', 0.8],
+  [4, 1, 'crown', 804, 235, 58, 28, '王庭东阶', 0.94],
 
   // ── 城郊生产带：林缘以下的近景基座，保留错落间距与右侧湖岸退距。
   [0, 0, 'suburb', 368, 324, 56, 28, '西南门外坡', 0.92],
   [1, 0, 'suburb', 260, 173, 56, 28, '北坡木场'],
   [2, 0, 'suburb', 262, 250.5, 56, 28, '北坡田埂', 0.82],
-  [3, 0, 'suburb', 838, 500, 56, 28, '东南农田', 0.82],
+  [3, 0, 'suburb', 838, 502, 56, 28, '东南农田', 0.82],
   [4, 0, 'suburb', 730, 332, 58, 28, '东田埂', 0.82],
   [5, 0, 'suburb', 700, 490, 56, 28, '东南林缘'],
-  [0, 1, 'suburb', 124, 236, 58, 28, '西坡矿道', 1.08],
+  [0, 1, 'suburb', 116, 236, 58, 28, '西坡矿道', 1.08],
   [1, 1, 'suburb', 200, 268, 58, 28, '西工坊场'],
   [5, 1, 'suburb', 700, 360, 58, 28, '东岩采石'],
-  [5, 2, 'suburb', 790, 350.5, 58, 28, '东坡矿口'],
+  [5, 2, 'suburb', 790, 351.5, 58, 28, '东坡矿口'],
   [5, 3, 'suburb', 866, 252, 56, 28, '东岩台', 1.1],
   [5, 5, 'suburb', 780, 500, 54, 28, '东南林缘'],
 
   // ── 行政与民生区：中左（原学院）、中右（原使馆/医院）
   [1, 2, 'civic', 336, 436, 60, 30, '学院坡道', 0.82],
   [3, 2, 'civic', 348, 352, 58, 28, '北坡院落'],
-  [1, 3, 'civic', 434, 340, 58, 28, '广场西廊', 0.88],
+  [1, 3, 'civic', 434, 340.75, 58, 28, '广场西廊', 0.88],
   [2, 3, 'civic', 814, 380, 56, 28, '市场东街'],
   [4, 3, 'civic', 642, 372, 58, 28, '医院小巷', 0.88],
   [4, 4, 'civic', 886, 384, 58, 28, '仓储东道'],
@@ -169,7 +169,7 @@ function roadSegments(radius: number, points: readonly (readonly [number, number
   return points.slice(1).map(([x, y], i) => {
     const [x0, y0] = points[i]!
     const dx = x - x0, dy = y - y0
-    return { x0, y0, dx, dy, clearance: radius * Math.hypot(dx, dy),
+    return { x0, y0, dx, dy, radius, lengthSquared: dx * dx + dy * dy, clearance: radius * Math.hypot(dx, dy),
       left: Math.min(x, x0) - radius, right: Math.max(x, x0) + radius,
       top: Math.min(y, y0) - radius, bottom: Math.max(y, y0) + radius }
   })
@@ -190,6 +190,49 @@ const REFERENCE_ROADS = [
   ...roadSegments(8, [[984, 454], [1130, 469], [1323, 501], [1392, 515]]),
   ...roadSegments(8, [[430, 354], [482, 334], [547, 301]]),
 ]
+
+// 256px 建筑母版 alpha ≥ 128 的外轮廓折点，相对脚面中心向右、向上为正。
+// 只登记两侧和屋脊，底边沿脚面闭合。透明树梢与画布留白不占路宽。
+const BUILDING_PROFILES: Readonly<Record<string, readonly (readonly [number, number])[]>> = {
+  academy: [[-111, 48], [-93, 116], [-64, 178], [51, 221], [70, 205], [112, 38]],
+  archery_range: [[-105, 98], [-71, 160], [-67, 163], [-64, 163], [75, 144], [78, 142], [113, 96]],
+  barracks: [[-108, 53], [-105, 107], [-72, 167], [-63, 169], [55, 147], [106, 80]],
+  drill_ground: [[-105, 38], [-104, 61], [-50, 161], [-44, 164], [75, 122], [107, 85]],
+  embassy: [[-112, 45], [-100, 120], [-70, 169], [-18, 195], [57, 181], [87, 145], [114, 110], [116, 34]],
+  farm: [[-112, 35], [-74, 124], [8, 177], [110, 50], [116, 34]],
+  hospital: [[-94, 92], [-49, 156], [7, 173], [12, 173], [19, 171], [104, 68]],
+  iron_mine: [[-116, 38], [-57, 167], [-29, 174], [50, 128], [100, 84], [117, 39], [118, 33]],
+  lumber_camp: [[-119, 39], [-92, 87], [-61, 134], [-57, 138], [-53, 138], [66, 123], [104, 72], [120, 27]],
+  quarry: [[-118, 51], [-102, 89], [-76, 124], [-8, 152], [39, 151], [105, 132], [119, 38]],
+  siege_workshop: [[-117, 40], [-114, 96], [-64, 171], [-53, 179], [-47, 179], [66, 162], [109, 98], [121, 29]],
+  stable: [[-107, 45], [-103, 87], [-59, 142], [23, 167], [41, 156], [105, 80], [111, 33]],
+  wall: [[-106, 61], [-104, 104], [-84, 136], [-52, 175], [57, 155], [78, 143], [94, 123], [110, 52], [114, 7]],
+  warehouse: [[-107, 28], [-102, 91], [-52, 140], [54, 173], [62, 171], [111, 106], [114, 36]],
+}
+
+/** 沿基座到最近路点的方向量楼体伸出量。只在越过路沿时以脚面为轴等比收小。 */
+export function fitBuildingToRoads(configId: string, plate: ProjectedPlate, scale: number, preferred: number): number {
+  const profile = BUILDING_PROFILES[configId]
+  if (!profile) return preferred
+  const pixels = 1536 / (SCENE_VIEW_WIDTH * scale)
+  const footX = 768 + plate.x * pixels, footY = 512 - plate.y * pixels
+  let side = preferred * pixels
+  for (const road of REFERENCE_ROADS) {
+    const x = footX - road.x0, y = footY - road.y0
+    const t = Math.max(0, Math.min(1, (x * road.dx + y * road.dy) / road.lengthSquared))
+    // 底图 y 向下，轮廓 y 向上。端点取到脚面的实际距离，避免把弯道当成无限直线。
+    const towardX = t * road.dx - x, towardY = y - t * road.dy
+    const distance = Math.hypot(towardX, towardY)
+    const gap = distance - road.radius
+    if (gap >= side || gap <= 0) continue
+    let extent = 0
+    for (const [offset, height] of profile) {
+      extent = Math.max(extent, offset * towardX + height * Math.max(0, towardY))
+    }
+    if (extent > 0) side = Math.min(side, gap * distance * 256 / extent)
+  }
+  return side / pixels
+}
 
 /** 舞台局部坐标转到原图后，沿矩形两轴及路段法线检查净空，拖缩不改变结果。 */
 export function coversReferenceRoad(centerX: number, centerY: number, width: number, height: number, scale: number): boolean {

@@ -32,7 +32,7 @@ import { guideBubbleLayout } from '../game/ui/GuideLayout'
 import {
   CITY_PLAZA, DISTRICT_TINT_RGB, SCENE_GRID_WIDTH, SCENE_RUNTIME_HEIGHT, SCENE_RUNTIME_WIDTH,
   SCENE_STAGE_HEIGHT, SCENE_STAGE_WIDTH, SCENE_VIEW_HEIGHT, SCENE_VIEW_WIDTH,
-  buildingIconSize, coversReferenceRoad, referenceSceneSize, scenePanLimit,
+  buildingIconSize, coversReferenceRoad, fitBuildingToRoads, referenceSceneSize, scenePanLimit,
   fitSceneLandmark, projectSceneLayout, scenePlatesBackToFront, scenePointInFootprint,
 } from '../game/city/CitySceneAnchors'
 import type { ProjectedPlate, SceneDistrict, SceneLayout } from '../game/city/CitySceneAnchors'
@@ -1183,17 +1183,20 @@ export class CityPanelView extends Component {
     const blockTop = top - HEADER_CONTROL_HEIGHT - 2
     const barTop = this.selectionBar!.position.y + ACTION_HEIGHT / 2
     const rowGap = guide.inlinePosition ? 0 : 2
-    const rowInset = guide.inlinePosition ? 0 : 4
-    const splitHeight = 3 * oneLineFloorHeight() + 2 * (rowGap + rowInset)
+    const defaultInset = guide.inlinePosition ? 0 : 4
+    const splitHeight = 3 * oneLineFloorHeight() + 2 * (rowGap + defaultInset)
     const narrowWings = this.defaultCameraZoom() < 0.84 && blockTop - barTop >= splitHeight + 4
     // 中档总览的北坡紧邻顶栏，两翼各一行，保留中间的主堡塔尖。
     const wideWings = this.referenceStage && !narrowWings
       && this.contentHeight < 600 && !guide.inlinePosition
-    const blockLeft = -this.contentWidth / 2 + this.safeInsets.left + 14
+    const edgeInset = narrowWings ? 12 : 14
+    const blockLeft = -this.contentWidth / 2 + this.safeInsets.left + edgeInset
     const columns = narrowWings ? 1 : 3
+    // 单行资源板下方紧邻北坡屋顶，保留文字行高，只收窄板内留白。
+    const rowInset = wideWings ? 1 : defaultInset
     const columnWidth = Math.min(110, (headerRight - blockLeft - 12) / columns)
     const blockWidth = columnWidth * columns + 12
-    const rightPlateLeft = this.contentWidth / 2 - this.safeInsets.right - 14 - blockWidth
+    const rightPlateLeft = this.contentWidth / 2 - this.safeInsets.right - edgeInset - blockWidth
     const guideLimit = narrowWings ? rightPlateLeft - guide.width - 16 : headerRight
     const controlsRight = Math.min(guideLimit, headerRight, Math.max(textLeft + 376, -40))
     const headerCap = Math.max(1, controlsRight - textLeft)
@@ -2503,6 +2506,7 @@ export class CityPanelView extends Component {
     // Resource teaching owns the full continuous-zoom sweep below; keep the
     // default-placement checks for the other HUD boxes only.
     const fixedHud = hud.filter(obstacle => obstacle !== teaching)
+    const navTop = -this.contentHeight / 2 + this.safeInsets.bottom + 60
     const viewport = { left: -this.contentWidth / 2 + 4, right: this.contentWidth / 2 - 4,
       bottom: -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + (expanded ? ACTION_HEIGHT : 0) + 4,
       top: this.contentHeight / 2 - this.safeInsets.top }
@@ -2627,7 +2631,8 @@ export class CityPanelView extends Component {
         const clear = visibleArea(enlargedBox) + 1e-7 >= enlargedArea
           && (viewportArea(enlargedBox) <= 1e-7 || !fixedHud.some(obstacle => intersects(enlargedBox, obstacle)))
         // 原位即使被 HUD 挡住，也优先保留完整铭牌，避免挪到视口边缘只露出半行字。
-        const clipped = area + 1e-7 < originalViewportArea
+        // 南场原位有时完全处于操作栏预留带内，此时仍要让牌面离开可见的导航顶沿。
+        const clipped = area + 1e-7 < originalViewportArea || (!expanded && box.bottom < navTop)
         const obstructsRoad = occupiesRoad(x, y)
         const centered = Math.abs(offset.x) < width * NAMEPLATE_BASE_SCALE / 3
         const byFoot = offset.y >= -14 && offset.y <= 4
@@ -2638,8 +2643,8 @@ export class CityPanelView extends Component {
         const belowFoot = centered && byFoot
         return [{ x, y, box, clear, clipped, coversBuilding, obstructsRoad, aboveLumber, belowFoot, closeRoof, distance }]
       }).sort((a, b) => Number(a.clipped) - Number(b.clipped)
-        || Number(a.coversBuilding) - Number(b.coversBuilding)
         || Number(a.obstructsRoad) - Number(b.obstructsRoad)
+        || Number(a.coversBuilding) - Number(b.coversBuilding)
         || Number(b.aboveLumber) - Number(a.aboveLumber)
         || Number(b.belowFoot) - Number(a.belowFoot)
         || Number(b.closeRoof) - Number(a.closeRoof)
@@ -2824,8 +2829,12 @@ export class CityPanelView extends Component {
     }
 
     const preferredSide = buildingIconSize(row.configId, tile.plate.width, this.contentHeight, tile.plate.artScale)
-    const iconSide = row.configId === 'main_city'
-      ? this.mainCityFraming(tile.plate.y, preferredSide, tile.plate.x).size : preferredSide
+    let iconSide = preferredSide
+    if (row.configId === 'main_city') {
+      iconSide = this.mainCityFraming(tile.plate.y, preferredSide, tile.plate.x).size
+    } else if (this.referenceStage) {
+      iconSide = fitBuildingToRoads(row.configId, tile.plate, this.sceneLayout.scale, preferredSide)
+    }
     // 实体脚面来自最终素材的 alpha 下缘；节点原点仍是命中与深度排序使用的真实基座。
     tile.icon.getComponent(UITransform)?.setAnchorPoint(0.5, buildingArtFootRatio(row.configId))
     // 铭牌、文字与状态条使用同一固定基础比例，仍随 CityStage 一起拖动与缩放。

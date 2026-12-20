@@ -1957,7 +1957,7 @@ function assertNameplateLayout(city: PainterCity & TerrainCity): void {
 // 原图路段内插取样，验证实际绘制出的牌面，包含高于屋顶的资源楼铭牌。
 function checkPlaqueRoads(city: PainterCity & TerrainCity): void {
   const samples = [
-    [880, 342, 916, 391, 32], [796, 607, 799, 644, 32], [696, 702, 542, 770, 32],
+    [880, 342, 916, 391, 32], [949, 495, 870, 537, 32], [796, 607, 799, 644, 32], [696, 702, 542, 770, 32],
     [348, 337, 429, 354, 7], [484, 382, 531, 429, 7], [254, 511, 354, 473, 7],
     [880, 640, 1038, 679, 7], [1131, 685, 1233, 715, 7], [1233, 715, 1390, 759, 7],
     [984, 454, 1130, 469, 7], [1130, 469, 1323, 501, 7],
@@ -2239,6 +2239,69 @@ test('A16 总览铭牌为建筑名称和等级分别保留可读行高', () => {
     assert.ok(box.width >= label.string.length * label.fontSize)
   }
 })
+
+test('A16 可选地块按楼体轮廓给主路和支路留出净空', () => {
+  // 记录 256×256 正稿上侵入最深的实色像素，按实际 Sprite 锚点投回地形原图。
+  const samples = [
+    ['embassy', 2, 1, 194, 76, 254, 511, 311, 545, 7],
+    ['barracks', 4, 3, 56, 45, 949, 495, 870, 537, 32],
+    ['academy', 2, 0, 175, 69, 348, 337, 429, 354, 7],
+    ['warehouse', 0, 1, 208, 97, 225, 331, 348, 337, 7],
+    ['wall', 3, 0, 184, 59, 1233, 715, 1390, 759, 7],
+    ['archery_range', 4, 1, 56, 77, 1143, 370, 1199, 325, 7],
+  ] as const
+  const resp = fifteenBuildings()
+  const buildings = [resp.buildings[0]!, ...samples.map(([configId, gridX, gridY]) => ({
+    ...resp.buildings.find(row => row.configId === configId)!, gridX, gridY,
+  }))]
+  const blocked: string[] = []
+  for (const height of [360, 600, 641]) {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
+    city.attach({ ...resp, buildings, buildOptions: [] }, 0)
+    const pixels = 1.536 / city.sceneLayout.scale
+    for (const [type, gx, gy, u, v, x0, y0, x1, y1, halfWidth] of samples) {
+      const tile = city.gridTiles.find(t => t.plate.gridX === gx && t.plate.gridY === gy)!
+      const box = tile.icon.getComponent(UITransform)!
+      assert.ok(tile.icon.activeInHierarchy && box.width > 0, type)
+      assert.equal(box.width, box.height)
+      assert.equal(box.anchorY, buildingArtFootRatio(type))
+      const x = 768 + (tile.plate.x + ((u + 0.5) / 256 - box.anchorX) * box.width) * pixels
+      const y = 512 - (tile.plate.y + (1 - box.anchorY - (v + 0.5) / 256) * box.height) * pixels
+      const dx = x1 - x0, dy = y1 - y0
+      const t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy)))
+      const gap = Math.hypot(x - x0 - t * dx, y - y0 - t * dy) - halfWidth
+      if (gap < 0) blocked.push(height + ' ' + type + ' p' + gy + gx + ' ' + gap.toFixed(2))
+    }
+  }
+  assert.deepEqual(blocked, [], '可选地块的实色像素侵入道路，单位为原图像素')
+})
+
+// 轮换各可建楼型时，山口的高牌会落在主路，南场的低牌会进入底栏。
+// 坐标顺序与 fifteenBuildings 一致，内侧地块不放功能墙。
+for (const [height, cells] of [
+  [360, ['33','11','43','40','24','01','14','32','54','04','31','35','00','45','50']],
+  [444, ['33','50','11','24','43','14','40','01','32','31','54','04','35','00']],
+  [444, ['33','55','42','10','23','25','22','20','34','11','50','43','24','40','51']],
+  [444, ['33','10','22','20','25','50','34','11','43','40','24','14','01','32']],
+  [483, ['33','24','40','01','14','54','32','31','04','00','35','45','41','52']],
+  [540, ['33','30','05','02','44','03','13','53','51','42','55','23','10','22']],
+] as const) {
+  test('A16 轮换楼型仍避让主路和上下栏 ' + height + ' ' + cells.join('-'), () => {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
+    const resp = fifteenBuildings()
+    const buildings = cells.map((cell, i) => ({ ...resp.buildings[i]!,
+      gridX: Number(cell[0]), gridY: Number(cell[1]), level: i === 0 ? 8 : 1 }))
+    city.attach({ ...resp, buildings, buildOptions: [] }, 0)
+    checkPlaqueRoads(city)
+    assertCityControlsClear(city)
+    for (const tile of city.gridTiles.filter(tile => tile.nameplate.activeInHierarchy)) {
+      const gap = worldBounds(tile.nameplate).bottom + height / 2 - 60
+      assert.ok(gap >= 2, tile.nameLabel.string + ' 铭牌到导航净距 ' + gap)
+    }
+  })
+}
 
 test('A16 偏移铭牌按本楼选中，同格换楼和清空后不保留旧处理器', () => {
   const height = 600

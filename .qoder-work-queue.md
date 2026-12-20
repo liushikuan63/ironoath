@@ -1,3 +1,8 @@
+[CURRENT #2798 CITY-ART-03 / 双塔和斜坡城门]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2797 基线 fd593c9b，本地第 1 批已提交未推。2026-12-20T23:43Z inspect-thread-compaction 成功 1、连续失败 0。
+#2797 tmp/city-art03-a16-20261221-run06/inputs.json 六输入，raw 36、wrapper 0。首红 before-600 与 D:/tmp/ironoath-layout-01a28c8e/c66-red.log，c67-check.log 1870+603 全过。Node20 重放该目录 audit-overview.mjs、audit-terrain.mjs、render-review.mjs、check-review.mjs。5700 放置、25 帧、708 点击、8 组回主堡。
+#2798 对照 A16 与 600-north-register/city.png，先查墙片上旗塔与路沿间距，再调整两翼并实拍回验。仅本地 fixture，微信、真实后端、DB、外发推送未运行。
+
 [CURRENT #2797 CITY-ART-03 / 可选地块的贴图与支路]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2796 基线 9a370580，本地第 1 批已提交未推。2026-12-20T19:42Z inspect-thread-compaction 成功 1、连续失败 0。
 #2796 tmp/city-art03-a16-20261220-run05/inputs.json 六输入，raw 36、wrapper 0。首红 D:/tmp/ironoath-layout-01a28c8e/c59-nav-red.log，c60-check.log 1863+603 全过。Node20 重放该目录 audit-overview.mjs、audit-terrain.mjs、render-review.mjs 与 check-review.mjs。21 帧、588 点击、8 组拖缩回主堡，保留 361 南区与 360 部分存档负控。
