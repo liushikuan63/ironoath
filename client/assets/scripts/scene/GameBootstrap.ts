@@ -407,6 +407,7 @@ export class GameBootstrap extends Component {
     layer.openPanelKey = () => this.nav?.current() ?? null
     layer.contentRectFor = key => this.nav?.contentRectFor(key) ?? null
     layer.cityObstacleNodes = () => this.panel(CityPanelView, 'city')?.guideObstacleNodes() ?? []
+    layer.onCityGuideVisibility = visible => this.panel(CityPanelView, 'city')?.setCityGuideVisible(visible)
     layer.onTrack = (action, stepId, version) => this.root?.trackGuideStep(action, stepId, version)
     layer.onReport = (stepId, action) => {
       // 回执才能改位置：advanced=false 时服务端给回来的还是当前那一步，界面就留在原步等玩家。

@@ -70,6 +70,8 @@ export interface SceneAnchor {
   /** 脚印宽深：决定贴图缩放与点击多边形外接盒。 */
   readonly footprintWidth: number
   readonly footprintDepth: number
+  /** 美术净空较窄的地块仅缩放贴图，保留原有基座和点击范围。 */
+  readonly artScale?: number | undefined
   /** 接的道路名，只用于美术对齐与调试文案，不参与玩法。 */
   readonly road: string
 }
@@ -78,9 +80,8 @@ export interface SceneAnchor {
  * [gridX, gridY, district, x, y, 脚印宽, 脚印深, 道路]。
  *
  * <p>舞台只提供地形与道路，全部功能建筑从真实实例画到基座上。
- * p33 保留王庭主路基座，前庭两侧留出主堡楼体与通行空地。其它落点下移到近景草地，
- * 普通建筑按基座缩小，错开林岩、湖岸与相邻楼体。格位身份只由 gridX/gridY 决定，
- * 不按建筑类型重新选格，旧存档仍使用自己的稳定格位。
+ * p33 对齐 city-base-v2 的石台，台阶向东南接入石路。两侧建筑让出中部弯道，
+ * 格位身份仍由 gridX/gridY 决定，不按建筑类型重新选格。
  *
  * <p>坐标口径：1000×625 工作视图，落点是**基座中心**。
  * 格位与显示位置解耦：`(gridX, gridY)` 是服务器坐标，`x/y` 只决定画在哪，
@@ -88,70 +89,59 @@ export interface SceneAnchor {
  *
  * <p>`p33` 是服务器默认主城格；它的显示坐标是地面落点，不再依赖背景里预画的城堡。
  */
-const TABLE: ReadonlyArray<readonly [number, number, SceneDistrict, number, number, number, number, string]> = [
+const TABLE: ReadonlyArray<readonly [number, number, SceneDistrict, number, number, number, number, string, number?]> = [
   // ── 王庭高地：主堡基座接在地面主轴，主体由 main_city 实例绘制。
-  [3, 3, 'crown', 495, 270, 138, 52, '王庭主轴'],
-  // p13完整基座离开岩树，落在东南草地；保持格位、王庭区、尺寸与前庭楼体分离。
-  [3, 1, 'crown', 820, 470, 60, 30, '王庭内阶'],
-  [2, 2, 'crown', 300, 390, 60, 30, '主堡前庭西'],
-  [4, 2, 'crown', 745, 390, 60, 30, '主堡前庭东'],
-  [2, 1, 'crown', 680, 315, 56, 28, '王庭西阶'],
-  [4, 1, 'crown', 680, 240, 58, 28, '王庭东阶'],
+  [3, 3, 'crown', 480, 201, 138, 52, '王庭主轴'],
+  [3, 1, 'crown', 782, 264, 60, 30, '王庭内阶', 0.88],
+  [2, 2, 'crown', 284, 336, 60, 30, '主堡前庭西'],
+  [4, 2, 'crown', 886, 284, 60, 30, '主堡前庭东'],
+  [2, 1, 'crown', 176, 364, 56, 28, '王庭西阶', 0.8],
+  [4, 1, 'crown', 802, 232, 58, 28, '王庭东阶', 0.88],
 
   // ── 城郊生产带：林缘以下的近景基座，保留错落间距与右侧湖岸退距。
-  [0, 0, 'suburb', 180, 240, 56, 28, '西北林场'],
-  [1, 0, 'suburb', 260, 230, 56, 28, '北坡木场'],
-  // p02基座避开北坡石径；298保留短视口原有铭牌覆盖，格位、脚印和道路身份不变。
-  [2, 0, 'suburb', 380, 298, 56, 28, '北坡田埂'],
-  // p03退到斜路下的草地，并与p55保留完整脚印间距；服务器格位不变。
-  [3, 0, 'suburb', 840, 500, 56, 28, '东北农田'],
-  [4, 0, 'suburb', 770, 240, 58, 28, '东田埂'],
-  // p05旧脚印压东北岩树；重标到南侧道路下的净草地，服务器格位与区不变。
-  [5, 0, 'suburb', 700, 490, 56, 28, '东北林缘'],
-  [0, 1, 'suburb', 130, 315, 58, 28, '西坡矿道'],
-  [1, 1, 'suburb', 225, 305, 58, 28, '西工坊场'],
-  // p15退到东岩采石带内侧的开阔草地，保留服务器格位、脚印与道路身份。
+  [0, 0, 'suburb', 368, 320, 56, 28, '西南门外坡', 0.82],
+  [1, 0, 'suburb', 260, 180, 56, 28, '北坡木场'],
+  [2, 0, 'suburb', 262, 250.5, 56, 28, '北坡田埂', 0.82],
+  [3, 0, 'suburb', 838, 500, 56, 28, '东南农田', 0.82],
+  [4, 0, 'suburb', 730, 332, 58, 28, '东田埂', 0.82],
+  [5, 0, 'suburb', 700, 490, 56, 28, '东南林缘'],
+  [0, 1, 'suburb', 124, 236, 58, 28, '西坡矿道'],
+  [1, 1, 'suburb', 200, 268, 58, 28, '西工坊场'],
   [5, 1, 'suburb', 700, 360, 58, 28, '东岩采石'],
-  // p25基座上移避开东坡灌木，保留服务器格位、尺寸和周围建筑的显示落点。
-  [5, 2, 'suburb', 840, 350, 58, 28, '东坡矿口'],
-  [5, 3, 'suburb', 775, 315, 56, 28, '东岩台'],
-  // p55基座退到岸内净草地；旧(885,530)压树根，(835,500)仍碰右侧岩石带。
-  // 只重标显示落点，p55的存档格位、脚印大小和所属区不变。
+  [5, 2, 'suburb', 790, 350.5, 58, 28, '东坡矿口'],
+  [5, 3, 'suburb', 866, 252, 56, 28, '东岩台'],
   [5, 5, 'suburb', 780, 500, 54, 28, '东南林缘'],
 
   // ── 行政与民生区：中左（原学院）、中右（原使馆/医院）
-  [1, 2, 'civic', 320, 315, 60, 30, '学院坡道'],
-  [3, 2, 'civic', 395, 380, 58, 28, '使馆大道'],
-  [1, 3, 'civic', 205, 380, 58, 28, '广场西廊'],
-  [2, 3, 'civic', 435, 540, 56, 28, '市场西街'],
-  [4, 3, 'civic', 720, 455, 58, 28, '医院小巷'],
-  [4, 4, 'civic', 625, 465, 58, 28, '仓储东道'],
+  [1, 2, 'civic', 336, 436, 60, 30, '学院坡道', 0.82],
+  [3, 2, 'civic', 348, 352, 58, 28, '北坡院落'],
+  [1, 3, 'civic', 444, 344, 58, 28, '广场西廊', 0.88],
+  [2, 3, 'civic', 814, 380, 56, 28, '市场东街'],
+  [4, 3, 'civic', 642, 372, 58, 28, '医院小巷', 0.88],
+  [4, 4, 'civic', 886, 384, 58, 28, '仓储东道'],
 
   // ── 城门与军事区：近景两翼；外围地块通过现有舞台拖动、缩放查看。
-  // p20基座从西侧树冠/小径移入近景净草地，保留服务器格位、军区、脚印和道路身份。
-  [0, 2, 'military', 300, 420, 60, 30, '西营外场'],
-  [0, 4, 'military', 215, 455, 56, 28, '西营门道'],
-  [1, 4, 'military', 405, 455, 56, 28, '营区南道'],
-  [2, 4, 'military', 310, 465, 58, 28, '马厩南场'],
-  [3, 4, 'military', 340, 530, 56, 28, '校场东道'],
-  // p45从东侧斜路/岩树带移到p14与p25之间的净草地，保留服务器格位和所属区。
-  [5, 4, 'military', 760, 350, 56, 28, '东营道'],
-  [0, 5, 'military', 150, 530, 54, 28, '门西外场'],
-  [1, 5, 'military', 245, 540, 54, 28, '门西墙道'],
-  // p52完整基座离开前景树冠，移入营区净草地；服务器格位、军区、尺寸与道路身份不变。
-  [2, 5, 'military', 365, 422, 54, 28, '门东营道'],
-  [4, 5, 'military', 790, 540, 56, 28, '门东外场'],
+  [0, 2, 'military', 372, 232, 60, 30, '西营外场', 0.8],
+  [0, 4, 'military', 460, 372, 56, 28, '西营内街'],
+  [1, 4, 'military', 200, 392, 56, 28, '营区南道', 0.82],
+  [2, 4, 'military', 614, 512, 58, 28, '马厩南场'],
+  [3, 4, 'military', 874, 356, 56, 28, '校场东道', 0.8],
+  [5, 4, 'military', 642, 476, 56, 28, '东营道'],
+  [0, 5, 'military', 112, 296, 54, 28, '门西外场'],
+  [1, 5, 'military', 112, 264, 54, 28, '西营草坡'],
+  [2, 5, 'military', 212, 420, 54, 28, '门西营道'],
+  [4, 5, 'military', 730, 388, 56, 28, '门东外场'],
 
   // ── 城郭与通道：城门主轴与城墙沿线
-  [0, 3, 'wall', 120, 460, 58, 28, '西墙根'],
-  [3, 5, 'wall', 600, 535, 64, 30, '城门内侧'],
+  [0, 3, 'wall', 272, 424, 58, 28, '西坡草地', 0.94],
+  [3, 5, 'wall', 510, 510, 64, 30, '城门内侧'],
 ]
 
 export const SCENE_ANCHORS: readonly SceneAnchor[] = TABLE.map(
-  ([gridX, gridY, district, x, y, w, h, road]) => ({
+  ([gridX, gridY, district, x, y, w, h, road, artScale]) => ({
     anchorId: `p${gridY}${gridX}`,
     gridX, gridY, district, x, y,
-    footprintWidth: w, footprintDepth: h, road,
+    footprintWidth: w, footprintDepth: h, road, artScale,
   }),
 )
 
@@ -174,6 +164,43 @@ export function sceneAnchorAt(gridX: number, gridY: number): SceneAnchor | null 
 export const SCENE_VIEW_WIDTH = 1000
 export const SCENE_VIEW_HEIGHT = 625
 
+// city-base-v2 的 1536×1024 原图。半宽包含一像素描边，弯道按相邻线段连续判断。
+function roadSegments(radius: number, points: readonly (readonly [number, number])[]) {
+  return points.slice(1).map(([x, y], i) => {
+    const [x0, y0] = points[i]!
+    const dx = x - x0, dy = y - y0
+    return { x0, y0, dx, dy, clearance: radius * Math.hypot(dx, dy),
+      left: Math.min(x, x0) - radius, right: Math.max(x, x0) + radius,
+      top: Math.min(y, y0) - radius, bottom: Math.max(y, y0) + radius }
+  })
+}
+
+const REFERENCE_ROADS = [
+  ...roadSegments(33, [[880, 342], [916, 391], [969, 438], [978, 462], [949, 495], [870, 537],
+    [813, 575], [796, 607], [799, 644], [778, 667], [696, 702], [542, 770], [439, 817],
+    [304, 852], [171, 900], [95, 948]]),
+  ...roadSegments(8, [[225, 331], [348, 337], [429, 354], [484, 382], [531, 429], [587, 451], [773, 494], [900, 510]]),
+  ...roadSegments(8, [[103, 535], [254, 511], [354, 473], [530, 430]]),
+  ...roadSegments(8, [[254, 511], [311, 545], [401, 585], [525, 623], [639, 632], [747, 667]]),
+  ...roadSegments(8, [[801, 625], [880, 640], [1038, 679], [1131, 685], [1233, 715], [1390, 759]]),
+  ...roadSegments(8, [[947, 413], [1031, 389], [1143, 370], [1199, 325]]),
+  ...roadSegments(8, [[984, 454], [1130, 469], [1323, 501], [1392, 515]]),
+  ...roadSegments(8, [[430, 354], [482, 334], [547, 301]]),
+]
+
+/** 舞台局部坐标转到原图后，沿矩形两轴及路段法线检查净空，拖缩不改变结果。 */
+export function coversReferenceRoad(centerX: number, centerY: number, width: number, height: number, scale: number): boolean {
+  const pixels = 1536 / (SCENE_VIEW_WIDTH * scale)
+  const x = 768 + centerX * pixels, y = 512 - centerY * pixels
+  const halfWidth = width * pixels / 2, halfHeight = height * pixels / 2
+  return REFERENCE_ROADS.some(road => {
+    if (x + halfWidth < road.left || x - halfWidth > road.right
+      || y + halfHeight < road.top || y - halfHeight > road.bottom) return false
+    const normalDistance = Math.abs((x - road.x0) * road.dy - (y - road.y0) * road.dx)
+    return normalDistance <= halfWidth * Math.abs(road.dy) + halfHeight * Math.abs(road.dx) + road.clearance
+  })
+}
+
 /** 程序化装饰（非参考图模式）的基准尺寸；视图与投影单测共用这一组值。 */
 export const SCENE_STAGE_WIDTH = 760
 export const SCENE_STAGE_HEIGHT = 440
@@ -190,6 +217,7 @@ export const SCENE_RUNTIME_HEIGHT = 600
 
 /** 一格地皮投影到面板之后的落点与尺寸（面板局部坐标：x 右正、y 上正，原点在内容区中心）。 */
 export interface ProjectedPlate {
+  readonly artScale?: number | undefined
   readonly gridX: number
   readonly gridY: number
   readonly district: SceneDistrict
@@ -232,7 +260,9 @@ export function referenceSceneSize(scale: number, imageWidth: number, imageHeigh
 
 /** 平移夹在真实地形边界，允许拖入宽横屏里被默认裁口遮住的外围格。 */
 export function scenePanLimit(viewExtent: number, terrainExtent: number, zoom: number): number {
-  return Math.max(0, (Math.max(viewExtent, terrainExtent) * zoom - viewExtent) / 2)
+  // 分开计算视口本身的缩放余量与地形外沿，避免小数视口相减时越过铺满边界。
+  const overflow = Math.max(0, terrainExtent - viewExtent)
+  return Math.max(0, (viewExtent * (zoom - 1) + overflow * zoom) / 2)
 }
 
 /** Test a pointer against a registered isometric base diamond in plate-local coordinates. */
@@ -284,6 +314,7 @@ export function projectSceneLayout(
       gridY: anchor.gridY,
       district: anchor.district,
       road: anchor.road,
+      artScale: anchor.artScale,
       x: (anchor.x - SCENE_VIEW_WIDTH / 2) * scale,
       y: (SCENE_VIEW_HEIGHT / 2 - anchor.y) * scale,
       width: anchor.footprintWidth * scale,
@@ -309,9 +340,10 @@ export interface SceneVerticalBounds {
 export function fitSceneLandmark(
   viewportHeight: number, zoom: number, footY: number, preferredSize: number,
   footRatio: number, caption: SceneVerticalBounds, safe: SceneVerticalBounds,
+  terrainHeight = viewportHeight,
 ): { size: number, stageY: number } {
   const available = Math.max(0, safe.top - safe.bottom) / zoom
-  const coverLimit = Math.max(0, viewportHeight * (zoom - 1) / 2)
+  const coverLimit = scenePanLimit(viewportHeight, terrainHeight, zoom)
   const fromTop = footRatio < 1 ? (available + caption.bottom) / (1 - footRatio) : Infinity
   const fromBottom = footRatio > 0 ? (available - caption.top) / footRatio : Infinity
   const reachTop = footRatio < 1
@@ -322,7 +354,8 @@ export function fitSceneLandmark(
   const bottom = footY + Math.min(-size * footRatio, caption.bottom)
   const top = footY + Math.max(size * (1 - footRatio), caption.top)
   const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value))
-  const centered = clamp(-(footY + size * (0.5 - footRatio)) * zoom, -coverLimit, coverLimit)
+  // 总览保留前庭，只在塔顶或铭牌越界时平移。放大视角仍以主体为中心。
+  const centered = zoom <= 1 ? 0 : clamp(-(footY + size * (0.5 - footRatio)) * zoom, -coverLimit, coverLimit)
   const low = Math.max(-coverLimit, safe.bottom - bottom * zoom)
   const high = Math.min(coverLimit, safe.top - top * zoom)
   // 极小视口或无法移动的格位可能没有可行交集，仍遵守铺满边界，不产生露底位移。
@@ -331,19 +364,26 @@ export function fitSceneLandmark(
 
 /** 建筑完整 Sprite 边长；场景与前庭分离回归共用，防止量具沿用旧尺寸。 */
 export function buildingIconSize(configId: string, plateWidth: number,
-                          viewportHeight = SCENE_RUNTIME_HEIGHT): number {
+                          viewportHeight = SCENE_RUNTIME_HEIGHT, artScale = 1): number {
+  // 按采用版实色轮廓配平。学院几乎顶满画布，伐木场和采石场的屋脊低、横向展开。
   const factors: Readonly<Record<string, number>> = {
-    main_city: 2.30,
-    wall: 1.25,
-    warehouse: 1.68,
-    barracks: 1.72,
-    stable: 1.68,
-    academy: 1.72,
-    embassy: 1.68,
-    farm: 1.72,
-    drill_ground: 1.76,
+    main_city: 1.30,
+    wall: 1.35,
+    warehouse: 1.44,
+    barracks: 1.52,
+    stable: 1.46,
+    academy: 1.36,
+    embassy: 1.40,
+    farm: 1.43,
+    drill_ground: 1.46,
+    archery_range: 1.48,
+    hospital: 1.43,
+    lumber_camp: 1.54,
+    iron_mine: 1.41,
+    quarry: 1.46,
+    siege_workshop: 1.38,
   }
   // 默认 1.5 倍仍需给顶部 HUD 与底部详情留出空间，主堡不能从基座一直顶出视口。
   const upper = configId === 'main_city' ? Math.min(300, viewportHeight * 0.36) : 185
-  return Math.max(76, Math.min(upper, plateWidth * (factors[configId] ?? 1.66)))
+  return Math.max(76, Math.min(upper, plateWidth * (factors[configId] ?? 1.66))) * artScale
 }

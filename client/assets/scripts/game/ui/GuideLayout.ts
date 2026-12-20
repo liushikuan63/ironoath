@@ -10,9 +10,11 @@ export interface GuideBubbleLayout {
 export function guideBubbleLayout(area: DialogRect, viewportWidth: number, viewportHeight: number,
                                   panelKey: string | null, preferred: {
   readonly width: number; readonly height: number; readonly margin: number; readonly buttonWidth: number
+  readonly compactCity?: boolean
 }): GuideBubbleLayout {
-  // 600/640高沿用既有城景；紧凑横屏只收city提示，其他面板的长文保留原宽。
-  const compactCity = panelKey === 'city' && viewportHeight < 600 && viewportWidth > viewportHeight
+  // 城内横屏优先保留常规正文宽度，矮屏或放大后无净空才收窄。
+  const compactCity = panelKey === 'city' && viewportWidth > viewportHeight
+    && (viewportHeight < 600 || preferred.compactCity === true)
   // 安全区后的高度不足时，把步数放进动作行左侧，正文62高、按钮44高与原字号保留。
   const inlinePosition = compactCity && area.height < 298
   const width = Math.min(viewportWidth - preferred.margin * 2, area.width - 24,

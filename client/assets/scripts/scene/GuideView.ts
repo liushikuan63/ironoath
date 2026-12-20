@@ -73,6 +73,7 @@ export class GuideView extends Component {
   contentRectFor: ((key: string | null) => GuideRect | null) | null = null
   /** 城市面板提供当前可见的真实UI节点；不缓存，镜头移动后逐帧转换并签名。 */
   cityObstacleNodes: (() => readonly Node[]) | null = null
+  onCityGuideVisibility: ((visible: boolean) => void) | null = null
 
   private readonly blockerNodes: Node[] = []
   private bubble: Node | null = null
@@ -108,6 +109,7 @@ export class GuideView extends Component {
     else this.suppressedPanels.delete(panelKey)
     if (this.bubble !== null) {
       this.bubble.active = !this.suppressedPanels.has(this.openPanelKey?.() ?? '')
+      this.onCityGuideVisibility?.(this.openPanelKey?.() === 'city' && this.bubble.active)
     }
   }
 
@@ -140,6 +142,7 @@ export class GuideView extends Component {
   }
 
   private draw(frame: GuideFrame): void {
+    this.onCityGuideVisibility?.(this.openPanelKey?.() === 'city' && !this.suppressedPanels.has('city'))
     const size = view.getVisibleSize()
     this.ensureGuideTransform(size.width, size.height)
     const area = this.maskAreaOf(frame, size.width, size.height)
@@ -521,14 +524,22 @@ export class GuideView extends Component {
       return
     }
     const area = this.bubbleArea(hole)
-    const layout = guideBubbleLayout(area, width, height, this.openPanelKey?.() ?? null,
-      { width: 420, height: BUBBLE_HEIGHT, margin: BUBBLE_MARGIN, buttonWidth: BUTTON_WIDTH })
+    const panel = this.openPanelKey?.() ?? null
+    const preferred = { width: 420, height: BUBBLE_HEIGHT, margin: BUBBLE_MARGIN, buttonWidth: BUTTON_WIDTH }
+    let layout = guideBubbleLayout(area, width, height, panel, preferred)
     const obstacles = this.cityObstacleRects()
-    const position = this.cityBubblePosition(layout, area, obstacles)
+    let position = this.cityBubblePosition(layout, area, obstacles)
+    if (position === null) {
+      const compact = guideBubbleLayout(area, width, height, panel, { ...preferred, compactCity: true })
+      if (compact.width < layout.width) {
+        position = this.cityBubblePosition(compact, area, obstacles)
+        if (position !== null) layout = compact
+      }
+    }
     this.inlinePosition = layout.inlinePosition
     const bubble = this.bubble
     bubble.getComponent(UITransform)!.setContentSize(layout.width, layout.height)
-    bubble.setPosition(new Vec3(position.x, position.y, 0))
+    bubble.setPosition(new Vec3(position?.x ?? layout.x, position?.y ?? layout.y, 0))
     const plate = bubble.getChildByName('GuideBubblePlate')!
     plate.getComponent(UITransform)!.setContentSize(layout.width, layout.height)
     const graphics = bubble.getComponent(Graphics)!
@@ -570,7 +581,7 @@ export class GuideView extends Component {
 
   /** 仅在默认槽确实遮挡可见城市内容时移动；原槽净空时精确保留旧坐标。 */
   private cityBubblePosition(layout: ReturnType<typeof guideBubbleLayout>, area: GuideRect,
-                             obstacles: readonly GuideRect[]): { x: number; y: number } {
+                             obstacles: readonly GuideRect[]): { x: number; y: number } | null {
     if (obstacles.length === 0) return { x: layout.x, y: layout.y }
     const overlapsObstacle = (x: number, y: number, gap: number): boolean => obstacles.some(obstacle =>
       x - layout.width / 2 < obstacle.x + obstacle.width + gap
@@ -582,8 +593,9 @@ export class GuideView extends Component {
     const minX = area.x + 12 + layout.width / 2
     const maxX = area.x + area.width - 12 - layout.width / 2
     const minY = area.y + 12 + layout.height / 2
-    const maxY = area.y + area.height - 12 - layout.height / 2
-    if (minX > maxX || minY > maxY) return { x: layout.x, y: layout.y }
+    // 矮屏内联布局贴安全区顶端，水平避让时也要保留这条可用边界。
+    const maxY = layout.inlinePosition ? layout.y : area.y + area.height - 12 - layout.height / 2
+    if (minX > maxX || minY > maxY) return null
     // 障碍边缘是净空槽的边界；比固定步长采样精确，也不会漏掉不足一步宽的槽。
     // 矮屏先争取12px，空间不足时仍必须保护真实自身盒；无碰撞原槽早已在上面返回。
     for (const gap of [12, 0]) {
@@ -594,8 +606,10 @@ export class GuideView extends Component {
         ys.push(obstacle.y - gap - layout.height / 2, obstacle.y + obstacle.height + gap + layout.height / 2)
       }
       let best: { x: number; y: number; distance: number } | null = null
-      for (const y of new Set(ys.filter(y => y >= minY && y <= maxY))) {
-        for (const x of new Set(xs.filter(x => x >= minX && x <= maxX))) {
+      const columns = Array.from(new Set(xs.filter(x => x >= minX && x <= maxX)))
+      const rows = Array.from(new Set(ys.filter(y => y >= minY && y <= maxY)))
+      for (const y of rows) {
+        for (const x of columns) {
           if (overlapsObstacle(x, y, gap)) continue
           const dx = x - layout.x, dy = y - layout.y
           const distance = dx * dx + dy * dy
@@ -604,7 +618,7 @@ export class GuideView extends Component {
       }
       if (best !== null) return { x: best.x, y: best.y }
     }
-    return { x: layout.x, y: layout.y }
+    return null
   }
 
   private complete(): void {
@@ -683,6 +697,7 @@ export class GuideView extends Component {
   }
 
   private clearLayer(): void {
+    this.onCityGuideVisibility?.(false)
     this.releaseBlockers()
     if (this.bubble !== null) {
       this.bubble.destroy()

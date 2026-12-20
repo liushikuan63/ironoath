@@ -87,8 +87,9 @@ test('默认主城的展示锚是王庭地面基座，不能继续命中旧背�
   assert.equal(keep.district, 'crown')
   assert.ok(keep.x / SCENE_VIEW_WIDTH >= 0.45 && keep.x / SCENE_VIEW_WIDTH <= 0.55,
     '主堡基座应接在舞台的王庭主轴')
-  assert.ok(keep.y / SCENE_VIEW_HEIGHT >= 0.35 && keep.y / SCENE_VIEW_HEIGHT <= 0.45,
-    '主堡应落在王庭空基座，旧塔楼热区会把真实 Sprite 顶出画面')
+  // 1536×1024 的 city-base-v2 登记到 1000×625 时，上下各裁去 32 个原图像素。
+  const sourceY = (keep.y / SCENE_VIEW_HEIGHT) * 960 + 32
+  assert.ok(sourceY >= 285 && sourceY <= 350, '主堡底边应接到石台前沿，不能落到下方草地')
 })
 
 test('网格边长只由服务端下发，客户端不再各写一份（脱节必须在这里红）', () => {

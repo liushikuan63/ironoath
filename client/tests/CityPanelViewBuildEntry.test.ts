@@ -222,7 +222,12 @@ function setup(height = 443.6018957345971, themed = true, transformSource?: (sou
   city.resp = response(); city.panel = buildCityPanel(city.resp, 0, 1000); city.selectedId = 'bld_main_city'; city.viewAdjusted = true
   // Asset painting is outside this event regression; real render/grid/selection are still invoked.
   city.paintTile = () => {}; city.syncPreviews = () => {}; city.layoutNameplates = () => {}
-  city.gridTiles = anchors.projectSceneLayout(960, height, 0).plates.map(plate => { const node = new Node('Grid-' + (plate.gridY * 6 + plate.gridX)), icon = new Node('BuildingIcon'); icon.addComponent(UITransform).setContentSize(new Size(48, 48)); return { node, icon, plate } })
+  city.gridTiles = anchors.projectSceneLayout(960, height, 0).plates.map(plate => {
+    const node = new Node('Grid-' + (plate.gridY * 6 + plate.gridX))
+    const icon = new Node('BuildingIcon')
+    icon.addComponent(UITransform).setContentSize(new Size(48, 48))
+    return { node, icon, plate, labelAnchor: new Node('LabelAnchor') }
+  })
   city.buildGrid = () => {}
   city.buildPicker = new Picker(); city.buildCard(); city.render()
   return { city, commands, view, buildingSize: sceneExports.buildingIconSize as (id: string, width: number, height: number) => number }
@@ -260,10 +265,10 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
     const graphics = node.addComponent(Graphics)
     const icon = new Node('BuildingIcon'); icon.addComponent(UITransform).setContentSize(new Size(48, 48))
     const labelAnchor = new Node('LabelAnchor')
+    const hit = labelAnchor.addComponent(UITransform)
+    hit.setContentSize(96, 22); hit.setAnchorPoint(.5, .5 + 16 / 22)
     if (productionHierarchy) {
       node.addChild(icon); parent!.addChild(labelAnchor)
-      const hit = labelAnchor.addComponent(UITransform)
-      hit.setContentSize(96, 22); hit.setAnchorPoint(.5, .5 + 16 / 22)
     }
     labelAnchor.setPosition(new Vec3(plate.x, plate.y, 0))
     const captionScale = sceneExports.nameplateBaseScale as number
@@ -275,9 +280,10 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
     nameplate.addComponent(UITransform).setContentSize(new Size(96, 22))
     const levelLabel = new Node('LevelLabel').addComponent(Label), nameLabel = new Node('NameLabel').addComponent(Label)
     labelAnchor.addChild(levelLabel.node); labelAnchor.addChild(nameLabel.node)
-    levelLabel.node.setPosition(new Vec3(28, -16, 0)); nameLabel.node.setPosition(new Vec3(-16, -16, 0))
-    levelLabel.node.addComponent(UITransform).setContentSize(new Size(28, 27))
-    nameLabel.node.addComponent(UITransform).setContentSize(new Size(54, 27))
+    levelLabel.fontSize = 12; nameLabel.fontSize = 14
+    levelLabel.node.setPosition(new Vec3(30, -16, 0)); nameLabel.node.setPosition(new Vec3(-17, -16, 0))
+    levelLabel.node.addComponent(UITransform).setContentSize(new Size(30, 27))
+    nameLabel.node.addComponent(UITransform).setContentSize(new Size(57, 27))
     return { node, icon, plate, graphics, labelAnchor, nameplate, nameplateGraphics, levelLabel, nameLabel }
   })
   if (reference) {
@@ -339,10 +345,16 @@ test('#2774 native topmost routing must preserve the north-edge base center unde
   city.panel = buildCityPanel(resp, 0, 1000)
   city.render()
   const edge = city.gridTiles.find(tile => tile.plate.gridX === 0 && tile.plate.gridY === 3)!
-  const point = edge.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(0, 0, 0))
   const tech = city.node.children.flatMap(parent => parent.children).find(node => node.name === 'TechOpenButton')
   assert.ok(tech, 'production hierarchy must expose the research control')
   const techBox = worldBounds(tech)
+  const workshop = worldBounds(edge.icon)
+  assert.ok(workshop.left >= techBox.right + 4 || workshop.bottom >= techBox.top + 4,
+    '默认镜头下工坊应与研究按钮相隔至少 4px ' + JSON.stringify({ workshop, techBox }))
+  city.zoomTo(1.8)
+  city.setFocus(edge.plate.x - (techBox.right - 20) / city.zoom,
+    edge.plate.y - (techBox.top + techBox.bottom) / (2 * city.zoom))
+  const point = edge.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(0, 0, 0))
   assert.ok(point.x >= techBox.left && point.x <= techBox.right && point.y >= techBox.bottom && point.y <= techBox.top,
     `the native edge sample must reproduce the HUD overlap: ${JSON.stringify({ point, techBox })}`)
   let opened = false
@@ -434,15 +446,32 @@ test('#2725生产接线在同尺寸相机改变后重新签名，四角转Guide-
   city.viewAdjusted = false; city.render()
   const guide = wireCityGuide(city, view), beforeKey = guide.layoutKey
   const initial = worldBounds(guide.bubble)
-  const defaultLayout = city.defaultGuideLayout()
-  assert.equal(guide.bubble.position.x, defaultLayout.x); assert.equal(guide.bubble.position.y, defaultLayout.y)
+  const assertWidths = (width: number, inner: number, button: number): void => {
+    const row = guide.bubble.getChildByName('GuideButtons')!
+    assert.equal(guide.bubble.getComponent(UITransform)!.width, width)
+    assert.equal(guide.bubble.getChildByName('GuideBubblePlate')!.getComponent(UITransform)!.width, width)
+    assert.equal(guide.bubble.getChildByName('GuideStepText')!.getComponent(UITransform)!.width, inner)
+    assert.equal(row.getComponent(UITransform)!.width, inner)
+    for (const name of ['GuideNext', 'GuideSkip']) {
+      const target = row.getChildByName(name)!
+      assert.equal(target.getComponent(UITransform)!.width, button)
+      assert.equal(target.getChildByName('caption')!.getComponent(UITransform)!.width, button - 12)
+    }
+  }
+  assertWidths(420, 388, 150)
+  assertGuideClear(guide, city.guideObstacleNodes(), 'initial fixed HUD')
   const tile = city.gridTiles.find(tile => tile.plate.gridX === 3 && tile.plate.gridY === 3)!
-  city.zoomTo(2.4); city.setFocus(-150, 0)
+  city.zoomTo(2.4)
+  const icon = worldBounds(tile.icon)
+  // 主堡从气泡中心向左 100px，右侧仍被遮住，左侧只够放紧凑气泡。
+  city.setFocus(city.focusX + ((icon.left + icon.right - initial.left - initial.right) / 2 + 100) / city.zoom,
+    city.focusY + (icon.bottom + icon.top - initial.bottom - initial.top) / (2 * city.zoom))
   assert.ok(overlaps(initial, worldBounds(tile.icon)), 'camera must move the main icon into the old Guide slot')
   const camera = [city.zoom, city.focusX, city.focusY, city.stage.position.x, city.stage.position.y]
   guide.update()
   assert.notEqual(guide.layoutKey, beforeKey, 'obstacle geometry must participate in the signature at the same viewport')
   assertGuideClear(guide, city.guideObstacleNodes(), 'same-size lens change')
+  assertWidths(324, 300, 144)
   assert.deepEqual([city.zoom, city.focusX, city.focusY, city.stage.position.x, city.stage.position.y], camera)
   guide.node.setPosition(new Vec3(17, -9)); guide.node.setScale(new Vec3(.9, 1.1)); guide.node.angle = 6
   const guideUi = guide.node.getComponent(UITransform)!
@@ -463,21 +492,24 @@ test('#2725生产接线在同尺寸相机改变后重新签名，四角转Guide-
   const stableKey = guide.layoutKey, stable = guide.bubble.position
   guide.update()
   assert.equal(guide.layoutKey, stableKey); assert.equal(guide.bubble.position, stable, 'unchanged geometry must not repaint')
+  city.card.getChildByName('ReturnMainCityButton')!.emit('touch-start', { propagationStopped: false })
+  guide.update()
+  assertWidths(420, 388, 150)
+  assertGuideClear(guide, city.guideObstacleNodes(), 'home lens')
   guide.onDestroy()
 })
 
-test('#2725生产障碍含R8非空资源不足/Overflow/选中说明和活动动作，直开600保原位12px', () => {
+test('#2725生产障碍含R8非空资源不足/Overflow/选中说明和活动动作，直开600净空至少12px', () => {
   for (const [height, safe] of [[360, hud320Insets[1]!], [600, hud320Insets[0]!]] as const) {
     const view = { getVisibleSize: () => ({ width: 960, height }) }
     const city = setupPainter(height, undefined, safe, true, view, true) as PainterCity & TerrainCity
     city.resp = response(); city.panel = { ...buildCityPanel(city.resp, 0, 1000), resourceLines: sevenResourceLines() }
     city.selectedId = 'bld_main_city'; city.viewAdjusted = false; city.render()
-    const guide = wireCityGuide(city, view), initial = guide.bubble.position
+    const guide = wireCityGuide(city, view)
     if (height === 600) {
-      const expected = city.defaultGuideLayout()
-      assert.equal(initial.x, expected.x); assert.equal(initial.y, expected.y, 'direct600 clear slot must remain exact')
       const tile = city.gridTiles.find(tile => tile.plate.gridX === 3 && tile.plate.gridY === 3)!
-      assert.ok(Math.abs(boxGap(worldBounds(guide.bubble), worldBounds(tile.icon)) - 12) < 1e-7)
+      assertGuideClear(guide, city.guideObstacleNodes(), 'direct600 fixed HUD')
+      assert.ok(boxGap(worldBounds(guide.bubble), worldBounds(tile.icon)) >= 12 - 1e-7)
     }
     const message = city.card.getChildByName('Message')!, overflow = city.card.getChildByName('ResourceOverflow')!
     assert.equal(city.guideObstacleNodes().includes(message), false, 'empty Message does not reserve space')
@@ -506,22 +538,17 @@ test('#2725生产障碍含R8非空资源不足/Overflow/选中说明和活动动
 
 test('生产setup到cover格位和render默认主堡须与实际Guide保持12px净区', () => {
   for (const height of [360, 600, 640, 960]) {
-    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true) as unknown as PainterCity & TerrainCity
-    city.resp = response(); city.panel = buildCityPanel(city.resp, 0, 1000)
-    city.viewAdjusted = false; city.render()
+    const view = { getVisibleSize: () => ({ width: 960, height }) }
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      view, true, true, true) as PainterCity & TerrainCity
+    city.attach(response(), 0)
     assert.equal(city.sceneLayout.scale, Math.max(960 / 1000, height / 625))
     const tile = city.gridTiles.find(tile => tile.plate.gridX === 3 && tile.plate.gridY === 3)!
-    const size = tile.icon.getComponent(UITransform)!.height, ratio = buildingArtFootRatio('main_city')
-    const footX = tile.plate.x * city.zoom + city.stage.position.x
-    const footY = tile.plate.y * city.zoom + city.stage.position.y
-    const guide = city.defaultGuideLayout()
-    const gap = Math.max(guide.x - guide.width / 2 - (footX + size * city.zoom / 2),
-      footX - size * city.zoom / 2 - (guide.x + guide.width / 2),
-      guide.y - guide.height / 2 - (footY + size * (1 - ratio) * city.zoom),
-      footY - size * ratio * city.zoom - (guide.y + guide.height / 2))
-    console.log(JSON.stringify({ scope: 'production cover setup/render headless fixture', height,
-      size, footX, footY, stage: city.stage.position, guide, gap }))
-    assert.ok(gap >= 12 - 1e-7, `生产cover默认主堡在${height}高被Guide覆盖，gap=${gap}`)
+    const guide = wireCityGuide(city, view)
+    const gap = boxGap(worldBounds(guide.bubble), worldBounds(tile.icon))
+    assert.ok(gap >= 12 - 1e-7, '生产cover默认主堡与引导框间距不足 height=' + height + ', gap=' + gap)
+    assertGuideClear(guide, city.guideObstacleNodes(), 'cover ' + height)
+    guide.onDestroy()
   }
 })
 
@@ -624,10 +651,16 @@ test('320高R8拖动后保留可读资源溢出提示及已亮起的详情动作
   const oldOverflowSlot = own(overflow)
   const tile = city.gridTiles.find(tile => tile.plate.gridX === 3 && tile.plate.gridY === 3)!
   city.card.getChildByName('ZoomInButton')!.emit('touch-start')
-  const deltaY = -15.24 - city.stage.position.y
+  // 从当前投影移到原提示框，地形重新登记后仍须真实触发避让。
+  const before = projectedMainNameplate(city, tile)
+  assert.equal(overlaps(oldOverflowSlot, before), false)
+  const x = (oldOverflowSlot.left + oldOverflowSlot.right - before.left - before.right) / 2
+  const y = (oldOverflowSlot.bottom + oldOverflowSlot.top - before.bottom - before.top) / 2
+  const start = { ...city.stage.position }
   city.stage.emit('touch-start', { getAllTouches: () => [], getUILocation: () => ({ x: 0, y: 0 }) })
-  city.stage.emit('touch-move', { getAllTouches: () => [], getUILocation: () => ({ x: 0, y: deltaY }) })
-  assert.ok(Math.abs(city.stage.position.y + 15.24) < 1e-7)
+  city.stage.emit('touch-move', { getAllTouches: () => [], getUILocation: () => ({ x, y }) })
+  assert.ok(Math.abs(city.stage.position.x - start.x - x) < 1e-7)
+  assert.ok(Math.abs(city.stage.position.y - start.y - y) < 1e-7)
   assert.ok(overlaps(oldOverflowSlot, projectedMainNameplate(city, tile)), 'drag must cross the former overflow slot')
 
   const checkFeedback = () => {
@@ -661,7 +694,8 @@ test('320高R8拖动后保留可读资源溢出提示及已亮起的详情动作
     assert.ok(city.selectionBar.getChildByName(name)!.active, name)
   }
   checkFeedback()
-  assert.ok(Math.abs(city.stage.position.y + 15.24) < 1e-7)
+  assert.ok(Math.abs(city.stage.position.x - start.x - x) < 1e-7)
+  assert.ok(Math.abs(city.stage.position.y - start.y - y) < 1e-7)
   for (const node of [message, overflow, city.selectedTitle.node, city.selectedStatus.node]) {
     assert.ok(node.getComponent(UITransform)!.height >= node.getComponent(Label)!.lineHeight + 1, node.name)
   }
@@ -734,11 +768,11 @@ test('#2726 reference生产地块p55的完整脚印落在东南草地，建造�
 })
 
 test('#2727 reference生产地块p45的完整脚印避开东侧斜路与岩树带，保留服务器格位', () => {
-  // Source bounds reviewed in tmp/terrain2727/p45-760-350-candidate.png against this frozen image.
+  // A16 东营改落在斜路南侧草地，按冻结底图像素核验整块基座。
   const image = readFileSync(path.join(repo, 'client/assets/resources/ui/generated/city/city-base-v2.png'))
   assert.equal(createHash('sha256').update(image).digest('hex'),
     '2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf')
-  const clearing = { left: 1110, right: 1225, top: 522, bottom: 598 }
+  const clearing = { left: 940, right: 1031, top: 738, bottom: 788 }
   for (const height of [600, 360]) {
     const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
       { getVisibleSize: () => ({ width: 960, height }) }, true, true) as PainterCity & TerrainCity
@@ -799,7 +833,7 @@ test('#2728 reference生产地块p05的完整脚印离开东北岩树，建造�
     assert.equal(tile.node.parent!.parent, city.stage, 'must execute the production buildGrid hierarchy')
     const slot = anchors.sceneAnchorAt(5, 0)!
     assert.deepEqual([slot.anchorId, slot.district, slot.footprintWidth, slot.footprintDepth, slot.road],
-      ['p05', 'suburb', 56, 28, '东北林缘'])
+      ['p05', 'suburb', 56, 28, '东南林缘'])
     action(city, 'DetailBuildButton').emit('touch-start')
     tile.node.emit('touch-start')
     const sent: unknown[] = []
@@ -840,12 +874,11 @@ test('#2728 reference生产地块p05的完整脚印离开东北岩树，建造�
 })
 
 test('#2730 reference生产地块p25完整脚印避开东坡灌木，建造与选择保持服务器格位和玩家镜头', () => {
-  // Source grass contract, not candidate04's offline gate: source pixels x1238..1345/y540..598.
-  // Reviewed in tmp/terrain2730/p25-grass-contract-scale4.png against the frozen production image.
+  // A16 东坡矿口在岔道上方，以下为冻结底图上的草地边界。
   const image = readFileSync(path.join(repo, 'client/assets/resources/ui/generated/city/city-base-v2.png'))
   assert.equal(createHash('sha256').update(image).digest('hex'),
     '2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf')
-  const clearing = { left: 1238, right: 1345, top: 540, bottom: 598 }
+  const clearing = { left: 1166, right: 1262, top: 546, bottom: 596 }
   for (const height of [600, 360]) {
     const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
       { getVisibleSize: () => ({ width: 960, height }) }, true, true) as PainterCity & TerrainCity
@@ -919,7 +952,7 @@ test('#2731 reference生产地块p03完整脚印离开东北斜路，建造与�
     assert.equal(tile.node.parent!.parent, city.stage, 'must execute the production buildGrid hierarchy')
     const slot = anchors.sceneAnchorAt(3, 0)!
     assert.deepEqual([slot.anchorId, slot.district, slot.footprintWidth, slot.footprintDepth, slot.road],
-      ['p03', 'suburb', 56, 28, '东北农田'])
+      ['p03', 'suburb', 56, 28, '东南农田'])
     for (const zoom of [1, 1.5, 2.4]) {
       city.zoomTo(zoom)
       city.setFocus(tile.plate.x, tile.plate.y)
@@ -966,12 +999,11 @@ test('#2731 reference生产地块p03完整脚印离开东北斜路，建造与�
 })
 
 test('#2733 reference生产地块p02完整脚印避开北坡小径与植被，保留格位和玩家镜头', () => {
-  // Source pixels x536..632/y465..516 are the grass below the north-slope path.
-  // Review: tmp/terrain2733/p02-final-grass-scale5.png; unrelated p03 RED remains in red01.
+  // A16 北坡田埂位于小径上方，保留旧石路样本作反例。
   const image = readFileSync(path.join(repo, 'client/assets/resources/ui/generated/city/city-base-v2.png'))
   assert.equal(createHash('sha256').update(image).digest('hex'),
     '2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf')
-  const clearing = { left: 536, right: 632, top: 465, bottom: 516 }
+  const clearing = { left: 359, right: 452, top: 395, bottom: 443 }
   const pathSurface = { left: 498, right: 510, top: 398, bottom: 410 }
   for (const height of [600, 360]) {
     const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
@@ -1130,12 +1162,12 @@ test('#2736 p15完整生产脚印落在内侧草地，保留其它格位、建�
 })
 
 test('#2737 p20完整生产脚印避开西侧树冠和小径，建造与选择保持格位和玩家镜头', () => {
-  // Source pixels reviewed in tmp/terrain2737/p20-grass-y420-scale5.png.
+  // A16 西营落在台地西侧，南面紧邻通往王庭的斜径。
   // The old foundation is on trees/path; test the full production plate, not its center or hit box.
   const image = readFileSync(path.join(repo, 'client/assets/resources/ui/generated/city/city-base-v2.png'))
   assert.equal(createHash('sha256').update(image).digest('hex'),
     '2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf')
-  const clearing = { left: 410, right: 512, top: 650, bottom: 702 }
+  const clearing = { left: 522, right: 621, top: 363, bottom: 414 }
   for (const height of [600, 360]) {
     const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
       { getVisibleSize: () => ({ width: 960, height }) }, true, true) as PainterCity & TerrainCity
@@ -1191,12 +1223,12 @@ test('#2737 p20完整生产脚印避开西侧树冠和小径，建造与选择�
 })
 
 test('#2738 p52完整生产脚印避开前景树冠，建造与选择保持服务器格位和玩家镜头', () => {
-  // Source pixels reviewed in tmp/terrain2738/p52-365-422-proposal-scale5.png.
+  // A16 门西营道在西墙上方，左侧避开树冠，南侧避开岩沿。
   // The old foundation is on foreground tree crowns; test the full production plate, not its center or hit box.
   const image = readFileSync(path.join(repo, 'client/assets/resources/ui/generated/city/city-base-v2.png'))
   assert.equal(createHash('sha256').update(image).digest('hex'),
     '2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf')
-  const clearing = { left: 515, right: 607, top: 655, bottom: 706 }
+  const clearing = { left: 282, right: 369, top: 654, bottom: 701 }
   for (const height of [600, 360]) {
     const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
       { getVisibleSize: () => ({ width: 960, height }) }, true, true) as PainterCity & TerrainCity
@@ -1204,7 +1236,7 @@ test('#2738 p52完整生产脚印避开前景树冠，建造与选择保持服�
     const reference = city.stage.getChildByName('CityReferenceScene')!.getComponent(UITransform)!
     const slot = anchors.sceneAnchorAt(2, 5)!
     assert.deepEqual([slot.anchorId, slot.district, slot.footprintWidth, slot.footprintDepth, slot.road],
-      ['p52', 'military', 54, 28, '门东营道'])
+      ['p52', 'military', 54, 28, '门西营道'])
     assert.equal(tile.node.parent!.name, 'CityGrid')
     assert.equal(tile.node.parent!.parent, city.stage, 'must execute production buildGrid under the real stage')
     for (const zoom of [1, 1.5, 2.4]) {
@@ -1252,12 +1284,12 @@ test('#2738 p52完整生产脚印避开前景树冠，建造与选择保持服�
 })
 
 test('#2740 p13完整生产脚印离开岩树，保留服务器格位和玩家镜头', () => {
-  // Source pixels reviewed in tmp/terrain2740/p13-820-470-contract-1212-730-1307-779-scale5.png.
+  // A16 王庭东侧草地，原图坐标独立于生产投影。
   // The old foundation is on rocks and tree roots; test the full production plate, not its center or hit box.
   const image = readFileSync(path.join(repo, 'client/assets/resources/ui/generated/city/city-base-v2.png'))
   assert.equal(createHash('sha256').update(image).digest('hex'),
     '2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf')
-  const clearing = { left: 1212, right: 1307, top: 730, bottom: 779 }
+  const clearing = { left: 1150, right: 1250, top: 411, bottom: 464 }
   for (const height of [600, 360]) {
     const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
       { getVisibleSize: () => ({ width: 960, height }) }, true, true) as PainterCity & TerrainCity
@@ -1882,19 +1914,23 @@ function fifteenBuildings(): CityListResp {
   })) }
 }
 
-function assertNameplateLayout(city: PainterCity): void {
-  const zoom = 1.5, stageX = -city.focusX * zoom, stageY = -city.focusY * zoom
+function assertNameplateLayout(city: PainterCity & TerrainCity): void {
+  const zoom = city.stage.scale.x, stageX = city.stage.position.x, stageY = city.stage.position.y
   const screen = (tile: PainterTile, original = false): ReturnType<typeof own> => {
     const position = original ? tile.plate : tile.labelAnchor.position
     const scale = tile.labelAnchor.scale.x
-    return { left: (position.x - 56 * scale) * zoom + stageX, right: (position.x + 48 * scale) * zoom + stageX,
+    const halfWidth = tile.nameplate.getComponent(UITransform)!.width / 2
+    return { left: (position.x - (halfWidth + 8) * scale) * zoom + stageX, right: (position.x + halfWidth * scale) * zoom + stageX,
       bottom: (position.y - 31 * scale) * zoom + stageY, top: (position.y - 2.5 * scale) * zoom + stageY }
   }
+  const expanded = city.selectionBar.getChildByName('SelectionBarBackground')!.active
+  const bar = own(city.selectionBar)
   const viewport = { left: -480 + 4, right: 480 - 4,
-    bottom: own(city.selectionBar).top + 4,
+    bottom: (expanded ? bar.top : bar.bottom) + 4,
     top: city.contentHeight / 2 - city.safeInsets.top }
   const hud = ['ResourcePlate', 'Header', 'Queue', 'ResourceToggleButton', 'ReturnMainCityButton',
-    'CollectAllButton', 'TechOpenButton', 'SelectionBar'].map(name => own(city.node.getChildByName(name)!))
+    'CollectAllButton', 'TechOpenButton'].map(name => own(city.card.getChildByName(name)!))
+  if (expanded) hud.push(bar)
   const area = (box: ReturnType<typeof own>): number => Math.max(0, Math.min(box.right, viewport.right) - Math.max(box.left, viewport.left))
     * Math.max(0, Math.min(box.top, viewport.top) - Math.max(box.bottom, viewport.bottom))
   const active = city.gridTiles.filter(tile => tile.labelAnchor.active)
@@ -1915,14 +1951,336 @@ function assertNameplateLayout(city: PainterCity): void {
   }
 }
 
+// 原图路段内插取样，验证实际绘制出的牌面，包含高于屋顶的资源楼铭牌。
+function checkPlaqueRoads(city: PainterCity & TerrainCity): void {
+  const samples = [
+    [880, 342, 916, 391, 32], [796, 607, 799, 644, 32], [696, 702, 542, 770, 32],
+    [348, 337, 429, 354, 7], [484, 382, 531, 429, 7], [254, 511, 354, 473, 7],
+    [880, 640, 1038, 679, 7], [1131, 685, 1233, 715, 7], [1233, 715, 1390, 759, 7],
+    [984, 454, 1130, 469, 7], [1130, 469, 1323, 501, 7],
+  ] as const
+  const origin = city.stage.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(0, 0, 0))
+  const scale = city.sceneLayout.scale * city.stage.scale.x / 1.536
+  const blocked = city.gridTiles.filter(tile => {
+    if (!tile.nameplate.activeInHierarchy) return false
+    const plaque = worldBounds(tile.nameplate)
+    return samples.some(([x0, y0, x1, y1, halfWidth]) => {
+      const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0))
+      for (let i = 0; i <= steps; i++) {
+        const x = origin.x + (x0 - 768 + (x1 - x0) * i / steps) * scale
+        const y = origin.y + (512 - y0 - (y1 - y0) * i / steps) * scale
+        const dx = Math.max(0, plaque.left - x, x - plaque.right)
+        const dy = Math.max(0, plaque.bottom - y, y - plaque.top)
+        if (Math.hypot(dx, dy) < halfWidth * scale) return true
+      }
+      return false
+    })
+  })
+  assert.equal(blocked.length, 0, '铭牌占路 ' + blocked.map(tile => tile.nameLabel.string).join('、'))
+}
+
+function assertCityControlsClear(city: PainterCity): void {
+  const controls = ['CollectAllButton', 'TechOpenButton', 'ResourcePlate', 'ResourcePlateRight',
+    'ResourceToggleButton', 'ReturnMainCityButton', 'ZoomInButton', 'ZoomOutButton']
+  const blocked: string[] = []
+  for (const name of controls) {
+    const button = city.card.getChildByName(name)
+    if (!button?.activeInHierarchy) continue
+    const box = worldBounds(button)
+    for (const tile of city.gridTiles) {
+      if (!tile.icon.activeInHierarchy) continue
+      if (overlaps(box, worldBounds(tile.icon))) blocked.push(name + ' 遮挡' + tile.nameLabel.string)
+      if (tile.nameplate.activeInHierarchy && overlaps(box, worldBounds(tile.nameplate))) {
+        blocked.push(name + ' 遮挡' + tile.nameLabel.string + '铭牌')
+      }
+    }
+  }
+  assert.deepEqual(blocked, [], '默认镜头 ' + city.contentHeight + ' 高 ' + blocked.join('、'))
+}
+
+// 对照真实北侧、混合存档，坐标按服务端 gridX、gridY 顺序登记。
+for (const height of [360, 540, 600]) for (const { layout, cells, targets } of [
+  { layout: '北侧', cells: ['33','20','40','21','01','02','41','22','42','23','03','43','04','24','00'],
+    targets: ['马厩', '铁矿场', '采石场'] },
+  { layout: '混合', cells: ['33','30','50','05','44','45','25','11','31','32','12','13','43','24','10'],
+    targets: ['铁矿场', '马厩', '箭场', '攻城工坊', '医院', '仓库'] },
+]) {
+  test('A16 ' + layout + '铭牌紧邻自家基座并留出楼体 ' + height, () => {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
+    const resp = fifteenBuildings()
+    const buildings = resp.buildings.map((row, i) => ({ ...row,
+      gridX: Number(cells[i]![0]), gridY: Number(cells[i]![1]) }))
+    city.attach({ ...resp, buildings, buildOptions: [] }, 0)
+    const occupied = city.gridTiles.filter(tile => tile.icon.active && tile.labelAnchor.active)
+    assert.equal(occupied.length, 15)
+    assertCityControlsClear(city)
+    checkPlaqueRoads(city)
+    for (const name of targets) {
+      const tile = occupied.find(candidate => candidate.nameLabel.string === name)!
+      const plaque = worldBounds(tile.nameplate)
+      const foot = tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(0, 0, 0))
+      const width = plaque.right - plaque.left, line = plaque.top - plaque.bottom
+      const centered = Math.abs((plaque.left + plaque.right) / 2 - foot.x) < width / 3
+      const byFoot = plaque.top <= foot.y && foot.y - plaque.top <= line
+      const icon = worldBounds(tile.icon)
+      // 按各母版不透明像素的首行核对实际屋顶，透明留白不能当作建筑。
+      const topRows: Record<string, number> = { 仓库: 41, 铁矿场: 45, 采石场: 70 }
+      const topRow = topRows[name]
+      const roofGap = plaque.bottom - (icon.top - (icon.top - icon.bottom) * (topRow ?? 0) / 256)
+      const byRoof = topRow !== undefined && roofGap >= 0 && roofGap <= line
+      assert.ok(centered && (byFoot || byRoof), name + '铭牌偏离本楼 ' + JSON.stringify({ foot, plaque }))
+      for (const other of occupied) {
+        if (tile === other) continue
+        const icon = worldBounds(other.icon)
+        const inset = (icon.right - icon.left) / 5
+        assert.equal(overlaps(plaque, { left: icon.left + inset, right: icon.right - inset,
+          bottom: icon.bottom + inset, top: icon.top - inset }), false, name + '铭牌遮挡' + other.nameLabel.string)
+      }
+    }
+  })
+}
+
+for (const height of [360, 540, 600]) {
+  test('A16 门东伐木场让开入城弯道并在选中后露出楼体 ' + height, () => {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
+    const resp = fifteenBuildings()
+    const cells = ['33', '35', '15', '34', '54', '53', '14', '13', '52', '12', '32', '51', '31', '11', '55']
+    const buildings = resp.buildings.map((row, i) => ({ ...row,
+      gridX: Number(cells[i]![0]), gridY: Number(cells[i]![1]) }))
+    city.attach({ ...resp, buildings, buildOptions: [] }, 0)
+    assertCityControlsClear(city)
+    checkPlaqueRoads(city)
+    const lumber = city.gridTiles.find(tile => tile.nameLabel.string === '伐木场')!
+    const plaque = worldBounds(lumber.nameplate)
+    const origin = city.stage.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(0, 0, 0))
+    // city-base-v2 原图在门东第一道弯处的中心线与石路半宽。
+    const scale = city.sceneLayout.scale * city.stage.scale.x / 1.536
+    for (const [x, y] of [[799, 644], [778, 667], [696, 702]] as const) {
+      const roadX = origin.x + (x - 768) * scale, roadY = origin.y + (512 - y) * scale
+      const dx = Math.max(0, plaque.left - roadX, roadX - plaque.right)
+      const dy = Math.max(0, plaque.bottom - roadY, roadY - plaque.top)
+      assert.ok(Math.hypot(dx, dy) >= 32 * scale, '铭牌占用通路 ' + JSON.stringify({ plaque, roadX, roadY }))
+    }
+    lumber.labelAnchor.emit('touch-start')
+    assert.equal(city.selectedId, 'fixture_lumber_camp')
+    const foot = lumber.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(0, 0, 0))
+    assert.ok(foot.y >= worldBounds(city.selectionBar).top + 4, '详情栏挡住了选中建筑的基座 ' + foot.y)
+    const selectedY = city.stage.position.y
+    const main = city.gridTiles.find(tile => tile.nameLabel.string === '主城')!
+    main.labelAnchor.emit('touch-start')
+    assert.equal(city.stage.position.y, origin.y, '切回主堡后应恢复原总览')
+    lumber.labelAnchor.emit('touch-start')
+    assert.equal(city.stage.position.y, selectedY, '重复点选应恢复同一构图')
+    const touch = (y: number) => ({ getAllTouches: () => [], getUILocation: () => ({ x: 480, y }) })
+    city.stage.emit('touch-start', touch(128))
+    city.stage.emit('touch-move', touch(124))
+    assert.ok(Math.abs(city.stage.position.y - selectedY + 4) < 1e-6,
+      '首次拖动 4px 不应跳回旧焦点 ' + JSON.stringify({ selectedY, actual: city.stage.position.y }))
+  })
+}
+
+test('A16 总览两翼连续铺到屏幕边缘，主图单独承担拖动和地块投影', () => {
+  for (const height of [360, 600]) {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
+    city.attach(response(), 0)
+    const scene = worldBounds(city.stage.getChildByName('CityReferenceScene')!)
+    const west = city.stage.getChildByName('CityLandscapeWest')
+    const east = city.stage.getChildByName('CityLandscapeEast')
+    assert.ok(west && east, '总览两侧缺少地形')
+    assert.ok(worldBounds(west).right >= scene.left && worldBounds(east).left <= scene.right)
+    assert.ok(worldBounds(west).left <= -480 && worldBounds(east).right >= 480)
+    assert.equal(city.stage.getComponent(UITransform)!.width, city.terrainWidth)
+    assert.equal(city.gridTiles.length, 36)
+  }
+})
+
+test('A16 总览铭牌为建筑名称和等级分别保留可读行高', () => {
+  const city = setupPainter(360, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    { getVisibleSize: () => ({ width: 960, height: 360 }) }, true, true, true) as PainterCity & TerrainCity
+  city.attach(fifteenBuildings(), 0)
+  const workshop = city.gridTiles.find(tile => tile.nameLabel.string === '攻城工坊')!
+  const gate = city.gridTiles.find(tile => tile.nameLabel.string === '城墙')!
+  const wide = workshop.nameplate.getComponent(UITransform)!.width
+  assert.ok(gate.nameplate.getComponent(UITransform)!.width < wide, '两字楼名应让出两侧空白')
+  for (const tile of [gate, workshop]) {
+    const hit = worldBounds(tile.labelAnchor)
+    const plate = worldBounds(tile.nameplate)
+    for (const edge of ['left', 'right', 'top', 'bottom'] as const) {
+      assert.ok(Math.abs(plate[edge] - hit[edge]) < 1e-6, '点击范围必须与牌面一致')
+    }
+    const name = worldBounds(tile.nameLabel.node)
+    const level = worldBounds(tile.levelLabel.node)
+    assert.ok(plate.left <= name.left && name.right < level.left && level.right <= plate.right,
+      '名称和等级各自保留牌内空间')
+  }
+  const scale = workshop.labelAnchor.scale.x * city.stage.scale.x
+  assert.ok(workshop.nameLabel.fontSize * scale >= 7, '四字楼名在矮屏下过小')
+  assert.ok(workshop.levelLabel.fontSize * scale >= 6, '等级在矮屏下过小')
+  for (const label of [workshop.nameLabel, workshop.levelLabel]) {
+    const box = label.node.getComponent(UITransform)!
+    assert.ok(box.height >= label.lineHeight)
+    assert.ok(box.width >= label.string.length * label.fontSize)
+  }
+})
+
+test('A16 偏移铭牌按本楼选中，同格换楼和清空后不保留旧处理器', () => {
+  const height = 600
+  const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
+  const resp = response()
+  const keep = resp.buildings[0]!
+  const tile = city.gridTiles.find(item => item.plate.gridX === 2 && item.plate.gridY === 0)!
+  for (const [configId, name] of [['lumber_camp', '伐木场'], ['warehouse', '仓库']] as const) {
+    const row = { ...keep, id: 'fixture_' + configId, configId, name, gridX: 2, gridY: 0 }
+    city.attach({ ...resp, buildings: [keep, row], buildOptions: [] }, 0)
+    assert.equal(city.selectedId, null)
+    const plaque = worldBounds(tile.nameplate)
+    const point = new Vec3((plaque.left + plaque.right) / 2, (plaque.top + plaque.bottom) / 2)
+    const local = tile.node.getComponent(UITransform)!.convertToNodeSpaceAR(point)
+    if (configId === 'lumber_camp') {
+      // p02 两侧都有支路。牌面应贴住楼脚并覆盖本楼中线，不能越过北面的支路。
+      const foot = tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3())
+      assert.ok(plaque.left < foot.x && foot.x < plaque.right)
+      assert.ok(plaque.top <= foot.y && foot.y - plaque.top <= 4 * city.stage.scale.y)
+      checkPlaqueRoads(city)
+      assert.equal(anchors.scenePointInFootprint(local.x, local.y, tile.plate.width, tile.plate.height), false)
+      tile.node.emit('touch-start', { getUILocation: () => point })
+      assert.equal(city.selectedId, null, '地面仍按实际菱形基座命中')
+    }
+    const event = { getUILocation: () => point, propagationStopped: false }
+    tile.labelAnchor.emit('touch-start', event)
+    assert.equal(city.selectedId, row.id, name + '铭牌应选中当前格实例')
+    assert.equal(event.propagationStopped, false, '铭牌应允许向舞台冒泡')
+  }
+  city.attach(resp, 0)
+  assert.equal(tile.labelAnchor.active, false)
+  assert.equal(tile.labelAnchor.hasEventListener('touch-start'), false)
+})
+
+test('A16 空闲建造入口让出西营，两次取消分别恢复空闲和选中布局', () => {
+  for (const height of [360, 540, 600]) {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
+    const resp = fifteenBuildings()
+    const buildings = resp.buildings.filter(row => ['main_city', 'wall', 'barracks'].includes(row.configId))
+      .map(row => row.configId === 'main_city' ? row : { ...row, gridX: 0, gridY: row.configId === 'wall' ? 0 : 2 })
+    city.attach({ ...resp, buildings }, 0)
+    const build = action(city, 'DetailBuildButton')
+    const tech = city.card.getChildByName('TechOpenButton')!
+    const idle = worldBounds(build)
+    assert.ok(idle.top + 4 <= worldBounds(tech).bottom && idle.bottom >= -height / 2 + 76, JSON.stringify({ height, idle }))
+    for (const tile of city.gridTiles.filter(tile => tile.icon.active)) {
+      assert.equal(overlaps(idle, worldBounds(tile.icon)), false, tile.nameLabel.string)
+      assert.equal(overlaps(idle, worldBounds(tile.nameplate)), false, tile.nameLabel.string)
+    }
+    build.emit('touch-start')
+    assert.equal(city.buildMode, true)
+    assert.equal(overlaps(worldBounds(build), worldBounds(city.selectedTitle.node)), false)
+    build.emit('touch-start')
+    assert.equal(city.buildMode, false)
+    assert.deepEqual(worldBounds(build), idle)
+    const wall = city.gridTiles.find(tile => tile.nameLabel.string === '城墙')!
+    wall.node.emit('touch-start')
+    assert.equal(city.selectedId, 'fixture_wall')
+    const selected = worldBounds(build)
+    assert.equal(overlaps(selected, worldBounds(city.selectedTitle.node)), false)
+    assert.equal(overlaps(selected, worldBounds(tech)), false)
+    build.emit('touch-start')
+    build.emit('touch-start')
+    assert.equal(city.selectedId, 'fixture_wall')
+    assert.deepEqual(worldBounds(build), selected)
+  }
+})
+
+for (const height of [360, 540]) test('A16 引导退出恢复资源两翼并保留手动收展 ' + height, () => {
+  const view = { getVisibleSize: () => ({ width: 960, height }) }
+  const city = setupPainter(height, undefined, undefined, true, view, true, true, true) as PainterCity & TerrainCity
+  city.attach(response(), 0)
+  const left = city.card.getChildByName('ResourcePlate')!
+  const right = city.card.getChildByName('ResourcePlateRight')!
+  const toggle = city.card.getChildByName('ResourceToggleButton')!
+  const resources = city.card.children.filter(node => node.name.startsWith('Resource-'))
+  const initial = resources.map(node => worldBounds(node))
+  assert.equal(resources.length, 6)
+  const checkReadings = () => {
+    const boxes = resources.map(node => worldBounds(node))
+    for (const [index, box] of boxes.entries()) {
+      const plate = worldBounds(index < 3 ? left : right)
+      assert.ok(box.left >= plate.left - 1e-7 && box.right <= plate.right + 1e-7
+        && box.bottom >= plate.bottom - 1e-7 && box.top <= plate.top + 1e-7, '读数越出资源板 ' + index)
+      assert.ok(box.right - box.left >= 100 - 1e-7)
+      assert.ok(boxes.slice(0, index).every(other => !overlaps(box, other)))
+    }
+  }
+  checkReadings()
+  for (const expanded of [true, false]) {
+    const guide = wireCityGuide(city, view)
+    guide.update()
+    if (expanded) checkReadings()
+    assertGuideClear(guide, city.guideObstacleNodes(), '城内教学与资源板')
+    for (const node of resources) {
+      assert.equal(node.activeInHierarchy, expanded)
+      if (expanded) assert.equal(overlaps(worldBounds(node), worldBounds(guide.bubble)), false)
+    }
+    guide.onDestroy()
+    assert.equal(right.activeInHierarchy, expanded)
+    assert.deepEqual(resources.map(node => worldBounds(node)), initial)
+    toggle.emit('touch-start')
+  }
+})
+
+test('A16 矮屏展开六资源时，左翼建筑图标与资源板各自可见', () => {
+  const city = setupPainter(360, undefined, undefined, true,
+    { getVisibleSize: () => ({ width: 960, height: 360 }) }, true, true, true) as PainterCity & TerrainCity
+  city.attach(fifteenBuildings(), 0)
+  const plate = city.card.getChildByName('ResourcePlate')!
+  const resources = city.card.children.filter(node => node.name.startsWith('Resource-'))
+  assert.equal(resources.length, 6)
+  for (const [index, node] of resources.entries()) {
+    const box = worldBounds(node)
+    assert.ok(box.right - box.left >= 100)
+    assert.ok(resources.slice(0, index).every(other => !overlaps(box, worldBounds(other))))
+  }
+  const blocked = city.gridTiles.filter(tile => tile.icon.active && overlaps(worldBounds(tile.icon), worldBounds(plate)))
+  assert.equal(blocked.length, 0, blocked.map(tile => tile.nameLabel.string).join('、'))
+  const tech = city.card.getChildByName('TechOpenButton')!
+  assert.equal(overlaps(worldBounds(plate), worldBounds(tech)), false, '研究入口不能压住资源')
+  action(city, 'DetailBuildButton').emit('touch-start')
+  assert.equal(city.buildMode, true)
+  assert.equal(overlaps(worldBounds(plate), worldBounds(city.selectionBar)), false, '建造操作栏不能遮住资源')
+})
+
 test('十五栋真实坐标的默认铭牌避开资源板及相邻文字，移除生产避让会被判红', () => {
-  const prepare = (height: number, transformSource?: (source: string) => string): PainterCity => {
-    const city = setupPainter(height, transformSource)
-    city.resp = fifteenBuildings(); city.panel = buildCityPanel(city.resp, 0, 1000)
-    city.viewAdjusted = false; city.render()
+  const prepare = (height: number, transformSource?: (source: string) => string): PainterCity & TerrainCity => {
+    const city = setupPainter(height, transformSource, undefined, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
+    city.attach(fifteenBuildings(), 0)
     return city
   }
-  for (const height of [443.6018957345971, 540, 600, 640]) assertNameplateLayout(prepare(height))
+  for (const height of [360, 443.6018957345971, 540, 600, 640]) {
+    const city = prepare(height)
+    assert.equal(city.zoom, height <= 360 ? 0.6 : 0.95)
+    const background = city.selectionBar.getChildByName('SelectionBarBackground')!
+    const build = city.selectionBar.getChildByName('DetailBuildButton')!
+    assert.equal(background.active, false, '空闲城景只保留建造入口')
+    assert.equal(build.active, true)
+    assertNameplateLayout(city)
+    build.emit('touch-start')
+    assert.equal(city.buildMode, true)
+    assert.equal(background.active, true)
+    assertNameplateLayout(city)
+    build.emit('touch-start')
+    assert.equal(city.buildMode, false)
+    assert.equal(background.active, false)
+    assertNameplateLayout(city)
+    city.attach({ ...fifteenBuildings(), buildOptions: [] }, 0)
+    assert.equal(background.active, false)
+    assert.equal(build.active, false)
+    assertNameplateLayout(city)
+  }
   const removed = prepare(443.6018957345971, source => replaceExactlyOnce(source,
     'this.layoutNameplates(x, y, stageY)', 'void stageY', 'nameplate collision layout'))
   assert.throws(() => assertNameplateLayout(removed), /overlaps|visible area/,
@@ -1944,8 +2302,12 @@ test('铭牌偏移在拖缩刷新与新增建筑后保持确定，暂停点和�
   assert.equal(city.zoom, 2.4); assert.equal(city.focusX, 35); assert.equal(city.focusY, -25)
   const wall = city.gridTiles.find(tile => tile.nameLabel.string === '城墙')!
   const stable = city.gridTiles.find(tile => tile.nameLabel.string === '马厩')!
-  assert.ok(wall.nameplateGraphics.calls.some(call => call.name === 'circle' && call.args.join(',') === '-53,0,3'))
-  assert.ok(stable.nameplateGraphics.calls.some(call => call.name === 'rect' && call.args.join(',') === '-44,-15,44,2'))
+  const left = -wall.nameplate.getComponent(UITransform)!.width / 2
+  const progressWidth = stable.nameplate.getComponent(UITransform)!.width - 8
+  assert.ok(wall.nameplateGraphics.calls.some(call => call.name === 'circle'
+    && call.args.join(',') === [left - 5, 0, 3].join(',')), '暂停点应在牌左缘外 5px')
+  assert.ok(stable.nameplateGraphics.calls.some(call => call.name === 'rect'
+    && call.args.join(',') === [-progressWidth / 2, -15, progressWidth / 2, 2].join(',')), '50% 进度应止于牌中线')
   assert.ok([wall, stable].every(tile => tile.graphics.calls.every(call => call.name !== 'rect' && call.name !== 'circle')),
     'Status paint must move with the caption instead of staying at the building foot')
   const full = city.panel
@@ -1978,42 +2340,31 @@ test('首次默认Guide真实placeBubble不覆盖完整City Header/Queue及资�
 })
 
 test('HUD重排后的真实default mainCityFraming保铭牌4px净区，各档主堡与Guide二维相隔12px', () => {
-  for (const height of [443.6018957345971, 600, 640]) {
-    const { city, buildingSize } = setup(height), row = city.resp.buildings[0]!, tile = city.gridTiles.find(tile => tile.plate.gridX === row.gridX && tile.plate.gridY === row.gridY)!
-    city.panel = { ...city.panel, resourceLines: Array.from({ length: 6 }, (_, i) => ({ text: 'unit display line ' + i, type: 'WOOD' as const })) }; city.render()
-    city.node.getChildByName('Message')!.getComponent(Label)!.string = 'unit action hint'
-    const zoom = 1.5, framing = city.mainCityFraming(tile.plate.y, buildingSize('main_city', tile.plate.width, height), tile.plate.x), ratio = buildingArtFootRatio('main_city')
-    // Production paintTile first sizes the icon, then renderGrid fits focus with that actual icon height.
-    const focusFraming = city.mainCityFraming(tile.plate.y, framing.size, tile.plate.x)
-    assert.ok(Math.abs(focusFraming.size - framing.size) < 1e-7 && Math.abs(focusFraming.stageY - framing.stageY) < 1e-7,
-      'Real sizing/focus passes must produce the same default geometry')
-    const foot = tile.plate.y * zoom + framing.stageY
-    const castle = { bottom: foot - framing.size * ratio * zoom, top: foot + framing.size * (1 - ratio) * zoom }
-    const caption = { bottom: foot + (-16 - 27 / 2) * zoom, top: foot + (-16 + 27 / 2) * zoom }
-    const lower = own(city.selectionBar).top, upper = own(city.node.getChildByName('Queue')!).bottom
-    assert.ok(Math.min(castle.bottom, caption.bottom) >= lower + 4 - 1e-7)
-    assert.ok(Math.max(castle.top, caption.top) <= upper - 4 + 1e-7)
-    const maxFocus = 960 * (zoom - 1) / (2 * zoom), focus = Math.max(-maxFocus, Math.min(maxFocus, tile.plate.x))
-    const castleRight = tile.plate.x * zoom - focus * zoom + framing.size * zoom / 2
-    const safe = city.safeInsets, bottom = -height / 2 + safe.bottom + 60
-    const bubble = guideBubbleLayout({ x: -480 + safe.left, y: bottom, width: 960 - safe.left - safe.right,
-      height: height / 2 - safe.top - bottom }, 960, height, 'city', { width: 420, height: 150, margin: 24, buttonWidth: 150 })
-    const gap = bubble.x - bubble.width / 2 - castleRight
-    const castleLeft = castleRight - framing.size * zoom
-    const gap2d = Math.max(gap, castleLeft - (bubble.x + bubble.width / 2), bubble.y - bubble.height / 2 - castle.top, castle.bottom - (bubble.y + bubble.height / 2))
-    if (height < 600) assert.ok(gap >= 12, 'Actual short-screen framing must retain the castle/Guide gap')
-    console.log(JSON.stringify({ scope: 'pure production geometry, not native draw', height, framing, nameplateGap: caption.bottom - lower, castleGuideHorizontalGap: gap, castleGuideSeparatingAxisGap: gap2d,
-      castleGuideOwnOverlap: castleRight > bubble.x - bubble.width / 2 && castle.top > bubble.y - bubble.height / 2 && castle.bottom < bubble.y + bubble.height / 2 }))
-    assert.ok(gap2d >= 12 - 1e-7, 'Default castle must leave a 12px gap along a separating axis of the actual Guide rectangle')
-    const bodyBox = { left: castleLeft, right: castleRight, ...castle }, centerX = (castleLeft + castleRight) / 2
-    const captionBox = { left: centerX - 96 * zoom / 2, right: centerX + 96 * zoom / 2, ...caption }
-    const hud = [city.node.getChildByName('ResourcePlate')!, city.node.getChildByName('Header')!, city.node.getChildByName('Queue')!,
-      city.node.getChildByName('Message')!, city.node.getChildByName('CollectAllButton')!, city.node.getChildByName('TechOpenButton')!, action(city, 'DetailBuildButton'),
-      ...city.node.children.filter(node => node.name.startsWith('Resource-') && node.getComponent(Label)?.string !== '')]
-    for (const node of hud) {
-      assert.equal(overlaps(bodyBox, own(node)), false, 'Default main body overlaps ' + node.name)
-      assert.equal(overlaps(captionBox, own(node)), false, 'Default main nameplate overlaps ' + node.name)
+  for (const height of [360, 443.6018957345971, 540, 600, 640]) {
+    const view = { getVisibleSize: () => ({ width: 960, height }) }
+    const city = setupPainter(height, undefined, undefined, true, view, true, true, true) as PainterCity & TerrainCity
+    city.attach(response(), 0)
+    const row = city.resp.buildings[0]!
+    const tile = city.gridTiles.find(tile => tile.plate.gridX === row.gridX && tile.plate.gridY === row.gridY)!
+    const guide = wireCityGuide(city, view)
+    const castle = worldBounds(tile.icon)
+    const caption = projectedMainNameplate(city, tile)
+    const lower = worldBounds(city.selectionBar).top
+    const upper = height / 2 - city.safeInsets.top
+    const gap = boxGap(castle, worldBounds(guide.bubble))
+    const evidence = JSON.stringify({ height, zoom: city.zoom, castle, caption, gap, lower, upper, bubble: worldBounds(guide.bubble) })
+    assert.ok(castle.right - castle.left >= tile.plate.width * city.zoom / 2, '主堡缩成小点 ' + evidence)
+    assert.ok(Math.min(castle.bottom, caption.bottom) >= lower + 4 - 1e-7, evidence)
+    assert.ok(Math.max(castle.top, caption.top) <= upper - 4 + 1e-7, evidence)
+    assert.ok(gap >= 12 - 1e-7, '主堡与实际引导框净空不足 ' + evidence)
+    assertGuideClear(guide, city.guideObstacleNodes(), evidence)
+    for (const name of ['ResourcePlate', 'Header', 'Queue', 'ReturnMainCityButton', 'ResourceToggleButton', 'CollectAllButton', 'TechOpenButton']) {
+      const box = worldBounds(city.card.getChildByName(name)!)
+      assert.equal(overlaps(castle, box), false, name + ' 压主堡 ' + evidence)
+      assert.equal(overlaps(caption, box), false, name + ' 压铭牌 ' + evidence)
+      assert.equal(overlaps(worldBounds(guide.bubble), box), false, name + ' 压引导框 ' + evidence)
     }
+    guide.onDestroy()
   }
 })
 
@@ -2380,9 +2731,11 @@ function projectedNameplate(city: PainterCity, tile: PainterTile): ReturnType<ty
   })
   const local = { left: Math.min(...parts.map(box => box.left)), right: Math.max(...parts.map(box => box.right)),
     bottom: Math.min(...parts.map(box => box.bottom)), top: Math.max(...parts.map(box => box.top)) }
-  const maxX = city.contentWidth * (city.zoom - 1) / 2, maxY = city.contentHeight * (city.zoom - 1) / 2
-  const stageX = Math.max(-maxX, Math.min(maxX, -city.focusX * city.zoom))
-  const stageY = Math.max(-maxY, Math.min(maxY, -city.focusY * city.zoom))
+  const stage = (city as Partial<TerrainCity>).stage
+  const maxX = Math.max(0, city.contentWidth * (city.zoom - 1) / 2)
+  const maxY = Math.max(0, city.contentHeight * (city.zoom - 1) / 2)
+  const stageX = stage?.position.x ?? Math.max(-maxX, Math.min(maxX, -city.focusX * city.zoom))
+  const stageY = stage?.position.y ?? Math.max(-maxY, Math.min(maxY, -city.focusY * city.zoom))
   const anchor = tile.labelAnchor.position, scale = tile.labelAnchor.scale
   return { left: (anchor.x + local.left * scale.x) * city.zoom + stageX,
     right: (anchor.x + local.right * scale.x) * city.zoom + stageX,
@@ -2957,61 +3310,115 @@ test('#2778 the 16:9 city entrance leaves an open road-width gap above the fixed
   assert.ok(Math.abs(roadY * city.decorScale - west.position.y) <= 2,
     'the main-road endpoint meets the flanking-wall line')
 
-  // The normal reference-art scene returns early from ground decoration setup,
-  // but must still render the same open gate walls over the reference sprite.
+  // 参考图的斜坡在左下，读取生产层级生成的墙，不能另造一个同名网格。
   const referenceCity = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
     view, true, true, true, simpleSprite) as unknown as GateCity
-  referenceCity.referenceStage = true
-  const referenceGrid = new Node('CityGrid')
-  referenceCity.stage.addChild(referenceGrid)
-  referenceCity.buildGround(referenceGrid)
-  referenceCity.layoutGateWalls()
-  const referenceWest = referenceGrid.getChildByName('CityWallWest')
-  const referenceEast = referenceGrid.getChildByName('CityWallEast')
+  const referenceGrid = referenceCity.stage.getChildByName('CityGrid')!
+  referenceCity.attach(response(), 0)
+  const referenceWest = referenceGrid.getChildByName('CityWallWest')!
+  const referenceEast = referenceGrid.getChildByName('CityWallEast')!
   assert.ok(referenceWest && referenceEast, 'reference-stage art must retain the gate flanks')
   assert.equal(referenceGrid.getChildByName('Ground')?.getComponent(Graphics), null,
     'reference-stage terrain must not draw a duplicate fallback ground')
-  const referenceWestTransform = referenceWest.getComponent(UITransform)!
-  const referenceEastTransform = referenceEast.getComponent(UITransform)!
-  const referenceOpening = referenceEast.position.x - referenceEastTransform.width / 2
-    - (referenceWest.position.x + referenceWestTransform.width / 2)
-  assert.ok(referenceOpening >= 100, 'reference-stage gate remains open: ' + referenceOpening)
-  const referenceBarTransform = referenceCity.selectionBar.getComponent(UITransform)!
-  const barTopWorld = referenceBarTransform.convertToWorldSpaceAR(
-    new Vec3(0, referenceBarTransform.height / 2, 0))
-  const lowestWallCorner = (transform: UITransform): number => Math.min(
-    transform.convertToWorldSpaceAR(new Vec3(-transform.width / 2, -transform.height / 2, 0)).y,
-    transform.convertToWorldSpaceAR(new Vec3(transform.width / 2, -transform.height / 2, 0)).y)
-  assert.ok(lowestWallCorner(referenceWestTransform) >= barTopWorld.y + 4,
-    'reference-stage west wall clears the fixed action bar')
-  assert.ok(lowestWallCorner(referenceEastTransform) >= barTopWorld.y + 4,
-    'reference-stage east wall clears the fixed action bar')
+  const scale = referenceCity.sceneLayout.scale
+  const span = (wall: Node) => {
+    const transform = wall.getComponent(UITransform)!
+    const angle = Math.abs(wall.angle) * Math.PI / 180
+    const halfWidth = (transform.width * Math.cos(angle) + transform.height * Math.sin(angle)) / (2 * scale)
+    const x = wall.position.x / scale + 500
+    const y = 312.5 - wall.position.y / scale
+    return { left: x - halfWidth, right: x + halfWidth, y }
+  }
+  const left = span(referenceWest), right = span(referenceEast)
+  // 将原图石路中心线投回旋转后的墙段，检查整段路宽，避免只测门洞中点。
+  const approach = [[696, 702], [542, 770], [439, 817], [304, 852]] as const
+  const origin = referenceCity.stage.getComponent(UITransform)!
+  for (const wall of [referenceWest, referenceEast]) {
+    const transform = wall.getComponent(UITransform)!
+    let clearance = Infinity
+    for (let i = 1; i < approach.length; i++) {
+      const [x0, y0] = approach[i - 1]!
+      const [x1, y1] = approach[i]!
+      const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0))
+      for (let step = 0; step <= steps; step++) {
+        const x = x0 + (x1 - x0) * step / steps - 768
+        const y = 512 - y0 - (y1 - y0) * step / steps
+        const world = origin.convertToWorldSpaceAR(new Vec3(x * scale / 1.536, y * scale / 1.536))
+        const local = transform.convertToNodeSpaceAR(world)
+        const dx = Math.max(0, Math.abs(local.x) - transform.width / 2)
+        const dy = Math.max(0, Math.abs(local.y) - transform.height / 2)
+        clearance = Math.min(clearance, Math.hypot(dx, dy) * 1.536 / scale)
+      }
+    }
+    assert.ok(clearance >= 32.5, wall.name + ' 侵入石路，距中心线 ' + clearance + ' 原图像素')
+  }
+  // 南侧存档的伐木场紧邻门东，墙角按旋转后的投影外沿验算。
+  const south = fifteenBuildings()
+  const buildings = south.buildings.filter(row => row.configId === 'main_city' || row.configId === 'lumber_camp')
+    .map(row => row.configId === 'lumber_camp' ? { ...row, gridX: 3, gridY: 5 } : row)
+  referenceCity.attach({ ...south, buildings, buildOptions: [] }, 0)
+  const lumber = referenceCity.gridTiles.find(tile => tile.nameLabel.string === '伐木场')!
+  const lumberLeft = (lumber.plate.x - lumber.icon.getComponent(UITransform)!.width / 2) / scale + 500
+  assert.ok(right.right + 4 <= lumberLeft, '东墙角应让开伐木场 ' + JSON.stringify({ right, lumberLeft }))
+  // 石路在原图 (485,797) 处进入城门。两侧的塔要夹住路口，同时让开门东营道。
+  assert.ok(left.right < 290 && right.left > 342 && right.left - left.right >= 100, JSON.stringify({ left, right }))
+  assert.ok(left.right > 220 && right.left < 400 && left.y >= 450 && right.y > left.y && right.y < 540,
+    '城墙应夹住斜坡而非贴在屏幕两端 ' + JSON.stringify({ left, right }))
+  const bar = referenceCity.selectionBar
+  const expanded = bar.getChildByName('SelectionBarBackground')!.active
+  const barTop = expanded ? worldBounds(bar).top : worldBounds(bar).bottom
+  for (const wall of [referenceWest, referenceEast]) {
+    assert.ok(worldBounds(wall).bottom >= barTop + 4, '默认城门应完整露出 ' + JSON.stringify({ wall: worldBounds(wall), barTop }))
+  }
+  referenceCity.zoomTo(1.8)
+  referenceCity.setFocus(-100, -80)
+  assert.deepEqual(span(referenceWest), left)
+  assert.deepEqual(span(referenceEast), right)
 })
 
 test('#2779 moves the lumber-camp label above its roof without changing the building cell', () => {
-  const layout = (configId: string) => {
-    const city = setupPainter(600)
-    const tile = city.gridTiles.find(candidate => candidate.plate.gridX === 1 && candidate.plate.gridY === 1)
-    assert.ok(tile)
-    const row = { ...city.resp.buildings[0]!, id: 'bld_fixture', configId, name: configId, gridX: 1, gridY: 1 }
-    city.resp = { ...city.resp, buildings: [row] }
-    tile.labelAnchor.active = true
-    tile.nameplate.active = true
-    city.layoutNameplates(0, 0, 0)
+  const layout = (configId: string, gridX: number) => {
+    const city = setupPainter(600, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height: 600 }) }, true, true, true) as PainterCity & TerrainCity
+    const resp = response()
+    const row = { ...resp.buildings[0]!, id: 'bld_fixture', configId,
+      name: configId === 'quarry' ? '采石场' : '伐木场', gridX, gridY: 1 }
+    city.attach({ ...resp, buildings: [...resp.buildings, row], buildOptions: [] }, 0)
+    const tile = city.gridTiles.find(candidate => candidate.plate.gridX === gridX && candidate.plate.gridY === 1)
+    assert.ok(tile?.icon.active && tile.labelAnchor.active && tile.nameplate.active)
+    checkPlaqueRoads(city)
     return { city, tile }
   }
-  const ordinary = layout('quarry')
-  const lumber = layout('lumber_camp')
+  // p11 的屋顶紧邻支路，两种楼都应把牌留在基座旁。
+  for (const configId of ['quarry', 'lumber_camp']) {
+    const { tile } = layout(configId, 1)
+    const plaque = worldBounds(tile.nameplate)
+    const foot = tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3())
+    assert.ok(plaque.left < foot.x && foot.x < plaque.right)
+    assert.ok(plaque.top <= foot.y && foot.y - plaque.top < plaque.top - plaque.bottom)
+  }
+  // 同一行 p10 的伐木场有屋顶净空，采石场保留楼脚铭牌。
+  const ordinary = layout('quarry', 0)
+  const lumber = layout('lumber_camp', 0)
   assert.equal(lumber.tile.node.position.x, ordinary.tile.node.position.x, 'service grid x remains fixed')
   assert.equal(lumber.tile.node.position.y, ordinary.tile.node.position.y, 'service grid y remains fixed')
   assert.equal(lumber.tile.icon.position.y, ordinary.tile.icon.position.y, 'building artwork anchor remains fixed')
   assert.ok(lumber.tile.labelAnchor.position.y - ordinary.tile.labelAnchor.position.y >= 3.5,
     'lumber-camp plaque and touch area must move at least four logical units above its roof')
+  const icon = worldBounds(lumber.tile.icon)
+  const roof = icon.top - (icon.top - icon.bottom) * 62 / 256
+  for (const node of [lumber.tile.labelAnchor, lumber.tile.nameplate]) {
+    const gap = (worldBounds(node).bottom - roof) / lumber.city.stage.scale.y
+    assert.ok(gap >= 3 && gap <= 6, '伐木场牌面与热区须紧贴实色屋顶 ' + gap)
+  }
 })
 
 test('#2780 projects the nested build button into nameplate coordinates', () => {
   const city = setupPainter(600)
   city.card.addComponent(UITransform)
+  action(city, 'DetailBuildButton').emit('touch-start')
+  assert.equal(city.buildMode, true)
+  assert.equal(city.selectionBar.getChildByName('SelectionBarBackground')!.active, true)
   const tile = city.gridTiles.find(candidate => candidate.plate.gridX === 0 && candidate.plate.gridY === 2)
   assert.ok(tile)
   const row = { ...city.resp.buildings[0]!, id: 'bld_partial_barracks', configId: 'barracks',
@@ -3024,11 +3431,6 @@ test('#2780 projects the nested build button into nameplate coordinates', () => 
   const buttonTransform = button.getComponent(UITransform)!
   const cardTransform = city.card.getComponent(UITransform)!
   const buttonCenter = cardTransform.convertToNodeSpaceAR(buttonTransform.convertToWorldSpaceAR(new Vec3(0, 0, 0)))
-  button.setPosition(new Vec3(button.position.x - 236 - buttonCenter.x,
-    button.position.y - 131 - buttonCenter.y, button.position.z))
-  const bounds = (city as unknown as { buildButtonBoundsInCard(): { left: number; right: number; bottom: number; top: number } | null })
-    .buildButtonBoundsInCard()
-  assert.ok(bounds)
   const mainTile = city.gridTiles.find(candidate => candidate.plate.gridX === 3 && candidate.plate.gridY === 3)
   assert.ok(mainTile)
   const mainSize = mainTile.icon.getComponent(UITransform)!.height
@@ -3053,6 +3455,12 @@ test('#2780 projects the nested build button into nameplate coordinates', () => 
     Math.max(0, Math.min(box.right, viewport.right) - Math.max(box.left, viewport.left))
     * Math.max(0, Math.min(box.top, viewport.top) - Math.max(box.bottom, viewport.bottom))
   const originalBox = plaqueBox(tile.labelAnchor.position.x, tile.labelAnchor.position.y, 0.95)
+  // 建造入口在操作栏内，按当前镜头投影到铭牌中心，保证真实复现父子坐标偏移。
+  button.setPosition(new Vec3(button.position.x + (originalBox.left + originalBox.right) / 2 - buttonCenter.x,
+    button.position.y + (originalBox.bottom + originalBox.top) / 2 - buttonCenter.y, button.position.z))
+  const bounds = (city as unknown as { buildButtonBoundsInCard(): { left: number; right: number; bottom: number; top: number } | null })
+    .buildButtonBoundsInCard()
+  assert.ok(bounds)
   assert.ok(originalBox.left < bounds.right && originalBox.right > bounds.left,
     'the transformed build-entry button must overlap the barracks plaque horizontally')
   assert.ok(originalBox.bottom < bounds.top && originalBox.top > bounds.bottom,

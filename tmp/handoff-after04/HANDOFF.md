@@ -1,3 +1,7 @@
+[CURRENT #2793 CITY-ART-03 / 短屏可读性与两翼地形]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426；codex/actionable-main-20261205，#2791、#2792 基线 37015cd8。2026-12-20T08:39Z 指定原线程调用 inspect-thread-compaction，回传全零 ID，当前线程成功和连续失败次数均未核实。
+本地证据 tmp/city-art03-a16-20261220-run01/review.html、registered-audit.json、alpha-audit.json。三档四存档 318 次点按及三档回主堡通过，相关 207 项通过。后续先读 360-north-register/city.png、360-south-register/city.png，核对字号及左右重复地形，保持地形映射、入口、道路和点击回归。仅本地 fixture，未推送。CITY-ART-02、03、06 和整体视觉仍待验收。
+
 [CURRENT #2791 → #2792 CITY-ART-03 / A16 重排复核]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426；旧线程 01a267e7-3609-79f1-bc30-9f79fc27f216 已中断，用户本线程恢复目标。codex/actionable-main-20261205，接续基线42da5d8a。2026-12-19T07:35Z inspect-thread-compaction 实查成功0、连续失败0。
 #2790 暂存证据接续，960×360 north 新探针复现同一 PNG。#2791 960×600 与其他八组已抓取。下一步按 A16 重排显示与铭牌，回归原存档格位、点击及净空。仅本地构建与 fixture。
