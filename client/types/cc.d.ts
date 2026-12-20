@@ -117,6 +117,8 @@ declare module 'cc' {
     layer: number
     /** 局部坐标。地图命中测试要读它，只给 setPosition 不给读是半个 API。 */
     position: Vec3
+    /** 与 Creator 3.8.7 Node.scale 一致，读取局部缩放以换算城门的屏幕净空。 */
+    scale: Readonly<Vec3>
     addChild(child: Node): void
     /**
      * 改兄弟序号（越大越靠后、画得越上面）。真实引擎有，桩里此前漏了它 ——

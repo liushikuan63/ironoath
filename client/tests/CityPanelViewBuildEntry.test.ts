@@ -49,7 +49,7 @@ class Graphics {
   circle(...args: number[]): void { this.calls.push({ name: 'circle', args }) }
 }
 class LabelOutline { color: unknown; width = 0 }
-class Sprite {}
+class Sprite { color = new Color(255, 255, 255, 255) }
 class Node {
   active = true; layer = 1; angle = 0; parent: Node | null = null; position = new Vec3(); scale = new Vec3(1, 1, 1); readonly children: Node[] = []
   private readonly components = new Map<unknown, unknown>(); private readonly events = new Map<string, (event?: unknown) => void>()
@@ -237,7 +237,8 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
                       reference = false,
                       view = { getVisibleSize: () => ({ width: 960, height }) },
                       productionHierarchy = false, productionGrid = false, defaultCamera = false,
-                      simpleSprite: (node: Node, key: string, width?: number, height?: number) => boolean =
+                      simpleSprite: (node: Node, key: string, width?: number, height?: number,
+                                     region?: Readonly<{ x: number; y: number; width: number; height: number }>) => boolean =
                         (_node, key) => key === 'city.scene.reference'): PainterCity {
   const font = exportsFor('UiFont', {})
   const sceneExports = exportsFor('CityPanelView', {
@@ -2083,8 +2084,16 @@ for (const height of [360, 540, 600]) {
 
 test('A16 总览两翼连续铺到屏幕边缘，主图单独承担拖动和地块投影', () => {
   for (const height of [360, 600]) {
+    const crops = new Map<string, readonly number[]>()
     const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
-      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true,
+      (node, key, _width, _height, region) => {
+        if (region) {
+          node.addComponent(Sprite)
+          crops.set(node.name, [region.x, region.y, region.width, region.height])
+        }
+        return key === 'city.scene.reference'
+      }) as PainterCity & TerrainCity
     city.attach(response(), 0)
     const scene = worldBounds(city.stage.getChildByName('CityReferenceScene')!)
     const west = city.stage.getChildByName('CityLandscapeWest')
@@ -2092,6 +2101,27 @@ test('A16 总览两翼连续铺到屏幕边缘，主图单独承担拖动和地�
     assert.ok(west && east, '总览两侧缺少地形')
     assert.ok(worldBounds(west).right >= scene.left && worldBounds(east).left <= scene.right)
     assert.ok(worldBounds(west).left <= -480 && worldBounds(east).right >= 480)
+    for (const wing of [west, east]) {
+      assert.ok(wing.scale.x > 0, '两翼不能镜像复制主图中的河道和石路')
+      assert.ok(wing.children.length > 1, '主图与外景之间需要渐变过渡')
+      let alpha: number = 256
+      let edge = wing === west ? scene.left : scene.right
+      const bands: readonly Node[] = wing.children
+      for (const band of bands) {
+        const opacity: number = band.getComponent(Sprite)!.color.a
+        assert.ok(opacity < alpha && opacity > 0, '从内到外平滑减弱边缘取样')
+        if (alpha === 256) assert.equal(opacity, 255)
+        alpha = opacity
+        const box = worldBounds(band)
+        const near = wing === west ? box.right : box.left
+        assert.ok(Math.abs(near - edge) < 1e-6, '过渡条须紧贴底图与上一条')
+        edge = wing === west ? box.left : box.right
+      }
+      assert.ok(alpha < 20)
+    }
+    assert.equal(crops.has('CityReferenceScene'), false)
+    assert.deepEqual(crops.get(west.name), [208, 0, 208, 416])
+    assert.deepEqual(crops.get(east.name), [1296, 0, 240, 480])
     assert.equal(city.stage.getComponent(UITransform)!.width, city.terrainWidth)
     assert.equal(city.gridTiles.length, 36)
   }
@@ -2103,9 +2133,11 @@ test('A16 总览铭牌为建筑名称和等级分别保留可读行高', () => {
   city.attach(fifteenBuildings(), 0)
   const workshop = city.gridTiles.find(tile => tile.nameLabel.string === '攻城工坊')!
   const gate = city.gridTiles.find(tile => tile.nameLabel.string === '城墙')!
+  const keep = city.gridTiles.find(tile => tile.nameLabel.string === '主城')!
+  assert.equal(keep.levelLabel.string, '16级')
   const wide = workshop.nameplate.getComponent(UITransform)!.width
   assert.ok(gate.nameplate.getComponent(UITransform)!.width < wide, '两字楼名应让出两侧空白')
-  for (const tile of [gate, workshop]) {
+  for (const tile of [gate, workshop, keep]) {
     const hit = worldBounds(tile.labelAnchor)
     const plate = worldBounds(tile.nameplate)
     for (const edge of ['left', 'right', 'top', 'bottom'] as const) {
@@ -2113,12 +2145,17 @@ test('A16 总览铭牌为建筑名称和等级分别保留可读行高', () => {
     }
     const name = worldBounds(tile.nameLabel.node)
     const level = worldBounds(tile.levelLabel.node)
+    const nameWidth = tile.nameLabel.node.getComponent(UITransform)!.width
+    assert.ok(nameWidth >= tile.nameLabel.fontSize * tile.nameLabel.string.length + 2,
+      '楼名左右各有 1 像素描边，SHRINK 不能侵占字形')
     assert.ok(plate.left <= name.left && name.right < level.left && level.right <= plate.right,
       '名称和等级各自保留牌内空间')
   }
   const scale = workshop.labelAnchor.scale.x * city.stage.scale.x
-  assert.ok(workshop.nameLabel.fontSize * scale >= 7, '四字楼名在矮屏下过小')
-  assert.ok(workshop.levelLabel.fontSize * scale >= 6, '等级在矮屏下过小')
+  assert.ok(workshop.nameLabel.fontSize * scale >= 9, '四字楼名在矮屏下过小')
+  assert.ok(workshop.levelLabel.fontSize * scale >= 8, '等级在矮屏下过小')
+  const levelWidth = keep.levelLabel.node.getComponent(UITransform)!.width
+  assert.ok(levelWidth >= keep.levelLabel.fontSize * 2.25, '两位数字和级字都要放进等级槽')
   for (const label of [workshop.nameLabel, workshop.levelLabel]) {
     const box = label.node.getComponent(UITransform)!
     assert.ok(box.height >= label.lineHeight)

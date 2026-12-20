@@ -768,18 +768,8 @@ export class CityPanelView extends Component {
       this.referenceStage = true
       this.terrainWidth = cover.width
       this.terrainHeight = cover.height
-      // 取原图两边的山林向外延展，保留中央石路、地块和舞台触摸框的同一套坐标。
       if (cover.width * CITY_ZOOM_MIN < width) {
-        const wingWidth = cover.width * 1.5
-        for (const side of [-1, 1]) {
-          const wing = new Node(side < 0 ? 'CityLandscapeWest' : 'CityLandscapeEast')
-          wing.layer = stage.layer
-          stage.addChild(wing)
-          wing.setPosition(new Vec3(side * (cover.width + wingWidth) / 2, 0, 0))
-          wing.setScale(new Vec3(-1, 1, 1))
-          wing.addComponent(UITransform).setContentSize(new Size(wingWidth, cover.height))
-          applySimpleSprite(wing, 'city.scene.reference', wingWidth, cover.height)
-        }
+        this.buildLandscapeWings(stage, width)
       }
       // reference可拖入默认裁口外，触摸框也须覆盖整块地形，否则可见草地会失去后续拖动。
       stage.getComponent(UITransform)!.setContentSize(new Size(cover.width, cover.height))
@@ -814,6 +804,43 @@ export class CityPanelView extends Component {
       ridgeSprite.color = new Color(255, 255, 255, 142)
     }
     this.applyStageTransform()
+  }
+
+  /** 城景原图为 1536×1024。两翼只延伸岩坡和湖畔林地，不改变地块投影或拖动边界。 */
+  private buildLandscapeWings(stage: Node, viewportWidth: number): void {
+    const gap = (viewportWidth / CITY_ZOOM_MIN - this.terrainWidth) / 2
+    const width = Math.max(this.terrainWidth / 3, gap) + 2
+    const height = this.terrainHeight
+    for (const side of [-1, 1]) {
+      const wing = new Node(side < 0 ? 'CityLandscapeWest' : 'CityLandscapeEast')
+      wing.layer = stage.layer
+      stage.addChild(wing)
+      wing.setSiblingIndex(0)
+      wing.setPosition(new Vec3(side * ((this.terrainWidth + width) / 2 - 1), 0, 0))
+      wing.addComponent(UITransform).setContentSize(new Size(width, height))
+      const region = side < 0
+        ? { x: 208, y: 0, width: 208, height: 416 }
+        : { x: 1296, y: 0, width: 240, height: 480 }
+      applySimpleSprite(wing, 'city.scene.reference', width, height, region)
+
+      // 在主图外按原比例折回边缘 96 像素，逐条淡入外景。整张反射会多出一条主路。
+      const bands = 8
+      const strip = 96 / bands
+      const step = this.terrainWidth * strip / 1536
+      for (let i = 0; i < bands; i++) {
+        const band = new Node('LandscapeBlend-' + i)
+        band.layer = wing.layer
+        wing.addChild(band)
+        band.addComponent(UITransform).setContentSize(new Size(step, height))
+        band.setPosition(new Vec3(side * (1 - width / 2 + step * (i + 0.5)), 0, 0))
+        const x = side < 0 ? strip * i : 1536 - strip * (i + 1)
+        applySimpleSprite(band, 'city.scene.reference', step, height, { x, y: 0, width: strip, height: 1024 })
+        band.setScale(new Vec3(-1, 1, 1))
+        const sprite = band.getComponent(Sprite)
+        const alpha = Math.round(255 * Math.cos(i * Math.PI / (2 * bands)) ** 2)
+        if (sprite) sprite.color = new Color(255, 255, 255, alpha)
+      }
+    }
   }
 
   // ---------- 内城镜头 ----------
@@ -2430,7 +2457,7 @@ export class CityPanelView extends Component {
       for (let x = -96; x <= 96; x += 8) offsets.push({ x, y })
     }
     // 牌顶距楼脚约 4.17，窄支路允许在这一段净空内微调。
-    for (let x = -26; x <= 26; x += 2) offsets.push({ x, y: 4 })
+    for (let x = -30; x <= 30; x += 2) offsets.push({ x, y: 4 })
     offsets.sort((a, b) => a.x * a.x + a.y * a.y - b.x * b.x - b.y * b.y
       || Math.abs(a.x) - Math.abs(b.x) || b.y - a.y || a.x - b.x)
     const isMain = (tile: GridTileRefs): boolean => Math.abs(tile.plate.x - mainX) < 1e-7
@@ -2737,16 +2764,26 @@ export class CityPanelView extends Component {
     const displayName = typeof row.name === 'string' ? row.name.trim() : ''
     tile.nameLabel.string = displayName !== '' && !/^[A-Za-z][A-Za-z0-9_-]*$/.test(displayName)
       ? displayName : '未知建筑'
-    // 名称靠左，等级槽固定。同格换楼时重算底板、触摸框和文字，主堡保留完整宽度。
+    // 0.6 倍总览下铭牌的合成比例为 1/2。按本次楼名和等级重排，换楼时同步更新热区。
+    const shortView = this.referenceStage && this.defaultCameraZoom() === CITY_ZOOM_MIN
+    tile.nameLabel.fontSize = shortView ? 18 : 14
+    tile.levelLabel.fontSize = shortView ? 16 : 12
+    tile.nameLabel.lineHeight = tile.nameLabel.fontSize + 6
+    tile.levelLabel.lineHeight = tile.levelLabel.fontSize + 6
     const letters = Math.max(2, Math.min(4, tile.nameLabel.string.length))
-    const reduction = row.configId === 'main_city' ? 0 : (4 - letters) * tile.nameLabel.fontSize
-    const width = NAMEPLATE_WIDTH - reduction
-    const divider = width / 2 - 35
+    const levelWidth = shortView ? (row.level >= 10 ? 36 : 32) : 30
+    const levelSlot = levelWidth + (shortView ? 4 : 5)
+    const nameSlot = letters * tile.nameLabel.fontSize + 5
+    const width = Math.max(row.configId === 'main_city' ? NAMEPLATE_WIDTH : 0, nameSlot + levelSlot)
+    const divider = width / 2 - levelSlot
     tile.nameplate.active = built
     tile.nameplate.getComponent(UITransform)!.setContentSize(width, NAMEPLATE_HEIGHT)
     tile.labelAnchor.getComponent(UITransform)!.setContentSize(width, NAMEPLATE_HEIGHT)
-    capWidth(tile.nameLabel, width - 39)
-    tile.levelLabel.node.setPosition(new Vec3(divider + 17, NAMEPLATE_Y, 0))
+    // 预留左右各 1 像素描边，否则 Cocos 会把 18 号楼名缩到 17 号。
+    capWidth(tile.nameLabel, width - levelSlot - 3)
+    capWidth(tile.levelLabel, levelWidth)
+    tile.nameLabel.node.setPosition(new Vec3(-levelSlot / 2, NAMEPLATE_Y, 0))
+    tile.levelLabel.node.setPosition(new Vec3(divider + levelSlot / 2, NAMEPLATE_Y, 0))
     nameplateGraphics.fillColor = COLOR_NAMEPLATE_IRON
     nameplateGraphics.strokeColor = row.collectable ? COLOR_GOOD
       : selected ? COLOR_COPPER_GOLD : COLOR_NAMEPLATE_BRONZE

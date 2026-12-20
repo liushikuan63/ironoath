@@ -438,9 +438,19 @@ export function applyTiledSprite(node: Node, key: ArtKey, width: number, height:
   return applySprite(node, key, Sprite.Type.TILED, width, height, tileScale)
 }
 
-/** 用 SIMPLE Sprite 替换节点画面；地图实体与行军图标用它。 */
-export function applySimpleSprite(node: Node, key: ArtKey, width: number, height: number): boolean {
-  return applySprite(node, key, Sprite.Type.SIMPLE, width, height)
+/** 使用整帧，或从未裁切的独立原图中按左上角像素坐标取景。 */
+export function applySimpleSprite(node: Node, key: ArtKey, width: number, height: number,
+                                  region?: Omit<IconAtlasItem, 'key'>): boolean {
+  if (!region) return applySprite(node, key, Sprite.Type.SIMPLE, width, height)
+  const base = artFrame(key)
+  if (!base || !validAtlasItem({ key, ...region }) || region.x < 0 || region.y < 0
+      || region.x + region.width > base.originalSize.width || region.y + region.height > base.originalSize.height) {
+    clearSprite(node)
+    return false
+  }
+  const frame = subFrame(base, region.x, region.y, region.width, region.height)
+  paintSprite(node, frame, Sprite.Type.SIMPLE, width, height)
+  return true
 }
 
 /** 保留宿主占位与命中盒，在独立 Sprite 子节点中按原 canvas 比例容纳徽记。 */

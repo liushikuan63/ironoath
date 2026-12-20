@@ -1,3 +1,8 @@
+[CURRENT #2794 CITY-ART-03 / 城门围合、铭牌归属与地面构图]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2793 基线 2c3c04df，已提交未推、攒在城景第 1 批。2026-12-20T10:23Z inspect-thread-compaction 成功 1、连续失败 0。
+#2793 候选 tmp/city-art03-a16-20261220-run02/inputs.json 绑定六文件，Creator 3.8.7 raw 36、wrapper 0、missing 0。执行 node tmp/city-art03-a16-20261220-run02/audit-captions.mjs tmp/city-art03-a16-20261220-run02，159 牌、192 渐变片段、3 档回主堡通过。地形与点击复验用 tmp/city-art03-a16-20261220-run01/measure-registered.mjs 和 audit-alpha.mjs，参数均为新目录。真实短屏字 9/8 px，318 次点按与 0 实色中心压路。首红见 D:/tmp/ironoath-layout-01a28c8e/c46-red.log。
+下一步实测铭牌求解与城墙开口，按 A16 核对 540-south、360-north，避免把建筑入口当装饰墙。仅本地 fixture，无真实后端、微信、DB 或推送。
+
 [CURRENT #2793 CITY-ART-03 / 短屏可读性与两翼地形]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426；codex/actionable-main-20261205，#2791、#2792 基线 37015cd8。2026-12-20T08:39Z 指定原线程调用 inspect-thread-compaction，回传全零 ID，当前线程成功和连续失败次数均未核实。
 本地证据 tmp/city-art03-a16-20261220-run01/review.html、registered-audit.json、alpha-audit.json。三档四存档 318 次点按及三档回主堡通过，相关 207 项通过。后续先读 360-north-register/city.png、360-south-register/city.png，核对字号及左右重复地形，保持地形映射、入口、道路和点击回归。仅本地 fixture，未推送。CITY-ART-02、03、06 和整体视觉仍待验收。
