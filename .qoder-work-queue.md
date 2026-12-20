@@ -1,3 +1,8 @@
+[CURRENT #2796 CITY-ART-03 / 相邻屏高的城景构图]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2795 基线 ab930abe，本地第 1 批已提交未推。2026-12-20T17:24Z inspect-thread-compaction 返回全零 ID，当前计数未知，上次匹配 10:52Z 成功 1、连续失败 0。
+#2795 tmp/city-art03-a16-20261220-run04/inputs.json 六输入，raw 36、wrapper 0。首红 D:/tmp/ironoath-layout-01a28c8e/c54-red.log、c56-red.log，c58-check.log 1824+603 全过。重放 run01/measure-registered.mjs、run01/audit-alpha.mjs、run02/audit-captions.mjs、run03/audit-paving.mjs，参数为 tmp/city-art03-a16-20261220-run04。12 帧、318 点击、3 组回主堡均过。
+#2796 先用 D:/tmp/ironoath-layout-01a28c8e/c58/{361-north,361-south,390-mixed,444-south}-edge 的 geometry.json 和 city.png 复核门墙与底栏，补相邻视口回归与镜头修复。仅本地 fixture，不访问真实后端、DB、微信或外发推送。
+
 [CURRENT #2795 CITY-ART-03 / 稳定刷新与短屏楼体]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2794 基线 cc6a7c3d，本地第 1 批已提交未推。2026-12-20T15:00Z inspect-thread-compaction 返回全零 ID，当前计数未知，上一次匹配 10:52Z 成功 1、连续失败 0。
 #2794 tmp/city-art03-a16-20261220-run03/inputs.json 固定六文件，raw 36、wrapper 0。首红 D:/tmp/ironoath-layout-01a28c8e/c47-red.log、c49-red.log、c50-red.log、c52-red.log；c53-check.log 1823+603 全过。以 tmp/city-art03-a16-20261220-run03 为参数重放 run01/measure-registered.mjs、run01/audit-alpha.mjs、run02/audit-captions.mjs、run03/audit-paving.mjs。12 帧、318 点击、3 组回主堡均过。

@@ -226,7 +226,9 @@ function setup(height = 443.6018957345971, themed = true, transformSource?: (sou
     const node = new Node('Grid-' + (plate.gridY * 6 + plate.gridX))
     const icon = new Node('BuildingIcon')
     icon.addComponent(UITransform).setContentSize(new Size(48, 48))
-    return { node, icon, plate, labelAnchor: new Node('LabelAnchor') }
+    const nameplate = new Node('Nameplate')
+    nameplate.addComponent(UITransform).setContentSize(new Size(96, 22))
+    return { node, icon, plate, labelAnchor: new Node('LabelAnchor'), nameplate }
   })
   city.buildGrid = () => {}
   city.buildPicker = new Picker(); city.buildCard(); city.render()
@@ -2028,6 +2030,28 @@ for (const height of [360, 540, 600]) for (const { layout, cells, targets } of [
     assert.equal(occupied.length, 15)
     assertCityControlsClear(city)
     checkPlaqueRoads(city)
+    const building = (name: string) => occupied.find(tile => tile.nameLabel.string === name)!
+    if (layout === '混合') {
+      // 铁矿场 256 方图的最右实色列是 245。马厩牌不能贴在矿场屋檐上。
+      const mine = worldBounds(building('铁矿场').icon)
+      const roofEdge = mine.left + (mine.right - mine.left) * 246 / 256
+      const gap = worldBounds(building('马厩').nameplate).left - roofEdge
+      assert.ok(gap >= 2, '马厩铭牌与铁矿场净距 ' + gap)
+    }
+    if (height === 360) {
+      // 取母版 alpha >= 128 的列跨度，在最小总览中量主体，扣除透明留白。
+      const visibleWidth = (name: string, span: number) => {
+        const icon = worldBounds(building(name).icon)
+        return (icon.right - icon.left) * span / 256
+      }
+      if (layout === '北侧') {
+        // 学院在两条支路之间，放至 43px 时屋脊进入上方小径。
+        assert.ok(visibleWidth('学院', 223) >= 41, '北侧学院主体过小')
+        assert.ok(visibleWidth('仓库', 221) >= 39, '北侧仓库主体过小')
+      } else {
+        assert.ok(visibleWidth('兵营', 214) >= 44, '东营兵营主体过小')
+      }
+    }
     assert.equal(walls.size, 2)
     for (const [wall, crop] of walls) {
       const ui = wall.getComponent(UITransform)!
@@ -2046,7 +2070,7 @@ for (const height of [360, 540, 600]) for (const { layout, cells, targets } of [
       }
     }
     for (const name of targets) {
-      const tile = occupied.find(candidate => candidate.nameLabel.string === name)!
+      const tile = building(name)
       const plaque = worldBounds(tile.nameplate)
       const foot = tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(0, 0, 0))
       const width = plaque.right - plaque.left, line = plaque.top - plaque.bottom
@@ -2361,9 +2385,72 @@ test('十五栋真实坐标的默认铭牌避开资源板及相邻文字，移�
     assertNameplateLayout(city)
   }
   const removed = prepare(443.6018957345971, source => replaceExactlyOnce(source,
-    'this.layoutNameplates(x, y, stageY)', 'void stageY', 'nameplate collision layout'))
+    'this.layoutNameplates(x, y, stageY, geometry)', 'void stageY', 'nameplate collision layout'))
   assert.throws(() => assertNameplateLayout(removed), /overlaps|visible area/,
     'The real fixture must fail when the production collision pass is removed')
+})
+
+test('#2795 静止刷新和手动拖缩复用楼牌，牌宽与教学位置变化重新排布', () => {
+  let height = 360
+  const view = { getVisibleSize: () => ({ width: 960, height }) }
+  const city = setupPainter(360, undefined, undefined, true, view, true, true, true) as PainterCity & TerrainCity
+    & { lastRenderedSecond: number; setCityGuideVisible(visible: boolean): void }
+  // setupPainter 直接调用 setup，先让 update 补上 onLoad 记录的初始尺寸。
+  city.update()
+  const solve = city.layoutNameplates.bind(city)
+  let solves = 0
+  city.layoutNameplates = (...args) => {
+    solves++
+    solve(...args)
+  }
+  const resp = fifteenBuildings()
+  const farmAt = (id: string, level: number): CityListResp => ({ ...resp,
+    buildings: resp.buildings.map(row => row.configId === 'farm' ? { ...row, id, level } : row),
+  })
+  city.attach(farmAt('oldFarm', 8), 0)
+  const farm = city.gridTiles.find(tile => tile.nameLabel.string === '农田')!
+  const width = farm.nameplate.getComponent(UITransform)!.width
+  const initial = worldBounds(farm.nameplate)
+  assert.equal(solves, 1)
+  city.lastRenderedSecond = 0
+  city.update()
+  assert.equal(city.lastRenderedSecond, 1)
+  assert.equal(solves, 1, '秒级更新重复求解整城铭牌')
+  city.attach(farmAt('newFarm', 9), 0)
+  assert.equal(solves, 1, '同格同宽楼牌应沿用原位')
+  assert.equal(farm.levelLabel.string, '9级')
+  assert.deepEqual(worldBounds(farm.nameplate), initial)
+  city.attach(farmAt('newFarm', 10), 0)
+  assert.equal(solves, 2, '两位数等级改变了短屏牌宽')
+  assert.ok(farm.nameplate.getComponent(UITransform)!.width > width)
+  city.setCityGuideVisible(true)
+  assert.equal(solves, 3, '教学入口挪动后应更新整城避让')
+  city.setCityGuideVisible(false)
+  assert.equal(solves, 4)
+  city.viewAdjusted = true
+  city.zoomTo(1.5)
+  city.setFocus(20, -10)
+  const camera = [city.zoom, city.focusX, city.focusY]
+  city.render()
+  assert.deepEqual([city.zoom, city.focusX, city.focusY], camera)
+  assert.equal(solves, 4, '手动镜头只改变临时避让')
+  city.attach(farmAt('finalFarm', 11), 0)
+  assert.equal(solves, 4)
+  farm.labelAnchor.emit('touch-start')
+  assert.equal(city.selectedId, 'finalFarm', '沿用坐标也要换成本次响应的点按对象')
+  city.render()
+  assert.equal(solves, 5, '展开操作栏后更新默认楼牌位置')
+  const selected = worldBounds(farm.nameplate)
+  city.render()
+  assert.deepEqual(worldBounds(farm.nameplate), selected, '重复刷新不能积累选中偏移')
+  assert.equal(solves, 5)
+  height = 540
+  city.update()
+  assert.equal(solves, 6, '视口重建后应给新节点重新排位')
+  const rebuilt = city.gridTiles.find(tile => tile.nameLabel.string === '农田')!
+  assert.notEqual(rebuilt.labelAnchor, farm.labelAnchor)
+  assert.equal(rebuilt.levelLabel.string, '11级')
+  assert.equal(city.selectedId, 'finalFarm')
 })
 
 test('铭牌偏移在拖缩刷新与新增建筑后保持确定，暂停点和进度与铭牌共用绘制锚点', () => {

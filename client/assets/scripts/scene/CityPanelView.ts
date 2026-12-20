@@ -426,6 +426,7 @@ export class CityPanelView extends Component {
   private mainNameplate: Node | null = null
 
   private readonly gridTiles: GridTileRefs[] = []
+  private nameplateLayoutKey = ''
   private readonly previewNodes = new Map<string, Node>()
   private selectedId: string | null = null
   private buildMode = false
@@ -667,6 +668,7 @@ export class CityPanelView extends Component {
     this.card?.destroy()
     this.card = null
     this.gridTiles.length = 0
+    this.nameplateLayoutKey = ''
     this.previewNodes.clear()
     this.actionButtons.clear()
     this.resourceLabels.length = 0
@@ -2234,7 +2236,21 @@ export class CityPanelView extends Component {
       const zoom = this.defaultCameraZoom()
       const stageY = framing.stageY
       if (!this.viewAdjusted) this.setFocus(zoom === CITY_ZOOM_MIN ? 0 : x, -stageY / zoom)
-      this.layoutNameplates(x, y, stageY)
+      // 先还原选中和镜头造成的临时位移，复用的是舞台局部坐标。
+      this.restoreSelectedNameplateBase()
+      this.restoreMainNameplateBase()
+      const geometry = this.nameplateGeometry()
+      const key = JSON.stringify([x, y, stageY, zoom, this.contentWidth, this.contentHeight,
+        this.terrainWidth, this.terrainHeight, this.referenceStage, this.sceneLayout.scale,
+        this.safeInsets, geometry.expanded, geometry.hud, geometry.teaching,
+        geometry.occupiedTiles.map(({ tile, width, icon, lumber, roofHeight }) =>
+          [tile.plate.x, tile.plate.y, width, tile.icon.active, icon?.width, lumber, roofHeight])])
+      if (key !== this.nameplateLayoutKey) {
+        this.layoutNameplates(x, y, stageY, geometry)
+        this.nameplateLayoutKey = key
+      }
+    } else {
+      this.nameplateLayoutKey = ''
     }
     this.mainCityIcon = keepTile?.icon ?? null
     this.mainNameplate = keepTile?.labelAnchor ?? null
@@ -2439,14 +2455,9 @@ export class CityPanelView extends Component {
     if (saved !== null && saved.anchor.parent !== null) saved.anchor.setPosition(saved.position)
   }
 
-  /** 用默认镜头的局部坐标稳定避让，拖缩和秒级刷新不会把铭牌钉回屏幕。 */
-  private layoutNameplates(mainX: number, mainY: number, stageY: number): void {
-    const zoom = this.defaultCameraZoom()
-    type Box = { left: number; right: number; bottom: number; top: number }
-    const intersects = (a: Box, b: Box): boolean => a.left < b.right + 4 && a.right > b.left - 4
-      && a.bottom < b.top + 4 && a.top > b.bottom - 4
-    const hud: Box[] = []
-    let teaching: Box | null = null
+  private nameplateGeometry() {
+    const hud: HudBounds[] = []
+    let teaching: HudBounds | null = null
     const expanded = this.selectionExpanded(this.selectedId !== null)
     const nodes = ['ResourcePlate', 'ResourcePlateRight', 'Header', 'Queue', 'ResourceToggleButton', 'ReturnMainCityButton',
       'CollectAllButton', 'TechOpenButton', 'SelectionBar'].map(name => this.card?.getChildByName(name))
@@ -2463,6 +2474,27 @@ export class CityPanelView extends Component {
     // This button is a child of the selection bar, not a sibling in card coordinates.
     const buildButtonBounds = this.panel?.buildOptions.length ? this.buildButtonBoundsInCard() : null
     if (buildButtonBounds !== null) hud.push(buildButtonBounds)
+    const occupiedTiles = this.gridTiles.filter(tile => tile.labelAnchor.active).map(tile => {
+      const building = this.resp?.buildings.find(row => row.gridX === tile.plate.gridX
+        && row.gridY === tile.plate.gridY)
+      const icon = tile.icon.getComponent(UITransform)
+      // 对齐母版的首行实色像素，楼体避让和高牌定位共用实际屋顶。
+      const lumber = building?.configId === 'lumber_camp'
+      const roofRatio = 1 - (building ? BUILDING_ROOF_INSET[building.configId] ?? 0.2 : 0.2)
+      const roofHeight = icon ? icon.height * (roofRatio - icon.anchorY) : 0
+      const width = tile.nameplate.getComponent(UITransform)!.width
+      return { tile, icon, width, lumber, roofHeight }
+    })
+    return { hud, teaching, expanded, occupiedTiles }
+  }
+
+  /** 用默认镜头的局部坐标稳定避让，拖缩和秒级刷新不会把铭牌钉回屏幕。 */
+  private layoutNameplates(mainX: number, mainY: number, stageY: number, geometry = this.nameplateGeometry()): void {
+    const { hud, teaching, expanded, occupiedTiles } = geometry
+    const zoom = this.defaultCameraZoom()
+    type Box = { left: number; right: number; bottom: number; top: number }
+    const intersects = (a: Box, b: Box): boolean => a.left < b.right + 4 && a.right > b.left - 4
+      && a.bottom < b.top + 4 && a.top > b.bottom - 4
     // Resource teaching owns the full continuous-zoom sweep below; keep the
     // default-placement checks for the other HUD boxes only.
     const fixedHud = hud.filter(obstacle => obstacle !== teaching)
@@ -2545,16 +2577,6 @@ export class CityPanelView extends Component {
       || Math.abs(a.x) - Math.abs(b.x) || b.y - a.y || a.x - b.x)
     const isMain = (tile: GridTileRefs): boolean => Math.abs(tile.plate.x - mainX) < 1e-7
       && Math.abs(tile.plate.y - mainY) < 1e-7
-    const occupiedTiles = this.gridTiles.filter(tile => tile.labelAnchor.active).map(tile => {
-      const building = this.resp?.buildings.find(row => row.gridX === tile.plate.gridX
-        && row.gridY === tile.plate.gridY)
-      const icon = tile.icon.getComponent(UITransform)
-      // 对齐母版的首行实色像素，楼体避让和高牌定位共用实际屋顶。
-      const lumber = building?.configId === 'lumber_camp'
-      const roofRatio = 1 - (building ? BUILDING_ROOF_INSET[building.configId] ?? 0.2 : 0.2)
-      const roofHeight = icon ? icon.height * (roofRatio - icon.anchorY) : 0
-      return { tile, icon, lumber, roofHeight }
-    })
     // 方形母版外围是透明留白。用楼体中部保护屋顶与立面，允许牌沿贴近脚印。
     const facades = occupiedTiles.flatMap(({ tile, icon, roofHeight }) => {
       if (!tile.icon.active || !icon) return []
@@ -2564,8 +2586,7 @@ export class CityPanelView extends Component {
       return [{ left: centerX - halfWidth, right: centerX + halfWidth,
         bottom: foot, top: foot + roofHeight * camera.scale }]
     })
-    const tiles = occupiedTiles.map(({ tile, lumber, roofHeight }) => {
-      const width = tile.nameplate.getComponent(UITransform)!.width
+    const tiles = occupiedTiles.map(({ tile, width, lumber, roofHeight }) => {
       const bounds = (x: number, y: number): Box => projectAtView(x, y, camera, width)
       const teachingClear = (x: number, y: number): boolean => teaching === null
         || clearAcrossZooms(x, y, teaching, width)
