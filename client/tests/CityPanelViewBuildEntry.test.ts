@@ -2003,7 +2003,9 @@ function assertCityControlsClear(city: PainterCity): void {
 
 // 对照三份存档，坐标按服务端 gridX、gridY 顺序登记。
 const southCells = ['33','35','15','34','54','53','14','13','52','12','32','51','31','11','55']
-for (const height of [360, 540, 600]) for (const { layout, cells, targets } of [
+// 覆盖最矮屏、手机折算高度、字号与资源栏换档两侧，以及原来 640 以上的放大跳变。
+const overviewHeights = [360, 361, 390, 443.6018957345971, 444, 462, 463, 480, 483, 484, 512, 539, 540, 600, 640, 641]
+for (const height of overviewHeights) for (const { layout, cells, targets } of [
   { layout: '北侧', cells: ['33','20','40','21','01','02','41','22','42','23','03','43','04','24','00'],
     targets: ['马厩', '铁矿场', '采石场', '学院', '校场'] },
   { layout: '混合', cells: ['33','30','50','05','44','45','25','11','31','32','12','13','43','24','10'],
@@ -2028,6 +2030,24 @@ for (const height of [360, 540, 600]) for (const { layout, cells, targets } of [
     city.attach({ ...resp, buildings, buildOptions: [] }, 0)
     const occupied = city.gridTiles.filter(tile => tile.icon.active && tile.labelAnchor.active)
     assert.equal(occupied.length, 15)
+    // PanelNav 的底距 8、高 52。操作栏预留的额外间距不属于空闲时的遮挡。
+    const navigationTop = -height / 2 + city.safeInsets.bottom + 8 + 52
+    const expectedZoom = Math.min(0.95, 0.6 + (height - 360) * 7 / 3600)
+    assert.ok(Math.abs(city.zoom - expectedZoom) < 1e-6, '默认镜头应随可用高度连续取景')
+    if (height === 483 || height === 484) {
+      const plate = worldBounds(city.card.getChildByName('ResourcePlate')!)
+      assert.equal(plate.right - plate.left < 160, height === 483, '西侧资源栏换列')
+    }
+    for (const wall of walls.keys()) {
+      const gap = worldBounds(wall).bottom - navigationTop
+      assert.ok(gap >= 3, wall.name + ' 与底栏净距 ' + gap)
+    }
+    for (const tile of occupied) {
+      assert.ok(tile.nameLabel.fontSize * tile.labelAnchor.scale.x * city.zoom >= 9, '楼名不能随镜头缩得过小')
+      assert.ok(tile.levelLabel.fontSize * tile.labelAnchor.scale.x * city.zoom >= 8, '等级不能随镜头缩得过小')
+      const gap = Math.min(worldBounds(tile.icon).bottom, worldBounds(tile.nameplate).bottom) - navigationTop
+      assert.ok(gap >= 2, tile.nameLabel.string + ' 与底栏净距 ' + gap)
+    }
     assertCityControlsClear(city)
     checkPlaqueRoads(city)
     const building = (name: string) => occupied.find(tile => tile.nameLabel.string === name)!
@@ -2365,7 +2385,9 @@ test('十五栋真实坐标的默认铭牌避开资源板及相邻文字，移�
   }
   for (const height of [360, 443.6018957345971, 540, 600, 640]) {
     const city = prepare(height)
-    assert.equal(city.zoom, height <= 360 ? 0.6 : 0.95)
+    if (height === 360) assert.equal(city.zoom, 0.6)
+    else if (height >= 540) assert.equal(city.zoom, 0.95)
+    else assert.ok(city.zoom > 0.6 && city.zoom < 0.95, '相邻横屏应保留前庭')
     const background = city.selectionBar.getChildByName('SelectionBarBackground')!
     const build = city.selectionBar.getChildByName('DetailBuildButton')!
     assert.equal(background.active, false, '空闲城景只保留建造入口')

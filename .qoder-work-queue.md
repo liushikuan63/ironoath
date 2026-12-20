@@ -1,3 +1,8 @@
+[CURRENT #2797 CITY-ART-03 / 可选地块的贴图与支路]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2796 基线 9a370580，本地第 1 批已提交未推。2026-12-20T19:42Z inspect-thread-compaction 成功 1、连续失败 0。
+#2796 tmp/city-art03-a16-20261220-run05/inputs.json 六输入，raw 36、wrapper 0。首红 D:/tmp/ironoath-layout-01a28c8e/c59-nav-red.log，c60-check.log 1863+603 全过。Node20 重放该目录 audit-overview.mjs、audit-terrain.mjs、render-review.mjs 与 check-review.mjs。21 帧、588 点击、8 组拖缩回主堡，保留 361 南区与 360 部分存档负控。
+#2797 按 CityState.validateGrid 复核 35 个可建格 × 13 个普通楼型和 20 个边缘功能墙，先实拍 p12 使馆等支路负控，再核验轮廓、点按与旧存档。仅本地 fixture，真实后端、微信、DB、外发推送未运行。
+
 [CURRENT #2796 CITY-ART-03 / 相邻屏高的城景构图]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2795 基线 ab930abe，本地第 1 批已提交未推。2026-12-20T17:24Z inspect-thread-compaction 返回全零 ID，当前计数未知，上次匹配 10:52Z 成功 1、连续失败 0。
 #2795 tmp/city-art03-a16-20261220-run04/inputs.json 六输入，raw 36、wrapper 0。首红 D:/tmp/ironoath-layout-01a28c8e/c54-red.log、c56-red.log，c58-check.log 1824+603 全过。重放 run01/measure-registered.mjs、run01/audit-alpha.mjs、run02/audit-captions.mjs、run03/audit-paving.mjs，参数为 tmp/city-art03-a16-20261220-run04。12 帧、318 点击、3 组回主堡均过。

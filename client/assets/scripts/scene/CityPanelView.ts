@@ -299,9 +299,13 @@ const ZOOM_BUTTON_HEIGHT = 34
 
 type RowAction = 'build' | 'upgrade' | 'speedAd' | 'speedGold' | 'collect' | 'pause' | 'resume' | 'cancel'
 
-function defaultCityZoom(height: number): number {
+function defaultCityZoom(height: number, reference = false): number {
   if (height <= 360) return CITY_ZOOM_MIN
-  // 640 高的画面同样要让出前庭，避免自动放大把城门裁到导航条下。
+  // 参考图按宽度登记，短横屏多出来的高度逐步分给楼体和前庭，避免跨一像素就裁掉城门。
+  if (reference) {
+    const progress = Math.min(1, (height - 360) / (540 - 360))
+    return CITY_ZOOM_MIN + (CITY_ZOOM_MID_VIEW - CITY_ZOOM_MIN) * progress
+  }
   if (height <= 640) return CITY_ZOOM_MID_VIEW
   return CITY_ZOOM_DEFAULT
 }
@@ -830,6 +834,7 @@ export class CityPanelView extends Component {
     reference.addComponent(UITransform).setContentSize(new Size(cover.width, cover.height))
     if (applySimpleSprite(reference, 'city.scene.reference', cover.width, cover.height)) {
       this.referenceStage = true
+      if (!this.viewAdjusted) this.zoom = this.defaultCameraZoom()
       this.terrainWidth = cover.width
       this.terrainHeight = cover.height
       if (cover.width * CITY_ZOOM_MIN < width) {
@@ -1013,7 +1018,7 @@ export class CityPanelView extends Component {
   }
 
   private defaultCameraZoom(): number {
-    return defaultCityZoom(this.contentHeight)
+    return defaultCityZoom(this.contentHeight, this.referenceStage)
   }
 
   private setFocus(x: number, y: number): void {
@@ -1180,9 +1185,9 @@ export class CityPanelView extends Component {
     const rowGap = guide.inlinePosition ? 0 : 2
     const rowInset = guide.inlinePosition ? 0 : 4
     const splitHeight = 3 * oneLineFloorHeight() + 2 * (rowGap + rowInset)
-    const narrowWings = this.defaultCameraZoom() === CITY_ZOOM_MIN && blockTop - barTop >= splitHeight + 4
+    const narrowWings = this.defaultCameraZoom() < 0.84 && blockTop - barTop >= splitHeight + 4
     // 中档总览的北坡紧邻顶栏，两翼各一行，保留中间的主堡塔尖。
-    const wideWings = this.referenceStage && this.defaultCameraZoom() === CITY_ZOOM_MID_VIEW
+    const wideWings = this.referenceStage && !narrowWings
       && this.contentHeight < 600 && !guide.inlinePosition
     const blockLeft = -this.contentWidth / 2 + this.safeInsets.left + 14
     const columns = narrowWings ? 1 : 3
@@ -1270,7 +1275,7 @@ export class CityPanelView extends Component {
     const guided = new Vec3(harvest.position.x, harvest.position.y, 0)
     const headerX = narrowWings ? this.contentWidth / 6 : guided.x
     const header = new Vec3(headerX, this.contentHeight / 2 - this.safeInsets.top - 17, 0)
-    const useHeader = this.referenceStage && (narrowWings || this.defaultCameraZoom() === CITY_ZOOM_MID_VIEW)
+    const useHeader = this.referenceStage && (narrowWings || this.defaultCameraZoom() >= 0.84)
       && headerX - harvest.getComponent(UITransform)!.width / 2 >= controlsRight + HEADER_CONTROL_GAP
     this.positionResourceControls = visible => {
       positionWing?.(visible)
@@ -1958,7 +1963,7 @@ export class CityPanelView extends Component {
     this.selectedStatus.overflow = Label.Overflow.SHRINK
 
     // 展开操作栏时使用上排。空闲时把入口移到研究下方，留出西营与城门。
-    const sideEntry = this.referenceStage && this.defaultCameraZoom() === CITY_ZOOM_MID_VIEW
+    const sideEntry = this.referenceStage && this.defaultCameraZoom() >= 0.8
     const entryWidth = compact || sideEntry ? 96 : CORNER_KEY_WIDTH
     const sideInset = FRAME_BAND + (sideEntry ? 6 + entryWidth / 2 : 76)
     const firstEntryX = left + textCap + 8 + entryWidth / 2
@@ -2698,7 +2703,8 @@ export class CityPanelView extends Component {
     // 默认总览同时取景东墙最低角和主堡。安全区过窄时优先保留可辨认的主堡。
     const limit = scenePanLimit(this.contentHeight, this.terrainHeight, zoom)
     const gateY = (GATE_BOTTOM - SCENE_VIEW_HEIGHT / 2) * this.sceneLayout.scale * zoom
-    const gateShift = Math.ceil(gateY - this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + CITY_GATE_HUD_CLEARANCE)
+    const gateMargin = Math.min(NAV_BAR_HEIGHT, 60 + Math.max(0, (this.contentHeight - 480) * 16 / 60))
+    const gateShift = Math.ceil(gateY - this.contentHeight / 2 + this.safeInsets.bottom + gateMargin + CITY_GATE_HUD_CLEARANCE)
     const crownLimit = top - LANDMARK_HUD_GAP - (footY + 76) * zoom
     const overviewY = !this.referenceStage || zoom > 1 ? 0 : zoom === CITY_ZOOM_MIN ? limit
       : Math.max(-limit, Math.min(limit, Math.max(0, gateShift), crownLimit))
@@ -2869,7 +2875,7 @@ export class CityPanelView extends Component {
     tile.nameLabel.string = displayName !== '' && !/^[A-Za-z][A-Za-z0-9_-]*$/.test(displayName)
       ? displayName : '未知建筑'
     // 0.6 倍总览下铭牌的合成比例为 1/2。按本次楼名和等级重排，换楼时同步更新热区。
-    const shortView = this.referenceStage && this.defaultCameraZoom() === CITY_ZOOM_MIN
+    const shortView = this.referenceStage && this.defaultCameraZoom() < 0.8
     tile.nameLabel.fontSize = shortView ? 18 : 14
     tile.levelLabel.fontSize = shortView ? 16 : 12
     tile.nameLabel.lineHeight = tile.nameLabel.fontSize + 6
