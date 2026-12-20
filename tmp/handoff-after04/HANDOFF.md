@@ -1,3 +1,8 @@
+[CURRENT #2795 CITY-ART-03 / 稳定刷新与短屏楼体]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2794 基线 cc6a7c3d，本地第 1 批已提交未推。2026-12-20T15:00Z inspect-thread-compaction 返回全零 ID，当前计数未知，上一次匹配 10:52Z 成功 1、连续失败 0。
+#2794 tmp/city-art03-a16-20261220-run03/inputs.json 固定六文件，raw 36、wrapper 0。首红 D:/tmp/ironoath-layout-01a28c8e/c47-red.log、c49-red.log、c50-red.log、c52-red.log；c53-check.log 1823+603 全过。以 tmp/city-art03-a16-20261220-run03 为参数重放 run01/measure-registered.mjs、run01/audit-alpha.mjs、run02/audit-captions.mjs、run03/audit-paving.mjs。12 帧、318 点击、3 组回主堡均过。
+下一步为 layoutNameplates 的静止重复调用补回归，保留真实移动和换楼热区，再按实色复查 360 高楼体比例。仅本地 fixture，不访问真实后端、DB、微信或外发推送。
+
 [CURRENT #2794 CITY-ART-03 / 城门围合、铭牌归属与地面构图]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2793 基线 2c3c04df，已提交未推、攒在城景第 1 批。2026-12-20T10:23Z inspect-thread-compaction 成功 1、连续失败 0。
 #2793 候选 tmp/city-art03-a16-20261220-run02/inputs.json 绑定六文件，Creator 3.8.7 raw 36、wrapper 0、missing 0。执行 node tmp/city-art03-a16-20261220-run02/audit-captions.mjs tmp/city-art03-a16-20261220-run02，159 牌、192 渐变片段、3 档回主堡通过。地形与点击复验用 tmp/city-art03-a16-20261220-run01/measure-registered.mjs 和 audit-alpha.mjs，参数均为新目录。真实短屏字 9/8 px，318 次点按与 0 实色中心压路。首红见 D:/tmp/ironoath-layout-01a28c8e/c46-red.log。

@@ -100,7 +100,7 @@ const TABLE: ReadonlyArray<readonly [number, number, SceneDistrict, number, numb
 
   // ── 城郊生产带：林缘以下的近景基座，保留错落间距与右侧湖岸退距。
   [0, 0, 'suburb', 368, 320, 56, 28, '西南门外坡', 0.82],
-  [1, 0, 'suburb', 260, 180, 56, 28, '北坡木场'],
+  [1, 0, 'suburb', 260, 173, 56, 28, '北坡木场'],
   [2, 0, 'suburb', 262, 250.5, 56, 28, '北坡田埂', 0.82],
   [3, 0, 'suburb', 838, 500, 56, 28, '东南农田', 0.82],
   [4, 0, 'suburb', 730, 332, 58, 28, '东田埂', 0.82],
@@ -115,14 +115,14 @@ const TABLE: ReadonlyArray<readonly [number, number, SceneDistrict, number, numb
   // ── 行政与民生区：中左（原学院）、中右（原使馆/医院）
   [1, 2, 'civic', 336, 436, 60, 30, '学院坡道', 0.82],
   [3, 2, 'civic', 348, 352, 58, 28, '北坡院落'],
-  [1, 3, 'civic', 444, 344, 58, 28, '广场西廊', 0.88],
+  [1, 3, 'civic', 434, 340, 58, 28, '广场西廊', 0.88],
   [2, 3, 'civic', 814, 380, 56, 28, '市场东街'],
   [4, 3, 'civic', 642, 372, 58, 28, '医院小巷', 0.88],
   [4, 4, 'civic', 886, 384, 58, 28, '仓储东道'],
 
   // ── 城门与军事区：近景两翼；外围地块通过现有舞台拖动、缩放查看。
   [0, 2, 'military', 372, 232, 60, 30, '西营外场', 0.8],
-  [0, 4, 'military', 460, 372, 56, 28, '西营内街'],
+  [0, 4, 'military', 461, 368, 56, 28, '西营内街'],
   [1, 4, 'military', 200, 392, 56, 28, '营区南道', 0.82],
   [2, 4, 'military', 614, 512, 58, 28, '马厩南场'],
   [3, 4, 'military', 874, 356, 56, 28, '校场东道', 0.8],
@@ -175,6 +175,9 @@ function roadSegments(radius: number, points: readonly (readonly [number, number
   })
 }
 
+// 东西街口的铺石外沿。与绘制共用原图像素坐标，西侧两个角仍是学院门前的草地。
+export const CITY_PLAZA = { x: 825, y: 639, rx: 63, ry: 36 } as const
+
 const REFERENCE_ROADS = [
   ...roadSegments(33, [[880, 342], [916, 391], [969, 438], [978, 462], [949, 495], [870, 537],
     [813, 575], [796, 607], [799, 644], [778, 667], [696, 702], [542, 770], [439, 817],
@@ -193,6 +196,9 @@ export function coversReferenceRoad(centerX: number, centerY: number, width: num
   const pixels = 1536 / (SCENE_VIEW_WIDTH * scale)
   const x = 768 + centerX * pixels, y = 512 - centerY * pixels
   const halfWidth = width * pixels / 2, halfHeight = height * pixels / 2
+  const dx = Math.max(0, Math.abs(x - CITY_PLAZA.x) - halfWidth) / (CITY_PLAZA.rx + 1)
+  const dy = Math.max(0, Math.abs(y - CITY_PLAZA.y) - halfHeight) / (CITY_PLAZA.ry + 1)
+  if (dx * dx + dy * dy <= 1) return true
   return REFERENCE_ROADS.some(road => {
     if (x + halfWidth < road.left || x - halfWidth > road.right
       || y + halfHeight < road.top || y - halfHeight > road.bottom) return false

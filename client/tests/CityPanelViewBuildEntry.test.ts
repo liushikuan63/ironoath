@@ -1999,16 +1999,27 @@ function assertCityControlsClear(city: PainterCity): void {
   assert.deepEqual(blocked, [], '默认镜头 ' + city.contentHeight + ' 高 ' + blocked.join('、'))
 }
 
-// 对照真实北侧、混合存档，坐标按服务端 gridX、gridY 顺序登记。
+// 对照三份存档，坐标按服务端 gridX、gridY 顺序登记。
+const southCells = ['33','35','15','34','54','53','14','13','52','12','32','51','31','11','55']
 for (const height of [360, 540, 600]) for (const { layout, cells, targets } of [
   { layout: '北侧', cells: ['33','20','40','21','01','02','41','22','42','23','03','43','04','24','00'],
-    targets: ['马厩', '铁矿场', '采石场'] },
+    targets: ['马厩', '铁矿场', '采石场', '学院', '校场'] },
   { layout: '混合', cells: ['33','30','50','05','44','45','25','11','31','32','12','13','43','24','10'],
-    targets: ['铁矿场', '马厩', '箭场', '攻城工坊', '医院', '仓库'] },
+    targets: ['铁矿场', '马厩', '箭场', '攻城工坊', '医院', '仓库', '农田', '城墙'] },
+  { layout: '南侧', cells: southCells, targets: ['箭场', '医院', '铁矿场'] },
 ]) {
   test('A16 ' + layout + '铭牌紧邻自家基座并留出楼体 ' + height, () => {
+    const walls = new Map<Node, { x: number; width: number }>()
     const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
-      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true,
+      (node, key, w, h, region) => {
+        if (key === 'city.scene.reference') return true
+        if (key !== 'city.wall' || !region || !w || !h) return false
+        const ui = node.getComponent(UITransform) ?? node.addComponent(UITransform)
+        ui.setContentSize(new Size(w, h))
+        walls.set(node, region)
+        return true
+      }) as PainterCity & TerrainCity
     const resp = fifteenBuildings()
     const buildings = resp.buildings.map((row, i) => ({ ...row,
       gridX: Number(cells[i]![0]), gridY: Number(cells[i]![1]) }))
@@ -2017,6 +2028,23 @@ for (const height of [360, 540, 600]) for (const { layout, cells, targets } of [
     assert.equal(occupied.length, 15)
     assertCityControlsClear(city)
     checkPlaqueRoads(city)
+    assert.equal(walls.size, 2)
+    for (const [wall, crop] of walls) {
+      const ui = wall.getComponent(UITransform)!
+      // city-wall-band-v1 原图 768×310，上方 89 行只有中间的旗塔可见。
+      assert.ok(crop.x <= 312 && crop.x + crop.width >= 472, wall.name + ' 裁掉了旗塔')
+      assert.ok(Math.abs(ui.width / ui.height - crop.width / 310) < 0.02, wall.name + ' 拉伸了墙砖')
+      for (const [start, end, top] of [[312, 472, 0], [crop.x, crop.x + crop.width, 89]] as const) {
+        const corners = [start, end].flatMap(x => [top, 310].map(y => ui.convertToWorldSpaceAR(new Vec3(
+          ((x - crop.x) / crop.width - ui.anchorX) * ui.width, (1 - ui.anchorY - y / 310) * ui.height))))
+        const bounds = { left: Math.min(...corners.map(p => p.x)), right: Math.max(...corners.map(p => p.x)),
+          bottom: Math.min(...corners.map(p => p.y)), top: Math.max(...corners.map(p => p.y)) }
+        for (const tile of occupied) {
+          const gap = boxGap(bounds, worldBounds(tile.nameplate))
+          assert.ok(gap >= 2, wall.name + ' 与' + tile.nameLabel.string + '铭牌净距 ' + gap)
+        }
+      }
+    }
     for (const name of targets) {
       const tile = occupied.find(candidate => candidate.nameLabel.string === name)!
       const plaque = worldBounds(tile.nameplate)
@@ -2026,7 +2054,8 @@ for (const height of [360, 540, 600]) for (const { layout, cells, targets } of [
       const byFoot = plaque.top <= foot.y && foot.y - plaque.top <= line
       const icon = worldBounds(tile.icon)
       // 按各母版不透明像素的首行核对实际屋顶，透明留白不能当作建筑。
-      const topRows: Record<string, number> = { 仓库: 41, 铁矿场: 45, 采石场: 70 }
+      const topRows: Record<string, number> = { 仓库: 41, 铁矿场: 45, 采石场: 70,
+        学院: 14, 校场: 43, 农田: 37, 城墙: 39, 医院: 28, 箭场: 52 }
       const topRow = topRows[name]
       const roofGap = plaque.bottom - (icon.top - (icon.top - icon.bottom) * (topRow ?? 0) / 256)
       const byRoof = topRow !== undefined && roofGap >= 0 && roofGap <= line
@@ -2035,6 +2064,11 @@ for (const height of [360, 540, 600]) for (const { layout, cells, targets } of [
         if (tile === other) continue
         const icon = worldBounds(other.icon)
         const inset = (icon.right - icon.left) / 5
+        if (byRoof && foot.x >= icon.left && foot.x <= icon.right) {
+          const above = other.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(0, 0, 0))
+          if (above.y >= plaque.top) assert.ok(above.y - plaque.top > roofGap,
+            name + '的高牌贴在了' + other.nameLabel.string + '脚下')
+        }
         assert.equal(overlaps(plaque, { left: icon.left + inset, right: icon.right - inset,
           bottom: icon.bottom + inset, top: icon.top - inset }), false, name + '铭牌遮挡' + other.nameLabel.string)
       }
@@ -2047,9 +2081,8 @@ for (const height of [360, 540, 600]) {
     const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
       { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
     const resp = fifteenBuildings()
-    const cells = ['33', '35', '15', '34', '54', '53', '14', '13', '52', '12', '32', '51', '31', '11', '55']
     const buildings = resp.buildings.map((row, i) => ({ ...row,
-      gridX: Number(cells[i]![0]), gridY: Number(cells[i]![1]) }))
+      gridX: Number(southCells[i]![0]), gridY: Number(southCells[i]![1]) }))
     city.attach({ ...resp, buildings, buildOptions: [] }, 0)
     assertCityControlsClear(city)
     checkPlaqueRoads(city)
@@ -2239,6 +2272,13 @@ for (const height of [360, 540]) test('A16 引导退出恢复资源两翼并保�
   const left = city.card.getChildByName('ResourcePlate')!
   const right = city.card.getChildByName('ResourcePlateRight')!
   const toggle = city.card.getChildByName('ResourceToggleButton')!
+  const teach = city.card.getChildByName('CollectAllButton')!
+  const idleTeaching = worldBounds(teach)
+  const shade = city.card.getChildByName('TopShade')!
+  assert.ok(shade && city.card.children.indexOf(shade) < city.card.children.indexOf(teach),
+    '顶部渐变应在教学入口下层，避免压暗文字')
+  assert.ok(idleTeaching.bottom >= worldBounds(right).top - 1e-7, '资源入口应归入顶栏')
+  assert.equal(overlaps(idleTeaching, worldBounds(toggle)), false)
   const resources = city.card.children.filter(node => node.name.startsWith('Resource-'))
   const initial = resources.map(node => worldBounds(node))
   assert.equal(resources.length, 6)
@@ -2258,12 +2298,14 @@ for (const height of [360, 540]) test('A16 引导退出恢复资源两翼并保�
     guide.update()
     if (expanded) checkReadings()
     assertGuideClear(guide, city.guideObstacleNodes(), '城内教学与资源板')
+    assert.equal(overlaps(worldBounds(teach), worldBounds(guide.bubble)), false)
     for (const node of resources) {
       assert.equal(node.activeInHierarchy, expanded)
       if (expanded) assert.equal(overlaps(worldBounds(node), worldBounds(guide.bubble)), false)
     }
     guide.onDestroy()
     assert.equal(right.activeInHierarchy, expanded)
+    assert.deepEqual(worldBounds(teach), idleTeaching)
     assert.deepEqual(resources.map(node => worldBounds(node)), initial)
     toggle.emit('touch-start')
   }
@@ -3278,6 +3320,43 @@ test('#2754 SC3 transparent, adjacent, overlapping, tall, wall and edge hit samp
   assert.equal(edgeCity.selectedId, edgeRow.id, 'left-edge base center must remain hittable')
 })
 
+test('A16 广场石沿也要让开铭牌，保留学院下方的空地', () => {
+  const occupied = (x: number, y: number, w: number, h: number) =>
+    anchors.coversReferenceRoad(x - 768, 512 - y, w, h, 1.536)
+  assert.equal(occupied(872, 622, 8, 4), true, '主路和东支路之间仍是广场')
+  assert.equal(occupied(708.5, 612.5, 103, 29), false, '短屏学院铭牌应在广场外')
+  assert.equal(occupied(884, 606, 4, 4), false, '外接矩形右上角是草地')
+})
+
+test('A16 王庭石阶与广场在拖缩后仍对齐舞台上的主路', () => {
+  const city = setupPainter(540, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    { getVisibleSize: () => ({ width: 960, height: 540 }) }, true, true, true) as PainterCity & TerrainCity
+  city.attach(response(), 0)
+  const grid = city.stage.getChildByName('CityGrid')!
+  const paving = grid.getChildByName('Ground')!.getChildByName('CityPaving')
+  assert.ok(paving?.activeInHierarchy, '参考地形缺少王庭到广场的铺装')
+  const marks = paving.getComponent(Graphics)!.calls
+  const edges = marks.filter(c => c.name === 'moveTo' || c.name === 'lineTo')
+  const plaza = marks.find(c => c.name === 'ellipse')
+  assert.ok(plaza && plaza.args[2]! >= 60 && plaza.args[3]! >= 34, '广场应宽于主路')
+  const ground = paving.getComponent(UITransform)!
+  const stage = city.stage.getComponent(UITransform)!
+  const scale = city.sceneLayout.scale / 1.536
+  const distance = (point: number[], x: number, y: number) => {
+    const world = ground.convertToWorldSpaceAR(new Vec3(point[0]!, point[1]!, 0))
+    const local = stage.convertToNodeSpaceAR(world)
+    return Math.hypot(local.x / scale + 768 - x, 512 - local.y / scale - y)
+  }
+  for (const zoom of [0.95, 1.5]) {
+    city.stage.setScale(new Vec3(zoom, zoom, 1))
+    city.stage.setPosition(new Vec3(113, -48, 0))
+    assert.ok(distance(plaza.args, 825, 639) <= 3, '广场必须跨过东西街口')
+    for (const [x, y] of [[695, 342], [843, 346], [887, 398], [943, 388]] as const) {
+      assert.ok(edges.some(edge => distance(edge.args, x, y) <= 12), '石台或坡道断开 ' + [x, y])
+    }
+  }
+})
+
 test('#2778 the 16:9 city entrance leaves an open road-width gap above the fixed action bar', () => {
   const height = 540
   const view = { getVisibleSize: () => ({ width: 960, height }) }
@@ -3367,6 +3446,11 @@ test('#2778 the 16:9 city entrance leaves an open road-width gap above the fixed
     return { left: x - halfWidth, right: x + halfWidth, y }
   }
   const left = span(referenceWest), right = span(referenceEast)
+  for (const wall of [referenceWest, referenceEast]) {
+    const towerHeight = wall.getComponent(UITransform)!.height / scale
+    assert.ok(towerHeight >= 40, wall.name + ' 门塔在最小总览中矮于近景小楼 ' + towerHeight)
+  }
+  assert.ok(right.left - left.right <= 110, '门塔需收拢到斜坡两边 ' + JSON.stringify({ left, right }))
   // 将原图石路中心线投回旋转后的墙段，检查整段路宽，避免只测门洞中点。
   const approach = [[696, 702], [542, 770], [439, 817], [304, 852]] as const
   const origin = referenceCity.stage.getComponent(UITransform)!

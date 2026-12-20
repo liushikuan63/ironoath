@@ -30,7 +30,7 @@ import { applySystemUiFont, capWidth, oneLineFloorHeight } from './UiFont'
 import { viewportSafeInsets } from './ViewportSafeArea'
 import { guideBubbleLayout } from '../game/ui/GuideLayout'
 import {
-  DISTRICT_TINT_RGB, SCENE_GRID_WIDTH, SCENE_RUNTIME_HEIGHT, SCENE_RUNTIME_WIDTH,
+  CITY_PLAZA, DISTRICT_TINT_RGB, SCENE_GRID_WIDTH, SCENE_RUNTIME_HEIGHT, SCENE_RUNTIME_WIDTH,
   SCENE_STAGE_HEIGHT, SCENE_STAGE_WIDTH, SCENE_VIEW_HEIGHT, SCENE_VIEW_WIDTH,
   buildingIconSize, coversReferenceRoad, referenceSceneSize, scenePanLimit,
   fitSceneLandmark, projectSceneLayout, scenePlatesBackToFront, scenePointInFootprint,
@@ -110,6 +110,64 @@ const BUILDING_PREVIEWS: Readonly<Record<string, readonly [number, number, numbe
   wall: [2, 5, 0.90],
   academy: [3, 2, 0.98],
   embassy: [4, 2, 0.96],
+}
+
+/** 在参考图上补王庭前阶和街口铺石。坐标从原图左上角起算，向下为正。 */
+function paintCityPaving(graphics: Graphics): void {
+  type Point = readonly [number, number]
+  const slab = (color: Color, first: Point, ...rest: Point[]): void => {
+    graphics.fillColor = color
+    graphics.moveTo(first[0], -first[1])
+    for (const [x, y] of rest) graphics.lineTo(x, -y)
+    graphics.close()
+    graphics.fill()
+  }
+  const shadow = new Color(48, 38, 27, 172)
+  const light = new Color(249, 228, 185, 152)
+  const stone = [new Color(173, 155, 124, 177), new Color(201, 183, 150, 185),
+    new Color(163, 149, 127, 174), new Color(187, 169, 138, 175), new Color(216, 199, 166, 183)]
+
+  // 从门前平台转向东坡，踏步的亮边在左上，立面压暗。
+  slab(shadow, [643, 318], [890, 317], [888, 345], [675, 352], [645, 342])
+  for (let row = 0; row < 4; row++) {
+    const y = 317 + row * 7
+    for (let col = 0; col < 12; col++) {
+      const x = 644 + col * 20 + (row % 2) * 9
+      slab(stone[(row * 2 + col * 3) % stone.length]!,
+        [x, y], [x + 19, y], [x + 24, y + 6], [x + 5, y + 6])
+    }
+  }
+  for (let step = 0; step < 11; step++) {
+    const x = 876 + step * 4.35, y = 341 + step * 5
+    slab(shadow, [x - 32, y + 5], [x + 31, y - 6], [x + 36, y + 3], [x - 28, y + 14])
+    slab(stone[step % stone.length]!, [x - 32, y + 5], [x + 31, y - 6], [x + 35, y - 2], [x - 29, y + 9])
+    slab(light, [x - 30, y + 8], [x + 34, y - 3], [x + 35, y - 2], [x - 29, y + 9])
+  }
+
+  // 街口沿横街错缝铺石，只在外围保留一道弧形路缘。
+  const { x, y, rx, ry } = CITY_PLAZA
+  graphics.fillColor = new Color(57, 48, 37, 110)
+  graphics.ellipse(x, -y, rx, ry)
+  graphics.fill()
+  const rim = (angle: number, inset: number): Point =>
+    [x + (rx - inset) * Math.cos(angle), y + (ry - inset * ry / rx) * Math.sin(angle)]
+  const arc = 2 * Math.PI / 30
+  for (let i = 0; i < 30; i++) {
+    const start = i * arc, end = start + arc - 0.015
+    slab(stone[(i * 2) % stone.length]!, rim(start, 0), rim(end, 0), rim(end, 8), rim(start, 8))
+  }
+  for (let row = -4; row <= 4; row++) {
+    const dy = row * 7
+    const half = (rx - 8) * Math.sqrt(1 - (dy / (ry - 5)) ** 2)
+    for (let col = -4; col < 4; col++) {
+      const offset = col * 17 + Math.abs(row % 2) * 8
+      const left = x + Math.max(-half, offset), right = x + Math.min(half, offset + 16)
+      if (right <= left + 1) continue
+      const top = y + dy - 3
+      slab(stone[(row + 4 + (col + 4) * 3) % stone.length]!,
+        [left, top], [right, top], [right, top + 6], [left, top + 6])
+    }
+  }
 }
 
 function paintCottage(graphics: Graphics, x: number, y: number,
@@ -194,13 +252,16 @@ const CITY_WALL_WIDTH = 140
 const CITY_WALL_HEIGHT = 56
 const CITY_WALL_ANGLE = 7
 const CITY_GATE_HUD_CLEARANCE = 4
-// 东墙的西北角让出斜坡，东南角与门内伐木场分开。两翼保留原图的宽高比。
-const GATE_FLANKS = [['CityWallWest', 220, 468], ['CityWallEast', 419, 510]] as const
-const GATE_WIDTH = 68
-const GATE_HEIGHT = GATE_WIDTH * 0.4
-const GATE_ANGLE = 8
+// 768×310 母版的旗塔在 x=312..471。西墙向河岸延长，东墙收在伐木场前。
+const GATE_FLANKS = [
+  { name: 'CityWallWest', x: 220, y: 477, width: 96, cropX: 0, cropWidth: 708 },
+  { name: 'CityWallEast', x: 417, y: 509.5, width: 74, cropX: 222, cropWidth: 546 },
+] as const
+const GATE_HEIGHT = 42
+const GATE_ANGLE = 7
 const GATE_RADIANS = GATE_ANGLE * Math.PI / 180
-const GATE_BOTTOM = GATE_FLANKS[1][2] + (GATE_HEIGHT * Math.cos(GATE_RADIANS) + GATE_WIDTH * Math.sin(GATE_RADIANS)) / 2
+const GATE_BOTTOM = Math.max(...GATE_FLANKS.map(({ y, width }) =>
+  y + (GATE_HEIGHT * Math.cos(GATE_RADIANS) + width * Math.sin(GATE_RADIANS)) / 2))
 /** 右上角「一键收割」与左下角「学院 · 研究」共用的键宽（origin 线的实测值）。 */
 const CORNER_KEY_WIDTH = 132
 
@@ -350,7 +411,7 @@ export class CityPanelView extends Component {
   /** 资源板可由玩家收起以查看其后的建筑；重建与秒级刷新保留该选择。 */
   private resourcesExpanded = true
   private cityGuideVisible = false
-  private positionResourceWing: ((guideVisible: boolean) => void) | null = null
+  private positionResourceControls: ((guideVisible: boolean) => void) | null = null
   private resourceToggleLabel: Label | null = null
   private queueLabel: Label | null = null
   private queueDetails: { node: Node; labels: readonly Label[]; layout: (reset?: boolean) => void } | null = null
@@ -394,7 +455,8 @@ export class CityPanelView extends Component {
   setCityGuideVisible(visible: boolean): void {
     if (this.cityGuideVisible === visible) return
     this.cityGuideVisible = visible
-    this.positionResourceWing?.(visible)
+    this.positionResourceControls?.(visible)
+    if (this.referenceStage && this.panel !== null) this.renderGrid(buildCityGrid(this.panel.rows))
   }
 
   /**
@@ -608,7 +670,7 @@ export class CityPanelView extends Component {
     this.previewNodes.clear()
     this.actionButtons.clear()
     this.resourceLabels.length = 0
-    this.positionResourceWing = null
+    this.positionResourceControls = null
     this.resourceOverflowLabel = null
     this.resourceToggleLabel = null
     this.headerLabel = null
@@ -1083,9 +1145,6 @@ export class CityPanelView extends Component {
     // 36 格挂在**舞台**上（跟着缩放），HUD 挂在卡片上（不跟着缩）：读数与按钮的尺寸是排版契约。
     const stage = this.stage
     this.buildGrid(stage ?? card)
-    this.buildActionBar(card)
-    this.layoutGateWalls()
-    this.buildZoomControls(card)
 
     // 顶部信息条的底板：**分段渐变而不是一块硬黑边**。
     // 审计里"主堡塔尖被顶部黑条切断"那条就是硬边造成的 —— 分段递增透明度后底边融进城景，
@@ -1104,6 +1163,9 @@ export class CityPanelView extends Component {
       shade.fill()
     }
 
+    this.buildActionBar(card)
+    this.layoutGateWalls()
+    this.buildZoomControls(card)
     const top = this.contentHeight / 2 - this.safeInsets.top - 4
     const cornerX = this.contentWidth / 2 - this.safeInsets.right - FRAME_BAND - 76
     // 与实际Guide使用同一布局函数：只给右上提示留空间，不依赖引导状态，也不缩字号避让。
@@ -1176,13 +1238,14 @@ export class CityPanelView extends Component {
       return plate
     }
     const plate = addResources('ResourcePlate', blockLeft)
+    let positionWing: ((visible: boolean) => void) | undefined
     if (narrowWings || wideWings) {
       const wing = addResources('ResourcePlateRight', rightPlateLeft)
       const labels = this.resourceLabels.slice(3)
       const wingY = wing.position.y
       const height = wing.getComponent(UITransform)!.height
       const original = labels.map(({ node }) => ({ x: node.position.x, y: node.position.y }))
-      this.positionResourceWing = visible => {
+      positionWing = visible => {
         const left = wideWings ? blockLeft : blockLeft + blockWidth + 4
         const dx = visible ? left - rightPlateLeft : 0
         const dy = visible && wideWings ? -height - rowGap : 0
@@ -1192,7 +1255,6 @@ export class CityPanelView extends Component {
           node.setPosition(new Vec3(x + dx, y + dy, 0))
         })
       }
-      this.positionResourceWing(this.cityGuideVisible)
     }
     this.resourceToggleLabel = this.createHeaderControl(card, 'ResourceToggleButton',
       controlsRight - HEADER_CONTROL_WIDTH * 1.5 - HEADER_CONTROL_GAP, headerY,
@@ -1201,6 +1263,18 @@ export class CityPanelView extends Component {
       headerY, '回主堡', () => this.returnToMainCity())
     this.layoutHarvestButton(card)
     this.buildFeedback(card, plate, guide)
+    // 气泡收起后，入口靠上沿排列，避免东侧铭牌在连续缩放时被迫离开基座。
+    const harvest = this.collectAllButton!
+    const guided = new Vec3(harvest.position.x, harvest.position.y, 0)
+    const headerX = narrowWings ? this.contentWidth / 6 : guided.x
+    const header = new Vec3(headerX, this.contentHeight / 2 - this.safeInsets.top - 17, 0)
+    const useHeader = this.referenceStage && (narrowWings || this.defaultCameraZoom() === CITY_ZOOM_MID_VIEW)
+      && headerX - harvest.getComponent(UITransform)!.width / 2 >= controlsRight + HEADER_CONTROL_GAP
+    this.positionResourceControls = visible => {
+      positionWing?.(visible)
+      harvest.setPosition(!visible && useHeader ? header : guided)
+    }
+    this.positionResourceControls(this.cityGuideVisible)
     this.setResourcesExpanded(this.resourcesExpanded)
   }
 
@@ -1690,6 +1764,14 @@ export class CityPanelView extends Component {
     grid.addChild(ground)
     ground.addComponent(UITransform)
     if (this.referenceStage) {
+      const paving = new Node('CityPaving')
+      paving.layer = ground.layer
+      ground.addChild(paving)
+      paving.addComponent(UITransform)
+      const scale = this.terrainWidth / 1536
+      paving.setScale(new Vec3(scale, scale, 1))
+      paving.setPosition(new Vec3(-this.terrainWidth / 2, this.terrainHeight / 2, 0))
+      paintCityPaving(paving.addComponent(Graphics))
       this.buildGateWalls(grid)
       return
     }
@@ -1773,13 +1855,14 @@ export class CityPanelView extends Component {
     if (this.referenceStage) {
       // 参考图的石板路从西南斜入城，两段墙随地形一起移动，门洞对准斜坡。
       const scale = this.sceneLayout.scale
-      for (const [name, x, y] of GATE_FLANKS) {
+      for (const { name, x, y, width, cropX, cropWidth } of GATE_FLANKS) {
         const wall = new Node(name)
         wall.layer = grid.layer
         grid.addChild(wall)
         wall.setPosition(new Vec3((x - SCENE_VIEW_WIDTH / 2) * scale, (SCENE_VIEW_HEIGHT / 2 - y) * scale, 0))
-        wall.angle = -GATE_ANGLE
-        applySimpleSprite(wall, 'city.wall', GATE_WIDTH * scale, GATE_HEIGHT * scale)
+        wall.angle = GATE_ANGLE
+        applySimpleSprite(wall, 'city.wall', width * scale, GATE_HEIGHT * scale,
+          { x: cropX, y: 0, width: cropWidth, height: 310 })
       }
       return
     }

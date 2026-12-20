@@ -1,0 +1,290 @@
+{
+  "alphaThreshold": 128,
+  "plateStepSourcePx": 0.25,
+  "control": {
+    "name": "oldWest",
+    "samples": 122011,
+    "closest": "siege_workshop.plate",
+    "screenGap": -1.5842,
+    "hits": 779,
+    "halfDiagonal": 0.0554
+  },
+  "frames": [
+    {
+      "id": "360-north",
+      "projectionError": 0,
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 158889,
+          "closest": "siege_workshop.plate",
+          "screenGap": 4.3938,
+          "hits": 0,
+          "halfDiagonal": 0.0552
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 125738,
+          "closest": "NavBar",
+          "screenGap": 4.6655,
+          "hits": 0,
+          "halfDiagonal": 0.0552
+        }
+      ],
+      "blocked": []
+    },
+    {
+      "id": "360-south",
+      "projectionError": 0,
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 158889,
+          "closest": "drill_ground.plate",
+          "screenGap": 11.4823,
+          "hits": 0,
+          "halfDiagonal": 0.0552
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 125738,
+          "closest": "lumber_camp.icon",
+          "screenGap": 2.6753,
+          "hits": 0,
+          "halfDiagonal": 0.0552
+        }
+      ],
+      "blocked": []
+    },
+    {
+      "id": "360-mixed",
+      "projectionError": 0,
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 158889,
+          "closest": "siege_workshop.plate",
+          "screenGap": 4.1934,
+          "hits": 0,
+          "halfDiagonal": 0.0552
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 125738,
+          "closest": "NavBar",
+          "screenGap": 4.6655,
+          "hits": 0,
+          "halfDiagonal": 0.0552
+        }
+      ],
+      "blocked": []
+    },
+    {
+      "id": "360-partial",
+      "projectionError": 0,
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 158889,
+          "closest": "NavBar",
+          "screenGap": 22.6133,
+          "hits": 0,
+          "halfDiagonal": 0.0552
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 125738,
+          "closest": "NavBar",
+          "screenGap": 4.6655,
+          "hits": 0,
+          "halfDiagonal": 0.0552
+        }
+      ],
+      "blocked": []
+    },
+    {
+      "id": "540-north",
+      "projectionError": 0,
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 158889,
+          "closest": "siege_workshop.plate",
+          "screenGap": 6.9568,
+          "hits": 0,
+          "halfDiagonal": 0.0874
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 125738,
+          "closest": "NavBar",
+          "screenGap": 21.387,
+          "hits": 0,
+          "halfDiagonal": 0.0874
+        }
+      ],
+      "blocked": []
+    },
+    {
+      "id": "540-south",
+      "projectionError": 0,
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 158889,
+          "closest": "drill_ground.plate",
+          "screenGap": 24.73,
+          "hits": 0,
+          "halfDiagonal": 0.0874
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 125738,
+          "closest": "lumber_camp.icon",
+          "screenGap": 4.2358,
+          "hits": 0,
+          "halfDiagonal": 0.0874
+        }
+      ],
+      "blocked": []
+    },
+    {
+      "id": "540-mixed",
+      "projectionError": 0,
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 158889,
+          "closest": "siege_workshop.plate",
+          "screenGap": 6.6396,
+          "hits": 0,
+          "halfDiagonal": 0.0874
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 125738,
+          "closest": "NavBar",
+          "screenGap": 21.387,
+          "hits": 0,
+          "halfDiagonal": 0.0874
+        }
+      ],
+      "blocked": []
+    },
+    {
+      "id": "540-partial",
+      "projectionError": 0,
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 158889,
+          "closest": "DetailBuildButton",
+          "screenGap": 14.5515,
+          "hits": 0,
+          "halfDiagonal": 0.0874
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 125738,
+          "closest": "NavBar",
+          "screenGap": 21.387,
+          "hits": 0,
+          "halfDiagonal": 0.0874
+        }
+      ],
+      "blocked": []
+    },
+    {
+      "id": "600-north",
+      "projectionError": 0,
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 158889,
+          "closest": "siege_workshop.plate",
+          "screenGap": 6.9568,
+          "hits": 0,
+          "halfDiagonal": 0.0874
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 125738,
+          "closest": "NavBar",
+          "screenGap": 38.387,
+          "hits": 0,
+          "halfDiagonal": 0.0874
+        }
+      ],
+      "blocked": []
+    },
+    {
+      "id": "600-south",
+      "projectionError": 0,
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 158889,
+          "closest": "drill_ground.plate",
+          "screenGap": 24.73,
+          "hits": 0,
+          "halfDiagonal": 0.0874
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 125738,
+          "closest": "lumber_camp.icon",
+          "screenGap": 4.2358,
+          "hits": 0,
+          "halfDiagonal": 0.0874
+        }
+      ],
+      "blocked": []
+    },
+    {
+      "id": "600-mixed",
+      "projectionError": 0,
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 158889,
+          "closest": "siege_workshop.plate",
+          "screenGap": 6.6396,
+          "hits": 0,
+          "halfDiagonal": 0.0874
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 125738,
+          "closest": "siege_workshop.plate",
+          "screenGap": 34.136,
+          "hits": 0,
+          "halfDiagonal": 0.0874
+        }
+      ],
+      "blocked": []
+    },
+    {
+      "id": "600-partial",
+      "projectionError": 0,
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 158889,
+          "closest": "DetailBuildButton",
+          "screenGap": 14.5515,
+          "hits": 0,
+          "halfDiagonal": 0.0874
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 125738,
+          "closest": "NavBar",
+          "screenGap": 38.387,
+          "hits": 0,
+          "halfDiagonal": 0.0874
+        }
+      ],
+      "blocked": []
+    }
+  ]
+}
