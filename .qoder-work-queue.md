@@ -1,3 +1,8 @@
+[CURRENT #2803 CITY-ART-03 / 屏边楼牌和门楼]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2802 基线 10d2110d，本地第 1 批已提交未推。2026-12-21T18:07Z inspect-thread-compaction 成功 2、连续失败 0，末次成功 2026-12-21T03:01:01.144Z。
+#2802 tmp/city-art03-a16-20261222-run11/inputs.json 六输入，View 9C2636C9F1EC822C8788502FCBFEE0A0672D313F94ED645B25C47C94DBC0CD06。D:/tmp/ironoath-layout-01a28c8e/c91-red.log、c92-red.log、c92/creator.log 保留首红。C92 wrapper 1 因 Boot 脚本 missing，根因未定，同输入 C93 raw 36 wrapper 0 缺失 0。c93-suite.log 277、c93-check.log 1888+603。Node20 从仓库根用 run09 的 audit-overview.mjs 传本目录，run11 的 audit-terrain.mjs、audit-edges.mjs、render-review.mjs 直接跑。25 帧 708 中心、78 边缘、4 组放大、五楼 10 点、5700 轮换。
+#2803 先从 360-south-camera76/visible.json 复现学院楼牌，覆盖手动镜头移出、选中和拖回。继续核对门楼轮廓、斜路净空和装饰点击穿透。仅本地 Chromium fixture，未运行真实后端、DB、微信、推送或外发。
+
 [CURRENT #2802 CITY-ART-03 / 矮屏兵营与城门轮廓]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2801 基线 4c21fc1b，本地第 1 批已提交未推。2026-12-21T13:42Z inspect-thread-compaction 成功 2、连续失败 0，末次成功 2026-12-21T03:01:01.144Z。
 #2801 tmp/city-art03-a16-20261221-run10/inputs.json 六输入，View 1D87A56F5E9C8402F5EE763F925B3DAAB4CD05EE4E37D3D7B682FA00880C01B0。Creator raw 36 wrapper 0。首红 D:/tmp/ironoath-layout-01a28c8e/c81-red.log、c83-red.log、c85-red.log、c86-red.log、c90-red.log，c90-suite.log 277，c90-check.log 1888+603。Node20 从仓库根用 run09 的 audit-overview.mjs 和 audit-terrain.mjs 传本轮目录，run10 的 audit-edges.mjs 和 render-review.mjs 直接跑。25 帧、708 中心、74 边缘、4 组放大、8 回主堡、5700 次轮换、420 次主堡。

@@ -1,0 +1,177 @@
+[
+  {
+    "type": "barracks",
+    "part": "plate",
+    "grid": [
+      5,
+      3
+    ],
+    "point": [
+      786,
+      54
+    ],
+    "plate": [
+      747,
+      42.945,
+      77,
+      22
+    ],
+    "targets": [],
+    "event": [
+      {
+        "node": "LabelAnchor-23",
+        "ui": [
+          786,
+          306
+        ]
+      }
+    ],
+    "expected": "bld_e5a85d2e_barracks",
+    "prior": "bld_main_city",
+    "selected": "bld_e5a85d2e_barracks",
+    "title": "兵营 Lv1"
+  },
+  {
+    "type": "siege_workshop",
+    "part": "plate",
+    "grid": [
+      3,
+      2
+    ],
+    "point": [
+      126,
+      191
+    ],
+    "plate": [
+      69.444,
+      180,
+      113,
+      22
+    ],
+    "targets": [
+      [
+        3,
+        2
+      ]
+    ],
+    "event": [
+      {
+        "node": "LabelAnchor-15",
+        "ui": [
+          126,
+          169
+        ]
+      }
+    ],
+    "expected": "bld_e5a85d2e_siege_workshop",
+    "prior": "bld_e5a85d2e_barracks",
+    "selected": "bld_e5a85d2e_siege_workshop",
+    "title": "攻城工坊 Lv1"
+  },
+  {
+    "type": "stable",
+    "part": "plate",
+    "grid": [
+      1,
+      3
+    ],
+    "point": [
+      293,
+      189
+    ],
+    "plate": [
+      254.052,
+      177.616,
+      77,
+      22
+    ],
+    "targets": [
+      [
+        1,
+        3
+      ]
+    ],
+    "event": [
+      {
+        "node": "LabelAnchor-19",
+        "ui": [
+          293,
+          171
+        ]
+      }
+    ],
+    "expected": "bld_e5a85d2e_stable",
+    "prior": "bld_e5a85d2e_siege_workshop",
+    "selected": "bld_e5a85d2e_stable",
+    "title": "马厩 Lv1"
+  },
+  {
+    "type": "hospital",
+    "part": "plate",
+    "grid": [
+      5,
+      1
+    ],
+    "point": [
+      618,
+      191
+    ],
+    "plate": [
+      579.94,
+      180,
+      77,
+      22
+    ],
+    "targets": [],
+    "event": [
+      {
+        "node": "LabelAnchor-11",
+        "ui": [
+          618,
+          169
+        ]
+      }
+    ],
+    "expected": "bld_e5a85d2e_hospital",
+    "prior": "bld_e5a85d2e_stable",
+    "selected": "bld_e5a85d2e_hospital",
+    "title": "医院 Lv1"
+  },
+  {
+    "type": "archery_range",
+    "part": "plate",
+    "grid": [
+      5,
+      2
+    ],
+    "point": [
+      886,
+      191
+    ],
+    "plate": [
+      847.62,
+      180,
+      77,
+      22
+    ],
+    "targets": [
+      [
+        5,
+        2
+      ]
+    ],
+    "event": [
+      {
+        "node": "LabelAnchor-17",
+        "ui": [
+          886,
+          169
+        ]
+      }
+    ],
+    "expected": "bld_e5a85d2e_archery_range",
+    "prior": "bld_e5a85d2e_hospital",
+    "selected": "bld_e5a85d2e_archery_range",
+    "title": "箭场 Lv1"
+  }
+]
