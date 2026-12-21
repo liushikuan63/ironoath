@@ -1,3 +1,8 @@
+[CURRENT #2802 CITY-ART-03 / 矮屏兵营与城门轮廓]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2801 基线 4c21fc1b，本地第 1 批已提交未推。2026-12-21T13:42Z inspect-thread-compaction 成功 2、连续失败 0，末次成功 2026-12-21T03:01:01.144Z。
+#2801 tmp/city-art03-a16-20261221-run10/inputs.json 六输入，View 1D87A56F5E9C8402F5EE763F925B3DAAB4CD05EE4E37D3D7B682FA00880C01B0。Creator raw 36 wrapper 0。首红 D:/tmp/ironoath-layout-01a28c8e/c81-red.log、c83-red.log、c85-red.log、c86-red.log、c90-red.log，c90-suite.log 277，c90-check.log 1888+603。Node20 从仓库根用 run09 的 audit-overview.mjs 和 audit-terrain.mjs 传本轮目录，run10 的 audit-edges.mjs 和 render-review.mjs 直接跑。25 帧、708 中心、74 边缘、4 组放大、8 回主堡、5700 次轮换、420 次主堡。
+#2802 先复现 run10/360-south-camera76/focused.json 兵营右上受挡，核实拖动、返回、点选和转场。对照 A16 复查门楼与斜向道路，沿用现有可用素材。仅本地 Chromium fixture，未运行微信、真实后端、DB、推送与外发。
+
 [CURRENT #2801 CITY-ART-03 / 主堡与城门明暗层次]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2800 基线 6fafb911，本地第 1 批已提交未推。2026-12-21T06:48Z inspect-thread-compaction 成功 2、连续失败 0。
 #2800 tmp/city-art03-a16-20261221-run09/inputs.json 六输入，Creator 3.8.7 raw 36 wrapper 0，View AB3E787EC0DAB9E65DC8A5BB91A2E32600734A593CB08676F98AC4936F91F81C。首红 D:/tmp/ironoath-layout-01a28c8e/c80-red.log，c80-wings-suite.log 267，c80-check.log 1878+603。Node20 从仓库根执行 run09 的 audit-overview.mjs、render-review.mjs、audit-terrain.mjs、audit-edges.mjs，25 帧 708 中心、74 边缘、2 放大、8 组回主堡，5700 次轮换。路缘两侧开放、双塔外翼衔接。

@@ -36,11 +36,11 @@ class Label {
 }
 class Graphics {
   fillColor: unknown; strokeColor: unknown; lineWidth = 0
-  readonly calls: Array<{ name: string; args: number[] }> = []
+  readonly calls: Array<{ name: string; args: number[]; color?: Color }> = []
   clear(): void { this.calls.length = 0 }
-  rect(...args: number[]): void { this.calls.push({ name: 'rect', args }) }
+  rect(...args: number[]): void { this.calls.push({ name: 'rect', args, color: this.fillColor as Color }) }
   roundRect(...args: number[]): void { this.calls.push({ name: 'roundRect', args }) }
-  fill(): void { this.calls.push({ name: 'fill', args: [] }) }
+  fill(): void { this.calls.push({ name: 'fill', args: [], color: this.fillColor as Color }) }
   stroke(): void { this.calls.push({ name: 'stroke', args: [] }) }
   ellipse(...args: number[]): void { this.calls.push({ name: 'ellipse', args }) }
   moveTo(...args: number[]): void { this.calls.push({ name: 'moveTo', args }) }
@@ -746,11 +746,13 @@ test('#2726 reference生产地块p55的完整脚印落在东南草地，建造�
       configId: 'lumber_camp', name: '伐木场', gridX: 5, gridY: 5, level: 1 }] }
     city.panel = buildCityPanel(city.resp, 0, 1000)
     city.render()
-    assert.ok(tile.icon.active && tile.labelAnchor.active)
+    assert.ok(tile.icon.active && tile.nameplate.active && tile.node.hasEventListener('touch-start'))
     assert.deepEqual(city.gridTiles.map(ref => [ref.plate.gridX, ref.plate.gridY]), input)
     for (const zoom of [1, 1.5, 2.4]) {
       city.zoomTo(zoom)
       city.setFocus(tile.plate.x, tile.plate.y)
+      assert.ok(tile.labelAnchor.activeInHierarchy && tile.labelAnchor.hasEventListener('touch-start'),
+        '移入视野后楼牌及其点按应一起恢复 ' + JSON.stringify({ height, zoom, focus: city.focusY }))
       const center = reference.convertToNodeSpaceAR(tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3()))
       const sourceX = (center.x / reference.width + .5) * 1536
       const sourceY = (.5 - center.y / reference.height) * 1024
@@ -797,10 +799,12 @@ test('#2727 reference生产地块p45的完整脚印避开东侧斜路与岩树�
       configId: 'barracks', name: '兵营', gridX: 5, gridY: 4, level: 1 }] }
     city.panel = buildCityPanel(city.resp, 0, 1000)
     city.render()
-    assert.ok(tile.icon.active && tile.labelAnchor.active)
+    assert.ok(tile.icon.active && tile.nameplate.active && tile.node.hasEventListener('touch-start'))
     for (const zoom of [1, 1.5, 2.4]) {
       city.zoomTo(zoom)
       city.setFocus(tile.plate.x, tile.plate.y)
+      assert.ok(tile.labelAnchor.activeInHierarchy && tile.labelAnchor.hasEventListener('touch-start'),
+        '移入视野后楼牌及其点按应一起恢复 ' + JSON.stringify({ height, zoom, focus: city.focusY }))
       const center = reference.convertToNodeSpaceAR(tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3()))
       const sourceX = (center.x / reference.width + .5) * 1536
       const sourceY = (.5 - center.y / reference.height) * 1024
@@ -847,10 +851,12 @@ test('#2728 reference生产地块p05的完整脚印离开东北岩树，建造�
       configId: 'barracks', name: '兵营', gridX: 5, gridY: 0, level: 1 }] }
     city.panel = buildCityPanel(city.resp, 0, 1000)
     city.render()
-    assert.ok(tile.icon.active && tile.labelAnchor.active)
+    assert.ok(tile.icon.active && tile.nameplate.active && tile.node.hasEventListener('touch-start'))
     for (const zoom of [1, 1.5, 2.4]) {
       city.zoomTo(zoom)
       city.setFocus(tile.plate.x, tile.plate.y)
+      assert.ok(tile.labelAnchor.activeInHierarchy && tile.labelAnchor.hasEventListener('touch-start'),
+        '移入视野后楼牌及其点按应一起恢复 ' + JSON.stringify({ height, zoom, focus: city.focusY }))
       const center = reference.convertToNodeSpaceAR(tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3()))
       const sourceX = (center.x / reference.width + .5) * 1536
       const sourceY = (.5 - center.y / reference.height) * 1024
@@ -1756,7 +1762,7 @@ test('生产空地绘制只在建造模式出现，重复重绘不累积且确�
   assert.equal(chosen.buildMode, true); assertPainted(chosen, true)
   assert.deepEqual(tile.graphics.calls, [
     { name: 'ellipse', args: [0, 0, 24, 11] },
-    { name: 'fill', args: [] },
+    { name: 'fill', args: [], color: new Color(184, 134, 11, 46) },
     { name: 'ellipse', args: [0, 0, 24, 11] },
     { name: 'stroke', args: [] },
     { name: 'moveTo', args: [-7, 0] },
@@ -1765,7 +1771,7 @@ test('生产空地绘制只在建造模式出现，重复重绘不累积且确�
     { name: 'lineTo', args: [0, 7] },
     { name: 'stroke', args: [] },
   ])
-  const once = chosen.gridTiles.map(ref => ref.graphics.calls.map(call => ({ name: call.name, args: [...call.args] })))
+  const once = chosen.gridTiles.map(ref => ref.graphics.calls.map(call => ({ ...call, args: [...call.args] })))
   chosen.render(); chosen.render()
   assert.deepEqual(chosen.gridTiles.map(ref => ref.graphics.calls), once)
   tile.node.emit('touch-start'); assert.equal(chosen.buildPicker.active, true)
@@ -2289,7 +2295,7 @@ function assertNeighborBasesClear(city: PainterCity & TerrainCity): void {
     // 用真实 LabelAnchor 的触摸边界与其他楼的菱形相交，中心命中不足以排除边缘误选。
     const hit = worldBounds(tile.labelAnchor)
     for (const other of city.gridTiles) {
-      if (other === tile || !other.nameplate.activeInHierarchy) continue
+      if (other === tile || !other.nameplate.active) continue
       const transform = other.node.getComponent(UITransform)!
       const foot = transform.convertToWorldSpaceAR(new Vec3())
       const dx = Math.max(hit.left - foot.x, foot.x - hit.right, 0)
@@ -2310,6 +2316,254 @@ function southCamera(height: number): PainterCity & TerrainCity {
   city.attach({ ...resp, buildings, buildOptions: [] }, 0)
   return city
 }
+
+function checkCameraCaption(city: PainterCity & TerrainCity, name: string): void {
+  const tile = city.gridTiles.find(t => t.nameLabel.string === name)!
+  const nodes = [tile.labelAnchor, tile.nameplate, tile.nameLabel.node, tile.levelLabel.node]
+  assert.ok(nodes.every(node => node.activeInHierarchy), name + ' 的可见楼牌和热区须完整保留')
+  assert.deepEqual(worldBounds(tile.labelAnchor), worldBounds(tile.nameplate))
+  for (const node of nodes) {
+    const box = worldBounds(node)
+    assert.ok(box.bottom >= worldBounds(city.selectionBar).top, name + ' 被详情栏截断')
+    for (const key of ['TechOpenButton', 'ResourcePlate', 'ResourcePlateRight', 'CollectAllButton']) {
+      const control = city.card.getChildByName(key)
+      if (control?.activeInHierarchy) assert.ok(!overlaps(box, worldBounds(control)), name + ' 被 ' + key + ' 遮挡')
+    }
+  }
+}
+
+function checkHiddenCaption(city: PainterCity & TerrainCity, name: string): void {
+  const tile = city.gridTiles.find(t => t.nameLabel.string === name)!
+  assert.ok(tile.node.activeInHierarchy && tile.icon.activeInHierarchy && tile.nameplate.active)
+  for (const node of [tile.labelAnchor, tile.nameplate, tile.nameLabel.node, tile.levelLabel.node]) {
+    assert.equal(node.activeInHierarchy, false, name + ' 的残片和隐形热区应一同收起')
+  }
+}
+
+test('A16 连续切换楼牌后高亮、详情和升级都属于刚点的建筑', () => {
+  const city = southCamera(600)
+  const stable = city.gridTiles.find(tile => tile.nameLabel.string === '马厩')!
+  const hospital = city.gridTiles.find(tile => tile.nameLabel.string === '医院')!
+  const activeBase = (tile: PainterTile) => tile.graphics.calls.find(call => call.name === 'fill')?.color
+  const upgraded: string[] = []
+  city.onUpgrade = id => upgraded.push(id)
+  stable.labelAnchor.emit('touch-start')
+  assert.deepEqual(activeBase(stable), new Color(184, 134, 11, 48))
+  hospital.labelAnchor.emit('touch-start')
+  assert.equal(city.selectedTitle.string, '医院 Lv1')
+  action(city, 'DetailUpgradeButton').emit('touch-start')
+  assert.deepEqual(upgraded, ['hospital'])
+  assert.deepEqual(activeBase(stable), new Color(214, 186, 132, 26), '切楼时上一栋仍显示选中光环')
+  assert.deepEqual(activeBase(hospital), new Color(184, 134, 11, 48))
+  city.render()
+  assert.deepEqual(activeBase(hospital), new Color(184, 134, 11, 48))
+})
+
+test('A16 跨秒首开详情不消耗下一次进度刷新', () => {
+  const city = southCamera(600) as PainterCity & TerrainCity & { lastRenderedSecond: number }
+  city.lastRenderedSecond = 0
+  city.gridTiles.find(tile => tile.nameLabel.string === '马厩')!.labelAnchor.emit('touch-start')
+  assert.equal(city.lastRenderedSecond, 0, '选中时尚未用新时刻重建 panel')
+  city.update()
+  assert.equal(city.lastRenderedSecond, 1)
+})
+
+test('A16 手动镜头收起资源时原板内的铭牌恢复，重开后让出热区', () => {
+  const city = southCamera(600)
+  const plate = city.card.getChildByName('ResourcePlate')!
+  const toggle = city.card.getChildByName('ResourceToggleButton')!
+  const embassy = city.gridTiles.find(tile => tile.nameLabel.string === '使馆')!
+  const base = { ...embassy.labelAnchor.position }
+  const area = worldBounds(plate)
+  city.viewAdjusted = true
+  city.zoomTo(1.5)
+  city.setFocus(base.x - (area.left + area.right) / (2 * city.zoom),
+    base.y - 16 * embassy.labelAnchor.scale.y - (area.top + area.bottom) / (2 * city.zoom))
+  assert.ok(!embassy.labelAnchor.active || !overlaps(worldBounds(embassy.nameplate), area))
+  toggle.emit('touch-start')
+  assert.equal(plate.active, false)
+  const verify = () => {
+    assert.ok(embassy.labelAnchor.activeInHierarchy && overlaps(worldBounds(embassy.nameplate), area),
+      '收起资源后仍在避让隐藏的板 ' + JSON.stringify({ area, box: worldBounds(embassy.nameplate), focus: [city.focusX, city.focusY] }))
+    assert.deepEqual(worldBounds(embassy.labelAnchor), worldBounds(embassy.nameplate))
+  }
+  verify()
+  city.render()
+  verify()
+  toggle.emit('touch-start')
+  assert.ok(!embassy.labelAnchor.active || !overlaps(worldBounds(embassy.nameplate), area))
+  toggle.emit('touch-start')
+  verify()
+  embassy.labelAnchor.emit('touch-start')
+  assert.equal(city.selectedId, 'fixture_embassy')
+})
+
+test('A16 手动镜头拖过详情栏时，在楼脚附近显示可见铭牌并收起导航下的残片', () => {
+  const city = southCamera(360)
+  const keep = city.gridTiles.find(tile => tile.nameLabel.string === '主城')!
+  keep.labelAnchor.emit('touch-start')
+  const initial = city.gridTiles.map(tile => [tile.labelAnchor.active, { ...tile.labelAnchor.position }])
+  city.viewAdjusted = true
+  city.zoomTo(1.8)
+  city.setFocus(150, 65)
+  // Web Mobile 从 (351,184) 拖到 (526,18)，横向 +175，纵向 +166（引擎坐标）。
+  city.setFocus(150 - 175 / 1.8, 65 - 166 / 1.8)
+  const verify = () => {
+    for (const name of ['马厩', '攻城工坊', '箭场', '医院']) {
+      checkCameraCaption(city, name)
+      const tile = city.gridTiles.find(t => t.nameLabel.string === name)!
+      const plate = worldBounds(tile.nameplate)
+      const icon = worldBounds(tile.icon)
+      const foot = tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3())
+      // 只留最下方的台座可与牌面相接，近景要看得清立面和屋顶。
+      const front = { ...icon, bottom: foot.y + (icon.top - foot.y) / 6 }
+      assert.ok(!overlaps(plate, front), name + ' 铭牌压住正立面 ' + JSON.stringify({ plate, front }))
+      const scale = tile.labelAnchor.scale.x * city.zoom
+      assert.ok(tile.nameLabel.fontSize * scale <= 18 && tile.levelLabel.fontSize * scale >= 12,
+        name + ' 的短屏近景铭牌应与操作栏文字相称')
+    }
+    checkHiddenCaption(city, '校场')
+    assertNeighborBasesClear(city)
+    return city.gridTiles.map(tile => [tile.labelAnchor.active, { ...tile.labelAnchor.position }])
+  }
+  const moved = verify()
+  city.render()
+  assert.deepEqual(verify(), moved, '秒刷新不能累积临时避让')
+  const stable = city.gridTiles.find(tile => tile.nameLabel.string === '马厩')!
+  stable.node.emit('touch-start', { getUILocation: () => new Vec3(271 - 480, 0) })
+  assert.equal(city.selectedId, 'fixture_stable')
+  verify()
+  city.card.getChildByName('ReturnMainCityButton')!.emit('touch-start')
+  assert.deepEqual(city.gridTiles.map(tile => [tile.labelAnchor.active, { ...tile.labelAnchor.position }]), initial)
+})
+
+test('A16 校场屋顶完全移入详情栏后收起楼牌和热区，拖回时恢复同一栋楼', () => {
+  const city = southCamera(600)
+  const drill = city.gridTiles.find(tile => tile.nameLabel.string === '校场')!
+  const workshop = city.gridTiles.find(tile => tile.nameLabel.string === '攻城工坊')!
+  drill.labelAnchor.emit('touch-start')
+  city.viewAdjusted = true
+  city.zoomTo(1.5)
+  city.setFocus(0, -72)
+  checkCameraCaption(city, '校场')
+  const anchor = worldBounds(drill.labelAnchor)
+  const verify = () => {
+    const icon = worldBounds(drill.icon)
+    // 校场母版第 43 行才出现实色，透明留白仍在视口内时也要收起悬空的铭牌。
+    assert.ok(icon.top > worldBounds(city.selectionBar).top)
+    assert.ok(icon.top - (icon.top - icon.bottom) * 43 / 256 < worldBounds(city.selectionBar).top)
+    checkHiddenCaption(city, '校场')
+    checkCameraCaption(city, '攻城工坊')
+    assert.equal(city.selectedId, 'fixture_drill_ground')
+    assert.match(city.selectedTitle.string, /^校场 /)
+    assert.ok(workshop.node.hasEventListener('touch-start'))
+  }
+  city.setFocus(0, 36)
+  verify()
+  city.render()
+  verify()
+  city.setFocus(0, -72)
+  checkCameraCaption(city, '校场')
+  assert.deepEqual(worldBounds(drill.labelAnchor), anchor)
+  workshop.labelAnchor.emit('touch-start')
+  assert.equal(city.selectedId, 'fixture_siege_workshop')
+  drill.labelAnchor.emit('touch-start')
+  assert.equal(city.selectedId, 'fixture_drill_ground')
+})
+
+test('A16 放大选工坊前后医院牌完整，离开校场后收起双栏之间的残片', () => {
+  const city = southCamera(600)
+  const drill = city.gridTiles.find(tile => tile.nameLabel.string === '校场')!
+  drill.labelAnchor.emit('touch-start')
+  city.viewAdjusted = true
+  city.zoomTo(1.5)
+  city.setFocus(0, 36)
+  checkCameraCaption(city, '医院')
+  const workshop = city.gridTiles.find(tile => tile.nameLabel.string === '攻城工坊')!
+  workshop.node.emit('touch-start', { getUILocation: () => new Vec3(261 - 480, 300 - 390) })
+  assert.equal(city.selectedId, 'fixture_siege_workshop')
+  for (const name of ['医院', '攻城工坊']) checkCameraCaption(city, name)
+  checkHiddenCaption(city, '校场')
+  assertNeighborBasesClear(city)
+})
+
+test('A16 主堡铭牌夹在资源板与研究入口之间时，向城堡内侧让位并在回城时复原', () => {
+  const city = southCamera(360)
+  const keep = city.gridTiles.find(tile => tile.nameLabel.string === '主城')!
+  keep.labelAnchor.emit('touch-start')
+  const centered = worldBounds(keep.labelAnchor)
+  city.viewAdjusted = true
+  city.zoomTo(1.8)
+  city.setFocus(150, 65)
+  const verify = () => {
+    const caption = worldBounds(keep.nameplate)
+    const resources = worldBounds(city.card.getChildByName('ResourcePlate')!)
+    const tech = worldBounds(city.card.getChildByName('TechOpenButton')!)
+    const base = worldBounds(keep.node)
+    const width = city.contentWidth
+    const height = city.contentHeight
+    assert.ok(caption.left >= -width / 2 + city.safeInsets.left + 4 - 1e-6,
+      '铭牌左侧超出安全视区 ' + JSON.stringify(caption))
+    assert.ok(caption.right <= width / 2 - city.safeInsets.right - 4 + 1e-6,
+      '铭牌右侧超出安全视区 ' + JSON.stringify(caption))
+    assert.ok(caption.bottom >= -height / 2 + city.safeInsets.bottom + 4 - 1e-6,
+      '铭牌底部超出安全视区 ' + JSON.stringify(caption))
+    assert.ok(caption.top <= height / 2 - city.safeInsets.top - 4 + 1e-6,
+      '铭牌顶部超出安全视区 ' + JSON.stringify(caption))
+    for (const node of [keep.nameplate, keep.nameLabel.node, keep.levelLabel.node]) {
+      assert.ok(boxGap(worldBounds(node), resources) >= 8 - 1e-6, '主堡文字或牌面压住资源板')
+    }
+    assert.ok(caption.bottom >= tech.top + 8 - 1e-6, '主堡牌下沿压住研究入口')
+    assert.ok(caption.left < (base.left + base.right) / 2, '主堡牌横移过远')
+    assert.deepEqual(worldBounds(keep.labelAnchor), caption, '热区与整块铭牌一起让位')
+    assertNeighborBasesClear(city)
+    return caption
+  }
+  const below = verify()
+  const base = worldBounds(keep.node)
+  assert.ok(Math.abs(below.left + below.right - base.left - base.right) < 1e-6, '楼脚有位置时主堡铭牌应居中')
+  city.render()
+  assert.deepEqual(verify(), below)
+  // 复现研究入口位于详情栏上沿的旧布局，纵向通道关闭后必须横移，完整保留实测反例。
+  const tech = city.card.getChildByName('TechOpenButton')!
+  const docked = new Vec3(tech.position.x, tech.position.y, 0)
+  tech.setPosition(new Vec3(-380, worldBounds(city.selectionBar).top + 17, 0))
+  city.setFocus(150, 65)
+  const shifted = verify()
+  assert.ok(shifted.left >= worldBounds(city.card.getChildByName('ResourcePlate')!).right + 8 - 1e-6)
+  tech.setPosition(docked)
+  city.setFocus(150, 65)
+  assert.deepEqual(verify(), below)
+  city.card.getChildByName('ReturnMainCityButton')!.emit('touch-start')
+  assert.deepEqual(worldBounds(keep.labelAnchor), centered)
+})
+
+test('A16 矮屏近景的兵营及学院铭牌避开顶栏暗部，移出后清理热区', () => {
+  const city = southCamera(360)
+  city.gridTiles.find(tile => tile.nameLabel.string === '主城')!.labelAnchor.emit('touch-start')
+  city.viewAdjusted = true
+  city.zoomTo(1.8)
+  const verify = (name: string) => {
+    const tile = city.gridTiles.find(t => t.nameLabel.string === name)!
+    if (!tile.labelAnchor.activeInHierarchy) {
+      checkHiddenCaption(city, name)
+      return
+    }
+    checkCameraCaption(city, name)
+    for (const node of [tile.nameLabel.node, tile.levelLabel.node, tile.labelAnchor]) {
+      assert.ok(worldBounds(node).top <= city.contentHeight / 2 - city.safeInsets.top - 36,
+        name + ' 的可见文字压在顶栏暗部')
+    }
+  }
+  city.setFocus(150, 65)
+  verify('兵营')
+  checkCameraCaption(city, '学院')
+  city.setFocus(150 - 175 / 1.8, 65 - 166 / 1.8)
+  verify('学院')
+  checkHiddenCaption(city, '兵营')
+  city.setFocus(150, 65)
+  checkCameraCaption(city, '学院')
+})
 
 test('A16 矮屏拖动后主堡铭牌避开马厩基座', () => {
   const city = southCamera(360)
@@ -2748,6 +3002,10 @@ test('体力那一行按资源种类（STAMINA）认，不按中文名前缀：�
   assert.ok(staminaRow!.hasEventListener('touch-start'), 'STAMINA 那一行必须可点')
   staminaRow!.emit('touch-start')
   assert.equal(opened, 1, '点 STAMINA 那一行必须打开体力详情')
+  city.panel = { ...city.panel, resourceLines: city.panel.resourceLines.slice(0, 1) }
+  city.render()
+  assert.equal(staminaRow.getComponent(Label)?.string, '')
+  assert.equal(staminaRow.hasEventListener('touch-start'), false, '尾部空槽仍拦截城内点击')
 })
 
 test('非 STAMINA 的行不可点：按种类认，不会把别的资源误当成体力', () => {
@@ -3591,6 +3849,61 @@ test('A16 广场石沿也要让开铭牌，保留学院下方的空地', () => {
   assert.equal(occupied(872, 622, 8, 4), true, '主路和东支路之间仍是广场')
   assert.equal(occupied(708.5, 612.5, 103, 29), false, '短屏学院铭牌应在广场外')
   assert.equal(occupied(884, 606, 4, 4), false, '外接矩形右上角是草地')
+})
+
+test('A16 顶栏保留标题衬底，在主堡旗帜处淡出，安全区只下移一次', () => {
+  for (const [height, inset] of [[360, 0], [390, 22.5], [540, 0], [600, 0], [641, 48]] as const) {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: inset, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
+    city.attach(response(), 0)
+    const shade = city.card.getChildByName('TopShade')!.getComponent(Graphics)!
+    const bands = shade.calls.filter(c => c.name === 'rect')
+    const opacity = (depth: number) => {
+      // 取像素中心，避免把最上沿当成屏外。
+      const y = height / 2 - inset - depth - 0.5
+      const hits = bands.filter(({ args }) => args[1]! <= y && y < args[1]! + args[3]!)
+      assert.ok(hits.length <= 1, '渐变接缝重叠成横纹，距安全区 ' + depth)
+      return hits[0]?.color?.a ?? 0
+    }
+    assert.ok(opacity(18) >= 170, '标题与队列缺少深色底板')
+    assert.ok(opacity(36) <= 64, '主堡旗帜被顶栏压暗')
+    assert.equal(opacity(48), 0, '不要把渐变延伸到城堡屋脊')
+    for (let y = 1; y <= 104; y++) assert.ok(opacity(y) <= opacity(y - 1), '衬底向下应逐渐变淡')
+  }
+})
+
+test('A16 塔顶受光、旗面和墙脚跟随原图，两翼与缺失贴图处不重复绘制', () => {
+  const height = 360
+  for (const loaded of [true, false]) {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true,
+      (_node, key) => key === 'city.scene.reference' || (key === 'city.wall' && loaded)) as PainterCity & TerrainCity
+    const grid = city.stage.getChildByName('CityGrid')!
+    for (const name of gateNames) {
+      const wall = grid.getChildByName(name)!
+      const light = wall.getChildByName('GateRelief')
+      if (!loaded || name.endsWith('Wing')) {
+        assert.equal(light, null)
+        continue
+      }
+      assert.ok(light, name + ' 缺少旗塔受光层')
+      const pixel = city.sceneLayout.scale * 41 / 310
+      const center = name === 'CityWallWest' ? 392 - 240 : 392 - 536
+      assert.ok(Math.abs(light.position.x - center * pixel) < 1e-6)
+      assert.ok(Math.abs(light.position.y - 155 * pixel) < 1e-6)
+      assert.ok(Math.abs(light.scale.x - pixel) < 1e-6 && Math.abs(light.scale.y - pixel) < 1e-6)
+      const calls = light.getComponent(Graphics)!.calls
+      const rects = calls.filter(c => c.name === 'rect')
+      assert.ok(rects.some(c => c.args[1]! >= -60 && c.color!.r > 210), '塔冠亮面')
+      assert.ok(rects.some(c => c.args[1]! <= -280 && c.color!.r < 50), '墙脚暗面')
+      assert.ok(calls.some(c => c.name === 'fill' && c.color!.r >= 160 && c.color!.g < 70), '绛红旗面')
+      for (const { name, args } of calls) {
+        if (name !== 'rect' && name !== 'moveTo' && name !== 'lineTo') continue
+        assert.ok(args[0]! >= -80 && args[0]! + (args[2] ?? 0) <= 80, '装饰越过塔身左右缘')
+        assert.ok(args[1]! >= -305 && args[1]! + (args[3] ?? 0) <= 0, '装饰越过塔身上下缘')
+      }
+    }
+  }
 })
 
 test('A16 王庭石阶与广场在拖缩后仍对齐舞台上的主路', () => {

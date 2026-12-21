@@ -168,6 +168,27 @@ function paintCityPaving(graphics: Graphics): void {
   course(0.34, 15, 46, 2)
 }
 
+/** 墙片原图中以 (392, 0) 为原点的塔面。只给向阳石材、绛旗和墙脚着色，保留砖纹。 */
+function paintGateRelief(graphics: Graphics): void {
+  graphics.fillColor = new Color(249, 213, 149, 76)
+  graphics.rect(-62, -43, 116, 19)
+  graphics.fill()
+  graphics.fillColor = new Color(249, 216, 164, 38)
+  graphics.rect(-60, -149, 112, 84)
+  graphics.fill()
+  graphics.fillColor = new Color(202, 49, 28, 110)
+  graphics.moveTo(-25, -164)
+  graphics.lineTo(25, -164)
+  graphics.lineTo(20, -252)
+  graphics.lineTo(-2, -271)
+  graphics.lineTo(-21, -252)
+  graphics.close()
+  graphics.fill()
+  graphics.fillColor = new Color(28, 19, 12, 118)
+  graphics.rect(-76, -300, 152, 18)
+  graphics.fill()
+}
+
 function paintCottage(graphics: Graphics, x: number, y: number,
                       width: number, height: number): void {
   graphics.fillColor = COTTAGE_WALL
@@ -230,13 +251,7 @@ const BASE_SCENE_LAYOUT = projectSceneLayout(SCENE_STAGE_WIDTH, SCENE_STAGE_HEIG
  * 这里的常量只是把它交给布局用（两者由 `tests/ArtFamilies.test.ts` 对账，不一致就红）。
  */
 const FRAME_BAND = PANEL_FRAME_BAND
-/**
- * 顶部信息条的渐变高度。
- *
- * <p>从 128 压到 104：`p0x` 那行锚点最低在 y≈18%（物理 162），而 128 设计（物理 192）
- * 会把城郊生产带的建筑压在渐变底下 —— 实测伐木场建在那一带时几乎整栋被吞掉。
- * 压到 104 后渐变止于物理 156，那条带能露出来。
- */
+// 程序地面的信息条下方没有参考图的高台主堡，可使用较长的渐变。
 const HEADER_HEIGHT = 104
 const ACTION_HEIGHT = 76
 const ACTION_BUTTON_WIDTH = 82
@@ -321,12 +336,12 @@ interface HudBounds {
 
 /** 铭牌保护区包含左侧暂停点和下方进度条。 */
 function projectNameplateBounds(x: number, y: number, zoom: number, stageX: number, stageY: number,
-                                width = NAMEPLATE_WIDTH): HudBounds {
+                                width = NAMEPLATE_WIDTH, scale = NAMEPLATE_BASE_SCALE): HudBounds {
   return {
-    left: (x - (width / 2 + 8) * NAMEPLATE_BASE_SCALE) * zoom + stageX,
-    right: (x + width / 2 * NAMEPLATE_BASE_SCALE) * zoom + stageX,
-    bottom: (y + (NAMEPLATE_Y - 15) * NAMEPLATE_BASE_SCALE) * zoom + stageY,
-    top: (y + (NAMEPLATE_Y + 13.5) * NAMEPLATE_BASE_SCALE) * zoom + stageY,
+    left: (x - (width / 2 + 8) * scale) * zoom + stageX,
+    right: (x + width / 2 * scale) * zoom + stageX,
+    bottom: (y + (NAMEPLATE_Y - 15) * scale) * zoom + stageY,
+    top: (y + (NAMEPLATE_Y + 13.5) * scale) * zoom + stageY,
   }
 }
 
@@ -433,6 +448,7 @@ export class CityPanelView extends Component {
 
   private readonly gridTiles: GridTileRefs[] = []
   private nameplateLayoutKey = ''
+  private readonly cameraCaptions: Array<{ anchor: Node; position: Vec3 | null }> = []
   private readonly previewNodes = new Map<string, Node>()
   private selectedId: string | null = null
   private buildMode = false
@@ -674,6 +690,7 @@ export class CityPanelView extends Component {
     this.card?.destroy()
     this.card = null
     this.gridTiles.length = 0
+    this.cameraCaptions.length = 0
     this.nameplateLayoutKey = ''
     this.previewNodes.clear()
     this.actionButtons.clear()
@@ -1155,20 +1172,22 @@ export class CityPanelView extends Component {
     const stage = this.stage
     this.buildGrid(stage ?? card)
 
-    // 顶部信息条的底板：**分段渐变而不是一块硬黑边**。
-    // 审计里"主堡塔尖被顶部黑条切断"那条就是硬边造成的 —— 分段递增透明度后底边融进城景，
-    // 仍然给资源文字足够的对比底，但不再把天空整个压掉。
+    // 标题和队列需要深色衬底。参考场景的资源各有底板，让渐变在主堡屋脊前结束。
     const topShade = new Node('TopShade')
     topShade.layer = card.layer
     card.addChild(topShade)
-    topShade.addComponent(UITransform).setContentSize(new Size(this.contentWidth, HEADER_HEIGHT))
+    const solid = this.referenceStage ? this.safeInsets.top + 4 + HEADER_CONTROL_HEIGHT / 2 : 0
+    const fade = this.referenceStage ? HEADER_CONTROL_HEIGHT : HEADER_HEIGHT
+    topShade.addComponent(UITransform).setContentSize(new Size(this.contentWidth, solid + fade))
     const shade = topShade.addComponent(Graphics)
-    const steps = 5
-    const bandHeight = HEADER_HEIGHT / steps
+    const steps = this.referenceStage ? 14 : 5
+    const bandHeight = fade / steps
     for (let i = 0; i < steps; i++) {
-      shade.fillColor = new Color(14, 11, 9, 196 - i * 34)
-      shade.rect(-this.contentWidth / 2,
-        this.contentHeight / 2 - bandHeight * (i + 1), this.contentWidth, bandHeight + 1)
+      const t = (i + 1) / steps
+      const alpha = this.referenceStage ? Math.round(196 * (1 - t * t * (3 - 2 * t))) : 196 - i * 34
+      shade.fillColor = new Color(14, 11, 9, alpha)
+      shade.rect(-this.contentWidth / 2, this.contentHeight / 2 - solid - bandHeight * (i + 1),
+        this.contentWidth, bandHeight + (i === 0 ? solid : 0))
       shade.fill()
     }
 
@@ -1872,8 +1891,17 @@ export class CityPanelView extends Component {
         wall.layer = grid.layer
         grid.addChild(wall)
         wall.setPosition(new Vec3(x * scale, y * scale, 0))
-        applySimpleSprite(wall, 'city.wall', width * scale, GATE_HEIGHT * scale,
+        const loaded = applySimpleSprite(wall, 'city.wall', width * scale, GATE_HEIGHT * scale,
           { x: cropX, y: 0, width: cropWidth, height: 310 })
+        if (loaded && cropX <= 312 && cropX + cropWidth >= 472) {
+          const light = new Node('GateRelief')
+          light.layer = wall.layer
+          wall.addChild(light)
+          const pixel = WALL_SCALE * scale
+          light.setPosition(new Vec3((392 - cropX - cropWidth / 2) * pixel, 155 * pixel, 0))
+          light.setScale(new Vec3(pixel, pixel, 1))
+          paintGateRelief(light.addComponent(Graphics))
+        }
       }
       return
     }
@@ -2036,7 +2064,8 @@ export class CityPanelView extends Component {
     }
     this.addLabel(tech, 'Caption', 0, 0, COLOR_TEXT, 15).string = '学院 · 研究'
     tech.on('touch-start', (event: EventTouch) => {
-      if (this.selectBuildingAt(event.getUILocation())) return
+      // 展开后嵌在详情栏内的入口只响应自身，栏外仍给可见的楼脚让位。
+      if (tech.position.y > bar.position.y + ACTION_HEIGHT / 2 && this.selectBuildingAt(event.getUILocation())) return
       this.onOpenTech?.()
     }, this)
   }
@@ -2146,7 +2175,8 @@ export class CityPanelView extends Component {
     // 玩家读到的是"我还有 8000 石头"，而那个数属于上一帧。
     for (let index = panel.resourceLines.length; index < this.resourceLabels.length; index++) {
       const stale = this.resourceLabels[index]
-      if (stale !== undefined && stale.string !== '') {
+      if (stale !== undefined) {
+        stale.node.off('touch-start')
         stale.string = ''
       }
     }
@@ -2184,10 +2214,24 @@ export class CityPanelView extends Component {
 
   private selectBuilding(row: BuildingRow): void {
     if (this.selectedId === row.id && !this.buildMode) return
+    const previous = this.selectedId
     this.clearBuildPrompt()
     this.buildMode = false
     this.buildSelectionId = null
     this.selectedId = row.id
+    const panel = this.panel
+    if (previous === null && panel !== null) {
+      // 首次展开按详情栏占位重排。进度计时由 update 用新时刻重建面板后推进。
+      this.renderGrid(buildCityGrid(panel.rows, panel.gridSize ?? CITY_GRID_FALLBACK_SIZE))
+    } else {
+      // 快速切楼只重画新旧两格的底圈和描边，保留正在处理触摸的节点及监听器。
+      for (const building of [panel?.rows.find(item => item.id === previous), row]) {
+        if (!building) continue
+        const tile = this.gridTiles.find(candidate => candidate.plate.gridX === building.gridX
+          && candidate.plate.gridY === building.gridY)
+        if (tile) this.paintTile(tile, building)
+      }
+    }
     this.renderSelection(row)
   }
 
@@ -2195,6 +2239,18 @@ export class CityPanelView extends Component {
     const build = this.selectionBar?.getChildByName('DetailBuildButton')
     if (!build || this.defaultGuideLayout().inlinePosition) return
     const researchX = -this.contentWidth / 2 + this.safeInsets.left + FRAME_BAND + 76
+    const tech = this.card?.getChildByName('TechOpenButton')
+    const title = this.selectedTitle?.node
+    if (this.referenceStage && this.defaultCameraZoom() < 0.8 && tech && title && this.selectionBar) {
+      // 矮屏展开时复用详情栏上排，避免研究、建造两个入口占住西侧建筑的整个楼脚。
+      const first = title.position.x + title.getComponent(UITransform)!.width + 8 + CORNER_KEY_WIDTH / 2
+      const barTop = this.selectionBar.position.y + ACTION_HEIGHT / 2
+      tech.setPosition(new Vec3(expanded ? first : researchX, barTop + (expanded ? -21 : 17), 0))
+      if (expanded) {
+        build.setPosition(new Vec3(first + CORNER_KEY_WIDTH + 8, ACTION_HEIGHT / 2 - 21, 0))
+        return
+      }
+    }
     const x = expanded ? researchX + CORNER_KEY_WIDTH + 12 : researchX
     const y = expanded ? ACTION_HEIGHT / 2 + 17 : ACTION_HEIGHT / 2 - 25
     build.setPosition(new Vec3(x, y, 0))
@@ -2202,6 +2258,7 @@ export class CityPanelView extends Component {
 
   private renderGrid(grid: CityGrid): void {
     this.positionBuildEntry(this.selectionExpanded(this.selectedId !== null))
+    this.restoreCameraCaptions()
     this.restoreSelectedNameplateBase()
     // 主堡在哪一格由服务端下发（gridX/gridY），所以默认对焦点要现读，不能写死坐标。
     let keepTile: GridTileRefs | undefined
@@ -2269,12 +2326,12 @@ export class CityPanelView extends Component {
   }
 
   /** 牌面本身就是触摸区。舞台坐标中检查矩形离邻楼中心最近的点，保护整块菱形。 */
-  private blocksNeighborBase(tile: GridTileRefs, x: number, y: number, width: number): boolean {
-    const centerY = y + NAMEPLATE_Y * NAMEPLATE_BASE_SCALE
-    const halfWidth = width * NAMEPLATE_BASE_SCALE / 2
-    const halfHeight = NAMEPLATE_HEIGHT * NAMEPLATE_BASE_SCALE / 2
+  private blocksNeighborBase(tile: GridTileRefs, x: number, y: number, width: number, scale = NAMEPLATE_BASE_SCALE): boolean {
+    const centerY = y + NAMEPLATE_Y * scale
+    const halfWidth = width * scale / 2
+    const halfHeight = NAMEPLATE_HEIGHT * scale / 2
     for (const other of this.gridTiles) {
-      if (other === tile || !other.labelAnchor.active) continue
+      if (other === tile || !other.nameplate?.active) continue
       const plate = other.plate
       const dx = Math.abs(x - plate.x) - halfWidth
       if (dx > plate.width / 2) continue
@@ -2286,11 +2343,128 @@ export class CityPanelView extends Component {
 
   /** 把当前选中铭牌放在玩家镜头下的活动HUD上方；无相交就保留原锚点。 */
   private layoutSelectedNameplate(row: BuildingRow | null): void {
+    this.restoreCameraCaptions()
     this.restoreSelectedNameplateBase()
     this.restoreMainNameplateBase()
+    // 短屏总览为抵消缩小使用 18/16 号字，放大后限制到原字号。热区、等级、进度和牌面同缩放。
+    if (this.referenceStage && this.defaultCameraZoom() < 0.8) {
+      const scale = this.viewAdjusted ? Math.min(NAMEPLATE_BASE_SCALE, 1 / this.zoom) : NAMEPLATE_BASE_SCALE
+      for (const { labelAnchor } of this.gridTiles) {
+        const target = labelAnchor === this.mainNameplate ? NAMEPLATE_BASE_SCALE : scale
+        if (labelAnchor.scale.x !== target) labelAnchor.setScale(new Vec3(target, target, 1))
+      }
+    }
     // 主堡切换选中时继续使用同一套文字外框和位移步长，避免已避让的铭牌再次跳动。
     if (row?.configId !== 'main_city') this.layoutSelectedNameplateForRow(row)
     this.layoutMainNameplate()
+    this.layoutCameraCaptions(row)
+  }
+
+  /** 拖动时始终从默认局部坐标投影，切换选中楼、刷秒和回城都不能带入上一帧的补偿。 */
+  private restoreCameraCaptions(): void {
+    for (const { anchor, position } of this.cameraCaptions) {
+      if (position === null) anchor.active = true
+      else anchor.setPosition(position)
+    }
+    this.cameraCaptions.length = 0
+  }
+
+  private blocksGate(x: number, y: number, width: number, zoom: number, scaleAtAnchor = NAMEPLATE_BASE_SCALE): boolean {
+    const scale = this.sceneLayout.scale
+    const gap = 2 / zoom
+    return this.referenceStage && GATE_FLANKS.some(wall =>
+      Math.abs(x - wall.x * scale) < (wall.width * scale + width * scaleAtAnchor) / 2 + gap
+      && Math.abs(y - wall.y * scale) < (GATE_HEIGHT * scale + NAMEPLATE_HEIGHT * scaleAtAnchor) / 2 + gap)
+  }
+
+  /** 手动镜头只修正被切到的普通楼牌，先保留主堡、选中楼和仍在净空内的牌。 */
+  private layoutCameraCaptions(selected: BuildingRow | null): void {
+    const stage = this.stage
+    if (!this.referenceStage || !this.viewAdjusted || !stage || !this.card) return
+    const { hud, occupiedTiles, expanded } = this.nameplateGeometry(this.resourcesExpanded)
+    for (const name of ['ZoomInButton', 'ZoomOutButton', 'Message', 'ResourceOverflow']) {
+      const node = this.card.getChildByName(name)
+      const box = node?.getComponent(UITransform)
+      if (!node?.activeInHierarchy || !box || (name === 'Message' && !this.messageLabel?.string)
+          || (name === 'ResourceOverflow' && !(this.resourcesExpanded && this.resourceOverflowLabel?.string))) continue
+      const left = node.position.x - box.anchorX * box.width
+      const bottom = node.position.y - box.anchorY * box.height
+      hud.push({ left, bottom, right: left + box.width, top: bottom + box.height })
+    }
+    const bottom = -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + (expanded ? ACTION_HEIGHT : 0)
+    // 顶栏文字两侧仍有整宽渐变，越过按钮上下各 4px 后才足够亮。
+    const top = this.contentHeight / 2 - this.safeInsets.top - HEADER_CONTROL_HEIGHT - 8
+    const left = -this.contentWidth / 2 + this.safeInsets.left
+    const right = this.contentWidth / 2 - this.safeInsets.right
+    const zoom = this.zoom
+    const gap = 2
+    const fits = (box: HudBounds): boolean => box.left >= left && box.right <= right
+      && box.bottom >= bottom + gap && box.top <= top - gap
+      && !hud.some(other => box.left < other.right + gap && box.right > other.left - gap
+        && box.bottom < other.top + gap && box.top > other.bottom - gap)
+    const displaced = []
+    for (const { tile, width, icon, roofHeight } of occupiedTiles) {
+      const anchor = tile.labelAnchor
+      const { x, y } = anchor.position
+      const box = projectNameplateBounds(x, y, zoom, stage.position.x, stage.position.y, width, anchor.scale.x)
+      // 主堡是教学和资源反馈的定位参照，交给 layoutMainNameplate 单独处理。
+      if (anchor === this.mainNameplate) {
+        hud.push(box)
+        continue
+      }
+      // 楼体随手势退出场景后，详情仍指向选中楼。不能把它的铭牌抬到前一排屋顶上。
+      const foot = tile.plate.y * zoom + stage.position.y
+      const centerX = tile.plate.x * zoom + stage.position.x
+      if (tile.icon.active && icon && (foot + roofHeight * zoom <= bottom || foot >= top
+          || centerX + icon.width * zoom / 2 <= left || centerX - icon.width * zoom / 2 >= right)) {
+        this.cameraCaptions.push({ anchor, position: null })
+        anchor.active = false
+        continue
+      }
+      const isSelected = tile.plate.gridX === selected?.gridX && tile.plate.gridY === selected.gridY
+      // 放大后文字不再跟随楼体变大。已在侧面的铭牌被详情栏抬起时，沿立面外缘排布。
+      const side = Math.sign(x - tile.plate.x)
+      const halfIcon = icon && tile.icon.active ? icon.width / 2 : 0
+      const beside = anchor.scale.x < NAMEPLATE_BASE_SCALE && halfIcon > 0
+        && Math.abs(x - tile.plate.x) >= halfIcon
+      const sideX = beside ? tile.plate.x + side * (halfIcon + width * anchor.scale.x / 2 + gap / zoom) : x
+      if (!beside && (fits(box) || (isSelected && box.top <= top))) hud.push(box)
+      else displaced.push({ tile, width, box, sideX })
+    }
+    for (const { tile, width, box: original, sideX: x } of displaced) {
+      const anchor = tile.labelAnchor
+      const { y, z } = anchor.position
+      const scale = anchor.scale.x
+      const box = x === anchor.position.x ? original
+        : projectNameplateBounds(x, y, zoom, stage.position.x, stage.position.y, width, scale)
+      // 沿当前楼脚的垂线试相邻空隙。最多移动两行，避免把屏外建筑的牌拉回别栋楼上。
+      const shifts = [0, bottom + gap - box.bottom, top - gap - box.top]
+      for (const obstacle of hud) {
+        if (box.left >= obstacle.right + gap || box.right <= obstacle.left - gap) continue
+        shifts.push(obstacle.top + gap - box.bottom, obstacle.bottom - gap - box.top)
+      }
+      let placed = false
+      for (const dy of shifts.sort((a, b) => Math.abs(a) - Math.abs(b))) {
+        if (Math.abs(dy) > 2 * NAMEPLATE_HEIGHT * scale * zoom) break
+        const target = { ...box, bottom: box.bottom + dy, top: box.top + dy }
+        if (!fits(target)) continue
+        const nextY = y + dy / zoom
+        const center = nextY + NAMEPLATE_Y * scale
+        if (this.blocksNeighborBase(tile, x, nextY, width, scale) || this.blocksGate(x, center, width, zoom, scale)
+            || coversReferenceRoad(x, center, width * scale,
+              NAMEPLATE_HEIGHT * scale, this.sceneLayout.scale)) continue
+        this.cameraCaptions.push({ anchor, position: new Vec3(anchor.position.x, y, z) })
+        anchor.setPosition(new Vec3(x, nextY, z))
+        hud.push(target)
+        placed = true
+        break
+      }
+      if (!placed) {
+        // nameplate.active 仍记录建筑是否已建。整组隐藏时热区跟随父节点，基座照常可点。
+        this.cameraCaptions.push({ anchor, position: null })
+        anchor.active = false
+      }
+    }
   }
 
   private layoutSelectedNameplateForRow(row: BuildingRow | null): void {
@@ -2364,7 +2538,7 @@ export class CityPanelView extends Component {
     for (let shift = requiredShift; shift <= requiredShift + 120; shift += 4) {
       const targetWorld = cardTransform.convertToWorldSpaceAR(new Vec3(originCard.x, originCard.y + shift, 0))
       const targetParent = parentTransform.convertToNodeSpaceAR(targetWorld)
-      if (this.blocksNeighborBase(tile, targetParent.x, targetParent.y, anchorTransform.width)) continue
+      if (this.blocksNeighborBase(tile, targetParent.x, targetParent.y, anchorTransform.width, tile.labelAnchor.scale.x)) continue
       tile.labelAnchor.setPosition(new Vec3(targetParent.x, targetParent.y, base.z))
       const placed = bounds(tile.nameplate)
       if (placed === null || placed.bottom < minY || placed.top > maxY) continue
@@ -2431,8 +2605,9 @@ export class CityPanelView extends Component {
     const initialBlockers = obstacles.filter(blocker => intersects(caption, blocker.bounds, blocker.clearance))
     if (initialBlockers.length === 0) return
 
-    const base = anchor.position
-    this.mainNameplateBase = { anchor, position: new Vec3(base.x, base.y, base.z) }
+    // Cocos 会原地更新 Node.position，先保存试位前的坐标。
+    const base = new Vec3(anchor.position.x, anchor.position.y, anchor.position.z)
+    this.mainNameplateBase = { anchor, position: base }
     const originWorld = anchorTransform.convertToWorldSpaceAR(new Vec3(0, 0, 0))
     const originCard = cardTransform.convertToNodeSpaceAR(originWorld)
     const minY = -this.contentHeight / 2 + this.safeInsets.bottom + 4
@@ -2470,6 +2645,23 @@ export class CityPanelView extends Component {
       }
       anchor.setPosition(base)
     }
+
+    // 矮屏放大后，资源板下方可能紧接研究入口。只在纵向无解时横移，仍让牌面跨过主堡中线。
+    const moveRight = Math.max(...initialBlockers.map(({ bounds, clearance }) => bounds.right + clearance - caption.left))
+    const moveLeft = Math.min(...initialBlockers.map(({ bounds, clearance }) => bounds.left - clearance - caption.right))
+    for (const dx of [moveRight, moveLeft].sort((a, b) => Math.abs(a) - Math.abs(b))) {
+      if (Math.abs(dx) >= (caption.right - caption.left) / 2) continue
+      const placed = { ...caption, left: caption.left + dx, right: caption.right + dx }
+      if (placed.left < -this.contentWidth / 2 + this.safeInsets.left + 4
+          || placed.right > this.contentWidth / 2 - this.safeInsets.right - 4
+          || placed.bottom < minY || placed.top > maxY) continue
+      if (obstacles.some(other => intersects(placed, other.bounds, other.clearance))) continue
+      const point = cardTransform.convertToWorldSpaceAR(new Vec3(originCard.x + dx, originCard.y, 0))
+      const target = parentTransform.convertToNodeSpaceAR(point)
+      if (this.blocksNeighborBase(tile, target.x, target.y, anchorTransform.width)) continue
+      anchor.setPosition(new Vec3(target.x, target.y, base.z))
+      return
+    }
     this.restoreMainNameplateBase()
   }
 
@@ -2485,13 +2677,16 @@ export class CityPanelView extends Component {
     if (saved !== null && saved.anchor.parent !== null) saved.anchor.setPosition(saved.position)
   }
 
-  private nameplateGeometry() {
+  // 默认排位预留资源板，手动镜头按玩家当前的展开状态释放空间。
+  private nameplateGeometry(reserveResources = true) {
     const hud: HudBounds[] = []
     let teaching: HudBounds | null = null
     const expanded = this.selectionExpanded(this.selectedId !== null)
-    const nodes = ['ResourcePlate', 'ResourcePlateRight', 'Header', 'Queue', 'ResourceToggleButton', 'ReturnMainCityButton',
-      'CollectAllButton', 'TechOpenButton', 'SelectionBar'].map(name => this.card?.getChildByName(name))
-    for (const node of nodes) {
+    const nodes = ['Header', 'Queue', 'ResourceToggleButton', 'ReturnMainCityButton',
+      'CollectAllButton', 'TechOpenButton', 'SelectionBar']
+    if (reserveResources) nodes.push('ResourcePlate', 'ResourcePlateRight')
+    for (const name of nodes) {
+      const node = this.card?.getChildByName(name)
       const box = node?.getComponent(UITransform)
       if (node == null || box == null || (node === this.selectionBar && !expanded)) continue
       const bounds = { left: node.position.x - box.anchorX * box.width,
@@ -2504,7 +2699,7 @@ export class CityPanelView extends Component {
     // This button is a child of the selection bar, not a sibling in card coordinates.
     const buildButtonBounds = this.panel?.buildOptions.length ? this.buildButtonBoundsInCard() : null
     if (buildButtonBounds !== null) hud.push(buildButtonBounds)
-    const occupiedTiles = this.gridTiles.filter(tile => tile.labelAnchor.active).map(tile => {
+    const occupiedTiles = this.gridTiles.filter(tile => tile.nameplate?.active).map(tile => {
       const building = this.resp?.buildings.find(row => row.gridX === tile.plate.gridX
         && row.gridY === tile.plate.gridY)
       const icon = tile.icon.getComponent(UITransform)
@@ -2619,16 +2814,13 @@ export class CityPanelView extends Component {
     })
     const sceneScale = this.sceneLayout.scale
     const plaqueHeight = NAMEPLATE_HEIGHT * NAMEPLATE_BASE_SCALE
-    const gateGap = 2 / camera.scale
+
     const tiles = occupiedTiles.map(({ tile, width, lumber, roofHeight }) => {
       const bounds = (x: number, y: number): Box => projectAtView(x, y, camera, width)
       const teachingClear = (x: number, y: number): boolean => teaching === null
         || clearAcrossZooms(x, y, teaching, width)
       // 墙与铭牌同属舞台，按可见牌面保留两屏幕像素，排除 HUD 触摸余量。
       const plaqueWidth = width * NAMEPLATE_BASE_SCALE
-      const blocksGate = (x: number, y: number): boolean => this.referenceStage && GATE_FLANKS.some(wall =>
-        Math.abs(x - wall.x * sceneScale) < (wall.width * sceneScale + plaqueWidth) / 2 + gateGap
-        && Math.abs(y - wall.y * sceneScale) < (GATE_HEIGHT * sceneScale + plaqueHeight) / 2 + gateGap)
       const roofY = tile.plate.y + roofHeight + 4 + (NAMEPLATE_HEIGHT / 2 - NAMEPLATE_Y) * NAMEPLATE_BASE_SCALE
       // 楼脚与屋顶共用道路、邻楼和控件检查。先固定可见面积的比较基准。
       const labelBaseY = tile.plate.y
@@ -2649,7 +2841,8 @@ export class CityPanelView extends Component {
         if (inView && (area <= 0 || area + 1e-7 < originalArea)) return []
         if (area > 0 && fixedHud.some(obstacle => intersects(box, obstacle))) return []
         const plaqueY = y + NAMEPLATE_Y * NAMEPLATE_BASE_SCALE
-        if (blocksGate(x, plaqueY) || this.blocksNeighborBase(tile, x, y, width) || !teachingClear(x, y)) return []
+        if (this.blocksGate(x, plaqueY, width, camera.scale) || this.blocksNeighborBase(tile, x, y, width)
+            || !teachingClear(x, y)) return []
         // 先让铭牌与本楼相邻、避开楼体；同一位置范围内再比较放大后的可见性。
         const plateTop = (y + (NAMEPLATE_Y + NAMEPLATE_HEIGHT / 2) * NAMEPLATE_BASE_SCALE) * camera.scale + camera.dy
         const coversBuilding = facades.some(facade => box.left < facade.right && box.right > facade.left
