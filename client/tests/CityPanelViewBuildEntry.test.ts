@@ -2001,6 +2001,7 @@ function assertCityControlsClear(city: PainterCity): void {
   assert.deepEqual(blocked, [], '默认镜头 ' + city.contentHeight + ' 高 ' + blocked.join('、'))
 }
 
+const gateNames = ['CityWallEast', 'CityWallEastWing', 'CityWallWest', 'CityWallWestWing']
 // 对照三份存档，坐标按服务端 gridX、gridY 顺序登记。
 const southCells = ['33','35','15','34','54','53','14','13','52','12','32','51','31','11','55']
 // 覆盖最矮屏、手机折算高度、字号与资源栏换档两侧，以及原来 640 以上的放大跳变。
@@ -2072,13 +2073,19 @@ for (const height of overviewHeights) for (const { layout, cells, targets } of [
         assert.ok(visibleWidth('兵营', 214) >= 44, '东营兵营主体过小')
       }
     }
-    assert.equal(walls.size, 2)
+    assert.deepEqual(Array.from(walls.keys(), wall => wall.name).sort(), gateNames)
     for (const [wall, crop] of walls) {
       const ui = wall.getComponent(UITransform)!
       // city-wall-band-v1 原图 768×310，上方 89 行只有中间的旗塔可见。
-      assert.ok(crop.x <= 312 && crop.x + crop.width >= 472, wall.name + ' 裁掉了旗塔')
+      const parts: [number, number, number][] = [[crop.x, crop.x + crop.width, 89]]
+      if (wall.name.endsWith('Wing')) {
+        assert.ok(crop.x + crop.width <= 312 || crop.x >= 472, wall.name + ' 多出旗塔')
+      } else {
+        assert.ok(crop.x <= 312 && crop.x + crop.width >= 472, wall.name + ' 裁掉了旗塔')
+        parts.push([312, 472, 0])
+      }
       assert.ok(Math.abs(ui.width / ui.height - crop.width / 310) < 0.02, wall.name + ' 拉伸了墙砖')
-      for (const [start, end, top] of [[312, 472, 0], [crop.x, crop.x + crop.width, 89]] as const) {
+      for (const [start, end, top] of parts) {
         const corners = [start, end].flatMap(x => [top, 310].map(y => ui.convertToWorldSpaceAR(new Vec3(
           ((x - crop.x) / crop.width - ui.anchorX) * ui.width, (1 - ui.anchorY - y / 310) * ui.height))))
         const bounds = { left: Math.min(...corners.map(p => p.x)), right: Math.max(...corners.map(p => p.x)),
@@ -2373,7 +2380,11 @@ for (const [height, cells] of [
     checkPlaqueRoads(city)
     assertCityControlsClear(city)
     const grid = city.stage.getChildByName('CityGrid')!
-    const walls = ['CityWallWest', 'CityWallEast'].map(name => worldBounds(grid.getChildByName(name)!))
+    const walls = gateNames.map(name => {
+      const wall = grid.getChildByName(name)
+      assert.ok(wall?.activeInHierarchy, name + ' 应随城门显示')
+      return worldBounds(wall)
+    })
     assertNeighborBasesClear(city)
     for (const tile of city.gridTiles.filter(tile => tile.nameplate.activeInHierarchy)) {
       const plaque = worldBounds(tile.nameplate)
@@ -3591,8 +3602,32 @@ test('A16 王庭石阶与广场在拖缩后仍对齐舞台上的主路', () => {
   assert.ok(paving?.activeInHierarchy, '参考地形缺少王庭到广场的铺装')
   const marks = paving.getComponent(Graphics)!.calls
   const edges = marks.filter(c => c.name === 'moveTo' || c.name === 'lineTo')
-  const plaza = marks.find(c => c.name === 'ellipse')
-  assert.ok(plaza && plaza.args[2]! >= 60 && plaza.args[3]! >= 34, '广场应宽于主路')
+  const plaza = edges.filter(c => -c.args[1]! > 500)
+  assert.ok(!marks.some(c => c.name === 'ellipse' && -c.args[1]! > 500), '整圈石沿会封住街口')
+  // 在原图街口独立量主路和东街。每块铺石连边也不得穿过中间的路面。
+  const roads = [
+    [813, 575, 796, 607, 32], [796, 607, 799, 644, 32], [799, 644, 778, 667, 32],
+    [778, 667, 696, 702, 32], [801, 625, 880, 640, 7], [880, 640, 1038, 679, 7],
+  ] as const
+  let first: number[] = [], prev: number[] = []
+  for (const mark of [...plaza, { name: 'moveTo', args: [] }]) {
+    const next = mark.name === 'moveTo' ? first : mark.args
+    if (prev.length) {
+      const dx = next[0]! - prev[0]!, dy = next[1]! - prev[1]!
+      const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) * 2))
+      for (let i = 0; i <= steps; i++) {
+        const x = prev[0]! + dx * i / steps, y = -prev[1]! - dy * i / steps
+        for (const [x0, y0, x1, y1, radius] of roads) {
+          const u = x1 - x0, v = y1 - y0
+          const t = Math.min(1, Math.max(0, ((x - x0) * u + (y - y0) * v) / (u * u + v * v)))
+          assert.ok(Math.hypot(x - x0 - t * u, y - y0 - t * v) >= radius + 0.25,
+            '广场铺石压住原图道路 ' + [x, y])
+        }
+      }
+    }
+    if (mark.name === 'moveTo') first = mark.args
+    prev = mark.args
+  }
   const ground = paving.getComponent(UITransform)!
   const stage = city.stage.getComponent(UITransform)!
   const scale = city.sceneLayout.scale / 1.536
@@ -3604,7 +3639,9 @@ test('A16 王庭石阶与广场在拖缩后仍对齐舞台上的主路', () => {
   for (const zoom of [0.95, 1.5]) {
     city.stage.setScale(new Vec3(zoom, zoom, 1))
     city.stage.setPosition(new Vec3(113, -48, 0))
-    assert.ok(distance(plaza.args, 825, 639) <= 3, '广场必须跨过东西街口')
+    for (const [x, y] of [[840, 604], [887, 630], [884, 652], [825, 675]] as const) {
+      assert.ok(plaza.some(edge => distance(edge.args, x, y) <= 8), '东街两侧的广场应接到路缘 ' + [x, y])
+    }
     for (const [x, y] of [[695, 342], [843, 346], [887, 398], [943, 388]] as const) {
       assert.ok(edges.some(edge => distance(edge.args, x, y) <= 12), '石台或坡道断开 ' + [x, y])
     }
@@ -3703,6 +3740,23 @@ test('#2778 the 16:9 city entrance leaves an open road-width gap above the fixed
     return { left: x - halfWidth, right: x + halfWidth, y }
   }
   const left = span(referenceWest), right = span(referenceEast)
+  const westWing = referenceGrid.getChildByName('CityWallWestWing')
+  const eastWing = referenceGrid.getChildByName('CityWallEastWing')
+  assert.ok(westWing && eastWing, '双塔外侧缺少接续的城墙')
+  const outerWest = span(westWing), outerEast = span(eastWing)
+  assert.ok(Math.abs(outerWest.right - left.left) < 0.01 && Math.abs(outerEast.left - right.right) < 0.01,
+    '外翼与门塔应无缝拼接')
+  assert.ok(outerWest.right - outerWest.left >= 30 && outerEast.right - outerEast.left >= 15,
+    '外翼需延伸至西面溪岸和东面林缘')
+  for (const [wing, tower] of [[westWing, referenceWest], [eastWing, referenceEast]] as const) {
+    const crop = crops.get(wing)!
+    assert.ok(crop.x + crop.width <= 312 || crop.x >= 472, '外翼不得重复旗塔')
+    assert.equal(wing.position.y, tower.position.y)
+    const rect = wing.getComponent(UITransform)!
+    assert.equal(rect.height, tower.getComponent(UITransform)!.height)
+    assert.ok(Math.abs(rect.width / rect.height - crop.width / 310) < 1e-6, '外翼应保持墙片比例')
+  }
+  const gatePieces = [referenceWest, referenceEast, westWing, eastWing]
   const westCrop = crops.get(referenceWest)!, eastCrop = crops.get(referenceEast)!
   // 768 像素墙片的旗塔占 [312,472)，内侧各留不到一块垛口的余边。
   const westLip = westCrop.x + westCrop.width - 472, eastLip = 312 - eastCrop.x
@@ -3716,7 +3770,7 @@ test('#2778 the 16:9 city entrance leaves an open road-width gap above the fixed
   // 将原图石路中心线投回墙段，检查整段路宽，避免只测门洞中点。
   const approach = [[696, 702], [542, 770], [439, 817], [304, 852]] as const
   const origin = referenceCity.stage.getComponent(UITransform)!
-  for (const wall of [referenceWest, referenceEast]) {
+  for (const wall of gatePieces) {
     const transform = wall.getComponent(UITransform)!
     let clearance = Infinity
     for (let i = 1; i < approach.length; i++) {
@@ -3742,7 +3796,7 @@ test('#2778 the 16:9 city entrance leaves an open road-width gap above the fixed
   referenceCity.attach({ ...south, buildings, buildOptions: [] }, 0)
   const lumber = referenceCity.gridTiles.find(tile => tile.nameLabel.string === '伐木场')!
   const lumberLeft = (lumber.plate.x - lumber.icon.getComponent(UITransform)!.width / 2) / scale + 500
-  assert.ok(right.right + 4 <= lumberLeft, '东墙角应让开伐木场 ' + JSON.stringify({ right, lumberLeft }))
+  assert.ok(outerEast.right + 4 <= lumberLeft, '东墙角应让开伐木场 ' + JSON.stringify({ outerEast, lumberLeft }))
   // 石路在原图 (485,797) 处进入城门。两侧的塔要夹住路口，同时让开门东营道。
   assert.ok(left.right < 290 && right.left > 342 && right.left - left.right >= 100, JSON.stringify({ left, right }))
   assert.ok(left.right > 220 && right.left < 400 && left.y >= 450 && right.y > left.y && right.y < 540,
@@ -3750,13 +3804,15 @@ test('#2778 the 16:9 city entrance leaves an open road-width gap above the fixed
   const bar = referenceCity.selectionBar
   const expanded = bar.getChildByName('SelectionBarBackground')!.active
   const barTop = expanded ? worldBounds(bar).top : worldBounds(bar).bottom
-  for (const wall of [referenceWest, referenceEast]) {
+  for (const wall of gatePieces) {
     assert.ok(worldBounds(wall).bottom >= barTop + 4, '默认城门应完整露出 ' + JSON.stringify({ wall: worldBounds(wall), barTop }))
   }
   referenceCity.zoomTo(1.8)
   referenceCity.setFocus(-100, -80)
   assert.deepEqual(span(referenceWest), left)
   assert.deepEqual(span(referenceEast), right)
+  assert.deepEqual(span(westWing), outerWest)
+  assert.deepEqual(span(eastWing), outerEast)
 })
 
 test('#2779 moves the lumber-camp label above its roof without changing the building cell', () => {

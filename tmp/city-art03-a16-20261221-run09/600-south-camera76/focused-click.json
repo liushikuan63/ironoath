@@ -1,0 +1,45 @@
+{
+  "menu": {
+    "start": "drill_ground",
+    "end": "siege_workshop",
+    "zoom": 1.5,
+    "focus": [
+      0,
+      36
+    ]
+  },
+  "point": [
+    261,
+    390
+  ],
+  "observed": [
+    261,
+    390
+  ],
+  "preflight": {
+    "clear": true,
+    "frame": 54
+  },
+  "event": {
+    "targets": [
+      {
+        "node": "Grid-15",
+        "ui": [
+          261,
+          210
+        ]
+      }
+    ],
+    "frame": 56
+  },
+  "selected": "bld_e5a85d2e_drill_ground",
+  "expected": "bld_e5a85d2e_siege_workshop",
+  "after": {
+    "selectedId": "bld_e5a85d2e_siege_workshop",
+    "title": "攻城工坊 Lv1",
+    "visible": true,
+    "zoom": 1.5,
+    "buildMode": false,
+    "viewAdjusted": true
+  }
+}

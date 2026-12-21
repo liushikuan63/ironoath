@@ -144,30 +144,28 @@ function paintCityPaving(graphics: Graphics): void {
     slab(light, [x - 30, y + 8], [x + 34, y - 3], [x + 35, y - 2], [x - 29, y + 9])
   }
 
-  // 街口沿横街错缝铺石，只在外围保留一道弧形路缘。
+  // 原图主路由西南转向北，东街斜穿广场。只补东街两侧的扇形空地，露出原有的石板和路口。
   const { x, y, rx, ry } = CITY_PLAZA
-  graphics.fillColor = new Color(57, 48, 37, 110)
-  graphics.ellipse(x, -y, rx, ry)
-  graphics.fill()
-  const rim = (angle: number, inset: number): Point =>
-    [x + (rx - inset) * Math.cos(angle), y + (ry - inset * ry / rx) * Math.sin(angle)]
-  const arc = 2 * Math.PI / 30
-  for (let i = 0; i < 30; i++) {
-    const start = i * arc, end = start + arc - 0.015
-    slab(stone[(i * 2) % stone.length]!, rim(start, 0), rim(end, 0), rim(end, 8), rim(start, 8))
+  const rim = (radius: number, degrees: number): Point => {
+    const angle = degrees * Math.PI / 180
+    return [x + rx * radius * Math.cos(angle), y + ry * radius * Math.sin(angle)]
   }
-  for (let row = -4; row <= 4; row++) {
-    const dy = row * 7
-    const half = (rx - 8) * Math.sqrt(1 - (dy / (ry - 5)) ** 2)
-    for (let col = -4; col < 4; col++) {
-      const offset = col * 17 + Math.abs(row % 2) * 8
-      const left = x + Math.max(-half, offset), right = x + Math.min(half, offset + 16)
-      if (right <= left + 1) continue
-      const top = y + dy - 3
-      slab(stone[(row + 4 + (col + 4) * 3) % stone.length]!,
-        [left, top], [right, top], [right, top + 6], [left, top + 6])
+  const course = (radius: number, start: number, end: number, blocks: number): void => {
+    const angle = (end - start) / blocks
+    for (let i = 0; i < blocks; i++) {
+      const a = start + i * angle, b = a + angle - 1
+      const inner = radius - 0.2
+      slab(stone[(i * 3 + blocks) % stone.length]!,
+        rim(radius, a), rim(radius, b), rim(inner, b), rim(inner, a))
     }
   }
+  // 角度由原图右方顺时针量取，南侧空地更深，沿弯道逐排收窄。
+  course(1, -80, -18, 6)
+  course(0.78, -80, -35, 4)
+  course(1, 19, 92, 7)
+  course(0.78, 18, 84, 5)
+  course(0.56, 17, 74, 3)
+  course(0.34, 15, 46, 2)
 }
 
 function paintCottage(graphics: Graphics, x: number, y: number,
@@ -254,11 +252,15 @@ const CITY_WALL_ANGLE = 7
 const CITY_GATE_HUD_CLEARANCE = 4
 // 768×310 墙片的旗塔占 [312,472)。内缘各留 8 像素，塔脚依斜坡错层，塔身保持竖直。
 const GATE_HEIGHT = 41
+const WALL_SCALE = GATE_HEIGHT / 310
+// 外翼只取无塔墙身，沿各自塔脚向外拼接，和旗塔一起参与铭牌避让。
 const GATE_FLANKS = [
   { name: 'CityWallWest', x: 234.5, y: 472.75, cropX: 0, cropWidth: 480 },
   { name: 'CityWallEast', x: 406.25, y: 514.5, cropX: 304, cropWidth: 464 },
+  { name: 'CityWallWestWing', x: 234.5 - (480 + 240) * WALL_SCALE / 2, y: 472.75, cropX: 72, cropWidth: 240 },
+  { name: 'CityWallEastWing', x: 406.25 + (464 + 120) * WALL_SCALE / 2, y: 514.5, cropX: 472, cropWidth: 120 },
 ].map(({ name, x, y, cropX, cropWidth }) => ({
-  name, cropX, cropWidth, width: cropWidth * GATE_HEIGHT / 310,
+  name, cropX, cropWidth, width: cropWidth * WALL_SCALE,
   x: x - SCENE_VIEW_WIDTH / 2, y: SCENE_VIEW_HEIGHT / 2 - y,
 }))
 const GATE_BOTTOM = Math.min(...GATE_FLANKS.map(wall => wall.y)) - GATE_HEIGHT / 2
@@ -1863,7 +1865,7 @@ export class CityPanelView extends Component {
 
   private buildGateWalls(grid: Node, shadowGraphics?: Graphics): void {
     if (this.referenceStage) {
-      // 参考图的石板路从西南斜入城，两段墙随地形一起移动，门洞对准斜坡。
+      // 参考图的石板路从西南斜入城，门塔与外翼随地形一起移动，门洞对准斜坡。
       const scale = this.sceneLayout.scale
       for (const { name, x, y, width, cropX, cropWidth } of GATE_FLANKS) {
         const wall = new Node(name)
