@@ -169,12 +169,14 @@ function paintCityPaving(graphics: Graphics): void {
 }
 
 /** 墙片原图中以 (392, 0) 为原点的塔面。只给向阳石材、绛旗和墙脚着色，保留砖纹。 */
-function paintGateRelief(graphics: Graphics): void {
-  graphics.fillColor = new Color(249, 213, 149, 76)
-  graphics.rect(-62, -43, 116, 19)
-  graphics.fill()
+function paintGateRelief(graphics: Graphics, pitched: boolean): void {
+  if (!pitched) {
+    graphics.fillColor = new Color(249, 213, 149, 76)
+    graphics.rect(-62, -43, 116, 19)
+    graphics.fill()
+  }
   graphics.fillColor = new Color(249, 216, 164, 38)
-  graphics.rect(-60, -149, 112, 84)
+  graphics.rect(-60, -149, 112, pitched ? 149 - 88 : 149 - 65)
   graphics.fill()
   graphics.fillColor = new Color(202, 49, 28, 110)
   graphics.moveTo(-25, -164)
@@ -338,6 +340,25 @@ interface HudBounds {
   right: number
   bottom: number
   top: number
+}
+
+/** 先扣掉固定控件的并集，重叠的 HUD 只计一次。后续排入的楼牌不参与楼体可见性。 */
+function sceneAreaMeasure(viewport: HudBounds, hud: readonly HudBounds[]): (box: HudBounds) => number {
+  let visibleRegions = [viewport]
+  for (const obstacle of hud) {
+    visibleRegions = visibleRegions.flatMap(region => {
+      const left = Math.max(region.left, obstacle.left), right = Math.min(region.right, obstacle.right)
+      const bottom = Math.max(region.bottom, obstacle.bottom), top = Math.min(region.top, obstacle.top)
+      if (left >= right || bottom >= top) return [region]
+      return [{ ...region, right: left }, { ...region, left: right },
+        { left, right, bottom: region.bottom, top: bottom },
+        { left, right, bottom: top, top: region.top }]
+        .filter(box => box.left < box.right && box.bottom < box.top)
+    })
+  }
+  return box => visibleRegions.reduce((area, region) => area
+    + Math.max(0, Math.min(box.right, region.right) - Math.max(box.left, region.left))
+    * Math.max(0, Math.min(box.top, region.top) - Math.max(box.bottom, region.bottom)), 0)
 }
 
 /** 铭牌保护区包含左侧暂停点和下方进度条。 */
@@ -1897,26 +1918,41 @@ export class CityPanelView extends Component {
         wall.layer = grid.layer
         grid.addChild(wall)
         wall.setPosition(new Vec3(x * scale, y * scale, 0))
-        const loaded = applySimpleSprite(wall, 'city.wall', width * scale, GATE_HEIGHT * scale,
-          { x: cropX, y: 0, width: cropWidth, height: 310 })
-        if (loaded && cropX <= 312 && cropX + cropWidth >= 472) {
-          const light = new Node('GateRelief')
-          light.layer = wall.layer
-          wall.addChild(light)
-          const pixel = WALL_SCALE * scale
-          light.setPosition(new Vec3((392 - cropX - cropWidth / 2) * pixel, 155 * pixel, 0))
-          light.setScale(new Vec3(pixel, pixel, 1))
-          paintGateRelief(light.addComponent(Graphics))
-          const jamb = GATE_JAMBS.find(part => part.tower === name)
-          if (jamb) {
-            const stone = new Node('GateJamb')
-            stone.layer = wall.layer
-            wall.addChild(stone)
-            stone.setPosition(new Vec3((jamb.x - x) * scale, (jamb.y - y) * scale, 0))
-            applySimpleSprite(stone, 'city.wall', jamb.width * scale, jamb.height * scale,
-              { x: jamb.cropX, y: 85, width: jamb.cropWidth, height: 220 })
-          }
+        const jamb = GATE_JAMBS.find(part => part.tower === name)
+        // 预载图只取无旗的灰瓦斜顶。缺图时仍用原来的完整平顶，外翼只取墙身。
+        const roof = jamb ? new Node('GateRoof') : null
+        const pitched = roof !== null && applySimpleSprite(roof, 'map.entity.allianceBuilding', 23 * scale, 12 * scale,
+          { x: 52, y: 26, width: 35, height: 15 })
+        const cut = pitched ? 88 : 0
+        const pixel = WALL_SCALE * scale
+        const loaded = applySimpleSprite(wall, 'city.wall', width * scale, (310 - cut) * pixel,
+          { x: cropX, y: cut, width: cropWidth, height: 310 - cut })
+        if (!loaded || !jamb) {
+          roof?.destroy()
+          continue
         }
+        const towerX = (392 - cropX - cropWidth / 2) * pixel
+        if (roof && pitched) {
+          // 裁去平顶后固定原墙脚，斜檐与塔身搭接，整塔原包络继续参与避让。
+          wall.getComponent(UITransform)!.setAnchorPoint(0.5, 155 / (310 - cut))
+          roof.layer = wall.layer
+          wall.addChild(roof)
+          roof.setPosition(new Vec3(towerX, (GATE_HEIGHT / 2 - 1 - 6) * scale, 0))
+        } else {
+          roof?.destroy()
+        }
+        const light = new Node('GateRelief')
+        light.layer = wall.layer
+        wall.addChild(light)
+        light.setPosition(new Vec3(towerX, 155 * pixel, 0))
+        light.setScale(new Vec3(pixel, pixel, 1))
+        paintGateRelief(light.addComponent(Graphics), pitched)
+        const stone = new Node('GateJamb')
+        stone.layer = wall.layer
+        wall.addChild(stone)
+        stone.setPosition(new Vec3((jamb.x - x) * scale, (jamb.y - y) * scale, 0))
+        applySimpleSprite(stone, 'city.wall', jamb.width * scale, jamb.height * scale,
+          { x: jamb.cropX, y: 85, width: jamb.cropWidth, height: 220 })
       }
       return
     }
@@ -2415,6 +2451,7 @@ export class CityPanelView extends Component {
     const top = this.cameraCaptionTop()
     const left = -this.contentWidth / 2 + this.safeInsets.left
     const right = this.contentWidth / 2 - this.safeInsets.right
+    const visibleArea = sceneAreaMeasure({ left, right, bottom, top }, hud)
     const zoom = this.zoom
     const gap = 2
     const fits = (box: HudBounds): boolean => box.left >= left && box.right <= right
@@ -2434,8 +2471,12 @@ export class CityPanelView extends Component {
       // 楼体随手势退出场景后，详情仍指向选中楼。不能把它的铭牌抬到前一排屋顶上。
       const foot = tile.plate.y * zoom + stage.position.y
       const centerX = tile.plate.x * zoom + stage.position.x
-      if (tile.icon.active && icon && (foot + roofHeight * zoom <= bottom || foot >= top
-          || centerX + icon.width * zoom / 2 <= left || centerX - icon.width * zoom / 2 >= right)) {
+      const halfIcon = icon && tile.icon.active ? icon.width / 2 : 0
+      const halfWidth = halfIcon * zoom
+      const height = roofHeight * zoom
+      // 以实色屋顶到楼脚为立面。只剩不足四分之一时，楼牌已难以辨认归属。
+      if (halfWidth > 0 && height > 0 && visibleArea({ left: centerX - halfWidth, right: centerX + halfWidth,
+        bottom: foot, top: foot + height }) < 2 * halfWidth * height / 4) {
         this.cameraCaptions.push({ anchor, position: null })
         anchor.active = false
         continue
@@ -2443,7 +2484,6 @@ export class CityPanelView extends Component {
       const isSelected = tile.plate.gridX === selected?.gridX && tile.plate.gridY === selected.gridY
       // 放大后文字不再跟随楼体变大。已在侧面的铭牌被详情栏抬起时，沿立面外缘排布。
       const side = Math.sign(x - tile.plate.x)
-      const halfIcon = icon && tile.icon.active ? icon.width / 2 : 0
       const beside = anchor.scale.x < NAMEPLATE_BASE_SCALE && halfIcon > 0
         && Math.abs(x - tile.plate.x) >= halfIcon
       const sideX = beside ? tile.plate.x + side * (halfIcon + width * anchor.scale.x / 2 + gap / zoom) : x
@@ -2758,26 +2798,10 @@ export class CityPanelView extends Component {
     const viewport = { left: -this.contentWidth / 2 + 4, right: this.contentWidth / 2 - 4,
       bottom: -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + (expanded ? ACTION_HEIGHT : 0) + 4,
       top: this.contentHeight / 2 - this.safeInsets.top }
-    // HUD 后方的像素本来就不可见。若把它们算作必须保留的面积，矮屏会拒绝所有净区，
-    // 随后回落原位，反而在缩小过程中压到资源教学入口。先减去 HUD 的并集，避免重复扣面积。
-    let visibleRegions = [viewport]
-    for (const obstacle of hud) {
-      visibleRegions = visibleRegions.flatMap(region => {
-        const left = Math.max(region.left, obstacle.left), right = Math.min(region.right, obstacle.right)
-        const bottom = Math.max(region.bottom, obstacle.bottom), top = Math.min(region.top, obstacle.top)
-        if (left >= right || bottom >= top) return [region]
-        return [{ ...region, right: left }, { ...region, left: right },
-          { left, right, bottom: region.bottom, top: bottom },
-          { left, right, bottom: top, top: region.top }]
-          .filter(box => box.left < box.right && box.bottom < box.top)
-      })
-    }
+    const visibleArea = sceneAreaMeasure(viewport, hud)
     const viewportArea = (box: Box): number =>
       Math.max(0, Math.min(box.right, viewport.right) - Math.max(box.left, viewport.left))
       * Math.max(0, Math.min(box.top, viewport.top) - Math.max(box.bottom, viewport.bottom))
-    const visibleArea = (box: Box): number => visibleRegions.reduce((area, region) => area
-      + Math.max(0, Math.min(box.right, region.right) - Math.max(box.left, region.left))
-      * Math.max(0, Math.min(box.top, region.top) - Math.max(box.bottom, region.bottom)), 0)
     // 放大时从初始镜头实际能到达的焦点起算，尤其是铺不满屏幕的总览。
     const terrainHeight = this.referenceStage ? this.terrainHeight : this.contentHeight
     const focusX = Math.min(scenePanLimit(this.contentWidth, this.terrainWidth, zoom) / zoom, Math.abs(mainX)) * Math.sign(mainX)

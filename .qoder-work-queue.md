@@ -1,3 +1,8 @@
+[CURRENT #2804 CITY-ART-03 / 建筑接地与主光]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2803 基线 4d1b1d90，本地第 1 批已提交未推。2026-12-21T21:36Z inspect-thread-compaction 成功 2、连续失败 0，末次成功 2026-12-21T03:01:01.144Z。
+#2803 tmp/city-art03-a16-20261222-run12/inputs.json 六输入，View F02F8DDE8553876D80574E2A0D8B8628C0D11171430551AD5D0C7D40EE8C1144。Creator 3.8.7 raw 36、wrapper 0、缺失 0。D:/tmp/ironoath-layout-01a28c8e/c94-red.log、c94-roof-red.log、c94/360-north-edge-default/report.actual.json 保留首红。纠正 23 点及锚点公式后重采 c94-verify。c94-suite.log 278，c94-check.log 1889+603。仓库根 Node20 跑 run12 的 audit-overview.mjs、audit-terrain.mjs、audit-edges.mjs、render-review.mjs。25 帧、708 中心、82 边缘、4 组放大、两组 6 楼 12 实点、5700 轮换、420 次主堡。
+#2804 复核参考图楼脚。先验主堡、兵营、农田的接地阴影与地表，覆盖未建、取消、收割、选中、拖缩、刷新和道路边界。仅本地 Chromium fixture，未运行真实后端、DB、微信、推送或外发。
+
 [CURRENT #2803 CITY-ART-03 / 屏边楼牌和门楼]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2802 基线 10d2110d，本地第 1 批已提交未推。2026-12-21T18:07Z inspect-thread-compaction 成功 2、连续失败 0，末次成功 2026-12-21T03:01:01.144Z。
 #2802 tmp/city-art03-a16-20261222-run11/inputs.json 六输入，View 9C2636C9F1EC822C8788502FCBFEE0A0672D313F94ED645B25C47C94DBC0CD06。D:/tmp/ironoath-layout-01a28c8e/c91-red.log、c92-red.log、c92/creator.log 保留首红。C92 wrapper 1 因 Boot 脚本 missing，根因未定，同输入 C93 raw 36 wrapper 0 缺失 0。c93-suite.log 277、c93-check.log 1888+603。Node20 从仓库根用 run09 的 audit-overview.mjs 传本目录，run11 的 audit-terrain.mjs、audit-edges.mjs、render-review.mjs 直接跑。25 帧 708 中心、78 边缘、4 组放大、五楼 10 点、5700 轮换。

@@ -2568,12 +2568,22 @@ test('A16 矮屏近景的兵营及学院铭牌避开顶栏暗部，移出后清�
   verify('兵营')
   assert.deepEqual(worldBounds(barracks.nameplate), initial)
   city.setFocus(150 - 175 / 1.8, 65 - 166 / 1.8)
-  verify('学院')
+  const edge = worldBounds(academy.icon)
+  const header = city.contentHeight / 2 - city.safeInsets.top - 36
+  assert.ok(edge.top > header && edge.bottom < header, '学院在顶栏下只剩楼脚')
+  checkHiddenCaption(city, '学院')
   checkHiddenCaption(city, '兵营')
+  const stable = city.gridTiles.find(tile => tile.nameLabel.string === '马厩')!
+  stable.labelAnchor.emit('touch-start')
+  city.render()
+  assert.equal(city.selectedId, 'fixture_stable')
+  checkHiddenCaption(city, '学院')
   city.setFocus(150, 65)
   verify('兵营')
   verify('学院')
   assert.deepEqual(worldBounds(barracks.nameplate), initial)
+  academy.labelAnchor.emit('touch-start')
+  assert.equal(city.selectedId, 'fixture_academy')
   barracks.labelAnchor.emit('touch-start')
   assert.equal(city.selectedId, 'fixture_barracks')
   verify('兵营')
@@ -3886,6 +3896,53 @@ test('A16 顶栏保留标题衬底，在主堡旗帜处淡出，安全区只下�
     assert.ok(opacity(36) <= 64, '主堡旗帜被顶栏压暗')
     assert.equal(opacity(48), 0, '不要把渐变延伸到城堡屋脊')
     for (let y = 1; y <= 104; y++) assert.ok(opacity(y) <= opacity(y - 1), '衬底向下应逐渐变淡')
+  }
+})
+
+test('A16 斜顶覆盖两座旗塔的平顶，保留外翼接缝和装饰穿透', () => {
+  const height = 360
+  for (const [wallLoaded, roofLoaded] of [[true, true], [true, false], [false, true]] as const) {
+    const crops = new Map<Node, readonly number[]>()
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true,
+      (node, key, width, h, region) => {
+        if (key === 'city.scene.reference') return true
+        if (!region || !width || !h) return false
+        if (key === 'map.entity.allianceBuilding' ? !roofLoaded : key !== 'city.wall' || !wallLoaded) return false
+        const ui = node.getComponent(UITransform) ?? node.addComponent(UITransform)
+        ui.setContentSize(new Size(width, h))
+        crops.set(node, [region.x, region.y, region.width, region.height])
+        return true
+      }) as PainterCity & TerrainCity
+    const grid = city.stage.getChildByName('CityGrid')!
+    const scale = city.sceneLayout.scale * city.stage.scale.y
+    for (const name of ['CityWallWest', 'CityWallEast']) {
+      const wall = grid.getChildByName(name)!
+      const wing = grid.getChildByName(name + 'Wing')!
+      const roof = wall.getChildByName('GateRoof')
+      assert.equal(wing.getChildByName('GateRoof'), null)
+      if (!wallLoaded || !roofLoaded) {
+        assert.ok(!roof?.activeInHierarchy, '缺图时不得留下悬空的屋顶')
+        if (wallLoaded) assert.equal(crops.get(wall)![1], 0, '缺少斜顶时保留完整塔冠')
+        continue
+      }
+      assert.ok(roof?.activeInHierarchy, name + ' 缺少斜顶')
+      assert.deepEqual(crops.get(roof), [52, 26, 35, 15])
+      const [x, y, w, h] = crops.get(wall)!
+      assert.equal(y, 88)
+      assert.equal(h, 222)
+      const body = worldBounds(wall), flank = worldBounds(wing), cap = worldBounds(roof)
+      const center = body.left + (392 - x!) / w! * (body.right - body.left)
+      assert.ok(Math.abs(body.bottom - flank.bottom) < 1e-6, '裁去平顶后墙脚仍要对齐外翼')
+      assert.ok(Math.abs((cap.left + cap.right) / 2 - center) < 1e-6)
+      assert.ok(cap.left >= body.left && cap.right <= body.right, '屋檐不得伸入门洞')
+      assert.ok(cap.top < flank.top && cap.top > flank.top - 2 * scale)
+      assert.ok(body.top - cap.bottom >= scale && body.top - cap.bottom <= 3 * scale, '屋檐与塔身需搭接')
+      assert.ok(!roof.hasEventListener('touch-start'))
+      for (const op of wall.getChildByName('GateRelief')!.getComponent(Graphics)!.calls) {
+        if (op.name === 'rect') assert.ok(op.args[1]! + op.args[3]! <= -88, '塔冠高光露出斜檐')
+      }
+    }
   }
 })
 
