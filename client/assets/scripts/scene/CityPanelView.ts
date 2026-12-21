@@ -2251,7 +2251,8 @@ export class CityPanelView extends Component {
         this.terrainWidth, this.terrainHeight, this.referenceStage, this.sceneLayout.scale,
         this.safeInsets, geometry.expanded, geometry.hud, geometry.teaching,
         geometry.occupiedTiles.map(({ tile, width, icon, lumber, roofHeight }) =>
-          [tile.plate.x, tile.plate.y, width, tile.icon.active, icon?.width, lumber, roofHeight])])
+          [tile.plate.x, tile.plate.y, tile.plate.width, tile.plate.height, width,
+            tile.icon.active, icon?.width, lumber, roofHeight])])
       if (key !== this.nameplateLayoutKey) {
         this.layoutNameplates(x, y, stageY, geometry)
         this.nameplateLayoutKey = key
@@ -2263,6 +2264,22 @@ export class CityPanelView extends Component {
     this.mainNameplate = keepTile?.labelAnchor ?? null
     this.refreshFeedbackLayout()
     this.layoutSelectedNameplate(this.panel?.rows.find(row => row.id === this.selectedId) ?? null)
+  }
+
+  /** 牌面本身就是触摸区。舞台坐标中检查矩形离邻楼中心最近的点，保护整块菱形。 */
+  private blocksNeighborBase(tile: GridTileRefs, x: number, y: number, width: number): boolean {
+    const centerY = y + NAMEPLATE_Y * NAMEPLATE_BASE_SCALE
+    const halfWidth = width * NAMEPLATE_BASE_SCALE / 2
+    const halfHeight = NAMEPLATE_HEIGHT * NAMEPLATE_BASE_SCALE / 2
+    for (const other of this.gridTiles) {
+      if (other === tile || !other.labelAnchor.active) continue
+      const plate = other.plate
+      const dx = Math.abs(x - plate.x) - halfWidth
+      if (dx > plate.width / 2) continue
+      const dy = Math.abs(centerY - plate.y) - halfHeight
+      if (scenePointInFootprint(Math.max(0, dx), Math.max(0, dy), plate.width, plate.height)) return true
+    }
+    return false
   }
 
   /** 把当前选中铭牌放在玩家镜头下的活动HUD上方；无相交就保留原锚点。 */
@@ -2345,6 +2362,7 @@ export class CityPanelView extends Component {
     for (let shift = requiredShift; shift <= requiredShift + 120; shift += 4) {
       const targetWorld = cardTransform.convertToWorldSpaceAR(new Vec3(originCard.x, originCard.y + shift, 0))
       const targetParent = parentTransform.convertToNodeSpaceAR(targetWorld)
+      if (this.blocksNeighborBase(tile, targetParent.x, targetParent.y, anchorTransform.width)) continue
       tile.labelAnchor.setPosition(new Vec3(targetParent.x, targetParent.y, base.z))
       const placed = bounds(tile.nameplate)
       if (placed === null || placed.bottom < minY || placed.top > maxY) continue
@@ -2428,10 +2446,14 @@ export class CityPanelView extends Component {
     // clear side first, then cross additional blockers using live transformed corners.
     for (const direction of directions) {
       let shift = Math.ceil(direction.distance / 4) * 4
-      for (let attempt = 0; attempt <= obstacles.length; attempt++) {
+      while (shift <= this.contentHeight) {
         const targetWorld = cardTransform.convertToWorldSpaceAR(
           new Vec3(originCard.x, originCard.y + direction.sign * shift, 0))
         const targetParent = parentTransform.convertToNodeSpaceAR(targetWorld)
+        if (this.blocksNeighborBase(tile, targetParent.x, targetParent.y, anchorTransform.width)) {
+          shift += 4
+          continue
+        }
         anchor.setPosition(new Vec3(targetParent.x, targetParent.y, base.z))
         const placed = union(captionNodes)
         if (placed === null || placed.bottom < minY || placed.top > maxY) break
@@ -2443,7 +2465,6 @@ export class CityPanelView extends Component {
         const nextShift = Math.ceil(nextDistance / 4) * 4
         if (nextShift <= shift) break
         shift = nextShift
-        if (shift > this.contentHeight) break
       }
       anchor.setPosition(base)
     }
@@ -2626,7 +2647,7 @@ export class CityPanelView extends Component {
         if (inView && (area <= 0 || area + 1e-7 < originalArea)) return []
         if (area > 0 && fixedHud.some(obstacle => intersects(box, obstacle))) return []
         const plaqueY = y + NAMEPLATE_Y * NAMEPLATE_BASE_SCALE
-        if (blocksGate(x, plaqueY) || !teachingClear(x, y)) return []
+        if (blocksGate(x, plaqueY) || this.blocksNeighborBase(tile, x, y, width) || !teachingClear(x, y)) return []
         // 先让铭牌与本楼相邻、避开楼体；同一位置范围内再比较放大后的可见性。
         const plateTop = (y + (NAMEPLATE_Y + NAMEPLATE_HEIGHT / 2) * NAMEPLATE_BASE_SCALE) * camera.scale + camera.dy
         const coversBuilding = facades.some(facade => box.left < facade.right && box.right > facade.left

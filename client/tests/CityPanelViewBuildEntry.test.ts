@@ -2277,9 +2277,73 @@ test('A16 可选地块按楼体轮廓给主路和支路留出净空', () => {
   assert.deepEqual(blocked, [], '可选地块的实色像素侵入道路，单位为原图像素')
 })
 
+function assertNeighborBasesClear(city: PainterCity & TerrainCity): void {
+  for (const tile of city.gridTiles.filter(tile => tile.nameplate.activeInHierarchy)) {
+    // 用真实 LabelAnchor 的触摸边界与其他楼的菱形相交，中心命中不足以排除边缘误选。
+    const hit = worldBounds(tile.labelAnchor)
+    for (const other of city.gridTiles) {
+      if (other === tile || !other.nameplate.activeInHierarchy) continue
+      const transform = other.node.getComponent(UITransform)!
+      const foot = transform.convertToWorldSpaceAR(new Vec3())
+      const dx = Math.max(hit.left - foot.x, foot.x - hit.right, 0)
+      const dy = Math.max(hit.bottom - foot.y, foot.y - hit.top, 0)
+      const distance = dx / (other.plate.width * city.stage.scale.x / 2)
+        + dy / (other.plate.height * city.stage.scale.y / 2)
+      assert.ok(distance > 1, tile.nameLabel.string + '铭牌侵入' + other.nameLabel.string + '基座 ' + distance)
+    }
+  }
+}
+
+function southCamera(height: number): PainterCity & TerrainCity {
+  const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
+  const resp = fifteenBuildings()
+  const buildings = resp.buildings.map((row, i) => ({ ...row,
+    gridX: Number(southCells[i]![0]), gridY: Number(southCells[i]![1]) }))
+  city.attach({ ...resp, buildings, buildOptions: [] }, 0)
+  return city
+}
+
+test('A16 矮屏拖动后主堡铭牌避开马厩基座', () => {
+  const city = southCamera(360)
+  const keep = city.gridTiles.find(tile => tile.nameLabel.string === '主城')!
+  keep.labelAnchor.emit('touch-start', { propagationStopped: false })
+  assert.equal(city.selectedId, 'fixture_main_city')
+  city.viewAdjusted = true
+  city.zoomTo(1.8)
+  city.setFocus(150, 65)
+  assertNeighborBasesClear(city)
+})
+
+test('A16 临时抬起的校场铭牌要让出攻城工坊基座，刷新和回主堡后仍可点选', () => {
+  const height = 600
+  const city = southCamera(height)
+  const drill = city.gridTiles.find(tile => tile.nameLabel.string === '校场')!
+  const workshop = city.gridTiles.find(tile => tile.nameLabel.string === '攻城工坊')!
+  drill.labelAnchor.emit('touch-start', { propagationStopped: false })
+  assert.equal(city.selectedId, 'fixture_drill_ground')
+  city.viewAdjusted = true
+  city.zoomTo(1.5)
+  city.setFocus(0, 36)
+  const point = new Vec3(261 - 480, height / 2 - 390)
+  const local = workshop.node.getComponent(UITransform)!.convertToNodeSpaceAR(point)
+  assert.ok(anchors.scenePointInFootprint(local.x, local.y, workshop.plate.width, workshop.plate.height))
+  assertNeighborBasesClear(city)
+  city.render()
+  assertNeighborBasesClear(city)
+  workshop.node.emit('touch-start', { getUILocation: () => point })
+  assert.equal(city.selectedId, 'fixture_siege_workshop')
+  city.card.getChildByName('ReturnMainCityButton')!.emit('touch-start', { propagationStopped: false })
+  assert.equal(city.selectedId, 'fixture_main_city')
+  assertNeighborBasesClear(city)
+})
+
 // 轮换各可建楼型时，山口的高牌会落在主路，南场的低牌会进入底栏。
 // 坐标顺序与 fifteenBuildings 一致，内侧地块不放功能墙。
 for (const [height, cells] of [
+  // #2799 工坊、马厩互相拦截楼脚点按，箭场牌曾压到相邻的功能城墙。
+  [360, ['33','11','43','40','24','01','14','52','54','04','31','35','00','45','50']],
+  [600, ['33','20','34','11','50','24','43','40','14','52','01','54','31','04','25']],
   // #2798 门西三块相邻地皮的攻城工坊和伐木场，矮屏下的铭牌曾盖住旗塔。
   [360, ['33','25','20','50','34','43','11','24','40','01','14','32','54','31']],
   [360, ['33','03','53','55','51','23','42','10','22','20','25','34','50','11']],
@@ -2310,6 +2374,7 @@ for (const [height, cells] of [
     assertCityControlsClear(city)
     const grid = city.stage.getChildByName('CityGrid')!
     const walls = ['CityWallWest', 'CityWallEast'].map(name => worldBounds(grid.getChildByName(name)!))
+    assertNeighborBasesClear(city)
     for (const tile of city.gridTiles.filter(tile => tile.nameplate.activeInHierarchy)) {
       const plaque = worldBounds(tile.nameplate)
       const wallGap = Math.min(...walls.map(wall => boxGap(wall, plaque)))

@@ -1,3 +1,8 @@
+[CURRENT #2800 CITY-ART-03 / 广场石路与城门外翼]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2799 基线 12a8d3ce，本地第 1 批已提交未推。2026-12-21T05:09Z inspect-thread-compaction 成功 2、连续失败 0。
+#2799 tmp/city-art03-a16-20261221-run08/inputs.json 六输入。Creator 3.8.7 raw 36 wrapper 0，View 2CFB3C7FA0FE71DC48556B6FF5EAB0DFCB19ED264BDAA4B575013BD6B40C7D3E。首红 D:/tmp/ironoath-layout-01a28c8e/c72-red.log、c74-both-red.log，c75-suite.log 267、c75-check.log 1878+603 绿。Node20 执行 run08/audit-edges.mjs 及 run07/audit-overview.mjs、run07/audit-terrain.mjs（后两者传 run08 目录）。25 帧、708 中心点击、8 组回主堡、58 边界与 2 放大镜头实点，5700 条非主堡放置的邻楼侵入 462→0。
+#2800 对照原图 825,639 街口和左下斜坡，开放石路、沿坡衔接外翼，核对 360/540/600 与边界档位、贴图实色、HUD、热区及手势。仅本地 Chromium fixture。微信、真实后端、DB、推送与外发未运行。
+
 [CURRENT #2799 CITY-ART-04 / 新布局点击边界]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2798 基线 cdcc7568，本地第 1 批已提交未推。2026-12-21T02:03Z inspect-thread-compaction 成功 1、连续失败 0。
 #2798 tmp/city-art03-a16-20261221-run07/inputs.json 六输入，raw 36、wrapper 0。首红 D:/tmp/ironoath-layout-01a28c8e/c68-red.log，c70-retest.log 263 全过，c70-check.log 1874+603 全过。Node20 重放该目录 audit-overview.mjs、audit-terrain.mjs、render-review.mjs、check-review.mjs。9 组前后对照、25 帧、708 点击、8 组回主堡、5700 放置。旧墙 12 处压牌已修正。
