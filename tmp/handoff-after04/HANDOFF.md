@@ -1,3 +1,8 @@
+[CURRENT #2799 CITY-ART-04 / 新布局点击边界]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2798 基线 cdcc7568，本地第 1 批已提交未推。2026-12-21T02:03Z inspect-thread-compaction 成功 1、连续失败 0。
+#2798 tmp/city-art03-a16-20261221-run07/inputs.json 六输入，raw 36、wrapper 0。首红 D:/tmp/ironoath-layout-01a28c8e/c68-red.log，c70-retest.log 263 全过，c70-check.log 1874+603 全过。Node20 重放该目录 audit-overview.mjs、audit-terrain.mjs、render-review.mjs、check-review.mjs。9 组前后对照、25 帧、708 点击、8 组回主堡、5700 放置。旧墙 12 处压牌已修正。
+#2799 在当前六份输入对应的 Web Mobile 产物上重测透明角、城墙、相邻、重叠、高塔与边缘。限本地 Chromium fixture，真实后端、微信、DB、外发推送未运行。
+
 [CURRENT #2798 CITY-ART-03 / 双塔和斜坡城门]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2797 基线 fd593c9b，本地第 1 批已提交未推。2026-12-20T23:43Z inspect-thread-compaction 成功 1、连续失败 0。
 #2797 tmp/city-art03-a16-20261221-run06/inputs.json 六输入，raw 36、wrapper 0。首红 before-600 与 D:/tmp/ironoath-layout-01a28c8e/c66-red.log，c67-check.log 1870+603 全过。Node20 重放该目录 audit-overview.mjs、audit-terrain.mjs、render-review.mjs、check-review.mjs。5700 放置、25 帧、708 点击、8 组回主堡。

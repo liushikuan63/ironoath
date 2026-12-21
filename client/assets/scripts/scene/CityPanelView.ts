@@ -252,16 +252,16 @@ const CITY_WALL_WIDTH = 140
 const CITY_WALL_HEIGHT = 56
 const CITY_WALL_ANGLE = 7
 const CITY_GATE_HUD_CLEARANCE = 4
-// 768×310 母版的旗塔在 x=312..471。西墙向河岸延长，东墙收在伐木场前。
+// 768×310 墙片的旗塔占 [312,472)。内缘各留 8 像素，塔脚依斜坡错层，塔身保持竖直。
+const GATE_HEIGHT = 41
 const GATE_FLANKS = [
-  { name: 'CityWallWest', x: 220, y: 477, width: 96, cropX: 0, cropWidth: 708 },
-  { name: 'CityWallEast', x: 417, y: 509.5, width: 74, cropX: 222, cropWidth: 546 },
-] as const
-const GATE_HEIGHT = 42
-const GATE_ANGLE = 7
-const GATE_RADIANS = GATE_ANGLE * Math.PI / 180
-const GATE_BOTTOM = Math.max(...GATE_FLANKS.map(({ y, width }) =>
-  y + (GATE_HEIGHT * Math.cos(GATE_RADIANS) + width * Math.sin(GATE_RADIANS)) / 2))
+  { name: 'CityWallWest', x: 234.5, y: 472.75, cropX: 0, cropWidth: 480 },
+  { name: 'CityWallEast', x: 406.25, y: 514.5, cropX: 304, cropWidth: 464 },
+].map(({ name, x, y, cropX, cropWidth }) => ({
+  name, cropX, cropWidth, width: cropWidth * GATE_HEIGHT / 310,
+  x: x - SCENE_VIEW_WIDTH / 2, y: SCENE_VIEW_HEIGHT / 2 - y,
+}))
+const GATE_BOTTOM = Math.min(...GATE_FLANKS.map(wall => wall.y)) - GATE_HEIGHT / 2
 /** 右上角「一键收割」与左下角「学院 · 研究」共用的键宽（origin 线的实测值）。 */
 const CORNER_KEY_WIDTH = 132
 
@@ -1869,8 +1869,7 @@ export class CityPanelView extends Component {
         const wall = new Node(name)
         wall.layer = grid.layer
         grid.addChild(wall)
-        wall.setPosition(new Vec3((x - SCENE_VIEW_WIDTH / 2) * scale, (SCENE_VIEW_HEIGHT / 2 - y) * scale, 0))
-        wall.angle = GATE_ANGLE
+        wall.setPosition(new Vec3(x * scale, y * scale, 0))
         applySimpleSprite(wall, 'city.wall', width * scale, GATE_HEIGHT * scale,
           { x: cropX, y: 0, width: cropWidth, height: 310 })
       }
@@ -2595,13 +2594,18 @@ export class CityPanelView extends Component {
       return [{ left: centerX - halfWidth, right: centerX + halfWidth,
         bottom: foot, top: foot + roofHeight * camera.scale }]
     })
+    const sceneScale = this.sceneLayout.scale
+    const plaqueHeight = NAMEPLATE_HEIGHT * NAMEPLATE_BASE_SCALE
+    const gateGap = 2 / camera.scale
     const tiles = occupiedTiles.map(({ tile, width, lumber, roofHeight }) => {
       const bounds = (x: number, y: number): Box => projectAtView(x, y, camera, width)
       const teachingClear = (x: number, y: number): boolean => teaching === null
         || clearAcrossZooms(x, y, teaching, width)
-      const occupiesRoad = (x: number, y: number): boolean => this.referenceStage && coversReferenceRoad(
-        x, y + NAMEPLATE_Y * NAMEPLATE_BASE_SCALE, width * NAMEPLATE_BASE_SCALE,
-        NAMEPLATE_HEIGHT * NAMEPLATE_BASE_SCALE, this.sceneLayout.scale)
+      // 墙与铭牌同属舞台，按可见牌面保留两屏幕像素，排除 HUD 触摸余量。
+      const plaqueWidth = width * NAMEPLATE_BASE_SCALE
+      const blocksGate = (x: number, y: number): boolean => this.referenceStage && GATE_FLANKS.some(wall =>
+        Math.abs(x - wall.x * sceneScale) < (wall.width * sceneScale + plaqueWidth) / 2 + gateGap
+        && Math.abs(y - wall.y * sceneScale) < (GATE_HEIGHT * sceneScale + plaqueHeight) / 2 + gateGap)
       const roofY = tile.plate.y + roofHeight + 4 + (NAMEPLATE_HEIGHT / 2 - NAMEPLATE_Y) * NAMEPLATE_BASE_SCALE
       // 楼脚与屋顶共用道路、邻楼和控件检查。先固定可见面积的比较基准。
       const labelBaseY = tile.plate.y
@@ -2621,7 +2625,8 @@ export class CityPanelView extends Component {
         const area = viewportArea(box)
         if (inView && (area <= 0 || area + 1e-7 < originalArea)) return []
         if (area > 0 && fixedHud.some(obstacle => intersects(box, obstacle))) return []
-        if (!teachingClear(x, y)) return []
+        const plaqueY = y + NAMEPLATE_Y * NAMEPLATE_BASE_SCALE
+        if (blocksGate(x, plaqueY) || !teachingClear(x, y)) return []
         // 先让铭牌与本楼相邻、避开楼体；同一位置范围内再比较放大后的可见性。
         const plateTop = (y + (NAMEPLATE_Y + NAMEPLATE_HEIGHT / 2) * NAMEPLATE_BASE_SCALE) * camera.scale + camera.dy
         const coversBuilding = facades.some(facade => box.left < facade.right && box.right > facade.left
@@ -2633,7 +2638,7 @@ export class CityPanelView extends Component {
         // 原位即使被 HUD 挡住，也优先保留完整铭牌，避免挪到视口边缘只露出半行字。
         // 南场原位有时完全处于操作栏预留带内，此时仍要让牌面离开可见的导航顶沿。
         const clipped = area + 1e-7 < originalViewportArea || (!expanded && box.bottom < navTop)
-        const obstructsRoad = occupiesRoad(x, y)
+        const obstructsRoad = this.referenceStage && coversReferenceRoad(x, plaqueY, plaqueWidth, plaqueHeight, sceneScale)
         const centered = Math.abs(offset.x) < width * NAMEPLATE_BASE_SCALE / 3
         const byFoot = offset.y >= -14 && offset.y <= 4
         const byRoof = offset.y >= roofOffset - 1e-7 && offset.y <= roofOffset + 16
@@ -2707,7 +2712,7 @@ export class CityPanelView extends Component {
     }
     // 默认总览同时取景东墙最低角和主堡。安全区过窄时优先保留可辨认的主堡。
     const limit = scenePanLimit(this.contentHeight, this.terrainHeight, zoom)
-    const gateY = (GATE_BOTTOM - SCENE_VIEW_HEIGHT / 2) * this.sceneLayout.scale * zoom
+    const gateY = -GATE_BOTTOM * this.sceneLayout.scale * zoom
     const gateMargin = Math.min(NAV_BAR_HEIGHT, 60 + Math.max(0, (this.contentHeight - 480) * 16 / 60))
     const gateShift = Math.ceil(gateY - this.contentHeight / 2 + this.safeInsets.bottom + gateMargin + CITY_GATE_HUD_CLEARANCE)
     const crownLimit = top - LANDMARK_HUD_GAP - (footY + 76) * zoom

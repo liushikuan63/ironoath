@@ -2280,6 +2280,11 @@ test('A16 可选地块按楼体轮廓给主路和支路留出净空', () => {
 // 轮换各可建楼型时，山口的高牌会落在主路，南场的低牌会进入底栏。
 // 坐标顺序与 fifteenBuildings 一致，内侧地块不放功能墙。
 for (const [height, cells] of [
+  // #2798 门西三块相邻地皮的攻城工坊和伐木场，矮屏下的铭牌曾盖住旗塔。
+  [360, ['33','25','20','50','34','43','11','24','40','01','14','32','54','31']],
+  [360, ['33','03','53','55','51','23','42','10','22','20','25','34','50','11']],
+  [360, ['33','12','15','30','21','44','05','02','13','53','03','51','55','42','52']],
+  [444, ['33','03','53','55','51','23','42','10','22','20','25','34','50','11']],
   [360, ['33','11','43','40','24','01','14','32','54','04','31','35','00','45','50']],
   [444, ['33','50','11','24','43','14','40','01','32','31','54','04','35','00']],
   [444, ['33','55','42','10','23','25','22','20','34','11','50','43','24','40','51']],
@@ -2289,15 +2294,27 @@ for (const [height, cells] of [
 ] as const) {
   test('A16 轮换楼型仍避让主路和上下栏 ' + height + ' ' + cells.join('-'), () => {
     const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
-      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true,
+      (node, key, width, h) => {
+        if (key === 'city.scene.reference') return true
+        if (key !== 'city.wall' || !width || !h) return false
+        const ui = node.getComponent(UITransform) ?? node.addComponent(UITransform)
+        ui.setContentSize(new Size(width, h))
+        return true
+      }) as PainterCity & TerrainCity
     const resp = fifteenBuildings()
     const buildings = cells.map((cell, i) => ({ ...resp.buildings[i]!,
       gridX: Number(cell[0]), gridY: Number(cell[1]), level: i === 0 ? 8 : 1 }))
     city.attach({ ...resp, buildings, buildOptions: [] }, 0)
     checkPlaqueRoads(city)
     assertCityControlsClear(city)
+    const grid = city.stage.getChildByName('CityGrid')!
+    const walls = ['CityWallWest', 'CityWallEast'].map(name => worldBounds(grid.getChildByName(name)!))
     for (const tile of city.gridTiles.filter(tile => tile.nameplate.activeInHierarchy)) {
-      const gap = worldBounds(tile.nameplate).bottom + height / 2 - 60
+      const plaque = worldBounds(tile.nameplate)
+      const wallGap = Math.min(...walls.map(wall => boxGap(wall, plaque)))
+      assert.ok(wallGap >= 2, tile.nameLabel.string + ' 铭牌到城门净距 ' + wallGap)
+      const gap = plaque.bottom + height / 2 - 60
       assert.ok(gap >= 2, tile.nameLabel.string + ' 铭牌到导航净距 ' + gap)
     }
   })
@@ -3089,7 +3106,7 @@ test('资源教学入口避开Guide及其余控件，点击仍开五按钮教学
 
 test('移除缩小档教学避让会被同一真实铭牌投影判红', () => {
   const city = setupPainter(600, source => replaceExactlyOnce(source,
-    '        if (!teachingClear(x, y)) return []\n', '', 'zoom-out teaching reservation'))
+    '!teachingClear(x, y)', 'false', 'zoom-out teaching reservation'))
   city.resp = { ...fifteenBuildings(), buildings: fifteenBuildings().buildings.map(row => ({ ...row,
     ...(row.configId === 'barracks' ? { gridX: 2, gridY: 2 } : {}),
     ...(row.configId === 'warehouse' ? { gridX: 3, gridY: 1 } : {}),
@@ -3532,11 +3549,14 @@ test('A16 王庭石阶与广场在拖缩后仍对齐舞台上的主路', () => {
 test('#2778 the 16:9 city entrance leaves an open road-width gap above the fixed action bar', () => {
   const height = 540
   const view = { getVisibleSize: () => ({ width: 960, height }) }
-  const simpleSprite = (node: Node, key: string, width?: number, spriteHeight?: number): boolean => {
+  const crops = new Map<Node, { x: number; width: number }>()
+  const simpleSprite = (node: Node, key: string, width?: number, spriteHeight?: number,
+                        crop?: Readonly<{ x: number; width: number }>): boolean => {
     if (key === 'city.scene.reference') return true
     if (key !== 'city.wall' || width === undefined || spriteHeight === undefined) return false
     const transform = node.getComponent(UITransform) ?? node.addComponent(UITransform)
     transform.setContentSize(new Size(width, spriteHeight))
+    if (crop) crops.set(node, crop)
     return true
   }
   type GateCity = PainterCity & TerrainCity & {
@@ -3618,12 +3638,17 @@ test('#2778 the 16:9 city entrance leaves an open road-width gap above the fixed
     return { left: x - halfWidth, right: x + halfWidth, y }
   }
   const left = span(referenceWest), right = span(referenceEast)
+  const westCrop = crops.get(referenceWest)!, eastCrop = crops.get(referenceEast)!
+  // 768 像素墙片的旗塔占 [312,472)，内侧各留不到一块垛口的余边。
+  const westLip = westCrop.x + westCrop.width - 472, eastLip = 312 - eastCrop.x
+  assert.ok(westLip >= 0 && westLip <= 16 && eastLip >= 0 && eastLip <= 16,
+    '旗塔应立在城门内缘，向路口多出的墙身 ' + [westLip, eastLip])
   for (const wall of [referenceWest, referenceEast]) {
     const towerHeight = wall.getComponent(UITransform)!.height / scale
     assert.ok(towerHeight >= 40, wall.name + ' 门塔在最小总览中矮于近景小楼 ' + towerHeight)
   }
   assert.ok(right.left - left.right <= 110, '门塔需收拢到斜坡两边 ' + JSON.stringify({ left, right }))
-  // 将原图石路中心线投回旋转后的墙段，检查整段路宽，避免只测门洞中点。
+  // 将原图石路中心线投回墙段，检查整段路宽，避免只测门洞中点。
   const approach = [[696, 702], [542, 770], [439, 817], [304, 852]] as const
   const origin = referenceCity.stage.getComponent(UITransform)!
   for (const wall of [referenceWest, referenceEast]) {
@@ -3645,7 +3670,7 @@ test('#2778 the 16:9 city entrance leaves an open road-width gap above the fixed
     }
     assert.ok(clearance >= 32.5, wall.name + ' 侵入石路，距中心线 ' + clearance + ' 原图像素')
   }
-  // 南侧存档的伐木场紧邻门东，墙角按旋转后的投影外沿验算。
+  // 南侧存档的伐木场紧邻门东，取墙角投影外沿验算。
   const south = fifteenBuildings()
   const buildings = south.buildings.filter(row => row.configId === 'main_city' || row.configId === 'lumber_camp')
     .map(row => row.configId === 'lumber_camp' ? { ...row, gridX: 3, gridY: 5 } : row)
