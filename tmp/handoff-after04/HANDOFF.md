@@ -1,3 +1,8 @@
+[CURRENT #2809 CITY-ART-04 / 满城双塔和镜头探针]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2808 父提交 aa5f8d01948e361c36c2194b70eb7646de6b33a9。2026-12-22 19:40:35 UTC inspect-thread-compaction 成功 3，连续失败 0，末次成功 2026-12-22T03:00:05.123Z。
+#2808 本地第 1 批，未推。tmp/city-art04-a16-20261222-run17/inputs.json 八输入，View 89B0113E7E164B4198D969F337AADFC9D044CF32EAB4FEA6CB1A121F64ADFA96。Creator 3.8.7 raw 36、wrapper 0、缺失 0，D:/tmp/ironoath-layout-01a28c8e/c166-check.log 1909+603。a16-lift167.mjs 以三档三布局本地 fixture 验 90 阶段，captions.json 与 screenshot-manifest.json 逐图校验。首红保留 c161-red.log、c165-red.log 和 c164/360-north-try。总览取实际 NavBar 上沿，详情按 SelectionBar。
+#2809 接续核对 D:/tmp/ironoath-layout-01a28c8e 下 *2809* 的四个候选和两份本地适配器，先以 Node20 运行 zoom-fixture-adapter-2809.mjs --self-test，再对照 tools 正式入口，使用 c166/bundle.json 和 build-a16/client/build/web-mobile 复验。仅本地 fixture，真实服务、DB、微信、CI、推送未验。
+
 [CURRENT #2808 CITY-ART-04 / 自动抬镜头时收起顶栏下的楼牌]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2807 父提交 32dea9130c76da4c461d4809f922eda677800afa。2026-12-22 18:49:39 UTC inspect-thread-compaction 最近检查成功 3，连续失败 0，末次成功 2026-12-22T03:00:05.123Z。
 #2807 本地提交未推。tmp/city-art04-a16-20261222-run16/inputs.json 八输入，View 2BB18B129E2F26C9A3557B2F9607FA2066C5A844C3195C53ECC54E5A93B7C2BC。Creator 3.8.7 raw 36、wrapper 0、缺失 0，D:/tmp/ironoath-layout-01a28c8e/c160-check.log 1905+603。Node 20 在仓库根运行该目录 audit-clicks.mjs、audit-stairs135.mjs、audit-gate135.mjs、audit-gateflow136.mjs，各传该目录绝对路径。12 组 507 点，6 流 59 个阶段，146 张截图。保留 c135-red.log、c156-check.log 与 c135/360-first 选项超出遮罩的首红。只用本地 Chromium 模拟。

@@ -1044,19 +1044,25 @@ export class CityPanelView extends Component {
     stage.on('mouse-wheel', (event: EventMouse) => {
       this.zoomBy(event.getScrollY() > 0 ? CITY_ZOOM_STEP : -CITY_ZOOM_STEP)
     }, this)
+    // 空白处抬指才收起详情，保留从同一片地面起手的拖动和捏合。
+    let dismissSelection: string | null = null
     stage.on('touch-start', (event: EventTouch) => {
+      dismissSelection = null
       if (event.getAllTouches().length >= 2) {
         this.pinchDistance = this.touchDistance(event)
         return
       }
       const point = event.getUILocation()
       // 屋顶常在格子的触摸盒之外。只接手舞台直收的单指事件，铭牌和空地继续走各自入口。
-      if (event.target === stage && !this.buildMode) this.selectBuildingAt(point)
+      if (event.target === stage && !this.buildMode && !this.selectBuildingAt(point)) {
+        dismissSelection = this.selectedId
+      }
       this.lastPointerX = point.x
       this.lastPointerY = point.y
     }, this)
     stage.on('touch-move', (event: EventTouch) => {
       if (event.getAllTouches().length >= 2) {
+        dismissSelection = null
         const distance = this.touchDistance(event)
         if (this.pinchDistance > 0 && distance > 0) {
           this.beginCameraInput()
@@ -1073,12 +1079,23 @@ export class CityPanelView extends Component {
       if (dx === 0 && dy === 0) {
         return
       }
+      dismissSelection = null
       this.beginCameraInput()
       // 舞台放大了 zoom 倍：手指在屏幕上走 dx，镜头对准的那一点只要走 dx/zoom
       this.setFocus(this.focusX - dx / this.zoom, this.focusY - dy / this.zoom)
     }, this)
-    stage.on('touch-end', (event: EventTouch) => this.endPinch(event), this)
-    stage.on('touch-cancel', (event: EventTouch) => this.endPinch(event), this)
+    stage.on('touch-end', (event: EventTouch) => {
+      this.endPinch(event)
+      if (dismissSelection !== null && dismissSelection === this.selectedId && !this.buildMode && event.target === stage) {
+        this.selectedId = null
+        this.render()
+      }
+      dismissSelection = null
+    }, this)
+    stage.on('touch-cancel', (event: EventTouch) => {
+      dismissSelection = null
+      this.endPinch(event)
+    }, this)
   }
 
   /**
@@ -2620,10 +2637,12 @@ export class CityPanelView extends Component {
     return this.contentHeight / 2 - this.safeInsets.top - HEADER_CONTROL_HEIGHT - 8
   }
 
-  /** 手动镜头只修正被切到的普通楼牌，保留主堡和仍在净空内的牌。 */
+  /** 自动抬起镜头只收起受遮挡的楼牌，手动拖缩时再尝试沿楼体避让。 */
   private layoutCameraCaptions(selected: BuildingRow | null): void {
     const stage = this.stage
-    if (!this.referenceStage || !this.viewAdjusted || !stage || !this.card) return
+    if (!this.referenceStage || !stage || !this.card) return
+    // 切换到后排建筑时舞台可能回到总览位置，展开的详情栏仍会遮住前排楼牌。
+    if (!this.viewAdjusted && !selected) return
     const { hud, occupiedTiles, expanded } = this.nameplateGeometry(this.resourcesExpanded)
     for (const name of ['ZoomInButton', 'ZoomOutButton', 'Message', 'ResourceOverflow']) {
       const node = this.card.getChildByName(name)
@@ -2650,9 +2669,15 @@ export class CityPanelView extends Component {
       const anchor = tile.labelAnchor
       const { x, y } = anchor.position
       const box = projectNameplateBounds(x, y, zoom, stage.position.x, stage.position.y, width, anchor.scale.x)
-      // 主堡是教学和资源反馈的定位参照，交给 layoutMainNameplate 单独处理。
-      if (anchor === this.mainNameplate) {
-        hud.push(box)
+      const isSelected = tile.plate.gridX === selected?.gridX && tile.plate.gridY === selected.gridY
+      // 主堡有独立的提示和教学避让。选中别的楼时，额外收起被顶栏截断的主堡牌。
+      if (!this.viewAdjusted || anchor === this.mainNameplate) {
+        if (selected && !isSelected && !fits(box)) {
+          this.cameraCaptions.push({ anchor, position: null })
+          anchor.active = false
+        } else if (anchor === this.mainNameplate) {
+          hud.push(box)
+        }
         continue
       }
       // 楼体随手势退出场景后，详情仍指向选中楼。不能把它的铭牌抬到前一排屋顶上。
@@ -2668,7 +2693,6 @@ export class CityPanelView extends Component {
         anchor.active = false
         continue
       }
-      const isSelected = tile.plate.gridX === selected?.gridX && tile.plate.gridY === selected.gridY
       // 放大后文字不再跟随楼体变大。已在侧面的铭牌被详情栏抬起时，沿立面外缘排布。
       const side = Math.sign(x - tile.plate.x)
       const beside = anchor.scale.x < NAMEPLATE_BASE_SCALE && halfIcon > 0

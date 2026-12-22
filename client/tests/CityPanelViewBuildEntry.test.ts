@@ -2037,13 +2037,14 @@ function assertCityControlsClear(city: PainterCity): void {
 const gateNames = ['CityWallEast', 'CityWallEastWing', 'CityWallWest', 'CityWallWestWing']
 // 对照三份存档，坐标按服务端 gridX、gridY 顺序登记。
 const northCells = ['33','20','40','21','01','02','41','22','42','23','03','43','04','24','00']
+const mixedCells = ['33','30','50','05','44','45','25','11','31','32','12','13','43','24','10']
 const southCells = ['33','35','15','34','54','53','14','13','52','12','32','51','31','11','55']
 // 覆盖最矮屏、手机折算高度、字号与资源栏换档两侧，以及原来 640 以上的放大跳变。
 const overviewHeights = [360, 361, 390, 443.6018957345971, 444, 462, 463, 480, 483, 484, 512, 539, 540, 600, 640, 641]
 for (const height of overviewHeights) for (const { layout, cells, targets } of [
   { layout: '北侧', cells: northCells,
     targets: ['马厩', '铁矿场', '采石场', '学院', '校场'] },
-  { layout: '混合', cells: ['33','30','50','05','44','45','25','11','31','32','12','13','43','24','10'],
+  { layout: '混合', cells: mixedCells,
     targets: ['铁矿场', '马厩', '箭场', '攻城工坊', '医院', '仓库', '农田', '城墙'] },
   { layout: '南侧', cells: southCells, targets: ['箭场', '医院', '铁矿场'] },
 ]) {
@@ -2361,14 +2362,18 @@ function assertNeighborBasesClear(city: PainterCity & TerrainCity): void {
   }
 }
 
-function southCamera(height: number): PainterCity & TerrainCity {
+function fullCityCamera(height: number, cells: readonly string[]): PainterCity & TerrainCity {
   const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
     { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
   const resp = fifteenBuildings()
   const buildings = resp.buildings.map((row, i) => ({ ...row,
-    gridX: Number(southCells[i]![0]), gridY: Number(southCells[i]![1]) }))
+    gridX: Number(cells[i]![0]), gridY: Number(cells[i]![1]) }))
   city.attach({ ...resp, buildings, buildOptions: [] }, 0)
   return city
+}
+
+function southCamera(height: number): PainterCity & TerrainCity {
+  return fullCityCamera(height, southCells)
 }
 
 function checkCameraCaption(city: PainterCity & TerrainCity, name: string): void {
@@ -2393,6 +2398,92 @@ function checkHiddenCaption(city: PainterCity & TerrainCity, name: string): void
     assert.equal(node.activeInHierarchy, false, name + ' 的残片和隐形热区应一同收起')
   }
 }
+
+for (const { layout, cells, covered } of [
+  { layout: '北侧', cells: northCells, covered: '箭场' },
+  { layout: '混合', cells: mixedCells, covered: '铁矿场' },
+]) test('#2808 ' + layout + '选中城门自动抬起镜头时隐藏顶栏残牌和热区，换楼和回城复原', () => {
+  const city = fullCityCamera(360, cells) as PainterCity & TerrainCity & { lastRenderedSecond: number }
+  const building = (name: string) => city.gridTiles.find(tile => tile.nameLabel.string === name)!
+  const overviewY = city.stage.position.y
+  const home = () => {
+    assert.equal(city.stage.position.y, overviewY)
+    checkCameraCaption(city, '主城')
+    checkCameraCaption(city, covered)
+  }
+  const wall = () => {
+    assert.equal(city.selectedId, 'fixture_wall')
+    assert.equal(city.viewAdjusted, false)
+    assert.ok(city.stage.position.y > overviewY + 80, '自动抬镜头必须真正触发')
+    checkHiddenCaption(city, '主城')
+    checkHiddenCaption(city, covered)
+    checkCameraCaption(city, '城墙')
+    checkCameraCaption(city, '医院')
+    for (const tile of city.gridTiles.filter(t => t.labelAnchor.activeInHierarchy)) {
+      assert.ok(worldBounds(tile.nameLabel.node).top <= city.contentHeight / 2 - 36,
+        tile.nameLabel.string + ' 在顶栏渐变下残留')
+    }
+  }
+  building('城墙').labelAnchor.emit('touch-start')
+  wall()
+  city.lastRenderedSecond = 0
+  city.update()
+  wall()
+  const wallY = city.stage.position.y
+  building('医院').labelAnchor.emit('touch-start')
+  assert.equal(city.selectedId, 'fixture_hospital')
+  assert.ok(city.stage.position.y >= overviewY && city.stage.position.y < wallY, '换楼按新楼脚让出详情栏')
+  checkCameraCaption(city, '主城')
+  checkCameraCaption(city, covered)
+  const touch = (y: number) => ({ target: city.stage, getAllTouches: () => [], getUILocation: () => ({ x: -260, y }) })
+  city.stage.emit('touch-start', touch(40))
+  city.stage.emit('touch-cancel', touch(40))
+  assert.equal(city.selectedId, 'fixture_hospital', '取消手势不能收起医院详情')
+  city.stage.emit('touch-start', touch(40))
+  city.stage.emit('touch-end', touch(40))
+  assert.equal(city.selectedId, null, '轻点空白收起详情，才能点到西南城门')
+  assert.equal(city.selectionBar.getChildByName('SelectionBarBackground')!.activeInHierarchy, false)
+  assert.equal(city.stage.position.y, overviewY)
+  const gate = building('城墙')
+  const point = gate.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3())
+  assert.ok(gate.labelAnchor.activeInHierarchy && point.y > -city.contentHeight / 2 + 76)
+  gate.node.emit('touch-start', { getUILocation: () => point })
+  wall()
+  city.stage.emit('touch-start', touch(128))
+  city.stage.emit('touch-move', touch(124))
+  city.stage.emit('touch-end', touch(124))
+  assert.equal(city.viewAdjusted, true)
+  assert.equal(city.selectedId, 'fixture_wall', '拖动空白区域保留当前选择')
+  assert.ok(Math.abs(city.stage.position.y - wallY + 4) < 1e-6)
+  checkHiddenCaption(city, '主城')
+  checkCameraCaption(city, '城墙')
+  city.card.getChildByName('ReturnMainCityButton')!.emit('touch-start')
+  assert.equal(city.selectedId, 'fixture_main_city')
+  home()
+  building(covered).labelAnchor.emit('touch-start')
+  assert.equal(city.selectedTitle.string, covered + ' Lv1')
+})
+
+for (const height of [540, 600]) test('#2808 详情展开但镜头没有上移时，详情栏下的城墙铭牌不接收点击 ' + height, () => {
+  const city = southCamera(height)
+  const hospital = city.gridTiles.find(tile => tile.nameLabel.string === '医院')!
+  const gate = city.gridTiles.find(tile => tile.nameLabel.string === '城墙')!
+  const overview = city.stage.position.y
+  const caption = worldBounds(gate.labelAnchor)
+  assert.ok(gate.labelAnchor.activeInHierarchy && overlaps(caption, worldBounds(city.selectionBar)))
+  hospital.labelAnchor.emit('touch-start')
+  assert.equal(city.stage.position.y, overview)
+  assert.equal(city.selectedId, 'fixture_hospital')
+  assert.equal(gate.labelAnchor.activeInHierarchy, false, '详情栏下的门牌仍可响应')
+  city.render()
+  assert.equal(gate.labelAnchor.activeInHierarchy, false)
+  const touch = { target: city.stage, getAllTouches: () => [], getUILocation: () => ({ x: -320, y: -10 }) }
+  city.stage.emit('touch-start', touch)
+  city.stage.emit('touch-end', touch)
+  assert.equal(city.selectedId, null)
+  assert.ok(gate.labelAnchor.activeInHierarchy)
+  assert.deepEqual(worldBounds(gate.labelAnchor), caption)
+})
 
 test('A16 接地影在全部实体下方，选中、拖缩和秒刷新都保留同一楼脚', () => {
   const city = southCamera(360)
