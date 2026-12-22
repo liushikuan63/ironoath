@@ -3260,6 +3260,31 @@ function closeQueue(city: CityHarness): void {
   assert.equal(city.queueDetails, null)
 }
 
+test('A16 待收割标题保留完成数量，队列详情承接完整结算说明并随状态恢复', () => {
+  for (const height of [360, 600]) {
+    const { city } = setup(height)
+    const header = city.node.getChildByName('Header')!.getComponent(Label)!
+    const normal = header.string
+    const details = openQueue(city)
+    const due = { ...response().buildings[0]!, status: 'UPGRADING' as const, finishAt: 500 }
+    city.resp = { ...response(), buildings: [due] }
+    city.panel = buildCityPanel(city.resp, 0, 1000)
+    city.render()
+    assert.equal(header.string, '1 个建筑已升级完成', '待收割长文挤进标题会缩成小字')
+    const instruction = details.labels.find(item => item.node.name === 'QueueCollectHint')!
+    assert.ok(instruction.node.active)
+    assert.equal(instruction.string, '1 个建筑已升级完成。返回城内，选中等级为绿色的建筑，点击「收割」同时结算离线产出。')
+    assert.equal(city.queueDetails, details, '到点后沿用已经打开的队列弹窗')
+    city.resp = response()
+    city.panel = buildCityPanel(city.resp, 0, 1000)
+    city.render()
+    assert.equal(header.string, normal)
+    assert.equal(instruction.node.active, false)
+    assert.equal(details.labels.some(item => item.string.includes('收割')), false)
+    closeQueue(city)
+  }
+})
+
 test('队列摘要在四档逻辑高度保留原字号与槽位，完整说明由可点击详情承接', () => {
   for (const height of [443.6018957345971, 540, 600, 640]) {
     const { city } = setup(height), queue = queueEntry(city), label = queue.getComponent(Label)!
@@ -3279,7 +3304,7 @@ test('队列摘要在四档逻辑高度保留原字号与槽位，完整说明�
     assert.ok(box.right <= guide.x - guide.width / 2 - 8)
     const details = openQueue(city), fit = dialogFits.get(details.node)
     assert.deepEqual(Array.from(details.labels, item => item.string),
-      ['建造队列 0/2', '可开启第 3 条队列（上限 3）', '总上限 3 条', ''])
+      ['建造队列 0/2', '可开启第 3 条队列（上限 3）', '总上限 3 条', '', ''])
     assert.ok(fit)
     assert.equal(fit.key, 'ui.panel.iron')
     assert.equal(fit.flow, true, '详情通过共用正文流排保留滚动可达性')
@@ -3299,7 +3324,7 @@ test('队列详情从结构化服务器数值取新数据，保留下一条、�
   assert.equal(queueEntry(city).getComponent(Label)!.string, '队列7/9 异常')
   const details = openQueue(city)
   assert.deepEqual(Array.from(details.labels, label => label.string),
-    ['建造队列 7/9', '可开启第 10 条队列（上限 12）', '总上限 12 条', '1 栋坐标异常'])
+    ['建造队列 7/9', '可开启第 10 条队列（上限 12）', '总上限 12 条', '1 栋坐标异常', ''])
   const callbacks: boolean[] = []
   city.onResourceTutorialVisibility = visible => callbacks.push(visible)
   city.resp = { ...city.resp, queues: { used: 4, available: 4, max: 4 }, buildings: [
@@ -3310,7 +3335,7 @@ test('队列详情从结构化服务器数值取新数据，保留下一条、�
   assert.equal(city.queueDetails?.node, details.node, '后台刷新应更新当前详情')
   assert.equal(queueEntry(city).getComponent(Label)!.string, '队列4/4 异常')
   assert.deepEqual(Array.from(details.labels, label => label.string),
-    ['建造队列 4/4', '', '总上限 4 条', '2 栋坐标异常'])
+    ['建造队列 4/4', '', '总上限 4 条', '2 栋坐标异常', ''])
   assert.equal(details.labels[1]!.node.active, false)
   assert.ok(dialogFits.get(details.node)!.layouts >= 2)
   assert.deepEqual(callbacks, [], '刷新不得先关闭再重开模态')
@@ -3977,6 +4002,38 @@ test('A16 顶栏保留标题衬底，在主堡旗帜处淡出，安全区只下�
   }
 })
 
+test('A16 门楼和外翼的接地影收在各自墙脚内，缺图时清空', () => {
+  const height = 360
+  for (const loaded of [true, false]) {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true,
+      (node, key, width, h) => {
+        if (key === 'city.scene.reference') return true
+        if (!loaded || key !== 'city.wall') return false
+        node.addComponent(UITransform).setContentSize(width!, h!)
+        return true
+      }) as PainterCity & TerrainCity
+    const grid = city.stage.getChildByName('CityGrid')!
+    const ground = grid.getChildByName('Ground')!
+    const shadows = ground.getChildByName('GateShadows')
+    assert.ok(shadows && !shadows.hasEventListener('touch-start'))
+    const marks = shadows.getComponent(Graphics)!.calls.filter(mark => mark.name === 'ellipse')
+    assert.equal(marks.length, loaded ? 4 : 0, '两座旗塔与两段外翼需要各自的墙脚暗影')
+    for (const name of gateNames) {
+      const wall = grid.getChildByName(name)!
+      assert.ok(grid.children.indexOf(ground) < grid.children.indexOf(wall))
+      if (!loaded) continue
+      const size = wall.getComponent(UITransform)!
+      const foot = wall.position.y - size.height / 2
+      assert.ok(marks.some(({ args }) => {
+        const [x, y, rx, ry] = args as [number, number, number, number]
+        return Math.abs(x - wall.position.x) + rx <= size.width / 2 + 1e-6
+          && rx >= size.width * 0.4 && ry > 0 && y - ry >= foot - 1e-6 && y + ry <= foot + size.height / 4
+      }), name + ' 贴地影不得伸进门洞或导航栏')
+    }
+  }
+})
+
 test('A16 斜顶覆盖两座旗塔的平顶，保留外翼接缝和装饰穿透', () => {
   const height = 360
   for (const [wallLoaded, roofLoaded] of [[true, true], [true, false], [false, true]] as const) {
@@ -4014,7 +4071,8 @@ test('A16 斜顶覆盖两座旗塔的平顶，保留外翼接缝和装饰穿透'
       assert.ok(Math.abs(body.bottom - flank.bottom) < 1e-6, '裁去平顶后墙脚仍要对齐外翼')
       assert.ok(Math.abs((cap.left + cap.right) / 2 - center) < 1e-6)
       assert.ok(cap.left >= body.left && cap.right <= body.right, '屋檐不得伸入门洞')
-      assert.ok(cap.top < flank.top && cap.top > flank.top - 2 * scale)
+      assert.ok(Math.abs(cap.top - flank.top) < 1e-6, '屋脊要用足原旗塔包络且不得越界')
+      assert.ok(Math.abs(cap.bottom - (flank.top - 13 * scale)) < 1e-6, '抬高屋脊时檐底不得上移')
       assert.ok(body.top - cap.bottom >= scale && body.top - cap.bottom <= 3 * scale, '屋檐与塔身需搭接')
       assert.ok(!roof.hasEventListener('touch-start'))
       for (const op of wall.getChildByName('GateRelief')!.getComponent(Graphics)!.calls) {
@@ -4050,6 +4108,13 @@ test('A16 塔顶受光、旗面和墙脚跟随原图，两翼与缺失贴图处�
       assert.ok(rects.some(c => c.args[1]! >= -60 && c.color!.r > 210), '塔冠亮面')
       assert.ok(rects.some(c => c.args[1]! <= -280 && c.color!.r < 50), '墙脚暗面')
       assert.ok(calls.some(c => c.name === 'fill' && c.color!.r >= 160 && c.color!.g < 70), '绛红旗面')
+      const flag = calls.filter(c => c.name === 'moveTo' || c.name === 'lineTo')
+      const xs = flag.map(point => point.args[0]!), ys = flag.map(point => point.args[1]!)
+      const scale = pixel * city.stage.scale.x
+      assert.ok((Math.max(...xs) - Math.min(...xs)) * scale >= 6, '短屏塔旗至少宽 6 像素')
+      assert.ok((Math.max(...ys) - Math.min(...ys)) * scale >= 10, '短屏塔旗至少高 10 像素')
+      assert.ok(rects.some(c => c.args[1]! <= -120 && c.args[1]! >= -150 && c.color!.r >= 200
+        && c.args[2]! > Math.max(...xs) - Math.min(...xs)), '旗杆横梁应略宽于旗面')
       for (const { name, args } of calls) {
         if (name !== 'rect' && name !== 'moveTo' && name !== 'lineTo') continue
         assert.ok(args[0]! >= -80 && args[0]! + (args[2] ?? 0) <= 80, '装饰越过塔身左右缘')
@@ -4070,6 +4135,20 @@ test('A16 王庭石阶与广场在拖缩后仍对齐舞台上的主路', () => {
   const edges = marks.filter(c => c.name === 'moveTo' || c.name === 'lineTo')
   const plaza = edges.filter(c => -c.args[1]! > 500)
   assert.ok(!marks.some(c => c.name === 'ellipse' && -c.args[1]! > 500), '整圈石沿会封住街口')
+  const outerArcFills = marks.slice(marks.indexOf(plaza[0]!)).filter(mark => mark.name === 'fill')
+  assert.ok(outerArcFills.some(mark => mark.color!.r < 110 && mark.color!.a >= 160), '广场外沿缺少石缝暗面')
+  assert.ok(outerArcFills.some(mark => mark.color!.r > 230 && mark.color!.a >= 160), '广场外沿缺少向阳收边')
+  // 两顶暖色摊篷要分列东街上下，不能连成一排堵住路口。下方按原图路宽量全部多边形。
+  const awningHeights: number[] = []
+  let startY = 0
+  for (const mark of marks) {
+    if (mark.name === 'moveTo') startY = -mark.args[1]!
+    if (mark.name === 'fill' && startY > 500 && mark.color!.r >= 135 && mark.color!.g < 100) {
+      awningHeights.push(startY)
+    }
+  }
+  assert.ok(awningHeights.some(y => y < 630), '广场北侧缺少摊篷')
+  assert.ok(awningHeights.some(y => y > 645), '广场南侧缺少摊篷')
   // 在原图街口独立量主路和东街。每块铺石连边也不得穿过中间的路面。
   const roads = [
     [813, 575, 796, 607, 32], [796, 607, 799, 644, 32], [799, 644, 778, 667, 32],

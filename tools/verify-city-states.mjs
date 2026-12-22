@@ -10,7 +10,7 @@
  *
  * <p>格位**按名字找**，不写死 index —— 第一版写死 `Grid-2`，而 (1,1) 的 index 是 7，读到的是一个空格子，
  * 于是报出"格子没有待收割字样"这种假红。到点后格子上**不写状态字**（状态在选择栏里），
- * 它改的是等级徽章与名字的**颜色** ⇒ 颜色就是这一态的机器判据（`COLOR_GOOD` = 120,176,96）。
+ * 它改的是等级徽章的**颜色** ⇒ 颜色就是这一态的机器判据（`COLOR_GOOD` = 120,176,96）。
  *
  * 用法：`BACKEND_ORIGIN=http://localhost:8163 STATE_PROBE_OUT=client/build/art-verify node tools/verify-city-states.mjs`
  * `STATE_PROBE_OUT` 默认仍是 `client/build/art-verify`；目标路径已有本探针产物时会拒绝覆盖。
@@ -175,7 +175,10 @@ const waitPanel = async () => {
 /** 一帧读数：屏上文本、**按名字找格子**的文字、渲染读数。 */
 const snapshot = () => page.evaluate(() => {
   const scene = window.cc.director.getScene()
-  const tileRefs = new Map((scene.getComponentInChildren('CityPanelView')?.gridTiles ?? []).map(tile => [tile.node.name, tile]))
+  const view = scene.getComponentInChildren('CityPanelView')
+  const tileRefs = new Map((view?.gridTiles ?? []).map(tile => [tile.node.name, tile]))
+  const visibleText = label => label?.enabledInHierarchy && label.node.activeInHierarchy && label.color.a > 0
+    ? label.string : null
   const texts = []
   const tiles = {}
   let referenceSize = null
@@ -208,7 +211,7 @@ const snapshot = () => page.evaluate(() => {
         frameName: iconSprite === null || iconSprite.spriteFrame === null
           ? null : iconSprite.spriteFrame.name,
         // 到点未收割时**格子上不写状态字**（状态在选择栏里，见 paintTile 的注释），
-        // 它改的是等级徽章与名字的**颜色**（COLOR_GOOD = 120,176,96）—— 所以颜色就是这一态的机器判据。
+        // 它改的是等级徽章的**颜色**（COLOR_GOOD = 120,176,96）—— 所以颜色就是这一态的机器判据。
         levelColor: rgb(levelLabel?.color),
         nameColor: rgb(nameLabel?.color),
       }
@@ -220,6 +223,8 @@ const snapshot = () => page.evaluate(() => {
   const profiler = window.cc.profiler
   return {
     texts,
+    header: visibleText(view?.headerLabel),
+    queue: visibleText(view?.queueLabel),
     tiles,
     sprites,
     referenceSize,
@@ -526,7 +531,7 @@ const campA = tileOf(upgrading, '伐木场')
 console.log(`[state] 升级中帧：屏上文本 ${upgrading.texts.length} 条；`
   + `伐木场格=${campA?.key ?? '(没找到)'} ${JSON.stringify(campA?.labels ?? null)}`
   + ` 正稿=${campA?.iconActive} 等级色=${campA?.levelColor}`)
-console.log(`[state]   队列行=${upgrading.texts.find((t) => t.includes('建造队列')) ?? '(无)'}`)
+console.log(`[state]   队列行=${upgrading.queue ?? '(无)'}`)
 
 // ---------- 态零：暂停 / 恢复（B03 §2，收口缺口 #324）----------
 //
@@ -598,13 +603,13 @@ const remain = buildMs - (Date.now() - startedAt) + 3000 + pausePhase.pausedMs
 await page.waitForTimeout(Math.max(1000, remain))
 const harvestable = await snapshot()
 await saveScreenshot('12-city-harvestable.png')
-const hint = harvestable.texts.find((t) => t.includes('个建筑已升级完成')) ?? null
+const hint = harvestable.header
 const campB = tileOf(harvestable, '伐木场')
 console.log(`[state] 可收取帧：屏上文本 ${harvestable.texts.length} 条；收割提示=${hint ?? '(无)'}`)
 console.log(`[state]   伐木场格=${campB?.key ?? '(没找到)'} ${JSON.stringify(campB?.labels ?? null)}`
   + ` 正稿=${campB?.iconActive} 等级色=${campB?.levelColor} 名字色=${campB?.nameColor}`)
-console.log(`[state]   队列行=${harvestable.texts.find((t) => t.includes('建造队列')) ?? '(无)'}`
-  + `（对照：升级中帧是 ${upgrading.texts.find((t) => t.includes('建造队列')) ?? '(无)'}）`)
+console.log(`[state]   队列行=${harvestable.queue ?? '(无)'}`
+  + `（对照：升级中帧是 ${upgrading.queue ?? '(无)'}）`)
 
 // ---------- 态三：取消升级（B03 §2 的另一半："取消返还 60%"）----------
 //
@@ -678,7 +683,7 @@ if (secondStart.code !== 0) {
   cancelled.label = '木材'
   // 表头「内城 · 建筑 N/36」在取消前后应当**正好差 1**：这一栋从没建成，取消它就等于没放过。
   // （别写死 1/36 —— 这时候城里还有态二里那栋已经建成的伐木场，它本来就该算一栋。）
-  cancelled.headerBefore = beforeFrame.texts.find((text) => text.includes('内城 · 建筑')) ?? '(无)'
+  cancelled.headerBefore = beforeFrame.header ?? '(无)'
   const buildingCount = (text) => {
     const match = /建筑\s*(\d+)\s*\/\s*(\d+)/.exec(text ?? '')
     return match === null ? null : Number.parseInt(match[1], 10)
@@ -768,10 +773,10 @@ if (secondStart.code !== 0) {
       cancelled.tileFrame = afterTile?.frameName ?? null
       // #328 之后：取消**首次放置**要把实例一起摘掉 ⇒ 那一格连名字都不该再有了
       cancelled.tileStillNamed = afterTile !== null
-      cancelled.headerAfter = afterFrame.texts.find((text) => text.includes('内城 · 建筑')) ?? '(无)'
+      cancelled.headerAfter = afterFrame.header ?? '(无)'
       cancelled.countAfter = /建筑\s*(\d+)\s*\/\s*(\d+)/.exec(cancelled.headerAfter) === null
         ? null : Number.parseInt(/建筑\s*(\d+)\s*\/\s*(\d+)/.exec(cancelled.headerAfter)[1], 10)
-      cancelled.queue = afterFrame.texts.find((text) => text.includes('建造队列')) ?? '(无)'
+      cancelled.queue = afterFrame.queue ?? '(无)'
       cancelled.requests = cityRequests.slice(requestsBefore)
       const cancelRequestIds = cancelled.requests.filter(request => request.action === 'cancel')
         .map(request => request.requestId).filter(requestId => typeof requestId === 'string' && requestId.length > 0)
@@ -833,7 +838,7 @@ if (!pausePhase.clicked) {
     failures.push(`恢复后选择栏不是「升级中」：${JSON.stringify(pausePhase.resumed.status)}`)
   }
 }
-if (!upgrading.texts.some((t) => /建造队列\s*1\s*\//.test(t))) {
+if (!/^队列1\/[1-9]\d* 详情$/.test(upgrading.queue ?? '')) {
   failures.push('升级中帧的队列行不是 1/N —— 这一帧没量到"正在建造"')
 }
 // 取消（B03 §2 的另一半）：请求要出去、面板要回「空闲」、格子正稿要撤掉、队列要归零、资源要退回来
@@ -868,7 +873,7 @@ if (!cancelled.clicked) {
   if (cancelled.stoneBefore === null || cancelled.stoneAfter === null) {
     failures.push('木材那一行没读到，返还这条判据走不到（不许当绿）')
   }
-  if (!/建造队列\s*0\s*\//.test(cancelled.queue ?? '')) {
+  if (!/^队列0\/[1-9]\d* 详情$/.test(cancelled.queue ?? '')) {
     failures.push(`取消后队列没归零：${cancelled.queue}`)
   }
   const refund = (cancelled.stoneAfter ?? 0) - (cancelled.stoneBefore ?? 0)
@@ -879,8 +884,8 @@ if (!cancelled.clicked) {
 if (campA === null || !campA.labels.some((t) => /^0级$/.test(t))) {
   failures.push(`升级中帧找不到"伐木场 + 0级"：${JSON.stringify(campA?.labels ?? null)}`)
 }
-if (hint === null) {
-  failures.push('可收取帧没有「N 个建筑已升级完成，点击收割」这句提示')
+if (hint !== '1 个建筑已升级完成') {
+  failures.push('可收取帧顶栏未显示本轮完成的 1 个建筑')
 }
 if (campB === null || campB.levelColor !== '120,176,96') {
   failures.push(`到点后伐木场的等级徽章没变成可收割色（期望 120,176,96）：`

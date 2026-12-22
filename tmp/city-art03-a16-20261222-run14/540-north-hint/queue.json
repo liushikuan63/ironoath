@@ -1,0 +1,2550 @@
+[
+  {
+    "name": "upgrading",
+    "card": {
+      "header": {
+        "x": 80.52000000000001,
+        "y": 18,
+        "w": 117.04,
+        "h": 28,
+        "active": true,
+        "text": "内城 · 建筑 15/36",
+        "size": 14,
+        "color": [
+          184,
+          134,
+          11
+        ]
+      },
+      "queue": {
+        "x": 205.52,
+        "y": 18,
+        "w": 116.95999999999998,
+        "h": 27,
+        "active": true,
+        "text": "队列1/1 详情",
+        "size": 16,
+        "color": [
+          184,
+          134,
+          11
+        ]
+      },
+      "selected": null,
+      "collect": {
+        "x": 481,
+        "y": 445.99999999999994,
+        "w": 82,
+        "h": 32,
+        "active": false
+      },
+      "plate": {
+        "x": 245.84400000000002,
+        "y": 209.32266666666663,
+        "w": 64.91666666666666,
+        "h": 17.416666666666664,
+        "active": true
+      },
+      "level": {
+        "x": 264.4481666666667,
+        "y": 209.32266666666663,
+        "w": 23.75,
+        "h": 21.375,
+        "active": true,
+        "text": "0级",
+        "size": 12,
+        "color": [
+          239,
+          232,
+          213
+        ]
+      },
+      "row": {
+        "id": "bld_d347bd68_lumber_camp",
+        "configId": "lumber_camp",
+        "name": "伐木场",
+        "level": 0,
+        "gridX": 2,
+        "gridY": 0,
+        "title": "伐木场 Lv0",
+        "statusText": "升级中",
+        "countdownText": "00分09秒",
+        "progressText": "50%",
+        "helpText": null,
+        "collectable": false,
+        "upgrading": true,
+        "paused": false
+      },
+      "ready": 0,
+      "second": 1797920357,
+      "offset": -208693304,
+      "date": 1797920357497,
+      "now": 1797920357497,
+      "finishAt": 1797711674000
+    },
+    "data": null,
+    "sha256": "06fe463c777925011d601156ae7b04a27973cde9eecf6361a99035a9de8a19da"
+  },
+  {
+    "name": "open",
+    "card": {
+      "header": {
+        "x": 80.52000000000001,
+        "y": 18,
+        "w": 117.04,
+        "h": 28,
+        "active": true,
+        "text": "内城 · 建筑 15/36",
+        "size": 14,
+        "color": [
+          184,
+          134,
+          11
+        ]
+      },
+      "queue": {
+        "x": 205.52,
+        "y": 18,
+        "w": 116.95999999999998,
+        "h": 27,
+        "active": true,
+        "text": "队列1/1 详情",
+        "size": 16,
+        "color": [
+          184,
+          134,
+          11
+        ]
+      },
+      "selected": null,
+      "collect": {
+        "x": 481,
+        "y": 445.99999999999994,
+        "w": 82,
+        "h": 32,
+        "active": false
+      },
+      "plate": {
+        "x": 245.84400000000002,
+        "y": 209.32266666666663,
+        "w": 64.91666666666666,
+        "h": 17.416666666666664,
+        "active": true
+      },
+      "level": {
+        "x": 264.4481666666667,
+        "y": 209.32266666666663,
+        "w": 23.75,
+        "h": 21.375,
+        "active": true,
+        "text": "0级",
+        "size": 12,
+        "color": [
+          239,
+          232,
+          213
+        ]
+      },
+      "row": {
+        "id": "bld_d347bd68_lumber_camp",
+        "configId": "lumber_camp",
+        "name": "伐木场",
+        "level": 0,
+        "gridX": 2,
+        "gridY": 0,
+        "title": "伐木场 Lv0",
+        "statusText": "升级中",
+        "countdownText": "00分09秒",
+        "progressText": "50%",
+        "helpText": null,
+        "collectable": false,
+        "upgrading": true,
+        "paused": false
+      },
+      "ready": 0,
+      "second": 1797920357,
+      "offset": -208693304,
+      "date": 1797920357683,
+      "now": 1797920357683,
+      "finishAt": 1797711674000
+    },
+    "data": {
+      "found": true,
+      "documentTimeOrigin": 1797920354909.8,
+      "screen": {
+        "x": 480,
+        "y": 270,
+        "width": 960,
+        "height": 540,
+        "verified": true
+      },
+      "city": {
+        "selectedId": null,
+        "buildMode": false,
+        "zoom": 0.95,
+        "stageX": 0,
+        "stageY": 13
+      },
+      "modalCount": 1,
+      "host": {
+        "uuid": "Node.778",
+        "name": "Game",
+        "dialogParent": "Node.778",
+        "matchesCityHost": true,
+        "dialogAfterNav": true
+      },
+      "nav": {
+        "uuid": "Node.799",
+        "current": "city",
+        "box": {
+          "x": 480,
+          "y": 506,
+          "width": 900,
+          "height": 52,
+          "verified": true,
+          "points": [
+            {
+              "x": 30,
+              "y": 532,
+              "drift": 0
+            },
+            {
+              "x": 30,
+              "y": 480,
+              "drift": 0
+            },
+            {
+              "x": 930,
+              "y": 532,
+              "drift": 0
+            },
+            {
+              "x": 930,
+              "y": 480,
+              "drift": 0
+            }
+          ]
+        }
+      },
+      "dialog": {
+        "uuid": "Node.1533",
+        "active": true,
+        "box": {
+          "x": 480,
+          "y": 239.99999999999997,
+          "width": 520,
+          "height": 360.00000000000006,
+          "verified": true,
+          "points": [
+            {
+              "x": 219.99999999999997,
+              "y": 420,
+              "drift": 5.684341886080802e-14
+            },
+            {
+              "x": 219.99999999999997,
+              "y": 59.99999999999994,
+              "drift": 5.684341886080802e-14
+            },
+            {
+              "x": 740,
+              "y": 420,
+              "drift": 0
+            },
+            {
+              "x": 740,
+              "y": 59.99999999999994,
+              "drift": 5.684341886080802e-14
+            }
+          ]
+        }
+      },
+      "scrim": {
+        "uuid": "Node.1534",
+        "active": true
+      },
+      "title": {
+        "name": "title",
+        "uuid": "Node.1535",
+        "text": "建造队列详情",
+        "active": true,
+        "activeInHierarchy": true,
+        "drawable": true,
+        "wrap": false,
+        "fontSize": 22,
+        "lineHeight": 28,
+        "box": {
+          "x": 480,
+          "y": 98,
+          "width": 472,
+          "height": 28,
+          "verified": true,
+          "points": [
+            {
+              "x": 244,
+              "y": 112,
+              "drift": 5.684341886080802e-14
+            },
+            {
+              "x": 244,
+              "y": 84,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 112,
+              "drift": 5.684341886080802e-14
+            },
+            {
+              "x": 716,
+              "y": 84,
+              "drift": 0
+            }
+          ]
+        }
+      },
+      "rows": [
+        {
+          "name": "QueueStatus",
+          "uuid": "Node.1536",
+          "text": "建造队列 1/1",
+          "active": true,
+          "activeInHierarchy": true,
+          "drawable": true,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 133.11999999999998,
+            "width": 472,
+            "height": 30.240000000000066,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 148.24,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 244,
+                "y": 117.99999999999994,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 716,
+                "y": 148.24,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 716,
+                "y": 117.99999999999994,
+                "drift": 5.684341886080802e-14
+              }
+            ]
+          }
+        },
+        {
+          "name": "QueueExpansion",
+          "uuid": "Node.1537",
+          "text": "可开启第 2 条队列（上限 3）",
+          "active": true,
+          "activeInHierarchy": true,
+          "drawable": true,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 169.36,
+            "width": 472,
+            "height": 30.24000000000001,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 184.48000000000002,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 244,
+                "y": 154.24,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 184.48000000000002,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 716,
+                "y": 154.24,
+                "drift": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "QueueLimit",
+          "uuid": "Node.1538",
+          "text": "总上限 3 条",
+          "active": true,
+          "activeInHierarchy": true,
+          "drawable": true,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 205.6,
+            "width": 472,
+            "height": 30.239999999999952,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 220.71999999999997,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 244,
+                "y": 190.48000000000002,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 220.71999999999997,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 716,
+                "y": 190.48000000000002,
+                "drift": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "QueueUnplaced",
+          "uuid": "Node.1539",
+          "text": "",
+          "active": false,
+          "activeInHierarchy": false,
+          "drawable": false,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 84,
+            "width": 472,
+            "height": 30.24000000000001,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 99.12,
+                "drift": 0
+              },
+              {
+                "x": 244,
+                "y": 68.88,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 99.12,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 68.88,
+                "drift": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "QueueCollectHint",
+          "uuid": "Node.1540",
+          "text": "",
+          "active": false,
+          "activeInHierarchy": false,
+          "drawable": false,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 84,
+            "width": 472,
+            "height": 30.24000000000001,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 99.12,
+                "drift": 0
+              },
+              {
+                "x": 244,
+                "y": 68.88,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 99.12,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 68.88,
+                "drift": 0
+              }
+            ]
+          }
+        }
+      ],
+      "close": {
+        "uuid": "Node.1541",
+        "active": true,
+        "caption": "返回城内",
+        "box": {
+          "x": 480,
+          "y": 374,
+          "width": 160,
+          "height": 36,
+          "verified": true,
+          "points": [
+            {
+              "x": 400,
+              "y": 392,
+              "drift": 0
+            },
+            {
+              "x": 400,
+              "y": 356,
+              "drift": 0
+            },
+            {
+              "x": 560,
+              "y": 392,
+              "drift": 0
+            },
+            {
+              "x": 560,
+              "y": 356,
+              "drift": 0
+            }
+          ]
+        }
+      },
+      "scroll": {
+        "uuid": "Node.1543",
+        "viewport": {
+          "x": 480,
+          "y": 214,
+          "width": 472,
+          "height": 260,
+          "verified": true,
+          "points": [
+            {
+              "x": 244,
+              "y": 344,
+              "drift": 0
+            },
+            {
+              "x": 244,
+              "y": 84,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 344,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 84,
+              "drift": 0
+            }
+          ]
+        },
+        "content": {
+          "x": 480,
+          "y": 214,
+          "width": 472,
+          "height": 260,
+          "verified": true,
+          "points": [
+            {
+              "x": 244,
+              "y": 344,
+              "drift": 0
+            },
+            {
+              "x": 244,
+              "y": 84,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 344,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 84,
+              "drift": 0
+            }
+          ]
+        },
+        "vertical": true,
+        "horizontal": false,
+        "masked": true,
+        "offsetY": 0,
+        "maxY": 0
+      },
+      "expected": {
+        "productionGridModule": "chunks:///_virtual/CityPanel.ts",
+        "unplacedCount": 0,
+        "texts": [
+          "建造队列 1/1",
+          "可开启第 2 条队列（上限 3）",
+          "总上限 3 条",
+          "",
+          ""
+        ],
+        "queues": {
+          "used": 1,
+          "available": 1,
+          "max": 3
+        },
+        "gridSize": 6,
+        "serverNow": 1797711664000
+      },
+      "guide": {
+        "found": true,
+        "nodeActiveInHierarchy": false,
+        "openPanel": "city",
+        "citySuppressed": true,
+        "bubbleExists": false,
+        "bubbleActive": null,
+        "bubbleActiveInHierarchy": null
+      },
+      "resourceTutorPresent": false
+    },
+    "sha256": "5e7ea30740663d38f2ca9a579af0f5ced16943eba58e109c2c2470eb905659ef"
+  },
+  {
+    "name": "due",
+    "card": {
+      "header": {
+        "x": 80.52000000000001,
+        "y": 18,
+        "w": 117.04,
+        "h": 28,
+        "active": true,
+        "text": "1 个建筑已升级完成",
+        "size": 13,
+        "color": [
+          120,
+          176,
+          96
+        ]
+      },
+      "queue": {
+        "x": 205.52,
+        "y": 18,
+        "w": 116.95999999999998,
+        "h": 27,
+        "active": true,
+        "text": "队列1/1 详情",
+        "size": 16,
+        "color": [
+          184,
+          134,
+          11
+        ]
+      },
+      "selected": null,
+      "collect": {
+        "x": 481,
+        "y": 445.99999999999994,
+        "w": 82,
+        "h": 32,
+        "active": false
+      },
+      "plate": {
+        "x": 245.84400000000002,
+        "y": 209.32266666666663,
+        "w": 64.91666666666666,
+        "h": 17.416666666666664,
+        "active": true
+      },
+      "level": {
+        "x": 264.4481666666667,
+        "y": 209.32266666666663,
+        "w": 23.75,
+        "h": 21.375,
+        "active": true,
+        "text": "0级",
+        "size": 12,
+        "color": [
+          120,
+          176,
+          96
+        ]
+      },
+      "row": {
+        "id": "bld_d347bd68_lumber_camp",
+        "configId": "lumber_camp",
+        "name": "伐木场",
+        "level": 0,
+        "gridX": 2,
+        "gridY": 0,
+        "title": "伐木场 Lv0",
+        "statusText": "已完成，待收割",
+        "countdownText": "可收割",
+        "progressText": "99%",
+        "helpText": null,
+        "collectable": true,
+        "upgrading": true,
+        "paused": false
+      },
+      "ready": 1,
+      "second": 1797920368,
+      "offset": -208693304,
+      "date": 1797920368047,
+      "now": 1797920368047,
+      "finishAt": 1797711674000
+    },
+    "data": {
+      "found": true,
+      "documentTimeOrigin": 1797920354909.8,
+      "screen": {
+        "x": 480,
+        "y": 270,
+        "width": 960,
+        "height": 540,
+        "verified": true
+      },
+      "city": {
+        "selectedId": null,
+        "buildMode": false,
+        "zoom": 0.95,
+        "stageX": 0,
+        "stageY": 13
+      },
+      "modalCount": 1,
+      "host": {
+        "uuid": "Node.778",
+        "name": "Game",
+        "dialogParent": "Node.778",
+        "matchesCityHost": true,
+        "dialogAfterNav": true
+      },
+      "nav": {
+        "uuid": "Node.799",
+        "current": "city",
+        "box": {
+          "x": 480,
+          "y": 506,
+          "width": 900,
+          "height": 52,
+          "verified": true,
+          "points": [
+            {
+              "x": 30,
+              "y": 532,
+              "drift": 0
+            },
+            {
+              "x": 30,
+              "y": 480,
+              "drift": 0
+            },
+            {
+              "x": 930,
+              "y": 532,
+              "drift": 0
+            },
+            {
+              "x": 930,
+              "y": 480,
+              "drift": 0
+            }
+          ]
+        }
+      },
+      "dialog": {
+        "uuid": "Node.1533",
+        "active": true,
+        "box": {
+          "x": 480,
+          "y": 239.99999999999997,
+          "width": 520,
+          "height": 360.00000000000006,
+          "verified": true,
+          "points": [
+            {
+              "x": 219.99999999999997,
+              "y": 420,
+              "drift": 5.684341886080802e-14
+            },
+            {
+              "x": 219.99999999999997,
+              "y": 59.99999999999994,
+              "drift": 5.684341886080802e-14
+            },
+            {
+              "x": 740,
+              "y": 420,
+              "drift": 0
+            },
+            {
+              "x": 740,
+              "y": 59.99999999999994,
+              "drift": 5.684341886080802e-14
+            }
+          ]
+        }
+      },
+      "scrim": {
+        "uuid": "Node.1534",
+        "active": true
+      },
+      "title": {
+        "name": "title",
+        "uuid": "Node.1535",
+        "text": "建造队列详情",
+        "active": true,
+        "activeInHierarchy": true,
+        "drawable": true,
+        "wrap": false,
+        "fontSize": 22,
+        "lineHeight": 28,
+        "box": {
+          "x": 480,
+          "y": 98,
+          "width": 472,
+          "height": 28,
+          "verified": true,
+          "points": [
+            {
+              "x": 244,
+              "y": 112,
+              "drift": 5.684341886080802e-14
+            },
+            {
+              "x": 244,
+              "y": 84,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 112,
+              "drift": 5.684341886080802e-14
+            },
+            {
+              "x": 716,
+              "y": 84,
+              "drift": 0
+            }
+          ]
+        }
+      },
+      "rows": [
+        {
+          "name": "QueueStatus",
+          "uuid": "Node.1536",
+          "text": "建造队列 1/1",
+          "active": true,
+          "activeInHierarchy": true,
+          "drawable": true,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 133.11999999999998,
+            "width": 472,
+            "height": 30.240000000000066,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 148.24,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 244,
+                "y": 117.99999999999994,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 716,
+                "y": 148.24,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 716,
+                "y": 117.99999999999994,
+                "drift": 5.684341886080802e-14
+              }
+            ]
+          }
+        },
+        {
+          "name": "QueueExpansion",
+          "uuid": "Node.1537",
+          "text": "可开启第 2 条队列（上限 3）",
+          "active": true,
+          "activeInHierarchy": true,
+          "drawable": true,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 169.36,
+            "width": 472,
+            "height": 30.24000000000001,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 184.48000000000002,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 244,
+                "y": 154.24,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 184.48000000000002,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 716,
+                "y": 154.24,
+                "drift": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "QueueLimit",
+          "uuid": "Node.1538",
+          "text": "总上限 3 条",
+          "active": true,
+          "activeInHierarchy": true,
+          "drawable": true,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 205.6,
+            "width": 472,
+            "height": 30.239999999999952,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 220.71999999999997,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 244,
+                "y": 190.48000000000002,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 220.71999999999997,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 716,
+                "y": 190.48000000000002,
+                "drift": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "QueueUnplaced",
+          "uuid": "Node.1539",
+          "text": "",
+          "active": false,
+          "activeInHierarchy": false,
+          "drawable": false,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 84,
+            "width": 472,
+            "height": 30.24000000000001,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 99.12,
+                "drift": 0
+              },
+              {
+                "x": 244,
+                "y": 68.88,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 99.12,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 68.88,
+                "drift": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "QueueCollectHint",
+          "uuid": "Node.1540",
+          "text": "1 个建筑已升级完成。返回城内，选中等级为绿色的建筑，点击「收割」同时结算离线产出。",
+          "active": true,
+          "activeInHierarchy": true,
+          "drawable": true,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 253.84000000000003,
+            "width": 472,
+            "height": 54.24000000000001,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 280.96000000000004,
+                "drift": 0
+              },
+              {
+                "x": 244,
+                "y": 226.72000000000003,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 280.96000000000004,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 226.72000000000003,
+                "drift": 0
+              }
+            ]
+          }
+        }
+      ],
+      "close": {
+        "uuid": "Node.1541",
+        "active": true,
+        "caption": "返回城内",
+        "box": {
+          "x": 480,
+          "y": 374,
+          "width": 160,
+          "height": 36,
+          "verified": true,
+          "points": [
+            {
+              "x": 400,
+              "y": 392,
+              "drift": 0
+            },
+            {
+              "x": 400,
+              "y": 356,
+              "drift": 0
+            },
+            {
+              "x": 560,
+              "y": 392,
+              "drift": 0
+            },
+            {
+              "x": 560,
+              "y": 356,
+              "drift": 0
+            }
+          ]
+        }
+      },
+      "scroll": {
+        "uuid": "Node.1543",
+        "viewport": {
+          "x": 480,
+          "y": 214,
+          "width": 472,
+          "height": 260,
+          "verified": true,
+          "points": [
+            {
+              "x": 244,
+              "y": 344,
+              "drift": 0
+            },
+            {
+              "x": 244,
+              "y": 84,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 344,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 84,
+              "drift": 0
+            }
+          ]
+        },
+        "content": {
+          "x": 480,
+          "y": 214,
+          "width": 472,
+          "height": 260,
+          "verified": true,
+          "points": [
+            {
+              "x": 244,
+              "y": 344,
+              "drift": 0
+            },
+            {
+              "x": 244,
+              "y": 84,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 344,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 84,
+              "drift": 0
+            }
+          ]
+        },
+        "vertical": true,
+        "horizontal": false,
+        "masked": true,
+        "offsetY": 0,
+        "maxY": 0
+      },
+      "expected": {
+        "productionGridModule": "chunks:///_virtual/CityPanel.ts",
+        "unplacedCount": 0,
+        "texts": [
+          "建造队列 1/1",
+          "可开启第 2 条队列（上限 3）",
+          "总上限 3 条",
+          "",
+          "1 个建筑已升级完成。返回城内，选中等级为绿色的建筑，点击「收割」同时结算离线产出。"
+        ],
+        "queues": {
+          "used": 1,
+          "available": 1,
+          "max": 3
+        },
+        "gridSize": 6,
+        "serverNow": 1797711664000
+      },
+      "guide": {
+        "found": true,
+        "nodeActiveInHierarchy": false,
+        "openPanel": "city",
+        "citySuppressed": true,
+        "bubbleExists": false,
+        "bubbleActive": null,
+        "bubbleActiveInHierarchy": null
+      },
+      "resourceTutorPresent": false
+    },
+    "sha256": "df57c9a939821f5e55cb87b96ea2147dd625d540dc66b6862b744d142506c071"
+  },
+  {
+    "name": "bottom",
+    "card": {
+      "header": {
+        "x": 80.52000000000001,
+        "y": 18,
+        "w": 117.04,
+        "h": 28,
+        "active": true,
+        "text": "1 个建筑已升级完成",
+        "size": 13,
+        "color": [
+          120,
+          176,
+          96
+        ]
+      },
+      "queue": {
+        "x": 205.52,
+        "y": 18,
+        "w": 116.95999999999998,
+        "h": 27,
+        "active": true,
+        "text": "队列1/1 详情",
+        "size": 16,
+        "color": [
+          184,
+          134,
+          11
+        ]
+      },
+      "selected": null,
+      "collect": {
+        "x": 481,
+        "y": 445.99999999999994,
+        "w": 82,
+        "h": 32,
+        "active": false
+      },
+      "plate": {
+        "x": 245.84400000000002,
+        "y": 209.32266666666663,
+        "w": 64.91666666666666,
+        "h": 17.416666666666664,
+        "active": true
+      },
+      "level": {
+        "x": 264.4481666666667,
+        "y": 209.32266666666663,
+        "w": 23.75,
+        "h": 21.375,
+        "active": true,
+        "text": "0级",
+        "size": 12,
+        "color": [
+          120,
+          176,
+          96
+        ]
+      },
+      "row": {
+        "id": "bld_d347bd68_lumber_camp",
+        "configId": "lumber_camp",
+        "name": "伐木场",
+        "level": 0,
+        "gridX": 2,
+        "gridY": 0,
+        "title": "伐木场 Lv0",
+        "statusText": "已完成，待收割",
+        "countdownText": "可收割",
+        "progressText": "99%",
+        "helpText": null,
+        "collectable": true,
+        "upgrading": true,
+        "paused": false
+      },
+      "ready": 1,
+      "second": 1797920368,
+      "offset": -208693304,
+      "date": 1797920368197,
+      "now": 1797920368197,
+      "finishAt": 1797711674000
+    },
+    "data": {
+      "found": true,
+      "documentTimeOrigin": 1797920354909.8,
+      "screen": {
+        "x": 480,
+        "y": 270,
+        "width": 960,
+        "height": 540,
+        "verified": true
+      },
+      "city": {
+        "selectedId": null,
+        "buildMode": false,
+        "zoom": 0.95,
+        "stageX": 0,
+        "stageY": 13
+      },
+      "modalCount": 1,
+      "host": {
+        "uuid": "Node.778",
+        "name": "Game",
+        "dialogParent": "Node.778",
+        "matchesCityHost": true,
+        "dialogAfterNav": true
+      },
+      "nav": {
+        "uuid": "Node.799",
+        "current": "city",
+        "box": {
+          "x": 480,
+          "y": 506,
+          "width": 900,
+          "height": 52,
+          "verified": true,
+          "points": [
+            {
+              "x": 30,
+              "y": 532,
+              "drift": 0
+            },
+            {
+              "x": 30,
+              "y": 480,
+              "drift": 0
+            },
+            {
+              "x": 930,
+              "y": 532,
+              "drift": 0
+            },
+            {
+              "x": 930,
+              "y": 480,
+              "drift": 0
+            }
+          ]
+        }
+      },
+      "dialog": {
+        "uuid": "Node.1533",
+        "active": true,
+        "box": {
+          "x": 480,
+          "y": 239.99999999999997,
+          "width": 520,
+          "height": 360.00000000000006,
+          "verified": true,
+          "points": [
+            {
+              "x": 219.99999999999997,
+              "y": 420,
+              "drift": 5.684341886080802e-14
+            },
+            {
+              "x": 219.99999999999997,
+              "y": 59.99999999999994,
+              "drift": 5.684341886080802e-14
+            },
+            {
+              "x": 740,
+              "y": 420,
+              "drift": 0
+            },
+            {
+              "x": 740,
+              "y": 59.99999999999994,
+              "drift": 5.684341886080802e-14
+            }
+          ]
+        }
+      },
+      "scrim": {
+        "uuid": "Node.1534",
+        "active": true
+      },
+      "title": {
+        "name": "title",
+        "uuid": "Node.1535",
+        "text": "建造队列详情",
+        "active": true,
+        "activeInHierarchy": true,
+        "drawable": true,
+        "wrap": false,
+        "fontSize": 22,
+        "lineHeight": 28,
+        "box": {
+          "x": 480,
+          "y": 98,
+          "width": 472,
+          "height": 28,
+          "verified": true,
+          "points": [
+            {
+              "x": 244,
+              "y": 112,
+              "drift": 5.684341886080802e-14
+            },
+            {
+              "x": 244,
+              "y": 84,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 112,
+              "drift": 5.684341886080802e-14
+            },
+            {
+              "x": 716,
+              "y": 84,
+              "drift": 0
+            }
+          ]
+        }
+      },
+      "rows": [
+        {
+          "name": "QueueStatus",
+          "uuid": "Node.1536",
+          "text": "建造队列 1/1",
+          "active": true,
+          "activeInHierarchy": true,
+          "drawable": true,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 133.11999999999998,
+            "width": 472,
+            "height": 30.240000000000066,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 148.24,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 244,
+                "y": 117.99999999999994,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 716,
+                "y": 148.24,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 716,
+                "y": 117.99999999999994,
+                "drift": 5.684341886080802e-14
+              }
+            ]
+          }
+        },
+        {
+          "name": "QueueExpansion",
+          "uuid": "Node.1537",
+          "text": "可开启第 2 条队列（上限 3）",
+          "active": true,
+          "activeInHierarchy": true,
+          "drawable": true,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 169.36,
+            "width": 472,
+            "height": 30.24000000000001,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 184.48000000000002,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 244,
+                "y": 154.24,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 184.48000000000002,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 716,
+                "y": 154.24,
+                "drift": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "QueueLimit",
+          "uuid": "Node.1538",
+          "text": "总上限 3 条",
+          "active": true,
+          "activeInHierarchy": true,
+          "drawable": true,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 205.6,
+            "width": 472,
+            "height": 30.239999999999952,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 220.71999999999997,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 244,
+                "y": 190.48000000000002,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 220.71999999999997,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 716,
+                "y": 190.48000000000002,
+                "drift": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "QueueUnplaced",
+          "uuid": "Node.1539",
+          "text": "",
+          "active": false,
+          "activeInHierarchy": false,
+          "drawable": false,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 84,
+            "width": 472,
+            "height": 30.24000000000001,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 99.12,
+                "drift": 0
+              },
+              {
+                "x": 244,
+                "y": 68.88,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 99.12,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 68.88,
+                "drift": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "QueueCollectHint",
+          "uuid": "Node.1540",
+          "text": "1 个建筑已升级完成。返回城内，选中等级为绿色的建筑，点击「收割」同时结算离线产出。",
+          "active": true,
+          "activeInHierarchy": true,
+          "drawable": true,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 253.84000000000003,
+            "width": 472,
+            "height": 54.24000000000001,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 280.96000000000004,
+                "drift": 0
+              },
+              {
+                "x": 244,
+                "y": 226.72000000000003,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 280.96000000000004,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 226.72000000000003,
+                "drift": 0
+              }
+            ]
+          }
+        }
+      ],
+      "close": {
+        "uuid": "Node.1541",
+        "active": true,
+        "caption": "返回城内",
+        "box": {
+          "x": 480,
+          "y": 374,
+          "width": 160,
+          "height": 36,
+          "verified": true,
+          "points": [
+            {
+              "x": 400,
+              "y": 392,
+              "drift": 0
+            },
+            {
+              "x": 400,
+              "y": 356,
+              "drift": 0
+            },
+            {
+              "x": 560,
+              "y": 392,
+              "drift": 0
+            },
+            {
+              "x": 560,
+              "y": 356,
+              "drift": 0
+            }
+          ]
+        }
+      },
+      "scroll": {
+        "uuid": "Node.1543",
+        "viewport": {
+          "x": 480,
+          "y": 214,
+          "width": 472,
+          "height": 260,
+          "verified": true,
+          "points": [
+            {
+              "x": 244,
+              "y": 344,
+              "drift": 0
+            },
+            {
+              "x": 244,
+              "y": 84,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 344,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 84,
+              "drift": 0
+            }
+          ]
+        },
+        "content": {
+          "x": 480,
+          "y": 214,
+          "width": 472,
+          "height": 260,
+          "verified": true,
+          "points": [
+            {
+              "x": 244,
+              "y": 344,
+              "drift": 0
+            },
+            {
+              "x": 244,
+              "y": 84,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 344,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 84,
+              "drift": 0
+            }
+          ]
+        },
+        "vertical": true,
+        "horizontal": false,
+        "masked": true,
+        "offsetY": 0,
+        "maxY": 0
+      },
+      "expected": {
+        "productionGridModule": "chunks:///_virtual/CityPanel.ts",
+        "unplacedCount": 0,
+        "texts": [
+          "建造队列 1/1",
+          "可开启第 2 条队列（上限 3）",
+          "总上限 3 条",
+          "",
+          "1 个建筑已升级完成。返回城内，选中等级为绿色的建筑，点击「收割」同时结算离线产出。"
+        ],
+        "queues": {
+          "used": 1,
+          "available": 1,
+          "max": 3
+        },
+        "gridSize": 6,
+        "serverNow": 1797711664000
+      },
+      "guide": {
+        "found": true,
+        "nodeActiveInHierarchy": false,
+        "openPanel": "city",
+        "citySuppressed": true,
+        "bubbleExists": false,
+        "bubbleActive": null,
+        "bubbleActiveInHierarchy": null
+      },
+      "resourceTutorPresent": false
+    },
+    "sha256": "df57c9a939821f5e55cb87b96ea2147dd625d540dc66b6862b744d142506c071"
+  },
+  {
+    "name": "ready",
+    "card": {
+      "header": {
+        "x": 80.52000000000001,
+        "y": 18,
+        "w": 117.04,
+        "h": 28,
+        "active": true,
+        "text": "1 个建筑已升级完成",
+        "size": 13,
+        "color": [
+          120,
+          176,
+          96
+        ]
+      },
+      "queue": {
+        "x": 205.52,
+        "y": 18,
+        "w": 116.95999999999998,
+        "h": 27,
+        "active": true,
+        "text": "队列1/1 详情",
+        "size": 16,
+        "color": [
+          184,
+          134,
+          11
+        ]
+      },
+      "selected": null,
+      "collect": {
+        "x": 481,
+        "y": 445.99999999999994,
+        "w": 82,
+        "h": 32,
+        "active": false
+      },
+      "plate": {
+        "x": 245.84400000000002,
+        "y": 209.32266666666663,
+        "w": 64.91666666666666,
+        "h": 17.416666666666664,
+        "active": true
+      },
+      "level": {
+        "x": 264.4481666666667,
+        "y": 209.32266666666663,
+        "w": 23.75,
+        "h": 21.375,
+        "active": true,
+        "text": "0级",
+        "size": 12,
+        "color": [
+          120,
+          176,
+          96
+        ]
+      },
+      "row": {
+        "id": "bld_d347bd68_lumber_camp",
+        "configId": "lumber_camp",
+        "name": "伐木场",
+        "level": 0,
+        "gridX": 2,
+        "gridY": 0,
+        "title": "伐木场 Lv0",
+        "statusText": "已完成，待收割",
+        "countdownText": "可收割",
+        "progressText": "99%",
+        "helpText": null,
+        "collectable": true,
+        "upgrading": true,
+        "paused": false
+      },
+      "ready": 1,
+      "second": 1797920368,
+      "offset": -208693304,
+      "date": 1797920368363,
+      "now": 1797920368363,
+      "finishAt": 1797711674000
+    },
+    "data": null,
+    "sha256": "fe32430fbd217cee6b064af8b82fe169192299c891fd8284907d35154ba1b637"
+  },
+  {
+    "name": "selected",
+    "card": {
+      "header": {
+        "x": 80.52000000000001,
+        "y": 18,
+        "w": 117.04,
+        "h": 28,
+        "active": true,
+        "text": "1 个建筑已升级完成",
+        "size": 13,
+        "color": [
+          120,
+          176,
+          96
+        ]
+      },
+      "queue": {
+        "x": 205.52,
+        "y": 18,
+        "w": 116.95999999999998,
+        "h": 27,
+        "active": true,
+        "text": "队列1/1 详情",
+        "size": 16,
+        "color": [
+          184,
+          134,
+          11
+        ]
+      },
+      "selected": "bld_d347bd68_lumber_camp",
+      "collect": {
+        "x": 481,
+        "y": 445.99999999999994,
+        "w": 82,
+        "h": 32,
+        "active": true
+      },
+      "plate": {
+        "x": 245.84400000000002,
+        "y": 209.32266666666663,
+        "w": 64.91666666666666,
+        "h": 17.416666666666664,
+        "active": true
+      },
+      "level": {
+        "x": 264.4481666666667,
+        "y": 209.32266666666663,
+        "w": 23.75,
+        "h": 21.375,
+        "active": true,
+        "text": "0级",
+        "size": 12,
+        "color": [
+          120,
+          176,
+          96
+        ]
+      },
+      "row": {
+        "id": "bld_d347bd68_lumber_camp",
+        "configId": "lumber_camp",
+        "name": "伐木场",
+        "level": 0,
+        "gridX": 2,
+        "gridY": 0,
+        "title": "伐木场 Lv0",
+        "statusText": "已完成，待收割",
+        "countdownText": "可收割",
+        "progressText": "99%",
+        "helpText": null,
+        "collectable": true,
+        "upgrading": true,
+        "paused": false
+      },
+      "ready": 1,
+      "second": 1797920368,
+      "offset": -208693304,
+      "date": 1797920368563,
+      "now": 1797920368563,
+      "finishAt": 1797711674000
+    },
+    "data": null,
+    "sha256": "eaf0a29ea55ea97bfd7580be976bd7b23b6026aa3a2da00e6404e4b53403fd1b"
+  },
+  {
+    "name": "settled",
+    "card": {
+      "header": {
+        "x": 80.52000000000001,
+        "y": 18,
+        "w": 117.04,
+        "h": 28,
+        "active": true,
+        "text": "内城 · 建筑 15/36",
+        "size": 14,
+        "color": [
+          184,
+          134,
+          11
+        ]
+      },
+      "queue": {
+        "x": 205.52,
+        "y": 18,
+        "w": 116.95999999999998,
+        "h": 27,
+        "active": true,
+        "text": "队列0/1 详情",
+        "size": 16,
+        "color": [
+          184,
+          134,
+          11
+        ]
+      },
+      "selected": "bld_d347bd68_lumber_camp",
+      "collect": {
+        "x": 481,
+        "y": 445.99999999999994,
+        "w": 82,
+        "h": 32,
+        "active": false
+      },
+      "plate": {
+        "x": 245.84400000000002,
+        "y": 209.32266666666663,
+        "w": 64.91666666666666,
+        "h": 17.416666666666664,
+        "active": true
+      },
+      "level": {
+        "x": 264.4481666666667,
+        "y": 209.32266666666663,
+        "w": 23.75,
+        "h": 21.375,
+        "active": true,
+        "text": "1级",
+        "size": 12,
+        "color": [
+          239,
+          232,
+          213
+        ]
+      },
+      "row": {
+        "id": "bld_d347bd68_lumber_camp",
+        "configId": "lumber_camp",
+        "name": "伐木场",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 0,
+        "title": "伐木场 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      "ready": 0,
+      "second": 1797920368,
+      "offset": -208693375,
+      "date": 1797920368714,
+      "now": 1797920368714,
+      "finishAt": null
+    },
+    "data": null,
+    "sha256": "24f71ff7714f6ac3891af24af13cd8fb89cf10ab14dd72bc6685cadd10781e3f"
+  },
+  {
+    "name": "reopened",
+    "card": {
+      "header": {
+        "x": 80.52000000000001,
+        "y": 18,
+        "w": 117.04,
+        "h": 28,
+        "active": true,
+        "text": "内城 · 建筑 15/36",
+        "size": 14,
+        "color": [
+          184,
+          134,
+          11
+        ]
+      },
+      "queue": {
+        "x": 205.52,
+        "y": 18,
+        "w": 116.95999999999998,
+        "h": 27,
+        "active": true,
+        "text": "队列0/1 详情",
+        "size": 16,
+        "color": [
+          184,
+          134,
+          11
+        ]
+      },
+      "selected": "bld_d347bd68_lumber_camp",
+      "collect": {
+        "x": 481,
+        "y": 445.99999999999994,
+        "w": 82,
+        "h": 32,
+        "active": false
+      },
+      "plate": {
+        "x": 245.84400000000002,
+        "y": 209.32266666666663,
+        "w": 64.91666666666666,
+        "h": 17.416666666666664,
+        "active": true
+      },
+      "level": {
+        "x": 264.4481666666667,
+        "y": 209.32266666666663,
+        "w": 23.75,
+        "h": 21.375,
+        "active": true,
+        "text": "1级",
+        "size": 12,
+        "color": [
+          239,
+          232,
+          213
+        ]
+      },
+      "row": {
+        "id": "bld_d347bd68_lumber_camp",
+        "configId": "lumber_camp",
+        "name": "伐木场",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 0,
+        "title": "伐木场 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      "ready": 0,
+      "second": 1797920368,
+      "offset": -208693375,
+      "date": 1797920368864,
+      "now": 1797920368864,
+      "finishAt": null
+    },
+    "data": {
+      "found": true,
+      "documentTimeOrigin": 1797920354909.8,
+      "screen": {
+        "x": 480,
+        "y": 270,
+        "width": 960,
+        "height": 540,
+        "verified": true
+      },
+      "city": {
+        "selectedId": "bld_d347bd68_lumber_camp",
+        "buildMode": false,
+        "zoom": 0.95,
+        "stageX": 0,
+        "stageY": 13
+      },
+      "modalCount": 1,
+      "host": {
+        "uuid": "Node.778",
+        "name": "Game",
+        "dialogParent": "Node.778",
+        "matchesCityHost": true,
+        "dialogAfterNav": true
+      },
+      "nav": {
+        "uuid": "Node.799",
+        "current": "city",
+        "box": {
+          "x": 480,
+          "y": 506,
+          "width": 900,
+          "height": 52,
+          "verified": true,
+          "points": [
+            {
+              "x": 30,
+              "y": 532,
+              "drift": 0
+            },
+            {
+              "x": 30,
+              "y": 480,
+              "drift": 0
+            },
+            {
+              "x": 930,
+              "y": 532,
+              "drift": 0
+            },
+            {
+              "x": 930,
+              "y": 480,
+              "drift": 0
+            }
+          ]
+        }
+      },
+      "dialog": {
+        "uuid": "Node.1547",
+        "active": true,
+        "box": {
+          "x": 480,
+          "y": 239.99999999999997,
+          "width": 520,
+          "height": 360.00000000000006,
+          "verified": true,
+          "points": [
+            {
+              "x": 219.99999999999997,
+              "y": 420,
+              "drift": 5.684341886080802e-14
+            },
+            {
+              "x": 219.99999999999997,
+              "y": 59.99999999999994,
+              "drift": 5.684341886080802e-14
+            },
+            {
+              "x": 740,
+              "y": 420,
+              "drift": 0
+            },
+            {
+              "x": 740,
+              "y": 59.99999999999994,
+              "drift": 5.684341886080802e-14
+            }
+          ]
+        }
+      },
+      "scrim": {
+        "uuid": "Node.1548",
+        "active": true
+      },
+      "title": {
+        "name": "title",
+        "uuid": "Node.1549",
+        "text": "建造队列详情",
+        "active": true,
+        "activeInHierarchy": true,
+        "drawable": true,
+        "wrap": false,
+        "fontSize": 22,
+        "lineHeight": 28,
+        "box": {
+          "x": 480,
+          "y": 98,
+          "width": 472,
+          "height": 28,
+          "verified": true,
+          "points": [
+            {
+              "x": 244,
+              "y": 112,
+              "drift": 5.684341886080802e-14
+            },
+            {
+              "x": 244,
+              "y": 84,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 112,
+              "drift": 5.684341886080802e-14
+            },
+            {
+              "x": 716,
+              "y": 84,
+              "drift": 0
+            }
+          ]
+        }
+      },
+      "rows": [
+        {
+          "name": "QueueStatus",
+          "uuid": "Node.1550",
+          "text": "建造队列 0/1",
+          "active": true,
+          "activeInHierarchy": true,
+          "drawable": true,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 133.11999999999998,
+            "width": 472,
+            "height": 30.240000000000066,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 148.24,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 244,
+                "y": 117.99999999999994,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 716,
+                "y": 148.24,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 716,
+                "y": 117.99999999999994,
+                "drift": 5.684341886080802e-14
+              }
+            ]
+          }
+        },
+        {
+          "name": "QueueExpansion",
+          "uuid": "Node.1551",
+          "text": "可开启第 2 条队列（上限 3）",
+          "active": true,
+          "activeInHierarchy": true,
+          "drawable": true,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 169.36,
+            "width": 472,
+            "height": 30.24000000000001,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 184.48000000000002,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 244,
+                "y": 154.24,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 184.48000000000002,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 716,
+                "y": 154.24,
+                "drift": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "QueueLimit",
+          "uuid": "Node.1552",
+          "text": "总上限 3 条",
+          "active": true,
+          "activeInHierarchy": true,
+          "drawable": true,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 205.6,
+            "width": 472,
+            "height": 30.239999999999952,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 220.71999999999997,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 244,
+                "y": 190.48000000000002,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 220.71999999999997,
+                "drift": 5.684341886080802e-14
+              },
+              {
+                "x": 716,
+                "y": 190.48000000000002,
+                "drift": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "QueueUnplaced",
+          "uuid": "Node.1553",
+          "text": "",
+          "active": false,
+          "activeInHierarchy": false,
+          "drawable": false,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 84,
+            "width": 472,
+            "height": 30.24000000000001,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 99.12,
+                "drift": 0
+              },
+              {
+                "x": 244,
+                "y": 68.88,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 99.12,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 68.88,
+                "drift": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "QueueCollectHint",
+          "uuid": "Node.1554",
+          "text": "",
+          "active": false,
+          "activeInHierarchy": false,
+          "drawable": false,
+          "wrap": true,
+          "fontSize": 18,
+          "lineHeight": 24,
+          "box": {
+            "x": 480,
+            "y": 84,
+            "width": 472,
+            "height": 30.24000000000001,
+            "verified": true,
+            "points": [
+              {
+                "x": 244,
+                "y": 99.12,
+                "drift": 0
+              },
+              {
+                "x": 244,
+                "y": 68.88,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 99.12,
+                "drift": 0
+              },
+              {
+                "x": 716,
+                "y": 68.88,
+                "drift": 0
+              }
+            ]
+          }
+        }
+      ],
+      "close": {
+        "uuid": "Node.1555",
+        "active": true,
+        "caption": "返回城内",
+        "box": {
+          "x": 480,
+          "y": 374,
+          "width": 160,
+          "height": 36,
+          "verified": true,
+          "points": [
+            {
+              "x": 400,
+              "y": 392,
+              "drift": 0
+            },
+            {
+              "x": 400,
+              "y": 356,
+              "drift": 0
+            },
+            {
+              "x": 560,
+              "y": 392,
+              "drift": 0
+            },
+            {
+              "x": 560,
+              "y": 356,
+              "drift": 0
+            }
+          ]
+        }
+      },
+      "scroll": {
+        "uuid": "Node.1557",
+        "viewport": {
+          "x": 480,
+          "y": 214,
+          "width": 472,
+          "height": 260,
+          "verified": true,
+          "points": [
+            {
+              "x": 244,
+              "y": 344,
+              "drift": 0
+            },
+            {
+              "x": 244,
+              "y": 84,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 344,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 84,
+              "drift": 0
+            }
+          ]
+        },
+        "content": {
+          "x": 480,
+          "y": 214,
+          "width": 472,
+          "height": 260,
+          "verified": true,
+          "points": [
+            {
+              "x": 244,
+              "y": 344,
+              "drift": 0
+            },
+            {
+              "x": 244,
+              "y": 84,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 344,
+              "drift": 0
+            },
+            {
+              "x": 716,
+              "y": 84,
+              "drift": 0
+            }
+          ]
+        },
+        "vertical": true,
+        "horizontal": false,
+        "masked": true,
+        "offsetY": 0,
+        "maxY": 0
+      },
+      "expected": {
+        "productionGridModule": "chunks:///_virtual/CityPanel.ts",
+        "unplacedCount": 0,
+        "texts": [
+          "建造队列 0/1",
+          "可开启第 2 条队列（上限 3）",
+          "总上限 3 条",
+          "",
+          ""
+        ],
+        "queues": {
+          "used": 0,
+          "available": 1,
+          "max": 3
+        },
+        "gridSize": 6,
+        "serverNow": 1797711664000
+      },
+      "guide": {
+        "found": true,
+        "nodeActiveInHierarchy": false,
+        "openPanel": "city",
+        "citySuppressed": true,
+        "bubbleExists": false,
+        "bubbleActive": null,
+        "bubbleActiveInHierarchy": null
+      },
+      "resourceTutorPresent": false
+    },
+    "sha256": "f5a6cbe3963adae3bc44a6359147d59562b3bac870a89396795ed383a501cf78"
+  }
+]

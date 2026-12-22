@@ -152,22 +152,48 @@ function paintCityPaving(graphics: Graphics): void {
     const angle = degrees * Math.PI / 180
     return [x + rx * radius * Math.cos(angle), y + ry * radius * Math.sin(angle)]
   }
+  // 外圈压深石缝，用窄亮边接住左上来光，沿路口逐排退让。
+  const curb = new Color(79, 66, 53, 207)
+  const lip = new Color(251, 229, 183, 222)
   const course = (radius: number, start: number, end: number, blocks: number): void => {
     const angle = (end - start) / blocks
     for (let i = 0; i < blocks; i++) {
       const a = start + i * angle, b = a + angle - 1
       const inner = radius - 0.2
-      slab(stone[(i * 3 + blocks) % stone.length]!,
-        rim(radius, a), rim(radius, b), rim(inner, b), rim(inner, a))
+      const face = stone[(i * 3 + blocks) % stone.length]!
+      slab(radius === 1 ? curb : face, rim(radius, a), rim(radius, b), rim(inner, b), rim(inner, a))
+      if (radius === 1) {
+        slab(lip, rim(0.94, a), rim(0.94, b), rim(0.87, b), rim(0.87, a))
+      }
     }
   }
-  // 角度由原图右方顺时针量取，南侧空地更深，沿弯道逐排收窄。
-  course(1, -80, -18, 6)
-  course(0.78, -80, -35, 4)
-  course(1, 19, 92, 7)
-  course(0.78, 18, 84, 5)
-  course(0.56, 17, 74, 3)
-  course(0.34, 15, 46, 2)
+  course(1, -80, -16, 6)
+  course(0.78, -81, -34, 4)
+  course(1, 18, 94, 7)
+  course(0.78, 17, 86, 5)
+  course(0.56, 16, 75, 3)
+  course(0.34, 14, 41, 2)
+
+  // 沿东街铺石摆两顶摊篷，木架和篷布都收在广场内，给主路及两侧路肩留空。
+  const timber = new Color(69, 44, 29, 242)
+  const canvas = new Color(224, 193, 138, 238)
+  const awning = (left: number, top: number, cloth: Color): void => {
+    const at = (dx: number, dy: number): Point => [left + dx, top + dy]
+    slab(shadow, at(3, 13), at(23, 11), at(31, 15), at(26, 18), at(4, 15))
+    for (const dx of [3, 23]) {
+      const dy = (dx - 3) / 5
+      slab(timber, at(dx, 6 + dy), at(dx + 2, 6 + dy), at(dx + 2, 14 + dy), at(dx, 14 + dy))
+    }
+    slab(timber, at(0, 7), at(24, 11), at(30, 8), at(25, 14), at(1, 10))
+    slab(shadow, at(5, 0), at(28, 4), at(30, 8), at(24, 11))
+    for (let i = 0; i < 4; i++) {
+      const dx = i * 6
+      slab(i % 2 === 0 ? cloth : canvas, at(dx + 5, i), at(dx + 11, i + 1),
+        at(dx + 6, i + 8), at(dx, i + 7))
+    }
+  }
+  awning(834, 608, new Color(157, 65, 41, 247))
+  awning(837, 648, new Color(143, 85, 43, 244))
 }
 
 /** 墙片原图中以 (392, 0) 为原点的塔面。只给向阳石材、绛旗和墙脚着色，保留砖纹。 */
@@ -177,19 +203,38 @@ function paintGateRelief(graphics: Graphics, pitched: boolean): void {
     graphics.rect(-62, -43, 116, 19)
     graphics.fill()
   }
-  graphics.fillColor = new Color(249, 216, 164, 38)
-  graphics.rect(-60, -149, 112, pitched ? 149 - 88 : 149 - 65)
+  // 向阳石面和背光侧墙用半透明色，檐下保留原砖纹。
+  const top = pitched ? 88 : 65
+  graphics.fillColor = new Color(249, 216, 164, 76)
+  graphics.rect(-70, -149, 95, 149 - top)
   graphics.fill()
-  graphics.fillColor = new Color(202, 49, 28, 110)
-  graphics.moveTo(-25, -164)
-  graphics.lineTo(25, -164)
-  graphics.lineTo(20, -252)
-  graphics.lineTo(-2, -271)
-  graphics.lineTo(-21, -252)
+  graphics.fillColor = new Color(27, 23, 20, 92)
+  graphics.rect(38, -287, 36, 287 - top)
+  graphics.fill()
+  graphics.fillColor = new Color(30, 24, 16, 168)
+  graphics.rect(-76, -top - 20, 152, 10)
+  graphics.fill()
+  // 沿原旗的中线悬挂。短屏仍留出可辨识的绛色、暗褶与金属横梁。
+  graphics.fillColor = new Color(176, 40, 26, 220)
+  graphics.moveTo(-47, -132)
+  graphics.lineTo(37, -132)
+  graphics.lineTo(30, -248)
+  graphics.lineTo(-5, -271)
+  graphics.lineTo(-40, -248)
   graphics.close()
   graphics.fill()
-  graphics.fillColor = new Color(28, 19, 12, 118)
-  graphics.rect(-76, -300, 152, 18)
+  graphics.fillColor = new Color(73, 22, 17, 150)
+  graphics.moveTo(9, -132)
+  graphics.lineTo(37, -132)
+  graphics.lineTo(30, -248)
+  graphics.lineTo(14, -258)
+  graphics.close()
+  graphics.fill()
+  graphics.fillColor = new Color(241, 193, 104, 229)
+  graphics.rect(-55, -139, 100, 11)
+  graphics.fill()
+  graphics.fillColor = new Color(28, 19, 12, 159)
+  graphics.rect(-76, -303, 152, 25)
   graphics.fill()
 }
 
@@ -1609,7 +1654,7 @@ export class CityPanelView extends Component {
     }, this)
     const title = this.addLabel(dialog, 'title', 0, 0, COLOR_COPPER_GOLD, 22)
     title.string = '建造队列详情'
-    const labels = ['QueueStatus', 'QueueExpansion', 'QueueLimit', 'QueueUnplaced'].map(name => {
+    const labels = ['QueueStatus', 'QueueExpansion', 'QueueLimit', 'QueueUnplaced', 'QueueCollectHint'].map(name => {
       const label = this.addLabel(dialog, name, 0, 0, name === 'QueueUnplaced' ? COLOR_WARNING : COLOR_TEXT, 18)
       label.horizontalAlign = Label.HorizontalAlign.LEFT
       return label
@@ -1635,8 +1680,10 @@ export class CityPanelView extends Component {
   private renderQueueDetails(grid: CityGrid): void {
     const details = this.queueDetails, panel = this.panel, resp = this.resp
     if (details === null || panel === null || resp === null) return
+    const collect = panel.collectHint === null ? ''
+      : panel.collectHint + '。返回城内，选中等级为绿色的建筑，点击「收割」同时结算离线产出。'
     const texts = [panel.queueText, panel.queueExpandText ?? '', `总上限 ${resp.queues.max} 条`,
-      grid.unplaced.length === 0 ? '' : `${grid.unplaced.length} 栋坐标异常`]
+      grid.unplaced.length === 0 ? '' : `${grid.unplaced.length} 栋坐标异常`, collect]
     details.labels.forEach((label, index) => {
       label.string = texts[index] ?? ''
       label.node.active = label.string.length > 0
@@ -1841,7 +1888,11 @@ export class CityPanelView extends Component {
       paving.setScale(new Vec3(scale, scale, 1))
       paving.setPosition(new Vec3(-this.terrainWidth / 2, this.terrainHeight / 2, 0))
       paintCityPaving(paving.addComponent(Graphics))
-      this.buildGateWalls(grid)
+      const gateShadows = new Node('GateShadows')
+      gateShadows.layer = ground.layer
+      ground.addChild(gateShadows)
+      gateShadows.addComponent(UITransform)
+      this.buildGateWalls(grid, gateShadows.addComponent(Graphics))
       return
     }
     ground.setScale(new Vec3(this.decorScale, this.decorScale, 1))
@@ -1932,12 +1983,19 @@ export class CityPanelView extends Component {
         const jamb = GATE_JAMBS.find(part => part.tower === name)
         // 预载图只取无旗的灰瓦斜顶。缺图时仍用原来的完整平顶，外翼只取墙身。
         const roof = jamb ? new Node('GateRoof') : null
-        const pitched = roof !== null && applySimpleSprite(roof, 'map.entity.allianceBuilding', 23 * scale, 12 * scale,
+        const roofHeight = 13 * scale
+        const pitched = roof !== null && applySimpleSprite(roof, 'map.entity.allianceBuilding', 23 * scale, roofHeight,
           { x: 52, y: 26, width: 35, height: 15 })
         const cut = pitched ? 88 : 0
         const pixel = WALL_SCALE * scale
         const loaded = applySimpleSprite(wall, 'city.wall', width * scale, (310 - cut) * pixel,
           { x: cropX, y: cut, width: cropWidth, height: 310 - cut })
+        if (loaded && shadowGraphics) {
+          // 原墙片下沿有草丛和透明留白。阴影收在墙脚内，门洞与斜坡仍完整透出。
+          shadowGraphics.fillColor = WALL_SHADOW
+          shadowGraphics.ellipse(x * scale, (y - GATE_HEIGHT / 2 + 3) * scale, width * scale / 2, 3 * scale)
+          shadowGraphics.fill()
+        }
         if (!loaded || !jamb) {
           roof?.destroy()
           continue
@@ -1948,7 +2006,7 @@ export class CityPanelView extends Component {
           wall.getComponent(UITransform)!.setAnchorPoint(0.5, 155 / (310 - cut))
           roof.layer = wall.layer
           wall.addChild(roof)
-          roof.setPosition(new Vec3(towerX, (GATE_HEIGHT / 2 - 1 - 6) * scale, 0))
+          roof.setPosition(new Vec3(towerX, GATE_HEIGHT * scale / 2 - roofHeight / 2, 0))
         } else {
           roof?.destroy()
         }
@@ -2204,6 +2262,7 @@ export class CityPanelView extends Component {
 
     const placedCount = grid.cells.reduce((count, cell) => count + (cell === null ? 0 : 1), 0)
     if (this.headerLabel !== null) {
+      // 只在标题行显示到点数量，长说明在紧邻的队列详情里随状态刷新。
       this.headerLabel.string = panel.collectHint ?? `内城 · 建筑 ${placedCount}/${gridSize * gridSize}`
       this.headerLabel.color = panel.collectHint === null ? COLOR_COPPER_GOLD : COLOR_GOOD
     }

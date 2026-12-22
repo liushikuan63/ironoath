@@ -1,0 +1,134 @@
+[
+  {
+    "height": 360,
+    "folder": "360-north-hint",
+    "maxY": 12.960000000000036,
+    "header": 13,
+    "queue": 16,
+    "id": "bld_d347bd68_lumber_camp",
+    "collectRequests": 1,
+    "rejected": 3,
+    "frames": [
+      {
+        "name": "upgrading",
+        "sha256": "d01c21ac2e02b1782ed717b7a48a55c6d3f32fd1f277592a4cb640cfebe31f70"
+      },
+      {
+        "name": "open",
+        "sha256": "c3e50972001828e1c60e9cf05bab333e1c42c161c641c43b028613a57b7107ab"
+      },
+      {
+        "name": "due",
+        "sha256": "0e09687d013894f4b0390681e71155180c258d1d102493a4bc37b23060b14ea6"
+      },
+      {
+        "name": "bottom",
+        "sha256": "9e5a47c255200aadc3c69487e7efae39d4acff6d17e7d61fb4af073fc5b5a823"
+      },
+      {
+        "name": "ready",
+        "sha256": "dc0a11866dd44fb09417cfa296aab8553f56c080b5417fbb3ace98e09b9d72fc"
+      },
+      {
+        "name": "selected",
+        "sha256": "4b7d6afdfd080780441e79ed1981272065f4c397e3beeecc9e69a81ccf31e80c"
+      },
+      {
+        "name": "settled",
+        "sha256": "87a8db4b355483b655449b0f89199fe8c84b3ce1aa745e61872a4523edf527e0"
+      },
+      {
+        "name": "reopened",
+        "sha256": "a9e1576537c8a5f6594016a822b590853b86457a476892efb83c16c358b8c6a6"
+      }
+    ]
+  },
+  {
+    "height": 540,
+    "folder": "540-north-hint",
+    "maxY": 0,
+    "header": 13,
+    "queue": 16,
+    "id": "bld_d347bd68_lumber_camp",
+    "collectRequests": 1,
+    "rejected": 3,
+    "frames": [
+      {
+        "name": "upgrading",
+        "sha256": "06fe463c777925011d601156ae7b04a27973cde9eecf6361a99035a9de8a19da"
+      },
+      {
+        "name": "open",
+        "sha256": "5e7ea30740663d38f2ca9a579af0f5ced16943eba58e109c2c2470eb905659ef"
+      },
+      {
+        "name": "due",
+        "sha256": "df57c9a939821f5e55cb87b96ea2147dd625d540dc66b6862b744d142506c071"
+      },
+      {
+        "name": "bottom",
+        "sha256": "df57c9a939821f5e55cb87b96ea2147dd625d540dc66b6862b744d142506c071"
+      },
+      {
+        "name": "ready",
+        "sha256": "fe32430fbd217cee6b064af8b82fe169192299c891fd8284907d35154ba1b637"
+      },
+      {
+        "name": "selected",
+        "sha256": "eaf0a29ea55ea97bfd7580be976bd7b23b6026aa3a2da00e6404e4b53403fd1b"
+      },
+      {
+        "name": "settled",
+        "sha256": "24f71ff7714f6ac3891af24af13cd8fb89cf10ab14dd72bc6685cadd10781e3f"
+      },
+      {
+        "name": "reopened",
+        "sha256": "f5a6cbe3963adae3bc44a6359147d59562b3bac870a89396795ed383a501cf78"
+      }
+    ]
+  },
+  {
+    "height": 600,
+    "folder": "600-north-hint",
+    "maxY": 0,
+    "header": 13,
+    "queue": 16,
+    "id": "bld_d347bd68_lumber_camp",
+    "collectRequests": 1,
+    "rejected": 3,
+    "frames": [
+      {
+        "name": "upgrading",
+        "sha256": "b8f11468548c1d15b59e9f44f7131b2f4ce02143d7e311e6399778adde7c3245"
+      },
+      {
+        "name": "open",
+        "sha256": "564fc5619c8f919439f67ac1716b74f731eab6fe7a251e6f5044071886bf5701"
+      },
+      {
+        "name": "due",
+        "sha256": "5da6fc8f23ff641ecd83e14314f01961c4bfc90b71b301dc0fe4834ab2487725"
+      },
+      {
+        "name": "bottom",
+        "sha256": "5da6fc8f23ff641ecd83e14314f01961c4bfc90b71b301dc0fe4834ab2487725"
+      },
+      {
+        "name": "ready",
+        "sha256": "5b8b1a372b0e9130ecf2de39daaf076b25c4f5ee4089045c63cacc030476c64b"
+      },
+      {
+        "name": "selected",
+        "sha256": "c323ce58691f59301f4097b7bebe39d51dc6605d452994b9c15fa829a307022e"
+      },
+      {
+        "name": "settled",
+        "sha256": "953be192a177ba139a777f5e0ffc1cf5be1585c12931e663bcf012cb7f5ad755"
+      },
+      {
+        "name": "reopened",
+        "sha256": "46ce876585731de0f388f99f59d88f5454070e5220b5c3e0e8e31d1bf4f33e08"
+      }
+    ]
+  }
+]

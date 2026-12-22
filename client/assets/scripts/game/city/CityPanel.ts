@@ -11,7 +11,7 @@
  *   <li>用 finishAt（服务端时间戳）+ TimeSync 的偏移换算，<b>不用本地 Date 直接算</b> ——
  *       玩家把手机时间调快一小时，升级就该真的还要一小时，而不是立刻完成</li>
  *   <li><b>绝不为负</b>。协议明写「remainingSeconds 由服务端算好下发，客户端不得自行推算负数」；
- *       本地倒计时走到 0 就停在 0，并提示「已完成，点击收割」——
+ *       本地倒计时走到 0 就停在 0，并提示完成数量——
  *       显示「-3 秒」会让玩家以为服务端算错了</li>
  * </ol>
  */
@@ -174,7 +174,7 @@ export function buildCityPanel(resp: CityListResp, offsetMs: number, localNow: n
     queueText: queueText(resp.queues),
     queueExpandText: queueExpandText(resp.queues),
     resourceLines: resources,
-    collectHint: collectable === 0 ? null : `${collectable} 个建筑已升级完成，点击收割（收割同时结算离线产出）`,
+    collectHint: collectable === 0 ? null : `${collectable} 个建筑已升级完成`,
   }
 }
 

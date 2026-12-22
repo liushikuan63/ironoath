@@ -2,7 +2,7 @@
 import path from 'node:path'
 import { HUD_EDGE_VIEWPORTS } from './city-hud-edge-evidence.mjs'
 
-const ROW_NAMES = ['QueueStatus', 'QueueExpansion', 'QueueLimit', 'QueueUnplaced']
+const ROW_NAMES = ['QueueStatus', 'QueueExpansion', 'QueueLimit', 'QueueUnplaced', 'QueueCollectHint']
 const validBox = box => box?.verified === true
   && [box.x, box.y, box.width, box.height].every(Number.isFinite)
   && box.width > 0 && box.height > 0
@@ -45,6 +45,9 @@ export function queueDetailsFailures(snapshot) {
       || snapshot.guide.citySuppressed !== true
       || (snapshot.guide.bubbleExists && snapshot.guide.bubbleActive !== false)) {
     failures.push('Queue打开未通过生产Guide气泡抑制状态核验')
+  }
+  if (snapshot.rows?.length !== ROW_NAMES.length || snapshot.expected?.texts?.length !== ROW_NAMES.length) {
+    failures.push('Queue信息行数量与生产数据不符')
   }
   const visible = []
   for (const [index, name] of ROW_NAMES.entries()) {
@@ -142,6 +145,9 @@ export function readCityQueueSnapshot() {
   const grid = gridModule && view?.panel
     ? gridModule.buildCityGrid(view.panel.rows, view.panel.gridSize ?? gridModule.CITY_GRID_FALLBACK_SIZE) : null
   const unplacedCount = grid?.unplaced?.length ?? null
+  const readyCount = view?.panel?.rows.filter(row => row.collectable).length ?? 0
+  const collectText = readyCount === 0 ? ''
+    : readyCount + ' 个建筑已升级完成。返回城内，选中等级为绿色的建筑，点击「收割」同时结算离线产出。'
   const stage = find(view?.node, 'CityStage')
   const host = view?.node?.parent ?? view?.node ?? null
   const navigation = find(host, 'NavBar')
@@ -173,7 +179,7 @@ export function readCityQueueSnapshot() {
     expected: { productionGridModule: gridEntry?.[0] ?? null, unplacedCount,
       texts: view?.panel && view?.resp ? [view.panel.queueText, view.panel.queueExpandText ?? '',
         `总上限 ${view.resp.queues.max} 条`, unplacedCount === null ? null
-          : unplacedCount === 0 ? '' : `${unplacedCount} 栋坐标异常`] : [],
+          : unplacedCount === 0 ? '' : `${unplacedCount} 栋坐标异常`, collectText] : [],
       queues: view?.resp?.queues ?? null, gridSize: grid?.size ?? null,
       serverNow: view?.resp?.serverNow ?? null },
     guide: { found: guide !== null, nodeActiveInHierarchy: guide?.node.activeInHierarchy ?? null,
@@ -290,7 +296,7 @@ export async function runCityQueueMatrix({ page, openCity, report, captureScreen
         ?.queueDetails?.node?.activeInHierarchy === true, null, { timeout: 5_000 })
       current.opened = await read()
       current.contentFailures = queueDetailsFailures(current.opened)
-      check('四信息行与真实生产数据一致', current.contentFailures.length === 0, current.contentFailures)
+      check('五信息行与真实生产数据一致', current.contentFailures.length === 0, current.contentFailures)
       check('打开保持同页与原城景', current.opened.modalCount === 1
         && current.opened.documentTimeOrigin === current.before.documentTimeOrigin
         && sameCity(current.before.city, current.opened.city))
@@ -328,6 +334,10 @@ export async function runCityQueueMatrix({ page, openCity, report, captureScreen
         current.scroll = { status: 'RUNNING', down: await pointerScroll(page, read, 1) }
         check('实际wheel到达下滚边界', current.scroll.down.reached
           && current.scroll.down.final.scroll.offsetY > current.opened.scroll.offsetY + 1)
+        const bottom = current.scroll.down.final
+        const hint = bottom.rows.find(row => row.name === 'QueueCollectHint')
+        check('滚到底可见完整收割说明', hint?.active === false
+          || (hint?.drawable === true && contains(bottom.scroll.viewport, hint.box)))
       } else {
         current.scroll = { status: 'NO_OVERFLOW', reason: 'Actual content fits the actual viewport',
           maxY: current.opened.scroll.maxY }

@@ -276,13 +276,13 @@ test('旧服务端缺 buildOptions 时按空候选处理，滚动升级期间面
   assert.deepEqual(panel.buildOptions, [])
 })
 
-test('有建筑到点未收割时，顶部给出收割提示并说明收割同时结算离线产出', () => {
+test('到点提示只统计未收割的建筑，顶部只放完成数量', () => {
   const panel = buildCityPanel(cityResp([
     building({ id: 'a', status: 'UPGRADING', finishAt: 1000 }),
     building({ id: 'b', status: 'UPGRADING', finishAt: 2000 }),
     building({ id: 'c', status: 'IDLE' }),
   ], QUEUE), 0, 5000)
-  assert.equal(panel.collectHint, '2 个建筑已升级完成，点击收割（收割同时结算离线产出）')
+  assert.equal(panel.collectHint, '2 个建筑已升级完成')
   assert.equal(panel.rows.length, 3)
 
   const none = buildCityPanel(cityResp([building({ status: 'IDLE' })], QUEUE), 0, 0)

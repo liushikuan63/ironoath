@@ -1,3 +1,8 @@
+[CURRENT #2806 CITY-ART-04 / 初始存档与建筑轮廓]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2805 基线 6b4fbed61，本地第 1 批已提交未推。2026-12-22T07:09:12.106Z inspect-thread-compaction 成功 3、连续失败 0，末次成功 2026-12-22T03:00:05.123Z。
+#2805 tmp/city-art03-a16-20261222-run14/inputs.json 七输入，View E9484C5023632AB0D35294D24B9C2809ED52A94D887D5CD55C5E5FECD22E34CF。Creator 3.8.7 raw 36 SIGTERM，wrapper 0，缺失 0。D:/tmp/ironoath-layout-01a28c8e/c98-red.log 4 首红，c98-suite-fixed.log 321，c98-check.log 1893+603。Node20 在仓库根依次执行 run14 的 audit-overview.mjs、audit-terrain.mjs、audit-edges.mjs、audit-queue.mjs、run13 的 audit-shadows.mjs 传 run14 路径，再执行 run14 的 render-review.mjs。25 帧、9 旧图、24 步收割，近景两档 24 实点。
+#2806 先查 CityPanelView.ts 的触摸分发及已有屋顶测试，用已绑定的本地 Chromium fixture 补屋顶、透明边、初始城景和空地实点。保留真实后端、DB、微信、真机和推送边界。
+
 [CURRENT #2805 CITY-ART-03 / 入口和广场]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2804 基线 bd4ee2e1，本地第 1 批已提交未推。2026-12-22T01:55Z inspect-thread-compaction 成功 2、连续失败 0，末次成功 2026-12-21T03:01:01.144Z。
 #2804 tmp/city-art03-a16-20261222-run13/inputs.json 六输入，View B776C94B38B7F792F2D688B9F8AA7696E47ED3CE0079B70E4E0D3D20008505F0。Creator 3.8.7 raw 36，wrapper 0，缺失 0。D:/tmp/ironoath-layout-01a28c8e/c96-red.log 两首红，c96-resumed-suite.log 280，c96-check.log 1891+603。仓库根 Node20 跑 run12 的 audit-overview.mjs、audit-terrain.mjs、audit-edges.mjs 传 run13 路径，再跑 run13 的 audit-shadows.mjs、render-review.mjs。36 对阴影帧，25 实拍帧，708 中心与 82 边缘，4 组放大，6 楼 12 实点，5700 轮换，420 次主堡。
