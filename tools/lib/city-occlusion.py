@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Measure real building alpha occlusion from a Cocos screen-geometry snapshot.
 
+Whole sprites retain the original trim=false format. For the reference wall,
+parts holds the two trim=true source crops, each with its own projected quad.
+They share one grid sibling, one mask and one 20% budget.
+
 Usage: python tools/lib/city-occlusion.py SNAPSHOT.json OUT.json
 Exit 0: every building is at most 20% occluded; 1: invalid input or occlusion;
 2: Pillow or the output environment is unavailable. No viewport clipping is used.
@@ -145,6 +149,75 @@ def _project_mask(source_mask, corners):
     return {"mask": mask, "bounds": (left, top, right, bottom), "opaquePixels": opaque_pixels}
 
 
+def _paint_order(order, label):
+    if (not isinstance(order, list) or len(order) != 2
+            or any(type(value) is not int or value < 0 for value in order)):
+        raise InputError(f"{label}: expected two nonnegative integer sibling indices")
+    return tuple(order)
+
+
+# A wall is one grid sibling. Nothing from a different grid cell can be
+# interleaved with its two child sprites. Project each true source crop first;
+# using their bounding box as an opaque wall would also mask the open road.
+TOWER_CROPS = {
+    "GateTowerWest": (20, 37, 84, 149),
+    "GateTowerEast": (138, 55, 112, 161),
+}
+
+
+def _project_wall(raw, source_mask, order, label):
+    parts = raw["parts"]
+    if (raw["configId"] != "wall" or raw["frameName"] != "building-wall-v1"
+            or raw.get("trim") is not None or raw.get("screenCorners") is not None
+            or not isinstance(parts, list) or len(parts) != 2):
+        raise InputError(f"{label}: expected one two-tower wall without a full-size sprite")
+    by_name = {}
+    orders = set()
+    source_pixels = 0
+    for index, part in enumerate(parts):
+        field = f"{label}.parts[{index}]"
+        if not isinstance(part, dict):
+            raise InputError(f"{field}: expected a sprite")
+        name = _nonempty_string(part.get("name"), f"{field}.name")
+        if name not in TOWER_CROPS or name in by_name:
+            raise InputError(f"{field}.name: expected distinct west and east towers")
+        child_order = _paint_order(part.get("order"), f"{field}.order")
+        if child_order[0] != order[0] or child_order in orders:
+            raise InputError(f"{field}.order: towers must be separate children of the same cell")
+        orders.add(child_order)
+        rect, size = part.get("frameRect"), part.get("originalSize")
+        if not isinstance(rect, dict) or not isinstance(size, dict) or part.get("trim") is not True:
+            raise InputError(f"{field}: expected a trimmed subframe with original size")
+        crop = tuple(rect.get(key) for key in ("x", "y", "width", "height"))
+        if any(type(value) is not int for value in crop) or crop != TOWER_CROPS[name]:
+            raise InputError(f"{field}.frameRect: invalid source crop for {name}")
+        x, y, width, height = crop
+        if (x + width > source_mask.width or y + height > source_mask.height
+                or _positive_integer(size.get("width"), f"{field}.width") != width
+                or _positive_integer(size.get("height"), f"{field}.height") != height):
+            raise InputError(f"{field}: crop exceeds source or differs from the live sprite size")
+        piece = source_mask.crop((x, y, x + width, y + height))
+        source_pixels += piece.histogram()[255]
+        corners = _corners(part.get("screenCorners"), f"{field}.screenCorners")
+        by_name[name] = _project_mask(piece, corners)
+    if min(orders) != order:
+        raise InputError(f"{label}.order: expected the first tower's paint order")
+    west, east = by_name["GateTowerWest"], by_name["GateTowerEast"]
+    if west["bounds"][2] >= east["bounds"][0]:
+        raise InputError(f"{label}: west and east towers must straddle the gate")
+    left, right = west["bounds"][0], east["bounds"][2]
+    top = min(piece["bounds"][1] for piece in by_name.values())
+    bottom = max(piece["bounds"][3] for piece in by_name.values())
+    if (right - left) * (bottom - top) > MAX_RASTER_PIXELS:
+        raise InputError(f"{label}: projected gate exceeds {MAX_RASTER_PIXELS} raster pixels")
+    union = Image.new("L", (right - left, bottom - top), 0)
+    for piece in by_name.values():
+        x, y = piece["bounds"][:2]
+        union.paste(piece["mask"], (x - left, y - top))
+    return {"mask": union, "bounds": (left, top, right, bottom),
+            "opaquePixels": union.histogram()[255]}, source_pixels
+
+
 def _validated_building(raw, index):
     label = f"buildings[{index}]"
     if not isinstance(raw, dict):
@@ -153,18 +226,14 @@ def _validated_building(raw, index):
         raise InputError(f"{label}.tile: missing or empty tile identity")
     for field in ("configId", "name", "frameName", "pngPath"):
         _nonempty_string(raw.get(field), f"{label}.{field}")
-    if raw.get("trim") is not False:
+    if "parts" not in raw and raw.get("trim") is not False:
         raise InputError(f"{label}.trim: must be exactly false")
     original = raw.get("originalSize")
     if not isinstance(original, dict):
         raise InputError(f"{label}.originalSize: expected width/height")
     width = _positive_integer(original.get("width"), f"{label}.originalSize.width")
     height = _positive_integer(original.get("height"), f"{label}.originalSize.height")
-    corners = _corners(raw.get("screenCorners"), f"{label}.screenCorners")
-    order = raw.get("order")
-    if (not isinstance(order, list) or len(order) != 2
-            or any(isinstance(value, bool) or not isinstance(value, int) or value < 0 for value in order)):
-        raise InputError(f"{label}.order: expected two nonnegative integer sibling indices")
+    order = _paint_order(raw.get("order"), f"{label}.order")
     try:
         source_path = Path(raw["pngPath"]).resolve(strict=True)
     except (OSError, ValueError) as error:
@@ -188,13 +257,18 @@ def _validated_building(raw, index):
         raise
     except (OSError, ValueError) as error:
         raise InputError(f"{label}.pngPath: cannot decode source PNG ({error})") from error
-    projected = _project_mask(source_mask, corners)
+    if "parts" in raw:
+        projected, source_pixels = _project_wall(raw, source_mask, order, label)
+    else:
+        corners = _corners(raw.get("screenCorners"), f"{label}.screenCorners")
+        projected = _project_mask(source_mask, corners)
+        source_pixels = source_mask.histogram()[255]
     return {
         "summary": {**raw, "pngPath": str(source_path),
                     "sourcePngSha256": hashlib.sha256(source_bytes).hexdigest(),
-                    "sourceAlphaPixels": source_mask.histogram()[255],
+                    "sourceAlphaPixels": source_pixels,
                     "rasterBounds": list(projected["bounds"])},
-        "order": tuple(order), **projected,
+        "order": order, **projected,
     }
 
 
@@ -294,6 +368,9 @@ def analyze_snapshot(snapshot):
                     raise InputError(f"buildings[{index}].tile: duplicate identity {tile_key}")
                 if entry["order"] in seen_orders:
                     raise InputError(f"buildings[{index}].order: duplicate paint order {entry['order']}")
+                if any(other["order"][0] == entry["order"][0]
+                       and ("parts" in raw or "parts" in other["summary"]) for other in entries):
+                    raise InputError(f"buildings[{index}].order: a second building shares the wall cell")
                 raster_pixels += entry["mask"].width * entry["mask"].height
                 if raster_pixels > MAX_TOTAL_RASTER_PIXELS:
                     raise InputError(f"buildings: exceeds {MAX_TOTAL_RASTER_PIXELS} total raster pixels")

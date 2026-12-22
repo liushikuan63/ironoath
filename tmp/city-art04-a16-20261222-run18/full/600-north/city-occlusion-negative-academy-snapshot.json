@@ -1,0 +1,8023 @@
+{
+  "tiles": [
+    {
+      "tile": "Grid-1",
+      "gridX": 1,
+      "gridY": 0,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 317.76,
+            "y": 222.14800000000002,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 365.76,
+            "y": 222.14800000000002,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 365.76,
+            "y": 233.14800000000002,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 317.76,
+            "y": 233.14800000000002,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 319.01,
+            "y": 220.89800000000002,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 347.51,
+            "y": 220.89800000000002,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 347.51,
+            "y": 234.39800000000002,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 319.01,
+            "y": 234.39800000000002,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 349.26,
+            "y": 220.89800000000002,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 364.26,
+            "y": 220.89800000000002,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 364.26,
+            "y": 234.39800000000002,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 349.26,
+            "y": 234.39800000000002,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 173,
+      "plate": {
+        "x": -230.39999999999998,
+        "y": 133.92,
+        "depth": 173
+      },
+      "actualPosition": {
+        "x": -230.39999999999998,
+        "y": 133.92
+      },
+      "order": [
+        6,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-24",
+      "gridX": 0,
+      "gridY": 4,
+      "configId": "academy",
+      "id": "bld_d347bd68_academy",
+      "name": "学院",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "学院"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 438.952,
+            "y": 333.21999999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 472.952,
+            "y": 333.21999999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 472.952,
+            "y": 344.21999999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 438.952,
+            "y": 344.21999999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 439.702,
+            "y": 331.96999999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 454.702,
+            "y": 331.96999999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 454.702,
+            "y": 345.4699999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 439.702,
+            "y": 345.4699999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 456.702,
+            "y": 331.96999999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 471.702,
+            "y": 331.96999999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 471.702,
+            "y": 345.4699999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 456.702,
+            "y": 345.4699999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-academy-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-academy-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 370,
+      "plate": {
+        "x": -46.08,
+        "y": -55.199999999999996,
+        "depth": 370
+      },
+      "actualPosition": {
+        "x": 19.2,
+        "y": 114.72
+      },
+      "order": [
+        7,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-academy-v1",
+      "actualFrameName": "building-academy-v1",
+      "imageId": "affb02a0-dbb5-4ee4-ad4f-439c1c023e56",
+      "textureId": "affb02a0-dbb5-4ee4-ad4f-439c1c023e56@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        260,
+        774
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 14,
+        "y": 11,
+        "width": 237,
+        "height": 227
+      },
+      "offset": [
+        4.5,
+        3.5
+      ],
+      "contentSize": {
+        "width": 79.8,
+        "height": 79.8,
+        "anchorX": 0.5,
+        "anchorY": 0.08203125
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 467.5799999999999,
+          "y": 187.21565625,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 515.46,
+          "y": 187.21565625,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 515.46,
+          "y": 235.09565625,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 467.5799999999999,
+          "y": 235.09565625,
+          "roundTripDrift": 0
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-21",
+      "gridX": 3,
+      "gridY": 3,
+      "configId": "main_city",
+      "id": "bld_main_city",
+      "name": "主城",
+      "level": "8级",
+      "texts": [
+        "8级",
+        "主城"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 449.52,
+            "y": 233.66799999999995,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 497.52,
+            "y": 233.66799999999995,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 497.52,
+            "y": 244.668,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 449.52,
+            "y": 244.668,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 450.27,
+            "y": 232.41799999999995,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 479.27,
+            "y": 232.41799999999995,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 479.27,
+            "y": 245.918,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 450.27,
+            "y": 245.918,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 481.27,
+            "y": 232.41799999999995,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 496.27,
+            "y": 232.41799999999995,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 496.27,
+            "y": 245.918,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 481.27,
+            "y": 245.918,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-main-city-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-main-city-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 193,
+      "plate": {
+        "x": 19.2,
+        "y": 114.72,
+        "depth": 193
+      },
+      "actualPosition": {
+        "x": 19.2,
+        "y": 114.72
+      },
+      "order": [
+        8,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-main-city-v1",
+      "actualFrameName": "building-main-city-v1",
+      "imageId": "8045c171-eb5d-428e-9eb7-38c7871e8af7",
+      "textureId": "8045c171-eb5d-428e-9eb7-38c7871e8af7@6c48a",
+      "textureSize": {
+        "width": 512,
+        "height": 512
+      },
+      "packed": true,
+      "atlasOffset": [
+        1290,
+        2
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 512,
+        "height": 512
+      },
+      "frameRect": {
+        "x": 23,
+        "y": 3,
+        "width": 480,
+        "height": 489
+      },
+      "offset": [
+        7,
+        8.5
+      ],
+      "contentSize": {
+        "width": 171.55126337404084,
+        "height": 171.55126337404084,
+        "anchorX": 0.5,
+        "anchorY": 0.048828125
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 542.9853790122122,
+          "y": 133.26315789473682,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 440.05462098778776,
+          "y": 133.26315789473682,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 440.05462098778776,
+          "y": 236.19391591916138,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 542.9853790122122,
+          "y": 236.19391591916138,
+          "roundTripDrift": 0
+        }
+      ],
+      "scale": [
+        -1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-12",
+      "gridX": 0,
+      "gridY": 2,
+      "configId": "barracks",
+      "id": "bld_d347bd68_barracks",
+      "name": "兵营",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "兵营"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 391.672,
+            "y": 253.73200000000003,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 425.672,
+            "y": 253.73200000000003,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 425.672,
+            "y": 264.732,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 391.672,
+            "y": 264.732,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 392.422,
+            "y": 252.48199999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 407.422,
+            "y": 252.48199999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 407.422,
+            "y": 265.982,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 392.422,
+            "y": 265.982,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 409.422,
+            "y": 252.48199999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 424.422,
+            "y": 252.48199999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 424.422,
+            "y": 265.982,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 409.422,
+            "y": 265.982,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-barracks-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-barracks-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 232,
+      "plate": {
+        "x": -122.88,
+        "y": 77.28,
+        "depth": 232
+      },
+      "actualPosition": {
+        "x": -122.88,
+        "y": 77.28
+      },
+      "order": [
+        9,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-barracks-v1",
+      "actualFrameName": "building-barracks-v1",
+      "imageId": "5f76e613-f1e9-420b-b7ca-574622c2c88c",
+      "textureId": "5f76e613-f1e9-420b-b7ca-574622c2c88c@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        2,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 17,
+        "y": 41,
+        "width": 220,
+        "height": 173
+      },
+      "offset": [
+        -1,
+        0.5
+      ],
+      "contentSize": {
+        "width": 70.0416,
+        "height": 70.0416,
+        "anchorX": 0.5,
+        "anchorY": 0.171875
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 385.25952,
+          "y": 218.83007999999995,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 427.28448,
+          "y": 218.83007999999995,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 427.28448,
+          "y": 260.85504,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 385.25952,
+          "y": 260.85504,
+          "roundTripDrift": 5.684341886080802e-14
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-10",
+      "gridX": 4,
+      "gridY": 1,
+      "configId": "warehouse",
+      "id": "bld_d347bd68_warehouse",
+      "name": "仓库",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "仓库"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 638.104,
+            "y": 257.85999999999996,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 672.104,
+            "y": 257.85999999999996,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 672.104,
+            "y": 268.86,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 638.104,
+            "y": 268.86,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 638.854,
+            "y": 256.60999999999996,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 653.854,
+            "y": 256.60999999999996,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 653.854,
+            "y": 270.11,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 638.854,
+            "y": 270.11,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 655.854,
+            "y": 256.60999999999996,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 670.854,
+            "y": 256.60999999999996,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 670.854,
+            "y": 270.11,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 655.854,
+            "y": 270.11,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ]
+      ],
+      "expectedFrame": "building-warehouse-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-warehouse-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 235,
+      "plate": {
+        "x": 291.84,
+        "y": 74.39999999999999,
+        "depth": 235
+      },
+      "actualPosition": {
+        "x": 291.84,
+        "y": 74.39999999999999
+      },
+      "order": [
+        10,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-warehouse-v1",
+      "actualFrameName": "building-warehouse-v1",
+      "imageId": "226868bb-3294-48e7-86df-ba4578c455bc",
+      "textureId": "226868bb-3294-48e7-86df-ba4578c455bc@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        260,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 18,
+        "y": 38,
+        "width": 236,
+        "height": 179
+      },
+      "offset": [
+        8,
+        0.5
+      ],
+      "contentSize": {
+        "width": 75.36844799999999,
+        "height": 75.36844799999999,
+        "anchorX": 0.5,
+        "anchorY": 0.1640625
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 632.4934656,
+          "y": 217.55801280000003,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 677.7145344,
+          "y": 217.55801280000003,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 677.7145344,
+          "y": 262.7790816,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 632.4934656,
+          "y": 262.7790816,
+          "roundTripDrift": 0
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-6",
+      "gridX": 0,
+      "gridY": 1,
+      "configId": "farm",
+      "id": "bld_d347bd68_farm",
+      "name": "农田",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "农田"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 241.816,
+            "y": 258.436,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 275.81600000000003,
+            "y": 258.436,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 275.81600000000003,
+            "y": 269.4359999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 241.816,
+            "y": 269.4359999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 242.56600000000003,
+            "y": 257.186,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 257.56600000000003,
+            "y": 257.186,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 257.56600000000003,
+            "y": 270.6859999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 242.56600000000003,
+            "y": 270.6859999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 259.56600000000003,
+            "y": 257.186,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 274.56600000000003,
+            "y": 257.186,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 274.56600000000003,
+            "y": 270.6859999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 259.56600000000003,
+            "y": 270.6859999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-farm-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-farm-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 236,
+      "plate": {
+        "x": -368.64,
+        "y": 73.44,
+        "depth": 236
+      },
+      "actualPosition": {
+        "x": -368.64,
+        "y": 73.44
+      },
+      "order": [
+        11,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-farm-v1",
+      "actualFrameName": "building-farm-v1",
+      "imageId": "9c408245-848c-4566-b43c-422515b0c1f4",
+      "textureId": "9c408245-848c-4566-b43c-422515b0c1f4@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        518,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 14,
+        "y": 35,
+        "width": 235,
+        "height": 182
+      },
+      "offset": [
+        3.5,
+        2
+      ],
+      "contentSize": {
+        "width": 77.0570056507959,
+        "height": 77.0570056507959,
+        "anchorX": 0.5,
+        "anchorY": 0.1640625
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 235.69889830476126,
+          "y": 217.2870956032727,
+          "roundTripDrift": 2.842170943040401e-14
+        },
+        {
+          "x": 281.9331016952388,
+          "y": 217.2870956032727,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 281.9331016952388,
+          "y": 263.5212989937502,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 235.69889830476126,
+          "y": 263.5212989937502,
+          "roundTripDrift": 2.842170943040401e-14
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-2",
+      "gridX": 2,
+      "gridY": 0,
+      "configId": "lumber_camp",
+      "id": "bld_d347bd68_lumber_camp",
+      "name": "伐木场",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "伐木场"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 311.612,
+            "y": 264.388,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 352.612,
+            "y": 264.388,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 352.612,
+            "y": 275.388,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 311.612,
+            "y": 275.388,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 312.362,
+            "y": 263.138,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 334.362,
+            "y": 263.138,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 334.362,
+            "y": 276.638,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 312.362,
+            "y": 276.638,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 336.362,
+            "y": 263.138,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 351.362,
+            "y": 263.138,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 351.362,
+            "y": 276.638,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 336.362,
+            "y": 276.638,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-lumber-camp-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-lumber-camp-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 250.5,
+      "plate": {
+        "x": -228.48,
+        "y": 59.519999999999996,
+        "depth": 250.5
+      },
+      "actualPosition": {
+        "x": -228.48,
+        "y": 59.519999999999996
+      },
+      "order": [
+        12,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-lumber-camp-v1",
+      "actualFrameName": "building-lumber-camp-v1",
+      "imageId": "68493275-a7ab-40aa-8028-a20148140a7a",
+      "textureId": "68493275-a7ab-40aa-8028-a20148140a7a@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        776,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 6,
+        "y": 59,
+        "width": 247,
+        "height": 144
+      },
+      "offset": [
+        1.5,
+        -3
+      ],
+      "contentSize": {
+        "width": 67.888128,
+        "height": 67.888128,
+        "anchorX": 0.5,
+        "anchorY": 0.21875
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 322.54556160000004,
+          "y": 232.46544,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 363.2784384,
+          "y": 232.46544,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 363.2784384,
+          "y": 273.1983168,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 322.54556160000004,
+          "y": 273.1983168,
+          "roundTripDrift": 5.684341886080802e-14
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-23",
+      "gridX": 5,
+      "gridY": 3,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 666.816,
+            "y": 267.652,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 714.816,
+            "y": 267.652,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 714.816,
+            "y": 278.652,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 666.816,
+            "y": 278.652,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 668.066,
+            "y": 266.402,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 696.566,
+            "y": 266.402,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 696.566,
+            "y": 279.902,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 668.066,
+            "y": 279.902,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 698.316,
+            "y": 266.402,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 713.316,
+            "y": 266.402,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 713.316,
+            "y": 279.902,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 698.316,
+            "y": 279.902,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 252,
+      "plate": {
+        "x": 351.36,
+        "y": 58.08,
+        "depth": 252
+      },
+      "actualPosition": {
+        "x": 351.36,
+        "y": 58.08
+      },
+      "order": [
+        13,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-31",
+      "gridX": 1,
+      "gridY": 5,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 232.51200000000009,
+            "y": 274.564,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 280.51200000000006,
+            "y": 274.564,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 280.51200000000006,
+            "y": 285.564,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 232.51200000000009,
+            "y": 285.564,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 233.76200000000006,
+            "y": 273.314,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 262.26200000000006,
+            "y": 273.314,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 262.26200000000006,
+            "y": 286.814,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 233.76200000000006,
+            "y": 286.814,
+            "roundTripDrift": 2.842170943040401e-14
+          }
+        ],
+        [
+          {
+            "x": 264.01200000000006,
+            "y": 273.314,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 279.01200000000006,
+            "y": 273.314,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 279.01200000000006,
+            "y": 286.814,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 264.01200000000006,
+            "y": 286.814,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 264,
+      "plate": {
+        "x": -372.47999999999996,
+        "y": 46.559999999999995,
+        "depth": 264
+      },
+      "actualPosition": {
+        "x": -372.47999999999996,
+        "y": 46.559999999999995
+      },
+      "order": [
+        14,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-9",
+      "gridX": 3,
+      "gridY": 1,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 618.432,
+            "y": 274.564,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 666.432,
+            "y": 274.564,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 666.432,
+            "y": 285.564,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 618.432,
+            "y": 285.564,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 619.682,
+            "y": 273.314,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 648.182,
+            "y": 273.314,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 648.182,
+            "y": 286.814,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 619.682,
+            "y": 286.814,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 649.932,
+            "y": 273.314,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 664.932,
+            "y": 273.314,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 664.932,
+            "y": 286.814,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 649.932,
+            "y": 286.814,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 264,
+      "plate": {
+        "x": 270.71999999999997,
+        "y": 46.559999999999995,
+        "depth": 264
+      },
+      "actualPosition": {
+        "x": 270.71999999999997,
+        "y": 46.559999999999995
+      },
+      "order": [
+        15,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-7",
+      "gridX": 1,
+      "gridY": 1,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 283.20000000000005,
+            "y": 276.868,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 331.20000000000005,
+            "y": 276.868,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 331.20000000000005,
+            "y": 287.868,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 283.20000000000005,
+            "y": 287.868,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 284.45000000000005,
+            "y": 275.618,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 312.95000000000005,
+            "y": 275.618,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 312.95000000000005,
+            "y": 289.118,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 284.45000000000005,
+            "y": 289.118,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 314.70000000000005,
+            "y": 275.618,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 329.70000000000005,
+            "y": 275.618,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 329.70000000000005,
+            "y": 289.118,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 314.70000000000005,
+            "y": 289.118,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 268,
+      "plate": {
+        "x": -288,
+        "y": 42.72,
+        "depth": 268
+      },
+      "actualPosition": {
+        "x": -288,
+        "y": 42.72
+      },
+      "order": [
+        16,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-16",
+      "gridX": 4,
+      "gridY": 2,
+      "configId": "archery_range",
+      "id": "bld_d347bd68_archery_range",
+      "name": "箭场",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "箭场"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 686.4879999999999,
+            "y": 237.6166,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 720.4879999999999,
+            "y": 237.6166,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 720.4879999999999,
+            "y": 248.6166,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 686.4879999999999,
+            "y": 248.6166,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 687.2379999999999,
+            "y": 236.3666,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 702.2379999999999,
+            "y": 236.3666,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 702.2379999999999,
+            "y": 249.8666,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 687.2379999999999,
+            "y": 249.8666,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 704.2379999999999,
+            "y": 236.3666,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 719.2379999999999,
+            "y": 236.3666,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 719.2379999999999,
+            "y": 249.8666,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 704.2379999999999,
+            "y": 249.8666,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ]
+      ],
+      "expectedFrame": "building-archery-range-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-archery-range-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 284,
+      "plate": {
+        "x": 372.47999999999996,
+        "y": 27.36,
+        "depth": 284
+      },
+      "actualPosition": {
+        "x": 372.47999999999996,
+        "y": 27.36
+      },
+      "order": [
+        17,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-archery-range-v1",
+      "actualFrameName": "building-archery-range-v1",
+      "imageId": "d4099785-1693-42de-838d-5ba001c9d3ad",
+      "textureId": "d4099785-1693-42de-838d-5ba001c9d3ad@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        1034,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 20,
+        "y": 49,
+        "width": 228,
+        "height": 168
+      },
+      "offset": [
+        6,
+        -5
+      ],
+      "contentSize": {
+        "width": 85.24799999999999,
+        "height": 85.24799999999999,
+        "anchorX": 0.5,
+        "anchorY": 0.16015625
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 677.9136,
+          "y": 240.627,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 729.0623999999999,
+          "y": 240.627,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 729.0623999999999,
+          "y": 291.7758,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 677.9136,
+          "y": 291.7758,
+          "roundTripDrift": 1.1368683772161603e-13
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-30",
+      "gridX": 0,
+      "gridY": 5,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 229.63200000000003,
+            "y": 293.572,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 277.63200000000006,
+            "y": 293.572,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 277.63200000000006,
+            "y": 304.572,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 229.63200000000003,
+            "y": 304.572,
+            "roundTripDrift": 2.842170943040401e-14
+          }
+        ],
+        [
+          {
+            "x": 230.882,
+            "y": 292.322,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 259.38200000000006,
+            "y": 292.322,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 259.38200000000006,
+            "y": 305.822,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 230.882,
+            "y": 305.822,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 261.13200000000006,
+            "y": 292.322,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 276.13200000000006,
+            "y": 292.322,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 276.13200000000006,
+            "y": 305.822,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 261.13200000000006,
+            "y": 305.822,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 297,
+      "plate": {
+        "x": -377.28,
+        "y": 14.879999999999999,
+        "depth": 297
+      },
+      "actualPosition": {
+        "x": -377.28,
+        "y": 14.879999999999999
+      },
+      "order": [
+        18,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-4",
+      "gridX": 4,
+      "gridY": 0,
+      "configId": "quarry",
+      "id": "bld_d347bd68_quarry",
+      "name": "采石场",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "采石场"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 591.98,
+            "y": 313.732,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 632.98,
+            "y": 313.732,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 632.98,
+            "y": 324.732,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 591.98,
+            "y": 324.732,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 592.73,
+            "y": 312.482,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 614.73,
+            "y": 312.482,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 614.73,
+            "y": 325.982,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 592.73,
+            "y": 325.982,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 616.73,
+            "y": 312.482,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 631.73,
+            "y": 312.482,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 631.73,
+            "y": 325.982,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 616.73,
+            "y": 325.982,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": "building-quarry-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-quarry-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 332,
+      "plate": {
+        "x": 220.79999999999998,
+        "y": -18.72,
+        "depth": 332
+      },
+      "actualPosition": {
+        "x": 220.79999999999998,
+        "y": -18.72
+      },
+      "order": [
+        19,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-quarry-v1",
+      "actualFrameName": "building-quarry-v1",
+      "imageId": "c6903609-3107-4835-844a-ed653f484db2",
+      "textureId": "c6903609-3107-4835-844a-ed653f484db2@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        1292,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 8,
+        "y": 68,
+        "width": 241,
+        "height": 156
+      },
+      "offset": [
+        0.5,
+        -18
+      ],
+      "contentSize": {
+        "width": 66.660096,
+        "height": 66.660096,
+        "anchorX": 0.5,
+        "anchorY": 0.1328125
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 592.4819712,
+          "y": 276.54791880000005,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 632.4780288000001,
+          "y": 276.54791880000005,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 632.4780288000001,
+          "y": 316.5439764,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 592.4819712,
+          "y": 316.5439764,
+          "roundTripDrift": 1.1368683772161603e-13
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-14",
+      "gridX": 2,
+      "gridY": 2,
+      "configId": "stable",
+      "id": "bld_d347bd68_stable",
+      "name": "马厩",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "马厩"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 344.584,
+            "y": 313.636,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 378.584,
+            "y": 313.636,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 378.584,
+            "y": 324.636,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 344.584,
+            "y": 324.636,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 345.334,
+            "y": 312.386,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 360.334,
+            "y": 312.386,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 360.334,
+            "y": 325.886,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 345.334,
+            "y": 325.886,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 362.334,
+            "y": 312.386,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 377.334,
+            "y": 312.386,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 377.334,
+            "y": 325.886,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 362.334,
+            "y": 325.886,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-stable-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-stable-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 336,
+      "plate": {
+        "x": -207.35999999999999,
+        "y": -22.56,
+        "depth": 336
+      },
+      "actualPosition": {
+        "x": -207.35999999999999,
+        "y": -22.56
+      },
+      "order": [
+        20,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-stable-v1",
+      "actualFrameName": "building-stable-v1",
+      "imageId": "55f88a4d-3a29-47dc-8fd9-2208a3142486",
+      "textureId": "55f88a4d-3a29-47dc-8fd9-2208a3142486@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        1550,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 18,
+        "y": 39,
+        "width": 230,
+        "height": 172
+      },
+      "offset": [
+        5,
+        3
+      ],
+      "contentSize": {
+        "width": 84.09599999999999,
+        "height": 84.09599999999999,
+        "anchorX": 0.5,
+        "anchorY": 0.1875
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 330.3552,
+          "y": 272.5392,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 380.8128,
+          "y": 272.5392,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 380.8128,
+          "y": 322.9968,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 330.3552,
+          "y": 322.9968,
+          "roundTripDrift": 5.684341886080802e-14
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-19",
+      "gridX": 1,
+      "gridY": 3,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 417.984,
+            "y": 318.772,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 465.984,
+            "y": 318.772,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 465.984,
+            "y": 329.772,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 417.984,
+            "y": 329.772,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 419.234,
+            "y": 317.522,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 447.734,
+            "y": 317.522,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 447.734,
+            "y": 331.022,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 419.234,
+            "y": 331.022,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 449.484,
+            "y": 317.522,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 464.484,
+            "y": 317.522,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 464.484,
+            "y": 331.022,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 449.484,
+            "y": 331.022,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 340.75,
+      "plate": {
+        "x": -63.36,
+        "y": -27.119999999999997,
+        "depth": 340.75
+      },
+      "actualPosition": {
+        "x": -63.36,
+        "y": -27.119999999999997
+      },
+      "order": [
+        21,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-15",
+      "gridX": 3,
+      "gridY": 2,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 368.448,
+            "y": 322.372,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 416.448,
+            "y": 322.372,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 416.448,
+            "y": 333.372,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 368.448,
+            "y": 333.372,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 369.698,
+            "y": 321.122,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 398.198,
+            "y": 321.122,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 398.198,
+            "y": 334.622,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 369.698,
+            "y": 334.622,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 399.948,
+            "y": 321.122,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 414.948,
+            "y": 321.122,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 414.948,
+            "y": 334.622,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 399.948,
+            "y": 334.622,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 347,
+      "plate": {
+        "x": -145.92,
+        "y": -33.12,
+        "depth": 347
+      },
+      "actualPosition": {
+        "x": -145.92,
+        "y": -33.12
+      },
+      "order": [
+        22,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-17",
+      "gridX": 5,
+      "gridY": 2,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 623.04,
+            "y": 324.964,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 671.04,
+            "y": 324.964,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 671.04,
+            "y": 335.964,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 623.04,
+            "y": 335.964,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 624.29,
+            "y": 323.714,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 652.79,
+            "y": 323.714,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 652.79,
+            "y": 337.214,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 624.29,
+            "y": 337.214,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 654.54,
+            "y": 323.714,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 669.54,
+            "y": 323.714,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 669.54,
+            "y": 337.214,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 654.54,
+            "y": 337.214,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 351.5,
+      "plate": {
+        "x": 278.4,
+        "y": -37.44,
+        "depth": 351.5
+      },
+      "actualPosition": {
+        "x": 278.4,
+        "y": -37.44
+      },
+      "order": [
+        23,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-27",
+      "gridX": 3,
+      "gridY": 4,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 671.424,
+            "y": 327.556,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 719.424,
+            "y": 327.556,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 719.424,
+            "y": 338.556,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 671.424,
+            "y": 338.556,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 672.674,
+            "y": 326.306,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 701.174,
+            "y": 326.306,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 701.174,
+            "y": 339.806,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 672.674,
+            "y": 339.806,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 702.924,
+            "y": 326.306,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 717.924,
+            "y": 326.306,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 717.924,
+            "y": 339.806,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 702.924,
+            "y": 339.806,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 356,
+      "plate": {
+        "x": 359.03999999999996,
+        "y": -41.76,
+        "depth": 356
+      },
+      "actualPosition": {
+        "x": 359.03999999999996,
+        "y": -41.76
+      },
+      "order": [
+        24,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-11",
+      "gridX": 5,
+      "gridY": 1,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 571.2,
+            "y": 329.86,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 619.2,
+            "y": 329.86,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 619.2,
+            "y": 340.86,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 571.2,
+            "y": 340.86,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 572.45,
+            "y": 328.61,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 600.95,
+            "y": 328.61,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 600.95,
+            "y": 342.11,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 572.45,
+            "y": 342.11,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 602.7,
+            "y": 328.61,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 617.7,
+            "y": 328.61,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 617.7,
+            "y": 342.11,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 602.7,
+            "y": 342.11,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 360,
+      "plate": {
+        "x": 192,
+        "y": -45.6,
+        "depth": 360
+      },
+      "actualPosition": {
+        "x": 192,
+        "y": -45.6
+      },
+      "order": [
+        25,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-8",
+      "gridX": 2,
+      "gridY": 1,
+      "configId": "iron_mine",
+      "id": "bld_d347bd68_iron_mine",
+      "name": "铁矿场",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "铁矿场"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 264.812,
+            "y": 329.764,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 305.812,
+            "y": 329.764,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 305.812,
+            "y": 340.764,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 264.812,
+            "y": 340.764,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 265.562,
+            "y": 328.514,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 287.562,
+            "y": 328.514,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 287.562,
+            "y": 342.014,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 265.562,
+            "y": 342.014,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 289.562,
+            "y": 328.514,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 304.562,
+            "y": 328.514,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 304.562,
+            "y": 342.014,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 289.562,
+            "y": 342.014,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": "building-iron-mine-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-iron-mine-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 364,
+      "plate": {
+        "x": -324.47999999999996,
+        "y": -49.44,
+        "depth": 364
+      },
+      "actualPosition": {
+        "x": -324.47999999999996,
+        "y": -49.44
+      },
+      "order": [
+        26,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-iron-mine-v1",
+      "actualFrameName": "building-iron-mine-v1",
+      "imageId": "10db24c7-b7fa-4826-8859-f5d7be259fe0",
+      "textureId": "10db24c7-b7fa-4826-8859-f5d7be259fe0@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        2,
+        774
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 9,
+        "y": 44,
+        "width": 242,
+        "height": 178
+      },
+      "offset": [
+        2,
+        -5
+      ],
+      "contentSize": {
+        "width": 60.800000000000004,
+        "height": 60.800000000000004,
+        "anchorX": 0.5,
+        "anchorY": 0.14453125
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 267.072,
+          "y": 298.4565,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 303.552,
+          "y": 298.4565,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 303.552,
+          "y": 334.93649999999997,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 267.072,
+          "y": 334.93649999999997,
+          "roundTripDrift": 0
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-22",
+      "gridX": 4,
+      "gridY": 3,
+      "configId": "hospital",
+      "id": "bld_d347bd68_hospital",
+      "name": "医院",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "医院"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 544.792,
+            "y": 336.772,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 578.792,
+            "y": 336.772,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 578.792,
+            "y": 347.772,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 544.792,
+            "y": 347.772,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 545.542,
+            "y": 335.522,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 560.542,
+            "y": 335.522,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 560.542,
+            "y": 349.02199999999993,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 545.542,
+            "y": 349.02199999999993,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 562.542,
+            "y": 335.522,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 577.542,
+            "y": 335.522,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 577.542,
+            "y": 349.02199999999993,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 562.542,
+            "y": 349.02199999999993,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": "building-hospital-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-hospital-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 372,
+      "plate": {
+        "x": 136.32,
+        "y": -57.12,
+        "depth": 372
+      },
+      "actualPosition": {
+        "x": 136.32,
+        "y": -57.12
+      },
+      "order": [
+        27,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-hospital-v1",
+      "actualFrameName": "building-hospital-v1",
+      "imageId": "2c37d0d1-f491-4418-a804-3834f55ebc5a",
+      "textureId": "2c37d0d1-f491-4418-a804-3834f55ebc5a@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        518,
+        774
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 32,
+        "y": 25,
+        "width": 209,
+        "height": 178
+      },
+      "offset": [
+        8.5,
+        14
+      ],
+      "contentSize": {
+        "width": 70.067712,
+        "height": 70.067712,
+        "anchorX": 0.5,
+        "anchorY": 0.21484375
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 540.7716864,
+          "y": 301.2635388,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 582.8123136,
+          "y": 301.2635388,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 582.8123136,
+          "y": 343.304166,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 540.7716864,
+          "y": 343.304166,
+          "roundTripDrift": 0
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-13",
+      "gridX": 1,
+      "gridY": 2,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 227.328,
+            "y": 341.38,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 275.328,
+            "y": 341.38,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 275.328,
+            "y": 352.38,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 227.328,
+            "y": 352.38,
+            "roundTripDrift": 2.842170943040401e-14
+          }
+        ],
+        [
+          {
+            "x": 228.578,
+            "y": 340.13,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 257.078,
+            "y": 340.13,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 257.078,
+            "y": 353.63,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 228.578,
+            "y": 353.63,
+            "roundTripDrift": 2.842170943040401e-14
+          }
+        ],
+        [
+          {
+            "x": 258.828,
+            "y": 340.13,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 273.828,
+            "y": 340.13,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 273.828,
+            "y": 353.63,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 258.828,
+            "y": 353.63,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 380,
+      "plate": {
+        "x": -381.12,
+        "y": -64.8,
+        "depth": 380
+      },
+      "actualPosition": {
+        "x": -381.12,
+        "y": -64.8
+      },
+      "order": [
+        28,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-20",
+      "gridX": 2,
+      "gridY": 3,
+      "configId": "drill_ground",
+      "id": "bld_d347bd68_drill_ground",
+      "name": "校场",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "校场"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 643.864,
+            "y": 341.38,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 677.864,
+            "y": 341.38,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 677.864,
+            "y": 352.38,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 643.864,
+            "y": 352.38,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 644.614,
+            "y": 340.13,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 659.614,
+            "y": 340.13,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 659.614,
+            "y": 353.63,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 644.614,
+            "y": 353.63,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 661.614,
+            "y": 340.13,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 676.614,
+            "y": 340.13,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 676.614,
+            "y": 353.63,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 661.614,
+            "y": 353.63,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ]
+      ],
+      "expectedFrame": "building-drill-ground-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-drill-ground-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 380,
+      "plate": {
+        "x": 301.44,
+        "y": -64.8,
+        "depth": 380
+      },
+      "actualPosition": {
+        "x": 301.44,
+        "y": -64.8
+      },
+      "order": [
+        29,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-drill-ground-v1",
+      "actualFrameName": "building-drill-ground-v1",
+      "imageId": "0409fa80-b5e4-4801-b4f6-5e707799519b",
+      "textureId": "0409fa80-b5e4-4801-b4f6-5e707799519b@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        776,
+        774
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 21,
+        "y": 41,
+        "width": 218,
+        "height": 168
+      },
+      "offset": [
+        2,
+        3
+      ],
+      "contentSize": {
+        "width": 78.4896,
+        "height": 78.4896,
+        "anchorX": 0.5,
+        "anchorY": 0.19140625
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 637.31712,
+          "y": 300.80028,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 684.41088,
+          "y": 300.80028,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 684.41088,
+          "y": 347.89404,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 637.31712,
+          "y": 347.89404,
+          "roundTripDrift": 1.1368683772161603e-13
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-28",
+      "gridX": 4,
+      "gridY": 4,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 678.336,
+            "y": 343.684,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 726.336,
+            "y": 343.684,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 726.336,
+            "y": 354.684,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 678.336,
+            "y": 354.684,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 679.586,
+            "y": 342.434,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 708.086,
+            "y": 342.434,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 708.086,
+            "y": 355.934,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 679.586,
+            "y": 355.934,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 709.836,
+            "y": 342.434,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 724.836,
+            "y": 342.434,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 724.836,
+            "y": 355.934,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 709.836,
+            "y": 355.934,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 384,
+      "plate": {
+        "x": 370.56,
+        "y": -68.64,
+        "depth": 384
+      },
+      "actualPosition": {
+        "x": 370.56,
+        "y": -68.64
+      },
+      "order": [
+        30,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-34",
+      "gridX": 4,
+      "gridY": 5,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 588.48,
+            "y": 345.98799999999994,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 636.48,
+            "y": 345.98799999999994,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 636.48,
+            "y": 356.988,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 588.48,
+            "y": 356.988,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 589.73,
+            "y": 344.738,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 618.23,
+            "y": 344.738,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 618.23,
+            "y": 358.238,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 589.73,
+            "y": 358.238,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 619.98,
+            "y": 344.738,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 634.98,
+            "y": 344.738,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 634.98,
+            "y": 358.238,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 619.98,
+            "y": 358.238,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 388,
+      "plate": {
+        "x": 220.79999999999998,
+        "y": -72.48,
+        "depth": 388
+      },
+      "actualPosition": {
+        "x": 220.79999999999998,
+        "y": -72.48
+      },
+      "order": [
+        31,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-25",
+      "gridX": 1,
+      "gridY": 4,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 280.32,
+            "y": 348.29200000000003,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 328.32,
+            "y": 348.29200000000003,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 328.32,
+            "y": 359.29200000000003,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 280.32,
+            "y": 359.29200000000003,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 281.56999999999994,
+            "y": 347.04200000000003,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 310.07,
+            "y": 347.04200000000003,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 310.07,
+            "y": 360.54200000000003,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 281.56999999999994,
+            "y": 360.54200000000003,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 311.82,
+            "y": 347.04200000000003,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 326.82,
+            "y": 347.04200000000003,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 326.82,
+            "y": 360.54200000000003,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 311.82,
+            "y": 360.54200000000003,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 392,
+      "plate": {
+        "x": -292.8,
+        "y": -76.32,
+        "depth": 392
+      },
+      "actualPosition": {
+        "x": -292.8,
+        "y": -76.32
+      },
+      "order": [
+        32,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-32",
+      "gridX": 2,
+      "gridY": 5,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 290.11199999999997,
+            "y": 364.41999999999996,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 338.11199999999997,
+            "y": 364.41999999999996,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 338.11199999999997,
+            "y": 375.42,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 290.11199999999997,
+            "y": 375.42,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 291.36199999999997,
+            "y": 363.17,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 319.86199999999997,
+            "y": 363.17,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 319.86199999999997,
+            "y": 376.67,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 291.36199999999997,
+            "y": 376.67,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 321.61199999999997,
+            "y": 363.17,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 336.61199999999997,
+            "y": 363.17,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 336.61199999999997,
+            "y": 376.67,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 321.61199999999997,
+            "y": 376.67,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 420,
+      "plate": {
+        "x": -276.48,
+        "y": -103.2,
+        "depth": 420
+      },
+      "actualPosition": {
+        "x": -276.48,
+        "y": -103.2
+      },
+      "order": [
+        33,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-18",
+      "gridX": 0,
+      "gridY": 3,
+      "configId": "siege_workshop",
+      "id": "bld_d347bd68_siege_workshop",
+      "name": "攻城工坊",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "攻城工坊"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 324.672,
+            "y": 366.72399999999993,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 372.672,
+            "y": 366.72399999999993,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 372.672,
+            "y": 377.724,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 324.672,
+            "y": 377.724,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 325.422,
+            "y": 365.474,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 354.422,
+            "y": 365.474,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 354.422,
+            "y": 378.974,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 325.422,
+            "y": 378.974,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 356.422,
+            "y": 365.474,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 371.422,
+            "y": 365.474,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 371.422,
+            "y": 378.974,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 356.422,
+            "y": 378.974,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": "building-siege-workshop-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-siege-workshop-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 424,
+      "plate": {
+        "x": -218.88,
+        "y": -107.03999999999999,
+        "depth": 424
+      },
+      "actualPosition": {
+        "x": -218.88,
+        "y": -107.03999999999999
+      },
+      "order": [
+        34,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-siege-workshop-v1",
+      "actualFrameName": "building-siege-workshop-v1",
+      "imageId": "beae7eca-9255-4371-bef7-0cb8648b2e52",
+      "textureId": "beae7eca-9255-4371-bef7-0cb8648b2e52@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        1034,
+        774
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 10,
+        "y": 38,
+        "width": 241,
+        "height": 185
+      },
+      "offset": [
+        2.5,
+        -2.5
+      ],
+      "contentSize": {
+        "width": 72.228096,
+        "height": 72.228096,
+        "anchorX": 0.5,
+        "anchorY": 0.140625
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 327.0035712,
+          "y": 326.981388,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 370.34042880000004,
+          "y": 326.981388,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 370.34042880000004,
+          "y": 370.31824559999995,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 327.0035712,
+          "y": 370.31824559999995,
+          "roundTripDrift": 2.842170943040401e-14
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-29",
+      "gridX": 5,
+      "gridY": 4,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 537.792,
+            "y": 396.676,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 585.792,
+            "y": 396.676,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 585.792,
+            "y": 407.67599999999993,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 537.792,
+            "y": 407.67599999999993,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 539.042,
+            "y": 395.426,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 567.542,
+            "y": 395.426,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 567.542,
+            "y": 408.926,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 539.042,
+            "y": 408.926,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 569.292,
+            "y": 395.426,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 584.292,
+            "y": 395.426,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 584.292,
+            "y": 408.926,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 569.292,
+            "y": 408.926,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 476,
+      "plate": {
+        "x": 136.32,
+        "y": -156.96,
+        "depth": 476
+      },
+      "actualPosition": {
+        "x": 136.32,
+        "y": -156.96
+      },
+      "order": [
+        35,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-5",
+      "gridX": 5,
+      "gridY": 0,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 571.2,
+            "y": 404.74,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 619.2,
+            "y": 404.74,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 619.2,
+            "y": 415.74,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 571.2,
+            "y": 415.74,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 572.45,
+            "y": 403.49,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 600.95,
+            "y": 403.49,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 600.95,
+            "y": 416.99,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 572.45,
+            "y": 416.99,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 602.7,
+            "y": 403.49,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 617.7,
+            "y": 403.49,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 617.7,
+            "y": 416.99,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 602.7,
+            "y": 416.99,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 490,
+      "plate": {
+        "x": 192,
+        "y": -170.4,
+        "depth": 490
+      },
+      "actualPosition": {
+        "x": 192,
+        "y": -170.4
+      },
+      "order": [
+        36,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-0",
+      "gridX": 0,
+      "gridY": 0,
+      "configId": "wall",
+      "id": "bld_d347bd68_wall",
+      "name": "城墙",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "城墙"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 369.496,
+            "y": 422.308,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 403.496,
+            "y": 422.308,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 403.496,
+            "y": 433.308,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 369.496,
+            "y": 433.308,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 370.246,
+            "y": 421.058,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 385.246,
+            "y": 421.058,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 385.246,
+            "y": 434.558,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 370.246,
+            "y": 434.558,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 387.246,
+            "y": 421.058,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 402.246,
+            "y": 421.058,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 402.246,
+            "y": 434.558,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 387.246,
+            "y": 434.558,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": "building-wall-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-wall-v1.png",
+      "iconActive": false,
+      "hasGate": true,
+      "depth": 495.5,
+      "plate": {
+        "x": -171.84,
+        "y": -175.68,
+        "depth": 495.5
+      },
+      "actualPosition": {
+        "x": -171.84,
+        "y": -175.68
+      },
+      "order": [
+        37,
+        1
+      ],
+      "drawable": true,
+      "frameName": "building-wall-v1",
+      "parts": [
+        {
+          "name": "GateTowerWest",
+          "drawable": true,
+          "actualFrameName": "",
+          "imageId": "b3f72eb4-62dc-4e2f-98ce-598375bb4e86",
+          "textureId": "b3f72eb4-62dc-4e2f-98ce-598375bb4e86@6c48a",
+          "textureSize": {
+            "width": 256,
+            "height": 256
+          },
+          "packed": false,
+          "atlasOffset": [
+            0,
+            0
+          ],
+          "drawSize": [
+            256,
+            256
+          ],
+          "trim": true,
+          "spriteType": 0,
+          "spriteAlpha": 255,
+          "rotated": false,
+          "originalSize": {
+            "width": 84,
+            "height": 149
+          },
+          "frameRect": {
+            "x": 20,
+            "y": 37,
+            "width": 84,
+            "height": 149
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "contentSize": {
+            "width": 21.7728,
+            "height": 38.6208,
+            "anchorX": 0.5,
+            "anchorY": 0.5
+          },
+          "local": [
+            -61.766400000000004,
+            21.729600000000005
+          ],
+          "screenCorners": [
+            {
+              "x": 333.30432,
+              "y": 380.784,
+              "roundTripDrift": 5.684341886080802e-14
+            },
+            {
+              "x": 346.368,
+              "y": 380.784,
+              "roundTripDrift": 5.684341886080802e-14
+            },
+            {
+              "x": 346.368,
+              "y": 403.95648000000006,
+              "roundTripDrift": 5.684341886080802e-14
+            },
+            {
+              "x": 333.30432,
+              "y": 403.95648000000006,
+              "roundTripDrift": 5.684341886080802e-14
+            }
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "order": [
+            37,
+            1
+          ]
+        },
+        {
+          "name": "GateTowerEast",
+          "drawable": true,
+          "actualFrameName": "",
+          "imageId": "b3f72eb4-62dc-4e2f-98ce-598375bb4e86",
+          "textureId": "b3f72eb4-62dc-4e2f-98ce-598375bb4e86@6c48a",
+          "textureSize": {
+            "width": 256,
+            "height": 256
+          },
+          "packed": false,
+          "atlasOffset": [
+            0,
+            0
+          ],
+          "drawSize": [
+            256,
+            256
+          ],
+          "trim": true,
+          "spriteType": 0,
+          "spriteAlpha": 255,
+          "rotated": false,
+          "originalSize": {
+            "width": 112,
+            "height": 161
+          },
+          "frameRect": {
+            "x": 138,
+            "y": 55,
+            "width": 112,
+            "height": 161
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "contentSize": {
+            "width": 26.88,
+            "height": 38.64,
+            "anchorX": 0.5,
+            "anchorY": 0.5
+          },
+          "local": [
+            64.32000000000001,
+            -18.599999999999994
+          ],
+          "screenCorners": [
+            {
+              "x": 407.4239999999999,
+              "y": 404.976,
+              "roundTripDrift": 0
+            },
+            {
+              "x": 423.552,
+              "y": 404.976,
+              "roundTripDrift": 5.684341886080802e-14
+            },
+            {
+              "x": 423.552,
+              "y": 428.15999999999997,
+              "roundTripDrift": 5.684341886080802e-14
+            },
+            {
+              "x": 407.4239999999999,
+              "y": 428.15999999999997,
+              "roundTripDrift": 2.842170943040401e-14
+            }
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "order": [
+            37,
+            2
+          ]
+        }
+      ],
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      }
+    },
+    {
+      "tile": "Grid-35",
+      "gridX": 5,
+      "gridY": 5,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 617.28,
+            "y": 410.5,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 665.28,
+            "y": 410.5,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 665.28,
+            "y": 421.5,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 617.28,
+            "y": 421.5,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 618.53,
+            "y": 409.25,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 647.03,
+            "y": 409.25,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 647.03,
+            "y": 422.75,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 618.53,
+            "y": 422.75,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 648.78,
+            "y": 409.25,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 663.78,
+            "y": 409.25,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 663.78,
+            "y": 422.75,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 648.78,
+            "y": 422.75,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 500,
+      "plate": {
+        "x": 268.8,
+        "y": -180,
+        "depth": 500
+      },
+      "actualPosition": {
+        "x": 268.8,
+        "y": -180
+      },
+      "order": [
+        38,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-3",
+      "gridX": 3,
+      "gridY": 0,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 650.688,
+            "y": 411.652,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 698.688,
+            "y": 411.652,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 698.688,
+            "y": 422.652,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 650.688,
+            "y": 422.652,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 651.938,
+            "y": 410.402,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 680.438,
+            "y": 410.402,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 680.438,
+            "y": 423.902,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 651.938,
+            "y": 423.902,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 682.188,
+            "y": 410.402,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 697.188,
+            "y": 410.402,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 697.188,
+            "y": 423.902,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 682.188,
+            "y": 423.902,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 502,
+      "plate": {
+        "x": 324.47999999999996,
+        "y": -181.92,
+        "depth": 502
+      },
+      "actualPosition": {
+        "x": 324.47999999999996,
+        "y": -181.92
+      },
+      "order": [
+        39,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-33",
+      "gridX": 3,
+      "gridY": 5,
+      "configId": null,
+      "id": null,
+      "name": "",
+      "level": "",
+      "texts": [],
+      "labelActive": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "labelsVisible": false,
+      "labelCorners": [
+        [
+          {
+            "x": 461.76,
+            "y": 416.26,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 509.76000000000005,
+            "y": 416.26,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 509.76000000000005,
+            "y": 427.26,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 461.76,
+            "y": 427.26,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 463.01,
+            "y": 415.01,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 491.51,
+            "y": 415.01,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 491.51,
+            "y": 428.51,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 463.01,
+            "y": 428.51,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 493.26,
+            "y": 415.01,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 508.26,
+            "y": 415.01,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 508.26,
+            "y": 428.51,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 493.26,
+            "y": 428.51,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": null,
+      "pngPath": null,
+      "iconActive": false,
+      "hasGate": false,
+      "depth": 510,
+      "plate": {
+        "x": 9.6,
+        "y": -189.6,
+        "depth": 510
+      },
+      "actualPosition": {
+        "x": 9.6,
+        "y": -189.6
+      },
+      "order": [
+        40,
+        0
+      ],
+      "drawable": false,
+      "frameName": null
+    },
+    {
+      "tile": "Grid-26",
+      "gridX": 2,
+      "gridY": 4,
+      "configId": "embassy",
+      "id": "bld_d347bd68_embassy",
+      "name": "使馆",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "使馆"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 528.664,
+            "y": 417.412,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 562.664,
+            "y": 417.412,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 562.664,
+            "y": 428.41200000000003,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 528.664,
+            "y": 428.41200000000003,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 529.414,
+            "y": 416.162,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 544.414,
+            "y": 416.162,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 544.414,
+            "y": 429.662,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 529.414,
+            "y": 429.662,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 546.414,
+            "y": 416.162,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 561.414,
+            "y": 416.162,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 561.414,
+            "y": 429.662,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 546.414,
+            "y": 429.662,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": "building-embassy-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-embassy-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 512,
+      "plate": {
+        "x": 109.44,
+        "y": -191.51999999999998,
+        "depth": 512
+      },
+      "actualPosition": {
+        "x": 109.44,
+        "y": -191.51999999999998
+      },
+      "order": [
+        41,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-embassy-v1",
+      "actualFrameName": "building-embassy-v1",
+      "imageId": "7b4aeb1a-c58d-4b5f-ad7c-572d64398a29",
+      "textureId": "7b4aeb1a-c58d-4b5f-ad7c-572d64398a29@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        1292,
+        774
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 13,
+        "y": 24,
+        "width": 239,
+        "height": 201
+      },
+      "offset": [
+        4.5,
+        3.5
+      ],
+      "contentSize": {
+        "width": 77.952,
+        "height": 77.952,
+        "anchorX": 0.5,
+        "anchorY": 0.1328125
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 522.2784,
+          "y": 374.35259999999994,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 569.0495999999999,
+          "y": 374.35259999999994,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 569.0495999999999,
+          "y": 421.12379999999996,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 522.2784,
+          "y": 421.12379999999996,
+          "roundTripDrift": 1.1368683772161603e-13
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    }
+  ],
+  "geometryErrors": [],
+  "artSource": "chunks:///_virtual/ArtFamilies.ts",
+  "zoom": 0.6,
+  "zoomY": 0.6,
+  "viewAdjusted": true,
+  "referenceStage": true,
+  "stagePosition": [
+    0,
+    0
+  ],
+  "terrain": [
+    960,
+    639.9999999999999
+  ],
+  "sceneScale": 0.96,
+  "content": {
+    "width": 960,
+    "height": 600
+  },
+  "canvas": {
+    "left": 0,
+    "top": 0,
+    "width": 960,
+    "height": 600
+  },
+  "phase": "negative-academy",
+  "layout": "north",
+  "backend": "http://127.0.0.1:2809",
+  "deviceId": "layout-4d1bae71-2ea5-4ae2-85a3-27a0c223165f",
+  "built": [
+    {
+      "id": "bld_main_city",
+      "configId": "main_city",
+      "name": "主城",
+      "level": 8,
+      "gridX": 3,
+      "gridY": 3,
+      "status": "IDLE",
+      "finishAt": null,
+      "remainingSeconds": 0,
+      "progress": 10000,
+      "startedAt": 0,
+      "totalSeconds": 0,
+      "helpCount": 0
+    },
+    {
+      "id": "bld_d347bd68_wall",
+      "configId": "wall",
+      "name": "城墙",
+      "level": 1,
+      "gridX": 0,
+      "gridY": 0,
+      "status": "IDLE",
+      "finishAt": null,
+      "remainingSeconds": 0,
+      "progress": 10000,
+      "startedAt": 0,
+      "totalSeconds": 0,
+      "helpCount": 0
+    },
+    {
+      "id": "bld_d347bd68_lumber_camp",
+      "configId": "lumber_camp",
+      "name": "伐木场",
+      "level": 1,
+      "gridX": 2,
+      "gridY": 0,
+      "status": "IDLE",
+      "finishAt": null,
+      "remainingSeconds": 0,
+      "progress": 10000,
+      "startedAt": 0,
+      "totalSeconds": 0,
+      "helpCount": 0
+    },
+    {
+      "id": "bld_d347bd68_quarry",
+      "configId": "quarry",
+      "name": "采石场",
+      "level": 1,
+      "gridX": 4,
+      "gridY": 0,
+      "status": "IDLE",
+      "finishAt": null,
+      "remainingSeconds": 0,
+      "progress": 10000,
+      "startedAt": 0,
+      "totalSeconds": 0,
+      "helpCount": 0
+    },
+    {
+      "id": "bld_d347bd68_farm",
+      "configId": "farm",
+      "name": "农田",
+      "level": 1,
+      "gridX": 0,
+      "gridY": 1,
+      "status": "IDLE",
+      "finishAt": null,
+      "remainingSeconds": 0,
+      "progress": 10000,
+      "startedAt": 0,
+      "totalSeconds": 0,
+      "helpCount": 0
+    },
+    {
+      "id": "bld_d347bd68_iron_mine",
+      "configId": "iron_mine",
+      "name": "铁矿场",
+      "level": 1,
+      "gridX": 2,
+      "gridY": 1,
+      "status": "IDLE",
+      "finishAt": null,
+      "remainingSeconds": 0,
+      "progress": 10000,
+      "startedAt": 0,
+      "totalSeconds": 0,
+      "helpCount": 0
+    },
+    {
+      "id": "bld_d347bd68_warehouse",
+      "configId": "warehouse",
+      "name": "仓库",
+      "level": 1,
+      "gridX": 4,
+      "gridY": 1,
+      "status": "IDLE",
+      "finishAt": null,
+      "remainingSeconds": 0,
+      "progress": 10000,
+      "startedAt": 0,
+      "totalSeconds": 0,
+      "helpCount": 0
+    },
+    {
+      "id": "bld_d347bd68_barracks",
+      "configId": "barracks",
+      "name": "兵营",
+      "level": 1,
+      "gridX": 0,
+      "gridY": 2,
+      "status": "IDLE",
+      "finishAt": null,
+      "remainingSeconds": 0,
+      "progress": 10000,
+      "startedAt": 0,
+      "totalSeconds": 0,
+      "helpCount": 0
+    },
+    {
+      "id": "bld_d347bd68_stable",
+      "configId": "stable",
+      "name": "马厩",
+      "level": 1,
+      "gridX": 2,
+      "gridY": 2,
+      "status": "IDLE",
+      "finishAt": null,
+      "remainingSeconds": 0,
+      "progress": 10000,
+      "startedAt": 0,
+      "totalSeconds": 0,
+      "helpCount": 0
+    },
+    {
+      "id": "bld_d347bd68_archery_range",
+      "configId": "archery_range",
+      "name": "箭场",
+      "level": 1,
+      "gridX": 4,
+      "gridY": 2,
+      "status": "IDLE",
+      "finishAt": null,
+      "remainingSeconds": 0,
+      "progress": 10000,
+      "startedAt": 0,
+      "totalSeconds": 0,
+      "helpCount": 0
+    },
+    {
+      "id": "bld_d347bd68_siege_workshop",
+      "configId": "siege_workshop",
+      "name": "攻城工坊",
+      "level": 1,
+      "gridX": 0,
+      "gridY": 3,
+      "status": "IDLE",
+      "finishAt": null,
+      "remainingSeconds": 0,
+      "progress": 10000,
+      "startedAt": 0,
+      "totalSeconds": 0,
+      "helpCount": 0
+    },
+    {
+      "id": "bld_d347bd68_drill_ground",
+      "configId": "drill_ground",
+      "name": "校场",
+      "level": 1,
+      "gridX": 2,
+      "gridY": 3,
+      "status": "IDLE",
+      "finishAt": null,
+      "remainingSeconds": 0,
+      "progress": 10000,
+      "startedAt": 0,
+      "totalSeconds": 0,
+      "helpCount": 0
+    },
+    {
+      "id": "bld_d347bd68_hospital",
+      "configId": "hospital",
+      "name": "医院",
+      "level": 1,
+      "gridX": 4,
+      "gridY": 3,
+      "status": "IDLE",
+      "finishAt": null,
+      "remainingSeconds": 0,
+      "progress": 10000,
+      "startedAt": 0,
+      "totalSeconds": 0,
+      "helpCount": 0
+    },
+    {
+      "id": "bld_d347bd68_academy",
+      "configId": "academy",
+      "name": "学院",
+      "level": 1,
+      "gridX": 0,
+      "gridY": 4,
+      "status": "IDLE",
+      "finishAt": null,
+      "remainingSeconds": 0,
+      "progress": 10000,
+      "startedAt": 0,
+      "totalSeconds": 0,
+      "helpCount": 0
+    },
+    {
+      "id": "bld_d347bd68_embassy",
+      "configId": "embassy",
+      "name": "使馆",
+      "level": 1,
+      "gridX": 2,
+      "gridY": 4,
+      "status": "IDLE",
+      "finishAt": null,
+      "remainingSeconds": 0,
+      "progress": 10000,
+      "startedAt": 0,
+      "totalSeconds": 0,
+      "helpCount": 0
+    }
+  ],
+  "buildings": [
+    {
+      "tile": "Grid-24",
+      "gridX": 0,
+      "gridY": 4,
+      "configId": "academy",
+      "id": "bld_d347bd68_academy",
+      "name": "学院",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "学院"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 438.952,
+            "y": 333.21999999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 472.952,
+            "y": 333.21999999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 472.952,
+            "y": 344.21999999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 438.952,
+            "y": 344.21999999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 439.702,
+            "y": 331.96999999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 454.702,
+            "y": 331.96999999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 454.702,
+            "y": 345.4699999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 439.702,
+            "y": 345.4699999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 456.702,
+            "y": 331.96999999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 471.702,
+            "y": 331.96999999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 471.702,
+            "y": 345.4699999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 456.702,
+            "y": 345.4699999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-academy-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-academy-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 370,
+      "plate": {
+        "x": -46.08,
+        "y": -55.199999999999996,
+        "depth": 370
+      },
+      "actualPosition": {
+        "x": 19.2,
+        "y": 114.72
+      },
+      "order": [
+        7,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-academy-v1",
+      "actualFrameName": "building-academy-v1",
+      "imageId": "affb02a0-dbb5-4ee4-ad4f-439c1c023e56",
+      "textureId": "affb02a0-dbb5-4ee4-ad4f-439c1c023e56@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        260,
+        774
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 14,
+        "y": 11,
+        "width": 237,
+        "height": 227
+      },
+      "offset": [
+        4.5,
+        3.5
+      ],
+      "contentSize": {
+        "width": 79.8,
+        "height": 79.8,
+        "anchorX": 0.5,
+        "anchorY": 0.08203125
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 467.5799999999999,
+          "y": 187.21565625,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 515.46,
+          "y": 187.21565625,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 515.46,
+          "y": 235.09565625,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 467.5799999999999,
+          "y": 235.09565625,
+          "roundTripDrift": 0
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-21",
+      "gridX": 3,
+      "gridY": 3,
+      "configId": "main_city",
+      "id": "bld_main_city",
+      "name": "主城",
+      "level": "8级",
+      "texts": [
+        "8级",
+        "主城"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 449.52,
+            "y": 233.66799999999995,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 497.52,
+            "y": 233.66799999999995,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 497.52,
+            "y": 244.668,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 449.52,
+            "y": 244.668,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 450.27,
+            "y": 232.41799999999995,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 479.27,
+            "y": 232.41799999999995,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 479.27,
+            "y": 245.918,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 450.27,
+            "y": 245.918,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 481.27,
+            "y": 232.41799999999995,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 496.27,
+            "y": 232.41799999999995,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 496.27,
+            "y": 245.918,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 481.27,
+            "y": 245.918,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-main-city-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-main-city-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 193,
+      "plate": {
+        "x": 19.2,
+        "y": 114.72,
+        "depth": 193
+      },
+      "actualPosition": {
+        "x": 19.2,
+        "y": 114.72
+      },
+      "order": [
+        8,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-main-city-v1",
+      "actualFrameName": "building-main-city-v1",
+      "imageId": "8045c171-eb5d-428e-9eb7-38c7871e8af7",
+      "textureId": "8045c171-eb5d-428e-9eb7-38c7871e8af7@6c48a",
+      "textureSize": {
+        "width": 512,
+        "height": 512
+      },
+      "packed": true,
+      "atlasOffset": [
+        1290,
+        2
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 512,
+        "height": 512
+      },
+      "frameRect": {
+        "x": 23,
+        "y": 3,
+        "width": 480,
+        "height": 489
+      },
+      "offset": [
+        7,
+        8.5
+      ],
+      "contentSize": {
+        "width": 171.55126337404084,
+        "height": 171.55126337404084,
+        "anchorX": 0.5,
+        "anchorY": 0.048828125
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 542.9853790122122,
+          "y": 133.26315789473682,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 440.05462098778776,
+          "y": 133.26315789473682,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 440.05462098778776,
+          "y": 236.19391591916138,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 542.9853790122122,
+          "y": 236.19391591916138,
+          "roundTripDrift": 0
+        }
+      ],
+      "scale": [
+        -1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-12",
+      "gridX": 0,
+      "gridY": 2,
+      "configId": "barracks",
+      "id": "bld_d347bd68_barracks",
+      "name": "兵营",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "兵营"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 391.672,
+            "y": 253.73200000000003,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 425.672,
+            "y": 253.73200000000003,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 425.672,
+            "y": 264.732,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 391.672,
+            "y": 264.732,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 392.422,
+            "y": 252.48199999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 407.422,
+            "y": 252.48199999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 407.422,
+            "y": 265.982,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 392.422,
+            "y": 265.982,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 409.422,
+            "y": 252.48199999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 424.422,
+            "y": 252.48199999999997,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 424.422,
+            "y": 265.982,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 409.422,
+            "y": 265.982,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-barracks-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-barracks-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 232,
+      "plate": {
+        "x": -122.88,
+        "y": 77.28,
+        "depth": 232
+      },
+      "actualPosition": {
+        "x": -122.88,
+        "y": 77.28
+      },
+      "order": [
+        9,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-barracks-v1",
+      "actualFrameName": "building-barracks-v1",
+      "imageId": "5f76e613-f1e9-420b-b7ca-574622c2c88c",
+      "textureId": "5f76e613-f1e9-420b-b7ca-574622c2c88c@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        2,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 17,
+        "y": 41,
+        "width": 220,
+        "height": 173
+      },
+      "offset": [
+        -1,
+        0.5
+      ],
+      "contentSize": {
+        "width": 70.0416,
+        "height": 70.0416,
+        "anchorX": 0.5,
+        "anchorY": 0.171875
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 385.25952,
+          "y": 218.83007999999995,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 427.28448,
+          "y": 218.83007999999995,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 427.28448,
+          "y": 260.85504,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 385.25952,
+          "y": 260.85504,
+          "roundTripDrift": 5.684341886080802e-14
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-10",
+      "gridX": 4,
+      "gridY": 1,
+      "configId": "warehouse",
+      "id": "bld_d347bd68_warehouse",
+      "name": "仓库",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "仓库"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 638.104,
+            "y": 257.85999999999996,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 672.104,
+            "y": 257.85999999999996,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 672.104,
+            "y": 268.86,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 638.104,
+            "y": 268.86,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 638.854,
+            "y": 256.60999999999996,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 653.854,
+            "y": 256.60999999999996,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 653.854,
+            "y": 270.11,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 638.854,
+            "y": 270.11,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 655.854,
+            "y": 256.60999999999996,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 670.854,
+            "y": 256.60999999999996,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 670.854,
+            "y": 270.11,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 655.854,
+            "y": 270.11,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ]
+      ],
+      "expectedFrame": "building-warehouse-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-warehouse-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 235,
+      "plate": {
+        "x": 291.84,
+        "y": 74.39999999999999,
+        "depth": 235
+      },
+      "actualPosition": {
+        "x": 291.84,
+        "y": 74.39999999999999
+      },
+      "order": [
+        10,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-warehouse-v1",
+      "actualFrameName": "building-warehouse-v1",
+      "imageId": "226868bb-3294-48e7-86df-ba4578c455bc",
+      "textureId": "226868bb-3294-48e7-86df-ba4578c455bc@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        260,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 18,
+        "y": 38,
+        "width": 236,
+        "height": 179
+      },
+      "offset": [
+        8,
+        0.5
+      ],
+      "contentSize": {
+        "width": 75.36844799999999,
+        "height": 75.36844799999999,
+        "anchorX": 0.5,
+        "anchorY": 0.1640625
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 632.4934656,
+          "y": 217.55801280000003,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 677.7145344,
+          "y": 217.55801280000003,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 677.7145344,
+          "y": 262.7790816,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 632.4934656,
+          "y": 262.7790816,
+          "roundTripDrift": 0
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-6",
+      "gridX": 0,
+      "gridY": 1,
+      "configId": "farm",
+      "id": "bld_d347bd68_farm",
+      "name": "农田",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "农田"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 241.816,
+            "y": 258.436,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 275.81600000000003,
+            "y": 258.436,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 275.81600000000003,
+            "y": 269.4359999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 241.816,
+            "y": 269.4359999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 242.56600000000003,
+            "y": 257.186,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 257.56600000000003,
+            "y": 257.186,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 257.56600000000003,
+            "y": 270.6859999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 242.56600000000003,
+            "y": 270.6859999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 259.56600000000003,
+            "y": 257.186,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 274.56600000000003,
+            "y": 257.186,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 274.56600000000003,
+            "y": 270.6859999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 259.56600000000003,
+            "y": 270.6859999999999,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-farm-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-farm-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 236,
+      "plate": {
+        "x": -368.64,
+        "y": 73.44,
+        "depth": 236
+      },
+      "actualPosition": {
+        "x": -368.64,
+        "y": 73.44
+      },
+      "order": [
+        11,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-farm-v1",
+      "actualFrameName": "building-farm-v1",
+      "imageId": "9c408245-848c-4566-b43c-422515b0c1f4",
+      "textureId": "9c408245-848c-4566-b43c-422515b0c1f4@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        518,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 14,
+        "y": 35,
+        "width": 235,
+        "height": 182
+      },
+      "offset": [
+        3.5,
+        2
+      ],
+      "contentSize": {
+        "width": 77.0570056507959,
+        "height": 77.0570056507959,
+        "anchorX": 0.5,
+        "anchorY": 0.1640625
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 235.69889830476126,
+          "y": 217.2870956032727,
+          "roundTripDrift": 2.842170943040401e-14
+        },
+        {
+          "x": 281.9331016952388,
+          "y": 217.2870956032727,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 281.9331016952388,
+          "y": 263.5212989937502,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 235.69889830476126,
+          "y": 263.5212989937502,
+          "roundTripDrift": 2.842170943040401e-14
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-2",
+      "gridX": 2,
+      "gridY": 0,
+      "configId": "lumber_camp",
+      "id": "bld_d347bd68_lumber_camp",
+      "name": "伐木场",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "伐木场"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 311.612,
+            "y": 264.388,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 352.612,
+            "y": 264.388,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 352.612,
+            "y": 275.388,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 311.612,
+            "y": 275.388,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 312.362,
+            "y": 263.138,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 334.362,
+            "y": 263.138,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 334.362,
+            "y": 276.638,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 312.362,
+            "y": 276.638,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 336.362,
+            "y": 263.138,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 351.362,
+            "y": 263.138,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 351.362,
+            "y": 276.638,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 336.362,
+            "y": 276.638,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-lumber-camp-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-lumber-camp-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 250.5,
+      "plate": {
+        "x": -228.48,
+        "y": 59.519999999999996,
+        "depth": 250.5
+      },
+      "actualPosition": {
+        "x": -228.48,
+        "y": 59.519999999999996
+      },
+      "order": [
+        12,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-lumber-camp-v1",
+      "actualFrameName": "building-lumber-camp-v1",
+      "imageId": "68493275-a7ab-40aa-8028-a20148140a7a",
+      "textureId": "68493275-a7ab-40aa-8028-a20148140a7a@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        776,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 6,
+        "y": 59,
+        "width": 247,
+        "height": 144
+      },
+      "offset": [
+        1.5,
+        -3
+      ],
+      "contentSize": {
+        "width": 67.888128,
+        "height": 67.888128,
+        "anchorX": 0.5,
+        "anchorY": 0.21875
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 322.54556160000004,
+          "y": 232.46544,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 363.2784384,
+          "y": 232.46544,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 363.2784384,
+          "y": 273.1983168,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 322.54556160000004,
+          "y": 273.1983168,
+          "roundTripDrift": 5.684341886080802e-14
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-16",
+      "gridX": 4,
+      "gridY": 2,
+      "configId": "archery_range",
+      "id": "bld_d347bd68_archery_range",
+      "name": "箭场",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "箭场"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 686.4879999999999,
+            "y": 237.6166,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 720.4879999999999,
+            "y": 237.6166,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 720.4879999999999,
+            "y": 248.6166,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 686.4879999999999,
+            "y": 248.6166,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 687.2379999999999,
+            "y": 236.3666,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 702.2379999999999,
+            "y": 236.3666,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 702.2379999999999,
+            "y": 249.8666,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 687.2379999999999,
+            "y": 249.8666,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 704.2379999999999,
+            "y": 236.3666,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 719.2379999999999,
+            "y": 236.3666,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 719.2379999999999,
+            "y": 249.8666,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 704.2379999999999,
+            "y": 249.8666,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ]
+      ],
+      "expectedFrame": "building-archery-range-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-archery-range-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 284,
+      "plate": {
+        "x": 372.47999999999996,
+        "y": 27.36,
+        "depth": 284
+      },
+      "actualPosition": {
+        "x": 372.47999999999996,
+        "y": 27.36
+      },
+      "order": [
+        17,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-archery-range-v1",
+      "actualFrameName": "building-archery-range-v1",
+      "imageId": "d4099785-1693-42de-838d-5ba001c9d3ad",
+      "textureId": "d4099785-1693-42de-838d-5ba001c9d3ad@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        1034,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 20,
+        "y": 49,
+        "width": 228,
+        "height": 168
+      },
+      "offset": [
+        6,
+        -5
+      ],
+      "contentSize": {
+        "width": 85.24799999999999,
+        "height": 85.24799999999999,
+        "anchorX": 0.5,
+        "anchorY": 0.16015625
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 677.9136,
+          "y": 240.627,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 729.0623999999999,
+          "y": 240.627,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 729.0623999999999,
+          "y": 291.7758,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 677.9136,
+          "y": 291.7758,
+          "roundTripDrift": 1.1368683772161603e-13
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-4",
+      "gridX": 4,
+      "gridY": 0,
+      "configId": "quarry",
+      "id": "bld_d347bd68_quarry",
+      "name": "采石场",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "采石场"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 591.98,
+            "y": 313.732,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 632.98,
+            "y": 313.732,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 632.98,
+            "y": 324.732,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 591.98,
+            "y": 324.732,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 592.73,
+            "y": 312.482,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 614.73,
+            "y": 312.482,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 614.73,
+            "y": 325.982,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 592.73,
+            "y": 325.982,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 616.73,
+            "y": 312.482,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 631.73,
+            "y": 312.482,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 631.73,
+            "y": 325.982,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 616.73,
+            "y": 325.982,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": "building-quarry-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-quarry-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 332,
+      "plate": {
+        "x": 220.79999999999998,
+        "y": -18.72,
+        "depth": 332
+      },
+      "actualPosition": {
+        "x": 220.79999999999998,
+        "y": -18.72
+      },
+      "order": [
+        19,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-quarry-v1",
+      "actualFrameName": "building-quarry-v1",
+      "imageId": "c6903609-3107-4835-844a-ed653f484db2",
+      "textureId": "c6903609-3107-4835-844a-ed653f484db2@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        1292,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 8,
+        "y": 68,
+        "width": 241,
+        "height": 156
+      },
+      "offset": [
+        0.5,
+        -18
+      ],
+      "contentSize": {
+        "width": 66.660096,
+        "height": 66.660096,
+        "anchorX": 0.5,
+        "anchorY": 0.1328125
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 592.4819712,
+          "y": 276.54791880000005,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 632.4780288000001,
+          "y": 276.54791880000005,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 632.4780288000001,
+          "y": 316.5439764,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 592.4819712,
+          "y": 316.5439764,
+          "roundTripDrift": 1.1368683772161603e-13
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-14",
+      "gridX": 2,
+      "gridY": 2,
+      "configId": "stable",
+      "id": "bld_d347bd68_stable",
+      "name": "马厩",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "马厩"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 344.584,
+            "y": 313.636,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 378.584,
+            "y": 313.636,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 378.584,
+            "y": 324.636,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 344.584,
+            "y": 324.636,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 345.334,
+            "y": 312.386,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 360.334,
+            "y": 312.386,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 360.334,
+            "y": 325.886,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 345.334,
+            "y": 325.886,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 362.334,
+            "y": 312.386,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 377.334,
+            "y": 312.386,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 377.334,
+            "y": 325.886,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 362.334,
+            "y": 325.886,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-stable-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-stable-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 336,
+      "plate": {
+        "x": -207.35999999999999,
+        "y": -22.56,
+        "depth": 336
+      },
+      "actualPosition": {
+        "x": -207.35999999999999,
+        "y": -22.56
+      },
+      "order": [
+        20,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-stable-v1",
+      "actualFrameName": "building-stable-v1",
+      "imageId": "55f88a4d-3a29-47dc-8fd9-2208a3142486",
+      "textureId": "55f88a4d-3a29-47dc-8fd9-2208a3142486@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        1550,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 18,
+        "y": 39,
+        "width": 230,
+        "height": 172
+      },
+      "offset": [
+        5,
+        3
+      ],
+      "contentSize": {
+        "width": 84.09599999999999,
+        "height": 84.09599999999999,
+        "anchorX": 0.5,
+        "anchorY": 0.1875
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 330.3552,
+          "y": 272.5392,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 380.8128,
+          "y": 272.5392,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 380.8128,
+          "y": 322.9968,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 330.3552,
+          "y": 322.9968,
+          "roundTripDrift": 5.684341886080802e-14
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-8",
+      "gridX": 2,
+      "gridY": 1,
+      "configId": "iron_mine",
+      "id": "bld_d347bd68_iron_mine",
+      "name": "铁矿场",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "铁矿场"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 264.812,
+            "y": 329.764,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 305.812,
+            "y": 329.764,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 305.812,
+            "y": 340.764,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 264.812,
+            "y": 340.764,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 265.562,
+            "y": 328.514,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 287.562,
+            "y": 328.514,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 287.562,
+            "y": 342.014,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 265.562,
+            "y": 342.014,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 289.562,
+            "y": 328.514,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 304.562,
+            "y": 328.514,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 304.562,
+            "y": 342.014,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 289.562,
+            "y": 342.014,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": "building-iron-mine-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-iron-mine-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 364,
+      "plate": {
+        "x": -324.47999999999996,
+        "y": -49.44,
+        "depth": 364
+      },
+      "actualPosition": {
+        "x": -324.47999999999996,
+        "y": -49.44
+      },
+      "order": [
+        26,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-iron-mine-v1",
+      "actualFrameName": "building-iron-mine-v1",
+      "imageId": "10db24c7-b7fa-4826-8859-f5d7be259fe0",
+      "textureId": "10db24c7-b7fa-4826-8859-f5d7be259fe0@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        2,
+        774
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 9,
+        "y": 44,
+        "width": 242,
+        "height": 178
+      },
+      "offset": [
+        2,
+        -5
+      ],
+      "contentSize": {
+        "width": 60.800000000000004,
+        "height": 60.800000000000004,
+        "anchorX": 0.5,
+        "anchorY": 0.14453125
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 267.072,
+          "y": 298.4565,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 303.552,
+          "y": 298.4565,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 303.552,
+          "y": 334.93649999999997,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 267.072,
+          "y": 334.93649999999997,
+          "roundTripDrift": 0
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-22",
+      "gridX": 4,
+      "gridY": 3,
+      "configId": "hospital",
+      "id": "bld_d347bd68_hospital",
+      "name": "医院",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "医院"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 544.792,
+            "y": 336.772,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 578.792,
+            "y": 336.772,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 578.792,
+            "y": 347.772,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 544.792,
+            "y": 347.772,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 545.542,
+            "y": 335.522,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 560.542,
+            "y": 335.522,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 560.542,
+            "y": 349.02199999999993,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 545.542,
+            "y": 349.02199999999993,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 562.542,
+            "y": 335.522,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 577.542,
+            "y": 335.522,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 577.542,
+            "y": 349.02199999999993,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 562.542,
+            "y": 349.02199999999993,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": "building-hospital-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-hospital-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 372,
+      "plate": {
+        "x": 136.32,
+        "y": -57.12,
+        "depth": 372
+      },
+      "actualPosition": {
+        "x": 136.32,
+        "y": -57.12
+      },
+      "order": [
+        27,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-hospital-v1",
+      "actualFrameName": "building-hospital-v1",
+      "imageId": "2c37d0d1-f491-4418-a804-3834f55ebc5a",
+      "textureId": "2c37d0d1-f491-4418-a804-3834f55ebc5a@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        518,
+        774
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 32,
+        "y": 25,
+        "width": 209,
+        "height": 178
+      },
+      "offset": [
+        8.5,
+        14
+      ],
+      "contentSize": {
+        "width": 70.067712,
+        "height": 70.067712,
+        "anchorX": 0.5,
+        "anchorY": 0.21484375
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 540.7716864,
+          "y": 301.2635388,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 582.8123136,
+          "y": 301.2635388,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 582.8123136,
+          "y": 343.304166,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 540.7716864,
+          "y": 343.304166,
+          "roundTripDrift": 0
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-20",
+      "gridX": 2,
+      "gridY": 3,
+      "configId": "drill_ground",
+      "id": "bld_d347bd68_drill_ground",
+      "name": "校场",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "校场"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 643.864,
+            "y": 341.38,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 677.864,
+            "y": 341.38,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 677.864,
+            "y": 352.38,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 643.864,
+            "y": 352.38,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 644.614,
+            "y": 340.13,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 659.614,
+            "y": 340.13,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 659.614,
+            "y": 353.63,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 644.614,
+            "y": 353.63,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 661.614,
+            "y": 340.13,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 676.614,
+            "y": 340.13,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 676.614,
+            "y": 353.63,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 661.614,
+            "y": 353.63,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ]
+      ],
+      "expectedFrame": "building-drill-ground-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-drill-ground-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 380,
+      "plate": {
+        "x": 301.44,
+        "y": -64.8,
+        "depth": 380
+      },
+      "actualPosition": {
+        "x": 301.44,
+        "y": -64.8
+      },
+      "order": [
+        29,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-drill-ground-v1",
+      "actualFrameName": "building-drill-ground-v1",
+      "imageId": "0409fa80-b5e4-4801-b4f6-5e707799519b",
+      "textureId": "0409fa80-b5e4-4801-b4f6-5e707799519b@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        776,
+        774
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 21,
+        "y": 41,
+        "width": 218,
+        "height": 168
+      },
+      "offset": [
+        2,
+        3
+      ],
+      "contentSize": {
+        "width": 78.4896,
+        "height": 78.4896,
+        "anchorX": 0.5,
+        "anchorY": 0.19140625
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 637.31712,
+          "y": 300.80028,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 684.41088,
+          "y": 300.80028,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 684.41088,
+          "y": 347.89404,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 637.31712,
+          "y": 347.89404,
+          "roundTripDrift": 1.1368683772161603e-13
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-18",
+      "gridX": 0,
+      "gridY": 3,
+      "configId": "siege_workshop",
+      "id": "bld_d347bd68_siege_workshop",
+      "name": "攻城工坊",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "攻城工坊"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 324.672,
+            "y": 366.72399999999993,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 372.672,
+            "y": 366.72399999999993,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 372.672,
+            "y": 377.724,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 324.672,
+            "y": 377.724,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 325.422,
+            "y": 365.474,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 354.422,
+            "y": 365.474,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 354.422,
+            "y": 378.974,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 325.422,
+            "y": 378.974,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 356.422,
+            "y": 365.474,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 371.422,
+            "y": 365.474,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 371.422,
+            "y": 378.974,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 356.422,
+            "y": 378.974,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": "building-siege-workshop-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-siege-workshop-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 424,
+      "plate": {
+        "x": -218.88,
+        "y": -107.03999999999999,
+        "depth": 424
+      },
+      "actualPosition": {
+        "x": -218.88,
+        "y": -107.03999999999999
+      },
+      "order": [
+        34,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-siege-workshop-v1",
+      "actualFrameName": "building-siege-workshop-v1",
+      "imageId": "beae7eca-9255-4371-bef7-0cb8648b2e52",
+      "textureId": "beae7eca-9255-4371-bef7-0cb8648b2e52@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        1034,
+        774
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 10,
+        "y": 38,
+        "width": 241,
+        "height": 185
+      },
+      "offset": [
+        2.5,
+        -2.5
+      ],
+      "contentSize": {
+        "width": 72.228096,
+        "height": 72.228096,
+        "anchorX": 0.5,
+        "anchorY": 0.140625
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 327.0035712,
+          "y": 326.981388,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 370.34042880000004,
+          "y": 326.981388,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 370.34042880000004,
+          "y": 370.31824559999995,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 327.0035712,
+          "y": 370.31824559999995,
+          "roundTripDrift": 2.842170943040401e-14
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "tile": "Grid-0",
+      "gridX": 0,
+      "gridY": 0,
+      "configId": "wall",
+      "id": "bld_d347bd68_wall",
+      "name": "城墙",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "城墙"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 369.496,
+            "y": 422.308,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 403.496,
+            "y": 422.308,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 403.496,
+            "y": 433.308,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 369.496,
+            "y": 433.308,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 370.246,
+            "y": 421.058,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 385.246,
+            "y": 421.058,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 385.246,
+            "y": 434.558,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 370.246,
+            "y": 434.558,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 387.246,
+            "y": 421.058,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 402.246,
+            "y": 421.058,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 402.246,
+            "y": 434.558,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 387.246,
+            "y": 434.558,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": "building-wall-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-wall-v1.png",
+      "iconActive": false,
+      "hasGate": true,
+      "depth": 495.5,
+      "plate": {
+        "x": -171.84,
+        "y": -175.68,
+        "depth": 495.5
+      },
+      "actualPosition": {
+        "x": -171.84,
+        "y": -175.68
+      },
+      "order": [
+        37,
+        1
+      ],
+      "drawable": true,
+      "frameName": "building-wall-v1",
+      "parts": [
+        {
+          "name": "GateTowerWest",
+          "drawable": true,
+          "actualFrameName": "",
+          "imageId": "b3f72eb4-62dc-4e2f-98ce-598375bb4e86",
+          "textureId": "b3f72eb4-62dc-4e2f-98ce-598375bb4e86@6c48a",
+          "textureSize": {
+            "width": 256,
+            "height": 256
+          },
+          "packed": false,
+          "atlasOffset": [
+            0,
+            0
+          ],
+          "drawSize": [
+            256,
+            256
+          ],
+          "trim": true,
+          "spriteType": 0,
+          "spriteAlpha": 255,
+          "rotated": false,
+          "originalSize": {
+            "width": 84,
+            "height": 149
+          },
+          "frameRect": {
+            "x": 20,
+            "y": 37,
+            "width": 84,
+            "height": 149
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "contentSize": {
+            "width": 21.7728,
+            "height": 38.6208,
+            "anchorX": 0.5,
+            "anchorY": 0.5
+          },
+          "local": [
+            -61.766400000000004,
+            21.729600000000005
+          ],
+          "screenCorners": [
+            {
+              "x": 333.30432,
+              "y": 380.784,
+              "roundTripDrift": 5.684341886080802e-14
+            },
+            {
+              "x": 346.368,
+              "y": 380.784,
+              "roundTripDrift": 5.684341886080802e-14
+            },
+            {
+              "x": 346.368,
+              "y": 403.95648000000006,
+              "roundTripDrift": 5.684341886080802e-14
+            },
+            {
+              "x": 333.30432,
+              "y": 403.95648000000006,
+              "roundTripDrift": 5.684341886080802e-14
+            }
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "order": [
+            37,
+            1
+          ]
+        },
+        {
+          "name": "GateTowerEast",
+          "drawable": true,
+          "actualFrameName": "",
+          "imageId": "b3f72eb4-62dc-4e2f-98ce-598375bb4e86",
+          "textureId": "b3f72eb4-62dc-4e2f-98ce-598375bb4e86@6c48a",
+          "textureSize": {
+            "width": 256,
+            "height": 256
+          },
+          "packed": false,
+          "atlasOffset": [
+            0,
+            0
+          ],
+          "drawSize": [
+            256,
+            256
+          ],
+          "trim": true,
+          "spriteType": 0,
+          "spriteAlpha": 255,
+          "rotated": false,
+          "originalSize": {
+            "width": 112,
+            "height": 161
+          },
+          "frameRect": {
+            "x": 138,
+            "y": 55,
+            "width": 112,
+            "height": 161
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "contentSize": {
+            "width": 26.88,
+            "height": 38.64,
+            "anchorX": 0.5,
+            "anchorY": 0.5
+          },
+          "local": [
+            64.32000000000001,
+            -18.599999999999994
+          ],
+          "screenCorners": [
+            {
+              "x": 407.4239999999999,
+              "y": 404.976,
+              "roundTripDrift": 0
+            },
+            {
+              "x": 423.552,
+              "y": 404.976,
+              "roundTripDrift": 5.684341886080802e-14
+            },
+            {
+              "x": 423.552,
+              "y": 428.15999999999997,
+              "roundTripDrift": 5.684341886080802e-14
+            },
+            {
+              "x": 407.4239999999999,
+              "y": 428.15999999999997,
+              "roundTripDrift": 2.842170943040401e-14
+            }
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "order": [
+            37,
+            2
+          ]
+        }
+      ],
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      }
+    },
+    {
+      "tile": "Grid-26",
+      "gridX": 2,
+      "gridY": 4,
+      "configId": "embassy",
+      "id": "bld_d347bd68_embassy",
+      "name": "使馆",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "使馆"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 528.664,
+            "y": 417.412,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 562.664,
+            "y": 417.412,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 562.664,
+            "y": 428.41200000000003,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 528.664,
+            "y": 428.41200000000003,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 529.414,
+            "y": 416.162,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 544.414,
+            "y": 416.162,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 544.414,
+            "y": 429.662,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 529.414,
+            "y": 429.662,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 546.414,
+            "y": 416.162,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 561.414,
+            "y": 416.162,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 561.414,
+            "y": 429.662,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 546.414,
+            "y": 429.662,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": "building-embassy-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-embassy-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 512,
+      "plate": {
+        "x": 109.44,
+        "y": -191.51999999999998,
+        "depth": 512
+      },
+      "actualPosition": {
+        "x": 109.44,
+        "y": -191.51999999999998
+      },
+      "order": [
+        41,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-embassy-v1",
+      "actualFrameName": "building-embassy-v1",
+      "imageId": "7b4aeb1a-c58d-4b5f-ad7c-572d64398a29",
+      "textureId": "7b4aeb1a-c58d-4b5f-ad7c-572d64398a29@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        1292,
+        774
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 13,
+        "y": 24,
+        "width": 239,
+        "height": 201
+      },
+      "offset": [
+        4.5,
+        3.5
+      ],
+      "contentSize": {
+        "width": 77.952,
+        "height": 77.952,
+        "anchorX": 0.5,
+        "anchorY": 0.1328125
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 522.2784,
+          "y": 374.35259999999994,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 569.0495999999999,
+          "y": 374.35259999999994,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 569.0495999999999,
+          "y": 421.12379999999996,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 522.2784,
+          "y": 421.12379999999996,
+          "roundTripDrift": 1.1368683772161603e-13
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ]
+    }
+  ],
+  "identityErrors": [],
+  "metadata": {
+    "layout": "north",
+    "backend": "http://127.0.0.1:2809",
+    "deviceId": "layout-4d1bae71-2ea5-4ae2-85a3-27a0c223165f",
+    "playerId": "Pb8acddb72f1a4558a2136290d347bd68",
+    "zoom": 0.6,
+    "artSource": "chunks:///_virtual/ArtFamilies.ts",
+    "input": "D:\\tmp\\ironoath-layout-01a28c8e\\c170-full\\600-north\\city-occlusion-negative-academy-snapshot.json",
+    "steps": [
+      {
+        "x": 910,
+        "y": 505,
+        "expected": 0.6499999999999999,
+        "observed": 0.6499999999999999
+      },
+      {
+        "x": 910,
+        "y": 505,
+        "expected": 0.6,
+        "observed": 0.6
+      },
+      {
+        "x": 910,
+        "y": 505,
+        "expected": 0.6,
+        "observed": 0.6
+      }
+    ],
+    "bundleRoot": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\build\\web-mobile",
+    "scope": "本轮 Web 预览与配置的 HTTP 响应，后端实现和存档持久化需另证"
+  }
+}

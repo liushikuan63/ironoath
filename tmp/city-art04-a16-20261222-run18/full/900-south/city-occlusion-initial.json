@@ -1,0 +1,2993 @@
+{
+  "ok": true,
+  "maxOccluded": 0.2,
+  "alphaThreshold": 128,
+  "buildings": [
+    {
+      "tile": "Grid-21",
+      "gridX": 3,
+      "gridY": 3,
+      "configId": "main_city",
+      "id": "bld_main_city",
+      "name": "主城",
+      "level": "8级",
+      "texts": [
+        "8级",
+        "主城"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 647.61,
+            "y": 292.4615000000001,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 761.61,
+            "y": 292.4615000000001,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 761.61,
+            "y": 318.5865,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 647.61,
+            "y": 318.5865,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 649.39125,
+            "y": 289.49275,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 718.26625,
+            "y": 289.49275,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 718.26625,
+            "y": 321.5552500000001,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 649.39125,
+            "y": 321.5552500000001,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 723.01625,
+            "y": 289.49275,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 758.64125,
+            "y": 289.49275,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 758.64125,
+            "y": 321.5552500000001,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 723.01625,
+            "y": 321.5552500000001,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-main-city-v1",
+      "pngPath": "D:\\tmp\\ironoath-release-20261205\\client\\assets\\resources\\ui\\generated\\buildings\\building-main-city-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 193,
+      "plate": {
+        "x": 19.2,
+        "y": 114.72,
+        "depth": 193
+      },
+      "actualPosition": {
+        "x": 19.2,
+        "y": 114.72
+      },
+      "order": [
+        7,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-main-city-v1",
+      "actualFrameName": "building-main-city-v1",
+      "imageId": "8045c171-eb5d-428e-9eb7-38c7871e8af7",
+      "textureId": "8045c171-eb5d-428e-9eb7-38c7871e8af7@6c48a",
+      "textureSize": {
+        "width": 512,
+        "height": 512
+      },
+      "packed": true,
+      "atlasOffset": [
+        1290,
+        2
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 512,
+        "height": 512
+      },
+      "frameRect": {
+        "x": 23,
+        "y": 3,
+        "width": 480,
+        "height": 489
+      },
+      "offset": [
+        7,
+        8.5
+      ],
+      "contentSize": {
+        "width": 171.55126337404084,
+        "height": 171.55126337404084,
+        "anchorX": 0.5,
+        "anchorY": 0.048828125
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 869.5902751540042,
+          "y": 54,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 625.129724845996,
+          "y": 54,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 625.129724845996,
+          "y": 298.46055030800824,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 869.5902751540042,
+          "y": 298.46055030800824,
+          "roundTripDrift": 1.1368683772161603e-13
+        }
+      ],
+      "scale": [
+        -1,
+        1
+      ],
+      "sourcePngSha256": "5d1cda03ae1e618bad7e9f4254ef99ab290313336c8f914239c19a3920505c44",
+      "sourceAlphaPixels": 127432,
+      "rasterBounds": [
+        625,
+        54,
+        870,
+        299
+      ],
+      "opaquePixels": 29062,
+      "occludedPixels": 0,
+      "occludedRatio": 0,
+      "occluders": [],
+      "ok": true
+    },
+    {
+      "tile": "Grid-23",
+      "gridX": 5,
+      "gridY": 3,
+      "configId": "barracks",
+      "id": "bld_e5a85d2e_barracks",
+      "name": "兵营",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "兵营"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 1180.3129999999999,
+            "y": 373.1735000000001,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1261.0629999999999,
+            "y": 373.1735000000001,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1261.0629999999999,
+            "y": 399.2985,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1180.3129999999999,
+            "y": 399.2985,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 1182.0942499999999,
+            "y": 370.20475,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1217.7192499999999,
+            "y": 370.20475,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1217.7192499999999,
+            "y": 402.26725000000005,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1182.0942499999999,
+            "y": 402.26725000000005,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 1222.4692499999999,
+            "y": 370.20475,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 1258.0942499999999,
+            "y": 370.20475,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1258.0942499999999,
+            "y": 402.26725000000005,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1222.4692499999999,
+            "y": 402.26725000000005,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": "building-barracks-v1",
+      "pngPath": "D:\\tmp\\ironoath-release-20261205\\client\\assets\\resources\\ui\\generated\\buildings\\building-barracks-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 252,
+      "plate": {
+        "x": 351.36,
+        "y": 58.08,
+        "depth": 252
+      },
+      "actualPosition": {
+        "x": 351.36,
+        "y": 58.08
+      },
+      "order": [
+        12,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-barracks-v1",
+      "actualFrameName": "building-barracks-v1",
+      "imageId": "5f76e613-f1e9-420b-b7ca-574622c2c88c",
+      "textureId": "5f76e613-f1e9-420b-b7ca-574622c2c88c@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        2,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 17,
+        "y": 41,
+        "width": 220,
+        "height": 173
+      },
+      "offset": [
+        -1,
+        0.5
+      ],
+      "contentSize": {
+        "width": 89.88671999999998,
+        "height": 89.88671999999998,
+        "anchorX": 0.5,
+        "anchorY": 0.171875
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 1156.6437119999998,
+          "y": 261.1626480000001,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 1284.732288,
+          "y": 261.1626480000001,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 1284.732288,
+          "y": 389.251224,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 1156.6437119999998,
+          "y": 389.251224,
+          "roundTripDrift": 0
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "sourcePngSha256": "69980a62d0d48062682da2d74f5cadac0cba8104c66b80aed9db439e950ea50e",
+      "sourceAlphaPixels": 22989,
+      "rasterBounds": [
+        1156,
+        261,
+        1285,
+        390
+      ],
+      "opaquePixels": 5754,
+      "occludedPixels": 0,
+      "occludedRatio": 0,
+      "occluders": [],
+      "ok": true
+    },
+    {
+      "tile": "Grid-31",
+      "gridX": 1,
+      "gridY": 5,
+      "configId": "quarry",
+      "id": "bld_e5a85d2e_quarry",
+      "name": "采石场",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "采石场"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 140.52850000000012,
+            "y": 389.5895000000001,
+            "roundTripDrift": 1.4210854715202004e-14
+          },
+          {
+            "x": 237.9035000000001,
+            "y": 389.5895000000001,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 237.9035000000001,
+            "y": 415.7145,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 140.52850000000012,
+            "y": 415.7145,
+            "roundTripDrift": 1.4210854715202004e-14
+          }
+        ],
+        [
+          {
+            "x": 142.3097500000001,
+            "y": 386.62075000000004,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 194.55975000000004,
+            "y": 386.62075000000004,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 194.55975000000004,
+            "y": 418.6832500000001,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 142.3097500000001,
+            "y": 418.6832500000001,
+            "roundTripDrift": 2.842170943040401e-14
+          }
+        ],
+        [
+          {
+            "x": 199.30975000000007,
+            "y": 386.62075000000004,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 234.93475000000004,
+            "y": 386.62075000000004,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 234.93475000000004,
+            "y": 418.6832500000001,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 199.30975000000007,
+            "y": 418.6832500000001,
+            "roundTripDrift": 2.842170943040401e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-quarry-v1",
+      "pngPath": "D:\\tmp\\ironoath-release-20261205\\client\\assets\\resources\\ui\\generated\\buildings\\building-quarry-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 264,
+      "plate": {
+        "x": -372.47999999999996,
+        "y": 46.559999999999995,
+        "depth": 264
+      },
+      "actualPosition": {
+        "x": -372.47999999999996,
+        "y": 46.559999999999995
+      },
+      "order": [
+        13,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-quarry-v1",
+      "actualFrameName": "building-quarry-v1",
+      "imageId": "c6903609-3107-4835-844a-ed653f484db2",
+      "textureId": "c6903609-3107-4835-844a-ed653f484db2@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        260,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 8,
+        "y": 68,
+        "width": 241,
+        "height": 156
+      },
+      "offset": [
+        0.5,
+        -18
+      ],
+      "contentSize": {
+        "width": 76,
+        "height": 76,
+        "anchorX": 0.5,
+        "anchorY": 0.1328125
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 135.06600000000012,
+          "y": 289.73559375000013,
+          "roundTripDrift": 2.842170943040401e-14
+        },
+        {
+          "x": 243.3660000000001,
+          "y": 289.73559375000013,
+          "roundTripDrift": 2.842170943040401e-14
+        },
+        {
+          "x": 243.3660000000001,
+          "y": 398.0355937500001,
+          "roundTripDrift": 2.842170943040401e-14
+        },
+        {
+          "x": 135.06600000000012,
+          "y": 398.0355937500001,
+          "roundTripDrift": 2.842170943040401e-14
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "sourcePngSha256": "bf47d23f6ceba77635fc38d31d67a4a13fc3f214f874a0169c74fbbfbb628d87",
+      "sourceAlphaPixels": 26241,
+      "rasterBounds": [
+        135,
+        289,
+        244,
+        399
+      ],
+      "opaquePixels": 4694,
+      "occludedPixels": 0,
+      "occludedRatio": 0,
+      "occluders": [],
+      "ok": true
+    },
+    {
+      "tile": "Grid-9",
+      "gridX": 3,
+      "gridY": 1,
+      "configId": "academy",
+      "id": "bld_e5a85d2e_academy",
+      "name": "学院",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "学院"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 1076.801,
+            "y": 383.8895,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1157.5509999999997,
+            "y": 383.8895,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1157.5509999999997,
+            "y": 410.01450000000006,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1076.801,
+            "y": 410.01450000000006,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 1078.58225,
+            "y": 380.9207500000001,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1114.20725,
+            "y": 380.9207500000001,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1114.20725,
+            "y": 412.98325,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1078.58225,
+            "y": 412.98325,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 1118.95725,
+            "y": 380.9207500000001,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1154.5822499999997,
+            "y": 380.9207500000001,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 1154.5822499999997,
+            "y": 412.98325,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 1118.95725,
+            "y": 412.98325,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ]
+      ],
+      "expectedFrame": "building-academy-v1",
+      "pngPath": "D:\\tmp\\ironoath-release-20261205\\client\\assets\\resources\\ui\\generated\\buildings\\building-academy-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 264,
+      "plate": {
+        "x": 270.71999999999997,
+        "y": 46.559999999999995,
+        "depth": 264
+      },
+      "actualPosition": {
+        "x": 270.71999999999997,
+        "y": 46.559999999999995
+      },
+      "order": [
+        14,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-academy-v1",
+      "actualFrameName": "building-academy-v1",
+      "imageId": "affb02a0-dbb5-4ee4-ad4f-439c1c023e56",
+      "textureId": "affb02a0-dbb5-4ee4-ad4f-439c1c023e56@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        518,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 14,
+        "y": 11,
+        "width": 237,
+        "height": 227
+      },
+      "offset": [
+        4.5,
+        3.5
+      ],
+      "contentSize": {
+        "width": 68.93568,
+        "height": 68.93568,
+        "anchorX": 0.5,
+        "anchorY": 0.08203125
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 1056.659328,
+          "y": 293.47686,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 1154.892672,
+          "y": 293.47686,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 1154.892672,
+          "y": 391.71020400000003,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 1056.659328,
+          "y": 391.71020400000003,
+          "roundTripDrift": 1.1368683772161603e-13
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "sourcePngSha256": "0e374180cf9c0bb1ae7736e49bd7db8705f941f3e21db46747c9916e3b51aca0",
+      "sourceAlphaPixels": 27005,
+      "rasterBounds": [
+        1056,
+        293,
+        1155,
+        392
+      ],
+      "opaquePixels": 3978,
+      "occludedPixels": 0,
+      "occludedRatio": 0,
+      "occluders": [],
+      "ok": true
+    },
+    {
+      "tile": "Grid-7",
+      "gridX": 1,
+      "gridY": 1,
+      "configId": "embassy",
+      "id": "bld_e5a85d2e_embassy",
+      "name": "使馆",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "使馆"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 269.22500000000014,
+            "y": 256.7081346357238,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 349.975,
+            "y": 256.7081346357238,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 349.975,
+            "y": 282.8331346357237,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 269.22500000000014,
+            "y": 282.8331346357237,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 271.0062500000001,
+            "y": 253.7393846357238,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 306.6312500000001,
+            "y": 253.7393846357238,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 306.6312500000001,
+            "y": 285.8018846357238,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 271.0062500000001,
+            "y": 285.8018846357238,
+            "roundTripDrift": 2.842170943040401e-14
+          }
+        ],
+        [
+          {
+            "x": 311.3812500000001,
+            "y": 253.7393846357238,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 347.00624999999997,
+            "y": 253.7393846357238,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 347.00624999999997,
+            "y": 285.8018846357238,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 311.3812500000001,
+            "y": 285.8018846357238,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-embassy-v1",
+      "pngPath": "D:\\tmp\\ironoath-release-20261205\\client\\assets\\resources\\ui\\generated\\buildings\\building-embassy-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 268,
+      "plate": {
+        "x": -288,
+        "y": 42.72,
+        "depth": 268
+      },
+      "actualPosition": {
+        "x": -288,
+        "y": 42.72
+      },
+      "order": [
+        15,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-embassy-v1",
+      "actualFrameName": "building-embassy-v1",
+      "imageId": "7b4aeb1a-c58d-4b5f-ad7c-572d64398a29",
+      "textureId": "7b4aeb1a-c58d-4b5f-ad7c-572d64398a29@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        776,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 13,
+        "y": 24,
+        "width": 239,
+        "height": 201
+      },
+      "offset": [
+        4.5,
+        3.5
+      ],
+      "contentSize": {
+        "width": 76.91826012867189,
+        "height": 76.91826012867189,
+        "anchorX": 0.5,
+        "anchorY": 0.1328125
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 254.7957396583214,
+          "y": 294.07286096990094,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 364.40426034167876,
+          "y": 294.07286096990094,
+          "roundTripDrift": 2.842170943040401e-14
+        },
+        {
+          "x": 364.40426034167876,
+          "y": 403.6813816532583,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 254.7957396583214,
+          "y": 403.6813816532583,
+          "roundTripDrift": 5.684341886080802e-14
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "sourcePngSha256": "574068c599198cee380a2fbb5bb7f3c4e11b4529c16cd1eef96fb617d6e973b7",
+      "sourceAlphaPixels": 30709,
+      "rasterBounds": [
+        254,
+        294,
+        365,
+        404
+      ],
+      "opaquePixels": 5642,
+      "occludedPixels": 0,
+      "occludedRatio": 0,
+      "occluders": [],
+      "ok": true
+    },
+    {
+      "tile": "Grid-19",
+      "gridX": 1,
+      "gridY": 3,
+      "configId": "stable",
+      "id": "bld_e5a85d2e_stable",
+      "name": "马厩",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "马厩"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 589.337,
+            "y": 494.5835000000001,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 670.087,
+            "y": 494.5835000000001,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 670.087,
+            "y": 520.7085000000001,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 589.337,
+            "y": 520.7085000000001,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 591.11825,
+            "y": 491.6147500000001,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 626.74325,
+            "y": 491.6147500000001,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 626.74325,
+            "y": 523.67725,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 591.11825,
+            "y": 523.67725,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 631.49325,
+            "y": 491.6147500000001,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 667.11825,
+            "y": 491.6147500000001,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 667.11825,
+            "y": 523.67725,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 631.49325,
+            "y": 523.67725,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-stable-v1",
+      "pngPath": "D:\\tmp\\ironoath-release-20261205\\client\\assets\\resources\\ui\\generated\\buildings\\building-stable-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 340.75,
+      "plate": {
+        "x": -63.36,
+        "y": -27.119999999999997,
+        "depth": 340.75
+      },
+      "actualPosition": {
+        "x": -63.36,
+        "y": -27.119999999999997
+      },
+      "order": [
+        21,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-stable-v1",
+      "actualFrameName": "building-stable-v1",
+      "imageId": "55f88a4d-3a29-47dc-8fd9-2208a3142486",
+      "textureId": "55f88a4d-3a29-47dc-8fd9-2208a3142486@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        1034,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 18,
+        "y": 39,
+        "width": 230,
+        "height": 172
+      },
+      "offset": [
+        5,
+        3
+      ],
+      "contentSize": {
+        "width": 71.537664,
+        "height": 71.537664,
+        "anchorX": 0.5,
+        "anchorY": 0.1875
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 578.7414143999999,
+          "y": 405.81879840000005,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 680.6825856,
+          "y": 405.81879840000005,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 680.6825856,
+          "y": 507.75996960000003,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 578.7414143999999,
+          "y": 507.75996960000003,
+          "roundTripDrift": 0
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "sourcePngSha256": "746b45df5979a8a2edddc50190fc8bb0ff810fe30d3e2ab26a5eab760bfa5484",
+      "sourceAlphaPixels": 21852,
+      "rasterBounds": [
+        578,
+        405,
+        681,
+        508
+      ],
+      "opaquePixels": 3465,
+      "occludedPixels": 0,
+      "occludedRatio": 0,
+      "occluders": [],
+      "ok": true
+    },
+    {
+      "tile": "Grid-15",
+      "gridX": 3,
+      "gridY": 2,
+      "configId": "siege_workshop",
+      "id": "bld_e5a85d2e_siege_workshop",
+      "name": "攻城工坊",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "攻城工坊"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 455.0639999999999,
+            "y": 497.43350000000004,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 569.064,
+            "y": 497.43350000000004,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 569.064,
+            "y": 523.5585000000001,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 455.0639999999999,
+            "y": 523.5585000000001,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 456.84524999999996,
+            "y": 494.46475,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 525.7202499999999,
+            "y": 494.46475,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 525.7202499999999,
+            "y": 526.52725,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 456.84524999999996,
+            "y": 526.52725,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 530.4702499999999,
+            "y": 494.46475,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 566.09525,
+            "y": 494.46475,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 566.09525,
+            "y": 526.52725,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 530.4702499999999,
+            "y": 526.52725,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-siege-workshop-v1",
+      "pngPath": "D:\\tmp\\ironoath-release-20261205\\client\\assets\\resources\\ui\\generated\\buildings\\building-siege-workshop-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 347,
+      "plate": {
+        "x": -145.92,
+        "y": -33.12,
+        "depth": 347
+      },
+      "actualPosition": {
+        "x": -145.92,
+        "y": -33.12
+      },
+      "order": [
+        22,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-siege-workshop-v1",
+      "actualFrameName": "building-siege-workshop-v1",
+      "imageId": "beae7eca-9255-4371-bef7-0cb8648b2e52",
+      "textureId": "beae7eca-9255-4371-bef7-0cb8648b2e52@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        1292,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 10,
+        "y": 38,
+        "width": 241,
+        "height": 185
+      },
+      "offset": [
+        2.5,
+        -2.5
+      ],
+      "contentSize": {
+        "width": 76.8384,
+        "height": 76.8384,
+        "anchorX": 0.5,
+        "anchorY": 0.140625
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 457.31663999999995,
+          "y": 403.09897500000005,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 566.81136,
+          "y": 403.09897500000005,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 566.81136,
+          "y": 512.593695,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 457.31663999999995,
+          "y": 512.593695,
+          "roundTripDrift": 0
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "sourcePngSha256": "d47f4e444adbbbaa32c28ef8a72f5d4bb79ad288f16206873c6f1acaf7068de6",
+      "sourceAlphaPixels": 27178,
+      "rasterBounds": [
+        457,
+        403,
+        567,
+        513
+      ],
+      "opaquePixels": 4952,
+      "occludedPixels": 0,
+      "occludedRatio": 0,
+      "occluders": [],
+      "ok": true
+    },
+    {
+      "tile": "Grid-17",
+      "gridX": 5,
+      "gridY": 2,
+      "configId": "archery_range",
+      "id": "bld_e5a85d2e_archery_range",
+      "name": "箭场",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "箭场"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 1076.345,
+            "y": 509.2894999999999,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 1157.095,
+            "y": 509.2894999999999,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1157.095,
+            "y": 535.4145,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1076.345,
+            "y": 535.4145,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 1078.12625,
+            "y": 506.32075000000003,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1113.7512500000003,
+            "y": 506.32075000000003,
+            "roundTripDrift": 2.2737367544323206e-13
+          },
+          {
+            "x": 1113.7512500000003,
+            "y": 538.3832499999999,
+            "roundTripDrift": 2.2737367544323206e-13
+          },
+          {
+            "x": 1078.12625,
+            "y": 538.3832499999999,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 1118.50125,
+            "y": 506.32075000000003,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1154.12625,
+            "y": 506.32075000000003,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 1154.12625,
+            "y": 538.3832499999999,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 1118.50125,
+            "y": 538.3832499999999,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ]
+      ],
+      "expectedFrame": "building-archery-range-v1",
+      "pngPath": "D:\\tmp\\ironoath-release-20261205\\client\\assets\\resources\\ui\\generated\\buildings\\building-archery-range-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 351.5,
+      "plate": {
+        "x": 278.4,
+        "y": -37.44,
+        "depth": 351.5
+      },
+      "actualPosition": {
+        "x": 278.4,
+        "y": -37.44
+      },
+      "order": [
+        23,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-archery-range-v1",
+      "actualFrameName": "building-archery-range-v1",
+      "imageId": "d4099785-1693-42de-838d-5ba001c9d3ad",
+      "textureId": "d4099785-1693-42de-838d-5ba001c9d3ad@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        1550,
+        516
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 20,
+        "y": 49,
+        "width": 228,
+        "height": 168
+      },
+      "offset": [
+        6,
+        -5
+      ],
+      "contentSize": {
+        "width": 82.4064,
+        "height": 82.4064,
+        "anchorX": 0.5,
+        "anchorY": 0.16015625
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 1058.00544,
+          "y": 404.72988749999985,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 1175.4345600000001,
+          "y": 404.72988749999985,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 1175.4345600000001,
+          "y": 522.1590074999999,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 1058.00544,
+          "y": 522.1590074999999,
+          "roundTripDrift": 1.1368683772161603e-13
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "sourcePngSha256": "fd4b6e62596610759dcc103a9b124d52b4753eb948508e66a8da771017a59fd1",
+      "sourceAlphaPixels": 21631,
+      "rasterBounds": [
+        1058,
+        404,
+        1176,
+        523
+      ],
+      "opaquePixels": 4562,
+      "occludedPixels": 0,
+      "occludedRatio": 0,
+      "occluders": [],
+      "ok": true
+    },
+    {
+      "tile": "Grid-27",
+      "gridX": 3,
+      "gridY": 4,
+      "configId": "iron_mine",
+      "id": "bld_e5a85d2e_iron_mine",
+      "name": "铁矿场",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "铁矿场"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 1182.9444999999998,
+            "y": 515.4454999999998,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1280.3195,
+            "y": 515.4454999999998,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1280.3195,
+            "y": 541.5704999999999,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1182.9444999999998,
+            "y": 541.5704999999999,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 1184.72575,
+            "y": 512.4767499999998,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 1236.9757499999998,
+            "y": 512.4767499999998,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 1236.9757499999998,
+            "y": 544.5392499999999,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 1184.72575,
+            "y": 544.5392499999999,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 1241.7257499999998,
+            "y": 512.4767499999998,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1277.3507499999998,
+            "y": 512.4767499999998,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1277.3507499999998,
+            "y": 544.5392499999999,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1241.7257499999998,
+            "y": 544.5392499999999,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ]
+      ],
+      "expectedFrame": "building-iron-mine-v1",
+      "pngPath": "D:\\tmp\\ironoath-release-20261205\\client\\assets\\resources\\ui\\generated\\buildings\\building-iron-mine-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 356,
+      "plate": {
+        "x": 359.03999999999996,
+        "y": -41.76,
+        "depth": 356
+      },
+      "actualPosition": {
+        "x": 359.03999999999996,
+        "y": -41.76
+      },
+      "order": [
+        24,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-iron-mine-v1",
+      "actualFrameName": "building-iron-mine-v1",
+      "imageId": "10db24c7-b7fa-4826-8859-f5d7be259fe0",
+      "textureId": "10db24c7-b7fa-4826-8859-f5d7be259fe0@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        2,
+        774
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 9,
+        "y": 44,
+        "width": 242,
+        "height": 178
+      },
+      "offset": [
+        2,
+        -5
+      ],
+      "contentSize": {
+        "width": 60.800000000000004,
+        "height": 60.800000000000004,
+        "anchorX": 0.5,
+        "anchorY": 0.14453125
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 1188.312,
+          "y": 435.3901874999999,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 1274.952,
+          "y": 435.3901874999999,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 1274.952,
+          "y": 522.0301875,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 1188.312,
+          "y": 522.0301875,
+          "roundTripDrift": 1.1368683772161603e-13
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "sourcePngSha256": "b966d598c5e29f1c125f935206403adfb50e7dc82ca089234591d9fadfb08d44",
+      "sourceAlphaPixels": 23194,
+      "rasterBounds": [
+        1188,
+        435,
+        1275,
+        523
+      ],
+      "opaquePixels": 2664,
+      "occludedPixels": 0,
+      "occludedRatio": 0,
+      "occluders": [],
+      "ok": true
+    },
+    {
+      "tile": "Grid-11",
+      "gridX": 5,
+      "gridY": 1,
+      "configId": "hospital",
+      "id": "bld_e5a85d2e_hospital",
+      "name": "医院",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "医院"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 953.2250000000001,
+            "y": 520.9175,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1033.975,
+            "y": 520.9175,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1033.975,
+            "y": 547.0425,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 953.2250000000001,
+            "y": 547.0425,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 955.00625,
+            "y": 517.94875,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 990.6312499999999,
+            "y": 517.94875,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 990.6312499999999,
+            "y": 550.01125,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 955.00625,
+            "y": 550.01125,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ],
+        [
+          {
+            "x": 995.3812499999999,
+            "y": 517.94875,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 1031.00625,
+            "y": 517.94875,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 1031.00625,
+            "y": 550.01125,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 995.3812499999999,
+            "y": 550.01125,
+            "roundTripDrift": 0
+          }
+        ]
+      ],
+      "expectedFrame": "building-hospital-v1",
+      "pngPath": "D:\\tmp\\ironoath-release-20261205\\client\\assets\\resources\\ui\\generated\\buildings\\building-hospital-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 360,
+      "plate": {
+        "x": 192,
+        "y": -45.6,
+        "depth": 360
+      },
+      "actualPosition": {
+        "x": 192,
+        "y": -45.6
+      },
+      "order": [
+        25,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-hospital-v1",
+      "actualFrameName": "building-hospital-v1",
+      "imageId": "2c37d0d1-f491-4418-a804-3834f55ebc5a",
+      "textureId": "2c37d0d1-f491-4418-a804-3834f55ebc5a@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        260,
+        774
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 32,
+        "y": 25,
+        "width": 209,
+        "height": 178
+      },
+      "offset": [
+        8.5,
+        14
+      ],
+      "contentSize": {
+        "width": 79.6224,
+        "height": 79.6224,
+        "anchorX": 0.5,
+        "anchorY": 0.21484375
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 936.8690399999998,
+          "y": 425.894664375,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 1050.33096,
+          "y": 425.894664375,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 1050.33096,
+          "y": 539.356584375,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 936.8690399999998,
+          "y": 539.356584375,
+          "roundTripDrift": 0
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "sourcePngSha256": "770c1dbf78ed6eedc3f326344a993c07bf0b8e81001e4bd006b10dbef77e20a1",
+      "sourceAlphaPixels": 22777,
+      "rasterBounds": [
+        936,
+        425,
+        1051,
+        540
+      ],
+      "opaquePixels": 4477,
+      "occludedPixels": 0,
+      "occludedRatio": 0,
+      "occluders": [],
+      "ok": true
+    },
+    {
+      "tile": "Grid-13",
+      "gridX": 1,
+      "gridY": 2,
+      "configId": "drill_ground",
+      "id": "bld_e5a85d2e_drill_ground",
+      "name": "校场",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "校场"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 136.52900000000002,
+            "y": 548.2774999999999,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 217.27900000000002,
+            "y": 548.2774999999999,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 217.27900000000002,
+            "y": 574.4024999999999,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 136.52900000000002,
+            "y": 574.4024999999999,
+            "roundTripDrift": 2.842170943040401e-14
+          }
+        ],
+        [
+          {
+            "x": 138.31025,
+            "y": 545.3087499999999,
+            "roundTripDrift": 1.4210854715202004e-14
+          },
+          {
+            "x": 173.93525000000005,
+            "y": 545.3087499999999,
+            "roundTripDrift": 4.263256414560601e-14
+          },
+          {
+            "x": 173.93525000000005,
+            "y": 577.3712499999999,
+            "roundTripDrift": 4.263256414560601e-14
+          },
+          {
+            "x": 138.31025,
+            "y": 577.3712499999999,
+            "roundTripDrift": 2.842170943040401e-14
+          }
+        ],
+        [
+          {
+            "x": 178.68525000000008,
+            "y": 545.3087499999999,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 214.31025000000005,
+            "y": 545.3087499999999,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 214.31025000000005,
+            "y": 577.3712499999999,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 178.68525000000008,
+            "y": 577.3712499999999,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-drill-ground-v1",
+      "pngPath": "D:\\tmp\\ironoath-release-20261205\\client\\assets\\resources\\ui\\generated\\buildings\\building-drill-ground-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 380,
+      "plate": {
+        "x": -381.12,
+        "y": -64.8,
+        "depth": 380
+      },
+      "actualPosition": {
+        "x": -381.12,
+        "y": -64.8
+      },
+      "order": [
+        29,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-drill-ground-v1",
+      "actualFrameName": "building-drill-ground-v1",
+      "imageId": "0409fa80-b5e4-4801-b4f6-5e707799519b",
+      "textureId": "0409fa80-b5e4-4801-b4f6-5e707799519b@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        518,
+        774
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 21,
+        "y": 41,
+        "width": 218,
+        "height": 168
+      },
+      "offset": [
+        2,
+        3
+      ],
+      "contentSize": {
+        "width": 68.95871999999999,
+        "height": 68.95871999999999,
+        "anchorX": 0.5,
+        "anchorY": 0.19140625
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 127.77091200000004,
+          "y": 462.88258425,
+          "roundTripDrift": 2.842170943040401e-14
+        },
+        {
+          "x": 226.0370880000001,
+          "y": 462.88258425,
+          "roundTripDrift": 2.842170943040401e-14
+        },
+        {
+          "x": 226.0370880000001,
+          "y": 561.14876025,
+          "roundTripDrift": 2.842170943040401e-14
+        },
+        {
+          "x": 127.77091200000004,
+          "y": 561.14876025,
+          "roundTripDrift": 2.842170943040401e-14
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "sourcePngSha256": "f29a89645807d0bc7f662894476682e1cd0d1bd823ef2befa72cb166385dde71",
+      "sourceAlphaPixels": 22291,
+      "rasterBounds": [
+        127,
+        462,
+        227,
+        562
+      ],
+      "opaquePixels": 3292,
+      "occludedPixels": 0,
+      "occludedRatio": 0,
+      "occluders": [],
+      "ok": true
+    },
+    {
+      "tile": "Grid-25",
+      "gridX": 1,
+      "gridY": 4,
+      "configId": "warehouse",
+      "id": "bld_e5a85d2e_warehouse",
+      "name": "仓库",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "仓库"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 262.385,
+            "y": 564.6934999999999,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 343.1349999999999,
+            "y": 564.6934999999999,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 343.1349999999999,
+            "y": 590.8185,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 262.385,
+            "y": 590.8185,
+            "roundTripDrift": 2.842170943040401e-14
+          }
+        ],
+        [
+          {
+            "x": 264.16625,
+            "y": 561.72475,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 299.79124999999993,
+            "y": 561.72475,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 299.79124999999993,
+            "y": 593.78725,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 264.16625,
+            "y": 593.78725,
+            "roundTripDrift": 2.842170943040401e-14
+          }
+        ],
+        [
+          {
+            "x": 304.54125,
+            "y": 561.72475,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 340.16624999999993,
+            "y": 561.72475,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 340.16624999999993,
+            "y": 593.78725,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 304.54125,
+            "y": 593.78725,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-warehouse-v1",
+      "pngPath": "D:\\tmp\\ironoath-release-20261205\\client\\assets\\resources\\ui\\generated\\buildings\\building-warehouse-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 392,
+      "plate": {
+        "x": -292.8,
+        "y": -76.32,
+        "depth": 392
+      },
+      "actualPosition": {
+        "x": -292.8,
+        "y": -76.32
+      },
+      "order": [
+        33,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-warehouse-v1",
+      "actualFrameName": "building-warehouse-v1",
+      "imageId": "226868bb-3294-48e7-86df-ba4578c455bc",
+      "textureId": "226868bb-3294-48e7-86df-ba4578c455bc@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        776,
+        774
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 18,
+        "y": 38,
+        "width": 236,
+        "height": 179
+      },
+      "offset": [
+        8,
+        0.5
+      ],
+      "contentSize": {
+        "width": 68.124672,
+        "height": 68.124672,
+        "anchorX": 0.5,
+        "anchorY": 0.1640625
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 254.22117120000001,
+          "y": 477.6051456,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 351.2988287999999,
+          "y": 477.6051456,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 351.2988287999999,
+          "y": 574.6828032,
+          "roundTripDrift": 0
+        },
+        {
+          "x": 254.22117120000001,
+          "y": 574.6828032,
+          "roundTripDrift": 5.684341886080802e-14
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "sourcePngSha256": "fcf956b98f677308c284f0638120f47277c3b3d2949b3a596b1b06514f630c8f",
+      "sourceAlphaPixels": 26307,
+      "rasterBounds": [
+        254,
+        477,
+        352,
+        575
+      ],
+      "opaquePixels": 3781,
+      "occludedPixels": 0,
+      "occludedRatio": 0,
+      "occluders": [],
+      "ok": true
+    },
+    {
+      "tile": "Grid-29",
+      "gridX": 5,
+      "gridY": 4,
+      "configId": "farm",
+      "id": "bld_e5a85d2e_farm",
+      "name": "农田",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "农田"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 873.8810000000001,
+            "y": 679.6055,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 954.631,
+            "y": 679.6055,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 954.631,
+            "y": 705.7305,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 873.8810000000001,
+            "y": 705.7305,
+            "roundTripDrift": 0
+          }
+        ],
+        [
+          {
+            "x": 875.66225,
+            "y": 676.63675,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 911.2872500000001,
+            "y": 676.63675,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 911.2872500000001,
+            "y": 708.6992499999999,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 875.66225,
+            "y": 708.6992499999999,
+            "roundTripDrift": 2.842170943040401e-14
+          }
+        ],
+        [
+          {
+            "x": 916.03725,
+            "y": 676.63675,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 951.6622500000001,
+            "y": 676.63675,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 951.6622500000001,
+            "y": 708.6992499999999,
+            "roundTripDrift": 1.1368683772161603e-13
+          },
+          {
+            "x": 916.03725,
+            "y": 708.6992499999999,
+            "roundTripDrift": 1.1368683772161603e-13
+          }
+        ]
+      ],
+      "expectedFrame": "building-farm-v1",
+      "pngPath": "D:\\tmp\\ironoath-release-20261205\\client\\assets\\resources\\ui\\generated\\buildings\\building-farm-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 476,
+      "plate": {
+        "x": 136.32,
+        "y": -156.96,
+        "depth": 476
+      },
+      "actualPosition": {
+        "x": 136.32,
+        "y": -156.96
+      },
+      "order": [
+        36,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-farm-v1",
+      "actualFrameName": "building-farm-v1",
+      "imageId": "9c408245-848c-4566-b43c-422515b0c1f4",
+      "textureId": "9c408245-848c-4566-b43c-422515b0c1f4@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        1034,
+        774
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 14,
+        "y": 35,
+        "width": 235,
+        "height": 182
+      },
+      "offset": [
+        3.5,
+        2
+      ],
+      "contentSize": {
+        "width": 76.87679999999999,
+        "height": 76.87679999999999,
+        "anchorX": 0.5,
+        "anchorY": 0.1640625
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 859.48128,
+          "y": 582.0915150000001,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 969.0307200000001,
+          "y": 582.0915150000001,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 969.0307200000001,
+          "y": 691.640955,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 859.48128,
+          "y": 691.640955,
+          "roundTripDrift": 1.1368683772161603e-13
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "sourcePngSha256": "677fa3cad3cdf1c9ade0891042e1f8f54708182f4b7bf30bf95dc83df9471237",
+      "sourceAlphaPixels": 19855,
+      "rasterBounds": [
+        859,
+        582,
+        970,
+        692
+      ],
+      "opaquePixels": 3645,
+      "occludedPixels": 0,
+      "occludedRatio": 0,
+      "occluders": [],
+      "ok": true
+    },
+    {
+      "tile": "Grid-35",
+      "gridX": 5,
+      "gridY": 5,
+      "configId": "wall",
+      "id": "bld_e5a85d2e_wall",
+      "name": "城墙",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "城墙"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 457.553,
+            "y": 740.4815000000001,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 538.303,
+            "y": 740.4815000000001,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 538.303,
+            "y": 766.6065,
+            "roundTripDrift": 0
+          },
+          {
+            "x": 457.553,
+            "y": 766.6065,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 459.33425,
+            "y": 737.51275,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 494.95924999999994,
+            "y": 737.51275,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 494.95924999999994,
+            "y": 769.57525,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 459.33425,
+            "y": 769.57525,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 499.70925,
+            "y": 737.51275,
+            "roundTripDrift": 1.4210854715202004e-14
+          },
+          {
+            "x": 535.33425,
+            "y": 737.51275,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 535.33425,
+            "y": 769.57525,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 499.70925,
+            "y": 769.57525,
+            "roundTripDrift": 1.4210854715202004e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-wall-v1",
+      "pngPath": "D:\\tmp\\ironoath-release-20261205\\client\\assets\\resources\\ui\\generated\\buildings\\building-wall-v1.png",
+      "iconActive": false,
+      "hasGate": true,
+      "depth": 495.5,
+      "plate": {
+        "x": -171.84,
+        "y": -175.68,
+        "depth": 495.5
+      },
+      "actualPosition": {
+        "x": -171.84,
+        "y": -175.68
+      },
+      "order": [
+        38,
+        1
+      ],
+      "drawable": true,
+      "frameName": "building-wall-v1",
+      "parts": [
+        {
+          "name": "GateTowerWest",
+          "drawable": true,
+          "actualFrameName": "",
+          "imageId": "b3f72eb4-62dc-4e2f-98ce-598375bb4e86",
+          "textureId": "b3f72eb4-62dc-4e2f-98ce-598375bb4e86@6c48a",
+          "textureSize": {
+            "width": 256,
+            "height": 256
+          },
+          "packed": false,
+          "atlasOffset": [
+            0,
+            0
+          ],
+          "drawSize": [
+            256,
+            256
+          ],
+          "trim": true,
+          "spriteType": 0,
+          "spriteAlpha": 255,
+          "rotated": false,
+          "originalSize": {
+            "width": 84,
+            "height": 149
+          },
+          "frameRect": {
+            "x": 20,
+            "y": 37,
+            "width": 84,
+            "height": 149
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "contentSize": {
+            "width": 21.7728,
+            "height": 38.6208,
+            "anchorX": 0.5,
+            "anchorY": 0.5
+          },
+          "local": [
+            -61.766400000000004,
+            21.729600000000005
+          ],
+          "screenCorners": [
+            {
+              "x": 371.59775999999994,
+              "y": 641.862,
+              "roundTripDrift": 0
+            },
+            {
+              "x": 402.624,
+              "y": 641.862,
+              "roundTripDrift": 5.684341886080802e-14
+            },
+            {
+              "x": 402.624,
+              "y": 696.8966399999999,
+              "roundTripDrift": 5.684341886080802e-14
+            },
+            {
+              "x": 371.59775999999994,
+              "y": 696.8966399999999,
+              "roundTripDrift": 0
+            }
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "order": [
+            38,
+            1
+          ]
+        },
+        {
+          "name": "GateTowerEast",
+          "drawable": true,
+          "actualFrameName": "",
+          "imageId": "b3f72eb4-62dc-4e2f-98ce-598375bb4e86",
+          "textureId": "b3f72eb4-62dc-4e2f-98ce-598375bb4e86@6c48a",
+          "textureSize": {
+            "width": 256,
+            "height": 256
+          },
+          "packed": false,
+          "atlasOffset": [
+            0,
+            0
+          ],
+          "drawSize": [
+            256,
+            256
+          ],
+          "trim": true,
+          "spriteType": 0,
+          "spriteAlpha": 255,
+          "rotated": false,
+          "originalSize": {
+            "width": 112,
+            "height": 161
+          },
+          "frameRect": {
+            "x": 138,
+            "y": 55,
+            "width": 112,
+            "height": 161
+          },
+          "offset": [
+            0,
+            0
+          ],
+          "contentSize": {
+            "width": 26.88,
+            "height": 38.64,
+            "anchorX": 0.5,
+            "anchorY": 0.5
+          },
+          "local": [
+            64.32000000000001,
+            -18.599999999999994
+          ],
+          "screenCorners": [
+            {
+              "x": 547.6320000000001,
+              "y": 699.318,
+              "roundTripDrift": 5.684341886080802e-14
+            },
+            {
+              "x": 585.9359999999999,
+              "y": 699.318,
+              "roundTripDrift": 0
+            },
+            {
+              "x": 585.9359999999999,
+              "y": 754.3799999999999,
+              "roundTripDrift": 1.4210854715202004e-14
+            },
+            {
+              "x": 547.6320000000001,
+              "y": 754.3799999999999,
+              "roundTripDrift": 5.684341886080802e-14
+            }
+          ],
+          "scale": [
+            1,
+            1
+          ],
+          "order": [
+            38,
+            2
+          ]
+        }
+      ],
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "sourcePngSha256": "17aae3e83988630dc03288cb93f76c47fce4050846b2f59043b04148b66343eb",
+      "sourceAlphaPixels": 18106,
+      "rasterBounds": [
+        371,
+        641,
+        586,
+        755
+      ],
+      "opaquePixels": 2274,
+      "occludedPixels": 0,
+      "occludedRatio": 0,
+      "occluders": [],
+      "ok": true
+    },
+    {
+      "tile": "Grid-33",
+      "gridX": 3,
+      "gridY": 5,
+      "configId": "lumber_camp",
+      "id": "bld_e5a85d2e_lumber_camp",
+      "name": "伐木场",
+      "level": "1级",
+      "texts": [
+        "1级",
+        "伐木场"
+      ],
+      "labelActive": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "labelsVisible": true,
+      "labelCorners": [
+        [
+          {
+            "x": 684.9925000000001,
+            "y": 726.1175,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 782.3675,
+            "y": 726.1175,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 782.3675,
+            "y": 752.2425,
+            "roundTripDrift": 2.842170943040401e-14
+          },
+          {
+            "x": 684.9925000000001,
+            "y": 752.2425,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 686.77375,
+            "y": 723.14875,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 739.0237500000001,
+            "y": 723.14875,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 739.0237500000001,
+            "y": 755.2112500000001,
+            "roundTripDrift": 5.684341886080802e-14
+          },
+          {
+            "x": 686.77375,
+            "y": 755.2112500000001,
+            "roundTripDrift": 5.684341886080802e-14
+          }
+        ],
+        [
+          {
+            "x": 743.77375,
+            "y": 723.14875,
+            "roundTripDrift": 1.4210854715202004e-14
+          },
+          {
+            "x": 779.3987499999998,
+            "y": 723.14875,
+            "roundTripDrift": 1.4210854715202004e-14
+          },
+          {
+            "x": 779.3987499999998,
+            "y": 755.2112500000001,
+            "roundTripDrift": 1.4210854715202004e-14
+          },
+          {
+            "x": 743.77375,
+            "y": 755.2112500000001,
+            "roundTripDrift": 1.4210854715202004e-14
+          }
+        ]
+      ],
+      "expectedFrame": "building-lumber-camp-v1",
+      "pngPath": "D:\\tmp\\ironoath-release-20261205\\client\\assets\\resources\\ui\\generated\\buildings\\building-lumber-camp-v1.png",
+      "iconActive": true,
+      "hasGate": false,
+      "depth": 510,
+      "plate": {
+        "x": 9.6,
+        "y": -189.6,
+        "depth": 510
+      },
+      "actualPosition": {
+        "x": 9.6,
+        "y": -189.6
+      },
+      "order": [
+        40,
+        0
+      ],
+      "drawable": true,
+      "frameName": "building-lumber-camp-v1",
+      "actualFrameName": "building-lumber-camp-v1",
+      "imageId": "68493275-a7ab-40aa-8028-a20148140a7a",
+      "textureId": "68493275-a7ab-40aa-8028-a20148140a7a@6c48a",
+      "textureSize": {
+        "width": 256,
+        "height": 256
+      },
+      "packed": true,
+      "atlasOffset": [
+        1292,
+        774
+      ],
+      "drawSize": [
+        2048,
+        2048
+      ],
+      "trim": false,
+      "spriteType": 0,
+      "spriteAlpha": 255,
+      "rotated": false,
+      "originalSize": {
+        "width": 256,
+        "height": 256
+      },
+      "frameRect": {
+        "x": 6,
+        "y": 59,
+        "width": 247,
+        "height": 144
+      },
+      "offset": [
+        1.5,
+        -3
+      ],
+      "contentSize": {
+        "width": 94.6176,
+        "height": 94.6176,
+        "anchorX": 0.5,
+        "anchorY": 0.21875
+      },
+      "local": [
+        0,
+        0
+      ],
+      "screenCorners": [
+        {
+          "x": 666.2649600000001,
+          "y": 614.8439999999999,
+          "roundTripDrift": 5.684341886080802e-14
+        },
+        {
+          "x": 801.09504,
+          "y": 614.8439999999999,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 801.09504,
+          "y": 749.67408,
+          "roundTripDrift": 1.1368683772161603e-13
+        },
+        {
+          "x": 666.2649600000001,
+          "y": 749.67408,
+          "roundTripDrift": 5.684341886080802e-14
+        }
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "sourcePngSha256": "d96ec6a8ed7f846e05ba0b7377c62847fccf92a1c377f297985d02b92a75b0e3",
+      "sourceAlphaPixels": 19807,
+      "rasterBounds": [
+        666,
+        614,
+        802,
+        750
+      ],
+      "opaquePixels": 5487,
+      "occludedPixels": 0,
+      "occludedRatio": 0,
+      "occluders": [],
+      "ok": true
+    }
+  ],
+  "errors": [],
+  "phase": "initial",
+  "canvas": {
+    "left": 0,
+    "top": 0,
+    "width": 1440,
+    "height": 900
+  },
+  "metadata": {
+    "layout": "south",
+    "backend": "http://127.0.0.1:2809",
+    "deviceId": "layout-24f0673b-862b-4eab-8af0-eea200392e26",
+    "playerId": "P0d0c959894e442a6ae492459e5a85d2e",
+    "zoom": 0.95,
+    "artSource": "chunks:///_virtual/ArtFamilies.ts",
+    "input": "D:\\tmp\\ironoath-layout-01a28c8e\\c170-full\\900-south\\city-occlusion-initial-snapshot.json",
+    "steps": [],
+    "bundleRoot": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\build\\web-mobile",
+    "scope": "本轮 Web 预览与配置的 HTTP 响应，后端实现和存档持久化需另证"
+  },
+  "rasterDomain": {
+    "left": 127,
+    "top": 54,
+    "right": 1285,
+    "bottom": 755,
+    "viewportClipped": false
+  },
+  "maxObservedOcclusion": 0,
+  "exitCode": 0
+}

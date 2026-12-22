@@ -1,0 +1,164 @@
+{
+  "scope": "Offline Web fixture only. No live service, account provisioning, persistence, or native client.",
+  "root": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\build\\web-mobile",
+  "bundle": [
+    {
+      "Path": "index.html",
+      "Hash": "6AAF5A4EB7F3F2849E9247C102B8D1216618A8631CD9CBA023ECFE9DB75701CC"
+    },
+    {
+      "Path": "application.js",
+      "Hash": "359F85DD922E2568AA991AF95A5C356A0102042C8918252987BFBD37F2153EB2"
+    },
+    {
+      "Path": "assets/main/index.js",
+      "Hash": "E44C89DD8EF57603547BAF73A468E7F3EE7DAC5E562D41E3C9F9B3FDB86F35FC"
+    },
+    {
+      "Path": "assets/main/config.json",
+      "Hash": "2056597CA3397EA841EAE37084BA5465DAC8587251B19C0EA2700AB477ADB85A"
+    },
+    {
+      "Path": "assets/resources/config.json",
+      "Hash": "10F583F83EE8B0FC962DC1F2FF463249AE9E4CF31DA7E397B042B8A6C741A202"
+    },
+    {
+      "Path": "assets/internal/config.json",
+      "Hash": "ED5FE4286AC7CCC8BC08188296502480F98CF956E74DC04780AFA9B58FC60385"
+    }
+  ],
+  "fixtureSha256": {
+    "north": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+    "south": "8bbffb93668003c675f0e25b57492cd5e6ee74301371b65a9274f990986ac4ae",
+    "mixed": "5e1ce807342632b85092ac1a1784bfac8e2f6ffe2e0201aadf684097e3560fad"
+  },
+  "tools": {
+    "adapter": "f3b5c438f7b74bad57ac1a0400638ad524d92c3e57ff8fe91810f5210ba14116",
+    "scene": "7d44dfe8a12a8b5b3f6de0d40cf9e621445813e158b68a79b754b7e9e8ebb80c",
+    "click": "2705f48382165067a34f18f7cf6b95b66fb6e99210b99f4763a8eef1864c7cf6",
+    "mask": "fc2282179a464179e2875a65c2e3226bfeb2cb5d54c187a59c6293a3456aed55",
+    "mock": "9f2807aacbfdef711532c7bed5a819ab911195944f22c1cb9f85df76b90cbb51",
+    "manifest": "4379ad5272e79f23ae6f073a441500d03f3bfaf6bbc564d515ca22da986bdcdd"
+  },
+  "declarationsSha256": "9f7a993db9237208e9d3d4fbcff3fce673e444ce8bbe565208cf30972eeeeda1",
+  "heights": [
+    360,
+    540,
+    600,
+    900
+  ],
+  "cases": [
+    {
+      "layout": "north",
+      "viewport": {
+        "width": 960,
+        "height": 360
+      },
+      "ok": true,
+      "reportSha256": "d41410a7b07a954a6b477a42f46bc754bc9d5794e7a782de9bf6bf2ecb38a8cc"
+    },
+    {
+      "layout": "south",
+      "viewport": {
+        "width": 960,
+        "height": 360
+      },
+      "ok": true,
+      "reportSha256": "60700f808f3d8fe902a68d916e0044be7dcc2235b644827988294ac522528968"
+    },
+    {
+      "layout": "mixed",
+      "viewport": {
+        "width": 960,
+        "height": 360
+      },
+      "ok": true,
+      "reportSha256": "af913a9f44aea5f16b18e35a89a497584fe110b46cc5eab8ebe521f0e72d6f6c"
+    },
+    {
+      "layout": "north",
+      "viewport": {
+        "width": 960,
+        "height": 540
+      },
+      "ok": true,
+      "reportSha256": "b367997dc11629a3b9d8f65cec41b11e8c1aea451994b880efe618868c1f88e0"
+    },
+    {
+      "layout": "south",
+      "viewport": {
+        "width": 960,
+        "height": 540
+      },
+      "ok": true,
+      "reportSha256": "22dd2bec833b148209ed97acbd3fa0596f6a745e19b0684d6ad0f923f1bead99"
+    },
+    {
+      "layout": "mixed",
+      "viewport": {
+        "width": 960,
+        "height": 540
+      },
+      "ok": true,
+      "reportSha256": "5d20f393f6dd62434f140f32c146a5d3715a5bd8b2f90577cc288a5273fd9c31"
+    },
+    {
+      "layout": "north",
+      "viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "ok": true,
+      "reportSha256": "0c44f32a34b857b09af5997a28100557b99aad33e420f84b779f5f86d0d76ca0"
+    },
+    {
+      "layout": "south",
+      "viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "ok": true,
+      "reportSha256": "155a8b0544903d1ddb392ae1528c9c98a8b1c84d717bf172fb4e4c3d775777e8"
+    },
+    {
+      "layout": "mixed",
+      "viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "ok": true,
+      "reportSha256": "1afd708b271233b33a0893349daa6ec7c1103cf714bdd32806c1fa41f4e1174f"
+    },
+    {
+      "layout": "north",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "ok": true,
+      "reportSha256": "178206e559c5c8021bb7ecdbef5d0649eeb0f3d3370eabfa81b4d2c91d87e613"
+    },
+    {
+      "layout": "south",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "ok": true,
+      "reportSha256": "dde0e50fea4315d097f0c9e712d376d0de6c7af5b160855bfba1abaf0e5cec18"
+    },
+    {
+      "layout": "mixed",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "ok": true,
+      "reportSha256": "d650dfac1c18b543a953255ab965e2cda228aa8ee74535514bc136d51ed25f91"
+    }
+  ],
+  "errors": [],
+  "browserClosed": true,
+  "browser": "153.0.8010.12",
+  "ok": true
+}

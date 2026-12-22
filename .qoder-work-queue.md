@@ -1,3 +1,8 @@
+[CURRENT #2810 CITY-ART-04 / 队列短屏与刷新]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2809 父提交 f78fd8da93651be0c734b2584a7417f9065301a8。2026-12-22 20:25:23 UTC inspect-thread-compaction 成功 3，连续失败 0，末次成功 2026-12-22T03:00:05.123Z。
+#2809 本地提交，未推。tmp/city-art04-a16-20261222-run18/acceptance.json 核对 128 张图与两份压缩回执。复用 c166 的八份源码及六项产物，Creator 3.8.7 raw 36、wrapper 0、缺失 0。满城 12 组、镜头 228+242 项。c169、c171 保留遮挡和还原失败，c174-check.log 1909+603。
+#2810 从 D:/tmp/ironoath-layout-01a28c8e/q176/tools/lib/city-queue-runtime-evidence.mjs 及 queue-overflow-2810.mjs 核对六尺寸，先查 c178-overflow，逐一验证文字、遮罩、滚动和刷新。仅本地 fixture，真实服务、DB、微信、CI、推送未验。
+
 [CURRENT #2809 CITY-ART-04 / 满城双塔和镜头探针]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2808 父提交 aa5f8d01948e361c36c2194b70eb7646de6b33a9。2026-12-22 19:40:35 UTC inspect-thread-compaction 成功 3，连续失败 0，末次成功 2026-12-22T03:00:05.123Z。
 #2808 本地第 1 批，未推。tmp/city-art04-a16-20261222-run17/inputs.json 八输入，View 89B0113E7E164B4198D969F337AADFC9D044CF32EAB4FEA6CB1A121F64ADFA96。Creator 3.8.7 raw 36、wrapper 0、缺失 0，D:/tmp/ironoath-layout-01a28c8e/c166-check.log 1909+603。a16-lift167.mjs 以三档三布局本地 fixture 验 90 阶段，captions.json 与 screenshot-manifest.json 逐图校验。首红保留 c161-red.log、c165-red.log 和 c164/360-north-try。总览取实际 NavBar 上沿，详情按 SelectionBar。

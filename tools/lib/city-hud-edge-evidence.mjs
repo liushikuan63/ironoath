@@ -183,10 +183,20 @@ const buildingState = city => (city?.buildings ?? []).map(row => ({ id: row.id, 
   gridX: row.gridX, gridY: row.gridY, level: row.level, status: row.status }))
   .sort((a, b) => a.id.localeCompare(b.id))
 
+// readView records the camera scale to four decimal places.
+const matchesZoom = (actual, expected) => Number.isFinite(actual) && Number.isFinite(expected)
+  && Math.abs(actual - expected) <= 0.0001
+
 /** Runs after all existing cases. Both owned upgrade cycles restore the original building state. */
 export async function runCityHudEdgeMatrix({ page, backend, playerId, openCity, readView, report,
-  captureScreenshot, out, zoomDefault, zoomStep, resolveCocosClickPoint, clickNodeViaCocos,
-  defaultHudFailures }) {
+  captureScreenshot, out, zoomDefault, zoomStep, expectedDefaultZoom, clampZoom,
+  resolveCocosClickPoint, clickNodeViaCocos, defaultHudFailures }) {
+  // Keep the shared Queue matrix and fixed-zoom callers on their original four viewports.
+  const viewports = expectedDefaultZoom
+    ? [['minimum-360', 960, 360], ...HUD_EDGE_VIEWPORTS]
+    : HUD_EDGE_VIEWPORTS
+  const defaultZoomFor = expectedDefaultZoom ?? (() => zoomDefault)
+  const limitZoom = clampZoom ?? (value => value)
   const evidence = { schemaVersion: 1, status: 'RUNNING', newUidOnly: true,
     boundary: 'Owned dev memory account. Real upgrade/pause, actual UITransform geometry, real mouse and HTTP receipts. Ordinary progression and native input require separate acceptance.',
     apiReceipts: [], viewports: [], resume: null, cancel: null, directPausedCancel: null,
@@ -236,6 +246,9 @@ export async function runCityHudEdgeMatrix({ page, backend, playerId, openCity, 
     }
   }
   try {
+    requireEvidence((expectedDefaultZoom === undefined && clampZoom === undefined)
+      || (typeof expectedDefaultZoom === 'function' && typeof clampZoom === 'function'),
+      '动态倍率需要配套提供默认倍率与缩放上下限')
     const before = (await api('/city/list')).data
     evidence.initialState = buildingState(before)
     const main = before?.buildings?.find(row => row.configId === 'main_city')
@@ -249,32 +262,54 @@ export async function runCityHudEdgeMatrix({ page, backend, playerId, openCity, 
     const serverPaused = (await api('/city/list')).data?.buildings?.find(row => row.id === main.id)
     requireEvidence(serverPaused?.status === 'PAUSED' && serverPaused.level === main.level, '服务端暂停主堡读回不符')
     evidence.pausedBuilding = serverPaused
-    for (const [label, width, height] of HUD_EDGE_VIEWPORTS) {
+    for (const [label, width, height] of viewports) {
       await page.setViewportSize({ width, height })
       await openCity()
       const returnPoint = await clickNodeViaCocos(page, { name: 'ReturnMainCityButton', within: 'city' })
       await page.waitForTimeout(220)
       const beforeZoom = await readView()
       const geometry = hudControlSeparation(beforeZoom)
+      const expectedDefault = defaultZoomFor(beforeZoom)
       const row = { label, viewport: { width, height }, returnPoint, beforeZoom, geometry,
-        zoomClick: null, afterZoom: null, zoomChanged: false }
+        expectedDefault, zoomIn: null, expectedAfter: null, zoomClick: null, afterZoom: null, zoomChanged: false }
       evidence.viewports.push(row)
-      report(`${label}取消与缩放完整真实边界至少8逻辑px净隙`, returnPoint.clicked === true
-        && returnPoint.verified === true && beforeZoom.selectionState.selectedId === main.id
-        && geometry.failures.length === 0, geometry.failures.join('；'))
+      const ready = returnPoint.clicked === true && returnPoint.verified === true
+        && beforeZoom.selectionState.selectedId === main.id && geometry.failures.length === 0
+      report(`${label}取消与缩放完整真实边界至少8逻辑px净隙`, ready, geometry.failures.join('；'))
       await captureScreenshot({ path: path.join(out, `city-hud-edge-${label}-paused.png`) })
-      requireEvidence(geometry.failures.length === 0, `${label}完整边界门失败`)
+      requireEvidence(ready, `${label}回主堡或完整边界门失败`)
       const requestsBeforeZoom = requests.length
-      row.zoomClick = await clickHudInnerEdge({ page, snapshot: beforeZoom, name: 'ZoomOutButton',
+      const pausedAtZoom = (snapshot, expected) => matchesZoom(snapshot.zoom, expected)
+        && snapshot.selectionState.selectedId === main.id
+        && snapshot.hud.edgeControls.DetailCancelButton.active === true
+        && requests.length === requestsBeforeZoom
+      requireEvidence(pausedAtZoom(beforeZoom, expectedDefault),
+        `${label}回主堡未恢复暂停选择和默认倍率，实测${beforeZoom.zoom}，期望${expectedDefault}`)
+      let source = beforeZoom
+      let expectedSource = expectedDefault
+      const atMinimum = matchesZoom(limitZoom(expectedDefault - zoomStep), expectedDefault)
+      requireEvidence(label !== 'minimum-360' || atMinimum, '360 高度未覆盖最低倍率')
+      if (atMinimum) {
+        // A no-op at the lower bound cannot establish that the zoom-out edge works.
+        expectedSource = limitZoom(expectedDefault + zoomStep)
+        const click = await clickHudInnerEdge({ page, snapshot: beforeZoom, name: 'ZoomInButton',
+          edge: 'left', resolveCocosClickPoint })
+        source = await readView()
+        const zoomInGeometry = hudControlSeparation(source)
+        const passed = source.zoom > beforeZoom.zoom && pausedAtZoom(source, expectedSource)
+          && zoomInGeometry.failures.length === 0
+        row.zoomIn = { click, expected: expectedSource, after: source, geometry: zoomInGeometry, passed }
+        report(`${label}最低倍率先点放大内边缘一步且未触发取消`, passed,
+          JSON.stringify({ before: beforeZoom.zoom, after: source.zoom, expected: expectedSource }))
+        requireEvidence(passed, `${label}放大内边缘未生效、误触取消或完整边界不符`)
+      }
+      row.expectedAfter = limitZoom(expectedSource - zoomStep)
+      row.zoomClick = await clickHudInnerEdge({ page, snapshot: source, name: 'ZoomOutButton',
         edge: 'left', resolveCocosClickPoint })
       row.afterZoom = await readView()
-      row.zoomChanged = Math.abs(beforeZoom.zoom - zoomDefault) <= 0.03
-        && Math.abs(row.afterZoom.zoom - (zoomDefault - zoomStep)) <= 0.03
-        && row.afterZoom.selectionState.selectedId === main.id
-        && row.afterZoom.hud.edgeControls.DetailCancelButton.active === true
-        && requests.length === requestsBeforeZoom
+      row.zoomChanged = row.afterZoom.zoom < source.zoom && pausedAtZoom(row.afterZoom, row.expectedAfter)
       report(`${label}缩小键朝取消侧真实内边缘改变倍数且未触发取消`, row.zoomChanged,
-        JSON.stringify({ before: beforeZoom.zoom, after: row.afterZoom.zoom }))
+        JSON.stringify({ before: source.zoom, after: row.afterZoom.zoom, expected: row.expectedAfter }))
       requireEvidence(row.zoomChanged, `${label}真实缩放内边缘未生效或误触取消`)
     }
     // Retain the production resume and UPGRADING cancellation path before the direct PAUSED cycle.
@@ -435,7 +470,10 @@ export async function runCityHudEdgeMatrix({ page, backend, playerId, openCity, 
       await page.setViewportSize(originalViewport)
       await openCity()
       const restored = await readView()
-      const failures = defaultHudFailures(restored)
+      const failures = [...defaultHudFailures(restored)]
+      if (expectedDefaultZoom && !matchesZoom(restored.zoom, defaultZoomFor(restored))) {
+        failures.push('恢复原尺寸后未回到该视口默认倍率')
+      }
       evidence.uiRestoration = { viewport: originalViewport, snapshot: restored, failures }
       report('追加边缘相后恢复原尺寸且原完整HUD门保持绿', failures.length === 0, failures.join('；'))
       if (failures.length > 0) evidence.status = 'FAILED'
