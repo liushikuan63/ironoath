@@ -241,7 +241,8 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
                       productionHierarchy = false, productionGrid = false, defaultCamera = false,
                       simpleSprite: (node: Node, key: string, width?: number, height?: number,
                                      region?: Readonly<{ x: number; y: number; width: number; height: number }>) => boolean =
-                        (_node, key) => key === 'city.scene.reference'): PainterCity {
+                        (_node, key) => key === 'city.scene.reference',
+                      iconReady = () => true): PainterCity {
   const font = exportsFor('UiFont', {})
   const sceneExports = exportsFor('CityPanelView', {
     ...anchors, PANEL_FRAME_BAND, buildingArtFootRatio, CITY_GRID_FALLBACK_SIZE,
@@ -251,8 +252,9 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
     artFrame: () => ({ originalSize: { width: 1536, height: 1024 } }),
     applySimpleSprite: simpleSprite,
     applyCommandButton: () => true, buildingArtKey: () => 'fixture-art',
+    buildingIconKey: () => 'fixture-icon', applyIconSprite: () => false,
     applyAnyIconSprite: (node: Node, _key: string, width: number, height: number) => {
-      node.getComponent(UITransform)!.setContentSize(new Size(width, height)); return true
+      node.getComponent(UITransform)!.setContentSize(new Size(width, height)); return iconReady()
     },
   }, transformSource)
   const City = sceneExports['CityPanelView'] as new () => CityHarness
@@ -2340,6 +2342,82 @@ function checkHiddenCaption(city: PainterCity & TerrainCity, name: string): void
     assert.equal(node.activeInHierarchy, false, name + ' 的残片和隐形热区应一同收起')
   }
 }
+
+test('A16 接地影在全部实体下方，选中、拖缩和秒刷新都保留同一楼脚', () => {
+  const city = southCamera(360)
+  const grid = city.stage.getChildByName('CityGrid')!
+  const shadow = grid.getChildByName('BuildingShadows')
+  assert.ok(shadow?.activeInHierarchy, '缺少地面与所有建筑之间的接地影')
+  assert.ok(!shadow.hasEventListener('touch-start'))
+  const layer = grid.children.indexOf(shadow)
+  assert.ok(grid.children.indexOf(grid.getChildByName('Ground')!) < layer)
+  assert.ok(city.gridTiles.every(tile => layer < grid.children.indexOf(tile.node)), '前楼阴影不能压暗后楼')
+  const { calls } = shadow.getComponent(Graphics)!
+  const tiles = city.gridTiles.filter(tile => tile.icon.active)
+  assert.equal(tiles.length, 15)
+  assert.equal(calls.length, tiles.length * 4)
+  for (const [index, { plate }] of tiles.entries()) {
+    const [outer, soft, inner, dark] = calls.slice(index * 4, index * 4 + 4)
+    assert.deepEqual([outer!.name, soft!.name, inner!.name, dark!.name], ['ellipse', 'fill', 'ellipse', 'fill'])
+    assert.ok(soft!.color!.a > 0 && dark!.color!.a > soft!.color!.a && dark!.color!.a < 128)
+    for (const mark of [outer!, inner!]) {
+      const [x, y, rx, ry] = mark.args as [number, number, number, number]
+      assert.ok(x > plate.x && y < plate.y, '左上主光应向右下投影')
+      assert.ok(x - rx < plate.x && y + ry > plate.y, '接地影须覆盖实体脚点')
+      assert.ok(x + rx < plate.x + plate.width / 2 && y - ry > plate.y - plate.height / 2,
+        '阴影必须收进地皮，不能用触摸盒或建筑贴图的透明边界')
+    }
+    assert.ok(outer!.args[2]! > inner!.args[2]! && outer!.args[3]! > inner!.args[3]!)
+  }
+  const initial = calls.slice()
+  city.viewAdjusted = true
+  city.zoomTo(2.4)
+  city.setFocus(20, -15)
+  city.gridTiles.find(tile => tile.nameLabel.string === '兵营')!.node.emit('touch-start')
+  city.gridTiles.find(tile => tile.nameLabel.string === '农田')!.node.emit('touch-start')
+  city.render()
+  assert.deepEqual(calls, initial)
+  const farm = city.gridTiles.find(tile => tile.nameLabel.string === '农田')!
+  city.panel = { ...city.panel, rows: city.panel.rows.map(row => ({ ...row, collectable: row.configId === 'farm' })) }
+  city.render()
+  assert.deepEqual(farm.graphics.calls.find(call => call.name === 'fill')?.color, new Color(120, 176, 96, 58))
+  assert.deepEqual(calls, initial)
+})
+
+test('A16 接地影只跟随可见实体，取消放置、缺图与数据清空都清理阴影', () => {
+  let ready = true
+  const city = setupPainter(600, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    { getVisibleSize: () => ({ width: 960, height: 600 }) }, true, true, true, undefined, () => ready) as PainterCity & TerrainCity
+  const shadow = city.stage.getChildByName('CityGrid')!.getChildByName('BuildingShadows')
+  assert.ok(shadow, '缺少接地影图层')
+  const { calls } = shadow.getComponent(Graphics)!
+  const count = () => calls.filter(mark => mark.name === 'ellipse').length
+  assert.equal(count(), 0)
+  city.attach(response(), 0)
+  assert.equal(count(), 2)
+  action(city, 'DetailBuildButton').emit('touch-start')
+  assert.equal(city.buildMode, true)
+  assert.equal(count(), 2, '可建空地不投影')
+  action(city, 'DetailBuildButton').emit('touch-start')
+  assert.equal(city.buildMode, false)
+  assert.equal(count(), 2)
+  ready = false
+  city.render()
+  assert.equal(count(), 0, '正稿、回退均不可用时不留投影')
+  ready = true
+  city.render()
+  assert.equal(count(), 2)
+  const row = { ...city.panel.rows[0]!, level: 0 }
+  for (const state of [{ upgrading: true }, { paused: true }, { collectable: true }, {}]) {
+    city.panel = { ...city.panel, rows: [{ ...row, ...state }] }
+    city.render()
+    assert.equal(count(), Object.keys(state).length ? 2 : 0, '取消首建后的空闲零级不投影')
+  }
+  city.attach(fifteenBuildings(), 0)
+  assert.equal(count(), 30)
+  city.renderGrid(buildCityGrid([]))
+  assert.equal(count(), 0)
+})
 
 test('A16 连续切换楼牌后高亮、详情和升级都属于刚点的建筑', () => {
   const city = southCamera(600)

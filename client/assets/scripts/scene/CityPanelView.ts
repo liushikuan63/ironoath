@@ -54,6 +54,8 @@ const COLOR_GOOD = new Color(120, 176, 96, 255)
 const COLOR_LABEL_OUTLINE = new Color(12, 9, 7, 210)
 /** 建筑铭牌只占基座下的一条窄带；冷暗铁与古铜细边对应日光灰石城景。 */
 const COLOR_NAMEPLATE_IRON = new Color(30, 34, 33, 225)
+const COLOR_CAST_SHADOW = new Color(43, 35, 26, 50)
+const COLOR_CONTACT_SHADOW = new Color(36, 29, 23, 80)
 const COLOR_NAMEPLATE_BRONZE = new Color(144, 119, 79, 235)
 const COLOR_NAMEPLATE_IVORY = new Color(239, 232, 213, 255)
 const NAMEPLATE_WIDTH = 96
@@ -474,6 +476,7 @@ export class CityPanelView extends Component {
   private mainNameplate: Node | null = null
 
   private readonly gridTiles: GridTileRefs[] = []
+  private buildingShadows: Graphics | null = null
   private nameplateLayoutKey = ''
   private readonly cameraCaptions: Array<{ anchor: Node; position: Vec3 | null }> = []
   private readonly previewNodes = new Map<string, Node>()
@@ -717,6 +720,7 @@ export class CityPanelView extends Component {
     this.card?.destroy()
     this.card = null
     this.gridTiles.length = 0
+    this.buildingShadows = null
     this.cameraCaptions.length = 0
     this.nameplateLayoutKey = ''
     this.previewNodes.clear()
@@ -789,6 +793,7 @@ export class CityPanelView extends Component {
     this.onResourceTutorialVisibility = null
     this.onOpenHarvestQuest = null
     this.gridTiles.length = 0
+    this.buildingShadows = null
     this.previewNodes.clear()
     this.actionButtons.clear()
     this.buildPicker?.hide()
@@ -1702,6 +1707,12 @@ export class CityPanelView extends Component {
     grid.setPosition(new Vec3(0, 0, 0))
     this.buildGround(grid)
     this.buildPreviews(grid)
+    // 共用一层地面投影，避免前排建筑的阴影穿过自身透明处，压暗身后的屋顶。
+    const shadows = new Node('BuildingShadows')
+    shadows.layer = grid.layer
+    grid.addChild(shadows)
+    shadows.addComponent(UITransform)
+    this.buildingShadows = shadows.addComponent(Graphics)
     // Cocos 按子节点次序绘制。落地越靠画面下方越晚画；服务器格位只负责取数据。
     const ordered = scenePlatesBackToFront(this.sceneLayout.plates)
     const nameplates = new Node('CityNameplates')
@@ -2280,7 +2291,10 @@ export class CityPanelView extends Component {
         if (!building) continue
         const tile = this.gridTiles.find(candidate => candidate.plate.gridX === building.gridX
           && candidate.plate.gridY === building.gridY)
-        if (tile) this.paintTile(tile, building)
+        if (!tile) continue
+        const wasVisible = tile.icon.active
+        this.paintTile(tile, building)
+        if (wasVisible !== tile.icon.active) this.paintBuildingShadows()
       }
     }
     this.renderSelection(row)
@@ -2344,6 +2358,7 @@ export class CityPanelView extends Component {
         this.selectBuilding(row)
       }, this)
     })
+    this.paintBuildingShadows()
     // 默认主体与铭牌都要位于顶部文字和操作栏之间；只居中楼体会吞掉窄横屏的铭牌。
     // 玩家自己缩放过或拖动过就不再抢镜头 —— 否则每次数据刷新都把人拽回主堡。
     if (keepTile !== undefined) {
@@ -3070,6 +3085,23 @@ export class CityPanelView extends Component {
     this.selectedId = row?.id ?? null
     this.renderGrid(buildCityGrid(this.panel?.rows ?? []))
     this.renderSelection(row)
+  }
+
+  private paintBuildingShadows(): void {
+    const graphics = this.buildingShadows
+    if (!graphics) return
+    graphics.clear()
+    for (const { icon, plate } of this.gridTiles) {
+      if (!icon.active) continue
+      // 脚面落在地皮中心。左上受光，外影略偏右下，内影紧贴基座。两层均收在地皮内。
+      const { x, y, width, height } = plate
+      graphics.fillColor = COLOR_CAST_SHADOW
+      graphics.ellipse(x + width * 0.06, y - height * 0.08, width * 0.35, height * 0.34)
+      graphics.fill()
+      graphics.fillColor = COLOR_CONTACT_SHADOW
+      graphics.ellipse(x + width * 0.02, y - height * 0.03, width * 0.28, height * 0.21)
+      graphics.fill()
+    }
   }
 
   private paintTile(tile: GridTileRefs, row: BuildingRow | null): void {

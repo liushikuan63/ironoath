@@ -1,0 +1,636 @@
+[
+  {
+    "id": "360-partial/initial",
+    "zoom": 0.6,
+    "changed": 1834,
+    "sourceMargin": 15.2361,
+    "counts": {
+      "main_city": 393,
+      "barracks": 119,
+      "warehouse": 68,
+      "farm": 89,
+      "lumber_camp": 88,
+      "wall": 139,
+      "quarry": 92,
+      "iron_mine": 101
+    }
+  },
+  {
+    "id": "360-partial/build",
+    "zoom": 0.6,
+    "changed": 1856,
+    "sourceMargin": 15.2361,
+    "counts": {
+      "main_city": 393,
+      "barracks": 119,
+      "warehouse": 68,
+      "farm": 89,
+      "lumber_camp": 88,
+      "wall": 139,
+      "quarry": 82,
+      "iron_mine": 152
+    }
+  },
+  {
+    "id": "360-partial/closed",
+    "zoom": 0.6,
+    "changed": 1834,
+    "sourceMargin": 15.2361,
+    "counts": {
+      "main_city": 393,
+      "barracks": 119,
+      "warehouse": 68,
+      "farm": 89,
+      "lumber_camp": 88,
+      "wall": 139,
+      "quarry": 92,
+      "iron_mine": 101
+    }
+  },
+  {
+    "id": "360-partial/started",
+    "zoom": 0.6,
+    "changed": 1832,
+    "sourceMargin": 15.2361,
+    "counts": {
+      "main_city": 393,
+      "barracks": 119,
+      "warehouse": 68,
+      "farm": 89,
+      "lumber_camp": 88,
+      "wall": 139,
+      "quarry": 92,
+      "iron_mine": 101
+    }
+  },
+  {
+    "id": "360-partial/paused",
+    "zoom": 0.6,
+    "changed": 1832,
+    "sourceMargin": 15.2361,
+    "counts": {
+      "main_city": 393,
+      "barracks": 119,
+      "warehouse": 68,
+      "farm": 89,
+      "lumber_camp": 88,
+      "wall": 139,
+      "quarry": 92,
+      "iron_mine": 101
+    }
+  },
+  {
+    "id": "360-partial/due",
+    "zoom": 0.6,
+    "changed": 1834,
+    "sourceMargin": 15.2361,
+    "counts": {
+      "main_city": 393,
+      "barracks": 119,
+      "warehouse": 68,
+      "farm": 80,
+      "lumber_camp": 88,
+      "wall": 139,
+      "quarry": 92,
+      "iron_mine": 101
+    }
+  },
+  {
+    "id": "360-partial/cancelled",
+    "zoom": 0.6,
+    "changed": 1671,
+    "sourceMargin": 15.2361,
+    "counts": {
+      "main_city": 393,
+      "barracks": 119,
+      "warehouse": 68,
+      "lumber_camp": 88,
+      "wall": 139,
+      "quarry": 92,
+      "iron_mine": 101
+    }
+  },
+  {
+    "id": "360-partial/rebuilt",
+    "zoom": 0.6,
+    "changed": 1834,
+    "sourceMargin": 15.2361,
+    "counts": {
+      "main_city": 393,
+      "barracks": 119,
+      "warehouse": 68,
+      "farm": 89,
+      "lumber_camp": 88,
+      "wall": 139,
+      "quarry": 92,
+      "iron_mine": 101
+    }
+  },
+  {
+    "id": "360-partial/selected",
+    "zoom": 0.6,
+    "changed": 1851,
+    "sourceMargin": 15.2361,
+    "counts": {
+      "main_city": 393,
+      "barracks": 118,
+      "warehouse": 68,
+      "farm": 89,
+      "lumber_camp": 88,
+      "wall": 139,
+      "quarry": 92,
+      "iron_mine": 152
+    }
+  },
+  {
+    "id": "360-partial/moved",
+    "zoom": 1.8,
+    "changed": 8561,
+    "sourceMargin": 15.6581,
+    "counts": {
+      "main_city": 3102,
+      "barracks": 1002,
+      "warehouse": 0,
+      "farm": 0,
+      "lumber_camp": 1416,
+      "wall": 274,
+      "quarry": 0,
+      "iron_mine": 235
+    }
+  },
+  {
+    "id": "360-partial/refreshed",
+    "zoom": 1.8,
+    "changed": 8561,
+    "sourceMargin": 15.6581,
+    "counts": {
+      "main_city": 3102,
+      "barracks": 1002,
+      "warehouse": 0,
+      "farm": 0,
+      "lumber_camp": 1416,
+      "wall": 274,
+      "quarry": 0,
+      "iron_mine": 235
+    }
+  },
+  {
+    "id": "360-partial/home",
+    "zoom": 0.6,
+    "changed": 1830,
+    "sourceMargin": 15.2361,
+    "counts": {
+      "main_city": 381,
+      "barracks": 119,
+      "warehouse": 68,
+      "farm": 89,
+      "lumber_camp": 88,
+      "wall": 139,
+      "quarry": 92,
+      "iron_mine": 152
+    }
+  },
+  {
+    "id": "360-north/initial",
+    "zoom": 0.6,
+    "changed": 2985,
+    "sourceMargin": 13.609,
+    "counts": {
+      "main_city": 393,
+      "barracks": 119,
+      "warehouse": 68,
+      "farm": 89,
+      "lumber_camp": 88,
+      "archery_range": 206,
+      "wall": 94,
+      "quarry": 92,
+      "stable": 69,
+      "iron_mine": 101,
+      "academy": 64,
+      "hospital": 107,
+      "drill_ground": 105,
+      "siege_workshop": 97,
+      "embassy": 101
+    }
+  },
+  {
+    "id": "360-north/adjacent",
+    "zoom": 0.6,
+    "changed": 1007,
+    "sourceMargin": 25.3372,
+    "counts": {
+      "main_city": 393,
+      "wall": 96,
+      "academy": 107
+    }
+  },
+  {
+    "id": "360-north/selected",
+    "zoom": 0.6,
+    "changed": 2883,
+    "sourceMargin": 13.609,
+    "counts": {
+      "main_city": 393,
+      "barracks": 190,
+      "warehouse": 68,
+      "farm": 89,
+      "lumber_camp": 164,
+      "archery_range": 206,
+      "wall": 139,
+      "quarry": 92,
+      "stable": 192,
+      "iron_mine": 152,
+      "academy": 161,
+      "hospital": 153,
+      "drill_ground": 49,
+      "siege_workshop": 0,
+      "embassy": 51
+    }
+  },
+  {
+    "id": "360-north/moved",
+    "zoom": 1.8,
+    "changed": 10309,
+    "sourceMargin": 15.6581,
+    "counts": {
+      "main_city": 3102,
+      "barracks": 1597,
+      "warehouse": 0,
+      "farm": 0,
+      "lumber_camp": 1416,
+      "archery_range": 0,
+      "wall": 274,
+      "quarry": 0,
+      "stable": 0,
+      "iron_mine": 235,
+      "academy": 530,
+      "hospital": 233,
+      "drill_ground": 0,
+      "siege_workshop": 0,
+      "embassy": 0
+    }
+  },
+  {
+    "id": "360-north/refreshed",
+    "zoom": 1.8,
+    "changed": 10309,
+    "sourceMargin": 15.6581,
+    "counts": {
+      "main_city": 3102,
+      "barracks": 1597,
+      "warehouse": 0,
+      "farm": 0,
+      "lumber_camp": 1416,
+      "archery_range": 0,
+      "wall": 274,
+      "quarry": 0,
+      "stable": 0,
+      "iron_mine": 235,
+      "academy": 530,
+      "hospital": 233,
+      "drill_ground": 0,
+      "siege_workshop": 0,
+      "embassy": 0
+    }
+  },
+  {
+    "id": "360-north/home",
+    "zoom": 0.6,
+    "changed": 2860,
+    "sourceMargin": 13.609,
+    "counts": {
+      "main_city": 381,
+      "barracks": 190,
+      "warehouse": 68,
+      "farm": 89,
+      "lumber_camp": 164,
+      "archery_range": 206,
+      "wall": 139,
+      "quarry": 92,
+      "stable": 192,
+      "iron_mine": 152,
+      "academy": 161,
+      "hospital": 153,
+      "drill_ground": 49,
+      "siege_workshop": 0,
+      "embassy": 51
+    }
+  },
+  {
+    "id": "600-partial/initial",
+    "zoom": 0.95,
+    "changed": 4707,
+    "sourceMargin": 15.8779,
+    "counts": {
+      "main_city": 1042,
+      "barracks": 226,
+      "warehouse": 182,
+      "farm": 232,
+      "lumber_camp": 241,
+      "wall": 348,
+      "quarry": 233,
+      "iron_mine": 186
+    }
+  },
+  {
+    "id": "600-partial/build",
+    "zoom": 0.95,
+    "changed": 4707,
+    "sourceMargin": 15.8779,
+    "counts": {
+      "main_city": 1042,
+      "barracks": 226,
+      "warehouse": 182,
+      "farm": 232,
+      "lumber_camp": 241,
+      "wall": 348,
+      "quarry": 233,
+      "iron_mine": 186
+    }
+  },
+  {
+    "id": "600-partial/closed",
+    "zoom": 0.95,
+    "changed": 4707,
+    "sourceMargin": 15.8779,
+    "counts": {
+      "main_city": 1042,
+      "barracks": 226,
+      "warehouse": 182,
+      "farm": 232,
+      "lumber_camp": 241,
+      "wall": 348,
+      "quarry": 233,
+      "iron_mine": 186
+    }
+  },
+  {
+    "id": "600-partial/started",
+    "zoom": 0.95,
+    "changed": 4704,
+    "sourceMargin": 15.8779,
+    "counts": {
+      "main_city": 1042,
+      "barracks": 226,
+      "warehouse": 182,
+      "farm": 232,
+      "lumber_camp": 241,
+      "wall": 348,
+      "quarry": 233,
+      "iron_mine": 186
+    }
+  },
+  {
+    "id": "600-partial/paused",
+    "zoom": 0.95,
+    "changed": 4704,
+    "sourceMargin": 15.8779,
+    "counts": {
+      "main_city": 1042,
+      "barracks": 226,
+      "warehouse": 182,
+      "farm": 232,
+      "lumber_camp": 241,
+      "wall": 348,
+      "quarry": 233,
+      "iron_mine": 186
+    }
+  },
+  {
+    "id": "600-partial/due",
+    "zoom": 0.95,
+    "changed": 4701,
+    "sourceMargin": 15.8779,
+    "counts": {
+      "main_city": 1042,
+      "barracks": 226,
+      "warehouse": 182,
+      "farm": 215,
+      "lumber_camp": 241,
+      "wall": 348,
+      "quarry": 233,
+      "iron_mine": 186
+    }
+  },
+  {
+    "id": "600-partial/cancelled",
+    "zoom": 0.95,
+    "changed": 4260,
+    "sourceMargin": 15.8779,
+    "counts": {
+      "main_city": 1042,
+      "barracks": 226,
+      "warehouse": 182,
+      "lumber_camp": 241,
+      "wall": 348,
+      "quarry": 233,
+      "iron_mine": 186
+    }
+  },
+  {
+    "id": "600-partial/rebuilt",
+    "zoom": 0.95,
+    "changed": 4707,
+    "sourceMargin": 15.8779,
+    "counts": {
+      "main_city": 1042,
+      "barracks": 226,
+      "warehouse": 182,
+      "farm": 232,
+      "lumber_camp": 241,
+      "wall": 348,
+      "quarry": 233,
+      "iron_mine": 186
+    }
+  },
+  {
+    "id": "600-partial/selected",
+    "zoom": 0.95,
+    "changed": 4712,
+    "sourceMargin": 15.8779,
+    "counts": {
+      "main_city": 1042,
+      "barracks": 224,
+      "warehouse": 182,
+      "farm": 232,
+      "lumber_camp": 241,
+      "wall": 348,
+      "quarry": 233,
+      "iron_mine": 186
+    }
+  },
+  {
+    "id": "600-partial/moved",
+    "zoom": 1.55,
+    "changed": 10044,
+    "sourceMargin": 15.7634,
+    "counts": {
+      "main_city": 2636,
+      "barracks": 582,
+      "warehouse": 0,
+      "farm": 297,
+      "lumber_camp": 634,
+      "wall": 919,
+      "quarry": 607,
+      "iron_mine": 0
+    }
+  },
+  {
+    "id": "600-partial/refreshed",
+    "zoom": 1.55,
+    "changed": 10044,
+    "sourceMargin": 15.7634,
+    "counts": {
+      "main_city": 2636,
+      "barracks": 582,
+      "warehouse": 0,
+      "farm": 297,
+      "lumber_camp": 634,
+      "wall": 919,
+      "quarry": 607,
+      "iron_mine": 0
+    }
+  },
+  {
+    "id": "600-partial/home",
+    "zoom": 0.95,
+    "changed": 4717,
+    "sourceMargin": 15.8779,
+    "counts": {
+      "main_city": 1028,
+      "barracks": 226,
+      "warehouse": 182,
+      "farm": 232,
+      "lumber_camp": 241,
+      "wall": 348,
+      "quarry": 233,
+      "iron_mine": 186
+    }
+  },
+  {
+    "id": "600-north/initial",
+    "zoom": 0.95,
+    "changed": 7837,
+    "sourceMargin": 13.8214,
+    "counts": {
+      "main_city": 1042,
+      "barracks": 226,
+      "warehouse": 182,
+      "farm": 232,
+      "lumber_camp": 241,
+      "archery_range": 503,
+      "wall": 348,
+      "quarry": 233,
+      "stable": 213,
+      "iron_mine": 186,
+      "academy": 206,
+      "hospital": 287,
+      "drill_ground": 256,
+      "siege_workshop": 242,
+      "embassy": 247
+    }
+  },
+  {
+    "id": "600-north/adjacent",
+    "zoom": 0.95,
+    "changed": 2611,
+    "sourceMargin": 23.7304,
+    "counts": {
+      "main_city": 1042,
+      "wall": 309,
+      "academy": 203
+    }
+  },
+  {
+    "id": "600-north/selected",
+    "zoom": 0.95,
+    "changed": 7404,
+    "sourceMargin": 13.8214,
+    "counts": {
+      "main_city": 1042,
+      "barracks": 224,
+      "warehouse": 182,
+      "farm": 232,
+      "lumber_camp": 241,
+      "archery_range": 503,
+      "wall": 348,
+      "quarry": 233,
+      "stable": 213,
+      "iron_mine": 186,
+      "academy": 206,
+      "hospital": 287,
+      "drill_ground": 256,
+      "siege_workshop": 242,
+      "embassy": 0
+    }
+  },
+  {
+    "id": "600-north/moved",
+    "zoom": 1.55,
+    "changed": 13075,
+    "sourceMargin": 15.7634,
+    "counts": {
+      "main_city": 2636,
+      "barracks": 582,
+      "warehouse": 0,
+      "farm": 297,
+      "lumber_camp": 634,
+      "archery_range": 0,
+      "wall": 919,
+      "quarry": 607,
+      "stable": 570,
+      "iron_mine": 0,
+      "academy": 583,
+      "hospital": 476,
+      "drill_ground": 0,
+      "siege_workshop": 638,
+      "embassy": 0
+    }
+  },
+  {
+    "id": "600-north/refreshed",
+    "zoom": 1.55,
+    "changed": 13075,
+    "sourceMargin": 15.7634,
+    "counts": {
+      "main_city": 2636,
+      "barracks": 582,
+      "warehouse": 0,
+      "farm": 297,
+      "lumber_camp": 634,
+      "archery_range": 0,
+      "wall": 919,
+      "quarry": 607,
+      "stable": 570,
+      "iron_mine": 0,
+      "academy": 583,
+      "hospital": 476,
+      "drill_ground": 0,
+      "siege_workshop": 638,
+      "embassy": 0
+    }
+  },
+  {
+    "id": "600-north/home",
+    "zoom": 0.95,
+    "changed": 7409,
+    "sourceMargin": 13.8214,
+    "counts": {
+      "main_city": 1028,
+      "barracks": 226,
+      "warehouse": 182,
+      "farm": 232,
+      "lumber_camp": 241,
+      "archery_range": 503,
+      "wall": 348,
+      "quarry": 233,
+      "stable": 213,
+      "iron_mine": 186,
+      "academy": 206,
+      "hospital": 287,
+      "drill_ground": 256,
+      "siege_workshop": 242,
+      "embassy": 0
+    }
+  }
+]

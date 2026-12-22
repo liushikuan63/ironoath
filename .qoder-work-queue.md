@@ -1,3 +1,8 @@
+[CURRENT #2805 CITY-ART-03 / 入口和广场]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2804 基线 bd4ee2e1，本地第 1 批已提交未推。2026-12-22T01:55Z inspect-thread-compaction 成功 2、连续失败 0，末次成功 2026-12-21T03:01:01.144Z。
+#2804 tmp/city-art03-a16-20261222-run13/inputs.json 六输入，View B776C94B38B7F792F2D688B9F8AA7696E47ED3CE0079B70E4E0D3D20008505F0。Creator 3.8.7 raw 36，wrapper 0，缺失 0。D:/tmp/ironoath-layout-01a28c8e/c96-red.log 两首红，c96-resumed-suite.log 280，c96-check.log 1891+603。仓库根 Node20 跑 run12 的 audit-overview.mjs、audit-terrain.mjs、audit-edges.mjs 传 run13 路径，再跑 run13 的 audit-shadows.mjs、render-review.mjs。36 对阴影帧，25 实拍帧，708 中心与 82 边缘，4 组放大，6 楼 12 实点，5700 轮换，420 次主堡。
+#2805 双塔固定檐底和地脚核净空，广场加强弧面但留通路，满城/半建对照，复查长收取提示。仅本地 Chromium fixture，未运行真实后端、DB、微信、推送或外发。
+
 [CURRENT #2804 CITY-ART-03 / 建筑接地与主光]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2803 基线 4d1b1d90，本地第 1 批已提交未推。2026-12-21T21:36Z inspect-thread-compaction 成功 2、连续失败 0，末次成功 2026-12-21T03:01:01.144Z。
 #2803 tmp/city-art03-a16-20261222-run12/inputs.json 六输入，View F02F8DDE8553876D80574E2A0D8B8628C0D11171430551AD5D0C7D40EE8C1144。Creator 3.8.7 raw 36、wrapper 0、缺失 0。D:/tmp/ironoath-layout-01a28c8e/c94-red.log、c94-roof-red.log、c94/360-north-edge-default/report.actual.json 保留首红。纠正 23 点及锚点公式后重采 c94-verify。c94-suite.log 278，c94-check.log 1889+603。仓库根 Node20 跑 run12 的 audit-overview.mjs、audit-terrain.mjs、audit-edges.mjs、render-review.mjs。25 帧、708 中心、82 边缘、4 组放大、两组 6 楼 12 实点、5700 轮换、420 次主堡。
