@@ -2262,6 +2262,64 @@ test('A16 总览两翼连续铺到屏幕边缘，主图单独承担拖动和地�
   }
 })
 
+test('A16 缩小与前排选中时远天、近岸接住上下边界和四角', () => {
+  for (const height of [360, 444, 540, 600, 640]) {
+    const crops = new Map<Node, readonly number[]>()
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true,
+      (node, key, _width, _height, region) => {
+        if (region) {
+          node.addComponent(Sprite)
+          crops.set(node, [region.x, region.y, region.width, region.height])
+        }
+        return key === 'city.scene.reference' || key === 'city.ridge'
+      }) as PainterCity & TerrainCity
+    city.attach(fifteenBuildings(), 0)
+    const reference = city.stage.getChildByName('CityReferenceScene')!
+    const check = () => {
+      const terrain = worldBounds(reference)
+      for (const sky of [true, false]) {
+        const edge = sky ? terrain.top : -terrain.bottom
+        if (edge >= height / 2 - 1e-6) continue
+        const extension = city.stage.getChildByName(sky ? 'CityLandscapeNorth' : 'CityLandscapeSouth')
+        assert.ok(extension?.activeInHierarchy && crops.has(extension), height + ' 高缺少' + (sky ? '远天' : '近岸'))
+        const box = worldBounds(extension)
+        assert.ok(box.left <= -480 && box.right >= 480, '上下两端要覆盖侧翼外角')
+        assert.ok((sky ? box.top : -box.bottom) >= height / 2, '缩小和详情抬升后仍须铺满视口')
+        assert.ok((sky ? box.bottom : -box.top) <= edge, '外景与地表之间不能漏底')
+        assert.ok(extension.children.length > 1, '避免地表上下端出现硬切边')
+        const region = crops.get(extension)!
+        const sourceStep = (box.top - box.bottom) / region[3]!
+        let opacity = 256
+        for (const part of [extension, ...extension.children]) {
+          assert.ok(!part.hasEventListener('touch-start') && !part.hasEventListener('mouse-wheel'))
+          if (part === extension) continue
+          const blend = worldBounds(part)
+          const projectedStep = (blend.top - blend.bottom) / crops.get(part)![3]!
+          if (!sky) {
+            assert.ok(projectedStep >= sourceStep * 0.8, '近景树梢不能在衔接处被压成一条横线')
+            const roadEnd = terrain.bottom + (1024 - 948 - 33) * (terrain.top - terrain.bottom) / 1024
+            assert.ok(blend.top <= roadEnd, '近岸过渡不能遮住西南石路出口')
+          }
+          const alpha = part.getComponent(Sprite)!.color.a
+          assert.ok(alpha < opacity && alpha > 0)
+          opacity = alpha
+        }
+        assert.ok(opacity < 20)
+      }
+      assert.equal(city.stage.getComponent(UITransform)!.width, city.terrainWidth)
+      assert.equal(city.gridTiles.length, 36)
+    }
+    for (const zoom of [0.65, 0.6]) {
+      city.zoomTo(zoom)
+      check()
+    }
+    city.gridTiles.find(tile => tile.nameLabel.string === '城墙')!.labelAnchor.emit('touch-start')
+    assert.ok(city.selectedId)
+    check()
+  }
+})
+
 test('A16 总览铭牌为建筑名称和等级分别保留可读行高', () => {
   const city = setupPainter(360, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
     { getVisibleSize: () => ({ width: 960, height: 360 }) }, true, true, true) as PainterCity & TerrainCity

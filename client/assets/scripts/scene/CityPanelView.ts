@@ -955,6 +955,7 @@ export class CityPanelView extends Component {
       if (cover.width * CITY_ZOOM_MIN < width) {
         this.buildLandscapeWings(stage, width)
       }
+      this.buildLandscapeEnds(stage)
       // reference可拖入默认裁口外，触摸框也须覆盖整块地形，否则可见草地会失去后续拖动。
       stage.getComponent(UITransform)!.setContentSize(new Size(cover.width, cover.height))
       this.applyStageTransform()
@@ -988,6 +989,50 @@ export class CityPanelView extends Component {
       ridgeSprite.color = new Color(255, 255, 255, 142)
     }
     this.applyStageTransform()
+  }
+
+  /** 视口缩到最小时超过地形的部分由远天与近岸补齐。选中前排还会把舞台抬到操作栏顶。 */
+  private buildLandscapeEnds(stage: Node): void {
+    const width = Math.max(this.terrainWidth, this.contentWidth / CITY_ZOOM_MIN) + 2
+    const gap = (this.contentHeight / CITY_ZOOM_MIN - this.terrainHeight) / 2
+    const lift = (this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT) / CITY_ZOOM_MIN
+    const height = Math.max(gap, lift, width / 6) + 2
+    for (const sky of [true, false]) {
+      if (sky && gap <= 0) continue
+      const side = sky ? 1 : -1
+      const end = new Node(sky ? 'CityLandscapeNorth' : 'CityLandscapeSouth')
+      end.layer = stage.layer
+      stage.addChild(end)
+      end.setPosition(new Vec3(0, side * ((this.terrainHeight + height) / 2 - 1), 0))
+      end.addComponent(UITransform).setContentSize(new Size(width, height))
+      // 远山只取峰顶以上的云层。近景从石路右侧取林岸，避开城门外的路头。
+      const clouds = sky && artFrame('city.ridge') !== null
+      const key = clouds ? 'city.ridge' : 'city.scene.reference'
+      const region = clouds ? { x: 0, y: 16, width: 1344, height: 224 }
+        : sky ? { x: 366, y: 0, width: 348, height: 12 }
+        : { x: 472, y: 876, width: 1024, height: 148 }
+      const tint = (alpha: number) => clouds ? new Color(186, 212, 255, alpha) : new Color(255, 255, 255, alpha)
+      applySimpleSprite(end, key, width, height, region)
+      const sprite = end.getComponent(Sprite)
+      if (sprite) sprite.color = tint(255)
+
+      // 用连续的相邻裁片向主图内淡出，四角与左右外景共用同一条天际线、岸线。
+      const bands = 12
+      const strip = clouds ? 2 : 1
+      // 衔接处延用裁片的纵向比例。路口最南沿为原图 y=948+33，近岸最多向内延伸 42px。
+      const step = Math.min(height * strip / region.height, this.terrainHeight * 42 / (1024 * bands))
+      for (let i = 0; i < bands; i++) {
+        const band = new Node('LandscapeBlend-' + i)
+        band.layer = stage.layer
+        end.addChild(band)
+        band.setPosition(new Vec3(0, -side * (height / 2 + step * (i + 0.5) - 1), 0))
+        band.addComponent(UITransform).setContentSize(new Size(width, step))
+        const y = sky ? region.y + region.height + i * strip : region.y - (i + 1) * strip
+        applySimpleSprite(band, key, width, step, { x: region.x, y, width: region.width, height: strip })
+        const blend = band.getComponent(Sprite)
+        if (blend) blend.color = tint(Math.round(255 * Math.cos(i * Math.PI / (2 * bands)) ** 2))
+      }
+    }
   }
 
   /** 城景原图为 1536×1024。两翼只延伸岩坡和湖畔林地，不改变地块投影或拖动边界。 */
