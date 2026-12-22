@@ -182,16 +182,20 @@ function paintCityPaving(graphics: Graphics): void {
   course(0.56, 16, 75, 3)
   course(0.34, 14, 41, 2)
 
-  // 沿东街铺石摆两顶摊篷，木架和篷布都收在广场内，给主路及两侧路肩留空。
-  const timber = new Color(69, 44, 29, 242)
-  const canvas = new Color(224, 193, 138, 238)
-  const awning = (left: number, top: number, cloth: Color): void => {
-    const at = (dx: number, dy: number): Point => [left + dx, top + dy]
+  // 两座摊棚顺着东街错开。用同一副 31×18 的木架，按两侧铺石的斜率调整屋檐。
+  const timber = new Color(69, 44, 29, 248)
+  const canvas = new Color(239, 210, 155, 252)
+  const counter = new Color(175, 119, 63, 250)
+  const awning = (left: number, top: number, depth: number, fall: number, cloth: Color): void => {
+    const at = (dx: number, dy: number): Point => [left + 42 * dx / 31, top + depth * dy / 18 + fall * dx / 31]
     slab(shadow, at(3, 13), at(23, 11), at(31, 15), at(26, 18), at(4, 15))
     for (const dx of [3, 23]) {
       const dy = (dx - 3) / 5
       slab(timber, at(dx, 6 + dy), at(dx + 2, 6 + dy), at(dx + 2, 14 + dy), at(dx, 14 + dy))
     }
+    // 木台前脸比台面暗，让短屏下的篷面与地面之间仍有一层明暗变化。
+    slab(timber, at(4, 10), at(24, 13), at(24, 17), at(4, 14))
+    slab(counter, at(4, 10), at(24, 13), at(24, 15), at(4, 12))
     slab(timber, at(0, 7), at(24, 11), at(30, 8), at(25, 14), at(1, 10))
     slab(shadow, at(5, 0), at(28, 4), at(30, 8), at(24, 11))
     for (let i = 0; i < 4; i++) {
@@ -200,8 +204,8 @@ function paintCityPaving(graphics: Graphics): void {
         at(dx + 6, i + 8), at(dx, i + 7))
     }
   }
-  awning(834, 608, new Color(157, 65, 41, 247))
-  awning(837, 648, new Color(143, 85, 43, 244))
+  awning(833, 607, 15.5, 5.5, new Color(160, 50, 32, 252))
+  awning(833.5, 643, 18, 2, new Color(148, 76, 37, 252))
 }
 
 /** 墙片原图中以 (392, 0) 为原点的塔面。只给向阳石材、绛旗和墙脚着色，保留砖纹。 */

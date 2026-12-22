@@ -4603,6 +4603,31 @@ test('A16 塔顶受光、旗面和墙脚跟随原图，两翼与缺失贴图处�
   }
 })
 
+test('A16 短屏东街两座摊棚的篷面和木架各自清晰可辨，点击落回城景', () => {
+  const city = southCamera(360)
+  const grid = city.stage.getChildByName('CityGrid')!
+  const paving = grid.getChildByName('Ground')!.getChildByName('CityPaving')!
+  assert.ok(!paving.hasEventListener('touch-start'))
+  const transform = paving.getComponent(UITransform)!
+  const north: Vec3[] = [], south: Vec3[] = []
+  let polygon: Vec3[] = []
+  for (const mark of paving.getComponent(Graphics)!.calls) {
+    if (mark.name === 'moveTo') polygon = []
+    if (mark.name === 'moveTo' || mark.name === 'lineTo') {
+      polygon.push(new Vec3(mark.args[0]!, mark.args[1]!, 0))
+    }
+    // 棚面和木构近于不透明，排除下方半透明石缝、路缘和投影。
+    if (mark.name !== 'fill' || mark.color!.a < 230 || -polygon[0]!.y < 500) continue
+    const stall = -polygon[0]!.y < 639 ? north : south
+    for (const point of polygon) stall.push(transform.convertToWorldSpaceAR(point))
+  }
+  for (const [name, points] of [['北棚', north], ['南棚', south]] as const) {
+    const xs = points.map(p => p.x), ys = points.map(p => p.y)
+    assert.ok(Math.max(...xs) - Math.min(...xs) >= 15, name + ' 短屏宽度不足')
+    assert.ok(Math.max(...ys) - Math.min(...ys) >= 7, name + ' 短屏高度不足')
+  }
+})
+
 test('A16 王庭石阶与广场在拖缩后仍对齐舞台上的主路', () => {
   const city = setupPainter(540, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
     { getVisibleSize: () => ({ width: 960, height: 540 }) }, true, true, true) as PainterCity & TerrainCity

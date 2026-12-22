@@ -1,0 +1,177 @@
+{
+  "scope": "LOCAL_HTTP_WS_FIXTURE",
+  "web": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\build\\web-mobile",
+  "inputs": {
+    "D:\\tmp\\ironoath-layout-01a28c8e\\market-fixture-2814.mjs": "ab8cc81677a7993cd67e0e49f6187af8c9aeaae7d4ad8585cdb6940a659d37fa",
+    "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art04-a16-20261222-run18\\zoom-fixture-adapter-2809.mjs": "606b2d551dc428ef8dbe55cd31ccb052d4a2cbe8c12c564c1d9348395284ccc1",
+    "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art04-a16-20261222-run17\\a16-lift167.mjs": "756dab34671aa6994c8d7b50f79f33aeab00b079ca84e10d5252d3c143b585d2",
+    "client/assets/scripts/scene/CityPanelView.ts": "ed208f14a44a5e3756f23a3d751f6b2dc69ddef5aca297ead8282fdc7079a739",
+    "client/assets/resources/ui/generated/city/city-base-v2.png": "2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf",
+    "client/assets/scripts/game/city/CitySceneAnchors.ts": "66b743799d026aa0e6005e700b018fa152de1468367bc6f2f95e14858a0351db"
+  },
+  "layouts": [
+    "north",
+    "mixed",
+    "south",
+    "partial"
+  ],
+  "heights": [
+    360,
+    540,
+    600
+  ],
+  "status": "PASS",
+  "node": "v20.13.0",
+  "bundle": {
+    "source": {
+      "path": "D:\\tmp\\ironoath-layout-01a28c8e\\c187\\inputs.json",
+      "sha256": "045b31e3524531c8c1ac879d539e45c086b6bc2a81019d0c4be1c95b1117e869",
+      "files": {
+        "client/assets/scripts/game/city/CitySceneAnchors.ts": "66b743799d026aa0e6005e700b018fa152de1468367bc6f2f95e14858a0351db",
+        "client/assets/scripts/scene/CityPanelView.ts": "ed208f14a44a5e3756f23a3d751f6b2dc69ddef5aca297ead8282fdc7079a739",
+        "client/assets/scripts/scene/GuideView.ts": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695",
+        "client/assets/scripts/scene/GameBootstrap.ts": "d98e207e653d39dbd8f5344a4aa8558eb6363f106688bfe3a7f3d696e0c3972b",
+        "client/assets/scripts/game/ui/GuideLayout.ts": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+        "client/assets/scripts/scene/ArtCatalog.ts": "50409033d9ff3467a11b8114a800075fee447394d5d84856e7c63e9cf0c972fd",
+        "client/assets/scripts/game/city/CityPanel.ts": "5e6149a7e7c30703bbbe90daec3e0ac560360681dfb101f0231491d548618eb2",
+        "client/assets/scripts/game/art/ArtFamilies.ts": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4"
+      }
+    },
+    "build": {
+      "path": "D:\\tmp\\ironoath-layout-01a28c8e\\c187\\bundle.json",
+      "sha256": "bf8b3594d5e2e1bd5309f7cdb0af5acba70ecccaa2b2334bbb501f98504d653a",
+      "files": {
+        "index.html": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+        "application.js": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2",
+        "assets/main/index.js": "d6688615ab9aa05fd208a358fd1c8c283e690167c544241cdcd042ed57064bb1",
+        "assets/main/config.json": "2056597ca3397ea841eae37084ba5465dac8587251b19c0ea2700ab477adb85a",
+        "assets/resources/config.json": "10f583f83ee8b0fc962dc1f2ff463249ae9e4cf31da7e397b042b8a6c741a202",
+        "assets/internal/config.json": "ed5fe4286ac7ccc8bc08188296502480f98cf956e74dc04780afa9b58fc60385"
+      }
+    }
+  },
+  "cases": [
+    {
+      "folder": "360-north",
+      "layout": "north",
+      "height": 360,
+      "status": "PASS",
+      "cleanup": true,
+      "phases": 7,
+      "blocked": 0,
+      "reportSha256": "a8d1d21a51b8db1aa44a7bf7ea1846bdbdc6cef531239ad7aeec806ae1538691"
+    },
+    {
+      "folder": "360-mixed",
+      "layout": "mixed",
+      "height": 360,
+      "status": "PASS",
+      "cleanup": true,
+      "phases": 7,
+      "blocked": 0,
+      "reportSha256": "fe17209baf19c0dc478bbe322a804a8f1e7768443db5f1c3f870832ea93621c7"
+    },
+    {
+      "folder": "360-south",
+      "layout": "south",
+      "height": 360,
+      "status": "PASS",
+      "cleanup": true,
+      "phases": 7,
+      "blocked": 0,
+      "reportSha256": "940573a004e8bd0e76d8e2bf0295d3d14ca56cc4dc04d72381d2020e62050080"
+    },
+    {
+      "folder": "360-partial",
+      "layout": "partial",
+      "height": 360,
+      "status": "PASS",
+      "cleanup": true,
+      "phases": 7,
+      "blocked": 0,
+      "reportSha256": "0c6f12f7b8792c688571295e4e1a9dc051e9deb1bc71e7f60f92b8a7124f6cdf"
+    },
+    {
+      "folder": "540-north",
+      "layout": "north",
+      "height": 540,
+      "status": "PASS",
+      "cleanup": true,
+      "phases": 7,
+      "blocked": 0,
+      "reportSha256": "5e1ae80353ff228d0a957cc5a80832ad27f8c1fab4a3e8216898a810660d5825"
+    },
+    {
+      "folder": "540-mixed",
+      "layout": "mixed",
+      "height": 540,
+      "status": "PASS",
+      "cleanup": true,
+      "phases": 7,
+      "blocked": 0,
+      "reportSha256": "bb3fad008c2252d9fe940d104f5c214881daa8efac17d0464aa8c23c42415cda"
+    },
+    {
+      "folder": "540-south",
+      "layout": "south",
+      "height": 540,
+      "status": "PASS",
+      "cleanup": true,
+      "phases": 7,
+      "blocked": 0,
+      "reportSha256": "319aafa788bc2e1d547b81da8d625bc19a1200198770266a6b631b2f299f8168"
+    },
+    {
+      "folder": "540-partial",
+      "layout": "partial",
+      "height": 540,
+      "status": "PASS",
+      "cleanup": true,
+      "phases": 7,
+      "blocked": 0,
+      "reportSha256": "a23c40dfb807314f645023769a6ab2502c4b3d8659b99a80b2e257c0cccebc07"
+    },
+    {
+      "folder": "600-north",
+      "layout": "north",
+      "height": 600,
+      "status": "PASS",
+      "cleanup": true,
+      "phases": 7,
+      "blocked": 0,
+      "reportSha256": "487cc4b37abab6a310f370c82d6215a9a1f01697ceef9f23a09b47041652b1b4"
+    },
+    {
+      "folder": "600-mixed",
+      "layout": "mixed",
+      "height": 600,
+      "status": "PASS",
+      "cleanup": true,
+      "phases": 7,
+      "blocked": 0,
+      "reportSha256": "83b944e91c4ac327c6cec678dbee2e6a046057c79bf328f8dfa9138773b2d9c8"
+    },
+    {
+      "folder": "600-south",
+      "layout": "south",
+      "height": 600,
+      "status": "PASS",
+      "cleanup": true,
+      "phases": 7,
+      "blocked": 0,
+      "reportSha256": "7cdf61bf3fdab1356b214449b730f245554066ef0904dbc934c9227fb720b2ba"
+    },
+    {
+      "folder": "600-partial",
+      "layout": "partial",
+      "height": 600,
+      "status": "PASS",
+      "cleanup": true,
+      "phases": 7,
+      "blocked": 0,
+      "reportSha256": "7febe03610af04f35d96e8a757fc47c67361cb0aa912003deda897a414d9c831"
+    }
+  ],
+  "cleanup": true,
+  "chromium": "153.0.8010.12"
+}
