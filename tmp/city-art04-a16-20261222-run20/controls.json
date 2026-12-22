@@ -1,0 +1,147 @@
+{
+  "status": "PASS",
+  "mode": "offline-vm-fixture",
+  "node": "v20.13.0",
+  "sha256": {
+    "tools/lib/city-hud-edge-evidence.mjs": "b6420444bc274d9d0e1adfcc692c867e9d73d6f563fa011f8374ee06d532fb62",
+    "tools/verify-city-zoom-runtime.mjs": "bbec307f56cb185e66994f530cf5257946ec1cfe1f4c0f5812ec5e80b10f01e5"
+  },
+  "counts": {
+    "selection": {
+      "accepted": 3,
+      "rejected": 57
+    },
+    "request": {
+      "accepted": 1,
+      "rejected": 18
+    },
+    "matrix": {
+      "accepted": 1,
+      "rejected": 24
+    }
+  },
+  "results": {
+    "selection": {
+      "accepted": [
+        "PAUSED vs PAUSED",
+        "UPGRADING vs UPGRADING",
+        "IDLE vs IDLE"
+      ],
+      "rejected": [
+        "PAUSED vs UPGRADING",
+        "PAUSED vs IDLE",
+        "PAUSED / wrong selection",
+        "PAUSED / no row",
+        "PAUSED / wrong row",
+        "PAUSED / wrong config",
+        "PAUSED / level changed",
+        "PAUSED / level missing",
+        "PAUSED / wrong level type",
+        "PAUSED / collectable",
+        "PAUSED / collectable missing",
+        "PAUSED / paused flag",
+        "PAUSED / upgrading flag",
+        "PAUSED / cancel visibility",
+        "PAUSED / cancel visibility missing",
+        "PAUSED / DetailResumeButton missing",
+        "PAUSED / DetailResumeButton visibility",
+        "PAUSED / DetailPauseButton missing",
+        "PAUSED / DetailPauseButton visibility",
+        "UPGRADING vs PAUSED",
+        "UPGRADING vs IDLE",
+        "UPGRADING / wrong selection",
+        "UPGRADING / no row",
+        "UPGRADING / wrong row",
+        "UPGRADING / wrong config",
+        "UPGRADING / level changed",
+        "UPGRADING / level missing",
+        "UPGRADING / wrong level type",
+        "UPGRADING / collectable",
+        "UPGRADING / collectable missing",
+        "UPGRADING / paused flag",
+        "UPGRADING / upgrading flag",
+        "UPGRADING / cancel visibility",
+        "UPGRADING / cancel visibility missing",
+        "UPGRADING / DetailResumeButton missing",
+        "UPGRADING / DetailResumeButton visibility",
+        "UPGRADING / DetailPauseButton missing",
+        "UPGRADING / DetailPauseButton visibility",
+        "IDLE vs PAUSED",
+        "IDLE vs UPGRADING",
+        "IDLE / wrong selection",
+        "IDLE / no row",
+        "IDLE / wrong row",
+        "IDLE / wrong config",
+        "IDLE / level changed",
+        "IDLE / level missing",
+        "IDLE / wrong level type",
+        "IDLE / collectable",
+        "IDLE / collectable missing",
+        "IDLE / paused flag",
+        "IDLE / upgrading flag",
+        "IDLE / cancel visibility",
+        "IDLE / cancel visibility missing",
+        "IDLE / DetailResumeButton missing",
+        "IDLE / DetailResumeButton visibility",
+        "IDLE / DetailPauseButton missing",
+        "IDLE / DetailPauseButton visibility"
+      ]
+    },
+    "request": {
+      "accepted": [
+        "one cancel"
+      ],
+      "rejected": [
+        "zero",
+        "repeat",
+        "extra foreign",
+        "extra malformed",
+        "wrong building",
+        "wrong request building only",
+        "missing request building only",
+        "wrong requestId",
+        "wrong receipt building",
+        "wrong response building",
+        "missing envelope",
+        "missing response data",
+        "missing response building",
+        "invalid id undefined",
+        "invalid id null",
+        "invalid id \"\"",
+        "invalid id \" \\t \"",
+        "invalid id 42"
+      ]
+    },
+    "matrix": {
+      "accepted": [
+        "both cycles"
+      ],
+      "rejected": [
+        "cancel during zoom",
+        "stale zoom state",
+        "stale resume",
+        "wrong direct level",
+        "reuse",
+        "between cycles",
+        "late extra",
+        "other building changed",
+        "duplicate 1",
+        "duplicate 2",
+        "foreign 1",
+        "foreign 2",
+        "malformed 1",
+        "malformed 2",
+        "response 1",
+        "response 2",
+        "wrong target 1",
+        "wrong target 2",
+        "HTTP 1",
+        "HTTP 2",
+        "code 1",
+        "code 2",
+        "stale idle 1",
+        "stale idle 2"
+      ]
+    }
+  }
+}

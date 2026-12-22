@@ -1,0 +1,193 @@
+{
+  "scope": "Chromium Web Cocos with simulated in-memory city actions. The 1688x780 viewport is a screen-ratio test only.",
+  "parent": "6180ee24417712a395cbf98f4edf89067e3529b6",
+  "build": "../city-art04-a16-20261222-run18/bundle.json",
+  "tools": {
+    "tools/lib/city-hud-edge-evidence.mjs": "b6420444bc274d9d0e1adfcc692c867e9d73d6f563fa011f8374ee06d532fb62",
+    "tools/verify-city-zoom-runtime.mjs": "bbec307f56cb185e66994f530cf5257946ec1cfe1f4c0f5812ec5e80b10f01e5"
+  },
+  "controls": {
+    "selection": {
+      "accepted": 3,
+      "rejected": 57
+    },
+    "request": {
+      "accepted": 1,
+      "rejected": 18
+    },
+    "matrix": {
+      "accepted": 1,
+      "rejected": 24
+    }
+  },
+  "metrics": [
+    {
+      "layout": "north",
+      "checks": 19,
+      "receiptSha256": "46e617a035f1077df5e881339862827bcfe094260c1559594cce625136f80df2",
+      "original": 15,
+      "screens": 11,
+      "zooms": [
+        {
+          "label": "minimum-360",
+          "initial": 0.6,
+          "after": 0.6,
+          "minGap": 8
+        },
+        {
+          "label": "mid-540",
+          "initial": 0.95,
+          "after": 0.65,
+          "minGap": 8
+        },
+        {
+          "label": "base-1440-900",
+          "initial": 0.95,
+          "after": 0.65,
+          "minGap": 8
+        },
+        {
+          "label": "wechat-landscape-ratio",
+          "initial": 0.7626,
+          "after": 0.6,
+          "minGap": 8.000000000000224
+        },
+        {
+          "label": "design-640",
+          "initial": 0.95,
+          "after": 0.65,
+          "minGap": 8
+        },
+        {
+          "label": "common-600",
+          "initial": 0.95,
+          "after": 0.65,
+          "minGap": 8
+        }
+      ],
+      "cancels": [
+        {
+          "id": "bld_main_city",
+          "level": 8,
+          "paused": false,
+          "requests": 1,
+          "matched": true,
+          "restored": true,
+          "passed": true
+        },
+        {
+          "id": "bld_main_city",
+          "level": 8,
+          "paused": true,
+          "requests": 1,
+          "matched": true,
+          "restored": true,
+          "passed": true
+        }
+      ],
+      "restored": 0.95
+    },
+    {
+      "layout": "partial",
+      "checks": 19,
+      "receiptSha256": "836e1a4d309965775ad626b1ce262cbbde98c7d5e9d84b086ffc6439ff98b15e",
+      "original": 8,
+      "screens": 11,
+      "zooms": [
+        {
+          "label": "minimum-360",
+          "initial": 0.6,
+          "after": 0.6,
+          "minGap": 8
+        },
+        {
+          "label": "mid-540",
+          "initial": 0.95,
+          "after": 0.65,
+          "minGap": 8
+        },
+        {
+          "label": "base-1440-900",
+          "initial": 0.95,
+          "after": 0.65,
+          "minGap": 8
+        },
+        {
+          "label": "wechat-landscape-ratio",
+          "initial": 0.7626,
+          "after": 0.6,
+          "minGap": 8.000000000000224
+        },
+        {
+          "label": "design-640",
+          "initial": 0.95,
+          "after": 0.65,
+          "minGap": 8
+        },
+        {
+          "label": "common-600",
+          "initial": 0.95,
+          "after": 0.65,
+          "minGap": 8
+        }
+      ],
+      "cancels": [
+        {
+          "id": "bld_main_city",
+          "level": 8,
+          "paused": false,
+          "requests": 1,
+          "matched": true,
+          "restored": true,
+          "passed": true
+        },
+        {
+          "id": "bld_main_city",
+          "level": 8,
+          "paused": true,
+          "requests": 1,
+          "matched": true,
+          "restored": true,
+          "passed": true
+        }
+      ],
+      "restored": 0.95
+    }
+  ],
+  "regression": "At 960x600, 0.65 zoom with terrain height 640 leaves 92 logical pixels of dark background on each vertical edge. See north/city-hud-edge-resumed.png. Follow-up #2812.",
+  "commands": [
+    "node tmp/city-art04-a16-20261222-run20/hud-fixture-2811.mjs north <web-mobile> <new-dir>",
+    "node tmp/city-art04-a16-20261222-run20/hud-fixture-2811.mjs partial <web-mobile> <new-dir>",
+    "node tmp/city-art04-a16-20261222-run20/replay-hud-2811.mjs"
+  ],
+  "files": {
+    "controls.json": "f35f8d0343a87a13cc5d063631979fe1838d90889d7f3302b9290c6e98b6d159",
+    "hud-fixture-2811.mjs": "315e690319144beb1961492bba06c77462c692214cce96a49eaa0fbad634272a",
+    "north/city-hud-edge-base-1440-900-paused.png": "bd65bdf3dc822cc4bb42188ff27685a326ecafb7e48e843f7417dab4e405e38e",
+    "north/city-hud-edge-common-600-paused.png": "b2a77f205317d8c3ddbc0de83a84c68b385b080eda3741f8f90de5053479f481",
+    "north/city-hud-edge-design-640-paused.png": "bd55c2f021106aad12af9522fcb17c279bf079c718cbfa1a657a670bc0204957",
+    "north/city-hud-edge-direct-paused-before-cancel.png": "b2a77f205317d8c3ddbc0de83a84c68b385b080eda3741f8f90de5053479f481",
+    "north/city-hud-edge-direct-paused-cancelled.png": "fec7ab6a2a765c1b149850fea0900c5870373eed334b480477bf291aa121a725",
+    "north/city-hud-edge-mid-540-paused.png": "0ded2605eadaa3dfa8de3462ed40fee8d44c379b3e42d33fe0b0913e22a55c05",
+    "north/city-hud-edge-minimum-360-paused.png": "64cd856879d1238108fc5fddf6d27256fd5d425943f627772c6270ab74684600",
+    "north/city-hud-edge-real-cancelled.png": "1a8373cfa7f54960609ae632d4aeba77ae01fe4c58bf3784e652bf21dc084e91",
+    "north/city-hud-edge-restored-original-viewport.png": "59131fc34fc96416ddaf7f554b1246356cdee5a8e2a1cd9ad6f409a52b486387",
+    "north/city-hud-edge-resumed.png": "81cc624637ccd9f6f6c8e0672dd1ec29c3b67b4bcac86f3819d594c4cc93e853",
+    "north/city-hud-edge-wechat-landscape-ratio-paused.png": "c730c885bf822bcdd0068693e3da1a2d83584754aac1e5a578ad2cbf9abdfe28",
+    "north/hud-fixture-audit.json.gz": "b997f40bf9e896bfe1f0a0373cc2121d4b75ddc0d1b5ed892a1007ddb5cc854f",
+    "partial/city-hud-edge-base-1440-900-paused.png": "3872b22c8aeb1b34873940e03f5b507e5d3844e9e90977e8029f054946019370",
+    "partial/city-hud-edge-common-600-paused.png": "2b5924a20b941b06aec0eaef60e3ce4b783d9cfc5732c011251e6abfeb819cd1",
+    "partial/city-hud-edge-design-640-paused.png": "b6fa751c9afd8dfb75053fc47c10bcc8f4212fb433e02b87a98e65c4fdeaf8fb",
+    "partial/city-hud-edge-direct-paused-before-cancel.png": "0bf10246c617b268c01500eb882308dcad0521799658065258bd5048cd7afec4",
+    "partial/city-hud-edge-direct-paused-cancelled.png": "a673b015cb6a26fa60dc898ff9a214cbbaa0df8f8218f50182883e90377ec605",
+    "partial/city-hud-edge-mid-540-paused.png": "33f38f0294dd08963036d8a985297adb0ece2d102d4fc0048b4317d1f578a58e",
+    "partial/city-hud-edge-minimum-360-paused.png": "0aae2837241a0ad474241a38a4d6d63cee44bfbc8127e1c3301a78493e99caa4",
+    "partial/city-hud-edge-real-cancelled.png": "ba7a280f94d446cdfdd9eb540222f622ea75b4dcc0d41005af6d516507f483ff",
+    "partial/city-hud-edge-restored-original-viewport.png": "efdb41617427d563c690ea2b7417e09474364fd8fcb9ee5b5600d0174632fb7b",
+    "partial/city-hud-edge-resumed.png": "a46674472b52d4e3e561a9d60469b2767d4f470afc43d6e5320ed980ae6374a8",
+    "partial/city-hud-edge-wechat-landscape-ratio-paused.png": "1fdd7dd728bf0c208582a98ad1b2e124c39991005eae7441678ff571aeff5458",
+    "partial/hud-fixture-audit.json.gz": "f76155533f59b3ee5719d9462d302016be985e121f4bbdfcf121fc846230da18",
+    "replay-hud-2811.mjs": "9bc8857ab8160c3a280d9ecc7a221cdd70cde5a0599d2729ba25062df3162064",
+    "screenshot-manifest.json": "350451ebe1702c9959f6c279ee6ef9ceeb72419ceea359162336fe74f9a7a870"
+  }
+}

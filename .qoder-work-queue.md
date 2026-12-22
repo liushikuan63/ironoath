@@ -1,3 +1,8 @@
+[CURRENT #2812 CITY-ART-04 / 全景地形上下露底]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2811 父提交 6180ee24417712a395cbf98f4edf89067e3529b6。2026-12-22 20:51:50 UTC inspect-thread-compaction 成功 3，连续失败 0，末次成功 2026-12-22T03:00:05.123Z。
+#2811 本地提交，未推。tmp/city-art04-a16-20261222-run20/acceptance.json 两份内存存档六档各19项、22图。恢复升级后取消和暂停直接取消各仅一笔，原等级集合恢复。controls.json 5 正例、99 反例。c180-check.log 1909+603 。
+#2812 #2811 的 north/city-hud-edge-resumed.png 960×600 缩至 0.65 时舞台上下各露底 92 像素，run18/full/600-south/14-city-full-overview.png 最小倍率各108。按 A16 用现有地貌延伸上下，核对实际缩放与触摸。后续看西南门与工坊铭牌归属和街市辨识度。仅本地 fixture，后端、数据库、原生微信、CI、推送未验。
+
 [CURRENT #2811 CITY-ART-04 / 暂停态选择和缩放边缘]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2810 父提交 53a88b7b4d6c15adf99d8d08428e8df931d6c40a。2026-12-22 20:33:46 UTC inspect-thread-compaction 成功 3，连续失败 0，末次成功 2026-12-22T03:00:05.123Z。
 #2810 本地提交，未推。tmp/city-art04-a16-20261222-run19/acceptance.json 记录三份存档六档共 380 项，37 张图。360 高五行正文滚动 49.2 后刷新位置保持，背景遮罩有效，返回城内恢复点击。tmp/city-art04-a16-20261222-run18/acceptance.json 对四份 CRLF 原件另记校验值，files 使用 Git 的 LF。c179-check.log 1909+603。

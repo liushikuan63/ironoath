@@ -187,13 +187,35 @@ const buildingState = city => (city?.buildings ?? []).map(row => ({ id: row.id, 
 const matchesZoom = (actual, expected) => Number.isFinite(actual) && Number.isFinite(expected)
   && Math.abs(actual - expected) <= 0.0001
 
+// An active cancel button alone cannot distinguish a paused job from a running one.
+function selectedBuildingMatches(snapshot, building, status) {
+  const selection = snapshot.selectionState
+  const row = selection?.selectedRow
+  const active = name => selection.buttons?.find(button => button.name === name)?.active
+  const paused = status === 'PAUSED'
+  const upgrading = status === 'UPGRADING'
+  return selection?.selectedId === building.id && row?.id === building.id
+    && row.configId === building.configId && row.level === building.level
+    && row.paused === paused && row.upgrading === upgrading && row.collectable === false
+    && active('DetailResumeButton') === paused && active('DetailPauseButton') === upgrading
+    && snapshot.hud.edgeControls.DetailCancelButton.active === (paused || upgrading)
+}
+
+function singleCancelRequest(requests, receipt, buildingId) {
+  const [request] = requests
+  return requests.length === 1 && request.buildingId === buildingId
+    && typeof request.requestId === 'string' && request.requestId.trim().length > 0
+    && request.requestId === receipt.requestId && receipt.buildingId === buildingId
+    && receipt.envelope?.data?.buildingId === buildingId
+}
+
 /** Runs after all existing cases. Both owned upgrade cycles restore the original building state. */
 export async function runCityHudEdgeMatrix({ page, backend, playerId, openCity, readView, report,
   captureScreenshot, out, zoomDefault, zoomStep, expectedDefaultZoom, clampZoom,
   resolveCocosClickPoint, clickNodeViaCocos, defaultHudFailures }) {
   // Keep the shared Queue matrix and fixed-zoom callers on their original four viewports.
   const viewports = expectedDefaultZoom
-    ? [['minimum-360', 960, 360], ...HUD_EDGE_VIEWPORTS]
+    ? [['minimum-360', 960, 360], ['mid-540', 960, 540], ...HUD_EDGE_VIEWPORTS]
     : HUD_EDGE_VIEWPORTS
   const defaultZoomFor = expectedDefaultZoom ?? (() => zoomDefault)
   const limitZoom = clampZoom ?? (value => value)
@@ -209,12 +231,11 @@ export async function runCityHudEdgeMatrix({ page, backend, playerId, openCity, 
   let firstCancelRequestEnd = null
   let directCancelRequestStart = null
   const onRequest = request => {
-    try {
-      if (request.method() !== 'POST' || new URL(request.url()).pathname !== '/city/cancel') return
-      const body = request.postDataJSON()
-      requests.push({ method: request.method(), path: '/city/cancel', requestId: body?.requestId,
-        buildingId: body?.buildingId })
-    } catch {}
+    if (request.method() !== 'POST' || new URL(request.url()).pathname !== '/city/cancel') return
+    let body
+    try { body = request.postDataJSON() } catch { /* Count malformed attempts too. */ }
+    requests.push({ method: request.method(), path: '/city/cancel', requestId: body?.requestId,
+      buildingId: body?.buildingId })
   }
   page.on('request', onRequest)
   const requestId = action => `hud-edge-${action}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
@@ -274,14 +295,13 @@ export async function runCityHudEdgeMatrix({ page, backend, playerId, openCity, 
         expectedDefault, zoomIn: null, expectedAfter: null, zoomClick: null, afterZoom: null, zoomChanged: false }
       evidence.viewports.push(row)
       const ready = returnPoint.clicked === true && returnPoint.verified === true
-        && beforeZoom.selectionState.selectedId === main.id && geometry.failures.length === 0
+        && selectedBuildingMatches(beforeZoom, main, 'PAUSED') && geometry.failures.length === 0
       report(`${label}取消与缩放完整真实边界至少8逻辑px净隙`, ready, geometry.failures.join('；'))
       await captureScreenshot({ path: path.join(out, `city-hud-edge-${label}-paused.png`) })
       requireEvidence(ready, `${label}回主堡或完整边界门失败`)
       const requestsBeforeZoom = requests.length
       const pausedAtZoom = (snapshot, expected) => matchesZoom(snapshot.zoom, expected)
-        && snapshot.selectionState.selectedId === main.id
-        && snapshot.hud.edgeControls.DetailCancelButton.active === true
+        && selectedBuildingMatches(snapshot, main, 'PAUSED')
         && requests.length === requestsBeforeZoom
       requireEvidence(pausedAtZoom(beforeZoom, expectedDefault),
         `${label}回主堡未恢复暂停选择和默认倍率，实测${beforeZoom.zoom}，期望${expectedDefault}`)
@@ -331,16 +351,12 @@ export async function runCityHudEdgeMatrix({ page, backend, playerId, openCity, 
       const row = view?.panel?.rows?.find(row => row.id === buildingId)
       return row?.upgrading === true && row?.paused === false && row?.collectable === false
     }, main.id, { timeout: 5000 })
-    evidence.resume.row = await page.evaluate(buildingId => {
-      const view = window.cc.director.getScene().getComponentInChildren('CityPanelView')
-      const row = view?.panel?.rows?.find(row => row.id === buildingId)
-      return row ? { id: row.id, configId: row.configId, level: row.level,
-        upgrading: row.upgrading, paused: row.paused, collectable: row.collectable } : null
-    }, main.id)
-    report('真实恢复按钮将生产主堡恢复升级后再验取消边缘', evidence.resume.row?.id === main.id
-      && evidence.resume.row.upgrading === true && evidence.resume.row.paused === false
-      && evidence.resume.row.collectable === false)
     const beforeCancel = await readView()
+    evidence.resume.row = beforeCancel.selectionState.selectedRow
+    const resumed = selectedBuildingMatches(beforeCancel, main, 'UPGRADING')
+    report('恢复后主堡仍为原等级，暂停键可用且恢复键收起', resumed)
+    requireEvidence(resumed, '恢复后的主堡选择、状态或操作栏不符')
+    await captureScreenshot({ path: path.join(out, 'city-hud-edge-resumed.png') })
     const cancelGeometry = hudControlSeparation(beforeCancel)
     report('恢复升级后取消与两个缩放完整边界仍至少8逻辑px', cancelGeometry.failures.length === 0,
       cancelGeometry.failures.join('；'))
@@ -360,15 +376,12 @@ export async function runCityHudEdgeMatrix({ page, backend, playerId, openCity, 
     const after = (await api('/city/list')).data
     evidence.finalState = buildingState(after)
     firstCancelRequestEnd = requests.length
-    const targetRequests = requests.slice(0, firstCancelRequestEnd).filter(row => row.buildingId === main.id)
-    const requestMatches = targetRequests.length === 1 && typeof targetRequests[0].requestId === 'string'
-      && targetRequests[0].requestId.length > 0
-      && targetRequests[0].requestId === receipt.requestId
+    const targetRequests = requests.slice(0, firstCancelRequestEnd)
+    const requestMatches = singleCancelRequest(targetRequests, receipt, main.id)
     const restoredState = JSON.stringify(evidence.initialState) === JSON.stringify(evidence.finalState)
     const cancelPassed = click.clicked === true && receipt.ok === true && receipt.httpStatus === 200
       && receipt.envelope?.code === 0 && receipt.buildingId === main.id && requestMatches && restoredState
-      && afterCancel.selectionState.selectedId === main.id
-      && afterCancel.hud.edgeControls.DetailCancelButton.active === false
+      && selectedBuildingMatches(afterCancel, main, 'IDLE')
       && Math.abs(afterCancel.zoom - beforeCancel.zoom) <= 0.03
     evidence.cancel = { before: beforeCancel, geometry: cancelGeometry, click, receipt, requests: targetRequests,
       requestMatches, after: afterCancel, restoredState, passed: cancelPassed }
@@ -376,7 +389,7 @@ export async function runCityHudEdgeMatrix({ page, backend, playerId, openCity, 
     await captureScreenshot({ path: path.join(out, 'city-hud-edge-real-cancelled.png') })
     requireEvidence(cancelPassed, '真实取消边缘回执或建筑状态恢复不符')
 
-    directCancelRequestStart = requests.length
+    directCancelRequestStart = firstCancelRequestEnd
     evidence.directPausedCancel = { initialState: buildingState(after), pausedBuilding: null,
       returnPoint: null, row: null, before: null, geometry: null, click: null, receipt: null,
       requests: [], requestMatches: false, after: null, finalState: null, restoredState: false, passed: false }
@@ -402,22 +415,14 @@ export async function runCityHudEdgeMatrix({ page, backend, playerId, openCity, 
       const row = view?.panel?.rows?.find(row => row.id === buildingId)
       return row?.paused === true && row?.upgrading === false && row?.collectable === false
     }, main.id, { timeout: 5000 })
-    evidence.directPausedCancel.row = await page.evaluate(buildingId => {
-      const view = window.cc.director.getScene().getComponentInChildren('CityPanelView')
-      const row = view?.panel?.rows?.find(row => row.id === buildingId)
-      return row ? { id: row.id, configId: row.configId, level: row.level,
-        upgrading: row.upgrading, paused: row.paused, collectable: row.collectable } : null
-    }, main.id)
     const directBefore = await readView()
+    evidence.directPausedCancel.row = directBefore.selectionState.selectedRow
     const directGeometry = hudControlSeparation(directBefore)
     evidence.directPausedCancel.before = directBefore
     evidence.directPausedCancel.geometry = directGeometry
     const directReturn = evidence.directPausedCancel.returnPoint
-    const directRow = evidence.directPausedCancel.row
     const directReady = directReturn.clicked === true && directReturn.verified === true
-      && directRow?.id === main.id && directRow.level === main.level && directRow.paused === true
-      && directRow.upgrading === false && directRow.collectable === false
-      && directBefore.selectionState.selectedId === main.id && directGeometry.failures.length === 0
+      && selectedBuildingMatches(directBefore, main, 'PAUSED') && directGeometry.failures.length === 0
     report('第二轮暂停主堡回选且取消与两个缩放完整边界至少8逻辑px', directReady,
       directGeometry.failures.join('；'))
     requireEvidence(directReady, '第二轮暂停主堡回选或取消完整边界门失败')
@@ -434,19 +439,15 @@ export async function runCityHudEdgeMatrix({ page, backend, playerId, openCity, 
     const directFinal = (await api('/city/list')).data
     evidence.finalState = buildingState(directFinal)
     const directRequests = requests.slice(directCancelRequestStart)
-    const directRequestMatches = directRequests.length === 1 && directRequests[0].buildingId === main.id
-      && typeof directRequests[0].requestId === 'string' && directRequests[0].requestId.trim().length > 0
-      && directRequests[0].requestId === directReceipt.requestId
-      && directRequests[0].requestId !== receipt.requestId
+    const directRequestMatches = singleCancelRequest(directRequests, directReceipt, main.id)
+      && directReceipt.requestId !== receipt.requestId
     const directRestored = JSON.stringify(evidence.initialState) === JSON.stringify(evidence.finalState)
     const directClick = evidence.directPausedCancel.click
     const directPassed = directClick.clicked === true
       && directClick.event?.targetUuid === directBefore.hud.edgeControls.DetailCancelButton.uuid
       && directClick.event?.currentTargetUuid === directBefore.hud.edgeControls.DetailCancelButton.uuid
       && directReceipt.ok === true && directReceipt.httpStatus === 200 && directReceipt.envelope?.code === 0
-      && directReceipt.buildingId === main.id && directReceipt.envelope?.data?.buildingId === main.id
-      && directRequestMatches && directRestored && directAfter.selectionState.selectedId === main.id
-      && directAfter.hud.edgeControls.DetailCancelButton.active === false
+      && directRequestMatches && directRestored && selectedBuildingMatches(directAfter, main, 'IDLE')
       && Math.abs(directAfter.zoom - directBefore.zoom) <= 0.03
     Object.assign(evidence.directPausedCancel, { requests: directRequests, requestMatches: directRequestMatches,
       after: directAfter, finalState: evidence.finalState, restoredState: directRestored, passed: directPassed })
@@ -463,9 +464,12 @@ export async function runCityHudEdgeMatrix({ page, backend, playerId, openCity, 
     if (pendingCancelReceipt) await pendingCancelReceipt
     if (pendingDirectCancelReceipt) await pendingDirectCancelReceipt
     if (evidence.cancel) evidence.cancel.requests = requests.slice(0, firstCancelRequestEnd ?? requests.length)
-      .filter(row => row.buildingId === evidence.pausedBuilding?.id)
     if (evidence.directPausedCancel) evidence.directPausedCancel.requests = requests.slice(directCancelRequestStart)
     page.off('request', onRequest)
+    if (evidence.status === 'PASSED' && requests.length !== 2) {
+      evidence.status = 'FAILED'
+      report('两轮各产生一次取消请求', false, String(requests.length))
+    }
     try {
       await page.setViewportSize(originalViewport)
       await openCity()

@@ -382,6 +382,7 @@ const readView = (options = {}) => page.evaluate(({ keepName, moveResourcePlate,
       levelDrawable: drawable(level, levelLabel) && levelLabel.color.a > 0 && levelLabel.string !== '' }]
   })
   // HUD 与建筑使用同一真实相机口径；登记绘制不代表没有被后绘制的操作栏盖住。
+  const selectedRow = cityView?.panel?.rows?.find(row => row.id === cityView.selectedId)
   const selectionBar = find(city, 'SelectionBar')
   const selectionBackground = selectionBar?.getChildByName('SelectionBarBackground') ?? null
   const resourcePanel = node => {
@@ -483,6 +484,8 @@ const readView = (options = {}) => page.evaluate(({ keepName, moveResourcePlate,
         row.gridX === tile.plate.gridX && row.gridY === tile.plate.gridY)).map(tile => ({
           name: tile.node.name, gridX: tile.plate.gridX, gridY: tile.plate.gridY })) },
     selectionState: { selectedId: cityView?.selectedId ?? null, buildMode: cityView?.buildMode,
+      selectedRow: selectedRow ? { id: selectedRow.id, configId: selectedRow.configId, level: selectedRow.level,
+        paused: selectedRow.paused, upgrading: selectedRow.upgrading, collectable: selectedRow.collectable } : null,
       barActive: selectionBar?.active, backgroundActive: selectionBackground?.active,
       title: cityView?.selectedTitle?.string, titleActive: cityView?.selectedTitle?.node.active,
       status: cityView?.selectedStatus?.string, statusActive: cityView?.selectedStatus?.node.active,
