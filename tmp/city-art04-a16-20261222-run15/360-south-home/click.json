@@ -1,0 +1,18 @@
+{
+  "type": "lumber_camp",
+  "part": "plate",
+  "expected": "bld_e5a85d2e_lumber_camp",
+  "before": null,
+  "actual": [
+    485.76,
+    289.76
+  ],
+  "after": {
+    "selectedId": "bld_e5a85d2e_lumber_camp",
+    "title": "伐木场 Lv1",
+    "visible": true,
+    "zoom": 0.6,
+    "buildMode": false,
+    "viewAdjusted": false
+  }
+}

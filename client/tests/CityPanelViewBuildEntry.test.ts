@@ -13,7 +13,7 @@ import { GuideDriver } from '../assets/scripts/game/guide/GuideDriver'
 import * as anchors from '../assets/scripts/game/city/CitySceneAnchors'
 import type { CityHarvestLearningResp, CityListResp } from '../assets/scripts/net/generated/CityProtocol'
 import type { GuideScriptResp, GuideStepView } from '../assets/scripts/net/generated/GuideProtocol'
-import { PANEL_FRAME_BAND, buildingArtFootRatio } from '../assets/scripts/game/art/ArtFamilies'
+import { PANEL_FRAME_BAND, buildingArtContains, buildingArtFootRatio } from '../assets/scripts/game/art/ArtFamilies'
 import { guideBubbleLayout } from '../assets/scripts/game/ui/GuideLayout'
 import { dialogLayout } from '../assets/scripts/game/ui/DialogLayout'
 
@@ -245,7 +245,7 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
                       iconReady = () => true): PainterCity {
   const font = exportsFor('UiFont', {})
   const sceneExports = exportsFor('CityPanelView', {
-    ...anchors, PANEL_FRAME_BAND, buildingArtFootRatio, CITY_GRID_FALLBACK_SIZE,
+    ...anchors, PANEL_FRAME_BAND, buildingArtContains, buildingArtFootRatio, CITY_GRID_FALLBACK_SIZE,
     buildCityGrid, buildCityPanel, buildBuildChoices, guideBubbleLayout, ...font,
     view, sys: { now: () => 1000 },
     viewportSafeInsets: () => safeInsets, ChoiceOverlay: Picker,
@@ -449,6 +449,10 @@ test('#2725生产接线在同尺寸相机改变后重新签名，四角转Guide-
   const city = setupPainter(600, undefined, hud320Insets[0]!, true, view, true) as PainterCity & TerrainCity
   city.resp = response(); city.panel = buildCityPanel(city.resp, 0, 1000)
   city.viewAdjusted = false; city.render()
+  // 把主堡移向左侧，先让右上角能放下完整气泡，再移入该槽验证原位切换。
+  city.viewAdjusted = true
+  city.zoomTo(1.5)
+  city.setFocus(115, city.focusY)
   const guide = wireCityGuide(city, view), beforeKey = guide.layoutKey
   const initial = worldBounds(guide.bubble)
   const assertWidths = (width: number, inner: number, button: number): void => {
@@ -468,9 +472,9 @@ test('#2725生产接线在同尺寸相机改变后重新签名，四角转Guide-
   const tile = city.gridTiles.find(tile => tile.plate.gridX === 3 && tile.plate.gridY === 3)!
   city.zoomTo(2.4)
   const icon = worldBounds(tile.icon)
-  // 主堡从气泡中心向左 100px，右侧仍被遮住，左侧只够放紧凑气泡。
-  city.setFocus(city.focusX + ((icon.left + icon.right - initial.left - initial.right) / 2 + 100) / city.zoom,
-    city.focusY + (icon.bottom + icon.top - initial.bottom - initial.top) / (2 * city.zoom))
+  // 放大后将主堡中心移到中线偏右 120px，左右空间都放不下宽气泡，左侧可放紧凑版。
+  city.setFocus(city.focusX + ((icon.left + icon.right) / 2 - 120) / city.zoom,
+    city.focusY + (icon.bottom + icon.top) / (2 * city.zoom))
   assert.ok(overlaps(initial, worldBounds(tile.icon)), 'camera must move the main icon into the old Guide slot')
   const camera = [city.zoom, city.focusX, city.focusY, city.stage.position.x, city.stage.position.y]
   guide.update()
@@ -499,8 +503,14 @@ test('#2725生产接线在同尺寸相机改变后重新签名，四角转Guide-
   assert.equal(guide.layoutKey, stableKey); assert.equal(guide.bubble.position, stable, 'unchanged geometry must not repaint')
   city.card.getChildByName('ReturnMainCityButton')!.emit('touch-start', { propagationStopped: false })
   guide.update()
-  assertWidths(420, 388, 150)
+  assertWidths(324, 300, 144)
   assertGuideClear(guide, city.guideObstacleNodes(), 'home lens')
+  city.viewAdjusted = true
+  city.zoomTo(1.5)
+  city.setFocus(115, city.focusY)
+  guide.update()
+  assertWidths(420, 388, 150)
+  assertGuideClear(guide, city.guideObstacleNodes(), 'restored wide slot')
   guide.onDestroy()
 })
 
@@ -553,6 +563,12 @@ test('生产setup到cover格位和render默认主堡须与实际Guide保持12px�
     const gap = boxGap(worldBounds(guide.bubble), worldBounds(tile.icon))
     assert.ok(gap >= 12 - 1e-7, '生产cover默认主堡与引导框间距不足 height=' + height + ', gap=' + gap)
     assertGuideClear(guide, city.guideObstacleNodes(), 'cover ' + height)
+    if (height === 600) {
+      const bubble = worldBounds(guide.bubble)
+      assert.ok(bubble.top >= height / 2 - 12 - 1e-7, '新号引导须留在上沿，露出主堡长阶和市集')
+      assert.ok(bubble.left >= worldBounds(tile.icon).right + 12 - 1e-7, '首屏保留主堡右侧轮廓')
+      assert.equal(guide.bubble.getChildByName('GuideStepText')!.getComponent(UITransform)!.height, 62)
+    }
     guide.onDestroy()
   }
 })
@@ -2011,11 +2027,12 @@ function assertCityControlsClear(city: PainterCity): void {
 
 const gateNames = ['CityWallEast', 'CityWallEastWing', 'CityWallWest', 'CityWallWestWing']
 // 对照三份存档，坐标按服务端 gridX、gridY 顺序登记。
+const northCells = ['33','20','40','21','01','02','41','22','42','23','03','43','04','24','00']
 const southCells = ['33','35','15','34','54','53','14','13','52','12','32','51','31','11','55']
 // 覆盖最矮屏、手机折算高度、字号与资源栏换档两侧，以及原来 640 以上的放大跳变。
 const overviewHeights = [360, 361, 390, 443.6018957345971, 444, 462, 463, 480, 483, 484, 512, 539, 540, 600, 640, 641]
 for (const height of overviewHeights) for (const { layout, cells, targets } of [
-  { layout: '北侧', cells: ['33','20','40','21','01','02','41','22','42','23','03','43','04','24','00'],
+  { layout: '北侧', cells: northCells,
     targets: ['马厩', '铁矿场', '采石场', '学院', '校场'] },
   { layout: '混合', cells: ['33','30','50','05','44','45','25','11','31','32','12','13','43','24','10'],
     targets: ['铁矿场', '马厩', '箭场', '攻城工坊', '医院', '仓库', '农田', '城墙'] },
@@ -2787,6 +2804,92 @@ test('A16 偏移铭牌按本楼选中，同格换楼和清空后不保留旧处�
   city.attach(resp, 0)
   assert.equal(tile.labelAnchor.active, false)
   assert.equal(tile.labelAnchor.hasEventListener('touch-start'), false)
+})
+
+function northAfterCancellation(height: number): PainterCity & TerrainCity {
+  const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
+  const base = fifteenBuildings()
+  const buildings = base.buildings.map((row, i) => ({ ...row,
+    gridX: Number(northCells[i]![0]), gridY: Number(northCells[i]![1]),
+  })).filter(row => row.configId !== 'lumber_camp')
+  city.attach({ ...base, buildings, buildOptions: [{ ...response().buildOptions[0]!, configId: 'lumber_camp', name: '伐木场' }] }, 0)
+  return city
+}
+
+for (const height of [360, 540, 600]) {
+  test('#2806 选址时铭牌让出释放地块和全部金色落点，关闭后还原 ' + height, () => {
+    const city = northAfterCancellation(height)
+    const button = action(city, 'DetailBuildButton')
+    const plots = city.gridTiles.filter(tile => !tile.nameplate.active)
+    const stable = city.gridTiles.find(tile => tile.nameLabel.string === '马厩')!
+    const initial = worldBounds(stable.labelAnchor)
+    const assertOpen = () => {
+      assert.equal(city.buildMode, true)
+      assert.equal(plots.length, 22)
+      const covered: string[] = []
+      for (const tile of city.gridTiles) {
+        if (!tile.nameplate.activeInHierarchy) continue
+        const hit = worldBounds(tile.labelAnchor)
+        for (const plot of plots) {
+          const center = plot.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(0, 0, 0))
+          const dx = Math.max(hit.left - center.x, center.x - hit.right, 0) / city.stage.scale.x
+          const dy = Math.max(hit.bottom - center.y, center.y - hit.top, 0) / city.stage.scale.y
+          if (dx < 8 && dy < 8) covered.push(tile.nameLabel.string + ' 压住 ' + plot.plate.gridX + ',' + plot.plate.gridY)
+        }
+      }
+      assert.deepEqual(covered, [], '金色十字和选地热区须露出')
+      assert.equal(city.card.getChildByName('Message')!.getComponent(Label)!.string, '', '建造状态栏已说明选址，场内不重复叠字')
+      assert.match(city.selectedStatus.string, /金色落点/)
+    }
+    button.emit('touch-start')
+    assertOpen()
+    city.render()
+    assertOpen()
+    button.emit('touch-start')
+    assert.equal(city.buildMode, false)
+    assert.equal(stable.nameplate.activeInHierarchy, true)
+    assert.deepEqual(worldBounds(stable.labelAnchor), initial)
+  })
+
+  test('#2806 选址金圈被前景热区截获时仍提交所见的格位 ' + height, () => {
+    const city = northAfterCancellation(height)
+    const calls: unknown[][] = []
+    city.onUpgrade = (id, x, y) => calls.push([id, x, y])
+    for (const [x, y] of [[3, 4], [1, 4], [5, 2], [1, 3]] as const) {
+      action(city, 'DetailBuildButton').emit('touch-start')
+      const plot = city.gridTiles.find(tile => tile.plate.gridX === x && tile.plate.gridY === y)!
+      assert.equal(plot.nameplate.active, false)
+      const point = plot.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(0, -10, 0))
+      const target = city.gridTiles.slice().reverse().find(tile => {
+        const box = worldBounds(tile.node)
+        return box.left <= point.x && point.x <= box.right && box.bottom <= point.y && point.y <= box.top
+      })!
+      assert.notEqual(target.node.name, plot.node.name, '须真实落入邻格触摸盒')
+      target.node.emit('touch-start', { target: target.node, getUILocation: () => point })
+      assert.equal(city.buildPicker.active, true, '邻楼不能截走金圈 ' + plot.node.name)
+      city.buildPicker.choose('lumber_camp')
+      assert.deepEqual(calls.splice(0), [['lumber_camp', x, y]], '选址只能回传金圈所属格')
+      assert.equal(city.buildMode, false)
+    }
+  })
+}
+
+test('#2806 选址栏背景阻断其下方的空地，收起时让出城景', () => {
+  const city = northAfterCancellation(600)
+  const background = city.selectionBar.getChildByName('SelectionBarBackground')!
+  assert.equal(background.activeInHierarchy, false)
+  action(city, 'DetailBuildButton').emit('touch-start')
+  const plot = city.gridTiles.find(tile => tile.plate.gridX === 5 && tile.plate.gridY === 0)!
+  const point = plot.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3())
+  const box = worldBounds(background)
+  assert.ok(box.left < point.x && point.x < box.right && box.bottom < point.y && point.y < box.top)
+  assert.equal(background.activeInHierarchy, true)
+  const target = background.hasEventListener('touch-start') ? background : plot.node
+  target.emit('touch-start', { target, getUILocation: () => point })
+  assert.equal(city.buildPicker.active, false, '详情栏空白不能打开建造选择器')
+  action(city, 'DetailBuildButton').emit('touch-start')
+  assert.equal(background.activeInHierarchy, false)
 })
 
 test('A16 空闲建造入口让出西营，两次取消分别恢复空闲和选中布局', () => {
@@ -3856,6 +3959,51 @@ test('#2743 城景资源不足反馈须有独立暗描边并保持原文字槽',
 })
 
 
+test('#2806 旧档待建地块可用原配置续建，取消后格位不再响应', () => {
+  const view = { getVisibleSize: () => ({ width: 960, height: 600 }) }
+  const city = setupPainter(600, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    view, true, true, true) as PainterCity & TerrainCity
+  const base = response()
+  const tile = city.gridTiles.find(t => t.plate.gridX === 2 && t.plate.gridY === 0)!
+  const tap = (target: Node) => target.emit('touch-start', { target, getAllTouches: () => [],
+    getUILocation: () => tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(0, 0, 0)) })
+  // 历史快照仍占着原格，服务端不会把同一配置再列为待建选项。
+  const legacy = { ...base.buildings[0]!, configId: 'lumber_camp', id: 'legacy-site',
+    gridX: 2, gridY: 0, name: '伐木场', level: 0 }
+  const upgrades: unknown[][] = []
+  city.onUpgrade = (...args) => upgrades.push(args)
+  city.attach({ ...base, buildings: [...base.buildings, legacy] }, 0)
+  assert.equal(tile.icon.active, false, '未建成的地块不能画成成品楼')
+  assert.equal(tile.nameplate.activeInHierarchy, true, '旧档零级地块须保留可见入口')
+  assert.equal(tile.levelLabel.string, '待建')
+  assert.equal(tile.nameLabel.string, '伐木场')
+  tap(tile.node)
+  assert.equal(city.selectedId, legacy.id)
+  assert.equal(city.selectedStatus.string, '原址待建')
+  const upgrade = action(city, 'DetailUpgradeButton')
+  const caption = upgrade.getChildByName('Caption')!.getComponent(Label)!
+  assert.equal(upgrade.activeInHierarchy, true)
+  assert.equal(caption.string, '续建')
+  assert.deepEqual(upgrades, [], '选择地块不能消耗资源')
+  upgrade.emit('touch-start')
+  assert.deepEqual(upgrades, [['lumber_camp']], '续建已存在的实例不能重新传落点')
+  city.attach({ ...base, buildings: [...base.buildings, { ...legacy, status: 'UPGRADING', finishAt: 60000 }] }, 0)
+  assert.equal(tile.icon.active, true)
+  assert.equal(tile.levelLabel.string, '0级')
+  assert.equal(upgrade.active, false)
+  city.attach({ ...base, buildings: [...base.buildings, { ...legacy, level: 1 }] }, 0)
+  assert.equal(caption.string, '升级', '正常楼的按钮要恢复')
+
+  // 现行取消首建直接删除实例，原格的铭牌和点按须一并清空。
+  city.attach(base, 0)
+  assert.equal(tile.nameplate.activeInHierarchy, false)
+  tap(city.stage)
+  tap(tile.node)
+  assert.equal(city.selectedId, null)
+  assert.equal(upgrade.active, false)
+  assert.deepEqual(upgrades, [['lumber_camp']])
+})
+
 test('#2754 SC3 transparent, adjacent, overlapping, tall, wall and edge hit samples respect registered bases', () => {
   const view = { getVisibleSize: () => ({ width: 960, height: 600 }) }
   const city = setupPainter(600, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
@@ -3880,7 +4028,7 @@ test('#2754 SC3 transparent, adjacent, overlapping, tall, wall and edge hit samp
     return { front, rear }
   }
   const dispatch = (origin: Node, point: Vec3) => {
-    const event = { getAllTouches: () => [], getUILocation: () => point, propagationStopped: false }
+    const event = { target: origin, getAllTouches: () => [], getUILocation: () => point, propagationStopped: false }
     for (let node: Node | null = origin; node !== null; node = node.parent) {
       node.emit('touch-start', event)
       if (event.propagationStopped) break
@@ -3901,6 +4049,7 @@ test('#2754 SC3 transparent, adjacent, overlapping, tall, wall and edge hit samp
   dispatch(pair.rear.node, center(pair.rear))
   assert.equal(city.selectedId, adjacent.rear.id, 'rear base center selects itself')
   adjacentSelections.push(city.selectedId)
+
 
   // An overlapping full Sprite rectangle targets the later-drawn front node, but the rear base polygon wins.
   const overlapCity = setupPainter(600, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
@@ -3928,18 +4077,31 @@ test('#2754 SC3 transparent, adjacent, overlapping, tall, wall and edge hit samp
   const tallBox = tallFront.icon.getComponent(UITransform)!
   assert.ok(tallLocal.y > 0 && tallLocal.y < tallBox.height * (1 - buildingArtFootRatio('main_city')),
     'rear base center must lie in the main-city tall Sprite while remaining outside its foundation')
-  const transparentY = tallBox.height * (1 - buildingArtFootRatio('main_city')) * 0.7
-  const transparentPoint = tallFront.node.getComponent(UITransform)!
-    .convertToWorldSpaceAR(new Vec3(0, transparentY, 0))
-  const frontTransparentLocal = tallFront.node.getComponent(UITransform)!.convertToNodeSpaceAR(transparentPoint)
-  const rearTransparentLocal = tallRear.node.getComponent(UITransform)!.convertToNodeSpaceAR(transparentPoint)
-  assert.equal(anchors.scenePointInFootprint(frontTransparentLocal.x, frontTransparentLocal.y,
-    tallFront.plate.width, tallFront.plate.height), false, 'transparent tower area is outside its base diamond')
-  assert.equal(anchors.scenePointInFootprint(rearTransparentLocal.x, rearTransparentLocal.y,
-    tallRear.plate.width, tallRear.plate.height), false, 'transparent tower sample does not overlap the neighboring base')
-  dispatch(tallFront.icon, transparentPoint)
+  // 同一张 512px 主堡母版。正墙 (256,146) 的 alpha 为 252，塔间 (153,115) 为 0。
+  const fromCanvas = (x: number, y: number) => tallBox.convertToWorldSpaceAR(new Vec3(
+    ((x + 0.5) / 512 - tallBox.anchorX) * tallBox.width,
+    (1 - (y + 0.5) / 512 - tallBox.anchorY) * tallBox.height, 0))
+  const transparentPoint = fromCanvas(153, 115)
+  const solidPoint = fromCanvas(256, 146)
+  for (const tile of [tallFront, tallRear]) {
+    for (const point of [transparentPoint, solidPoint]) {
+      const local = tile.node.getComponent(UITransform)!.convertToNodeSpaceAR(point)
+      assert.equal(anchors.scenePointInFootprint(local.x, local.y, tile.plate.width, tile.plate.height),
+        false, '两处样本都在前后两栋楼的基座以外')
+    }
+  }
+  // 透过塔间空隙，先验证背后可见的采石场，再移走它验证空地。
+  dispatch(tallCity.stage, transparentPoint)
+  assert.equal(tallCity.selectedId, tall.rear.id, '主堡透明处应能点到后方采石场')
+  tallCity.attach({ ...base, buildings: [tall.front] }, 0)
+  tallCity.selectedId = null
+  dispatch(tallCity.stage, fromCanvas(153, 115))
   const transparentSelection = tallCity.selectedId
-  assert.equal(transparentSelection, null, 'clicking transparent Sprite area must not select a building')
+  assert.equal(transparentSelection, null, '空地上的透明处不可选中主堡或已移走的楼')
+  mount(tallCity, 'main_city')
+  dispatch(tallCity.stage, solidPoint)
+  assert.equal(tallCity.selectedId, tall.front.id, '主堡正墙位于基座之外，点击仍要选中主堡')
+  tallCity.selectedId = null
   dispatch(tallFront.icon, center(tallRear))
   assert.equal(tallCity.selectedId, tall.rear.id, 'tall transparent Sprite area cannot steal the neighboring base')
 
@@ -4433,16 +4595,14 @@ test('#2780 projects the nested build button into nameplate coordinates', () => 
   assert.ok(mainTile)
   const mainSize = mainTile.icon.getComponent(UITransform)!.height
   const framing = city.mainCityFraming(mainTile.plate.y, mainSize, mainTile.plate.x)
+  // 备用场景与视口等宽高，0.95 总览把两个方向的焦点都夹回中心，放大沿用该焦点。
+  assert.equal(framing.stageY, 0)
   const plaqueBox = (x: number, y: number, zoom: number) => {
-    const maxFocusX = Math.max(0, city.contentWidth * (zoom - 1) / (2 * zoom))
-    const stageX = -Math.max(-maxFocusX, Math.min(maxFocusX, mainTile.plate.x)) * zoom
-    const maxStageY = Math.max(0, city.contentHeight * (zoom - 1) / 2)
-    const stageY = Math.max(-maxStageY, Math.min(maxStageY, framing.stageY * zoom / 1.5))
     return {
-      left: (x - 56 * (5 / 6)) * zoom + stageX,
-      right: (x + 48 * (5 / 6)) * zoom + stageX,
-      bottom: (y + (-16 - 15) * (5 / 6)) * zoom + stageY,
-      top: (y + (-16 + 13.5) * (5 / 6)) * zoom + stageY,
+      left: (x - 56 * (5 / 6)) * zoom,
+      right: (x + 48 * (5 / 6)) * zoom,
+      bottom: (y + (-16 - 15) * (5 / 6)) * zoom,
+      top: (y + (-16 + 13.5) * (5 / 6)) * zoom,
     }
   }
   const selectionBarTransform = city.selectionBar.getComponent(UITransform)!

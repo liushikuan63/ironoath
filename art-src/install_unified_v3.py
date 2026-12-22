@@ -75,20 +75,39 @@ def install_meta(path, size, borders):
     return previous['uuid']
 
 
+def building_alpha_edges(alpha):
+    """逐行连续编号。每次进出实体记录一次位置，保留塔间空隙和镂空。"""
+    if alpha.width != alpha.height:
+        raise ValueError('建筑点按轮廓需要方形母版')
+    edges = []
+    inside = False
+    for index, value in enumerate(alpha.tobytes()):
+        solid = value >= 128
+        if solid != inside:
+            edges.append(index)
+            inside = solid
+    if inside:
+        edges.append(alpha.width * alpha.height)
+    return edges
+
+
 def write_building_geometry(rows):
-    """以采用版实体下边界生成显示枢轴，不抄服务端玩法配表。"""
-    values = []
+    """从采用版生成显示枢轴和精确的实体区域，运行时无需读取纹理。"""
+    values = {}
     for row in rows:
         if not any('/buildings/building-' in path for path in row['runtime']):
             continue
+        key = row['id'].replace('-', '_')
+        if key in values:
+            raise ValueError(f'重复建筑：{key}')
         with Image.open(ROOT / row['accepted']) as image:
-            solid = image.convert('RGBA').getchannel('A').point(lambda value: 255 if value > 128 else 0)
-            bbox = solid.getbbox()
+            alpha = image.convert('RGBA').getchannel('A')
+            bbox = alpha.point(lambda value: 255 if value > 128 else 0).getbbox()
             if bbox is None:
-                raise ValueError(f'建筑采用版没有实体：{row["id"]}')
+                raise ValueError(f'建筑采用版没有实体：{key}')
             ratio = (image.height - bbox[3]) / image.height
-        values.append((row['id'].replace('-', '_'), ratio))
-    if len(values) != 15 or len({key for key, _ in values}) != 15:
+            values[key] = (ratio, image.width, building_alpha_edges(alpha))
+    if len(values) != 15:
         raise ValueError('建筑几何须覆盖15个唯一实际素材；不能空表或遗漏')
     destination = ROOT / 'client/assets/scripts/game/art/ArtFamilies.ts'
     source = destination.read_text(encoding='utf-8-sig')
@@ -96,28 +115,29 @@ def write_building_geometry(rows):
     end = '// END GENERATED BUILDING_ART_GEOMETRY'
     if source.count(start) != 1 or source.count(end) != 1:
         raise ValueError('建筑几何生成区缺失或不唯一，禁止覆盖其它源码')
-    block = start + '''
-/** 采用版实体(alpha>128)下缘到原canvas底的比例，只是贴图几何，不是玩法配表。
- * install_unified_v3.py --write-building-geometry现读；Sprite.trim=false保Creator裁边后接地。
- */
-const BUILDING_ART_FOOT_RATIO: Readonly<Record<string, number>> = {
-''' + ''.join(f'  {key}: {ratio!r},\n' for key, ratio in sorted(values)) + '''}
-
-export function buildingArtFootRatio(configId: string): number {
-  return BUILDING_ART_FOOT_RATIO[configId] ?? 0
-}
-''' + end
+    lines = [start, '/** 采用版实体下缘到画布底部的比例，配合 Sprite.trim=false。 */',
+             'const BUILDING_ART_FOOT_RATIO: Readonly<Record<string, number>> = {']
+    for key, (ratio, _, _) in sorted(values.items()):
+        lines.append(f'  {key}: {ratio!r},')
+    lines.extend(['}', '', '/** 采用版原图按行扫描，alpha ≥ 128 的连续像素段，左闭右开。 */',
+                  'const BUILDING_ART_MASKS: Readonly<Record<string, { side: number; edges: readonly number[] }>> = {'])
+    for key, (_, side, edges) in sorted(values.items()):
+        lines.append(f'  {key}: {{ side: {side}, edges: [')
+        for i in range(0, len(edges), 12):
+            lines.append('    ' + ', '.join(map(str, edges[i:i + 12])) + ',')
+        lines.append('  ] },')
+    lines.extend(['}', end])
     prefix, tail = source.split(start)
     _, suffix = tail.split(end)
-    destination.write_text(prefix + block + suffix, encoding='utf-8')
-    print(f'[unified-v3] 15 adopted建筑几何已生成到声明区，未知配置图退0，服务端格位不变')
+    destination.write_text(prefix + '\n'.join(lines) + suffix, encoding='utf-8', newline='\n')
+    print(f'[unified-v3] 已生成 {len(values)} 份建筑枢轴与点按轮廓')
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--manifest', default='art-src/unified-v3-assets.json')
     parser.add_argument('--only', help='仅收编指定id，逗号分隔；未提供时处理全部')
-    parser.add_argument('--write-building-geometry', action='store_true', help='实际读取15个采用版生成显示枢轴')
+    parser.add_argument('--write-building-geometry', action='store_true', help='实际读取15个采用版生成显示枢轴和点按轮廓')
     args = parser.parse_args()
     rows = json.loads((ROOT / args.manifest).read_text(encoding='utf-8-sig'))['assets']
     selected = set(args.only.split(',')) if args.only else None

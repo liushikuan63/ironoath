@@ -1,0 +1,348 @@
+{
+  "exit": 0,
+  "status": "PASS",
+  "expected": 16,
+  "passed": 16,
+  "missing": [],
+  "failures": [],
+  "heads": [
+    "3067dde6adcc3abea276bbea487c3a24f2a0739d"
+  ],
+  "inputFiles": 8,
+  "sourceSHA256": {
+    "anchorsSha256": "b31771e8ba909eb0188c339eafdae4ace3e61bd93f807f18528f90eeee1037f4",
+    "primaryCityPanelViewSha256": "6998f82b7c88a153babb2120d52422677e9c2715ef37b1dbb53339b69f4c0b61",
+    "guideSha256": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695",
+    "bootstrapSha256": "d98e207e653d39dbd8f5344a4aa8558eb6363f106688bfe3a7f3d696e0c3972b",
+    "guideLayoutSha256": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+    "catalogSha256": "846c590da35a52852f38010fb027d6ce56e1499e4331346047c992b9b11d9793",
+    "panelSha256": "5e6149a7e7c30703bbbe90daec3e0ac560360681dfb101f0231491d548618eb2",
+    "artSha256": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4",
+    "isolatedCityPanelViewSha256": "6998f82b7c88a153babb2120d52422677e9c2715ef37b1dbb53339b69f4c0b61",
+    "buildIndexSha256": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+    "buildApplicationSha256": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2"
+  },
+  "build": {
+    "wrapperExit": 0,
+    "cocosRawExit": 36
+  },
+  "bundle": [
+    {
+      "Path": "index.html",
+      "Hash": "6AAF5A4EB7F3F2849E9247C102B8D1216618A8631CD9CBA023ECFE9DB75701CC"
+    },
+    {
+      "Path": "application.js",
+      "Hash": "359F85DD922E2568AA991AF95A5C356A0102042C8918252987BFBD37F2153EB2"
+    },
+    {
+      "Path": "assets/main/index.js",
+      "Hash": "78013ACB98E0BAD2FFAB5820098D48896725C09431A40A3AE4BACAA3984F806D"
+    },
+    {
+      "Path": "assets/main/config.json",
+      "Hash": "2056597CA3397EA841EAE37084BA5465DAC8587251B19C0EA2700AB477ADB85A"
+    },
+    {
+      "Path": "assets/resources/config.json",
+      "Hash": "10F583F83EE8B0FC962DC1F2FF463249AE9E4CF31DA7E397B042B8A6C741A202"
+    },
+    {
+      "Path": "assets/internal/config.json",
+      "Hash": "ED5FE4286AC7CCC8BC08188296502480F98CF956E74DC04780AFA9B58FC60385"
+    }
+  ],
+  "runners": {
+    "art": "191867d84f5ea27c1bfd24e5df451cf05fa6f48faaa6c357702d4e4426a3b51a",
+    "edge": "5b844cd4bd64c23f53c98dc0990e948d0f0877436e78030426d81626d21b582b",
+    "home": "efde3d01b172bd8a4d4c33eab86e34689c0ed1629583b09bc9871771ae8b68c0"
+  },
+  "buildingPNGs": {
+    "main_city": "5d1cda03ae1e618bad7e9f4254ef99ab290313336c8f914239c19a3920505c44",
+    "wall": "17aae3e83988630dc03288cb93f76c47fce4050846b2f59043b04148b66343eb",
+    "lumber_camp": "d96ec6a8ed7f846e05ba0b7377c62847fccf92a1c377f297985d02b92a75b0e3",
+    "quarry": "bf47d23f6ceba77635fc38d31d67a4a13fc3f214f874a0169c74fbbfbb628d87",
+    "farm": "677fa3cad3cdf1c9ade0891042e1f8f54708182f4b7bf30bf95dc83df9471237",
+    "iron_mine": "b966d598c5e29f1c125f935206403adfb50e7dc82ca089234591d9fadfb08d44",
+    "warehouse": "fcf956b98f677308c284f0638120f47277c3b3d2949b3a596b1b06514f630c8f",
+    "barracks": "69980a62d0d48062682da2d74f5cadac0cba8104c66b80aed9db439e950ea50e",
+    "stable": "746b45df5979a8a2edddc50190fc8bb0ff810fe30d3e2ab26a5eab760bfa5484",
+    "archery_range": "fd4b6e62596610759dcc103a9b124d52b4753eb948508e66a8da771017a59fd1",
+    "siege_workshop": "d47f4e444adbbbaa32c28ef8a72f5d4bb79ad288f16206873c6f1acaf7068de6",
+    "drill_ground": "f29a89645807d0bc7f662894476682e1cd0d1bd823ef2befa72cb166385dde71",
+    "hospital": "770c1dbf78ed6eedc3f326344a993c07bf0b8e81001e4bd006b10dbef77e20a1",
+    "academy": "0e374180cf9c0bb1ae7736e49bd7db8705f941f3e21db46747c9916e3b51aca0",
+    "embassy": "574068c599198cee380a2fbb5bb7f3c4e11b4529c16cd1eef96fb617d6e973b7"
+  },
+  "fixtureSHA256": {
+    "starter": "f31f9b08ddc4ebf8d5af145ef8bfc8ec033bc88f0bb769a8bf6e20205196c77e",
+    "north": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+    "south": "8bbffb93668003c675f0e25b57492cd5e6ee74301371b65a9274f990986ac4ae"
+  },
+  "totals": {
+    "clicks": 328,
+    "positive": 210,
+    "negative": 118,
+    "opaque": 66,
+    "transparent": 54,
+    "uniqueLayoutHeightObserved": 318,
+    "repeated": 10,
+    "homeSequences": 2,
+    "requests": 7178,
+    "fallbacks": 2310,
+    "innerFootGrid": 10,
+    "innerFootLabelOverlap": 2,
+    "cleanupVerified": 16,
+    "reportExitsVerified": 16,
+    "processExitsVerified": 0
+  },
+  "boundaries": {
+    "localChromiumFixture": true,
+    "referenceOnly": "recorded events, sample pixels and geometry",
+    "pointKey": "fixture + permutation + viewport height + observed coordinates; home counted separately",
+    "sourcePNGs": "native building bytes checked at audit time; probe recorded resource config and sampled alpha",
+    "homeEvents": "click result and five snapshots; no dispatch trace or independent timing measurement",
+    "visualReview": "NO_RUN",
+    "backend": "NO_RUN",
+    "database": "NO_RUN",
+    "wechat": "NO_RUN",
+    "realDevice": "NO_RUN"
+  },
+  "results": [
+    {
+      "name": "360-starter-art",
+      "reportExit": 0,
+      "processExit": null,
+      "requests": 286,
+      "fallbacks": 91,
+      "positive": 6,
+      "negative": 7,
+      "pixels": {
+        "opaque": 4,
+        "transparent": 2,
+        "minOpaqueAlpha": 252,
+        "maxTransparentAlpha": 0
+      }
+    },
+    {
+      "name": "360-north-art",
+      "reportExit": 0,
+      "processExit": null,
+      "requests": 1518,
+      "fallbacks": 483,
+      "positive": 48,
+      "negative": 21,
+      "pixels": {
+        "opaque": 18,
+        "transparent": 16,
+        "minOpaqueAlpha": 252,
+        "maxTransparentAlpha": 0
+      }
+    },
+    {
+      "name": "360-north-edge-default",
+      "reportExit": 0,
+      "processExit": null,
+      "requests": 483,
+      "fallbacks": 161,
+      "positive": 6,
+      "negative": 17
+    },
+    {
+      "name": "360-north-edge-12",
+      "reportExit": 0,
+      "processExit": null,
+      "requests": 126,
+      "fallbacks": 42,
+      "positive": 6,
+      "negative": 0,
+      "innerFoot": {
+        "grid": 2,
+        "labelOverlap": []
+      }
+    },
+    {
+      "name": "360-north-edge-26",
+      "reportExit": 0,
+      "processExit": null,
+      "requests": 126,
+      "fallbacks": 42,
+      "positive": 6,
+      "negative": 0,
+      "innerFoot": {
+        "grid": 2,
+        "labelOverlap": []
+      }
+    },
+    {
+      "name": "360-north-edge-30",
+      "reportExit": 0,
+      "processExit": null,
+      "requests": 126,
+      "fallbacks": 42,
+      "positive": 6,
+      "negative": 0,
+      "innerFoot": {
+        "grid": 2,
+        "labelOverlap": []
+      }
+    },
+    {
+      "name": "360-south-home",
+      "reportExit": 0,
+      "processExit": null,
+      "requests": 22,
+      "fallbacks": 7,
+      "home": {
+        "phases": 5,
+        "zoom": [
+          0.6,
+          0.8999999999999999,
+          0.6
+        ],
+        "drag": -4
+      }
+    },
+    {
+      "name": "540-starter-art",
+      "reportExit": 0,
+      "processExit": null,
+      "requests": 286,
+      "fallbacks": 91,
+      "positive": 6,
+      "negative": 7,
+      "pixels": {
+        "opaque": 4,
+        "transparent": 2,
+        "minOpaqueAlpha": 252,
+        "maxTransparentAlpha": 0
+      }
+    },
+    {
+      "name": "540-north-art",
+      "reportExit": 0,
+      "processExit": null,
+      "requests": 1518,
+      "fallbacks": 483,
+      "positive": 48,
+      "negative": 21,
+      "pixels": {
+        "opaque": 18,
+        "transparent": 16,
+        "minOpaqueAlpha": 252,
+        "maxTransparentAlpha": 0
+      }
+    },
+    {
+      "name": "600-starter-art",
+      "reportExit": 0,
+      "processExit": null,
+      "requests": 286,
+      "fallbacks": 91,
+      "positive": 6,
+      "negative": 7,
+      "pixels": {
+        "opaque": 4,
+        "transparent": 2,
+        "minOpaqueAlpha": 252,
+        "maxTransparentAlpha": 0
+      }
+    },
+    {
+      "name": "600-north-art",
+      "reportExit": 0,
+      "processExit": null,
+      "requests": 1518,
+      "fallbacks": 483,
+      "positive": 48,
+      "negative": 21,
+      "pixels": {
+        "opaque": 18,
+        "transparent": 16,
+        "minOpaqueAlpha": 252,
+        "maxTransparentAlpha": 0
+      }
+    },
+    {
+      "name": "600-north-edge-default",
+      "reportExit": 0,
+      "processExit": null,
+      "requests": 483,
+      "fallbacks": 161,
+      "positive": 6,
+      "negative": 17
+    },
+    {
+      "name": "600-north-edge-12",
+      "reportExit": 0,
+      "processExit": null,
+      "requests": 126,
+      "fallbacks": 42,
+      "positive": 6,
+      "negative": 0,
+      "innerFoot": {
+        "grid": 2,
+        "labelOverlap": []
+      }
+    },
+    {
+      "name": "600-north-edge-26",
+      "reportExit": 0,
+      "processExit": null,
+      "requests": 126,
+      "fallbacks": 42,
+      "positive": 6,
+      "negative": 0,
+      "innerFoot": {
+        "grid": 2,
+        "labelOverlap": []
+      }
+    },
+    {
+      "name": "600-north-edge-30",
+      "reportExit": 0,
+      "processExit": null,
+      "requests": 126,
+      "fallbacks": 42,
+      "positive": 6,
+      "negative": 0,
+      "innerFoot": {
+        "grid": 0,
+        "labelOverlap": [
+          {
+            "type": "siege_workshop",
+            "observed": [
+              737,
+              257
+            ],
+            "node": "LabelAnchor-9"
+          },
+          {
+            "type": "stable",
+            "observed": [
+              744,
+              337
+            ],
+            "node": "LabelAnchor-17"
+          }
+        ]
+      }
+    },
+    {
+      "name": "600-south-home",
+      "reportExit": 0,
+      "processExit": null,
+      "requests": 22,
+      "fallbacks": 7,
+      "home": {
+        "phases": 5,
+        "zoom": [
+          0.95,
+          1.25,
+          0.95
+        ],
+        "drag": -4
+      }
+    }
+  ]
+}

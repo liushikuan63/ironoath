@@ -34,6 +34,7 @@ declare module 'cc' {
    * 触摸事件的最小面，覆盖点击、地图拖动与双指缩放。
    */
   export class EventTouch {
+    readonly target: Node | null
     /** 继承自真实 Event；HUD 实底用它阻止触摸继续传到城景。 */
     propagationStopped: boolean
     getUILocation(): Vec2

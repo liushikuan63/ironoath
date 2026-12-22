@@ -25,7 +25,7 @@ import {
   applyAnyIconSprite, applyCommandButton, applyIconSprite, applySimpleSprite,
   applySlicedSprite, applyTiledSprite, artFrame, buildingIconKey, ensureFamily,
 } from './ArtCatalog'
-import { buildingArtFootRatio, buildingArtKey, PANEL_FRAME_BAND } from '../game/art/ArtFamilies'
+import { buildingArtContains, buildingArtFootRatio, buildingArtKey, PANEL_FRAME_BAND } from '../game/art/ArtFamilies'
 import { applySystemUiFont, capWidth, oneLineFloorHeight } from './UiFont'
 import { viewportSafeInsets } from './ViewportSafeArea'
 import { guideBubbleLayout } from '../game/ui/GuideLayout'
@@ -62,6 +62,8 @@ const NAMEPLATE_WIDTH = 96
 const NAMEPLATE_HEIGHT = 22
 const NAMEPLATE_Y = -16
 const NAMEPLATE_BASE_SCALE = 5 / 6
+const BUILD_MARKER_RX = 24
+const BUILD_MARKER_RY = 11
 // 原始贴图上缘透明留白占比。主城使用 512px 母版，其余为 256px。
 const BUILDING_ROOF_INSET: Readonly<Record<string, number>> = {
   main_city: 5 / 512, lumber_camp: 62 / 256, quarry: 70 / 256, iron_mine: 45 / 256,
@@ -439,6 +441,7 @@ interface GridTileRefs {
   readonly nameLabel: Label
   /** 这一格投影后的落点与尺寸；视图照抄，不再自己算坐标。 */
   readonly plate: ProjectedPlate
+  hasBuildingArt?: boolean
 }
 
 /**
@@ -1031,6 +1034,8 @@ export class CityPanelView extends Component {
         return
       }
       const point = event.getUILocation()
+      // 屋顶常在格子的触摸盒之外。只接手舞台直收的单指事件，铭牌和空地继续走各自入口。
+      if (event.target === stage && !this.buildMode) this.selectBuildingAt(point)
       this.lastPointerX = point.x
       this.lastPointerY = point.y
     }, this)
@@ -2086,6 +2091,8 @@ export class CityPanelView extends Component {
     background.layer = bar.layer
     bar.addChild(background)
     background.addComponent(UITransform).setContentSize(new Size(this.contentWidth, ACTION_HEIGHT))
+    // 展开时整块底板都挡住城景，不能从按钮之间点中背后的空地。
+    background.on('touch-start', () => {}, this)
     this.selectionBarBackground = background
     const graphics = background.addComponent(Graphics)
     graphics.fillColor = COLOR_PANEL
@@ -2185,7 +2192,7 @@ export class CityPanelView extends Component {
     this.addLabel(tech, 'Caption', 0, 0, COLOR_TEXT, 15).string = '学院 · 研究'
     tech.on('touch-start', (event: EventTouch) => {
       // 展开后嵌在详情栏内的入口只响应自身，栏外仍给可见的楼脚让位。
-      if (tech.position.y > bar.position.y + ACTION_HEIGHT / 2 && this.selectBuildingAt(event.getUILocation())) return
+      if (tech.position.y > bar.position.y + ACTION_HEIGHT / 2 && this.selectBuildingAt(event.getUILocation(), false)) return
       this.onOpenTech?.()
     }, this)
   }
@@ -2313,24 +2320,50 @@ export class CityPanelView extends Component {
     this.renderSelection(selected)
   }
 
-  /** Route scene touches by registered base diamonds, frontmost hit first. */
-  private selectBuildingAt(point: Vec2): boolean {
-    const panel = this.panel
-    if (panel === null) return false
-    for (const plate of scenePlatesBackToFront(this.sceneLayout.plates).reverse()) {
-      const tile = this.gridTiles.find(candidate => candidate.plate.gridX === plate.gridX
-        && candidate.plate.gridY === plate.gridY)
-      if (tile === undefined) continue
-      const transform = tile.node.getComponent(UITransform)
-      if (transform === null) continue
-      const local = transform.convertToNodeSpaceAR(new Vec3(point.x, point.y, 0))
-      if (!scenePointInFootprint(local.x, local.y, plate.width, plate.height)) continue
-      const row = panel.rows.find(candidate => candidate.gridX === plate.gridX && candidate.gridY === plate.gridY)
-      if (row === undefined) continue
-      this.selectBuilding(row)
-      return true
+  /** 邻格的矩形热区可能盖住金圈边缘，按所绘椭圆判定玩家实际点中的空地。 */
+  private openMarkedPlot(event?: EventTouch): boolean {
+    if (!this.buildMode || !event || !this.panel?.buildOptions.length) return false
+    const point = event.getUILocation()
+    const world = new Vec3(point.x, point.y, 0)
+    for (const tile of this.gridTiles) {
+      if (tile.nameplate.active) continue
+      const local = tile.node.getComponent(UITransform)!.convertToNodeSpaceAR(world)
+      if ((local.x / BUILD_MARKER_RX) ** 2 + (local.y / BUILD_MARKER_RY) ** 2 <= 1) {
+        this.openBuildPicker(tile.plate.gridX, tile.plate.gridY)
+        return true
+      }
     }
     return false
+  }
+
+  /** 先保证每栋楼的地面入口，再按绘制顺序从前往后检查实色楼体。 */
+  private selectBuildingAt(point: Vec2, includeArt = true): boolean {
+    const panel = this.panel
+    if (panel === null) return false
+    const world = new Vec3(point.x, point.y, 0)
+    let hit: BuildingRow | undefined
+    for (let i = this.gridTiles.length - 1; i >= 0; i--) {
+      const tile = this.gridTiles[i]!
+      // 牌面记录格位是否有实例，镜头避让只会隐藏其父节点，楼脚仍可点。
+      if (!tile.nameplate.active) continue
+      const plate = tile.plate
+      const row = panel.rows.find(candidate => candidate.gridX === plate.gridX && candidate.gridY === plate.gridY)
+      if (row === undefined) continue
+      const local = tile.node.getComponent(UITransform)!.convertToNodeSpaceAR(world)
+      if (scenePointInFootprint(local.x, local.y, plate.width, plate.height)) {
+        hit = row
+        break
+      }
+      if (hit || !includeArt || !tile.hasBuildingArt || !tile.icon.activeInHierarchy) continue
+      const box = tile.icon.getComponent(UITransform)!
+      const pixel = box.convertToNodeSpaceAR(world)
+      const u = box.anchorX + pixel.x / box.width
+      const v = 1 - box.anchorY - pixel.y / box.height
+      if (buildingArtContains(row.configId, u, v)) hit = row
+    }
+    if (!hit) return false
+    this.selectBuilding(hit)
+    return true
   }
 
   private selectBuilding(row: BuildingRow): void {
@@ -2396,10 +2429,8 @@ export class CityPanelView extends Component {
       if (row === null) {
         const panel = this.panel
         if (this.buildMode && panel !== null && panel.buildOptions.length > 0) {
-          const gridX = tile.plate.gridX
-          const gridY = tile.plate.gridY
-          tile.node.on('touch-start', (_event: EventTouch) => {
-            if (this.buildMode) this.openBuildPicker(gridX, gridY)
+          tile.node.on('touch-start', (event?: EventTouch) => {
+            if (this.buildMode && !this.openMarkedPlot(event)) this.openBuildPicker(tile.plate.gridX, tile.plate.gridY)
           }, this)
         }
         return
@@ -2408,8 +2439,11 @@ export class CityPanelView extends Component {
         keepTile = tile
       }
       // 避让后的铭牌可在基座之外，按本次绘制的实例选中，手势继续冒泡到舞台。
-      tile.labelAnchor.on('touch-start', () => this.selectBuilding(row), this)
+      tile.labelAnchor.on('touch-start', (event?: EventTouch) => {
+        if (!this.openMarkedPlot(event)) this.selectBuilding(row)
+      }, this)
       tile.node.on('touch-start', (event?: EventTouch) => {
+        if (this.openMarkedPlot(event)) return
         if (event !== undefined) {
           this.selectBuildingAt(event.getUILocation())
           return
@@ -2433,7 +2467,7 @@ export class CityPanelView extends Component {
       const geometry = this.nameplateGeometry()
       const key = JSON.stringify([x, y, stageY, zoom, this.contentWidth, this.contentHeight,
         this.terrainWidth, this.terrainHeight, this.referenceStage, this.sceneLayout.scale,
-        this.safeInsets, geometry.expanded, geometry.hud, geometry.teaching,
+        this.safeInsets, this.buildMode, geometry.expanded, geometry.hud, geometry.teaching,
         geometry.occupiedTiles.map(({ tile, width, icon, lumber, roofHeight }) =>
           [tile.plate.x, tile.plate.y, tile.plate.width, tile.plate.height, width,
             tile.icon.active, icon?.width, lumber, roofHeight])])
@@ -2456,11 +2490,15 @@ export class CityPanelView extends Component {
     const halfWidth = width * scale / 2
     const halfHeight = NAMEPLATE_HEIGHT * scale / 2
     for (const other of this.gridTiles) {
-      if (other === tile || !other.nameplate?.active) continue
+      if (other === tile) continue
       const plate = other.plate
       const dx = Math.abs(x - plate.x) - halfWidth
-      if (dx > plate.width / 2) continue
       const dy = Math.abs(centerY - plate.y) - halfHeight
+      if (!other.nameplate?.active) {
+        // 选址时给金色十字留出半长 7 和描边 1，避免顶部铭牌截走空地的点击。
+        if (this.buildMode && dx < 8 && dy < 8) return true
+        continue
+      }
       if (scenePointInFootprint(Math.max(0, dx), Math.max(0, dy), plate.width, plate.height)) return true
     }
     return false
@@ -2603,7 +2641,7 @@ export class CityPanelView extends Component {
         continue
       }
       if (!placed) {
-        // nameplate.active 仍记录建筑是否已建。整组隐藏时热区跟随父节点，基座照常可点。
+        // nameplate.active 记录格位是否有实例。整组隐藏时热区跟随父节点，基座照常可点。
         this.cameraCaptions.push({ anchor, position: null })
         anchor.active = false
       }
@@ -3177,14 +3215,15 @@ export class CityPanelView extends Component {
       tile.nameLabel.node.active = false
       tile.nameplate.active = false
       tile.icon.active = false
+      tile.hasBuildingArt = false
       // 默认城景没有“空格子”；只有进入建造模式才显示可落点。
       if (this.buildMode) {
         graphics.fillColor = new Color(184, 134, 11, 46)
-        graphics.ellipse(0, 0, 24, 11)
+        graphics.ellipse(0, 0, BUILD_MARKER_RX, BUILD_MARKER_RY)
         graphics.fill()
         graphics.strokeColor = new Color(214, 178, 90, 210)
         graphics.lineWidth = 2
-        graphics.ellipse(0, 0, 24, 11)
+        graphics.ellipse(0, 0, BUILD_MARKER_RX, BUILD_MARKER_RY)
         graphics.stroke()
         graphics.moveTo(-7, 0)
         graphics.lineTo(7, 0)
@@ -3206,11 +3245,9 @@ export class CityPanelView extends Component {
     tile.icon.getComponent(UITransform)?.setAnchorPoint(0.5, buildingArtFootRatio(row.configId))
     // 铭牌、文字与状态条使用同一固定基础比例，仍随 CityStage 一起拖动与缩放。
     // 不按玩家当前 zoom 反向改比例，避免秒级刷新时铭牌尺寸或位置跳动。
-    // **未建成的楼不画**：取消首次放置之后，实例会留在 Lv0 + 空闲（服务端没有"移除建筑"的口子），
-    // 那种格子如果照画正稿，玩家会看到一栋自己从没建成的楼（2026-09-22 取消功能上线后实测到）。
-    // 口径与 build-many 那条判据一致：升级中 / 已暂停 / 待收割 / 已建成 才算这格有楼。
-    const built = row.level > 0 || row.upgrading || row.paused || row.collectable
-    tile.labelAnchor.active = built
+    // 旧快照中的零级空闲实例仍占原格。留待建牌和基座入口，楼体与阴影等施工后再显示。
+    const built = !isUnbuiltPlot(row)
+    tile.labelAnchor.active = true
 
     /**
      * 「这栋楼点得动」的三级地面语言（用户 2026-09-26：要凸显可操作建筑，但不能破坏自然感）。
@@ -3257,12 +3294,12 @@ export class CityPanelView extends Component {
     tile.nameLabel.lineHeight = tile.nameLabel.fontSize + 6
     tile.levelLabel.lineHeight = tile.levelLabel.fontSize + 6
     const letters = Math.max(2, Math.min(4, tile.nameLabel.string.length))
-    const levelWidth = shortView ? (row.level >= 10 ? 36 : 32) : 30
+    const levelWidth = shortView ? (row.level >= 10 || !built ? 36 : 32) : 30
     const levelSlot = levelWidth + (shortView ? 4 : 5)
     const nameSlot = letters * tile.nameLabel.fontSize + 5
     const width = Math.max(row.configId === 'main_city' ? NAMEPLATE_WIDTH : 0, nameSlot + levelSlot)
     const divider = width / 2 - levelSlot
-    tile.nameplate.active = built
+    tile.nameplate.active = true
     tile.nameplate.getComponent(UITransform)!.setContentSize(width, NAMEPLATE_HEIGHT)
     tile.labelAnchor.getComponent(UITransform)!.setContentSize(width, NAMEPLATE_HEIGHT)
     // 预留左右各 1 像素描边，否则 Cocos 会把 18 号楼名缩到 17 号。
@@ -3280,8 +3317,8 @@ export class CityPanelView extends Component {
     nameplateGraphics.moveTo(divider, -6)
     nameplateGraphics.lineTo(divider, 6)
     nameplateGraphics.stroke()
-    tile.levelLabel.string = `${row.level}级`
-    tile.levelLabel.node.active = built
+    tile.levelLabel.string = built ? `${row.level}级` : '待建'
+    tile.levelLabel.node.active = true
     tile.levelLabel.color = row.collectable ? COLOR_GOOD : COLOR_NAMEPLATE_IVORY
 
     // 暂停保持琥珀点的状态语言，位置在铭牌外侧，不遮楼体与建筑名。
@@ -3291,10 +3328,11 @@ export class CityPanelView extends Component {
       nameplateGraphics.fill()
     }
 
-    tile.nameLabel.node.active = built
+    tile.nameLabel.node.active = true
     tile.nameLabel.color = COLOR_NAMEPLATE_IVORY
     const artKey = buildingArtKey(row.configId)
-    let iconVisible = built && artKey !== null && applyAnyIconSprite(tile.icon, artKey, iconSide, iconSide)
+    tile.hasBuildingArt = built && artKey !== null && applyAnyIconSprite(tile.icon, artKey, iconSide, iconSide)
+    let iconVisible = tile.hasBuildingArt
     if (!iconVisible && built) {
       // 没有正稿、或族图这一次没拉到：退回图集小图标，而不是留一个空格子
       iconVisible = applyIconSprite(tile.icon, buildingIconKey(row.configId), iconSide, iconSide)
@@ -3373,6 +3411,9 @@ export class CityPanelView extends Component {
       if (kind === 'build') {
         const caption = button.getChildByName('Caption')?.getComponent(Label)
         if (caption !== null && caption !== undefined) caption.string = this.buildMode ? '取消建造' : '建造'
+      } else if (kind === 'upgrade' && visible && row !== null) {
+        const caption = button.getChildByName('Caption')?.getComponent(Label)
+        if (caption) caption.string = isUnbuiltPlot(row) ? '续建' : '升级'
       }
       if (!visible || (row === null && kind !== 'build')) {
         continue
@@ -3386,8 +3427,9 @@ export class CityPanelView extends Component {
           this.buildSelectionId = this.selectedId
           this.buildMode = true
           this.selectedId = null
-          this.showMessage('请选择一块空地', COLOR_COPPER_GOLD)
-          this.buildPromptVisible = true
+          // 参考城景的详情栏已说明选址，场内重复提示会压住金色落点。
+          this.showMessage(this.referenceStage ? '' : '请选择一块空地', COLOR_COPPER_GOLD)
+          this.buildPromptVisible = !this.referenceStage
           this.renderSelection(null)
           this.renderGrid(buildCityGrid(this.panel?.rows ?? []))
           return
@@ -3487,7 +3529,12 @@ export class CityPanelView extends Component {
   }
 }
 
+function isUnbuiltPlot(row: BuildingRow): boolean {
+  return row.level === 0 && !row.upgrading && !row.paused && !row.collectable
+}
+
 function selectionStatus(row: BuildingRow, compact: boolean): string {
+  if (isUnbuiltPlot(row)) return '原址待建'
   const parts = [row.statusText]
   if (row.progressText !== null) {
     parts.push(row.progressText)

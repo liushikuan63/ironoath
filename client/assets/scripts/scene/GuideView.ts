@@ -529,11 +529,15 @@ export class GuideView extends Component {
     let layout = guideBubbleLayout(area, width, height, panel, preferred)
     const obstacles = this.cityObstacleRects()
     let position = this.cityBubblePosition(layout, area, obstacles)
-    if (position === null) {
+    // 宽气泡被主堡挤到长阶和市集时，先尝试把紧凑版留在上沿。
+    if (position === null || position.y < layout.y) {
       const compact = guideBubbleLayout(area, width, height, panel, { ...preferred, compactCity: true })
       if (compact.width < layout.width) {
-        position = this.cityBubblePosition(compact, area, obstacles)
-        if (position !== null) layout = compact
+        const candidate = this.cityBubblePosition(compact, area, obstacles)
+        if (candidate !== null && (position === null || candidate.y >= compact.y)) {
+          layout = compact
+          position = candidate
+        }
       }
     }
     this.inlinePosition = layout.inlinePosition

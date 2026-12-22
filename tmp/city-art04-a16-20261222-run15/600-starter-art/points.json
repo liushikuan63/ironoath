@@ -1,0 +1,76 @@
+{
+  "main_city": [
+    {
+      "part": "face",
+      "point": [
+        467,
+        90
+      ],
+      "pixel": [
+        272,
+        148
+      ],
+      "alpha": 252
+    },
+    {
+      "part": "air",
+      "point": [
+        387,
+        52
+      ],
+      "pixel": [
+        22,
+        29
+      ],
+      "alpha": 0
+    },
+    {
+      "part": "body",
+      "point": [
+        462,
+        89
+      ],
+      "pixel": [
+        256,
+        144
+      ],
+      "alpha": 252
+    },
+    {
+      "part": "turret",
+      "point": [
+        402,
+        118
+      ],
+      "pixel": [
+        68,
+        235
+      ],
+      "alpha": 252
+    },
+    {
+      "part": "battlement",
+      "point": [
+        523,
+        139
+      ],
+      "pixel": [
+        447,
+        301
+      ],
+      "alpha": 252
+    },
+    {
+      "part": "sky",
+      "point": [
+        429,
+        80
+      ],
+      "pixel": [
+        153,
+        116
+      ],
+      "alpha": 0
+    }
+  ]
+}

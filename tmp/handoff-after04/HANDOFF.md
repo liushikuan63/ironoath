@@ -1,3 +1,8 @@
+[CURRENT #2807 CITY-ART-04 / 西南功能城门和主堡石阶]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2806 父提交 3067dde6adcc3abea276bbea487c3a24f2a0739d。2026-12-22T15:44:30Z inspect-thread-compaction 成功 3，连续失败 0，末次成功 2026-12-22T03:00:05.123Z。
+#2806 本地第 1 批提交未推。tmp/city-art04-a16-20261222-run15/inputs.json 八输入，View 6998F82B7C88A153BABB2120D52422677E9C2715EF37B1DBB53339B69F4C0B61。Creator 3.8.7 raw 36、wrapper 0、缺失 0，D:/tmp/ironoath-layout-01a28c8e/c134-check.log 1901+603。Node 20 在仓库根分别运行本目录 audit-art134.mjs、audit-legacy134.mjs，传本目录，核 16+3 份本地模拟档。保留 c114-red.log、c131-red.log、c133-red.log 与 c128/600-north-picker 错点马厩首红。
+#2807 用户两张红框为准。先复验主城短阶与底图长阶中线及两侧，再把不同边缘格的功能墙、铭牌和点按投影到西南门。保留原格及服务端建造规则，实拍旧档和新建、升级、取消、透明处与路口。仅本地模拟，保留真实服务、DB、微信、真机、CI 和推送边界。
+
 [CURRENT #2806 CITY-ART-04 / 初始存档与建筑轮廓]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2805 基线 6b4fbed61，本地第 1 批已提交未推。2026-12-22T07:09:12.106Z inspect-thread-compaction 成功 3、连续失败 0，末次成功 2026-12-22T03:00:05.123Z。
 #2805 tmp/city-art03-a16-20261222-run14/inputs.json 七输入，View E9484C5023632AB0D35294D24B9C2809ED52A94D887D5CD55C5E5FECD22E34CF。Creator 3.8.7 raw 36 SIGTERM，wrapper 0，缺失 0。D:/tmp/ironoath-layout-01a28c8e/c98-red.log 4 首红，c98-suite-fixed.log 321，c98-check.log 1893+603。Node20 在仓库根依次执行 run14 的 audit-overview.mjs、audit-terrain.mjs、audit-edges.mjs、audit-queue.mjs、run13 的 audit-shadows.mjs 传 run14 路径，再执行 run14 的 render-review.mjs。25 帧、9 旧图、24 步收割，近景两档 24 实点。
