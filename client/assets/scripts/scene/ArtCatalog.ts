@@ -222,8 +222,10 @@ export function familyFrame(key: string): SpriteFrame | null {
 }
 
 /** 用族图铺满节点（SIMPLE）；键未加载或加载失败返回 false，调用方继续走 Graphics 占位。 */
-export function applyFamilySprite(node: Node, key: string, width: number, height: number): boolean {
+export function applyFamilySprite(node: Node, key: string, width: number, height: number,
+                                  region?: Omit<IconAtlasItem, 'key'>): boolean {
   const frame = familyFrame(key)
+  if (region) return applyRegion(node, frame, key, width, height, region)
   if (frame === null) {
     return false
   }
@@ -442,7 +444,11 @@ export function applyTiledSprite(node: Node, key: ArtKey, width: number, height:
 export function applySimpleSprite(node: Node, key: ArtKey, width: number, height: number,
                                   region?: Omit<IconAtlasItem, 'key'>): boolean {
   if (!region) return applySprite(node, key, Sprite.Type.SIMPLE, width, height)
-  const base = artFrame(key)
+  return applyRegion(node, artFrame(key), key, width, height, region)
+}
+
+function applyRegion(node: Node, base: SpriteFrame | null, key: string, width: number, height: number,
+                     region: Omit<IconAtlasItem, 'key'>): boolean {
   if (!base || !validAtlasItem({ key, ...region }) || region.x < 0 || region.y < 0
       || region.x + region.width > base.originalSize.width || region.y + region.height > base.originalSize.height) {
     clearSprite(node)

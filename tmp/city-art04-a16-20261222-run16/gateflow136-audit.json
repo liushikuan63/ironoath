@@ -1,0 +1,233 @@
+{
+  "root": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art04-a16-20261222-run16",
+  "status": "PASS",
+  "passed": 6,
+  "failed": 0,
+  "incomplete": 0,
+  "totals": {
+    "phases": 59,
+    "screenshots": 59,
+    "actions": 18,
+    "refreshes": 18
+  },
+  "basis": {
+    "inputs": {
+      "client/assets/scripts/game/city/CitySceneAnchors.ts": "66b743799d026aa0e6005e700b018fa152de1468367bc6f2f95e14858a0351db",
+      "client/assets/scripts/scene/CityPanelView.ts": "2bb18b129e2f26c9a3557b2f9607fa2066c5a844c3195c53ecc54e5a93b7c2bc",
+      "client/assets/scripts/scene/GuideView.ts": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695",
+      "client/assets/scripts/scene/GameBootstrap.ts": "d98e207e653d39dbd8f5344a4aa8558eb6363f106688bfe3a7f3d696e0c3972b",
+      "client/assets/scripts/game/ui/GuideLayout.ts": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+      "client/assets/scripts/scene/ArtCatalog.ts": "50409033d9ff3467a11b8114a800075fee447394d5d84856e7c63e9cf0c972fd",
+      "client/assets/scripts/game/city/CityPanel.ts": "5e6149a7e7c30703bbbe90daec3e0ac560360681dfb101f0231491d548618eb2",
+      "client/assets/scripts/game/art/ArtFamilies.ts": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4"
+    },
+    "bundle": {
+      "index.html": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+      "application.js": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2",
+      "assets/main/index.js": "fdcf568cb75942881e9606a33051e1e0314195501904dddd282aaf51b53942c1",
+      "assets/main/config.json": "2056597ca3397ea841eae37084ba5465dac8587251b19c0ea2700ab477adb85a",
+      "assets/resources/config.json": "10f583f83ee8b0fc962dc1f2ff463249ae9e4cf31da7e397b042b8a6c741a202",
+      "assets/internal/config.json": "ed5fe4286ac7ccc8bc08188296502480f98cf956e74dc04780afa9b58fc60385"
+    },
+    "build": {
+      "tool": "Cocos Creator 3.8.7",
+      "sourceHead": "37015cd8bb06da1cdd3454f90cc987f57afff97d",
+      "wrapperExitCode": 0,
+      "cocosRawExitCode": 36
+    },
+    "runnerSha": "991b5125a3f390f588266637d9758db8c5fb6cfc339c91a35808a17a40f05944"
+  },
+  "cases": [
+    {
+      "name": "360-first",
+      "status": "PASS",
+      "currentSourceHead": "32dea9130c76da4c461d4809f922eda677800afa",
+      "phases": 15,
+      "screenshots": 15,
+      "actions": 2,
+      "refreshes": 2,
+      "grid": [
+        0,
+        2
+      ],
+      "sourcePlate": [
+        372,
+        232
+      ],
+      "finalPlate": [
+        372,
+        232
+      ],
+      "finalWall": null,
+      "scrolls": [
+        {
+          "phase": "place-scrolled-1",
+          "mask": {
+            "left": 36,
+            "top": 32,
+            "right": 924,
+            "bottom": 216
+          },
+          "beforeY": 323.2,
+          "afterY": 187.99999999999994,
+          "row": {
+            "left": 36,
+            "top": 159.99999999999997,
+            "right": 924,
+            "bottom": 215.99999999999994
+          },
+          "changedPixels": 27529,
+          "nextClick": [
+            480,
+            187.99999999999994
+          ]
+        },
+        {
+          "phase": "reopen-scrolled-1",
+          "mask": {
+            "left": 36,
+            "top": 32,
+            "right": 924,
+            "bottom": 216
+          },
+          "beforeY": 323.2,
+          "afterY": 187.99999999999994,
+          "row": {
+            "left": 36,
+            "top": 159.99999999999997,
+            "right": 924,
+            "bottom": 215.99999999999994
+          },
+          "changedPixels": 27529,
+          "nextClick": [
+            592,
+            246
+          ]
+        }
+      ]
+    },
+    {
+      "name": "360-built",
+      "status": "PASS",
+      "currentSourceHead": "32dea9130c76da4c461d4809f922eda677800afa",
+      "phases": 6,
+      "screenshots": 6,
+      "actions": 4,
+      "refreshes": 4,
+      "grid": [
+        0,
+        0
+      ],
+      "sourcePlate": [
+        368,
+        319
+      ],
+      "finalPlate": [
+        321,
+        495.5
+      ],
+      "finalWall": "IDLE",
+      "scrolls": []
+    },
+    {
+      "name": "540-first",
+      "status": "PASS",
+      "currentSourceHead": "32dea9130c76da4c461d4809f922eda677800afa",
+      "phases": 13,
+      "screenshots": 13,
+      "actions": 2,
+      "refreshes": 2,
+      "grid": [
+        0,
+        2
+      ],
+      "sourcePlate": [
+        372,
+        232
+      ],
+      "finalPlate": [
+        372,
+        232
+      ],
+      "finalWall": null,
+      "scrolls": []
+    },
+    {
+      "name": "540-built",
+      "status": "PASS",
+      "currentSourceHead": "32dea9130c76da4c461d4809f922eda677800afa",
+      "phases": 6,
+      "screenshots": 6,
+      "actions": 4,
+      "refreshes": 4,
+      "grid": [
+        0,
+        0
+      ],
+      "sourcePlate": [
+        368,
+        319
+      ],
+      "finalPlate": [
+        321,
+        495.5
+      ],
+      "finalWall": "IDLE",
+      "scrolls": []
+    },
+    {
+      "name": "600-first",
+      "status": "PASS",
+      "currentSourceHead": "32dea9130c76da4c461d4809f922eda677800afa",
+      "phases": 13,
+      "screenshots": 13,
+      "actions": 2,
+      "refreshes": 2,
+      "grid": [
+        0,
+        2
+      ],
+      "sourcePlate": [
+        372,
+        232
+      ],
+      "finalPlate": [
+        372,
+        232
+      ],
+      "finalWall": null,
+      "scrolls": []
+    },
+    {
+      "name": "600-built",
+      "status": "PASS",
+      "currentSourceHead": "32dea9130c76da4c461d4809f922eda677800afa",
+      "phases": 6,
+      "screenshots": 6,
+      "actions": 4,
+      "refreshes": 4,
+      "grid": [
+        0,
+        0
+      ],
+      "sourcePlate": [
+        368,
+        319
+      ],
+      "finalPlate": [
+        321,
+        495.5
+      ],
+      "finalWall": "IDLE",
+      "scrolls": []
+    }
+  ],
+  "boundaries": {
+    "localFixtureOnly": true,
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN",
+    "complete": false
+  },
+  "evidence": "Archived source and bundle manifests compared to six reports. Click order follows the pinned runner, recorded geometry, PNG changes and writes. Raw pointer events were not recorded."
+}

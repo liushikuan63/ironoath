@@ -165,10 +165,12 @@ const nativeFraming = (width: number, height: number, insets = { left: 0, right:
   const projected = projectSceneLayout(width, height)
   const keep = projected.plates.find(plate => plate.gridX === 3 && plate.gridY === 3)!
   // 旧构图回归固定到重排前的落点，当前台基由各视口联合边界用例独立覆盖。
-  const main = legacyFoot ? { ...keep, y: (312.5 - 270) * projected.scale } : keep
+  const main = legacyFoot ? { ...keep, y: (312.5 - 270) * projected.scale, width: 138 * projected.scale } : keep
   const zoom = 1.5
   const footRatio = buildingArtFootRatio('main_city')
-  const preferred = Math.max(76, Math.min(300, height * 0.36, main.width * 2.30))
+  // 老构图的贴图由旧基座定标，当前主堡则用生产尺寸，避免缩小点击区后遮挡反例失效。
+  const preferred = legacyFoot ? Math.max(76, Math.min(300, height * 0.36, main.width * 2.30))
+    : buildingIconSize('main_city', main.width, height, main.artScale)
   const safe = { bottom: insets.bottom + 152 + 4 - height / 2,
     top: height / 2 - insets.top - 56 - 27 / 2 - 4 }
   const caption = { bottom: -16 - 27 / 2, top: -16 + 27 / 2 }
@@ -214,7 +216,7 @@ test('微信443.6高负控：旧主体居中与整视口尺寸同一联合边界
 })
 
 test('微信443.6高负控：只上移旧尺寸救铭牌仍碰Queue，同一边界门不接受半修复', () => {
-  const frame = nativeFraming(960, 443.6018957345971)
+  const frame = nativeFraming(960, 443.6018957345971, undefined, true)
   const onlyLifted = { ...frame, size: frame.preferred,
     stageY: frame.safe.bottom - (frame.main.y + frame.caption.bottom) * frame.zoom }
   assert.ok(framingBounds(onlyLifted).captionBottom >= frame.safe.bottom - 1e-7)

@@ -90,8 +90,8 @@ export interface SceneAnchor {
  * <p>`p33` 是服务器默认主城格；它的显示坐标是地面落点，不再依赖背景里预画的城堡。
  */
 const TABLE: ReadonlyArray<readonly [number, number, SceneDistrict, number, number, number, number, string, number?]> = [
-  // ── 王庭高地：主堡基座接在地面主轴，主体由 main_city 实例绘制。
-  [3, 3, 'crown', 480, 201, 138, 52, '王庭主轴'],
+  // 主堡短阶接入东南长阶。基座只圈住石台，不伸进第一阶。
+  [3, 3, 'crown', 520, 193, 60, 30, '王庭主轴'],
   [3, 1, 'crown', 782, 264, 60, 30, '王庭内阶', 0.88],
   [2, 2, 'crown', 284, 336, 60, 30, '主堡前庭西'],
   [4, 2, 'crown', 888, 284, 60, 30, '主堡前庭东'],
@@ -113,7 +113,7 @@ const TABLE: ReadonlyArray<readonly [number, number, SceneDistrict, number, numb
   [5, 5, 'suburb', 780, 500, 54, 28, '东南林缘'],
 
   // ── 行政与民生区：中左（原学院）、中右（原使馆/医院）
-  [1, 2, 'civic', 336, 429, 60, 30, '学院坡道', 0.82],
+  [1, 2, 'civic', 103, 380, 60, 30, '西坡林缘', 0.82],
   [3, 2, 'civic', 348, 347, 58, 28, '北坡院落'],
   [1, 3, 'civic', 434, 340.75, 58, 28, '广场西廊', 0.88],
   [2, 3, 'civic', 814, 380, 56, 28, '市场东街'],
@@ -320,10 +320,20 @@ export function scenePointInFootprint(localX: number, localY: number, width: num
   return Math.abs(localX) / (width / 2) + Math.abs(localY) / (depth / 2) <= 1
 }
 
+/** 城墙无论从哪个边缘格建造，都守同一处门洞。只替换显示基座，保留服务器格位。 */
+export function projectGatePlate(plot: ProjectedPlate, scale: number): ProjectedPlate {
+  return { ...plot, district: 'wall', road: '西南城门', x: (321 - SCENE_VIEW_WIDTH / 2) * scale,
+    y: (SCENE_VIEW_HEIGHT / 2 - 495.5) * scale, depth: 495.5, width: 60 * scale, height: 24 * scale }
+}
+
 /** 深度来自画面落地位置，不能用服务端 gridY 代替；锚点表刻意不按网格行布景。 */
+export function compareScenePlates(a: ProjectedPlate, b: ProjectedPlate): number {
+  return a.depth - b.depth || a.x - b.x
+    || (a.gridY * SCENE_GRID_WIDTH + a.gridX) - (b.gridY * SCENE_GRID_WIDTH + b.gridX)
+}
+
 export function scenePlatesBackToFront(plates: readonly ProjectedPlate[]): ProjectedPlate[] {
-  return [...plates].sort((a, b) => a.depth - b.depth || a.x - b.x
-    || (a.gridY * SCENE_GRID_WIDTH + a.gridX) - (b.gridY * SCENE_GRID_WIDTH + b.gridX))
+  return [...plates].sort(compareScenePlates)
 }
 
 /**
@@ -416,7 +426,8 @@ export function buildingIconSize(configId: string, plateWidth: number,
                           viewportHeight = SCENE_RUNTIME_HEIGHT, artScale = 1): number {
   // 按采用版实色轮廓配平。学院几乎顶满画布，伐木场和采石场的屋脊低、横向展开。
   const factors: Readonly<Record<string, number>> = {
-    main_city: 1.30,
+    // 王庭地标仍按原 138 单位宽定标，60 单位的可点基座只占石台中段。
+    main_city: 1.30 * 138 / 60,
     wall: 1.35,
     warehouse: 1.44,
     barracks: 1.52,

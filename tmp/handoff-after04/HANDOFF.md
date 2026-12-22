@@ -1,3 +1,8 @@
+[CURRENT #2808 CITY-ART-04 / 自动抬镜头时收起顶栏下的楼牌]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2807 父提交 32dea9130c76da4c461d4809f922eda677800afa。2026-12-22 18:49:39 UTC inspect-thread-compaction 最近检查成功 3，连续失败 0，末次成功 2026-12-22T03:00:05.123Z。
+#2807 本地提交未推。tmp/city-art04-a16-20261222-run16/inputs.json 八输入，View 2BB18B129E2F26C9A3557B2F9607FA2066C5A844C3195C53ECC54E5A93B7C2BC。Creator 3.8.7 raw 36、wrapper 0、缺失 0，D:/tmp/ironoath-layout-01a28c8e/c160-check.log 1905+603。Node 20 在仓库根运行该目录 audit-clicks.mjs、audit-stairs135.mjs、audit-gate135.mjs、audit-gateflow136.mjs，各传该目录绝对路径。12 组 507 点，6 流 59 个阶段，146 张截图。保留 c135-red.log、c156-check.log 与 c135/360-first 选项超出遮罩的首红。只用本地 Chromium 模拟。
+#2808 先用 360-north-art/hit-wall-base.png、360-mixed-wing/hit-wall-base.png、360-first/selected.png 重现。自动上移 92.908px 后主城残牌和部分字进入顶栏，验非选中楼牌及热区随遮挡收起、刷秒、切换、回城恢复。#2809 随后核验满城与镜头探针的双塔、默认缩放、边界和铭牌。保留真实服务、DB、微信、真机、CI 与推送边界。
+
 [CURRENT #2807 CITY-ART-04 / 西南功能城门和主堡石阶]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2806 父提交 3067dde6adcc3abea276bbea487c3a24f2a0739d。2026-12-22T15:44:30Z inspect-thread-compaction 成功 3，连续失败 0，末次成功 2026-12-22T03:00:05.123Z。
 #2806 本地第 1 批提交未推。tmp/city-art04-a16-20261222-run15/inputs.json 八输入，View 6998F82B7C88A153BABB2120D52422677E9C2715EF37B1DBB53339B69F4C0B61。Creator 3.8.7 raw 36、wrapper 0、缺失 0，D:/tmp/ironoath-layout-01a28c8e/c134-check.log 1901+603。Node 20 在仓库根分别运行本目录 audit-art134.mjs、audit-legacy134.mjs，传本目录，核 16+3 份本地模拟档。保留 c114-red.log、c131-red.log、c133-red.log 与 c128/600-north-picker 错点马厩首红。

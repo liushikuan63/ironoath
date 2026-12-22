@@ -1,0 +1,1715 @@
+{
+  "variant": "built",
+  "original": {
+    "id": "bld_d347bd68_wall",
+    "configId": "wall",
+    "name": "城墙",
+    "level": 1,
+    "gridX": 0,
+    "gridY": 0,
+    "status": "IDLE",
+    "finishAt": null,
+    "remainingSeconds": 0,
+    "progress": 10000,
+    "startedAt": 0,
+    "totalSeconds": 0,
+    "helpCount": 0
+  },
+  "phases": [
+    {
+      "phase": "initial",
+      "occupied": 15,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-0",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        368,
+        319
+      ],
+      "plate": [
+        321,
+        495.5
+      ],
+      "node": [
+        321,
+        495.5
+      ],
+      "at": [
+        316.752,
+        466.89599999999996
+      ],
+      "labelAt": [
+        331.952,
+        502.3626666666666
+      ],
+      "zoom": 0.95,
+      "adjusted": false,
+      "wallRow": {
+        "id": "bld_d347bd68_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 0,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      "wallRows": 1,
+      "options": [],
+      "queues": {
+        "used": 0,
+        "available": 1,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 9123,
+        "STONE": 11022,
+        "IRON": 8269,
+        "GRAIN": 28960,
+        "GOLD": 200,
+        "STAMINA": 114
+      },
+      "icon": false,
+      "nameplate": true,
+      "label": [
+        "城墙",
+        "1级"
+      ],
+      "labelVisible": true,
+      "wallLabels": 1,
+      "towers": [
+        "GateTowerEast",
+        "GateTowerWest"
+      ],
+      "totalTowers": 2,
+      "selected": null,
+      "title": null,
+      "description": null,
+      "message": "",
+      "mode": false,
+      "bar": true,
+      "picker": {
+        "viewport": null,
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "pageLabel": null,
+        "next": null,
+        "cancel": null,
+        "rows": [
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          }
+        ]
+      },
+      "upgrade": null,
+      "pause": null,
+      "resume": null,
+      "cancel": null,
+      "build": null,
+      "offline": false,
+      "sha256": "9adb10319f35dfc4a4403bb27760ff0b0ee713409b9ddab90539c56c6bffec48",
+      "actions": 0
+    },
+    {
+      "phase": "selected",
+      "occupied": 15,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-0",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        368,
+        319
+      ],
+      "plate": [
+        321,
+        495.5
+      ],
+      "node": [
+        321,
+        495.5
+      ],
+      "at": [
+        316.752,
+        411.45833333333326
+      ],
+      "labelAt": [
+        331.952,
+        423.29166666666663
+      ],
+      "zoom": 0.95,
+      "adjusted": false,
+      "wallRow": {
+        "id": "bld_d347bd68_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 0,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      "wallRows": 1,
+      "options": [],
+      "queues": {
+        "used": 0,
+        "available": 1,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 9123,
+        "STONE": 11022,
+        "IRON": 8269,
+        "GRAIN": 28960,
+        "GOLD": 200,
+        "STAMINA": 114
+      },
+      "icon": false,
+      "nameplate": true,
+      "label": [
+        "城墙",
+        "1级"
+      ],
+      "labelVisible": true,
+      "wallLabels": 1,
+      "towers": [
+        "GateTowerEast",
+        "GateTowerWest"
+      ],
+      "totalTowers": 2,
+      "selected": "bld_d347bd68_wall",
+      "title": "城墙 Lv1",
+      "description": "空闲",
+      "message": "",
+      "mode": false,
+      "bar": true,
+      "picker": {
+        "viewport": null,
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "pageLabel": null,
+        "next": null,
+        "cancel": null,
+        "rows": [
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          }
+        ]
+      },
+      "upgrade": {
+        "text": "升级",
+        "at": [
+          481,
+          505.99999999999994
+        ]
+      },
+      "pause": null,
+      "resume": null,
+      "cancel": null,
+      "build": null,
+      "offline": false,
+      "sha256": "efdcce522d135ec2364a011a413a568333aff9f157b8c409371fa0ae2174ad95",
+      "actions": 0
+    },
+    {
+      "phase": "upgrading",
+      "occupied": 15,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-0",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        368,
+        319
+      ],
+      "plate": [
+        321,
+        495.5
+      ],
+      "node": [
+        321,
+        495.5
+      ],
+      "at": [
+        316.752,
+        411.45833333333326
+      ],
+      "labelAt": [
+        331.952,
+        423.29166666666663
+      ],
+      "zoom": 0.95,
+      "adjusted": false,
+      "wallRow": {
+        "id": "bld_d347bd68_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 0,
+        "status": "UPGRADING",
+        "finishAt": 1797711714000,
+        "remainingSeconds": 50,
+        "progress": 0,
+        "startedAt": 1797711664000,
+        "totalSeconds": 50,
+        "helpCount": 0
+      },
+      "wallRows": 1,
+      "options": [],
+      "queues": {
+        "used": 1,
+        "available": 1,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 8823,
+        "STONE": 9822,
+        "IRON": 8169,
+        "GRAIN": 28960,
+        "GOLD": 200,
+        "STAMINA": 114
+      },
+      "icon": false,
+      "nameplate": true,
+      "label": [
+        "城墙",
+        "1级"
+      ],
+      "labelVisible": true,
+      "wallLabels": 1,
+      "towers": [
+        "GateTowerEast",
+        "GateTowerWest"
+      ],
+      "totalTowers": 2,
+      "selected": "bld_d347bd68_wall",
+      "title": "城墙 Lv1",
+      "description": "升级中 · 0% · 00分49秒",
+      "message": "",
+      "mode": false,
+      "bar": true,
+      "picker": {
+        "viewport": null,
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "pageLabel": null,
+        "next": null,
+        "cancel": null,
+        "rows": [
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          }
+        ]
+      },
+      "upgrade": null,
+      "pause": {
+        "text": "暂停",
+        "at": [
+          751,
+          505.99999999999994
+        ]
+      },
+      "resume": null,
+      "cancel": {
+        "text": "取消",
+        "at": [
+          841,
+          505.99999999999994
+        ]
+      },
+      "build": null,
+      "offline": false,
+      "sha256": "1944ecbe2be9fc3d5dc7f96c0c8c77731d65e1610d731bfad0ff3862dc33e8f8",
+      "actions": 1
+    },
+    {
+      "phase": "paused",
+      "occupied": 15,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-0",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        368,
+        319
+      ],
+      "plate": [
+        321,
+        495.5
+      ],
+      "node": [
+        321,
+        495.5
+      ],
+      "at": [
+        316.752,
+        411.45833333333326
+      ],
+      "labelAt": [
+        331.952,
+        423.29166666666663
+      ],
+      "zoom": 0.95,
+      "adjusted": false,
+      "wallRow": {
+        "id": "bld_d347bd68_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 0,
+        "status": "PAUSED",
+        "finishAt": 1797711714000,
+        "remainingSeconds": 0,
+        "progress": 0,
+        "startedAt": 1797711664000,
+        "totalSeconds": 50,
+        "helpCount": 0
+      },
+      "wallRows": 1,
+      "options": [],
+      "queues": {
+        "used": 1,
+        "available": 1,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 8823,
+        "STONE": 9822,
+        "IRON": 8169,
+        "GRAIN": 28960,
+        "GOLD": 200,
+        "STAMINA": 114
+      },
+      "icon": false,
+      "nameplate": true,
+      "label": [
+        "城墙",
+        "1级"
+      ],
+      "labelVisible": true,
+      "wallLabels": 1,
+      "towers": [
+        "GateTowerEast",
+        "GateTowerWest"
+      ],
+      "totalTowers": 2,
+      "selected": "bld_d347bd68_wall",
+      "title": "城墙 Lv1",
+      "description": "已暂停（倒计时不走）",
+      "message": "",
+      "mode": false,
+      "bar": true,
+      "picker": {
+        "viewport": null,
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "pageLabel": null,
+        "next": null,
+        "cancel": null,
+        "rows": [
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          }
+        ]
+      },
+      "upgrade": null,
+      "pause": null,
+      "resume": {
+        "text": "恢复",
+        "at": [
+          751,
+          505.99999999999994
+        ]
+      },
+      "cancel": {
+        "text": "取消",
+        "at": [
+          841,
+          505.99999999999994
+        ]
+      },
+      "build": null,
+      "offline": false,
+      "sha256": "0cbf0616fcda2a53dceb110ad54f95c58cb83f3fb8ab5295ec4c0b1e8567b6bc",
+      "actions": 2
+    },
+    {
+      "phase": "resumed",
+      "occupied": 15,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-0",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        368,
+        319
+      ],
+      "plate": [
+        321,
+        495.5
+      ],
+      "node": [
+        321,
+        495.5
+      ],
+      "at": [
+        316.752,
+        411.45833333333326
+      ],
+      "labelAt": [
+        331.952,
+        423.29166666666663
+      ],
+      "zoom": 0.95,
+      "adjusted": false,
+      "wallRow": {
+        "id": "bld_d347bd68_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 0,
+        "status": "UPGRADING",
+        "finishAt": 1797711714000,
+        "remainingSeconds": 50,
+        "progress": 0,
+        "startedAt": 1797711664000,
+        "totalSeconds": 50,
+        "helpCount": 0
+      },
+      "wallRows": 1,
+      "options": [],
+      "queues": {
+        "used": 1,
+        "available": 1,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 8823,
+        "STONE": 9822,
+        "IRON": 8169,
+        "GRAIN": 28960,
+        "GOLD": 200,
+        "STAMINA": 114
+      },
+      "icon": false,
+      "nameplate": true,
+      "label": [
+        "城墙",
+        "1级"
+      ],
+      "labelVisible": true,
+      "wallLabels": 1,
+      "towers": [
+        "GateTowerEast",
+        "GateTowerWest"
+      ],
+      "totalTowers": 2,
+      "selected": "bld_d347bd68_wall",
+      "title": "城墙 Lv1",
+      "description": "升级中 · 0% · 00分49秒",
+      "message": "",
+      "mode": false,
+      "bar": true,
+      "picker": {
+        "viewport": null,
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "pageLabel": null,
+        "next": null,
+        "cancel": null,
+        "rows": [
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          }
+        ]
+      },
+      "upgrade": null,
+      "pause": {
+        "text": "暂停",
+        "at": [
+          751,
+          505.99999999999994
+        ]
+      },
+      "resume": null,
+      "cancel": {
+        "text": "取消",
+        "at": [
+          841,
+          505.99999999999994
+        ]
+      },
+      "build": null,
+      "offline": false,
+      "sha256": "1944ecbe2be9fc3d5dc7f96c0c8c77731d65e1610d731bfad0ff3862dc33e8f8",
+      "actions": 3
+    },
+    {
+      "phase": "cancelled",
+      "occupied": 15,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-0",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        368,
+        319
+      ],
+      "plate": [
+        321,
+        495.5
+      ],
+      "node": [
+        321,
+        495.5
+      ],
+      "at": [
+        316.752,
+        411.45833333333326
+      ],
+      "labelAt": [
+        331.952,
+        423.29166666666663
+      ],
+      "zoom": 0.95,
+      "adjusted": false,
+      "wallRow": {
+        "id": "bld_d347bd68_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 0,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      "wallRows": 1,
+      "options": [],
+      "queues": {
+        "used": 0,
+        "available": 1,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 9003,
+        "STONE": 10542,
+        "IRON": 8229,
+        "GRAIN": 28960,
+        "GOLD": 200,
+        "STAMINA": 114
+      },
+      "icon": false,
+      "nameplate": true,
+      "label": [
+        "城墙",
+        "1级"
+      ],
+      "labelVisible": true,
+      "wallLabels": 1,
+      "towers": [
+        "GateTowerEast",
+        "GateTowerWest"
+      ],
+      "totalTowers": 2,
+      "selected": "bld_d347bd68_wall",
+      "title": "城墙 Lv1",
+      "description": "空闲",
+      "message": "已取消建造 · 退回 木材 +180 · 石料 +720 · 铁矿 +60",
+      "mode": false,
+      "bar": true,
+      "picker": {
+        "viewport": null,
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "pageLabel": null,
+        "next": null,
+        "cancel": null,
+        "rows": [
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          }
+        ]
+      },
+      "upgrade": {
+        "text": "升级",
+        "at": [
+          481,
+          505.99999999999994
+        ]
+      },
+      "pause": null,
+      "resume": null,
+      "cancel": null,
+      "build": null,
+      "offline": false,
+      "sha256": "76983c2c6eac967c8ee33e17b58a333df6ee8266f2856cf44280e0a57d104c3c",
+      "actions": 4
+    }
+  ],
+  "actions": [
+    {
+      "path": "/city/upgrade",
+      "configId": "wall",
+      "gridX": null,
+      "gridY": null,
+      "requestIdPresent": true
+    },
+    {
+      "path": "/city/pause",
+      "buildingId": "bld_d347bd68_wall",
+      "requestIdPresent": true
+    },
+    {
+      "path": "/city/resume",
+      "buildingId": "bld_d347bd68_wall",
+      "requestIdPresent": true
+    },
+    {
+      "path": "/city/cancel",
+      "buildingId": "bld_d347bd68_wall",
+      "requestIdPresent": true
+    }
+  ],
+  "refreshes": [
+    {
+      "endpoint": "/city/upgrade",
+      "received": [
+        {
+          "method": "POST",
+          "path": "/city/upgrade"
+        },
+        {
+          "method": "GET",
+          "path": "/city/list"
+        },
+        {
+          "method": "GET",
+          "path": "/city/harvest-learning"
+        },
+        {
+          "method": "GET",
+          "path": "/player/power"
+        },
+        {
+          "method": "GET",
+          "path": "/social/reddot"
+        }
+      ],
+      "receipt": {
+        "buildingId": "bld_d347bd68_wall",
+        "level": 2,
+        "cost": [
+          {
+            "type": "WOOD",
+            "amount": 300
+          },
+          {
+            "type": "STONE",
+            "amount": 1200
+          },
+          {
+            "type": "IRON",
+            "amount": 100
+          }
+        ],
+        "finishAt": 1797711714000,
+        "powerDelta": 9
+      },
+      "queues": {
+        "used": 1,
+        "available": 1,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": {
+          "current": 8823,
+          "cap": 52000,
+          "protectedAmount": 10400,
+          "perHour": 320,
+          "lastSettle": 1797711660250
+        },
+        "STONE": {
+          "current": 9822,
+          "cap": 52000,
+          "protectedAmount": 10400,
+          "perHour": 320,
+          "lastSettle": 1797711656500
+        },
+        "IRON": {
+          "current": 8169,
+          "cap": 42000,
+          "protectedAmount": 8400,
+          "perHour": 160,
+          "lastSettle": 1797711642125
+        },
+        "GRAIN": {
+          "current": 28960,
+          "cap": 62000,
+          "protectedAmount": 12400,
+          "perHour": 640,
+          "lastSettle": 1797711661500
+        },
+        "GOLD": {
+          "current": 200,
+          "cap": 1000000,
+          "protectedAmount": 0,
+          "perHour": 0,
+          "lastSettle": 1797711664000
+        },
+        "STAMINA": {
+          "current": 114,
+          "cap": 114,
+          "protectedAmount": 0,
+          "perHour": 10,
+          "lastSettle": 1797711664000
+        }
+      },
+      "wall": {
+        "id": "bld_d347bd68_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 0,
+        "status": "UPGRADING",
+        "finishAt": 1797711714000,
+        "remainingSeconds": 50,
+        "progress": 0,
+        "startedAt": 1797711664000,
+        "totalSeconds": 50,
+        "helpCount": 0
+      },
+      "harvest": {
+        "resources": [
+          {
+            "type": "WOOD",
+            "name": "木材",
+            "description": "木材用于建造和升级建筑。先建伐木场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_lumber_camp"
+          },
+          {
+            "type": "STONE",
+            "name": "石料",
+            "description": "石料用于建造和升级建筑。先建采石场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_quarry"
+          },
+          {
+            "type": "IRON",
+            "name": "铁矿",
+            "description": "铁矿用于训练部队和建筑升级。先建铁矿场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_iron_mine"
+          },
+          {
+            "type": "GRAIN",
+            "name": "粮草",
+            "description": "粮草用于练兵和军事行动。先建农田，再选择它手动收割一次；攒粮任务达标后记得领奖。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_farm"
+          },
+          {
+            "type": "GOLD",
+            "name": "金币",
+            "description": "金币用于召募、购买商品及付费加速。金币不会自动产出，不计入手动采集教学。",
+            "manualRequired": false,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          },
+          {
+            "type": "STAMINA",
+            "name": "体力",
+            "description": "体力用于打野与关卡，随服务端时间恢复，上限后停止恢复；不计入手动采集教学。",
+            "manualRequired": false,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          }
+        ],
+        "collectAllUnlocked": false,
+        "requiredMainLevel": 12,
+        "unlockReason": "一键收割需主城 12 级，并完成四种资源手动采集。",
+        "serverNow": 1797711664000
+      },
+      "detail": {
+        "power": {
+          "displayPower": 298,
+          "matchPower": 72,
+          "peakPower": 90
+        },
+        "currentMatchPower": 0,
+        "peakMemoryFloor": 72,
+        "breakdown": {
+          "building": 298,
+          "troops": 0,
+          "heroes": 0,
+          "tech": 0,
+          "equipment": 0
+        },
+        "serverNow": 1797711664000
+      },
+      "reddot": {
+        "nodes": [],
+        "leafCount": 0,
+        "serverNow": 1797711664000
+      }
+    },
+    {
+      "endpoint": "/city/pause",
+      "received": [
+        {
+          "method": "POST",
+          "path": "/city/pause"
+        },
+        {
+          "method": "GET",
+          "path": "/city/list"
+        },
+        {
+          "method": "GET",
+          "path": "/city/harvest-learning"
+        },
+        {
+          "method": "GET",
+          "path": "/social/reddot"
+        }
+      ],
+      "receipt": {
+        "buildingId": "bld_d347bd68_wall",
+        "status": "PAUSED",
+        "remainingSeconds": 0
+      },
+      "queues": {
+        "used": 1,
+        "available": 1,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": {
+          "current": 8823,
+          "cap": 52000,
+          "protectedAmount": 10400,
+          "perHour": 320,
+          "lastSettle": 1797711660250
+        },
+        "STONE": {
+          "current": 9822,
+          "cap": 52000,
+          "protectedAmount": 10400,
+          "perHour": 320,
+          "lastSettle": 1797711656500
+        },
+        "IRON": {
+          "current": 8169,
+          "cap": 42000,
+          "protectedAmount": 8400,
+          "perHour": 160,
+          "lastSettle": 1797711642125
+        },
+        "GRAIN": {
+          "current": 28960,
+          "cap": 62000,
+          "protectedAmount": 12400,
+          "perHour": 640,
+          "lastSettle": 1797711661500
+        },
+        "GOLD": {
+          "current": 200,
+          "cap": 1000000,
+          "protectedAmount": 0,
+          "perHour": 0,
+          "lastSettle": 1797711664000
+        },
+        "STAMINA": {
+          "current": 114,
+          "cap": 114,
+          "protectedAmount": 0,
+          "perHour": 10,
+          "lastSettle": 1797711664000
+        }
+      },
+      "wall": {
+        "id": "bld_d347bd68_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 0,
+        "status": "PAUSED",
+        "finishAt": 1797711714000,
+        "remainingSeconds": 0,
+        "progress": 0,
+        "startedAt": 1797711664000,
+        "totalSeconds": 50,
+        "helpCount": 0
+      },
+      "harvest": {
+        "resources": [
+          {
+            "type": "WOOD",
+            "name": "木材",
+            "description": "木材用于建造和升级建筑。先建伐木场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_lumber_camp"
+          },
+          {
+            "type": "STONE",
+            "name": "石料",
+            "description": "石料用于建造和升级建筑。先建采石场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_quarry"
+          },
+          {
+            "type": "IRON",
+            "name": "铁矿",
+            "description": "铁矿用于训练部队和建筑升级。先建铁矿场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_iron_mine"
+          },
+          {
+            "type": "GRAIN",
+            "name": "粮草",
+            "description": "粮草用于练兵和军事行动。先建农田，再选择它手动收割一次；攒粮任务达标后记得领奖。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_farm"
+          },
+          {
+            "type": "GOLD",
+            "name": "金币",
+            "description": "金币用于召募、购买商品及付费加速。金币不会自动产出，不计入手动采集教学。",
+            "manualRequired": false,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          },
+          {
+            "type": "STAMINA",
+            "name": "体力",
+            "description": "体力用于打野与关卡，随服务端时间恢复，上限后停止恢复；不计入手动采集教学。",
+            "manualRequired": false,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          }
+        ],
+        "collectAllUnlocked": false,
+        "requiredMainLevel": 12,
+        "unlockReason": "一键收割需主城 12 级，并完成四种资源手动采集。",
+        "serverNow": 1797711664000
+      },
+      "detail": null,
+      "reddot": {
+        "nodes": [],
+        "leafCount": 0,
+        "serverNow": 1797711664000
+      }
+    },
+    {
+      "endpoint": "/city/resume",
+      "received": [
+        {
+          "method": "POST",
+          "path": "/city/resume"
+        },
+        {
+          "method": "GET",
+          "path": "/city/list"
+        },
+        {
+          "method": "GET",
+          "path": "/city/harvest-learning"
+        },
+        {
+          "method": "GET",
+          "path": "/social/reddot"
+        }
+      ],
+      "receipt": {
+        "buildingId": "bld_d347bd68_wall",
+        "status": "UPGRADING",
+        "remainingSeconds": 50,
+        "finishAt": 1797711714000
+      },
+      "queues": {
+        "used": 1,
+        "available": 1,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": {
+          "current": 8823,
+          "cap": 52000,
+          "protectedAmount": 10400,
+          "perHour": 320,
+          "lastSettle": 1797711660250
+        },
+        "STONE": {
+          "current": 9822,
+          "cap": 52000,
+          "protectedAmount": 10400,
+          "perHour": 320,
+          "lastSettle": 1797711656500
+        },
+        "IRON": {
+          "current": 8169,
+          "cap": 42000,
+          "protectedAmount": 8400,
+          "perHour": 160,
+          "lastSettle": 1797711642125
+        },
+        "GRAIN": {
+          "current": 28960,
+          "cap": 62000,
+          "protectedAmount": 12400,
+          "perHour": 640,
+          "lastSettle": 1797711661500
+        },
+        "GOLD": {
+          "current": 200,
+          "cap": 1000000,
+          "protectedAmount": 0,
+          "perHour": 0,
+          "lastSettle": 1797711664000
+        },
+        "STAMINA": {
+          "current": 114,
+          "cap": 114,
+          "protectedAmount": 0,
+          "perHour": 10,
+          "lastSettle": 1797711664000
+        }
+      },
+      "wall": {
+        "id": "bld_d347bd68_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 0,
+        "status": "UPGRADING",
+        "finishAt": 1797711714000,
+        "remainingSeconds": 50,
+        "progress": 0,
+        "startedAt": 1797711664000,
+        "totalSeconds": 50,
+        "helpCount": 0
+      },
+      "harvest": {
+        "resources": [
+          {
+            "type": "WOOD",
+            "name": "木材",
+            "description": "木材用于建造和升级建筑。先建伐木场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_lumber_camp"
+          },
+          {
+            "type": "STONE",
+            "name": "石料",
+            "description": "石料用于建造和升级建筑。先建采石场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_quarry"
+          },
+          {
+            "type": "IRON",
+            "name": "铁矿",
+            "description": "铁矿用于训练部队和建筑升级。先建铁矿场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_iron_mine"
+          },
+          {
+            "type": "GRAIN",
+            "name": "粮草",
+            "description": "粮草用于练兵和军事行动。先建农田，再选择它手动收割一次；攒粮任务达标后记得领奖。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_farm"
+          },
+          {
+            "type": "GOLD",
+            "name": "金币",
+            "description": "金币用于召募、购买商品及付费加速。金币不会自动产出，不计入手动采集教学。",
+            "manualRequired": false,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          },
+          {
+            "type": "STAMINA",
+            "name": "体力",
+            "description": "体力用于打野与关卡，随服务端时间恢复，上限后停止恢复；不计入手动采集教学。",
+            "manualRequired": false,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          }
+        ],
+        "collectAllUnlocked": false,
+        "requiredMainLevel": 12,
+        "unlockReason": "一键收割需主城 12 级，并完成四种资源手动采集。",
+        "serverNow": 1797711664000
+      },
+      "detail": null,
+      "reddot": {
+        "nodes": [],
+        "leafCount": 0,
+        "serverNow": 1797711664000
+      }
+    },
+    {
+      "endpoint": "/city/cancel",
+      "received": [
+        {
+          "method": "POST",
+          "path": "/city/cancel"
+        },
+        {
+          "method": "GET",
+          "path": "/city/list"
+        },
+        {
+          "method": "GET",
+          "path": "/city/harvest-learning"
+        },
+        {
+          "method": "GET",
+          "path": "/resource/detail"
+        },
+        {
+          "method": "GET",
+          "path": "/social/reddot"
+        }
+      ],
+      "receipt": {
+        "buildingId": "bld_d347bd68_wall",
+        "refund": [
+          {
+            "type": "WOOD",
+            "amount": 180
+          },
+          {
+            "type": "STONE",
+            "amount": 720
+          },
+          {
+            "type": "IRON",
+            "amount": 60
+          }
+        ]
+      },
+      "queues": {
+        "used": 0,
+        "available": 1,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": {
+          "current": 9003,
+          "cap": 52000,
+          "protectedAmount": 10400,
+          "perHour": 320,
+          "lastSettle": 1797711660250
+        },
+        "STONE": {
+          "current": 10542,
+          "cap": 52000,
+          "protectedAmount": 10400,
+          "perHour": 320,
+          "lastSettle": 1797711656500
+        },
+        "IRON": {
+          "current": 8229,
+          "cap": 42000,
+          "protectedAmount": 8400,
+          "perHour": 160,
+          "lastSettle": 1797711642125
+        },
+        "GRAIN": {
+          "current": 28960,
+          "cap": 62000,
+          "protectedAmount": 12400,
+          "perHour": 640,
+          "lastSettle": 1797711661500
+        },
+        "GOLD": {
+          "current": 200,
+          "cap": 1000000,
+          "protectedAmount": 0,
+          "perHour": 0,
+          "lastSettle": 1797711664000
+        },
+        "STAMINA": {
+          "current": 114,
+          "cap": 114,
+          "protectedAmount": 0,
+          "perHour": 10,
+          "lastSettle": 1797711664000
+        }
+      },
+      "wall": {
+        "id": "bld_d347bd68_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 0,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      "harvest": {
+        "resources": [
+          {
+            "type": "WOOD",
+            "name": "木材",
+            "description": "木材用于建造和升级建筑。先建伐木场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_lumber_camp"
+          },
+          {
+            "type": "STONE",
+            "name": "石料",
+            "description": "石料用于建造和升级建筑。先建采石场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_quarry"
+          },
+          {
+            "type": "IRON",
+            "name": "铁矿",
+            "description": "铁矿用于训练部队和建筑升级。先建铁矿场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_iron_mine"
+          },
+          {
+            "type": "GRAIN",
+            "name": "粮草",
+            "description": "粮草用于练兵和军事行动。先建农田，再选择它手动收割一次；攒粮任务达标后记得领奖。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_farm"
+          },
+          {
+            "type": "GOLD",
+            "name": "金币",
+            "description": "金币用于召募、购买商品及付费加速。金币不会自动产出，不计入手动采集教学。",
+            "manualRequired": false,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          },
+          {
+            "type": "STAMINA",
+            "name": "体力",
+            "description": "体力用于打野与关卡，随服务端时间恢复，上限后停止恢复；不计入手动采集教学。",
+            "manualRequired": false,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          }
+        ],
+        "collectAllUnlocked": false,
+        "requiredMainLevel": 12,
+        "unlockReason": "一键收割需主城 12 级，并完成四种资源手动采集。",
+        "serverNow": 1797711664000
+      },
+      "detail": {
+        "resources": [
+          {
+            "type": "WOOD",
+            "current": 9003,
+            "cap": 52000,
+            "protectedAmount": 10400,
+            "perHour": 320,
+            "lastSettle": 1797711660250,
+            "full": false,
+            "breakdown": [
+              {
+                "source": "领地基础产出",
+                "amount": 200,
+                "isPercent": false
+              },
+              {
+                "source": "伐木场 Lv1",
+                "amount": 120,
+                "isPercent": false
+              },
+              {
+                "source": "科技、国家、国策与要塞加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "联盟加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "道具 buff",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              }
+            ]
+          },
+          {
+            "type": "STONE",
+            "current": 10542,
+            "cap": 52000,
+            "protectedAmount": 10400,
+            "perHour": 320,
+            "lastSettle": 1797711656500,
+            "full": false,
+            "breakdown": [
+              {
+                "source": "领地基础产出",
+                "amount": 200,
+                "isPercent": false
+              },
+              {
+                "source": "采石场 Lv1",
+                "amount": 120,
+                "isPercent": false
+              },
+              {
+                "source": "科技、国家、国策与要塞加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "联盟加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "道具 buff",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              }
+            ]
+          },
+          {
+            "type": "IRON",
+            "current": 8229,
+            "cap": 42000,
+            "protectedAmount": 8400,
+            "perHour": 160,
+            "lastSettle": 1797711642125,
+            "full": false,
+            "breakdown": [
+              {
+                "source": "领地基础产出",
+                "amount": 100,
+                "isPercent": false
+              },
+              {
+                "source": "铁矿场 Lv1",
+                "amount": 60,
+                "isPercent": false
+              },
+              {
+                "source": "科技、国家、国策与要塞加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "联盟加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "道具 buff",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              }
+            ]
+          },
+          {
+            "type": "GRAIN",
+            "current": 28960,
+            "cap": 62000,
+            "protectedAmount": 12400,
+            "perHour": 640,
+            "lastSettle": 1797711661500,
+            "full": false,
+            "breakdown": [
+              {
+                "source": "领地基础产出",
+                "amount": 400,
+                "isPercent": false
+              },
+              {
+                "source": "农田 Lv1",
+                "amount": 240,
+                "isPercent": false
+              },
+              {
+                "source": "科技、国家、国策与要塞加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "联盟加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "道具 buff",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              }
+            ]
+          },
+          {
+            "type": "GOLD",
+            "current": 200,
+            "cap": 1000000,
+            "protectedAmount": 0,
+            "perHour": 0,
+            "lastSettle": 1797711664000,
+            "full": false,
+            "breakdown": [
+              {
+                "source": "科技、国家、国策与要塞加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "联盟加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "道具 buff",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              }
+            ]
+          },
+          {
+            "type": "STAMINA",
+            "current": 114,
+            "cap": 114,
+            "protectedAmount": 0,
+            "perHour": 10,
+            "lastSettle": 1797711664000,
+            "full": true,
+            "breakdown": [
+              {
+                "source": "领地基础产出",
+                "amount": 10,
+                "isPercent": false
+              },
+              {
+                "source": "科技、国家、国策与要塞加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "联盟加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "道具 buff",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              }
+            ]
+          }
+        ],
+        "serverNow": 1797711664000
+      },
+      "reddot": {
+        "nodes": [],
+        "leafCount": 0,
+        "serverNow": 1797711664000
+      }
+    }
+  ]
+}

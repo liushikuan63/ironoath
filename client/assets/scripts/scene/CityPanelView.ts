@@ -22,7 +22,7 @@ import { ChoiceOverlay } from './ChoiceOverlay'
 import { DIALOG_SCRIM, applyDialogButton, createDialogScroll, dialogContentRect, fitExistingDialog, observeDialogSize, paintCompactDialogFrame } from './DialogStyle'
 import { dialogLayout } from '../game/ui/DialogLayout'
 import {
-  applyAnyIconSprite, applyCommandButton, applyIconSprite, applySimpleSprite,
+  applyAnyIconSprite, applyCommandButton, applyFamilySprite, applyIconSprite, applySimpleSprite,
   applySlicedSprite, applyTiledSprite, artFrame, buildingIconKey, ensureFamily,
 } from './ArtCatalog'
 import { buildingArtContains, buildingArtFootRatio, buildingArtKey, PANEL_FRAME_BAND } from '../game/art/ArtFamilies'
@@ -32,7 +32,7 @@ import { guideBubbleLayout } from '../game/ui/GuideLayout'
 import {
   CITY_PLAZA, DISTRICT_TINT_RGB, SCENE_GRID_WIDTH, SCENE_RUNTIME_HEIGHT, SCENE_RUNTIME_WIDTH,
   SCENE_STAGE_HEIGHT, SCENE_STAGE_WIDTH, SCENE_VIEW_HEIGHT, SCENE_VIEW_WIDTH,
-  buildingIconSize, coversReferenceRoad, fitBuildingToRoads, referenceSceneSize, scenePanLimit,
+  buildingIconSize, compareScenePlates, coversReferenceRoad, projectGatePlate, fitBuildingToRoads, referenceSceneSize, scenePanLimit,
   fitSceneLandmark, projectSceneLayout, scenePlatesBackToFront, scenePointInFootprint,
 } from '../game/city/CitySceneAnchors'
 import type { ProjectedPlate, SceneDistrict, SceneLayout } from '../game/city/CitySceneAnchors'
@@ -131,14 +131,20 @@ function paintCityPaving(graphics: Graphics): void {
   const stone = [new Color(173, 155, 124, 177), new Color(201, 183, 150, 185),
     new Color(163, 149, 127, 174), new Color(187, 169, 138, 175), new Color(216, 199, 166, 183)]
 
-  // 从门前平台转向东坡，踏步的亮边在左上，立面压暗。
-  slab(shadow, [643, 318], [890, 317], [888, 345], [675, 352], [645, 342])
+  // 主堡正门与长阶同朝东南。短阶落在这块扇形平台里，四排踏面收至长阶首沿。
+  const landing = (u: number, v: number): Point => [
+    818 + 28 * v + (68 - 5 * v) * u,
+    320 + 29 * v - (27 - 16 * v) * u,
+  ]
+  slab(shadow, landing(0, 0), landing(1, 0), landing(1, 1), landing(0, 1))
   for (let row = 0; row < 4; row++) {
-    const y = 317 + row * 7
-    for (let col = 0; col < 12; col++) {
-      const x = 644 + col * 20 + (row % 2) * 9
-      slab(stone[(row * 2 + col * 3) % stone.length]!,
-        [x, y], [x + 19, y], [x + 24, y + 6], [x + 5, y + 6])
+    const near = row / 4, far = near + 0.23
+    // 隔排错开半块，边砖收在石台轮廓内。
+    const shift = (row % 2) / 2
+    for (let col = 0; col < 3 + shift; col++) {
+      const left = Math.max(0, (col - shift) / 3), right = Math.min(1, (col + 1 - shift) / 3) - 0.01
+      slab(stone[(row * 2 + col * 3) % stone.length]!, landing(left, near), landing(right, near),
+        landing(right, far), landing(left, far))
     }
   }
   for (let step = 0; step < 11; step++) {
@@ -334,7 +340,16 @@ const GATE_JAMBS = [
   { tower: 'CityWallWest', x: 273.5, y: 479.5, height: 15, cropX: 72, cropWidth: 220 },
   { tower: 'CityWallEast', x: 368.5, y: 511.5, height: 17, cropX: 482, cropWidth: 194 },
 ].map(jamb => ({ ...jamb, width: 15, x: jamb.x - SCENE_VIEW_WIDTH / 2, y: SCENE_VIEW_HEIGHT / 2 - jamb.y }))
-const GATE_BOUNDS = [...GATE_FLANKS.map(wall => ({ ...wall, height: GATE_HEIGHT })), ...GATE_JAMBS]
+// 城墙母版的门洞是不透明闸门，只用两侧旗塔，石路和门洞之间不铺跨路贴图。
+const GATE_TOWERS = [
+  { name: 'GateTowerWest', left: 245.32, top: 452.75, ratio: 0.27, crop: { x: 20, y: 37, width: 84, height: 149 } },
+  { name: 'GateTowerEast', left: 374, top: 494.75, ratio: 0.25, crop: { x: 138, y: 55, width: 112, height: 161 } },
+].map(({ name, left, top, ratio, crop }) => ({
+  name, crop, width: crop.width * ratio, height: crop.height * ratio,
+  x: left + crop.width * ratio / 2 - SCENE_VIEW_WIDTH / 2,
+  y: SCENE_VIEW_HEIGHT / 2 - top - crop.height * ratio / 2,
+}))
+const GATE_BOUNDS = [...GATE_FLANKS.map(wall => ({ ...wall, height: GATE_HEIGHT })), ...GATE_JAMBS, ...GATE_TOWERS]
 const GATE_BOTTOM = Math.min(...GATE_BOUNDS.map(wall => wall.y - wall.height / 2))
 /** 右上角「一键收割」与左下角「学院 · 研究」共用的键宽（origin 线的实测值）。 */
 const CORNER_KEY_WIDTH = 132
@@ -440,7 +455,8 @@ interface GridTileRefs {
    */
   readonly nameLabel: Label
   /** 这一格投影后的落点与尺寸；视图照抄，不再自己算坐标。 */
-  readonly plate: ProjectedPlate
+  plate: ProjectedPlate
+  gate?: { readonly plot: ProjectedPlate; readonly towers: readonly { node: Node; part: typeof GATE_TOWERS[number] }[] }
   hasBuildingArt?: boolean
 }
 
@@ -2172,11 +2188,13 @@ export class CityPanelView extends Component {
     //
     // 常规高度放内容区左下、选择栏上沿；低可用高度放操作条上排，
     // 与建造入口同宽同排，避开Guide及下排动作键簇。
+    // 研究入口与左侧资源栏对齐，给西坡工坊和楼脚铭牌留出空间。
+    const researchInset = this.referenceStage ? 12 + entryWidth / 2 : sideInset
     const tech = new Node('TechOpenButton')
     tech.layer = parent.layer
     parent.addChild(tech)
     tech.setPosition(new Vec3(
-      compact ? firstEntryX + (entryWidth + 8) * 2 : -this.contentWidth / 2 + this.safeInsets.left + sideInset,
+      compact ? firstEntryX + (entryWidth + 8) * 2 : -this.contentWidth / 2 + this.safeInsets.left + researchInset,
       compact ? bar.position.y + ACTION_HEIGHT / 2 - 21
         : -this.contentHeight / 2 + this.safeInsets.bottom + NAV_BAR_HEIGHT + ACTION_HEIGHT + 17, 0))
     tech.addComponent(UITransform).setContentSize(new Size(entryWidth, 34))
@@ -2354,12 +2372,24 @@ export class CityPanelView extends Component {
         hit = row
         break
       }
-      if (hit || !includeArt || !tile.hasBuildingArt || !tile.icon.activeInHierarchy) continue
-      const box = tile.icon.getComponent(UITransform)!
-      const pixel = box.convertToNodeSpaceAR(world)
-      const u = box.anchorX + pixel.x / box.width
-      const v = 1 - box.anchorY - pixel.y / box.height
-      if (buildingArtContains(row.configId, u, v)) hit = row
+      if (hit || !includeArt) continue
+      if (tile.gate) {
+        for (const { node, part } of tile.gate.towers) {
+          if (!node.activeInHierarchy) continue
+          const box = node.getComponent(UITransform)!
+          const pixel = box.convertToNodeSpaceAR(world)
+          const u = box.anchorX + pixel.x / box.width, v = 1 - box.anchorY - pixel.y / box.height
+          if (u < 0 || u >= 1 || v < 0 || v >= 1) continue
+          const crop = part.crop
+          if (buildingArtContains(row.configId, (crop.x + u * crop.width) / 256, (crop.y + v * crop.height) / 256)) hit = row
+        }
+      } else if (tile.hasBuildingArt && tile.icon.activeInHierarchy) {
+        const box = tile.icon.getComponent(UITransform)!
+        const pixel = box.convertToNodeSpaceAR(world)
+        const u = box.anchorX + pixel.x / box.width
+        const v = 1 - box.anchorY - pixel.y / box.height
+        if (buildingArtContains(row.configId, u, v)) hit = row
+      }
     }
     if (!hit) return false
     this.selectBuilding(hit)
@@ -2402,7 +2432,8 @@ export class CityPanelView extends Component {
       // 矮屏展开时复用详情栏上排，避免研究、建造两个入口占住西侧建筑的整个楼脚。
       const first = title.position.x + title.getComponent(UITransform)!.width + 8 + CORNER_KEY_WIDTH / 2
       const barTop = this.selectionBar.position.y + ACTION_HEIGHT / 2
-      tech.setPosition(new Vec3(expanded ? first : researchX, barTop + (expanded ? -21 : 17), 0))
+      const sideX = title.position.x + CORNER_KEY_WIDTH / 2
+      tech.setPosition(new Vec3(expanded ? first : sideX, barTop + (expanded ? -21 : 17), 0))
       if (expanded) {
         build.setPosition(new Vec3(first + CORNER_KEY_WIDTH + 8, ACTION_HEIGHT / 2 - 21, 0))
         return
@@ -2413,16 +2444,52 @@ export class CityPanelView extends Component {
     build.setPosition(new Vec3(x, y, 0))
   }
 
+  /** 只在实例进出城门时改投影。原地块始终由该实例占用，取消首建后在原处重新选址。 */
+  private syncGate(tile: GridTileRefs, isGate: boolean): boolean {
+    if (isGate === !!tile.gate) return false
+    const scale = this.sceneLayout.scale
+    if (tile.gate) {
+      tile.plate = tile.gate.plot
+      for (const { node } of tile.gate.towers) {
+        node.active = false
+        node.destroy()
+      }
+      delete tile.gate
+    } else {
+      const plot = tile.plate
+      tile.plate = projectGatePlate(plot, scale)
+      const towers = GATE_TOWERS.map(part => {
+        const node = new Node(part.name)
+        node.layer = tile.node.layer
+        node.active = false
+        tile.node.addChild(node)
+        node.addComponent(UITransform)
+        node.setPosition(new Vec3(part.x * scale - tile.plate.x, part.y * scale - tile.plate.y, 0))
+        return { node, part }
+      })
+      tile.gate = { plot, towers }
+    }
+    const { x, y, width, height } = tile.plate
+    tile.node.setPosition(new Vec3(x, y, 0))
+    tile.node.getComponent(UITransform)!.setContentSize(new Size(Math.max(46, width), Math.max(42, height)))
+    tile.labelAnchor.setPosition(new Vec3(x, y, 0))
+    return true
+  }
+
   private renderGrid(grid: CityGrid): void {
     this.positionBuildEntry(this.selectionExpanded(this.selectedId !== null))
     this.restoreCameraCaptions()
     this.restoreSelectedNameplateBase()
     // 主堡在哪一格由服务端下发（gridX/gridY），所以默认对焦点要现读，不能写死坐标。
     let keepTile: GridTileRefs | undefined
+    let projectionChanged = false
     this.gridTiles.forEach((tile) => {
       // 按格位取格子，不按数组下标：下标一旦和锚点表的顺序耦合，改投影就会改玩法
       const index = tile.plate.gridY * grid.size + tile.plate.gridX
       const row = grid.cells[index] ?? null
+      if (this.syncGate(tile, this.referenceStage && row?.configId === 'wall' && !isUnbuiltPlot(row))) {
+        projectionChanged = true
+      }
       tile.node.off('touch-start')
       tile.labelAnchor.off('touch-start')
       this.paintTile(tile, row)
@@ -2451,6 +2518,14 @@ export class CityPanelView extends Component {
         this.selectBuilding(row)
       }, this)
     })
+    if (projectionChanged) {
+      // 只调整 Grid-* 层，地面、影子和整层铭牌保持原来的前后关系。
+      const first = this.gridTiles[0]!.node
+      const start = first.parent?.children.indexOf(first) ?? 0
+      this.gridTiles.sort((a, b) => compareScenePlates(a.plate, b.plate))
+      this.gridTiles.forEach((tile, index) => tile.node.setSiblingIndex(start + index))
+      this.nameplateLayoutKey = ''
+    }
     this.paintBuildingShadows()
     // 默认主体与铭牌都要位于顶部文字和操作栏之间；只居中楼体会吞掉窄横屏的铭牌。
     // 玩家自己缩放过或拖动过就不再抢镜头 —— 否则每次数据刷新都把人拽回主堡。
@@ -2996,13 +3071,24 @@ export class CityPanelView extends Component {
       for (let x = -24; x <= 24; x += 4) {
         for (let gap = 0; gap <= 16; gap += 4) roofSlots.push({ x, y: roofOffset + gap })
       }
-      const enlargedArea = visibleArea(projectAtView(tile.plate.x, labelBaseY, enlarged, width))
-      const original = bounds(tile.plate.x, labelBaseY)
+      if (tile.gate) {
+        // 前庭有楼时，牌面可紧贴西门屋脊，避免 8px 步长把城墙牌推到邻楼脚下。
+        const west = GATE_FLANKS[0]!
+        const tower = GATE_TOWERS[0]!
+        roofSlots.push({
+          x: (tower.x + tower.width / 2) * sceneScale + 2 - tile.plate.x,
+          y: (west.y + GATE_HEIGHT / 2) * sceneScale + 2.25 / zoom - labelBaseY
+            + (NAMEPLATE_HEIGHT / 2 - NAMEPLATE_Y) * NAMEPLATE_BASE_SCALE,
+        })
+      }
+      const baseX = tile.plate.x - (isMain(tile) && this.referenceStage ? 30 : 0)
+      const enlargedArea = visibleArea(projectAtView(baseX, labelBaseY, enlarged, width))
+      const original = bounds(baseX, labelBaseY)
       const originalArea = visibleArea(original)
       const originalViewportArea = viewportArea(original)
       const inView = originalViewportArea > 0
       const candidates = (isMain(tile) ? [{ x: 0, y: 0 }] : offsets.concat(roofSlots)).flatMap(offset => {
-        const x = tile.plate.x + offset.x, y = labelBaseY + offset.y
+        const x = baseX + offset.x, y = labelBaseY + offset.y
         const box = bounds(x, y)
         const area = viewportArea(box)
         if (inView && (area <= 0 || area + 1e-7 < originalArea)) return []
@@ -3040,7 +3126,7 @@ export class CityPanelView extends Component {
         || a.distance - b.distance || Math.abs(a.y - labelBaseY) - Math.abs(b.y - labelBaseY))
       const teachingRisk = !teachingClear(tile.plate.x, labelBaseY)
       const horizontallyVisible = original.left >= viewport.left && original.right <= viewport.right
-      return { tile, original, candidates, priority: inView && horizontallyVisible, teachingRisk }
+      return { tile, baseX, original, candidates, priority: inView && horizontallyVisible, teachingRisk }
     })
     while (tiles.length) {
       // 每次放置后，资源板和邻楼之间的可用位置都会改变。先安排选择最少的铭牌。
@@ -3049,10 +3135,10 @@ export class CityPanelView extends Component {
         || Number(b.priority) - Number(a.priority)
         || a.candidates.length - b.candidates.length
         || a.tile.plate.x - b.tile.plate.x || b.tile.plate.y - a.tile.plate.y)
-      const { tile, original, candidates } = tiles.shift()!
+      const { tile, baseX, original, candidates } = tiles.shift()!
       const chosen = candidates.find(candidate => tiles.every(next => next.candidates.length === 0
         || next.candidates.some(other => !intersects(candidate.box, other.box)))) ?? candidates[0]
-      tile.labelAnchor.setPosition(new Vec3(chosen?.x ?? tile.plate.x, chosen?.y ?? tile.plate.y, 0))
+      tile.labelAnchor.setPosition(new Vec3(chosen?.x ?? baseX, chosen?.y ?? tile.plate.y, 0))
       const occupied = chosen?.box ?? original
       for (const next of tiles) {
         next.candidates = next.candidates.filter(candidate => !intersects(candidate.box, occupied))
@@ -3188,7 +3274,19 @@ export class CityPanelView extends Component {
     const graphics = this.buildingShadows
     if (!graphics) return
     graphics.clear()
-    for (const { icon, plate } of this.gridTiles) {
+    for (const { icon, plate, gate } of this.gridTiles) {
+      if (gate) {
+        // 塔脚各自落影，门洞中央只有石板路。
+        const scale = this.sceneLayout.scale
+        for (const { node, part } of gate.towers) {
+          if (!node.active) continue
+          graphics.fillColor = COLOR_CONTACT_SHADOW
+          graphics.ellipse(part.x * scale, (part.y - part.height / 2 + 3) * scale,
+            part.width * scale / 2, 3 * scale)
+          graphics.fill()
+        }
+        continue
+      }
       if (!icon.active) continue
       // 脚面落在地皮中心。左上受光，外影略偏右下，内影紧贴基座。两层均收在地皮内。
       const { x, y, width, height } = plate
@@ -3238,7 +3336,7 @@ export class CityPanelView extends Component {
     let iconSide = preferredSide
     if (row.configId === 'main_city') {
       iconSide = this.mainCityFraming(tile.plate.y, preferredSide, tile.plate.x).size
-    } else if (this.referenceStage) {
+    } else if (this.referenceStage && !tile.gate) {
       iconSide = fitBuildingToRoads(row.configId, tile.plate, this.sceneLayout.scale, preferredSide)
     }
     // 实体脚面来自最终素材的 alpha 下缘；节点原点仍是命中与深度排序使用的真实基座。
@@ -3265,7 +3363,19 @@ export class CityPanelView extends Component {
      *
      * <p>主堡与其它建筑走同一条基座状态路径，舞台不预画任何功能楼。
      */
-    if (selected || row.collectable) {
+    if (tile.gate) {
+      // 保留门心点击与拖动；选中只标在路两旁的塔脚。
+      if (selected) {
+        graphics.strokeColor = COLOR_COPPER_GOLD
+        graphics.lineWidth = 2
+        for (const { node, part } of tile.gate.towers) {
+          const scale = this.sceneLayout.scale
+          graphics.ellipse(node.position.x, node.position.y - (part.height / 2 - 3) * scale,
+            part.width * scale / 2, 3 * scale)
+          graphics.stroke()
+        }
+      }
+    } else if (selected || row.collectable) {
       graphics.fillColor = row.collectable
         ? new Color(120, 176, 96, 58) : new Color(184, 134, 11, 48)
       graphics.ellipse(0, 0, tile.plate.width / 2, tile.plate.height / 2)
@@ -3331,13 +3441,22 @@ export class CityPanelView extends Component {
     tile.nameLabel.node.active = true
     tile.nameLabel.color = COLOR_NAMEPLATE_IVORY
     const artKey = buildingArtKey(row.configId)
-    tile.hasBuildingArt = built && artKey !== null && applyAnyIconSprite(tile.icon, artKey, iconSide, iconSide)
+    if (tile.gate && artKey !== null) {
+      const scale = this.sceneLayout.scale
+      for (const { node, part } of tile.gate.towers) {
+        if (!node.active) node.active = applyFamilySprite(node, artKey, part.width * scale, part.height * scale, part.crop)
+      }
+    }
+    tile.hasBuildingArt = !tile.gate && built && artKey !== null && applyAnyIconSprite(tile.icon, artKey, iconSide, iconSide)
     let iconVisible = tile.hasBuildingArt
-    if (!iconVisible && built) {
+    if (!tile.gate && !iconVisible && built) {
       // 没有正稿、或族图这一次没拉到：退回图集小图标，而不是留一个空格子
       iconVisible = applyIconSprite(tile.icon, buildingIconKey(row.configId), iconSide, iconSide)
     }
     tile.icon.active = iconVisible
+    // SIMPLE 在赋材质时会重置缩放。只翻转主堡正稿，牌面、基座和后续复用图标按原方向绘制。
+    const mirror = this.referenceStage && tile.hasBuildingArt && row.configId === 'main_city'
+    tile.icon.setScale(mirror ? -1 : 1, 1, 1)
     // 建筑母版与舞台使用同一材质、视角与光向；保持原色，避免整栋乘棕后失去石灰层次。
     if (iconVisible) {
       const iconSprite = tile.icon.getComponent(Sprite) as (Sprite & { trim: boolean }) | null

@@ -1,0 +1,2906 @@
+{
+  "variant": "first",
+  "original": {
+    "id": "bld_8ede8b39_wall",
+    "configId": "wall",
+    "name": "城墙",
+    "level": 1,
+    "gridX": 0,
+    "gridY": 2,
+    "status": "IDLE",
+    "finishAt": null,
+    "remainingSeconds": 0,
+    "progress": 10000,
+    "startedAt": 0,
+    "totalSeconds": 0,
+    "helpCount": 0
+  },
+  "phases": [
+    {
+      "phase": "initial",
+      "occupied": 1,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-12",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        372,
+        232
+      ],
+      "plate": [
+        372,
+        232
+      ],
+      "node": [
+        372,
+        232
+      ],
+      "at": [
+        406.272,
+        121.63200000000006
+      ],
+      "labelAt": null,
+      "zoom": 0.6,
+      "adjusted": false,
+      "wallRow": null,
+      "wallRows": 0,
+      "options": [
+        "lumber_camp",
+        "quarry",
+        "farm",
+        "iron_mine",
+        "warehouse",
+        "barracks",
+        "stable",
+        "archery_range",
+        "siege_workshop",
+        "drill_ground",
+        "hospital",
+        "wall",
+        "academy",
+        "embassy"
+      ],
+      "queues": {
+        "used": 0,
+        "available": 2,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 1297,
+        "STONE": 1297,
+        "IRON": 2002,
+        "GRAIN": 8011,
+        "GOLD": 200,
+        "STAMINA": 100
+      },
+      "icon": false,
+      "nameplate": false,
+      "label": [
+        "",
+        ""
+      ],
+      "labelVisible": false,
+      "wallLabels": 0,
+      "towers": [],
+      "totalTowers": 0,
+      "selected": null,
+      "title": null,
+      "description": null,
+      "message": "",
+      "mode": false,
+      "bar": true,
+      "picker": {
+        "viewport": null,
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "pageLabel": null,
+        "next": null,
+        "cancel": null,
+        "rows": [
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          }
+        ]
+      },
+      "upgrade": null,
+      "pause": null,
+      "resume": null,
+      "cancel": null,
+      "build": {
+        "text": "建造",
+        "at": [
+          100,
+          233
+        ]
+      },
+      "offline": false,
+      "sha256": "8eda0218b79dfce7336a3a65a3eabfe8b3e946cfc816a4d4ebd7f945b5c6f6d8",
+      "actions": 0
+    },
+    {
+      "phase": "place-choosing",
+      "occupied": 1,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-12",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        372,
+        232
+      ],
+      "plate": [
+        372,
+        232
+      ],
+      "node": [
+        372,
+        232
+      ],
+      "at": [
+        406.272,
+        121.63200000000006
+      ],
+      "labelAt": null,
+      "zoom": 0.6,
+      "adjusted": false,
+      "wallRow": null,
+      "wallRows": 0,
+      "options": [
+        "lumber_camp",
+        "quarry",
+        "farm",
+        "iron_mine",
+        "warehouse",
+        "barracks",
+        "stable",
+        "archery_range",
+        "siege_workshop",
+        "drill_ground",
+        "hospital",
+        "wall",
+        "academy",
+        "embassy"
+      ],
+      "queues": {
+        "used": 0,
+        "available": 2,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 1297,
+        "STONE": 1297,
+        "IRON": 2002,
+        "GRAIN": 8011,
+        "GOLD": 200,
+        "STAMINA": 100
+      },
+      "icon": false,
+      "nameplate": false,
+      "label": [
+        "",
+        ""
+      ],
+      "labelVisible": false,
+      "wallLabels": 0,
+      "towers": [],
+      "totalTowers": 0,
+      "selected": null,
+      "title": "建造 · 选择空地",
+      "description": "金色落点可以建造，点选后选择建筑",
+      "message": "",
+      "mode": true,
+      "bar": true,
+      "picker": {
+        "viewport": null,
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "pageLabel": null,
+        "next": null,
+        "cancel": null,
+        "rows": [
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          }
+        ]
+      },
+      "upgrade": null,
+      "pause": null,
+      "resume": null,
+      "cancel": null,
+      "build": {
+        "text": "取消建造",
+        "at": [
+          526,
+          229
+        ]
+      },
+      "offline": false,
+      "sha256": "0d5a167808ca45a45cd45f3fce86d7a01d295dbc3bdb5b585e02de889dd05a48",
+      "actions": 0
+    },
+    {
+      "phase": "place-picker-1",
+      "occupied": 1,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-12",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        372,
+        232
+      ],
+      "plate": [
+        372,
+        232
+      ],
+      "node": [
+        372,
+        232
+      ],
+      "at": [
+        406.272,
+        121.63200000000006
+      ],
+      "labelAt": null,
+      "zoom": 0.6,
+      "adjusted": false,
+      "wallRow": null,
+      "wallRows": 0,
+      "options": [
+        "lumber_camp",
+        "quarry",
+        "farm",
+        "iron_mine",
+        "warehouse",
+        "barracks",
+        "stable",
+        "archery_range",
+        "siege_workshop",
+        "drill_ground",
+        "hospital",
+        "wall",
+        "academy",
+        "embassy"
+      ],
+      "queues": {
+        "used": 0,
+        "available": 2,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 1297,
+        "STONE": 1297,
+        "IRON": 2002,
+        "GRAIN": 8011,
+        "GOLD": 200,
+        "STAMINA": 100
+      },
+      "icon": false,
+      "nameplate": false,
+      "label": [
+        "",
+        ""
+      ],
+      "labelVisible": false,
+      "wallLabels": 0,
+      "towers": [],
+      "totalTowers": 0,
+      "selected": null,
+      "title": null,
+      "description": null,
+      "message": "",
+      "mode": true,
+      "bar": false,
+      "picker": {
+        "viewport": {
+          "left": 36,
+          "top": 32,
+          "right": 924,
+          "bottom": 216
+        },
+        "open": true,
+        "scrim": true,
+        "ids": [
+          "lumber_camp",
+          "quarry",
+          "farm",
+          "iron_mine",
+          "warehouse",
+          "barracks",
+          "stable",
+          "archery_range",
+          "siege_workshop",
+          "drill_ground",
+          "hospital",
+          "wall",
+          "academy",
+          "embassy"
+        ],
+        "pageLabel": "第 1/4 页",
+        "next": [
+          480,
+          246
+        ],
+        "cancel": [
+          592,
+          246
+        ],
+        "rows": [
+          {
+            "at": [
+              480,
+              143.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 115.19999999999999,
+              "right": 924,
+              "bottom": 171.2
+            },
+            "title": "伐木场",
+            "detail": "资源 · 需要主城 1 级"
+          },
+          {
+            "at": [
+              480,
+              203.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 175.2,
+              "right": 924,
+              "bottom": 231.2
+            },
+            "title": "采石场",
+            "detail": "资源 · 需要主城 1 级"
+          },
+          {
+            "at": [
+              480,
+              263.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 235.2,
+              "right": 924,
+              "bottom": 291.2
+            },
+            "title": "农田",
+            "detail": "资源 · 需要主城 2 级"
+          },
+          {
+            "at": [
+              480,
+              323.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 295.2,
+              "right": 924,
+              "bottom": 351.2
+            },
+            "title": "铁矿场",
+            "detail": "资源 · 需要主城 3 级"
+          }
+        ]
+      },
+      "upgrade": null,
+      "pause": null,
+      "resume": null,
+      "cancel": null,
+      "build": null,
+      "offline": false,
+      "sha256": "523663536c9fc64065e3c97971cd3ec6736a897fba6ebaf6d5dd0d660400db1e",
+      "actions": 0
+    },
+    {
+      "phase": "place-picker-2",
+      "occupied": 1,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-12",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        372,
+        232
+      ],
+      "plate": [
+        372,
+        232
+      ],
+      "node": [
+        372,
+        232
+      ],
+      "at": [
+        406.272,
+        121.63200000000006
+      ],
+      "labelAt": null,
+      "zoom": 0.6,
+      "adjusted": false,
+      "wallRow": null,
+      "wallRows": 0,
+      "options": [
+        "lumber_camp",
+        "quarry",
+        "farm",
+        "iron_mine",
+        "warehouse",
+        "barracks",
+        "stable",
+        "archery_range",
+        "siege_workshop",
+        "drill_ground",
+        "hospital",
+        "wall",
+        "academy",
+        "embassy"
+      ],
+      "queues": {
+        "used": 0,
+        "available": 2,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 1297,
+        "STONE": 1297,
+        "IRON": 2002,
+        "GRAIN": 8011,
+        "GOLD": 200,
+        "STAMINA": 100
+      },
+      "icon": false,
+      "nameplate": false,
+      "label": [
+        "",
+        ""
+      ],
+      "labelVisible": false,
+      "wallLabels": 0,
+      "towers": [],
+      "totalTowers": 0,
+      "selected": null,
+      "title": null,
+      "description": null,
+      "message": "",
+      "mode": true,
+      "bar": false,
+      "picker": {
+        "viewport": {
+          "left": 36,
+          "top": 32,
+          "right": 924,
+          "bottom": 216
+        },
+        "open": true,
+        "scrim": true,
+        "ids": [
+          "lumber_camp",
+          "quarry",
+          "farm",
+          "iron_mine",
+          "warehouse",
+          "barracks",
+          "stable",
+          "archery_range",
+          "siege_workshop",
+          "drill_ground",
+          "hospital",
+          "wall",
+          "academy",
+          "embassy"
+        ],
+        "pageLabel": "第 2/4 页",
+        "next": [
+          480,
+          246
+        ],
+        "cancel": [
+          592,
+          246
+        ],
+        "rows": [
+          {
+            "at": [
+              480,
+              143.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 115.19999999999999,
+              "right": 924,
+              "bottom": 171.2
+            },
+            "title": "仓库",
+            "detail": "民生 · 需要主城 2 级"
+          },
+          {
+            "at": [
+              480,
+              203.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 175.2,
+              "right": 924,
+              "bottom": 231.2
+            },
+            "title": "兵营",
+            "detail": "军事 · 需要主城 3 级"
+          },
+          {
+            "at": [
+              480,
+              263.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 235.2,
+              "right": 924,
+              "bottom": 291.2
+            },
+            "title": "马厩",
+            "detail": "军事 · 需要主城 5 级"
+          },
+          {
+            "at": [
+              480,
+              323.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 295.2,
+              "right": 924,
+              "bottom": 351.2
+            },
+            "title": "箭场",
+            "detail": "军事 · 需要主城 4 级"
+          }
+        ]
+      },
+      "upgrade": null,
+      "pause": null,
+      "resume": null,
+      "cancel": null,
+      "build": null,
+      "offline": false,
+      "sha256": "fb18d2af15786e9099aedd556243b810f10c9c80bbf5d6774c63b92a3162a5c3",
+      "actions": 0
+    },
+    {
+      "phase": "place-picker-3",
+      "occupied": 1,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-12",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        372,
+        232
+      ],
+      "plate": [
+        372,
+        232
+      ],
+      "node": [
+        372,
+        232
+      ],
+      "at": [
+        406.272,
+        121.63200000000006
+      ],
+      "labelAt": null,
+      "zoom": 0.6,
+      "adjusted": false,
+      "wallRow": null,
+      "wallRows": 0,
+      "options": [
+        "lumber_camp",
+        "quarry",
+        "farm",
+        "iron_mine",
+        "warehouse",
+        "barracks",
+        "stable",
+        "archery_range",
+        "siege_workshop",
+        "drill_ground",
+        "hospital",
+        "wall",
+        "academy",
+        "embassy"
+      ],
+      "queues": {
+        "used": 0,
+        "available": 2,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 1297,
+        "STONE": 1297,
+        "IRON": 2002,
+        "GRAIN": 8011,
+        "GOLD": 200,
+        "STAMINA": 100
+      },
+      "icon": false,
+      "nameplate": false,
+      "label": [
+        "",
+        ""
+      ],
+      "labelVisible": false,
+      "wallLabels": 0,
+      "towers": [],
+      "totalTowers": 0,
+      "selected": null,
+      "title": null,
+      "description": null,
+      "message": "",
+      "mode": true,
+      "bar": false,
+      "picker": {
+        "viewport": {
+          "left": 36,
+          "top": 32,
+          "right": 924,
+          "bottom": 216
+        },
+        "open": true,
+        "scrim": true,
+        "ids": [
+          "lumber_camp",
+          "quarry",
+          "farm",
+          "iron_mine",
+          "warehouse",
+          "barracks",
+          "stable",
+          "archery_range",
+          "siege_workshop",
+          "drill_ground",
+          "hospital",
+          "wall",
+          "academy",
+          "embassy"
+        ],
+        "pageLabel": "第 3/4 页",
+        "next": [
+          480,
+          246
+        ],
+        "cancel": [
+          592,
+          246
+        ],
+        "rows": [
+          {
+            "at": [
+              480,
+              143.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 115.19999999999999,
+              "right": 924,
+              "bottom": 171.2
+            },
+            "title": "攻城工坊",
+            "detail": "军事 · 需要主城 8 级"
+          },
+          {
+            "at": [
+              480,
+              203.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 175.2,
+              "right": 924,
+              "bottom": 231.2
+            },
+            "title": "校场",
+            "detail": "军事 · 需要主城 4 级"
+          },
+          {
+            "at": [
+              480,
+              263.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 235.2,
+              "right": 924,
+              "bottom": 291.2
+            },
+            "title": "医院",
+            "detail": "民生 · 需要主城 5 级"
+          },
+          {
+            "at": [
+              480,
+              323.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 295.2,
+              "right": 924,
+              "bottom": 351.2
+            },
+            "title": "城墙",
+            "detail": "防御 · 需要主城 4 级"
+          }
+        ]
+      },
+      "upgrade": null,
+      "pause": null,
+      "resume": null,
+      "cancel": null,
+      "build": null,
+      "offline": false,
+      "sha256": "19629fae7df6f7b31d3d0fa4d2b868d0aecba9d294d999e9872fd53d06900b19",
+      "actions": 0
+    },
+    {
+      "phase": "place-scrolled-1",
+      "occupied": 1,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-12",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        372,
+        232
+      ],
+      "plate": [
+        372,
+        232
+      ],
+      "node": [
+        372,
+        232
+      ],
+      "at": [
+        406.272,
+        121.63200000000006
+      ],
+      "labelAt": null,
+      "zoom": 0.6,
+      "adjusted": false,
+      "wallRow": null,
+      "wallRows": 0,
+      "options": [
+        "lumber_camp",
+        "quarry",
+        "farm",
+        "iron_mine",
+        "warehouse",
+        "barracks",
+        "stable",
+        "archery_range",
+        "siege_workshop",
+        "drill_ground",
+        "hospital",
+        "wall",
+        "academy",
+        "embassy"
+      ],
+      "queues": {
+        "used": 0,
+        "available": 2,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 1297,
+        "STONE": 1297,
+        "IRON": 2002,
+        "GRAIN": 8011,
+        "GOLD": 200,
+        "STAMINA": 100
+      },
+      "icon": false,
+      "nameplate": false,
+      "label": [
+        "",
+        ""
+      ],
+      "labelVisible": false,
+      "wallLabels": 0,
+      "towers": [],
+      "totalTowers": 0,
+      "selected": null,
+      "title": null,
+      "description": null,
+      "message": "",
+      "mode": true,
+      "bar": false,
+      "picker": {
+        "viewport": {
+          "left": 36,
+          "top": 32,
+          "right": 924,
+          "bottom": 216
+        },
+        "open": true,
+        "scrim": true,
+        "ids": [
+          "lumber_camp",
+          "quarry",
+          "farm",
+          "iron_mine",
+          "warehouse",
+          "barracks",
+          "stable",
+          "archery_range",
+          "siege_workshop",
+          "drill_ground",
+          "hospital",
+          "wall",
+          "academy",
+          "embassy"
+        ],
+        "pageLabel": "第 3/4 页",
+        "next": [
+          480,
+          246
+        ],
+        "cancel": [
+          592,
+          246
+        ],
+        "rows": [
+          {
+            "at": [
+              480,
+              7.999999999999943
+            ],
+            "box": {
+              "left": 36,
+              "top": -20.000000000000057,
+              "right": 924,
+              "bottom": 35.99999999999994
+            },
+            "title": "攻城工坊",
+            "detail": "军事 · 需要主城 8 级"
+          },
+          {
+            "at": [
+              480,
+              67.99999999999994
+            ],
+            "box": {
+              "left": 36,
+              "top": 39.99999999999994,
+              "right": 924,
+              "bottom": 95.99999999999994
+            },
+            "title": "校场",
+            "detail": "军事 · 需要主城 4 级"
+          },
+          {
+            "at": [
+              480,
+              127.99999999999997
+            ],
+            "box": {
+              "left": 36,
+              "top": 99.99999999999994,
+              "right": 924,
+              "bottom": 155.99999999999997
+            },
+            "title": "医院",
+            "detail": "民生 · 需要主城 5 级"
+          },
+          {
+            "at": [
+              480,
+              187.99999999999994
+            ],
+            "box": {
+              "left": 36,
+              "top": 159.99999999999997,
+              "right": 924,
+              "bottom": 215.99999999999994
+            },
+            "title": "城墙",
+            "detail": "防御 · 需要主城 4 级"
+          }
+        ]
+      },
+      "upgrade": null,
+      "pause": null,
+      "resume": null,
+      "cancel": null,
+      "build": null,
+      "offline": false,
+      "sha256": "17aea39047cb81149c3175775846d3d1bfecf3f25bf3d87e1be7955a76a9c5e8",
+      "actions": 0
+    },
+    {
+      "phase": "placed",
+      "occupied": 2,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-12",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        372,
+        232
+      ],
+      "plate": [
+        321,
+        495.5
+      ],
+      "node": [
+        321,
+        495.5
+      ],
+      "at": [
+        376.896,
+        273.4080000000001
+      ],
+      "labelAt": [
+        376.896,
+        243.00800000000004
+      ],
+      "zoom": 0.6,
+      "adjusted": false,
+      "wallRow": {
+        "id": "bld_8ede8b39_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 0,
+        "gridX": 0,
+        "gridY": 2,
+        "status": "UPGRADING",
+        "finishAt": 1797250157000,
+        "remainingSeconds": 50,
+        "progress": 0,
+        "startedAt": 1797250107000,
+        "totalSeconds": 50,
+        "helpCount": 0
+      },
+      "wallRows": 1,
+      "options": [
+        "lumber_camp",
+        "quarry",
+        "farm",
+        "iron_mine",
+        "warehouse",
+        "barracks",
+        "stable",
+        "archery_range",
+        "siege_workshop",
+        "drill_ground",
+        "hospital",
+        "academy",
+        "embassy"
+      ],
+      "queues": {
+        "used": 1,
+        "available": 2,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 997,
+        "STONE": 97,
+        "IRON": 1902,
+        "GRAIN": 8011,
+        "GOLD": 200,
+        "STAMINA": 100
+      },
+      "icon": false,
+      "nameplate": true,
+      "label": [
+        "城墙",
+        "0级"
+      ],
+      "labelVisible": true,
+      "wallLabels": 1,
+      "towers": [
+        "GateTowerEast",
+        "GateTowerWest"
+      ],
+      "totalTowers": 2,
+      "selected": null,
+      "title": null,
+      "description": null,
+      "message": "",
+      "mode": false,
+      "bar": true,
+      "picker": {
+        "viewport": null,
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "pageLabel": null,
+        "next": null,
+        "cancel": null,
+        "rows": [
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          }
+        ]
+      },
+      "upgrade": null,
+      "pause": null,
+      "resume": null,
+      "cancel": null,
+      "build": {
+        "text": "建造",
+        "at": [
+          100,
+          233
+        ]
+      },
+      "offline": false,
+      "sha256": "717e02235039e73a76c68c697fb59698c26038e9a5bced9bb5e8cc5e6058e793",
+      "actions": 1
+    },
+    {
+      "phase": "selected",
+      "occupied": 2,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-12",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        372,
+        232
+      ],
+      "plate": [
+        321,
+        495.5
+      ],
+      "node": [
+        321,
+        495.5
+      ],
+      "at": [
+        376.896,
+        180.5
+      ],
+      "labelAt": [
+        376.89599999999996,
+        186.5
+      ],
+      "zoom": 0.6,
+      "adjusted": false,
+      "wallRow": {
+        "id": "bld_8ede8b39_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 0,
+        "gridX": 0,
+        "gridY": 2,
+        "status": "UPGRADING",
+        "finishAt": 1797250157000,
+        "remainingSeconds": 50,
+        "progress": 0,
+        "startedAt": 1797250107000,
+        "totalSeconds": 50,
+        "helpCount": 0
+      },
+      "wallRows": 1,
+      "options": [
+        "lumber_camp",
+        "quarry",
+        "farm",
+        "iron_mine",
+        "warehouse",
+        "barracks",
+        "stable",
+        "archery_range",
+        "siege_workshop",
+        "drill_ground",
+        "hospital",
+        "academy",
+        "embassy"
+      ],
+      "queues": {
+        "used": 1,
+        "available": 2,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 997,
+        "STONE": 97,
+        "IRON": 1902,
+        "GRAIN": 8011,
+        "GOLD": 200,
+        "STAMINA": 100
+      },
+      "icon": false,
+      "nameplate": true,
+      "label": [
+        "城墙",
+        "0级"
+      ],
+      "labelVisible": true,
+      "wallLabels": 1,
+      "towers": [
+        "GateTowerEast",
+        "GateTowerWest"
+      ],
+      "totalTowers": 2,
+      "selected": "bld_8ede8b39_wall",
+      "title": "城墙 Lv0",
+      "description": "升级中 · 2% · 00分48秒",
+      "message": "",
+      "mode": false,
+      "bar": true,
+      "picker": {
+        "viewport": null,
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "pageLabel": null,
+        "next": null,
+        "cancel": null,
+        "rows": [
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          }
+        ]
+      },
+      "upgrade": null,
+      "pause": {
+        "text": "暂停",
+        "at": [
+          751,
+          266
+        ]
+      },
+      "resume": null,
+      "cancel": {
+        "text": "取消",
+        "at": [
+          841,
+          266
+        ]
+      },
+      "build": {
+        "text": "建造",
+        "at": [
+          526,
+          229
+        ]
+      },
+      "offline": false,
+      "sha256": "be99902b96e8906fa2bc1245e09ef03cc4223325a5eec7aa38b3c7a179910298",
+      "actions": 1
+    },
+    {
+      "phase": "cancelled",
+      "occupied": 1,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-12",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        372,
+        232
+      ],
+      "plate": [
+        372,
+        232
+      ],
+      "node": [
+        372,
+        232
+      ],
+      "at": [
+        406.272,
+        121.63200000000006
+      ],
+      "labelAt": null,
+      "zoom": 0.6,
+      "adjusted": false,
+      "wallRow": null,
+      "wallRows": 0,
+      "options": [
+        "lumber_camp",
+        "quarry",
+        "farm",
+        "iron_mine",
+        "warehouse",
+        "barracks",
+        "stable",
+        "archery_range",
+        "siege_workshop",
+        "drill_ground",
+        "hospital",
+        "wall",
+        "academy",
+        "embassy"
+      ],
+      "queues": {
+        "used": 0,
+        "available": 2,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 1177,
+        "STONE": 817,
+        "IRON": 1962,
+        "GRAIN": 8011,
+        "GOLD": 200,
+        "STAMINA": 100
+      },
+      "icon": false,
+      "nameplate": false,
+      "label": [
+        "",
+        ""
+      ],
+      "labelVisible": false,
+      "wallLabels": 0,
+      "towers": [],
+      "totalTowers": 0,
+      "selected": null,
+      "title": null,
+      "description": null,
+      "message": "已取消建造 · 退回 木材 +180 · 石料 +720 · 铁矿 +60",
+      "mode": false,
+      "bar": true,
+      "picker": {
+        "viewport": null,
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "pageLabel": null,
+        "next": null,
+        "cancel": null,
+        "rows": [
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          }
+        ]
+      },
+      "upgrade": null,
+      "pause": null,
+      "resume": null,
+      "cancel": null,
+      "build": {
+        "text": "建造",
+        "at": [
+          100,
+          233
+        ]
+      },
+      "offline": false,
+      "sha256": "87c9c111a53856887af67cffe290312f30e4df61f0c90720365a343e88a71302",
+      "actions": 2
+    },
+    {
+      "phase": "reopen-choosing",
+      "occupied": 1,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-12",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        372,
+        232
+      ],
+      "plate": [
+        372,
+        232
+      ],
+      "node": [
+        372,
+        232
+      ],
+      "at": [
+        406.272,
+        121.63200000000006
+      ],
+      "labelAt": null,
+      "zoom": 0.6,
+      "adjusted": false,
+      "wallRow": null,
+      "wallRows": 0,
+      "options": [
+        "lumber_camp",
+        "quarry",
+        "farm",
+        "iron_mine",
+        "warehouse",
+        "barracks",
+        "stable",
+        "archery_range",
+        "siege_workshop",
+        "drill_ground",
+        "hospital",
+        "wall",
+        "academy",
+        "embassy"
+      ],
+      "queues": {
+        "used": 0,
+        "available": 2,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 1177,
+        "STONE": 817,
+        "IRON": 1962,
+        "GRAIN": 8011,
+        "GOLD": 200,
+        "STAMINA": 100
+      },
+      "icon": false,
+      "nameplate": false,
+      "label": [
+        "",
+        ""
+      ],
+      "labelVisible": false,
+      "wallLabels": 0,
+      "towers": [],
+      "totalTowers": 0,
+      "selected": null,
+      "title": "建造 · 选择空地",
+      "description": "金色落点可以建造，点选后选择建筑",
+      "message": "",
+      "mode": true,
+      "bar": true,
+      "picker": {
+        "viewport": null,
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "pageLabel": null,
+        "next": null,
+        "cancel": null,
+        "rows": [
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          }
+        ]
+      },
+      "upgrade": null,
+      "pause": null,
+      "resume": null,
+      "cancel": null,
+      "build": {
+        "text": "取消建造",
+        "at": [
+          526,
+          229
+        ]
+      },
+      "offline": false,
+      "sha256": "414642c46b610f2a9a64d6dde71139cbb9526ad845e600f1327c9e7e211ad768",
+      "actions": 2
+    },
+    {
+      "phase": "reopen-picker-1",
+      "occupied": 1,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-12",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        372,
+        232
+      ],
+      "plate": [
+        372,
+        232
+      ],
+      "node": [
+        372,
+        232
+      ],
+      "at": [
+        406.272,
+        121.63200000000006
+      ],
+      "labelAt": null,
+      "zoom": 0.6,
+      "adjusted": false,
+      "wallRow": null,
+      "wallRows": 0,
+      "options": [
+        "lumber_camp",
+        "quarry",
+        "farm",
+        "iron_mine",
+        "warehouse",
+        "barracks",
+        "stable",
+        "archery_range",
+        "siege_workshop",
+        "drill_ground",
+        "hospital",
+        "wall",
+        "academy",
+        "embassy"
+      ],
+      "queues": {
+        "used": 0,
+        "available": 2,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 1177,
+        "STONE": 817,
+        "IRON": 1962,
+        "GRAIN": 8011,
+        "GOLD": 200,
+        "STAMINA": 100
+      },
+      "icon": false,
+      "nameplate": false,
+      "label": [
+        "",
+        ""
+      ],
+      "labelVisible": false,
+      "wallLabels": 0,
+      "towers": [],
+      "totalTowers": 0,
+      "selected": null,
+      "title": null,
+      "description": null,
+      "message": "",
+      "mode": true,
+      "bar": false,
+      "picker": {
+        "viewport": {
+          "left": 36,
+          "top": 32,
+          "right": 924,
+          "bottom": 216
+        },
+        "open": true,
+        "scrim": true,
+        "ids": [
+          "lumber_camp",
+          "quarry",
+          "farm",
+          "iron_mine",
+          "warehouse",
+          "barracks",
+          "stable",
+          "archery_range",
+          "siege_workshop",
+          "drill_ground",
+          "hospital",
+          "wall",
+          "academy",
+          "embassy"
+        ],
+        "pageLabel": "第 1/4 页",
+        "next": [
+          480,
+          246
+        ],
+        "cancel": [
+          592,
+          246
+        ],
+        "rows": [
+          {
+            "at": [
+              480,
+              143.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 115.19999999999999,
+              "right": 924,
+              "bottom": 171.2
+            },
+            "title": "伐木场",
+            "detail": "资源 · 需要主城 1 级"
+          },
+          {
+            "at": [
+              480,
+              203.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 175.2,
+              "right": 924,
+              "bottom": 231.2
+            },
+            "title": "采石场",
+            "detail": "资源 · 需要主城 1 级"
+          },
+          {
+            "at": [
+              480,
+              263.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 235.2,
+              "right": 924,
+              "bottom": 291.2
+            },
+            "title": "农田",
+            "detail": "资源 · 需要主城 2 级"
+          },
+          {
+            "at": [
+              480,
+              323.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 295.2,
+              "right": 924,
+              "bottom": 351.2
+            },
+            "title": "铁矿场",
+            "detail": "资源 · 需要主城 3 级"
+          }
+        ]
+      },
+      "upgrade": null,
+      "pause": null,
+      "resume": null,
+      "cancel": null,
+      "build": null,
+      "offline": false,
+      "sha256": "39a0696f2b7c0750e6f06719f8ac4c73fea8e8e461c41d30ddd8d7cbced1fae3",
+      "actions": 2
+    },
+    {
+      "phase": "reopen-picker-2",
+      "occupied": 1,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-12",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        372,
+        232
+      ],
+      "plate": [
+        372,
+        232
+      ],
+      "node": [
+        372,
+        232
+      ],
+      "at": [
+        406.272,
+        121.63200000000006
+      ],
+      "labelAt": null,
+      "zoom": 0.6,
+      "adjusted": false,
+      "wallRow": null,
+      "wallRows": 0,
+      "options": [
+        "lumber_camp",
+        "quarry",
+        "farm",
+        "iron_mine",
+        "warehouse",
+        "barracks",
+        "stable",
+        "archery_range",
+        "siege_workshop",
+        "drill_ground",
+        "hospital",
+        "wall",
+        "academy",
+        "embassy"
+      ],
+      "queues": {
+        "used": 0,
+        "available": 2,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 1177,
+        "STONE": 817,
+        "IRON": 1962,
+        "GRAIN": 8011,
+        "GOLD": 200,
+        "STAMINA": 100
+      },
+      "icon": false,
+      "nameplate": false,
+      "label": [
+        "",
+        ""
+      ],
+      "labelVisible": false,
+      "wallLabels": 0,
+      "towers": [],
+      "totalTowers": 0,
+      "selected": null,
+      "title": null,
+      "description": null,
+      "message": "",
+      "mode": true,
+      "bar": false,
+      "picker": {
+        "viewport": {
+          "left": 36,
+          "top": 32,
+          "right": 924,
+          "bottom": 216
+        },
+        "open": true,
+        "scrim": true,
+        "ids": [
+          "lumber_camp",
+          "quarry",
+          "farm",
+          "iron_mine",
+          "warehouse",
+          "barracks",
+          "stable",
+          "archery_range",
+          "siege_workshop",
+          "drill_ground",
+          "hospital",
+          "wall",
+          "academy",
+          "embassy"
+        ],
+        "pageLabel": "第 2/4 页",
+        "next": [
+          480,
+          246
+        ],
+        "cancel": [
+          592,
+          246
+        ],
+        "rows": [
+          {
+            "at": [
+              480,
+              143.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 115.19999999999999,
+              "right": 924,
+              "bottom": 171.2
+            },
+            "title": "仓库",
+            "detail": "民生 · 需要主城 2 级"
+          },
+          {
+            "at": [
+              480,
+              203.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 175.2,
+              "right": 924,
+              "bottom": 231.2
+            },
+            "title": "兵营",
+            "detail": "军事 · 需要主城 3 级"
+          },
+          {
+            "at": [
+              480,
+              263.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 235.2,
+              "right": 924,
+              "bottom": 291.2
+            },
+            "title": "马厩",
+            "detail": "军事 · 需要主城 5 级"
+          },
+          {
+            "at": [
+              480,
+              323.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 295.2,
+              "right": 924,
+              "bottom": 351.2
+            },
+            "title": "箭场",
+            "detail": "军事 · 需要主城 4 级"
+          }
+        ]
+      },
+      "upgrade": null,
+      "pause": null,
+      "resume": null,
+      "cancel": null,
+      "build": null,
+      "offline": false,
+      "sha256": "dd3b9e68586802b406b11525d62db610eb66536bc6808875b7ec8019aa0a0091",
+      "actions": 2
+    },
+    {
+      "phase": "reopen-picker-3",
+      "occupied": 1,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-12",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        372,
+        232
+      ],
+      "plate": [
+        372,
+        232
+      ],
+      "node": [
+        372,
+        232
+      ],
+      "at": [
+        406.272,
+        121.63200000000006
+      ],
+      "labelAt": null,
+      "zoom": 0.6,
+      "adjusted": false,
+      "wallRow": null,
+      "wallRows": 0,
+      "options": [
+        "lumber_camp",
+        "quarry",
+        "farm",
+        "iron_mine",
+        "warehouse",
+        "barracks",
+        "stable",
+        "archery_range",
+        "siege_workshop",
+        "drill_ground",
+        "hospital",
+        "wall",
+        "academy",
+        "embassy"
+      ],
+      "queues": {
+        "used": 0,
+        "available": 2,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 1177,
+        "STONE": 817,
+        "IRON": 1962,
+        "GRAIN": 8011,
+        "GOLD": 200,
+        "STAMINA": 100
+      },
+      "icon": false,
+      "nameplate": false,
+      "label": [
+        "",
+        ""
+      ],
+      "labelVisible": false,
+      "wallLabels": 0,
+      "towers": [],
+      "totalTowers": 0,
+      "selected": null,
+      "title": null,
+      "description": null,
+      "message": "",
+      "mode": true,
+      "bar": false,
+      "picker": {
+        "viewport": {
+          "left": 36,
+          "top": 32,
+          "right": 924,
+          "bottom": 216
+        },
+        "open": true,
+        "scrim": true,
+        "ids": [
+          "lumber_camp",
+          "quarry",
+          "farm",
+          "iron_mine",
+          "warehouse",
+          "barracks",
+          "stable",
+          "archery_range",
+          "siege_workshop",
+          "drill_ground",
+          "hospital",
+          "wall",
+          "academy",
+          "embassy"
+        ],
+        "pageLabel": "第 3/4 页",
+        "next": [
+          480,
+          246
+        ],
+        "cancel": [
+          592,
+          246
+        ],
+        "rows": [
+          {
+            "at": [
+              480,
+              143.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 115.19999999999999,
+              "right": 924,
+              "bottom": 171.2
+            },
+            "title": "攻城工坊",
+            "detail": "军事 · 需要主城 8 级"
+          },
+          {
+            "at": [
+              480,
+              203.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 175.2,
+              "right": 924,
+              "bottom": 231.2
+            },
+            "title": "校场",
+            "detail": "军事 · 需要主城 4 级"
+          },
+          {
+            "at": [
+              480,
+              263.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 235.2,
+              "right": 924,
+              "bottom": 291.2
+            },
+            "title": "医院",
+            "detail": "民生 · 需要主城 5 级"
+          },
+          {
+            "at": [
+              480,
+              323.2
+            ],
+            "box": {
+              "left": 36,
+              "top": 295.2,
+              "right": 924,
+              "bottom": 351.2
+            },
+            "title": "城墙",
+            "detail": "防御 · 需要主城 4 级"
+          }
+        ]
+      },
+      "upgrade": null,
+      "pause": null,
+      "resume": null,
+      "cancel": null,
+      "build": null,
+      "offline": false,
+      "sha256": "57dcc23dc3cf875b3930a19f52fec633b7ddc44b7198f11f74342845fc492819",
+      "actions": 2
+    },
+    {
+      "phase": "reopen-scrolled-1",
+      "occupied": 1,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-12",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        372,
+        232
+      ],
+      "plate": [
+        372,
+        232
+      ],
+      "node": [
+        372,
+        232
+      ],
+      "at": [
+        406.272,
+        121.63200000000006
+      ],
+      "labelAt": null,
+      "zoom": 0.6,
+      "adjusted": false,
+      "wallRow": null,
+      "wallRows": 0,
+      "options": [
+        "lumber_camp",
+        "quarry",
+        "farm",
+        "iron_mine",
+        "warehouse",
+        "barracks",
+        "stable",
+        "archery_range",
+        "siege_workshop",
+        "drill_ground",
+        "hospital",
+        "wall",
+        "academy",
+        "embassy"
+      ],
+      "queues": {
+        "used": 0,
+        "available": 2,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 1177,
+        "STONE": 817,
+        "IRON": 1962,
+        "GRAIN": 8011,
+        "GOLD": 200,
+        "STAMINA": 100
+      },
+      "icon": false,
+      "nameplate": false,
+      "label": [
+        "",
+        ""
+      ],
+      "labelVisible": false,
+      "wallLabels": 0,
+      "towers": [],
+      "totalTowers": 0,
+      "selected": null,
+      "title": null,
+      "description": null,
+      "message": "",
+      "mode": true,
+      "bar": false,
+      "picker": {
+        "viewport": {
+          "left": 36,
+          "top": 32,
+          "right": 924,
+          "bottom": 216
+        },
+        "open": true,
+        "scrim": true,
+        "ids": [
+          "lumber_camp",
+          "quarry",
+          "farm",
+          "iron_mine",
+          "warehouse",
+          "barracks",
+          "stable",
+          "archery_range",
+          "siege_workshop",
+          "drill_ground",
+          "hospital",
+          "wall",
+          "academy",
+          "embassy"
+        ],
+        "pageLabel": "第 3/4 页",
+        "next": [
+          480,
+          246
+        ],
+        "cancel": [
+          592,
+          246
+        ],
+        "rows": [
+          {
+            "at": [
+              480,
+              7.999999999999943
+            ],
+            "box": {
+              "left": 36,
+              "top": -20.000000000000057,
+              "right": 924,
+              "bottom": 35.99999999999994
+            },
+            "title": "攻城工坊",
+            "detail": "军事 · 需要主城 8 级"
+          },
+          {
+            "at": [
+              480,
+              67.99999999999994
+            ],
+            "box": {
+              "left": 36,
+              "top": 39.99999999999994,
+              "right": 924,
+              "bottom": 95.99999999999994
+            },
+            "title": "校场",
+            "detail": "军事 · 需要主城 4 级"
+          },
+          {
+            "at": [
+              480,
+              127.99999999999997
+            ],
+            "box": {
+              "left": 36,
+              "top": 99.99999999999994,
+              "right": 924,
+              "bottom": 155.99999999999997
+            },
+            "title": "医院",
+            "detail": "民生 · 需要主城 5 级"
+          },
+          {
+            "at": [
+              480,
+              187.99999999999994
+            ],
+            "box": {
+              "left": 36,
+              "top": 159.99999999999997,
+              "right": 924,
+              "bottom": 215.99999999999994
+            },
+            "title": "城墙",
+            "detail": "防御 · 需要主城 4 级"
+          }
+        ]
+      },
+      "upgrade": null,
+      "pause": null,
+      "resume": null,
+      "cancel": null,
+      "build": null,
+      "offline": false,
+      "sha256": "018e2cb8bb320e7798dbf0753ca7dd70799229870afa6449df961df636ed89d5",
+      "actions": 2
+    },
+    {
+      "phase": "restored",
+      "occupied": 1,
+      "gridSize": 6,
+      "gridCount": 36,
+      "gridName": "Grid-12",
+      "tileCount": 1,
+      "referenceStage": true,
+      "sourcePlate": [
+        372,
+        232
+      ],
+      "plate": [
+        372,
+        232
+      ],
+      "node": [
+        372,
+        232
+      ],
+      "at": [
+        406.272,
+        121.63200000000006
+      ],
+      "labelAt": null,
+      "zoom": 0.6,
+      "adjusted": false,
+      "wallRow": null,
+      "wallRows": 0,
+      "options": [
+        "lumber_camp",
+        "quarry",
+        "farm",
+        "iron_mine",
+        "warehouse",
+        "barracks",
+        "stable",
+        "archery_range",
+        "siege_workshop",
+        "drill_ground",
+        "hospital",
+        "wall",
+        "academy",
+        "embassy"
+      ],
+      "queues": {
+        "used": 0,
+        "available": 2,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": 1177,
+        "STONE": 817,
+        "IRON": 1962,
+        "GRAIN": 8011,
+        "GOLD": 200,
+        "STAMINA": 100
+      },
+      "icon": false,
+      "nameplate": false,
+      "label": [
+        "",
+        ""
+      ],
+      "labelVisible": false,
+      "wallLabels": 0,
+      "towers": [],
+      "totalTowers": 0,
+      "selected": null,
+      "title": null,
+      "description": null,
+      "message": "",
+      "mode": false,
+      "bar": true,
+      "picker": {
+        "viewport": null,
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "pageLabel": null,
+        "next": null,
+        "cancel": null,
+        "rows": [
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          },
+          {
+            "at": null,
+            "box": null,
+            "title": null,
+            "detail": null
+          }
+        ]
+      },
+      "upgrade": null,
+      "pause": null,
+      "resume": null,
+      "cancel": null,
+      "build": {
+        "text": "建造",
+        "at": [
+          100,
+          233
+        ]
+      },
+      "offline": false,
+      "sha256": "4db66107c079c39a98cea724b515ff202bcc98baf989878603c1a018376e30f1",
+      "actions": 2
+    }
+  ],
+  "actions": [
+    {
+      "path": "/city/upgrade",
+      "configId": "wall",
+      "gridX": 0,
+      "gridY": 2,
+      "requestIdPresent": true
+    },
+    {
+      "path": "/city/cancel",
+      "buildingId": "bld_8ede8b39_wall",
+      "requestIdPresent": true
+    }
+  ],
+  "refreshes": [
+    {
+      "endpoint": "/city/upgrade",
+      "received": [
+        {
+          "method": "POST",
+          "path": "/city/upgrade"
+        },
+        {
+          "method": "GET",
+          "path": "/city/list"
+        },
+        {
+          "method": "GET",
+          "path": "/city/harvest-learning"
+        },
+        {
+          "method": "GET",
+          "path": "/player/power"
+        },
+        {
+          "method": "GET",
+          "path": "/social/reddot"
+        }
+      ],
+      "receipt": {
+        "buildingId": "bld_8ede8b39_wall",
+        "level": 1,
+        "finishAt": 1797250157000,
+        "cost": [
+          {
+            "type": "WOOD",
+            "amount": 300
+          },
+          {
+            "type": "STONE",
+            "amount": 1200
+          },
+          {
+            "type": "IRON",
+            "amount": 100
+          }
+        ],
+        "powerDelta": 7
+      },
+      "queues": {
+        "used": 1,
+        "available": 2,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": {
+          "current": 997,
+          "cap": 20000,
+          "protectedAmount": 4000,
+          "perHour": 200,
+          "lastSettle": 1797250090000
+        },
+        "STONE": {
+          "current": 97,
+          "cap": 20000,
+          "protectedAmount": 4000,
+          "perHour": 200,
+          "lastSettle": 1797250090000
+        },
+        "IRON": {
+          "current": 1902,
+          "cap": 10000,
+          "protectedAmount": 2000,
+          "perHour": 100,
+          "lastSettle": 1797250072000
+        },
+        "GRAIN": {
+          "current": 8011,
+          "cap": 30000,
+          "protectedAmount": 6000,
+          "perHour": 400,
+          "lastSettle": 1797250099000
+        },
+        "GOLD": {
+          "current": 200,
+          "cap": 1000000,
+          "protectedAmount": 0,
+          "perHour": 0,
+          "lastSettle": 1797250107000
+        },
+        "STAMINA": {
+          "current": 100,
+          "cap": 106,
+          "protectedAmount": 0,
+          "perHour": 10,
+          "lastSettle": 1797250030000
+        }
+      },
+      "wall": {
+        "id": "bld_8ede8b39_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 0,
+        "gridX": 0,
+        "gridY": 2,
+        "status": "UPGRADING",
+        "finishAt": 1797250157000,
+        "remainingSeconds": 50,
+        "progress": 0,
+        "startedAt": 1797250107000,
+        "totalSeconds": 50,
+        "helpCount": 0
+      },
+      "harvest": {
+        "resources": [
+          {
+            "type": "WOOD",
+            "name": "木材",
+            "description": "木材用于建造和升级建筑。先建伐木场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          },
+          {
+            "type": "STONE",
+            "name": "石料",
+            "description": "石料用于建造和升级建筑。先建采石场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          },
+          {
+            "type": "IRON",
+            "name": "铁矿",
+            "description": "铁矿用于训练部队和建筑升级。先建铁矿场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          },
+          {
+            "type": "GRAIN",
+            "name": "粮草",
+            "description": "粮草用于练兵和军事行动。先建农田，再选择它手动收割一次；攒粮任务达标后记得领奖。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          },
+          {
+            "type": "GOLD",
+            "name": "金币",
+            "description": "金币用于召募、购买商品及付费加速。金币不会自动产出，不计入手动采集教学。",
+            "manualRequired": false,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          },
+          {
+            "type": "STAMINA",
+            "name": "体力",
+            "description": "体力用于打野与关卡，随服务端时间恢复，上限后停止恢复；不计入手动采集教学。",
+            "manualRequired": false,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          }
+        ],
+        "collectAllUnlocked": false,
+        "requiredMainLevel": 12,
+        "unlockReason": "一键收割需主城 12 级，并完成四种资源手动采集。",
+        "serverNow": 1797250107000
+      },
+      "detail": {
+        "power": {
+          "displayPower": 98,
+          "matchPower": 80,
+          "peakPower": 100
+        },
+        "currentMatchPower": 0,
+        "peakMemoryFloor": 80,
+        "breakdown": {
+          "building": 98,
+          "troops": 0,
+          "heroes": 0,
+          "tech": 0,
+          "equipment": 0
+        },
+        "serverNow": 1797250107000
+      },
+      "reddot": {
+        "nodes": [],
+        "leafCount": 0,
+        "serverNow": 1797250107000
+      }
+    },
+    {
+      "endpoint": "/city/cancel",
+      "received": [
+        {
+          "method": "POST",
+          "path": "/city/cancel"
+        },
+        {
+          "method": "GET",
+          "path": "/city/list"
+        },
+        {
+          "method": "GET",
+          "path": "/city/harvest-learning"
+        },
+        {
+          "method": "GET",
+          "path": "/resource/detail"
+        },
+        {
+          "method": "GET",
+          "path": "/social/reddot"
+        }
+      ],
+      "receipt": {
+        "buildingId": "bld_8ede8b39_wall",
+        "refund": [
+          {
+            "type": "WOOD",
+            "amount": 180
+          },
+          {
+            "type": "STONE",
+            "amount": 720
+          },
+          {
+            "type": "IRON",
+            "amount": 60
+          }
+        ]
+      },
+      "queues": {
+        "used": 0,
+        "available": 2,
+        "max": 3
+      },
+      "resources": {
+        "WOOD": {
+          "current": 1177,
+          "cap": 20000,
+          "protectedAmount": 4000,
+          "perHour": 200,
+          "lastSettle": 1797250090000
+        },
+        "STONE": {
+          "current": 817,
+          "cap": 20000,
+          "protectedAmount": 4000,
+          "perHour": 200,
+          "lastSettle": 1797250090000
+        },
+        "IRON": {
+          "current": 1962,
+          "cap": 10000,
+          "protectedAmount": 2000,
+          "perHour": 100,
+          "lastSettle": 1797250072000
+        },
+        "GRAIN": {
+          "current": 8011,
+          "cap": 30000,
+          "protectedAmount": 6000,
+          "perHour": 400,
+          "lastSettle": 1797250099000
+        },
+        "GOLD": {
+          "current": 200,
+          "cap": 1000000,
+          "protectedAmount": 0,
+          "perHour": 0,
+          "lastSettle": 1797250107000
+        },
+        "STAMINA": {
+          "current": 100,
+          "cap": 106,
+          "protectedAmount": 0,
+          "perHour": 10,
+          "lastSettle": 1797250030000
+        }
+      },
+      "wall": null,
+      "harvest": {
+        "resources": [
+          {
+            "type": "WOOD",
+            "name": "木材",
+            "description": "木材用于建造和升级建筑。先建伐木场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          },
+          {
+            "type": "STONE",
+            "name": "石料",
+            "description": "石料用于建造和升级建筑。先建采石场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          },
+          {
+            "type": "IRON",
+            "name": "铁矿",
+            "description": "铁矿用于训练部队和建筑升级。先建铁矿场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          },
+          {
+            "type": "GRAIN",
+            "name": "粮草",
+            "description": "粮草用于练兵和军事行动。先建农田，再选择它手动收割一次；攒粮任务达标后记得领奖。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          },
+          {
+            "type": "GOLD",
+            "name": "金币",
+            "description": "金币用于召募、购买商品及付费加速。金币不会自动产出，不计入手动采集教学。",
+            "manualRequired": false,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          },
+          {
+            "type": "STAMINA",
+            "name": "体力",
+            "description": "体力用于打野与关卡，随服务端时间恢复，上限后停止恢复；不计入手动采集教学。",
+            "manualRequired": false,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          }
+        ],
+        "collectAllUnlocked": false,
+        "requiredMainLevel": 12,
+        "unlockReason": "一键收割需主城 12 级，并完成四种资源手动采集。",
+        "serverNow": 1797250107000
+      },
+      "detail": {
+        "resources": [
+          {
+            "type": "WOOD",
+            "current": 1177,
+            "cap": 20000,
+            "protectedAmount": 4000,
+            "perHour": 200,
+            "lastSettle": 1797250090000,
+            "full": false,
+            "breakdown": [
+              {
+                "source": "领地基础产出",
+                "amount": 200,
+                "isPercent": false
+              },
+              {
+                "source": "科技、国家、国策与要塞加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "联盟加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "道具 buff",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              }
+            ]
+          },
+          {
+            "type": "STONE",
+            "current": 817,
+            "cap": 20000,
+            "protectedAmount": 4000,
+            "perHour": 200,
+            "lastSettle": 1797250090000,
+            "full": false,
+            "breakdown": [
+              {
+                "source": "领地基础产出",
+                "amount": 200,
+                "isPercent": false
+              },
+              {
+                "source": "科技、国家、国策与要塞加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "联盟加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "道具 buff",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              }
+            ]
+          },
+          {
+            "type": "IRON",
+            "current": 1962,
+            "cap": 10000,
+            "protectedAmount": 2000,
+            "perHour": 100,
+            "lastSettle": 1797250072000,
+            "full": false,
+            "breakdown": [
+              {
+                "source": "领地基础产出",
+                "amount": 100,
+                "isPercent": false
+              },
+              {
+                "source": "科技、国家、国策与要塞加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "联盟加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "道具 buff",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              }
+            ]
+          },
+          {
+            "type": "GRAIN",
+            "current": 8011,
+            "cap": 30000,
+            "protectedAmount": 6000,
+            "perHour": 400,
+            "lastSettle": 1797250099000,
+            "full": false,
+            "breakdown": [
+              {
+                "source": "领地基础产出",
+                "amount": 400,
+                "isPercent": false
+              },
+              {
+                "source": "科技、国家、国策与要塞加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "联盟加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "道具 buff",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              }
+            ]
+          },
+          {
+            "type": "GOLD",
+            "current": 200,
+            "cap": 1000000,
+            "protectedAmount": 0,
+            "perHour": 0,
+            "lastSettle": 1797250107000,
+            "full": false,
+            "breakdown": [
+              {
+                "source": "科技、国家、国策与要塞加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "联盟加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "道具 buff",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              }
+            ]
+          },
+          {
+            "type": "STAMINA",
+            "current": 100,
+            "cap": 106,
+            "protectedAmount": 0,
+            "perHour": 10,
+            "lastSettle": 1797250030000,
+            "full": false,
+            "breakdown": [
+              {
+                "source": "领地基础产出",
+                "amount": 10,
+                "isPercent": false
+              },
+              {
+                "source": "科技、国家、国策与要塞加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "联盟加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "道具 buff",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              }
+            ]
+          }
+        ],
+        "serverNow": 1797250107000
+      },
+      "reddot": {
+        "nodes": [],
+        "leafCount": 0,
+        "serverNow": 1797250107000
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "exit": 0,
+  "variant": "first",
+  "actions": 2,
+  "phases": 13,
+  "requests": 32,
+  "fallbacks": 6,
+  "deniedWrites": [],
+  "blocked": [],
+  "failed": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "screenshot": {
+    "file": "restored.png",
+    "sha256": "9ce04af474f83d477e3407b51bdcdbbe6978807e3b85a2c275a42b8023317aa0"
+  },
+  "cleanup": {
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "error": null,
+  "report": "D:\\tmp\\ironoath-layout-01a28c8e\\c154\\600-first\\report.actual.json"
+}
