@@ -28,11 +28,17 @@
       ]
     }
   ],
-  "files": {
+  "workingTreeCrlfSha256": {
     "inputs.json": "ebd6e20d69a6c939537bdb52111f3a45934e8f0abcf04c7ff556d1a2ab6aa57f",
     "bundle.json": "4379ad5272e79f23ae6f073a441500d03f3bfaf6bbc564d515ca22da986bdcdd",
     "wrapper.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
-    "wrapper.txt": "8136ad2d076b1e2aca8b3c9f7d42864409f00b92d367b7d6be929903352b671a",
+    "wrapper.txt": "8136ad2d076b1e2aca8b3c9f7d42864409f00b92d367b7d6be929903352b671a"
+  },
+  "files": {
+    "inputs.json": "f29b47c69f9d4373317dcb455e6a78ff5c1f75c8cba5cd1ac037177bebd2c741",
+    "bundle.json": "2350dfcbebe0b6f817f8878895dace6a3ab1f387279c92304212c2a318a27117",
+    "wrapper.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "wrapper.txt": "1a0f18542361b92488c8fffef86865cddd13a672a20e594679f32e2050cf3132",
     "zoom-fixture-adapter-2809.mjs": "606b2d551dc428ef8dbe55cd31ccb052d4a2cbe8c12c564c1d9348395284ccc1",
     "full-fixture-adapter-2809.mjs": "f3b5c438f7b74bad57ac1a0400638ad524d92c3e57ff8fe91810f5210ba14116",
     "replay-full-2809.mjs": "19550f2acf121e9c32b27bc3c4747782e5f06730ef25dc02b86170dcfd00c285",

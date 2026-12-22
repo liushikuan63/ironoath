@@ -1,0 +1,80 @@
+{
+  "scope": "Cocos Creator web-mobile, local fixture only",
+  "parent": "53a88b7b4d6c15adf99d8d08428e8df931d6c40a",
+  "build": "../city-art04-a16-20261222-run18/bundle.json",
+  "matrixSha256": "48ac5c01e37fe0b2cf8ceb3419406740614aadd1a695c796906d8ae09e31b4c5",
+  "metrics": [
+    {
+      "layout": "north",
+      "checks": 126,
+      "scrolled": [],
+      "screenshots": 12,
+      "receiptSha256": "79074397955c4d9b3009acaf4ed19235aab331b5223ec5df2b15cef4d99ee9ee"
+    },
+    {
+      "layout": "partial",
+      "checks": 126,
+      "scrolled": [],
+      "screenshots": 12,
+      "receiptSha256": "1dd7d3a6448fce53f06dadbdfc35f3f202fa6b20395d6ace61e3a9b593363585"
+    },
+    {
+      "layout": "overflow",
+      "checks": 128,
+      "scrolled": [
+        [
+          "short-360",
+          49.200000000000045,
+          49.20000000000002,
+          49.20000000000002
+        ]
+      ],
+      "screenshots": 13,
+      "receiptSha256": "439ebd8ea61d28c43ccd5d371418c929f9f9e9f7204e9805651284f0d256345b"
+    }
+  ],
+  "files": {
+    "north/city-queue-base-1440-900-header.png": "caff6655f0d02675487e3f0041e82a0e31d0ce382f4111391c6a73ef91eaa61d",
+    "north/city-queue-base-1440-900-open.png": "8437f5468e1933af88cec1b64dce4e5ef33ec15a349cdb9268bc165a4f661a77",
+    "north/city-queue-wechat-landscape-ratio-header.png": "d0406bd0a20134c8d413b2f6d120dba4d531fb57cc17c9f410950320a27956a2",
+    "north/city-queue-wechat-landscape-ratio-open.png": "8e26c38c959a02cc5732db8af8e4edd1f50ed1a957e238d053132b398a6b58a5",
+    "north/city-queue-design-640-header.png": "1afc363a4d29b210f5e59a13ed7e2e6c264eac47f0c66e76d275655f2ef9a816",
+    "north/city-queue-design-640-open.png": "a5adab26b1ca94146a78d16b8f7b8439eed10cca8b9ad13e8de393cea50fe2f6",
+    "north/city-queue-common-600-header.png": "9adb10319f35dfc4a4403bb27760ff0b0ee713409b9ddab90539c56c6bffec48",
+    "north/city-queue-common-600-open.png": "22690b6aeb99b29f0810b079ecc9b43970ecade5b404a65ae479b465dc5cf47d",
+    "north/city-queue-short-360-header.png": "2e42a2991d233a4d3ea3cc4730d9533a6bf90c65669e1aea8e0b722070508e95",
+    "north/city-queue-short-360-open.png": "e432feb04b003a2565b10530223e7fae051f18df55a46d910931c1b34a7eb0e6",
+    "north/city-queue-mid-540-header.png": "0d2a69a76fa71702df0d92cb0b03e55003351f531b9f370c9dcb2e7a7fa32928",
+    "north/city-queue-mid-540-open.png": "5f663f8610f5a470ef7b8e20ded84f13c11731bdcfcf91beaf24867e04560c1d",
+    "north/queue-fixture-audit.json.gz": "10cdc3c43af75efa0ac4aab84ff8430b5918a72a0fb4fab3258e048bc2275c51",
+    "partial/city-queue-base-1440-900-header.png": "ed802781200a4688e722fd53391a3da90bcbd1e7fe531680026d85998456cb64",
+    "partial/city-queue-base-1440-900-open.png": "59e460d0ab555dd4adf5e98c0c6cd697af808074adde4e88c32a41d10f0597b5",
+    "partial/city-queue-wechat-landscape-ratio-header.png": "ecae56ed0ba115fe972d256745a2c6a8bdc585b69fca54f9721572c32329e603",
+    "partial/city-queue-wechat-landscape-ratio-open.png": "5b60226e3a8c168a7e31c1b59e2b191f1c05300ab6062c74cb7a54a5a78f9e49",
+    "partial/city-queue-design-640-header.png": "5241085292cf159acaa8271e1ad07ba604ad1b4ddfbf80353727ab91b24a52a9",
+    "partial/city-queue-design-640-open.png": "6e58823d7d4cd5461c3bc08ed415379dee722a9db6633e694ac27a26234f8d70",
+    "partial/city-queue-common-600-header.png": "635cf2a66b1c58d5e88aa8991e893fcd36ab654e762825d474c9d7c6350d88f5",
+    "partial/city-queue-common-600-open.png": "b97ae4bb5b2e347e7e33128a2361cd095c4364aa69e7547a51063c466971b1cc",
+    "partial/city-queue-short-360-header.png": "dc4033c2c3c29bfcfe4f7b0f9cfa9effea45aba395793bd7ace547eaab24f444",
+    "partial/city-queue-short-360-open.png": "45dc040cbac97804afbefb119ae0e8700bf2a5d5bf1a658fcdd3f9468ab482c8",
+    "partial/city-queue-mid-540-header.png": "51b7e08306b23f8e2c05e3ea57c18c76cd5cd9ae0ddf9f1740661ad61a983f7c",
+    "partial/city-queue-mid-540-open.png": "0113924b47dee1073a9ed5f5cdaf2e64179979be36730547790fcb475b021944",
+    "partial/queue-fixture-audit.json.gz": "3313d13dc48a3c7b138b21ab8329f9b980a1219f6d9f9a7b31b1e0a33e6e1e07",
+    "overflow/city-queue-base-1440-900-header.png": "3a5f2d4f5536764a4ae73f38b3f3c3dfa868827fc40c69c6dbc0dfbe652a212d",
+    "overflow/city-queue-base-1440-900-open.png": "cda7074a251e2b1478cc4e225123eca0e0cbd9f1a66e374236244c7ba30469b7",
+    "overflow/city-queue-wechat-landscape-ratio-header.png": "3770cf66393f4f4b7ae03556aa475c83f428a83d10e0c5869ee34266d03f2829",
+    "overflow/city-queue-wechat-landscape-ratio-open.png": "cc9a40272862b02b86e4f471a15298a3aaad209bb8223f1da6bd5e6587d7ee20",
+    "overflow/city-queue-design-640-header.png": "def93aa213b098c1bf4f179fe8e9fc8ba57eec86de49bcbc8a57d9a7948511f7",
+    "overflow/city-queue-design-640-open.png": "7d17feb8159721f1630648e698453b6f5ee12b1a6552ef78b3d990c440d45e90",
+    "overflow/city-queue-common-600-header.png": "cbeb2a355ee89c526f5448e8fb60de80d88b8d3ab3b887b158f3d82e76cdf986",
+    "overflow/city-queue-common-600-open.png": "251fbb9e78214958ab3dcd2c9483f5326b08042f570df5773e8f1cec86231597",
+    "overflow/city-queue-short-360-header.png": "7d20fe98530d4278ef7320d25e5fc79ef5991194b3a1210d4ebcfb13f3e38398",
+    "overflow/city-queue-short-360-open.png": "63c017f236d46403ad059fea24718c16a6fe5138106195435fd219561a6af529",
+    "overflow/city-queue-short-360-bottom.png": "c8f43d7ac3dc501a68567712ed3e68f30cb5bdc151a14565df1d8c1269a7a9ea",
+    "overflow/city-queue-mid-540-header.png": "bdccd69254da84cb1816a88e6b795eddb0f6b9f951563b1e9a82d8cd05cbac85",
+    "overflow/city-queue-mid-540-open.png": "240f906b16762a54d734565e10fe2c130303f27a5a13cd317d8b0fe125a40dde",
+    "overflow/queue-fixture-audit.json.gz": "237270285f4f0d983f2cdf7835404e51e543ccc44cf693a2c18be7d771bc3aa1",
+    "screenshot-manifest.json": "21ab2ca5ffcfbf9c4c3555d348f406d034099f5cbef788c5d76bee6f808693c4",
+    "queue-fixture-adapter-2810.mjs": "a6c0b6bbea52615d7c81b42eb9859dbcd11d3f809d19435c1a0275d794997bfa"
+  }
+}

@@ -1,3 +1,8 @@
+[CURRENT #2811 CITY-ART-04 / 暂停态选择和缩放边缘]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2810 父提交 53a88b7b4d6c15adf99d8d08428e8df931d6c40a。2026-12-22 20:33:46 UTC inspect-thread-compaction 成功 3，连续失败 0，末次成功 2026-12-22T03:00:05.123Z。
+#2810 本地提交，未推。tmp/city-art04-a16-20261222-run19/acceptance.json 记录三份存档六档共 380 项，37 张图。360 高五行正文滚动 49.2 后刷新位置保持，背景遮罩有效，返回城内恢复点击。tmp/city-art04-a16-20261222-run18/acceptance.json 对四份 CRLF 原件另记校验值，files 使用 Git 的 LF。c179-check.log 1909+603。
+#2811 在 tools/lib/city-hud-edge-evidence.mjs 和 tools/verify-city-zoom-runtime.mjs 核对暂停行、恢复键、540 视口、取消请求总数和响应实例。仅本地 fixture 和离线验证，后端、DB、微信、CI、推送未验。
+
 [CURRENT #2810 CITY-ART-04 / 队列短屏与刷新]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205，#2809 父提交 f78fd8da93651be0c734b2584a7417f9065301a8。2026-12-22 20:25:23 UTC inspect-thread-compaction 成功 3，连续失败 0，末次成功 2026-12-22T03:00:05.123Z。
 #2809 本地提交，未推。tmp/city-art04-a16-20261222-run18/acceptance.json 核对 128 张图与两份压缩回执。复用 c166 的八份源码及六项产物，Creator 3.8.7 raw 36、wrapper 0、缺失 0。满城 12 组、镜头 228+242 项。c169、c171 保留遮挡和还原失败，c174-check.log 1909+603。
