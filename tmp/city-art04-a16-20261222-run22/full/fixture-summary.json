@@ -1,0 +1,136 @@
+{
+  "scope": "Offline Web fixture only. No live service, account provisioning, persistence, or native client.",
+  "root": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\build\\web-mobile",
+  "bundle": [
+    {
+      "Path": "index.html",
+      "Hash": "6AAF5A4EB7F3F2849E9247C102B8D1216618A8631CD9CBA023ECFE9DB75701CC"
+    },
+    {
+      "Path": "application.js",
+      "Hash": "359F85DD922E2568AA991AF95A5C356A0102042C8918252987BFBD37F2153EB2"
+    },
+    {
+      "Path": "assets/main/index.js",
+      "Hash": "8B39AEE83134F93975EF7FA17872846CAE6D0F4356E4132D2345AD10A86FEDAD"
+    },
+    {
+      "Path": "assets/main/config.json",
+      "Hash": "2056597CA3397EA841EAE37084BA5465DAC8587251B19C0EA2700AB477ADB85A"
+    },
+    {
+      "Path": "assets/resources/config.json",
+      "Hash": "10F583F83EE8B0FC962DC1F2FF463249AE9E4CF31DA7E397B042B8A6C741A202"
+    },
+    {
+      "Path": "assets/internal/config.json",
+      "Hash": "ED5FE4286AC7CCC8BC08188296502480F98CF956E74DC04780AFA9B58FC60385"
+    }
+  ],
+  "fixtureSha256": {
+    "north": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+    "south": "8bbffb93668003c675f0e25b57492cd5e6ee74301371b65a9274f990986ac4ae",
+    "mixed": "5e1ce807342632b85092ac1a1784bfac8e2f6ffe2e0201aadf684097e3560fad"
+  },
+  "tools": {
+    "adapter": "f3b5c438f7b74bad57ac1a0400638ad524d92c3e57ff8fe91810f5210ba14116",
+    "scene": "7d44dfe8a12a8b5b3f6de0d40cf9e621445813e158b68a79b754b7e9e8ebb80c",
+    "click": "2705f48382165067a34f18f7cf6b95b66fb6e99210b99f4763a8eef1864c7cf6",
+    "mask": "fc2282179a464179e2875a65c2e3226bfeb2cb5d54c187a59c6293a3456aed55",
+    "mock": "9f2807aacbfdef711532c7bed5a819ab911195944f22c1cb9f85df76b90cbb51",
+    "manifest": "903ff819c7240fd0c6cc91f9f33f715a4c2ecef76e9e8f80ee8a8b0898f51174"
+  },
+  "declarationsSha256": "9f7a993db9237208e9d3d4fbcff3fce673e444ce8bbe565208cf30972eeeeda1",
+  "heights": [
+    360,
+    540,
+    600
+  ],
+  "cases": [
+    {
+      "layout": "north",
+      "viewport": {
+        "width": 960,
+        "height": 360
+      },
+      "ok": true,
+      "reportSha256": "b1ae2e1db0a5e5e550b74275ac96fa15b0721c92ea115cd9b731cdc03bd61e5b"
+    },
+    {
+      "layout": "south",
+      "viewport": {
+        "width": 960,
+        "height": 360
+      },
+      "ok": true,
+      "reportSha256": "4873154b6d3ea5ddaaa284bc3b14569d59aad85f1058b633c2f69d566272f264"
+    },
+    {
+      "layout": "mixed",
+      "viewport": {
+        "width": 960,
+        "height": 360
+      },
+      "ok": true,
+      "reportSha256": "eb53f85ac53ece9f27a615e3270d11eb0e1d21acb9c8084591399879216ac582"
+    },
+    {
+      "layout": "north",
+      "viewport": {
+        "width": 960,
+        "height": 540
+      },
+      "ok": true,
+      "reportSha256": "8a2fea7a114dad3d9e67770cf0e6106912d4f2f8066fdc191fae203ed8313a60"
+    },
+    {
+      "layout": "south",
+      "viewport": {
+        "width": 960,
+        "height": 540
+      },
+      "ok": true,
+      "reportSha256": "2733f63b467b35945c741f9e3ac954b127fbae63a306da0106e5b05fda236f47"
+    },
+    {
+      "layout": "mixed",
+      "viewport": {
+        "width": 960,
+        "height": 540
+      },
+      "ok": true,
+      "reportSha256": "70e2f659e9d746c26785bc6a825f748c6861d50401c5709250b5d30e1ec3a820"
+    },
+    {
+      "layout": "north",
+      "viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "ok": true,
+      "reportSha256": "b912e3421dbc0c82354288f86930ae1892271b987fc1dd3a8cfe327561b6261c"
+    },
+    {
+      "layout": "south",
+      "viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "ok": true,
+      "reportSha256": "f94207a0910ac52637fdc5fc3fbac3217bdde2a28cdec11b0df430a27a4fa3f5"
+    },
+    {
+      "layout": "mixed",
+      "viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "ok": true,
+      "reportSha256": "25c1c45b9ec005ba75fe28b85c35ee7d00746482babbc6ec917d711fc2e3987c"
+    }
+  ],
+  "errors": [],
+  "browserClosed": true,
+  "browser": "153.0.8010.12",
+  "ok": true
+}

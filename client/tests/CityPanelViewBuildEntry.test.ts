@@ -2140,6 +2140,32 @@ for (const height of overviewHeights) for (const { layout, cells, targets } of [
     const caption = worldBounds(gate.nameplate)
     const labelX = (caption.left + caption.right) / 2
     assert.ok(labelX >= west!.right && labelX <= east!.left, '城墙牌应在两门楼之间')
+    // 西塔前的工坊与城门只有一行字的间距。用工坊 256 方图的实际导入裁框核对归属。
+    const workshop = building('攻城工坊')
+    for (const tile of [gate, workshop]) {
+      const scale = tile.labelAnchor.scale.x
+      const anchor = tile.labelAnchor.position
+      const width = tile.nameplate.getComponent(UITransform)!.width
+      assert.equal(anchors.coversReferenceRoad(anchor.x, anchor.y - 29 * scale,
+        60 * scale, 4 * scale, city.sceneLayout.scale), false, tile.nameLabel.string + ' 升级条压路')
+      assert.equal(anchors.coversReferenceRoad(anchor.x - (width / 2 + 5) * scale, anchor.y - 16 * scale,
+        6 * scale, 6 * scale, city.sceneLayout.scale), false, tile.nameLabel.string + ' 暂停点压路')
+    }
+    const icon = worldBounds(workshop.icon)
+    const side = icon.right - icon.left
+    const facade = { left: icon.left + side * 10 / 256, right: icon.right - side * 5 / 256,
+      top: icon.top - side * 38 / 256, bottom: icon.bottom + side * 33 / 256 }
+    const sign = worldBounds(workshop.nameplate)
+    const gateGap = Math.min(boxGap(caption, west!), boxGap(caption, east!))
+    assert.ok(gateGap < boxGap(caption, facade), '城墙牌比门楼更靠近工坊 ' + height)
+    assert.ok(boxGap(sign, facade) < Math.min(boxGap(sign, west!), boxGap(sign, east!)),
+      '工坊牌比本楼更靠近门楼 ' + height)
+    if (layout === '北侧') {
+      const pauseWidth = 8 * workshop.labelAnchor.scale.x * city.zoom
+      assert.ok(caption.left - pauseWidth >= west!.right, '城墙暂停点压住西塔')
+      assert.ok(sign.left - pauseWidth >= facade.right, '工坊暂停点压住楼体')
+      assert.ok(sign.bottom < facade.top && sign.top > facade.bottom, '门前工坊牌应与自家楼体并排')
+    }
     // 装饰墙的屋脊比旗塔高半个设计单位，真实牌面距最高处至少 2px。
     assert.ok(caption.top >= east!.bottom - 3 && caption.bottom <= west!.top + 3, '城墙牌应紧邻门楼')
     for (const tower of [west!, east!]) {
@@ -2522,24 +2548,37 @@ for (const { layout, cells, covered } of [
   assert.equal(city.selectedTitle.string, covered + ' Lv1')
 })
 
-for (const height of [540, 600]) test('#2808 详情展开但镜头没有上移时，详情栏下的城墙铭牌不接收点击 ' + height, () => {
+for (const height of [540, 600]) test('#2808 详情展开但镜头没有上移时，收起栏下热区并保留上方门牌 ' + height, () => {
   const city = southCamera(height)
   const hospital = city.gridTiles.find(tile => tile.nameLabel.string === '医院')!
   const gate = city.gridTiles.find(tile => tile.nameLabel.string === '城墙')!
+  const farm = city.gridTiles.find(tile => tile.nameLabel.string === '农田')!
   const overview = city.stage.position.y
   const caption = worldBounds(gate.labelAnchor)
-  assert.ok(gate.labelAnchor.activeInHierarchy && overlaps(caption, worldBounds(city.selectionBar)))
+  const bar = worldBounds(city.selectionBar)
+  // 门牌挪到西塔后，540 高仍压在栏边，600 高有完整空隙。农田在两档都位于栏下。
+  assert.ok(farm.labelAnchor.activeInHierarchy && overlaps(worldBounds(farm.labelAnchor), bar))
+  assert.ok(gate.labelAnchor.activeInHierarchy)
+  assert.equal(overlaps(caption, bar), height === 540)
   hospital.labelAnchor.emit('touch-start')
   assert.equal(city.stage.position.y, overview)
   assert.equal(city.selectedId, 'fixture_hospital')
-  assert.equal(gate.labelAnchor.activeInHierarchy, false, '详情栏下的门牌仍可响应')
+  const checkDetails = () => {
+    checkHiddenCaption(city, '农田')
+    if (height === 540) {
+      assert.equal(gate.labelAnchor.activeInHierarchy, false, '详情栏下的门牌仍可响应')
+    } else {
+      checkCameraCaption(city, '城墙')
+    }
+  }
+  checkDetails()
   city.render()
-  assert.equal(gate.labelAnchor.activeInHierarchy, false)
+  checkDetails()
   const touch = { target: city.stage, getAllTouches: () => [], getUILocation: () => ({ x: -320, y: -10 }) }
   city.stage.emit('touch-start', touch)
   city.stage.emit('touch-end', touch)
   assert.equal(city.selectedId, null)
-  assert.ok(gate.labelAnchor.activeInHierarchy)
+  assert.ok(farm.labelAnchor.activeInHierarchy && gate.labelAnchor.activeInHierarchy)
   assert.deepEqual(worldBounds(gate.labelAnchor), caption)
 })
 
@@ -3373,7 +3412,7 @@ test('铭牌偏移在拖缩刷新与新增建筑后保持确定，暂停点和�
   const city = setupPainter(443.6018957345971)
   city.resp = fifteenBuildings(); city.panel = buildCityPanel(city.resp, 0, 1000)
   city.panel = { ...city.panel, rows: city.panel.rows.map(row => ({ ...row,
-    paused: row.configId === 'wall', upgrading: row.configId === 'stable', progressText: '50%',
+    paused: row.configId === 'wall', upgrading: row.configId === 'siege_workshop', progressText: '50%',
   })) }
   city.viewAdjusted = false; city.render()
   const positions = (): number[][] => city.gridTiles.map(tile => [tile.labelAnchor.position.x, tile.labelAnchor.position.y])
@@ -3383,14 +3422,15 @@ test('铭牌偏移在拖缩刷新与新增建筑后保持确定，暂停点和�
   assert.deepEqual(positions(), initial, 'Refresh must use stable stage-local offsets independently of the user camera')
   assert.equal(city.zoom, 2.4); assert.equal(city.focusX, 35); assert.equal(city.focusY, -25)
   const wall = city.gridTiles.find(tile => tile.nameLabel.string === '城墙')!
-  const stable = city.gridTiles.find(tile => tile.nameLabel.string === '马厩')!
+  const workshop = city.gridTiles.find(tile => tile.nameLabel.string === '攻城工坊')!
   const left = -wall.nameplate.getComponent(UITransform)!.width / 2
-  const progressWidth = stable.nameplate.getComponent(UITransform)!.width - 8
   assert.ok(wall.nameplateGraphics.calls.some(call => call.name === 'circle'
     && call.args.join(',') === [left - 5, 0, 3].join(',')), '暂停点应在牌左缘外 5px')
-  assert.ok(stable.nameplateGraphics.calls.some(call => call.name === 'rect'
-    && call.args.join(',') === [-progressWidth / 2, -15, progressWidth / 2, 2].join(',')), '50% 进度应止于牌中线')
-  assert.ok([wall, stable].every(tile => tile.graphics.calls.every(call => call.name !== 'rect' && call.name !== 'circle')),
+  const bars = workshop.nameplateGraphics.calls.filter(call => call.name === 'rect')
+  assert.ok(bars.some(call => call.args.join(',') === '-30,-15,60,4'), '四字楼名的底槽也只取 60 宽，给支路留空')
+  assert.ok(bars.some(call => call.args.join(',') === '-30,-15,30,4'),
+    '50% 进度应止于牌中线，并在 0.6 倍总览下保留两像素高度')
+  assert.ok([wall, workshop].every(tile => tile.graphics.calls.every(call => call.name !== 'rect' && call.name !== 'circle')),
     'Status paint must move with the caption instead of staying at the building foot')
   const full = city.panel
   city.panel = { ...full, rows: full.rows.filter(row => row.configId !== 'wall') }; city.render()

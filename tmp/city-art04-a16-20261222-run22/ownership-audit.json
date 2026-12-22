@@ -1,0 +1,1581 @@
+{
+  "mode": "measured-initial-snapshots",
+  "root": "D:\\tmp\\ironoath-layout-01a28c8e\\c186-full",
+  "snapshotName": "city-occlusion-initial-snapshot.json",
+  "exitCode": 0,
+  "units": "CSS px, top left. boxGap = maximum signed axis separation. Diamond and plaza are ratios.",
+  "coverage": "Initial view only. Fixed A16 roads and wall geometry. Sprite frame bounds, no alpha masks or click tests.",
+  "thresholds": {
+    "gate": 2,
+    "guardHudAndLabels": 4,
+    "roadClearanceIncludedMapPx": 1,
+    "roadSegments": 43
+  },
+  "measured": {
+    "expected": 9,
+    "checked": 9,
+    "passed": 9,
+    "failed": 0,
+    "failures": [],
+    "inputErrors": []
+  },
+  "cases": [
+    {
+      "name": "360-north",
+      "sha256": "48ef609f70500ab8f2baf4651e295c6dc53c200181c29c8c6e697644b83e0ae1",
+      "hudSource": "run16-camera-baseline",
+      "footprintSource": "fixed-grid-with-measured-centres",
+      "measures": [
+        {
+          "key": "wall",
+          "errors": [],
+          "plate": {
+            "x": 350.618,
+            "y": 240.634,
+            "w": 38.5,
+            "h": 11,
+            "right": 389.118,
+            "bottom": 251.634,
+            "cx": 369.868,
+            "cy": 246.134
+          },
+          "guard": {
+            "x": 346.618,
+            "y": 239.384,
+            "w": 42.5,
+            "h": 14.25,
+            "right": 389.118,
+            "bottom": 253.634,
+            "cx": 367.868,
+            "cy": 246.509
+          },
+          "towerGap": 4.25,
+          "shopGap": 7.9021462,
+          "ownershipMargin": 3.6521462,
+          "otherBody": {
+            "key": "siege_workshop",
+            "value": 7.9021462
+          },
+          "pauseGap": 0.25,
+          "gateGap": {
+            "key": "west",
+            "value": 4.25
+          },
+          "diamond": {
+            "key": "siege_workshop",
+            "value": 1.1594058
+          },
+          "guardVsPlate": {
+            "key": "siege_workshop",
+            "value": 7.41
+          },
+          "guardVsHud": {
+            "key": "NavBar",
+            "value": 46.366
+          },
+          "road": {
+            "road": {
+              "x0": 696,
+              "y0": 702,
+              "x": 542,
+              "y": 770,
+              "radius": 33
+            },
+            "marginPx": 2.100284,
+            "plazaRatio": 5.0126504
+          },
+          "diagnostic": {
+            "guardVsRoad": {
+              "road": {
+                "x0": 696,
+                "y0": 702,
+                "x": 542,
+                "y": 770,
+                "radius": 33
+              },
+              "marginPx": 0.2707065,
+              "plazaRatio": 4.9809653
+            },
+            "guardVsGate": {
+              "key": "west",
+              "value": 0.25
+            },
+            "guardVsBase": {
+              "key": "siege_workshop",
+              "value": 0.8878968
+            },
+            "euclideanToTowers": 4.25,
+            "euclideanToWorkshop": 7.9021462
+          }
+        },
+        {
+          "key": "siege_workshop",
+          "errors": [],
+          "plate": {
+            "x": 374.3404288,
+            "y": 218.974,
+            "w": 56.5,
+            "h": 11,
+            "right": 430.8404288,
+            "bottom": 229.974,
+            "cx": 402.5904288,
+            "cy": 224.474
+          },
+          "guard": {
+            "x": 370.3404288,
+            "y": 217.724,
+            "w": 60.5,
+            "h": 14.25,
+            "right": 430.8404288,
+            "bottom": 231.974,
+            "cx": 400.5904288,
+            "cy": 224.849
+          },
+          "towerGap": 27.9724288,
+          "shopGap": 4.846423,
+          "ownershipMargin": 23.1260058,
+          "otherBody": {
+            "key": "academy",
+            "value": 17.2929062
+          },
+          "pauseGap": 0.846423,
+          "gateGap": {
+            "key": "west",
+            "value": 27.9724288
+          },
+          "diamond": {
+            "key": "academy",
+            "value": 3.5478405
+          },
+          "guardVsPlate": {
+            "key": "academy",
+            "value": 4.2615712
+          },
+          "guardVsHud": {
+            "key": "NavBar",
+            "value": 68.026
+          },
+          "road": {
+            "road": {
+              "x0": 639,
+              "y0": 632,
+              "x": 747,
+              "y": 667,
+              "radius": 8
+            },
+            "marginPx": 2.9248972,
+            "plazaRatio": 2.9488354
+          },
+          "diagnostic": {
+            "guardVsRoad": {
+              "road": {
+                "x0": 639,
+                "y0": 632,
+                "x": 747,
+                "y": 667,
+                "radius": 8
+              },
+              "marginPx": 1.7357814,
+              "plazaRatio": 2.9428314
+            },
+            "guardVsGate": {
+              "key": "west",
+              "value": 23.9724288
+            },
+            "guardVsBase": {
+              "key": "academy",
+              "value": 3.3928306
+            },
+            "euclideanToTowers": 33.7086469,
+            "euclideanToWorkshop": 4.846423
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "360-mixed",
+      "sha256": "4ae3eb96456b3ba06be3ba234ee61eb6f26dfd822ca8feef692e94efac8a25a2",
+      "hudSource": "run16-camera-baseline",
+      "footprintSource": "fixed-grid-with-measured-centres",
+      "measures": [
+        {
+          "key": "wall",
+          "errors": [],
+          "plate": {
+            "x": 350.618,
+            "y": 240.634,
+            "w": 38.5,
+            "h": 11,
+            "right": 389.118,
+            "bottom": 251.634,
+            "cx": 369.868,
+            "cy": 246.134
+          },
+          "guard": {
+            "x": 346.618,
+            "y": 239.384,
+            "w": 42.5,
+            "h": 14.25,
+            "right": 389.118,
+            "bottom": 253.634,
+            "cx": 367.868,
+            "cy": 246.509
+          },
+          "towerGap": 4.25,
+          "shopGap": 80.499782,
+          "ownershipMargin": 76.249782,
+          "otherBody": {
+            "key": "warehouse",
+            "value": 11.817875
+          },
+          "pauseGap": null,
+          "gateGap": {
+            "key": "west",
+            "value": 4.25
+          },
+          "diamond": {
+            "key": "warehouse",
+            "value": 3.6759719
+          },
+          "guardVsPlate": {
+            "key": "warehouse",
+            "value": 13.256
+          },
+          "guardVsHud": {
+            "key": "NavBar",
+            "value": 46.366
+          },
+          "road": {
+            "road": {
+              "x0": 696,
+              "y0": 702,
+              "x": 542,
+              "y": 770,
+              "radius": 33
+            },
+            "marginPx": 2.100284,
+            "plazaRatio": 5.0126504
+          },
+          "diagnostic": {
+            "guardVsRoad": {
+              "road": {
+                "x0": 696,
+                "y0": 702,
+                "x": 542,
+                "y": 770,
+                "radius": 33
+              },
+              "marginPx": 0.2707065,
+              "plazaRatio": 4.9809653
+            },
+            "guardVsGate": {
+              "key": "west",
+              "value": 0.25
+            },
+            "guardVsBase": {
+              "key": "warehouse",
+              "value": 3.2637603
+            },
+            "euclideanToTowers": 4.25,
+            "euclideanToWorkshop": 87.113826
+          }
+        },
+        {
+          "key": "siege_workshop",
+          "errors": [],
+          "plate": {
+            "x": 223.078,
+            "y": 209.38,
+            "w": 56.5,
+            "h": 11,
+            "right": 279.578,
+            "bottom": 220.38,
+            "cx": 251.328,
+            "cy": 214.88
+          },
+          "guard": {
+            "x": 219.078,
+            "y": 208.13,
+            "w": 60.5,
+            "h": 14.25,
+            "right": 279.578,
+            "bottom": 222.38,
+            "cx": 249.328,
+            "cy": 215.255
+          },
+          "towerGap": 53.72632,
+          "shopGap": 2.041702,
+          "ownershipMargin": 51.684618,
+          "otherBody": {
+            "key": "warehouse",
+            "value": 12.980875
+          },
+          "pauseGap": null,
+          "gateGap": {
+            "key": "westWing",
+            "value": 28.116
+          },
+          "diamond": {
+            "key": "warehouse",
+            "value": 3.4035861
+          },
+          "guardVsPlate": {
+            "key": "warehouse",
+            "value": 11.284
+          },
+          "guardVsHud": {
+            "key": "TechOpenButton",
+            "value": 75.078
+          },
+          "road": {
+            "road": {
+              "x0": 103,
+              "y0": 535,
+              "x": 254,
+              "y": 511,
+              "radius": 8
+            },
+            "marginPx": 29.755,
+            "plazaRatio": 9.2415417
+          },
+          "diagnostic": {
+            "guardVsRoad": {
+              "road": {
+                "x0": 103,
+                "y0": 535,
+                "x": 254,
+                "y": 511,
+                "radius": 8
+              },
+              "marginPx": 28.505,
+              "plazaRatio": 9.2415417
+            },
+            "guardVsGate": {
+              "key": "westWing",
+              "value": 26.116
+            },
+            "guardVsBase": {
+              "key": "warehouse",
+              "value": 3.1555703
+            },
+            "euclideanToTowers": 60.7725652,
+            "euclideanToWorkshop": 2.041702
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "360-south",
+      "sha256": "2b01625097d430f27335b963163c3294345d86569ef9e0f9df5d91835cf186a7",
+      "hudSource": "run16-camera-baseline",
+      "footprintSource": "fixed-grid-with-measured-centres",
+      "measures": [
+        {
+          "key": "wall",
+          "errors": [],
+          "plate": {
+            "x": 350.618,
+            "y": 240.634,
+            "w": 38.5,
+            "h": 11,
+            "right": 389.118,
+            "bottom": 251.634,
+            "cx": 369.868,
+            "cy": 246.134
+          },
+          "guard": {
+            "x": 346.618,
+            "y": 239.384,
+            "w": 42.5,
+            "h": 14.25,
+            "right": 389.118,
+            "bottom": 253.634,
+            "cx": 367.868,
+            "cy": 246.509
+          },
+          "towerGap": 4.25,
+          "shopGap": 52.22173,
+          "ownershipMargin": 47.97173,
+          "otherBody": {
+            "key": "warehouse",
+            "value": 26.3629984
+          },
+          "pauseGap": null,
+          "gateGap": {
+            "key": "west",
+            "value": 4.25
+          },
+          "diamond": {
+            "key": "warehouse",
+            "value": 6.1992808
+          },
+          "guardVsPlate": {
+            "key": "warehouse",
+            "value": 23.048
+          },
+          "guardVsHud": {
+            "key": "NavBar",
+            "value": 46.366
+          },
+          "road": {
+            "road": {
+              "x0": 696,
+              "y0": 702,
+              "x": 542,
+              "y": 770,
+              "radius": 33
+            },
+            "marginPx": 2.100284,
+            "plazaRatio": 5.0126504
+          },
+          "diagnostic": {
+            "guardVsRoad": {
+              "road": {
+                "x0": 696,
+                "y0": 702,
+                "x": 542,
+                "y": 770,
+                "radius": 33
+              },
+              "marginPx": 0.2707065,
+              "plazaRatio": 4.9809653
+            },
+            "guardVsGate": {
+              "key": "west",
+              "value": 0.25
+            },
+            "guardVsBase": {
+              "key": "warehouse",
+              "value": 5.796255
+            },
+            "euclideanToTowers": 4.25,
+            "euclideanToWorkshop": 52.22173
+          }
+        },
+        {
+          "key": "siege_workshop",
+          "errors": [],
+          "plate": {
+            "x": 365.398,
+            "y": 187.972,
+            "w": 56.5,
+            "h": 11,
+            "right": 421.898,
+            "bottom": 198.972,
+            "cx": 393.648,
+            "cy": 193.472
+          },
+          "guard": {
+            "x": 361.398,
+            "y": 186.722,
+            "w": 60.5,
+            "h": 14.25,
+            "right": 421.898,
+            "bottom": 200.972,
+            "cx": 391.648,
+            "cy": 193.847
+          },
+          "towerGap": 49.812,
+          "shopGap": -0.44027,
+          "ownershipMargin": 50.25227,
+          "otherBody": {
+            "key": "stable",
+            "value": 3.1970008
+          },
+          "pauseGap": null,
+          "gateGap": {
+            "key": "westWall",
+            "value": 49.524
+          },
+          "diamond": {
+            "key": "stable",
+            "value": 1.6612958
+          },
+          "guardVsPlate": {
+            "key": "stable",
+            "value": 4.036
+          },
+          "guardVsHud": {
+            "key": "NavBar",
+            "value": 99.028
+          },
+          "road": {
+            "road": {
+              "x0": 401,
+              "y0": 585,
+              "x": 525,
+              "y": 623,
+              "radius": 8
+            },
+            "marginPx": 0.3066511,
+            "plazaRatio": 3.5223326
+          },
+          "diagnostic": {
+            "guardVsRoad": {
+              "road": {
+                "x0": 401,
+                "y0": 585,
+                "x": 525,
+                "y": 623,
+                "radius": 8
+              },
+              "marginPx": -2.7775806,
+              "plazaRatio": 3.4758591
+            },
+            "guardVsGate": {
+              "key": "westWall",
+              "value": 47.524
+            },
+            "guardVsBase": {
+              "key": "stable",
+              "value": 1.5062859
+            },
+            "euclideanToTowers": 53.323318,
+            "euclideanToWorkshop": 0
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "540-north",
+      "sha256": "fae395eb97925d88147bca78221f70b3735eb28acffaf67916404f1305d65fbf",
+      "hudSource": "run16-camera-baseline",
+      "footprintSource": "fixed-grid-with-measured-centres",
+      "measures": [
+        {
+          "key": "wall",
+          "errors": [],
+          "plate": {
+            "x": 274.9993333,
+            "y": 373.5496667,
+            "w": 53.8333333,
+            "h": 17.4166667,
+            "right": 328.8326667,
+            "bottom": 390.9663333,
+            "cx": 301.916,
+            "cy": 382.258
+          },
+          "guard": {
+            "x": 268.666,
+            "y": 371.5705,
+            "w": 60.1666667,
+            "h": 22.5625,
+            "right": 328.8326667,
+            "bottom": 394.133,
+            "cx": 298.7493333,
+            "cy": 382.85175
+          },
+          "towerGap": 6.5833333,
+          "shopGap": 14.0575648,
+          "ownershipMargin": 7.4742315,
+          "otherBody": {
+            "key": "siege_workshop",
+            "value": 14.0575648
+          },
+          "pauseGap": 0.25,
+          "gateGap": {
+            "key": "west",
+            "value": 6.5833333
+          },
+          "diamond": {
+            "key": "siege_workshop",
+            "value": 1.2749627
+          },
+          "guardVsPlate": {
+            "key": "siege_workshop",
+            "value": 11.9658333
+          },
+          "guardVsHud": {
+            "key": "NavBar",
+            "value": 85.867
+          },
+          "road": {
+            "road": {
+              "x0": 696,
+              "y0": 702,
+              "x": 542,
+              "y": 770,
+              "radius": 33
+            },
+            "marginPx": 4.8482659,
+            "plazaRatio": 5.2164932
+          },
+          "diagnostic": {
+            "guardVsRoad": {
+              "road": {
+                "x0": 696,
+                "y0": 702,
+                "x": 542,
+                "y": 770,
+                "radius": 33
+              },
+              "marginPx": 1.951435,
+              "plazaRatio": 5.1848311
+            },
+            "guardVsGate": {
+              "key": "west",
+              "value": 0.25
+            },
+            "guardVsBase": {
+              "key": "siege_workshop",
+              "value": 1.0089677
+            },
+            "euclideanToTowers": 6.5833333,
+            "euclideanToWorkshop": 14.0575648
+          }
+        },
+        {
+          "key": "siege_workshop",
+          "errors": [],
+          "plate": {
+            "x": 312.7056789,
+            "y": 339.0213333,
+            "w": 76,
+            "h": 17.4166667,
+            "right": 388.7056789,
+            "bottom": 356.438,
+            "cx": 350.7056789,
+            "cy": 347.7296667
+          },
+          "guard": {
+            "x": 306.3723456,
+            "y": 337.0421667,
+            "w": 82.3333333,
+            "h": 22.5625,
+            "right": 388.7056789,
+            "bottom": 359.6046667,
+            "cx": 347.5390123,
+            "cy": 348.3234167
+          },
+          "towerGap": 44.2896789,
+          "shopGap": 7.6735031,
+          "ownershipMargin": 36.6161759,
+          "otherBody": {
+            "key": "academy",
+            "value": 28.6929349
+          },
+          "pauseGap": 1.3401697,
+          "gateGap": {
+            "key": "west",
+            "value": 44.2896789
+          },
+          "diamond": {
+            "key": "academy",
+            "value": 4.1776703
+          },
+          "guardVsPlate": {
+            "key": "wall",
+            "value": 11.9658333
+          },
+          "guardVsHud": {
+            "key": "NavBar",
+            "value": 120.3953333
+          },
+          "road": {
+            "road": {
+              "x0": 525,
+              "y0": 623,
+              "x": 639,
+              "y": 632,
+              "radius": 8
+            },
+            "marginPx": 7.1448937,
+            "plazaRatio": 3.306845
+          },
+          "diagnostic": {
+            "guardVsRoad": {
+              "road": {
+                "x0": 525,
+                "y0": 623,
+                "x": 639,
+                "y": 632,
+                "radius": 8
+              },
+              "marginPx": 5.1718662,
+              "plazaRatio": 3.2998614
+            },
+            "guardVsGate": {
+              "key": "west",
+              "value": 37.9563456
+            },
+            "guardVsBase": {
+              "key": "academy",
+              "value": 4.0226603
+            },
+            "euclideanToTowers": 52.6508932,
+            "euclideanToWorkshop": 7.6735031
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "540-mixed",
+      "sha256": "1a3a0f159db3a55a21b0a0035b164bc083a93c9a626f010cbe31aa460125c880",
+      "hudSource": "run16-camera-baseline",
+      "footprintSource": "fixed-grid-with-measured-centres",
+      "measures": [
+        {
+          "key": "wall",
+          "errors": [],
+          "plate": {
+            "x": 274.9993333,
+            "y": 373.5496667,
+            "w": 53.8333333,
+            "h": 17.4166667,
+            "right": 328.8326667,
+            "bottom": 390.9663333,
+            "cx": 301.916,
+            "cy": 382.258
+          },
+          "guard": {
+            "x": 268.666,
+            "y": 371.5705,
+            "w": 60.1666667,
+            "h": 22.5625,
+            "right": 328.8326667,
+            "bottom": 394.133,
+            "cx": 298.7493333,
+            "cy": 382.85175
+          },
+          "towerGap": 6.5833333,
+          "shopGap": 127.3121548,
+          "ownershipMargin": 120.7288215,
+          "otherBody": {
+            "key": "warehouse",
+            "value": 18.5658021
+          },
+          "pauseGap": null,
+          "gateGap": {
+            "key": "west",
+            "value": 6.5833333
+          },
+          "diamond": {
+            "key": "warehouse",
+            "value": 3.7911204
+          },
+          "guardVsPlate": {
+            "key": "warehouse",
+            "value": 24.4053333
+          },
+          "guardVsHud": {
+            "key": "NavBar",
+            "value": 85.867
+          },
+          "road": {
+            "road": {
+              "x0": 696,
+              "y0": 702,
+              "x": 542,
+              "y": 770,
+              "radius": 33
+            },
+            "marginPx": 4.8482659,
+            "plazaRatio": 5.2164932
+          },
+          "diagnostic": {
+            "guardVsRoad": {
+              "road": {
+                "x0": 696,
+                "y0": 702,
+                "x": 542,
+                "y": 770,
+                "radius": 33
+              },
+              "marginPx": 1.951435,
+              "plazaRatio": 5.1848311
+            },
+            "guardVsGate": {
+              "key": "west",
+              "value": 0.25
+            },
+            "guardVsBase": {
+              "key": "warehouse",
+              "value": 3.3789088
+            },
+            "euclideanToTowers": 6.5833333,
+            "euclideanToWorkshop": 138.3942539
+          }
+        },
+        {
+          "key": "siege_workshop",
+          "errors": [],
+          "plate": {
+            "x": 79.936,
+            "y": 322.5183333,
+            "w": 76,
+            "h": 17.4166667,
+            "right": 155.936,
+            "bottom": 339.935,
+            "cx": 117.936,
+            "cy": 331.2266667
+          },
+          "guard": {
+            "x": 73.6026667,
+            "y": 320.5391667,
+            "w": 82.3333333,
+            "h": 22.5625,
+            "right": 155.936,
+            "bottom": 343.1016667,
+            "cx": 114.7693333,
+            "cy": 331.8204167
+          },
+          "towerGap": 91.79584,
+          "shopGap": 3.2326948,
+          "ownershipMargin": 88.5631452,
+          "otherBody": {
+            "key": "warehouse",
+            "value": 27.2822187
+          },
+          "pauseGap": null,
+          "gateGap": {
+            "key": "westWing",
+            "value": 44.517
+          },
+          "diamond": {
+            "key": "warehouse",
+            "value": 3.6768629
+          },
+          "guardVsPlate": {
+            "key": "warehouse",
+            "value": 28.158
+          },
+          "guardVsHud": {
+            "key": "TechOpenButton",
+            "value": 10.8983333
+          },
+          "road": {
+            "road": {
+              "x0": 103,
+              "y0": 535,
+              "x": 254,
+              "y": 511,
+              "radius": 8
+            },
+            "marginPx": 47.1120833,
+            "plazaRatio": 9.418625
+          },
+          "diagnostic": {
+            "guardVsRoad": {
+              "road": {
+                "x0": 103,
+                "y0": 535,
+                "x": 254,
+                "y": 511,
+                "radius": 8
+              },
+              "marginPx": 45.1329167,
+              "plazaRatio": 9.418625
+            },
+            "guardVsGate": {
+              "key": "westWing",
+              "value": 41.3503333
+            },
+            "guardVsBase": {
+              "key": "warehouse",
+              "value": 3.428847
+            },
+            "euclideanToTowers": 102.22058,
+            "euclideanToWorkshop": 3.2326948
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "540-south",
+      "sha256": "72d90fecabf786a106e4cbc1db14b8d1ae336e587f6c4327ff99d5385e99b0ff",
+      "hudSource": "run16-camera-baseline",
+      "footprintSource": "fixed-grid-with-measured-centres",
+      "measures": [
+        {
+          "key": "wall",
+          "errors": [],
+          "plate": {
+            "x": 274.9993333,
+            "y": 373.5496667,
+            "w": 53.8333333,
+            "h": 17.4166667,
+            "right": 328.8326667,
+            "bottom": 390.9663333,
+            "cx": 301.916,
+            "cy": 382.258
+          },
+          "guard": {
+            "x": 268.666,
+            "y": 371.5705,
+            "w": 60.1666667,
+            "h": 22.5625,
+            "right": 328.8326667,
+            "bottom": 394.133,
+            "cx": 298.7493333,
+            "cy": 382.85175
+          },
+          "towerGap": 6.5833333,
+          "shopGap": 84.2302392,
+          "ownershipMargin": 77.6469058,
+          "otherBody": {
+            "key": "warehouse",
+            "value": 43.2872475
+          },
+          "pauseGap": null,
+          "gateGap": {
+            "key": "west",
+            "value": 6.5833333
+          },
+          "diamond": {
+            "key": "warehouse",
+            "value": 6.3146408
+          },
+          "guardVsPlate": {
+            "key": "warehouse",
+            "value": 39.9093333
+          },
+          "guardVsHud": {
+            "key": "NavBar",
+            "value": 85.867
+          },
+          "road": {
+            "road": {
+              "x0": 696,
+              "y0": 702,
+              "x": 542,
+              "y": 770,
+              "radius": 33
+            },
+            "marginPx": 4.8482659,
+            "plazaRatio": 5.2164932
+          },
+          "diagnostic": {
+            "guardVsRoad": {
+              "road": {
+                "x0": 696,
+                "y0": 702,
+                "x": 542,
+                "y": 770,
+                "radius": 33
+              },
+              "marginPx": 1.951435,
+              "plazaRatio": 5.1848311
+            },
+            "guardVsGate": {
+              "key": "west",
+              "value": 0.25
+            },
+            "guardVsBase": {
+              "key": "warehouse",
+              "value": 5.911615
+            },
+            "euclideanToTowers": 6.5833333,
+            "euclideanToWorkshop": 84.2302392
+          }
+        },
+        {
+          "key": "siege_workshop",
+          "errors": [],
+          "plate": {
+            "x": 303.376,
+            "y": 288.6223333,
+            "w": 76,
+            "h": 17.4166667,
+            "right": 379.376,
+            "bottom": 306.039,
+            "cx": 341.376,
+            "cy": 297.3306667
+          },
+          "guard": {
+            "x": 297.0426667,
+            "y": 286.6431667,
+            "w": 82.3333333,
+            "h": 22.5625,
+            "right": 379.376,
+            "bottom": 309.2056667,
+            "cx": 338.2093333,
+            "cy": 297.9244167
+          },
+          "towerGap": 78.869,
+          "shopGap": -0.6970942,
+          "ownershipMargin": 79.5660942,
+          "otherBody": {
+            "key": "stable",
+            "value": 11.230102
+          },
+          "pauseGap": null,
+          "gateGap": {
+            "key": "westWall",
+            "value": 78.413
+          },
+          "diamond": {
+            "key": "stable",
+            "value": 1.987565
+          },
+          "guardVsPlate": {
+            "key": "stable",
+            "value": 7.182
+          },
+          "guardVsHud": {
+            "key": "NavBar",
+            "value": 170.7943333
+          },
+          "road": {
+            "road": {
+              "x0": 401,
+              "y0": 585,
+              "x": 525,
+              "y": 623,
+              "radius": 8
+            },
+            "marginPx": 1.9004864,
+            "plazaRatio": 3.7366276
+          },
+          "diagnostic": {
+            "guardVsRoad": {
+              "road": {
+                "x0": 401,
+                "y0": 585,
+                "x": 525,
+                "y": 623,
+                "radius": 8
+              },
+              "marginPx": -2.9828805,
+              "plazaRatio": 3.6928519
+            },
+            "guardVsGate": {
+              "key": "westWall",
+              "value": 75.2463333
+            },
+            "guardVsBase": {
+              "key": "stable",
+              "value": 1.8325551
+            },
+            "euclideanToTowers": 86.2700456,
+            "euclideanToWorkshop": 0
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "600-north",
+      "sha256": "3446e477a77798d5e4fb97aea170246b803d5980b28e1e4467252c751a8e7b84",
+      "hudSource": "run16-camera-baseline",
+      "footprintSource": "fixed-grid-with-measured-centres",
+      "measures": [
+        {
+          "key": "wall",
+          "errors": [],
+          "plate": {
+            "x": 274.9993333,
+            "y": 416.5496667,
+            "w": 53.8333333,
+            "h": 17.4166667,
+            "right": 328.8326667,
+            "bottom": 433.9663333,
+            "cx": 301.916,
+            "cy": 425.258
+          },
+          "guard": {
+            "x": 268.666,
+            "y": 414.5705,
+            "w": 60.1666667,
+            "h": 22.5625,
+            "right": 328.8326667,
+            "bottom": 437.133,
+            "cx": 298.7493333,
+            "cy": 425.85175
+          },
+          "towerGap": 6.5833333,
+          "shopGap": 14.0575648,
+          "ownershipMargin": 7.4742315,
+          "otherBody": {
+            "key": "siege_workshop",
+            "value": 14.0575648
+          },
+          "pauseGap": 0.25,
+          "gateGap": {
+            "key": "west",
+            "value": 6.5833333
+          },
+          "diamond": {
+            "key": "siege_workshop",
+            "value": 1.2749627
+          },
+          "guardVsPlate": {
+            "key": "siege_workshop",
+            "value": 11.9658333
+          },
+          "guardVsHud": {
+            "key": "NavBar",
+            "value": 102.867
+          },
+          "road": {
+            "road": {
+              "x0": 696,
+              "y0": 702,
+              "x": 542,
+              "y": 770,
+              "radius": 33
+            },
+            "marginPx": 4.8482659,
+            "plazaRatio": 5.2164932
+          },
+          "diagnostic": {
+            "guardVsRoad": {
+              "road": {
+                "x0": 696,
+                "y0": 702,
+                "x": 542,
+                "y": 770,
+                "radius": 33
+              },
+              "marginPx": 1.951435,
+              "plazaRatio": 5.1848311
+            },
+            "guardVsGate": {
+              "key": "west",
+              "value": 0.25
+            },
+            "guardVsBase": {
+              "key": "siege_workshop",
+              "value": 1.0089677
+            },
+            "euclideanToTowers": 6.5833333,
+            "euclideanToWorkshop": 14.0575648
+          }
+        },
+        {
+          "key": "siege_workshop",
+          "errors": [],
+          "plate": {
+            "x": 312.7056789,
+            "y": 382.0213333,
+            "w": 76,
+            "h": 17.4166667,
+            "right": 388.7056789,
+            "bottom": 399.438,
+            "cx": 350.7056789,
+            "cy": 390.7296667
+          },
+          "guard": {
+            "x": 306.3723456,
+            "y": 380.0421667,
+            "w": 82.3333333,
+            "h": 22.5625,
+            "right": 388.7056789,
+            "bottom": 402.6046667,
+            "cx": 347.5390123,
+            "cy": 391.3234167
+          },
+          "towerGap": 44.2896789,
+          "shopGap": 7.6735031,
+          "ownershipMargin": 36.6161759,
+          "otherBody": {
+            "key": "academy",
+            "value": 28.6929349
+          },
+          "pauseGap": 1.3401697,
+          "gateGap": {
+            "key": "west",
+            "value": 44.2896789
+          },
+          "diamond": {
+            "key": "academy",
+            "value": 4.1776703
+          },
+          "guardVsPlate": {
+            "key": "wall",
+            "value": 11.9658333
+          },
+          "guardVsHud": {
+            "key": "NavBar",
+            "value": 137.3953333
+          },
+          "road": {
+            "road": {
+              "x0": 525,
+              "y0": 623,
+              "x": 639,
+              "y": 632,
+              "radius": 8
+            },
+            "marginPx": 7.1448937,
+            "plazaRatio": 3.306845
+          },
+          "diagnostic": {
+            "guardVsRoad": {
+              "road": {
+                "x0": 525,
+                "y0": 623,
+                "x": 639,
+                "y": 632,
+                "radius": 8
+              },
+              "marginPx": 5.1718662,
+              "plazaRatio": 3.2998614
+            },
+            "guardVsGate": {
+              "key": "west",
+              "value": 37.9563456
+            },
+            "guardVsBase": {
+              "key": "academy",
+              "value": 4.0226603
+            },
+            "euclideanToTowers": 52.6508932,
+            "euclideanToWorkshop": 7.6735031
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "600-mixed",
+      "sha256": "ba2e2cd07255d2f15c7bc004fab2e308cd79030eea247cef32a2061ebb0fab49",
+      "hudSource": "run16-camera-baseline",
+      "footprintSource": "fixed-grid-with-measured-centres",
+      "measures": [
+        {
+          "key": "wall",
+          "errors": [],
+          "plate": {
+            "x": 274.9993333,
+            "y": 416.5496667,
+            "w": 53.8333333,
+            "h": 17.4166667,
+            "right": 328.8326667,
+            "bottom": 433.9663333,
+            "cx": 301.916,
+            "cy": 425.258
+          },
+          "guard": {
+            "x": 268.666,
+            "y": 414.5705,
+            "w": 60.1666667,
+            "h": 22.5625,
+            "right": 328.8326667,
+            "bottom": 437.133,
+            "cx": 298.7493333,
+            "cy": 425.85175
+          },
+          "towerGap": 6.5833333,
+          "shopGap": 127.3121548,
+          "ownershipMargin": 120.7288215,
+          "otherBody": {
+            "key": "warehouse",
+            "value": 18.5658021
+          },
+          "pauseGap": null,
+          "gateGap": {
+            "key": "west",
+            "value": 6.5833333
+          },
+          "diamond": {
+            "key": "warehouse",
+            "value": 3.7911204
+          },
+          "guardVsPlate": {
+            "key": "warehouse",
+            "value": 24.4053333
+          },
+          "guardVsHud": {
+            "key": "NavBar",
+            "value": 102.867
+          },
+          "road": {
+            "road": {
+              "x0": 696,
+              "y0": 702,
+              "x": 542,
+              "y": 770,
+              "radius": 33
+            },
+            "marginPx": 4.8482659,
+            "plazaRatio": 5.2164932
+          },
+          "diagnostic": {
+            "guardVsRoad": {
+              "road": {
+                "x0": 696,
+                "y0": 702,
+                "x": 542,
+                "y": 770,
+                "radius": 33
+              },
+              "marginPx": 1.951435,
+              "plazaRatio": 5.1848311
+            },
+            "guardVsGate": {
+              "key": "west",
+              "value": 0.25
+            },
+            "guardVsBase": {
+              "key": "warehouse",
+              "value": 3.3789088
+            },
+            "euclideanToTowers": 6.5833333,
+            "euclideanToWorkshop": 138.3942539
+          }
+        },
+        {
+          "key": "siege_workshop",
+          "errors": [],
+          "plate": {
+            "x": 79.936,
+            "y": 365.5183333,
+            "w": 76,
+            "h": 17.4166667,
+            "right": 155.936,
+            "bottom": 382.935,
+            "cx": 117.936,
+            "cy": 374.2266667
+          },
+          "guard": {
+            "x": 73.6026667,
+            "y": 363.5391667,
+            "w": 82.3333333,
+            "h": 22.5625,
+            "right": 155.936,
+            "bottom": 386.1016667,
+            "cx": 114.7693333,
+            "cy": 374.8204167
+          },
+          "towerGap": 91.79584,
+          "shopGap": 3.2326948,
+          "ownershipMargin": 88.5631452,
+          "otherBody": {
+            "key": "warehouse",
+            "value": 27.2822187
+          },
+          "pauseGap": null,
+          "gateGap": {
+            "key": "westWing",
+            "value": 44.517
+          },
+          "diamond": {
+            "key": "warehouse",
+            "value": 3.6768629
+          },
+          "guardVsPlate": {
+            "key": "warehouse",
+            "value": 28.158
+          },
+          "guardVsHud": {
+            "key": "TechOpenButton",
+            "value": 27.8983333
+          },
+          "road": {
+            "road": {
+              "x0": 103,
+              "y0": 535,
+              "x": 254,
+              "y": 511,
+              "radius": 8
+            },
+            "marginPx": 47.1120833,
+            "plazaRatio": 9.418625
+          },
+          "diagnostic": {
+            "guardVsRoad": {
+              "road": {
+                "x0": 103,
+                "y0": 535,
+                "x": 254,
+                "y": 511,
+                "radius": 8
+              },
+              "marginPx": 45.1329167,
+              "plazaRatio": 9.418625
+            },
+            "guardVsGate": {
+              "key": "westWing",
+              "value": 41.3503333
+            },
+            "guardVsBase": {
+              "key": "warehouse",
+              "value": 3.428847
+            },
+            "euclideanToTowers": 102.22058,
+            "euclideanToWorkshop": 3.2326948
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "name": "600-south",
+      "sha256": "06639d02bc64458cd7f4b219ebc424f3aed58cc2943a2c59eaa4e20b1f0b0e58",
+      "hudSource": "run16-camera-baseline",
+      "footprintSource": "fixed-grid-with-measured-centres",
+      "measures": [
+        {
+          "key": "wall",
+          "errors": [],
+          "plate": {
+            "x": 274.9993333,
+            "y": 416.5496667,
+            "w": 53.8333333,
+            "h": 17.4166667,
+            "right": 328.8326667,
+            "bottom": 433.9663333,
+            "cx": 301.916,
+            "cy": 425.258
+          },
+          "guard": {
+            "x": 268.666,
+            "y": 414.5705,
+            "w": 60.1666667,
+            "h": 22.5625,
+            "right": 328.8326667,
+            "bottom": 437.133,
+            "cx": 298.7493333,
+            "cy": 425.85175
+          },
+          "towerGap": 6.5833333,
+          "shopGap": 84.2302392,
+          "ownershipMargin": 77.6469058,
+          "otherBody": {
+            "key": "warehouse",
+            "value": 43.2872475
+          },
+          "pauseGap": null,
+          "gateGap": {
+            "key": "west",
+            "value": 6.5833333
+          },
+          "diamond": {
+            "key": "warehouse",
+            "value": 6.3146408
+          },
+          "guardVsPlate": {
+            "key": "warehouse",
+            "value": 39.9093333
+          },
+          "guardVsHud": {
+            "key": "NavBar",
+            "value": 102.867
+          },
+          "road": {
+            "road": {
+              "x0": 696,
+              "y0": 702,
+              "x": 542,
+              "y": 770,
+              "radius": 33
+            },
+            "marginPx": 4.8482659,
+            "plazaRatio": 5.2164932
+          },
+          "diagnostic": {
+            "guardVsRoad": {
+              "road": {
+                "x0": 696,
+                "y0": 702,
+                "x": 542,
+                "y": 770,
+                "radius": 33
+              },
+              "marginPx": 1.951435,
+              "plazaRatio": 5.1848311
+            },
+            "guardVsGate": {
+              "key": "west",
+              "value": 0.25
+            },
+            "guardVsBase": {
+              "key": "warehouse",
+              "value": 5.911615
+            },
+            "euclideanToTowers": 6.5833333,
+            "euclideanToWorkshop": 84.2302392
+          }
+        },
+        {
+          "key": "siege_workshop",
+          "errors": [],
+          "plate": {
+            "x": 303.376,
+            "y": 331.6223333,
+            "w": 76,
+            "h": 17.4166667,
+            "right": 379.376,
+            "bottom": 349.039,
+            "cx": 341.376,
+            "cy": 340.3306667
+          },
+          "guard": {
+            "x": 297.0426667,
+            "y": 329.6431667,
+            "w": 82.3333333,
+            "h": 22.5625,
+            "right": 379.376,
+            "bottom": 352.2056667,
+            "cx": 338.2093333,
+            "cy": 340.9244167
+          },
+          "towerGap": 78.869,
+          "shopGap": -0.6970942,
+          "ownershipMargin": 79.5660942,
+          "otherBody": {
+            "key": "stable",
+            "value": 11.230102
+          },
+          "pauseGap": null,
+          "gateGap": {
+            "key": "westWall",
+            "value": 78.413
+          },
+          "diamond": {
+            "key": "stable",
+            "value": 1.987565
+          },
+          "guardVsPlate": {
+            "key": "stable",
+            "value": 7.182
+          },
+          "guardVsHud": {
+            "key": "NavBar",
+            "value": 187.7943333
+          },
+          "road": {
+            "road": {
+              "x0": 401,
+              "y0": 585,
+              "x": 525,
+              "y": 623,
+              "radius": 8
+            },
+            "marginPx": 1.9004864,
+            "plazaRatio": 3.7366276
+          },
+          "diagnostic": {
+            "guardVsRoad": {
+              "road": {
+                "x0": 401,
+                "y0": 585,
+                "x": 525,
+                "y": 623,
+                "radius": 8
+              },
+              "marginPx": -2.9828805,
+              "plazaRatio": 3.6928519
+            },
+            "guardVsGate": {
+              "key": "westWall",
+              "value": 75.2463333
+            },
+            "guardVsBase": {
+              "key": "stable",
+              "value": 1.8325551
+            },
+            "euclideanToTowers": 86.2700456,
+            "euclideanToWorkshop": 0
+          }
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

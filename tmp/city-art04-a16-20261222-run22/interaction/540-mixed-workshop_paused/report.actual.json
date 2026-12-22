@@ -1,0 +1,3160 @@
+{
+  "layout": "mixed",
+  "height": 540,
+  "state": "WORKSHOP_PAUSED",
+  "source": "SYNTHETIC_SIEGE_WORKSHOP",
+  "fixtureHash": "5e1ce807342632b85092ac1a1784bfac8e2f6ffe2e0201aadf684097e3560fad",
+  "active": {
+    "id": "bld_f742e384_siege_workshop",
+    "configId": "siege_workshop",
+    "name": "攻城工坊",
+    "level": 1,
+    "gridX": 1,
+    "gridY": 2,
+    "status": "PAUSED",
+    "finishAt": 1798635142000,
+    "remainingSeconds": 0,
+    "progress": 5000,
+    "startedAt": 1798634842000,
+    "totalSeconds": 300,
+    "helpCount": 0
+  },
+  "cleanup": true,
+  "audit": {
+    "api": {
+      "POST /ops/app/version": 1,
+      "POST /player/init": 1,
+      "GET /city/list": 2,
+      "GET /army/list": 1,
+      "GET /hero/list": 1,
+      "GET /bag/list": 1,
+      "GET /resource/detail": 1,
+      "GET /stage/list": 1,
+      "GET /stamina": 1,
+      "GET /social/summary": 1,
+      "GET /player/power": 1,
+      "GET /world/marches": 1,
+      "GET /quest/list": 1,
+      "GET /social/reddot": 1,
+      "GET /city/harvest-learning": 2,
+      "GET /social/helpRequests": 1,
+      "GET /battle/reports": 2,
+      "GET /gift/popup": 1,
+      "GET /world/reports": 1,
+      "GET /guide/script": 1
+    },
+    "files": {
+      "index.html": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+      "style.css": "b9dac5de1b7792243a6432dfe553901f0a235f41edb42c719d482d1c17016a2f",
+      "src/polyfills.bundle.js": "f1e4ced3322168d6b9915e782e4c1cf1055d75f66f2b38e7fcd60f48cf89082b",
+      "src/system.bundle.js": "90f192f3b04f7fcb5bba9c15745cdd1a798d9b855f752c5ee7e48bb526dd543d",
+      "src/import-map.json": "2be73d8f2e7e1d814627714ace691b6e1a9d445c779426a224e7f3685f0fa278",
+      "index.js": "4317cb547b4d105f69346b925d961df7f951002fd5a4aaae807a361aa1ad49cd",
+      "application.js": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2",
+      "cocos-js/cc.js": "ef10c9b0eef9f0133405def1d909edb50516f022becb8198e088b38510552e29",
+      "src/settings.json": "62c70a4810398229e6872b7eaa8f5e1db0a5986f141bf980c931757c3be9ab38",
+      "src/effect.bin": "b0d92f8307e3109abe8af8a863d68feb58cf4f49cf000b1d48fbb3dc3ad45556",
+      "src/chunks/bundle.js": "7cb0fab6beba9e3c39a9f840f528cd6f47040961072abc0ee58f1845f249f4be",
+      "assets/internal/config.json": "ed5fe4286ac7ccc8bc08188296502480f98cf956e74dc04780afa9b58fc60385",
+      "assets/internal/index.js": "ae44608ba5a7cf49a411589b2816d20a243773a2def1942bd9d381d9387394a9",
+      "assets/internal/import/0b/0b0f7a282.json": "4436abc5b0607e56136f40624532487c1843327950c3ada497ed3986e70218d1",
+      "assets/resources/config.json": "10f583f83ee8b0fc962dc1f2ff463249ae9e4cf31da7e397b042b8a6c741a202",
+      "assets/resources/index.js": "51a07ab61ee49561d29734ff6ee095b0d8a47998bbe30a6f1973bf3c8b7faa25",
+      "assets/main/config.json": "2056597ca3397ea841eae37084ba5465dac8587251b19c0ea2700ab477adb85a",
+      "assets/main/index.js": "8b39aee83134f93975ef7fa17872846cae6d0f4356e4132d2345ad10a86fedad",
+      "assets/main/import/bd/bdd25b4c-ff73-4d64-953d-e6119fc37fd8.json": "eab8e1c5508d8bb285b01a83f698f60500b2d78e460b1af4ee5435338ece2b3a",
+      "assets/resources/import/0b/0bb83139-1d43-4e6a-8435-00664bb3da92@f9941.json": "025c4623eb57b0ca87ff5f62207c48404ecaa9de6e7c32e7811c0e4861433c47",
+      "assets/resources/import/46/46152621-7bd4-45f5-9634-004f45d96842@f9941.json": "fe4c2bc10180e2f54b783457183170dd0a45f9ffccaaff8a860b13d880a59e18",
+      "assets/resources/import/e7/e72b1204-7d7d-4110-bd55-91ec95a446af@f9941.json": "f0445f896615904f4b534313b76b5b503c988e305f68f9a1cdc4f324897ae6c6",
+      "assets/resources/import/68/68f7efdd-ab03-44fa-a052-0b833161514b@f9941.json": "73411e0da97e06f36b8ac52e7ea37a35c735bc9a441f0b9ed111786c2dc7e569",
+      "assets/resources/import/86/86240bf9-e193-4773-a2db-a4ce6e083103@f9941.json": "6f50e6473fdd81ff9fe1aef2e5d4e744865eefe5c2122a9dfd221db8a3bf9d41",
+      "assets/resources/import/40/4016ed4e-7d44-4dff-8721-5086880bbf3a@f9941.json": "f3caffd5ccd75497098c3718c77c5f4c8601ffe8830b49b0184ef0f7919f2d97",
+      "assets/resources/import/e9/e9808e1e-93cb-44e9-a897-9e5723315cd1@f9941.json": "232e87a112abd3069744733a34a695dc2a0dbf3b126a74d371fb4b8eb3a0ba10",
+      "assets/resources/import/23/23486722-2cfc-4383-acb1-2b91f05ba8a8@f9941.json": "bc443311e06dc0025d430991744889ae6f7bc5d7844ba4899e89e26e6626d9ae",
+      "assets/resources/import/7c/7c389033-c3a0-4433-9fab-90e4fedde3d2@f9941.json": "c0b223349608f8919930751714e86b26b473224afc721836bc0973f76172cf09",
+      "assets/resources/import/3f/3f8a022d-eb3f-4cd7-9fd2-17a7d08692c9@f9941.json": "3ab29329da8e4e61ae032b9986c4ecd920e727a8675d6fa95a6984881adc0e9e",
+      "assets/resources/import/55/552a1d5f-e8ea-418f-9a6c-d594c50741d6@f9941.json": "20c3cf22962831e55b0d140ba5b8b63b1b213db840644fa1dfb3f1935c4a12de",
+      "assets/resources/import/49/4995e509-367e-452f-9f30-6148e704a058@f9941.json": "7444c05c0e3ce2015f652a9d16bcb6f12cdb9b508236e027a3417cd50f454db5",
+      "assets/resources/import/2e/2ebfe501-2a48-49a2-8849-8686db632b27@f9941.json": "315cc7e0c62ce0adb131df4c3f77bbbc0d7e051c6fe1747c681d34c970f73655",
+      "assets/resources/import/56/5657f3e5-a3a2-4595-852d-e753e4862a8a@f9941.json": "eb1fc39ecd1dc96399e3ff238d5a46066bf09dd6553ca1dafe472585bfe5b84a",
+      "assets/resources/import/05/0566ab11b.json": "6d742849da0ad582bb71ddfda3c81e9b7f332bd45e240358d2773efc669d6b63",
+      "assets/resources/import/00/00852580-a95a-412a-a244-9389e497653b@f9941.json": "a4260331a4dc47b62207ccc4979c2a58620b6a5cef10a803cdd7209ac929330e",
+      "assets/resources/import/3d/3d083c9f-1b52-47e0-ae9f-37de8c3226cb.json": "c6f1467618355e90cafa527ac2cb9e7d186f779e19d62533f53fb8093badac5b",
+      "assets/resources/import/a5/a5485b02-3d14-4706-825b-4a917e3a79a4@f9941.json": "fb346fb8e2b7796872cc41ec36c05ca6552258efae904ccb4066b7b73dd86b8d",
+      "assets/resources/import/0b/0bb83139-1d43-4e6a-8435-00664bb3da92.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/46/46152621-7bd4-45f5-9634-004f45d96842.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/e7/e72b1204-7d7d-4110-bd55-91ec95a446af.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/68/68f7efdd-ab03-44fa-a052-0b833161514b.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/86/86240bf9-e193-4773-a2db-a4ce6e083103.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/40/4016ed4e-7d44-4dff-8721-5086880bbf3a.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/e9/e9808e1e-93cb-44e9-a897-9e5723315cd1.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/23/23486722-2cfc-4383-acb1-2b91f05ba8a8.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/7c/7c389033-c3a0-4433-9fab-90e4fedde3d2.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/3f/3f8a022d-eb3f-4cd7-9fd2-17a7d08692c9.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/55/552a1d5f-e8ea-418f-9a6c-d594c50741d6.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/native/e7/e72b1204-7d7d-4110-bd55-91ec95a446af.png": "9d9474b49ed52e3ee404f90beb253c55a63a1a2b7471bd1c576b2951200cde9e",
+      "assets/resources/native/68/68f7efdd-ab03-44fa-a052-0b833161514b.png": "9d9474b49ed52e3ee404f90beb253c55a63a1a2b7471bd1c576b2951200cde9e",
+      "assets/resources/native/86/86240bf9-e193-4773-a2db-a4ce6e083103.png": "ba170725b70c0812520c07a823f43592ff9c0af52bb882fe03624c25e3e20770",
+      "assets/resources/native/40/4016ed4e-7d44-4dff-8721-5086880bbf3a.png": "2b82bc604be0087a15278d881ca2f354faed3db1365fd686ddc32c86b50abf54",
+      "assets/resources/native/e9/e9808e1e-93cb-44e9-a897-9e5723315cd1.png": "a3954104a6e2ea7c83b3983e06a8bae2fd1f7d646995f14ed856238e6dda2d20",
+      "assets/resources/native/23/23486722-2cfc-4383-acb1-2b91f05ba8a8.png": "78fd6ae96ec3f3c41a596f0899a74c7e0797d3e211e69ac26f922bdd1ca4f548",
+      "assets/resources/native/7c/7c389033-c3a0-4433-9fab-90e4fedde3d2.png": "815a3db93bb333ea0c4216800fe4e60aaa362373445e486d7a3916ba75b56584",
+      "assets/resources/native/3f/3f8a022d-eb3f-4cd7-9fd2-17a7d08692c9.png": "815a3db93bb333ea0c4216800fe4e60aaa362373445e486d7a3916ba75b56584",
+      "assets/resources/native/55/552a1d5f-e8ea-418f-9a6c-d594c50741d6.png": "815a3db93bb333ea0c4216800fe4e60aaa362373445e486d7a3916ba75b56584",
+      "assets/resources/import/a5/a5485b02-3d14-4706-825b-4a917e3a79a4.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/00/00852580-a95a-412a-a244-9389e497653b.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/56/5657f3e5-a3a2-4595-852d-e753e4862a8a.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/2e/2ebfe501-2a48-49a2-8849-8686db632b27.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/native/46/46152621-7bd4-45f5-9634-004f45d96842.png": "815a3db93bb333ea0c4216800fe4e60aaa362373445e486d7a3916ba75b56584",
+      "assets/resources/native/0b/0bb83139-1d43-4e6a-8435-00664bb3da92.png": "815a3db93bb333ea0c4216800fe4e60aaa362373445e486d7a3916ba75b56584",
+      "assets/resources/native/a5/a5485b02-3d14-4706-825b-4a917e3a79a4.png": "db77f9a35803e06b25a5d3830ccb9ce485041635e97640f275e783764c867401",
+      "assets/resources/native/00/00852580-a95a-412a-a244-9389e497653b.png": "d3da588fb3f81b6d78552acd0abc0b4407b201e547580217af08b32c82edce71",
+      "assets/resources/native/56/5657f3e5-a3a2-4595-852d-e753e4862a8a.png": "ba170725b70c0812520c07a823f43592ff9c0af52bb882fe03624c25e3e20770",
+      "assets/resources/native/2e/2ebfe501-2a48-49a2-8849-8686db632b27.png": "fc0dbcd4237a5baa8181cc61456c51dbe5dd13103c4cbb2ac66014cf367a2b9d",
+      "assets/resources/import/49/4995e509-367e-452f-9f30-6148e704a058.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/0d/0dc1887f-9d58-4ea2-ab5a-1da5d3938ba4@f9941.json": "ab063122ff96e918072c7fef5388ba7a21718c70488e33f6e6b76fe5015b396e",
+      "assets/resources/import/93/93283b1a-7edd-4f21-8ea7-651b1eca80c1@f9941.json": "1064c147a49d594f1563c3600bcc0d8ba179f748407accc318a180fae03218b0",
+      "assets/resources/import/b9/b9f6ef02-7539-46d3-91b4-934602b8b3e1@f9941.json": "92fc8d68aa25d3236fb6e8c58d043f02b78908a5308e87cba4ea23e8b4b75f85",
+      "assets/resources/import/bf/bf9882f6-260a-4a41-a438-baceaaa375d5@f9941.json": "d10f2fd4dbf53d7295efc4bc04dcb5005488758dcf85b6098980fc9173d3bcbf",
+      "assets/resources/import/57/57fef9ce-a489-426b-9bef-94900428c489@f9941.json": "ceb5a58bd7d8900d23b61f44ae3da0bc8a20cd144c2b71c20d3333547a66bfe2",
+      "assets/resources/import/24/2474c74a-ac80-4300-a2bf-c2245d2468b4@f9941.json": "86c23110f14474dd68b588558d3dff41439f2d350bfb37bc04715935607f0a72",
+      "assets/resources/import/ce/ce513dc0-5131-44b6-a915-127b75a12b30@f9941.json": "de7acdb0a114e9845ebb12d2b4e164b1831b93ec0091675cfbdbceddcb4afa36",
+      "assets/resources/import/57/57ebd198-89f3-457f-a732-a9bf8fb80df5@f9941.json": "a17499b8dbbd13fdea6f5a46826b3f4678063b0f82f47d8dc49972906322f882",
+      "assets/resources/import/bb/bbf1895b-ba30-4f4c-9708-79618624bedc@f9941.json": "be2e4e41f77197974f61a49b1cd9e96e654eb5364b5a4f9de4c426e79c48b1bf",
+      "assets/resources/import/8a/8a49b7aa-b0f5-4f5c-8eaf-3ea1a4c427a6@f9941.json": "59267e65d304b734c706839597b6bf1d0a147cbc0dec63492449725e6d19e42f",
+      "assets/resources/native/49/4995e509-367e-452f-9f30-6148e704a058.png": "e3ec18eeb3aed0df9783bfbd6f9f2d8f055c8810ea8050cf01ed17135502b8d5",
+      "assets/resources/import/0d/0dc1887f-9d58-4ea2-ab5a-1da5d3938ba4.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/93/93283b1a-7edd-4f21-8ea7-651b1eca80c1.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/b9/b9f6ef02-7539-46d3-91b4-934602b8b3e1.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/bf/bf9882f6-260a-4a41-a438-baceaaa375d5.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/57/57fef9ce-a489-426b-9bef-94900428c489.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/24/2474c74a-ac80-4300-a2bf-c2245d2468b4.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/ce/ce513dc0-5131-44b6-a915-127b75a12b30.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/57/57ebd198-89f3-457f-a732-a9bf8fb80df5.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/bb/bbf1895b-ba30-4f4c-9708-79618624bedc.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/8a/8a49b7aa-b0f5-4f5c-8eaf-3ea1a4c427a6.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/native/0d/0dc1887f-9d58-4ea2-ab5a-1da5d3938ba4.png": "b100143beaa487b8b6f38c0a0672c2e71321d882eb75d2ccea630959e789f46a",
+      "assets/resources/import/e7/e79057e0-41b9-49cb-9f32-a88a44374844@f9941.json": "9e763107ead83bae115aee4249b60ec81268f0130b8217f16de1580e72974508",
+      "assets/resources/import/99/99f75756-5e5b-4ee1-8985-0cf605bf9c76@f9941.json": "5381d1cc6e6049dd75882cc834e76bad1210a0b4324e82a6b61ba1ad02c8f3ce",
+      "assets/resources/import/30/30acbf77-282c-4b0e-8325-04bbcfd48bce@f9941.json": "1827f9a39cf50a1756599f1e5dd904ff4d13dc270fca439b44cc6f5f435eb88f",
+      "assets/resources/import/30/30acbf77-282c-4b0e-8325-04bbcfd48bce.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/99/99f75756-5e5b-4ee1-8985-0cf605bf9c76.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/e7/e79057e0-41b9-49cb-9f32-a88a44374844.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/84/845b0018-3ce3-49f0-b986-64e1ff08e216@f9941.json": "4839506f635e0e9514129fbb99780f968323351449fc7430eb7a4a7b11c45a25",
+      "assets/resources/import/96/96cff432-3907-419f-aff6-f521021e783f@f9941.json": "cb1eab906a2b7a59da7bce4534c23e3f84c78e32db2e03c628c69847a12e3a00",
+      "assets/resources/import/2c/2c062a70-be26-4199-b524-b85e2a471cdd@f9941.json": "896c1a5d3aeafa8c1591c04fd45d5a2efecd9a4849fa67ecff33fc0c0a63509a",
+      "assets/resources/native/8a/8a49b7aa-b0f5-4f5c-8eaf-3ea1a4c427a6.png": "09c53fbb301d550577101d83b74b3893b181f6a5c54e96b5a88431ec18eb3938",
+      "assets/resources/native/bb/bbf1895b-ba30-4f4c-9708-79618624bedc.png": "082474ba251bdb754e4e57f457c416d21bf5bfb08c29f6d114e7f86e9aaac595",
+      "assets/resources/native/57/57ebd198-89f3-457f-a732-a9bf8fb80df5.png": "2e30c6e74aef8376d567e48c63b069c0775f7e59ef8a2971c0b5bc0c192337ee",
+      "assets/resources/native/ce/ce513dc0-5131-44b6-a915-127b75a12b30.png": "2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf",
+      "assets/resources/native/24/2474c74a-ac80-4300-a2bf-c2245d2468b4.png": "32d8ad2366007d70585ce3ae9cb06921c3b18317522e23d4910e673f0292d558",
+      "assets/resources/native/57/57fef9ce-a489-426b-9bef-94900428c489.png": "21e91f054a81b53d0f23d813ccf766b27d303d76e444acbd627f3bf4e9a8e3fe",
+      "assets/resources/native/bf/bf9882f6-260a-4a41-a438-baceaaa375d5.png": "40c43cb9535ea6095b8860ad1ec71a34129fe4596de7020d97da02fbfc07d51c",
+      "assets/resources/native/b9/b9f6ef02-7539-46d3-91b4-934602b8b3e1.png": "89874f7259a3df623347d6e740ed71dd0acbfd1a082c8ed689b93a096a5511be",
+      "assets/resources/native/93/93283b1a-7edd-4f21-8ea7-651b1eca80c1.png": "903ce09e4bb94325fd7fd6419ff68d713d499441eafcacefb72f48724bcfe510",
+      "assets/resources/import/96/96cff432-3907-419f-aff6-f521021e783f.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/2c/2c062a70-be26-4199-b524-b85e2a471cdd.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/native/96/96cff432-3907-419f-aff6-f521021e783f.png": "461800db5e83ada63e5167cede1aeb39b7550e2efcd6de00f84102eafed5b444",
+      "assets/resources/native/2c/2c062a70-be26-4199-b524-b85e2a471cdd.png": "12eba7b9ffeb87b92d4d7faef36859c289d63a534fe1af7acfe13f8d3d664a62",
+      "assets/resources/import/84/845b0018-3ce3-49f0-b986-64e1ff08e216.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/native/e7/e79057e0-41b9-49cb-9f32-a88a44374844.png": "416485e4ad09e0381135e6f446eb9e9e0402d6db70e3f01f059b8e6643033c97",
+      "assets/resources/native/99/99f75756-5e5b-4ee1-8985-0cf605bf9c76.png": "9bd3cb4a803abfc25a98a41e07be3a190252cebc0ec5a0edbe82f0fe395faa7c",
+      "assets/resources/native/30/30acbf77-282c-4b0e-8325-04bbcfd48bce.png": "f193c01243f0c8332cc671cb6aeaf2619866b245c2d86cb055176f327650d0b7",
+      "assets/resources/native/84/845b0018-3ce3-49f0-b986-64e1ff08e216.png": "cc1d7c960c026dcb41b83e6281652f7452875cbf05b0a5174ea065c3d24db19f",
+      "assets/resources/import/80/8045c171-eb5d-428e-9eb7-38c7871e8af7@f9941.json": "5b12d68b36fa318ea4ff7f60b088f630b6b754b71ba6ff6a0febd376e76da67e",
+      "assets/resources/import/68/68493275-a7ab-40aa-8028-a20148140a7a@f9941.json": "60e4745c8b1e55e5a6274231daef879c1f9e5d530ee2ec8ed8fa975cdd0be01e",
+      "assets/resources/import/c6/c6903609-3107-4835-844a-ed653f484db2@f9941.json": "47114107fcfef49f6d8e4e879540ae062da8dacd64a4cb4f04f7f5e44d48fe45",
+      "assets/resources/import/9c/9c408245-848c-4566-b43c-422515b0c1f4@f9941.json": "ec3c70f88fe968b37e4e0ea14c2824d72bdc582e076da262af8259387854a423",
+      "assets/resources/import/10/10db24c7-b7fa-4826-8859-f5d7be259fe0@f9941.json": "0ed4734ad322225ebc200925207e4b654a364d56b081068cdbe601bdc12ed66c",
+      "assets/resources/import/22/226868bb-3294-48e7-86df-ba4578c455bc@f9941.json": "1e05fbec44db65b14a0220f0cecca35a65130f86b8269aca52100c7fb2a398ca",
+      "assets/resources/import/5f/5f76e613-f1e9-420b-b7ca-574622c2c88c@f9941.json": "b925edd82a9a69a2c863835cf9a912f127c92eb8d7bf7611238f1358495a3732",
+      "assets/resources/import/55/55f88a4d-3a29-47dc-8fd9-2208a3142486@f9941.json": "042971e2812d7f48f1508f55d3cbcf200f8a96163dc0ee2a124ca65e7c04e9c3",
+      "assets/resources/import/d4/d4099785-1693-42de-838d-5ba001c9d3ad@f9941.json": "db96e13ab36e2abe01a817e90a79ffaa49cbf83714f9f0ed5a9287a5b755c4a5",
+      "assets/resources/import/be/beae7eca-9255-4371-bef7-0cb8648b2e52@f9941.json": "690b5f391cce7e8b11b9e85ecc3cf56a062f6cad5c9a34daf7a1207c776350c9",
+      "assets/resources/import/04/0409fa80-b5e4-4801-b4f6-5e707799519b@f9941.json": "3c9775cb53ed10c6da10574582cf30fcbbf5ce185f10cb240add914d74cc5674",
+      "assets/resources/import/2c/2c37d0d1-f491-4418-a804-3834f55ebc5a@f9941.json": "a7dc4b7e92f6891d217e3423ab315a9fbc0d5d7a7e4016f9d501786e125df279",
+      "assets/resources/import/b3/b3f72eb4-62dc-4e2f-98ce-598375bb4e86@f9941.json": "fb3e0fae3cbf376fbbd76b7c40895f71bcc73256306d25de1f00d3f2fc0008bb",
+      "assets/resources/import/af/affb02a0-dbb5-4ee4-ad4f-439c1c023e56@f9941.json": "0e3965a7b7e9fc31bfa5342942d555448752cd694a8662e215b5e3637a85907f",
+      "assets/resources/import/7b/7b4aeb1a-c58d-4b5f-ad7c-572d64398a29@f9941.json": "386667f243b5ea28cd5cbd1c1d818d5feaad4b1437551ec623d647312fc81f6a",
+      "assets/resources/import/80/8045c171-eb5d-428e-9eb7-38c7871e8af7.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/68/68493275-a7ab-40aa-8028-a20148140a7a.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/c6/c6903609-3107-4835-844a-ed653f484db2.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/9c/9c408245-848c-4566-b43c-422515b0c1f4.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/10/10db24c7-b7fa-4826-8859-f5d7be259fe0.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/22/226868bb-3294-48e7-86df-ba4578c455bc.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/5f/5f76e613-f1e9-420b-b7ca-574622c2c88c.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/55/55f88a4d-3a29-47dc-8fd9-2208a3142486.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/d4/d4099785-1693-42de-838d-5ba001c9d3ad.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/be/beae7eca-9255-4371-bef7-0cb8648b2e52.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/04/0409fa80-b5e4-4801-b4f6-5e707799519b.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/2c/2c37d0d1-f491-4418-a804-3834f55ebc5a.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/b3/b3f72eb4-62dc-4e2f-98ce-598375bb4e86.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/af/affb02a0-dbb5-4ee4-ad4f-439c1c023e56.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/import/7b/7b4aeb1a-c58d-4b5f-ad7c-572d64398a29.json": "60928632edcd22b5694a8c22de01de0d2cbb6f374103242a99a4394cc767f44d",
+      "assets/resources/native/68/68493275-a7ab-40aa-8028-a20148140a7a.png": "d96ec6a8ed7f846e05ba0b7377c62847fccf92a1c377f297985d02b92a75b0e3",
+      "assets/resources/native/80/8045c171-eb5d-428e-9eb7-38c7871e8af7.png": "5d1cda03ae1e618bad7e9f4254ef99ab290313336c8f914239c19a3920505c44",
+      "assets/resources/native/c6/c6903609-3107-4835-844a-ed653f484db2.png": "bf47d23f6ceba77635fc38d31d67a4a13fc3f214f874a0169c74fbbfbb628d87",
+      "assets/resources/native/9c/9c408245-848c-4566-b43c-422515b0c1f4.png": "677fa3cad3cdf1c9ade0891042e1f8f54708182f4b7bf30bf95dc83df9471237",
+      "assets/resources/native/10/10db24c7-b7fa-4826-8859-f5d7be259fe0.png": "b966d598c5e29f1c125f935206403adfb50e7dc82ca089234591d9fadfb08d44",
+      "assets/resources/native/22/226868bb-3294-48e7-86df-ba4578c455bc.png": "fcf956b98f677308c284f0638120f47277c3b3d2949b3a596b1b06514f630c8f",
+      "assets/resources/native/5f/5f76e613-f1e9-420b-b7ca-574622c2c88c.png": "69980a62d0d48062682da2d74f5cadac0cba8104c66b80aed9db439e950ea50e",
+      "assets/resources/native/55/55f88a4d-3a29-47dc-8fd9-2208a3142486.png": "746b45df5979a8a2edddc50190fc8bb0ff810fe30d3e2ab26a5eab760bfa5484",
+      "assets/resources/native/d4/d4099785-1693-42de-838d-5ba001c9d3ad.png": "fd4b6e62596610759dcc103a9b124d52b4753eb948508e66a8da771017a59fd1",
+      "assets/resources/native/be/beae7eca-9255-4371-bef7-0cb8648b2e52.png": "d47f4e444adbbbaa32c28ef8a72f5d4bb79ad288f16206873c6f1acaf7068de6",
+      "assets/resources/native/04/0409fa80-b5e4-4801-b4f6-5e707799519b.png": "f29a89645807d0bc7f662894476682e1cd0d1bd823ef2befa72cb166385dde71",
+      "assets/resources/native/2c/2c37d0d1-f491-4418-a804-3834f55ebc5a.png": "770c1dbf78ed6eedc3f326344a993c07bf0b8e81001e4bd006b10dbef77e20a1",
+      "assets/resources/native/b3/b3f72eb4-62dc-4e2f-98ce-598375bb4e86.png": "17aae3e83988630dc03288cb93f76c47fce4050846b2f59043b04148b66343eb",
+      "assets/resources/native/af/affb02a0-dbb5-4ee4-ad4f-439c1c023e56.png": "0e374180cf9c0bb1ae7736e49bd7db8705f941f3e21db46747c9916e3b51aca0",
+      "assets/resources/native/7b/7b4aeb1a-c58d-4b5f-ad7c-572d64398a29.png": "574068c599198cee380a2fbb5bb7f3c4e11b4529c16cd1eef96fb617d6e973b7",
+      "assets/resources/import/e2/e2c29909-c9c8-4f4f-9217-f0b4b06a85b5.json": "56ac3210e894067ebff0063d31f5806f24e6a7ebe6cef75bf542bc8709933a3d",
+      "assets/resources/import/1b/1bd880c6-8b49-478e-84a5-9a93ebf337ff.json": "9dee981e4bdfbaf95e356a4efe504e25a77bb0241b7bb3cf8ec2a7824ef40717",
+      "assets/resources/native/e2/e2c29909-c9c8-4f4f-9217-f0b4b06a85b5.ogg": "736c70844cc7cfe87fc95d5e9711c186a593bbe8ccca04e3f4c9cfa7d4e42f3a",
+      "assets/resources/native/1b/1bd880c6-8b49-478e-84a5-9a93ebf337ff.ogg": "f74c1334c0c1ab9ec69f3dd723611a8eb89a2630df6c3760dee3b09413370c83",
+      "assets/resources/import/a6/a6197498-1931-406f-b914-a5e1f487ee82.json": "0e28ef045d4aef3b905b5709c189db67008470673b7e5c83859acccdec2c2895",
+      "assets/resources/import/4a/4add9f3e-4be9-44a2-a503-37584bf8d502.json": "4e5a1625f1397b62cb8b8a9e3fd757eebdada854884628b65f94500eb433ceca",
+      "assets/resources/native/a6/a6197498-1931-406f-b914-a5e1f487ee82.ogg": "154991a6d9ac80ae193ebad3de7eacb642821e9e48d801d054aa9d2b1004e8c6",
+      "assets/resources/native/4a/4add9f3e-4be9-44a2-a503-37584bf8d502.ogg": "1a4c90fed704b4f4b36d58f481117cfac5cdc25279a9af97d4765b71ff21ed48"
+    },
+    "httpRewrites": 1,
+    "wsRewrites": 1,
+    "sockets": 1,
+    "binds": 1,
+    "pings": 0,
+    "blocked": []
+  },
+  "errors": [],
+  "phases": [
+    {
+      "name": "initial",
+      "tiles": [
+        {
+          "type": "main_city",
+          "id": "bld_main_city",
+          "grid": "Grid-21",
+          "anchor": "LabelAnchor-21",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              431.74,
+              151.9743,
+              76,
+              17.4167
+            ],
+            [
+              431.74,
+              151.9743,
+              76,
+              17.4167
+            ],
+            [
+              432.9275,
+              149.9952,
+              45.9167,
+              21.375
+            ],
+            [
+              482.0108,
+              149.9952,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "主城",
+            "8级"
+          ],
+          "base": [
+            498.24,
+            148.01599999999996
+          ]
+        },
+        {
+          "type": "wall",
+          "id": "bld_f742e384_wall",
+          "grid": "Grid-1",
+          "anchor": "LabelAnchor-1",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              274.9993,
+              373.5497,
+              53.8333,
+              17.4167
+            ],
+            [
+              274.9993,
+              373.5497,
+              53.8333,
+              17.4167
+            ],
+            [
+              276.1868,
+              371.5705,
+              23.75,
+              21.375
+            ],
+            [
+              303.1035,
+              371.5705,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "城墙",
+            "1级"
+          ],
+          "base": [
+            316.752,
+            423.89599999999996
+          ]
+        },
+        {
+          "type": "lumber_camp",
+          "id": "bld_f742e384_lumber_camp",
+          "grid": "Grid-3",
+          "anchor": "LabelAnchor-3",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              755.7977,
+              433.7823,
+              64.9167,
+              17.4167
+            ],
+            [
+              755.7977,
+              433.7823,
+              64.9167,
+              17.4167
+            ],
+            [
+              756.9852,
+              431.8032,
+              34.8333,
+              21.375
+            ],
+            [
+              794.9852,
+              431.8032,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "伐木场",
+            "1级"
+          ],
+          "base": [
+            788.256,
+            429.82399999999996
+          ]
+        },
+        {
+          "type": "quarry",
+          "id": "bld_f742e384_quarry",
+          "grid": "Grid-5",
+          "anchor": "LabelAnchor-5",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              629.9417,
+              422.8383,
+              64.9167,
+              17.4167
+            ],
+            [
+              629.9417,
+              422.8383,
+              64.9167,
+              17.4167
+            ],
+            [
+              631.1292,
+              420.8592,
+              34.8333,
+              21.375
+            ],
+            [
+              669.1292,
+              420.8592,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "采石场",
+            "1级"
+          ],
+          "base": [
+            662.4,
+            418.87999999999994
+          ]
+        },
+        {
+          "type": "farm",
+          "id": "bld_f742e384_farm",
+          "grid": "Grid-28",
+          "anchor": "LabelAnchor-28",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              805.1153,
+              326.1663,
+              53.8333,
+              17.4167
+            ],
+            [
+              805.1153,
+              326.1663,
+              53.8333,
+              17.4167
+            ],
+            [
+              806.3028,
+              324.1872,
+              23.75,
+              21.375
+            ],
+            [
+              833.2195,
+              324.1872,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "农田",
+            "1级"
+          ],
+          "base": [
+            832.0319999999999,
+            322.20799999999997
+          ]
+        },
+        {
+          "type": "iron_mine",
+          "id": "bld_f742e384_iron_mine",
+          "grid": "Grid-30",
+          "anchor": "LabelAnchor-30",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              89.1257,
+              172.5739,
+              64.9167,
+              17.4167
+            ],
+            [
+              89.1257,
+              172.5739,
+              64.9167,
+              17.4167
+            ],
+            [
+              90.3132,
+              170.5947,
+              34.8333,
+              21.375
+            ],
+            [
+              128.3132,
+              170.5947,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "铁矿场",
+            "1级"
+          ],
+          "base": [
+            121.58400000000006,
+            242.86399999999992
+          ]
+        },
+        {
+          "type": "warehouse",
+          "id": "bld_f742e384_warehouse",
+          "grid": "Grid-32",
+          "anchor": "LabelAnchor-32",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              190.4273,
+              358.9983,
+              53.8333,
+              17.4167
+            ],
+            [
+              190.4273,
+              358.9983,
+              53.8333,
+              17.4167
+            ],
+            [
+              191.6148,
+              357.0192,
+              23.75,
+              21.375
+            ],
+            [
+              218.5315,
+              357.0192,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "仓库",
+            "1级"
+          ],
+          "base": [
+            217.344,
+            355.03999999999996
+          ]
+        },
+        {
+          "type": "barracks",
+          "id": "bld_f742e384_barracks",
+          "grid": "Grid-34",
+          "anchor": "LabelAnchor-34",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              662.8433,
+              329.8143,
+              53.8333,
+              17.4167
+            ],
+            [
+              662.8433,
+              329.8143,
+              53.8333,
+              17.4167
+            ],
+            [
+              664.0308,
+              327.8352,
+              23.75,
+              21.375
+            ],
+            [
+              690.9475,
+              327.8352,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "兵营",
+            "1级"
+          ],
+          "base": [
+            689.76,
+            325.85599999999994
+          ]
+        },
+        {
+          "type": "stable",
+          "id": "bld_f742e384_stable",
+          "grid": "Grid-7",
+          "anchor": "LabelAnchor-7",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              166.1833,
+              216.5743,
+              53.8333,
+              17.4167
+            ],
+            [
+              166.1833,
+              216.5743,
+              53.8333,
+              17.4167
+            ],
+            [
+              167.3708,
+              214.5952,
+              23.75,
+              21.375
+            ],
+            [
+              194.2875,
+              214.5952,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "马厩",
+            "1级"
+          ],
+          "base": [
+            206.40000000000003,
+            216.41599999999994
+          ]
+        },
+        {
+          "type": "archery_range",
+          "id": "bld_f742e384_archery_range",
+          "grid": "Grid-9",
+          "anchor": "LabelAnchor-9",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              717.8673,
+              212.9263,
+              53.8333,
+              17.4167
+            ],
+            [
+              717.8673,
+              212.9263,
+              53.8333,
+              17.4167
+            ],
+            [
+              719.0548,
+              210.9472,
+              23.75,
+              21.375
+            ],
+            [
+              745.9715,
+              210.9472,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "箭场",
+            "1级"
+          ],
+          "base": [
+            737.184,
+            212.76799999999997
+          ]
+        },
+        {
+          "type": "siege_workshop",
+          "id": "bld_f742e384_siege_workshop",
+          "grid": "Grid-13",
+          "anchor": "LabelAnchor-13",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              79.936,
+              322.5183,
+              76,
+              17.4167
+            ],
+            [
+              79.936,
+              322.5183,
+              76,
+              17.4167
+            ],
+            [
+              81.1235,
+              320.5392,
+              45.9167,
+              21.375
+            ],
+            [
+              130.2068,
+              320.5392,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "攻城工坊",
+            "1级"
+          ],
+          "base": [
+            117.93600000000004,
+            318.55999999999995
+          ]
+        },
+        {
+          "type": "drill_ground",
+          "id": "bld_f742e384_drill_ground",
+          "grid": "Grid-15",
+          "anchor": "LabelAnchor-15",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              314.4593,
+              292.4223,
+              53.8333,
+              17.4167
+            ],
+            [
+              314.4593,
+              292.4223,
+              53.8333,
+              17.4167
+            ],
+            [
+              315.6468,
+              290.4432,
+              23.75,
+              21.375
+            ],
+            [
+              342.5635,
+              290.4432,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "校场",
+            "1级"
+          ],
+          "base": [
+            341.376,
+            288.46399999999994
+          ]
+        },
+        {
+          "type": "hospital",
+          "id": "bld_f742e384_hospital",
+          "grid": "Grid-19",
+          "anchor": "LabelAnchor-19",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              392.8913,
+              286.7223,
+              53.8333,
+              17.4167
+            ],
+            [
+              392.8913,
+              286.7223,
+              53.8333,
+              17.4167
+            ],
+            [
+              394.0788,
+              284.7432,
+              23.75,
+              21.375
+            ],
+            [
+              420.9955,
+              284.7432,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "医院",
+            "1级"
+          ],
+          "base": [
+            419.808,
+            282.76399999999995
+          ]
+        },
+        {
+          "type": "academy",
+          "id": "bld_f742e384_academy",
+          "grid": "Grid-22",
+          "anchor": "LabelAnchor-22",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              582.5873,
+              315.2223,
+              53.8333,
+              17.4167
+            ],
+            [
+              582.5873,
+              315.2223,
+              53.8333,
+              17.4167
+            ],
+            [
+              583.7748,
+              313.2432,
+              23.75,
+              21.375
+            ],
+            [
+              610.6915,
+              313.2432,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "学院",
+            "1级"
+          ],
+          "base": [
+            609.504,
+            311.26399999999995
+          ]
+        },
+        {
+          "type": "embassy",
+          "id": "bld_f742e384_embassy",
+          "grid": "Grid-26",
+          "anchor": "LabelAnchor-26",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              557.0513,
+              442.9023,
+              53.8333,
+              17.4167
+            ],
+            [
+              557.0513,
+              442.9023,
+              53.8333,
+              17.4167
+            ],
+            [
+              558.2388,
+              440.9232,
+              23.75,
+              21.375
+            ],
+            [
+              585.1555,
+              440.9232,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "使馆",
+            "1级"
+          ],
+          "base": [
+            583.968,
+            438.94399999999996
+          ]
+        }
+      ],
+      "hud": [
+        {
+          "name": "CollectAllButton",
+          "box": [
+            834,
+            0,
+            96,
+            34
+          ]
+        },
+        {
+          "name": "TechOpenButton",
+          "box": [
+            12,
+            354,
+            96,
+            34
+          ]
+        },
+        {
+          "name": "ZoomOutButton",
+          "box": [
+            890,
+            428,
+            40,
+            34
+          ]
+        },
+        {
+          "name": "ZoomInButton",
+          "box": [
+            890,
+            390,
+            40,
+            34
+          ]
+        },
+        {
+          "name": "Queue",
+          "box": [
+            147.04,
+            4.5,
+            116.96,
+            27
+          ]
+        },
+        {
+          "name": "ResourcePlate",
+          "box": [
+            14,
+            34,
+            342,
+            29
+          ]
+        },
+        {
+          "name": "ResourcePlateRight",
+          "box": [
+            604,
+            34,
+            342,
+            29
+          ]
+        },
+        {
+          "name": "ResourceToggleButton",
+          "box": [
+            272,
+            4,
+            80,
+            28
+          ]
+        },
+        {
+          "name": "ReturnMainCityButton",
+          "box": [
+            360,
+            4,
+            80,
+            28
+          ]
+        }
+      ],
+      "home": [
+        360,
+        4,
+        80,
+        28
+      ],
+      "zoom": 0.95,
+      "frame": 31,
+      "second": 1797979092,
+      "adjusted": false,
+      "x": 0,
+      "y": 13,
+      "selected": null,
+      "title": null,
+      "nav": [
+        30,
+        480,
+        900,
+        52
+      ],
+      "bottom": 480,
+      "events": [],
+      "canvas": [
+        0,
+        0,
+        960,
+        540
+      ],
+      "offline": false,
+      "status": null,
+      "expanded": false,
+      "mode": false,
+      "reference": true,
+      "actions": [],
+      "rows": [
+        [
+          "bld_main_city",
+          "main_city",
+          3,
+          3,
+          "IDLE",
+          8
+        ],
+        [
+          "bld_f742e384_wall",
+          "wall",
+          1,
+          0,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_lumber_camp",
+          "lumber_camp",
+          3,
+          0,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_quarry",
+          "quarry",
+          5,
+          0,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_farm",
+          "farm",
+          4,
+          4,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_iron_mine",
+          "iron_mine",
+          0,
+          5,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_warehouse",
+          "warehouse",
+          2,
+          5,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_barracks",
+          "barracks",
+          4,
+          5,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_stable",
+          "stable",
+          1,
+          1,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_archery_range",
+          "archery_range",
+          3,
+          1,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_siege_workshop",
+          "siege_workshop",
+          1,
+          2,
+          "PAUSED",
+          1
+        ],
+        [
+          "bld_f742e384_drill_ground",
+          "drill_ground",
+          3,
+          2,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_hospital",
+          "hospital",
+          1,
+          3,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_academy",
+          "academy",
+          4,
+          3,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_embassy",
+          "embassy",
+          2,
+          4,
+          "IDLE",
+          1
+        ]
+      ],
+      "marks": [
+        {
+          "name": "paused",
+          "box": [
+            73.60265454545456,
+            328.85164545454546,
+            4.75000909090909,
+            4.75000909090909
+          ],
+          "color": [
+            200,
+            96,
+            64
+          ],
+          "count": 13,
+          "sample": [
+            75,
+            329,
+            200,
+            96,
+            64
+          ]
+        }
+      ],
+      "sha256": "767d7ade74108b3e4d6c45125566809550d608533dc633423e4cc84990ee940e"
+    },
+    {
+      "name": "workshop-plate",
+      "action": {
+        "key": "workshop-plate",
+        "type": "siege_workshop",
+        "point": [
+          118,
+          331
+        ],
+        "id": "bld_f742e384_siege_workshop",
+        "receiver": "LabelAnchor-13"
+      },
+      "tiles": [
+        {
+          "type": "main_city",
+          "id": "bld_main_city",
+          "grid": "Grid-21",
+          "anchor": "LabelAnchor-21",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              431.74,
+              151.9743,
+              76,
+              17.4167
+            ],
+            [
+              431.74,
+              151.9743,
+              76,
+              17.4167
+            ],
+            [
+              432.9275,
+              149.9952,
+              45.9167,
+              21.375
+            ],
+            [
+              482.0108,
+              149.9952,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "主城",
+            "8级"
+          ],
+          "base": [
+            498.24,
+            148.01599999999996
+          ]
+        },
+        {
+          "type": "wall",
+          "id": "bld_f742e384_wall",
+          "grid": "Grid-1",
+          "anchor": "LabelAnchor-1",
+          "shown": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "boxes": [
+            [
+              305.0353,
+              450.6543,
+              53.8333,
+              17.4167
+            ],
+            [
+              305.0353,
+              450.6543,
+              53.8333,
+              17.4167
+            ],
+            [
+              306.2228,
+              448.6752,
+              23.75,
+              21.375
+            ],
+            [
+              333.1395,
+              448.6752,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "城墙",
+            "1级"
+          ],
+          "base": [
+            316.752,
+            423.89599999999996
+          ]
+        },
+        {
+          "type": "lumber_camp",
+          "id": "bld_f742e384_lumber_camp",
+          "grid": "Grid-3",
+          "anchor": "LabelAnchor-3",
+          "shown": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "boxes": [
+            [
+              755.7977,
+              433.7823,
+              64.9167,
+              17.4167
+            ],
+            [
+              755.7977,
+              433.7823,
+              64.9167,
+              17.4167
+            ],
+            [
+              756.9852,
+              431.8032,
+              34.8333,
+              21.375
+            ],
+            [
+              794.9852,
+              431.8032,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "伐木场",
+            "1级"
+          ],
+          "base": [
+            788.256,
+            429.82399999999996
+          ]
+        },
+        {
+          "type": "quarry",
+          "id": "bld_f742e384_quarry",
+          "grid": "Grid-5",
+          "anchor": "LabelAnchor-5",
+          "shown": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "boxes": [
+            [
+              629.9417,
+              422.8383,
+              64.9167,
+              17.4167
+            ],
+            [
+              629.9417,
+              422.8383,
+              64.9167,
+              17.4167
+            ],
+            [
+              631.1292,
+              420.8592,
+              34.8333,
+              21.375
+            ],
+            [
+              669.1292,
+              420.8592,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "采石场",
+            "1级"
+          ],
+          "base": [
+            662.4,
+            418.87999999999994
+          ]
+        },
+        {
+          "type": "farm",
+          "id": "bld_f742e384_farm",
+          "grid": "Grid-28",
+          "anchor": "LabelAnchor-28",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              805.1153,
+              326.1663,
+              53.8333,
+              17.4167
+            ],
+            [
+              805.1153,
+              326.1663,
+              53.8333,
+              17.4167
+            ],
+            [
+              806.3028,
+              324.1872,
+              23.75,
+              21.375
+            ],
+            [
+              833.2195,
+              324.1872,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "农田",
+            "1级"
+          ],
+          "base": [
+            832.0319999999999,
+            322.20799999999997
+          ]
+        },
+        {
+          "type": "iron_mine",
+          "id": "bld_f742e384_iron_mine",
+          "grid": "Grid-30",
+          "anchor": "LabelAnchor-30",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              89.1257,
+              172.5739,
+              64.9167,
+              17.4167
+            ],
+            [
+              89.1257,
+              172.5739,
+              64.9167,
+              17.4167
+            ],
+            [
+              90.3132,
+              170.5947,
+              34.8333,
+              21.375
+            ],
+            [
+              128.3132,
+              170.5947,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "铁矿场",
+            "1级"
+          ],
+          "base": [
+            121.58400000000006,
+            242.86399999999992
+          ]
+        },
+        {
+          "type": "warehouse",
+          "id": "bld_f742e384_warehouse",
+          "grid": "Grid-32",
+          "anchor": "LabelAnchor-32",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              190.4273,
+              358.9983,
+              53.8333,
+              17.4167
+            ],
+            [
+              190.4273,
+              358.9983,
+              53.8333,
+              17.4167
+            ],
+            [
+              191.6148,
+              357.0192,
+              23.75,
+              21.375
+            ],
+            [
+              218.5315,
+              357.0192,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "仓库",
+            "1级"
+          ],
+          "base": [
+            217.344,
+            355.03999999999996
+          ]
+        },
+        {
+          "type": "barracks",
+          "id": "bld_f742e384_barracks",
+          "grid": "Grid-34",
+          "anchor": "LabelAnchor-34",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              662.8433,
+              329.8143,
+              53.8333,
+              17.4167
+            ],
+            [
+              662.8433,
+              329.8143,
+              53.8333,
+              17.4167
+            ],
+            [
+              664.0308,
+              327.8352,
+              23.75,
+              21.375
+            ],
+            [
+              690.9475,
+              327.8352,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "兵营",
+            "1级"
+          ],
+          "base": [
+            689.76,
+            325.85599999999994
+          ]
+        },
+        {
+          "type": "stable",
+          "id": "bld_f742e384_stable",
+          "grid": "Grid-7",
+          "anchor": "LabelAnchor-7",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              166.1833,
+              216.5743,
+              53.8333,
+              17.4167
+            ],
+            [
+              166.1833,
+              216.5743,
+              53.8333,
+              17.4167
+            ],
+            [
+              167.3708,
+              214.5952,
+              23.75,
+              21.375
+            ],
+            [
+              194.2875,
+              214.5952,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "马厩",
+            "1级"
+          ],
+          "base": [
+            206.40000000000003,
+            216.41599999999994
+          ]
+        },
+        {
+          "type": "archery_range",
+          "id": "bld_f742e384_archery_range",
+          "grid": "Grid-9",
+          "anchor": "LabelAnchor-9",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              717.8673,
+              212.9263,
+              53.8333,
+              17.4167
+            ],
+            [
+              717.8673,
+              212.9263,
+              53.8333,
+              17.4167
+            ],
+            [
+              719.0548,
+              210.9472,
+              23.75,
+              21.375
+            ],
+            [
+              745.9715,
+              210.9472,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "箭场",
+            "1级"
+          ],
+          "base": [
+            737.184,
+            212.76799999999997
+          ]
+        },
+        {
+          "type": "siege_workshop",
+          "id": "bld_f742e384_siege_workshop",
+          "grid": "Grid-13",
+          "anchor": "LabelAnchor-13",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              79.936,
+              322.5183,
+              76,
+              17.4167
+            ],
+            [
+              79.936,
+              322.5183,
+              76,
+              17.4167
+            ],
+            [
+              81.1235,
+              320.5392,
+              45.9167,
+              21.375
+            ],
+            [
+              130.2068,
+              320.5392,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "攻城工坊",
+            "1级"
+          ],
+          "base": [
+            117.93600000000004,
+            318.55999999999995
+          ]
+        },
+        {
+          "type": "drill_ground",
+          "id": "bld_f742e384_drill_ground",
+          "grid": "Grid-15",
+          "anchor": "LabelAnchor-15",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              314.4593,
+              292.4223,
+              53.8333,
+              17.4167
+            ],
+            [
+              314.4593,
+              292.4223,
+              53.8333,
+              17.4167
+            ],
+            [
+              315.6468,
+              290.4432,
+              23.75,
+              21.375
+            ],
+            [
+              342.5635,
+              290.4432,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "校场",
+            "1级"
+          ],
+          "base": [
+            341.376,
+            288.46399999999994
+          ]
+        },
+        {
+          "type": "hospital",
+          "id": "bld_f742e384_hospital",
+          "grid": "Grid-19",
+          "anchor": "LabelAnchor-19",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              392.8913,
+              286.7223,
+              53.8333,
+              17.4167
+            ],
+            [
+              392.8913,
+              286.7223,
+              53.8333,
+              17.4167
+            ],
+            [
+              394.0788,
+              284.7432,
+              23.75,
+              21.375
+            ],
+            [
+              420.9955,
+              284.7432,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "医院",
+            "1级"
+          ],
+          "base": [
+            419.808,
+            282.76399999999995
+          ]
+        },
+        {
+          "type": "academy",
+          "id": "bld_f742e384_academy",
+          "grid": "Grid-22",
+          "anchor": "LabelAnchor-22",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              582.5873,
+              315.2223,
+              53.8333,
+              17.4167
+            ],
+            [
+              582.5873,
+              315.2223,
+              53.8333,
+              17.4167
+            ],
+            [
+              583.7748,
+              313.2432,
+              23.75,
+              21.375
+            ],
+            [
+              610.6915,
+              313.2432,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "学院",
+            "1级"
+          ],
+          "base": [
+            609.504,
+            311.26399999999995
+          ]
+        },
+        {
+          "type": "embassy",
+          "id": "bld_f742e384_embassy",
+          "grid": "Grid-26",
+          "anchor": "LabelAnchor-26",
+          "shown": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "boxes": [
+            [
+              557.0513,
+              442.9023,
+              53.8333,
+              17.4167
+            ],
+            [
+              557.0513,
+              442.9023,
+              53.8333,
+              17.4167
+            ],
+            [
+              558.2388,
+              440.9232,
+              23.75,
+              21.375
+            ],
+            [
+              585.1555,
+              440.9232,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "使馆",
+            "1级"
+          ],
+          "base": [
+            583.968,
+            438.94399999999996
+          ]
+        }
+      ],
+      "hud": [
+        {
+          "name": "CollectAllButton",
+          "box": [
+            834,
+            0,
+            96,
+            34
+          ]
+        },
+        {
+          "name": "TechOpenButton",
+          "box": [
+            12,
+            354,
+            96,
+            34
+          ]
+        },
+        {
+          "name": "ZoomOutButton",
+          "box": [
+            890,
+            428,
+            40,
+            34
+          ]
+        },
+        {
+          "name": "ZoomInButton",
+          "box": [
+            890,
+            390,
+            40,
+            34
+          ]
+        },
+        {
+          "name": "Queue",
+          "box": [
+            147.04,
+            4.5,
+            116.96,
+            27
+          ]
+        },
+        {
+          "name": "ResourcePlate",
+          "box": [
+            14,
+            34,
+            342,
+            29
+          ]
+        },
+        {
+          "name": "ResourcePlateRight",
+          "box": [
+            604,
+            34,
+            342,
+            29
+          ]
+        },
+        {
+          "name": "ResourceToggleButton",
+          "box": [
+            272,
+            4,
+            80,
+            28
+          ]
+        },
+        {
+          "name": "ReturnMainCityButton",
+          "box": [
+            360,
+            4,
+            80,
+            28
+          ]
+        }
+      ],
+      "home": [
+        360,
+        4,
+        80,
+        28
+      ],
+      "zoom": 0.95,
+      "frame": 39,
+      "second": 1797979092,
+      "adjusted": false,
+      "x": 0,
+      "y": 13,
+      "selected": "bld_f742e384_siege_workshop",
+      "title": "攻城工坊 Lv1",
+      "nav": [
+        30,
+        480,
+        900,
+        52
+      ],
+      "bottom": 388,
+      "events": [
+        {
+          "target": "LabelAnchor-13",
+          "at": [
+            118,
+            331
+          ]
+        }
+      ],
+      "canvas": [
+        0,
+        0,
+        960,
+        540
+      ],
+      "offline": false,
+      "status": "已暂停（倒计时不走）",
+      "expanded": true,
+      "mode": false,
+      "reference": true,
+      "actions": [
+        "cancel",
+        "resume"
+      ],
+      "rows": [
+        [
+          "bld_main_city",
+          "main_city",
+          3,
+          3,
+          "IDLE",
+          8
+        ],
+        [
+          "bld_f742e384_wall",
+          "wall",
+          1,
+          0,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_lumber_camp",
+          "lumber_camp",
+          3,
+          0,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_quarry",
+          "quarry",
+          5,
+          0,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_farm",
+          "farm",
+          4,
+          4,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_iron_mine",
+          "iron_mine",
+          0,
+          5,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_warehouse",
+          "warehouse",
+          2,
+          5,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_barracks",
+          "barracks",
+          4,
+          5,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_stable",
+          "stable",
+          1,
+          1,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_archery_range",
+          "archery_range",
+          3,
+          1,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_siege_workshop",
+          "siege_workshop",
+          1,
+          2,
+          "PAUSED",
+          1
+        ],
+        [
+          "bld_f742e384_drill_ground",
+          "drill_ground",
+          3,
+          2,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_hospital",
+          "hospital",
+          1,
+          3,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_academy",
+          "academy",
+          4,
+          3,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_embassy",
+          "embassy",
+          2,
+          4,
+          "IDLE",
+          1
+        ]
+      ],
+      "marks": [
+        {
+          "name": "paused",
+          "box": [
+            73.60265454545456,
+            328.85164545454546,
+            4.75000909090909,
+            4.75000909090909
+          ],
+          "color": [
+            200,
+            96,
+            64
+          ],
+          "count": 13,
+          "sample": [
+            75,
+            329,
+            200,
+            96,
+            64
+          ]
+        }
+      ],
+      "sha256": "58c3e74af6b9abb5db5175a28d352359b0a7f8478ed749096f39ac59548d2cb0"
+    },
+    {
+      "name": "workshop-plate-closed",
+      "action": {
+        "key": "dismiss",
+        "point": [
+          60,
+          240
+        ],
+        "receiver": "CityStage"
+      },
+      "tiles": [
+        {
+          "type": "main_city",
+          "id": "bld_main_city",
+          "grid": "Grid-21",
+          "anchor": "LabelAnchor-21",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              431.74,
+              151.9743,
+              76,
+              17.4167
+            ],
+            [
+              431.74,
+              151.9743,
+              76,
+              17.4167
+            ],
+            [
+              432.9275,
+              149.9952,
+              45.9167,
+              21.375
+            ],
+            [
+              482.0108,
+              149.9952,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "主城",
+            "8级"
+          ],
+          "base": [
+            498.24,
+            148.01599999999996
+          ]
+        },
+        {
+          "type": "wall",
+          "id": "bld_f742e384_wall",
+          "grid": "Grid-1",
+          "anchor": "LabelAnchor-1",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              274.9993,
+              373.5497,
+              53.8333,
+              17.4167
+            ],
+            [
+              274.9993,
+              373.5497,
+              53.8333,
+              17.4167
+            ],
+            [
+              276.1868,
+              371.5705,
+              23.75,
+              21.375
+            ],
+            [
+              303.1035,
+              371.5705,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "城墙",
+            "1级"
+          ],
+          "base": [
+            316.752,
+            423.89599999999996
+          ]
+        },
+        {
+          "type": "lumber_camp",
+          "id": "bld_f742e384_lumber_camp",
+          "grid": "Grid-3",
+          "anchor": "LabelAnchor-3",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              755.7977,
+              433.7823,
+              64.9167,
+              17.4167
+            ],
+            [
+              755.7977,
+              433.7823,
+              64.9167,
+              17.4167
+            ],
+            [
+              756.9852,
+              431.8032,
+              34.8333,
+              21.375
+            ],
+            [
+              794.9852,
+              431.8032,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "伐木场",
+            "1级"
+          ],
+          "base": [
+            788.256,
+            429.82399999999996
+          ]
+        },
+        {
+          "type": "quarry",
+          "id": "bld_f742e384_quarry",
+          "grid": "Grid-5",
+          "anchor": "LabelAnchor-5",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              629.9417,
+              422.8383,
+              64.9167,
+              17.4167
+            ],
+            [
+              629.9417,
+              422.8383,
+              64.9167,
+              17.4167
+            ],
+            [
+              631.1292,
+              420.8592,
+              34.8333,
+              21.375
+            ],
+            [
+              669.1292,
+              420.8592,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "采石场",
+            "1级"
+          ],
+          "base": [
+            662.4,
+            418.87999999999994
+          ]
+        },
+        {
+          "type": "farm",
+          "id": "bld_f742e384_farm",
+          "grid": "Grid-28",
+          "anchor": "LabelAnchor-28",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              805.1153,
+              326.1663,
+              53.8333,
+              17.4167
+            ],
+            [
+              805.1153,
+              326.1663,
+              53.8333,
+              17.4167
+            ],
+            [
+              806.3028,
+              324.1872,
+              23.75,
+              21.375
+            ],
+            [
+              833.2195,
+              324.1872,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "农田",
+            "1级"
+          ],
+          "base": [
+            832.0319999999999,
+            322.20799999999997
+          ]
+        },
+        {
+          "type": "iron_mine",
+          "id": "bld_f742e384_iron_mine",
+          "grid": "Grid-30",
+          "anchor": "LabelAnchor-30",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              89.1257,
+              172.5739,
+              64.9167,
+              17.4167
+            ],
+            [
+              89.1257,
+              172.5739,
+              64.9167,
+              17.4167
+            ],
+            [
+              90.3132,
+              170.5947,
+              34.8333,
+              21.375
+            ],
+            [
+              128.3132,
+              170.5947,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "铁矿场",
+            "1级"
+          ],
+          "base": [
+            121.58400000000006,
+            242.86399999999992
+          ]
+        },
+        {
+          "type": "warehouse",
+          "id": "bld_f742e384_warehouse",
+          "grid": "Grid-32",
+          "anchor": "LabelAnchor-32",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              190.4273,
+              358.9983,
+              53.8333,
+              17.4167
+            ],
+            [
+              190.4273,
+              358.9983,
+              53.8333,
+              17.4167
+            ],
+            [
+              191.6148,
+              357.0192,
+              23.75,
+              21.375
+            ],
+            [
+              218.5315,
+              357.0192,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "仓库",
+            "1级"
+          ],
+          "base": [
+            217.344,
+            355.03999999999996
+          ]
+        },
+        {
+          "type": "barracks",
+          "id": "bld_f742e384_barracks",
+          "grid": "Grid-34",
+          "anchor": "LabelAnchor-34",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              662.8433,
+              329.8143,
+              53.8333,
+              17.4167
+            ],
+            [
+              662.8433,
+              329.8143,
+              53.8333,
+              17.4167
+            ],
+            [
+              664.0308,
+              327.8352,
+              23.75,
+              21.375
+            ],
+            [
+              690.9475,
+              327.8352,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "兵营",
+            "1级"
+          ],
+          "base": [
+            689.76,
+            325.85599999999994
+          ]
+        },
+        {
+          "type": "stable",
+          "id": "bld_f742e384_stable",
+          "grid": "Grid-7",
+          "anchor": "LabelAnchor-7",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              166.1833,
+              216.5743,
+              53.8333,
+              17.4167
+            ],
+            [
+              166.1833,
+              216.5743,
+              53.8333,
+              17.4167
+            ],
+            [
+              167.3708,
+              214.5952,
+              23.75,
+              21.375
+            ],
+            [
+              194.2875,
+              214.5952,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "马厩",
+            "1级"
+          ],
+          "base": [
+            206.40000000000003,
+            216.41599999999994
+          ]
+        },
+        {
+          "type": "archery_range",
+          "id": "bld_f742e384_archery_range",
+          "grid": "Grid-9",
+          "anchor": "LabelAnchor-9",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              717.8673,
+              212.9263,
+              53.8333,
+              17.4167
+            ],
+            [
+              717.8673,
+              212.9263,
+              53.8333,
+              17.4167
+            ],
+            [
+              719.0548,
+              210.9472,
+              23.75,
+              21.375
+            ],
+            [
+              745.9715,
+              210.9472,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "箭场",
+            "1级"
+          ],
+          "base": [
+            737.184,
+            212.76799999999997
+          ]
+        },
+        {
+          "type": "siege_workshop",
+          "id": "bld_f742e384_siege_workshop",
+          "grid": "Grid-13",
+          "anchor": "LabelAnchor-13",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              79.936,
+              322.5183,
+              76,
+              17.4167
+            ],
+            [
+              79.936,
+              322.5183,
+              76,
+              17.4167
+            ],
+            [
+              81.1235,
+              320.5392,
+              45.9167,
+              21.375
+            ],
+            [
+              130.2068,
+              320.5392,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "攻城工坊",
+            "1级"
+          ],
+          "base": [
+            117.93600000000004,
+            318.55999999999995
+          ]
+        },
+        {
+          "type": "drill_ground",
+          "id": "bld_f742e384_drill_ground",
+          "grid": "Grid-15",
+          "anchor": "LabelAnchor-15",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              314.4593,
+              292.4223,
+              53.8333,
+              17.4167
+            ],
+            [
+              314.4593,
+              292.4223,
+              53.8333,
+              17.4167
+            ],
+            [
+              315.6468,
+              290.4432,
+              23.75,
+              21.375
+            ],
+            [
+              342.5635,
+              290.4432,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "校场",
+            "1级"
+          ],
+          "base": [
+            341.376,
+            288.46399999999994
+          ]
+        },
+        {
+          "type": "hospital",
+          "id": "bld_f742e384_hospital",
+          "grid": "Grid-19",
+          "anchor": "LabelAnchor-19",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              392.8913,
+              286.7223,
+              53.8333,
+              17.4167
+            ],
+            [
+              392.8913,
+              286.7223,
+              53.8333,
+              17.4167
+            ],
+            [
+              394.0788,
+              284.7432,
+              23.75,
+              21.375
+            ],
+            [
+              420.9955,
+              284.7432,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "医院",
+            "1级"
+          ],
+          "base": [
+            419.808,
+            282.76399999999995
+          ]
+        },
+        {
+          "type": "academy",
+          "id": "bld_f742e384_academy",
+          "grid": "Grid-22",
+          "anchor": "LabelAnchor-22",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              582.5873,
+              315.2223,
+              53.8333,
+              17.4167
+            ],
+            [
+              582.5873,
+              315.2223,
+              53.8333,
+              17.4167
+            ],
+            [
+              583.7748,
+              313.2432,
+              23.75,
+              21.375
+            ],
+            [
+              610.6915,
+              313.2432,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "学院",
+            "1级"
+          ],
+          "base": [
+            609.504,
+            311.26399999999995
+          ]
+        },
+        {
+          "type": "embassy",
+          "id": "bld_f742e384_embassy",
+          "grid": "Grid-26",
+          "anchor": "LabelAnchor-26",
+          "shown": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "boxes": [
+            [
+              557.0513,
+              442.9023,
+              53.8333,
+              17.4167
+            ],
+            [
+              557.0513,
+              442.9023,
+              53.8333,
+              17.4167
+            ],
+            [
+              558.2388,
+              440.9232,
+              23.75,
+              21.375
+            ],
+            [
+              585.1555,
+              440.9232,
+              23.75,
+              21.375
+            ]
+          ],
+          "text": [
+            "使馆",
+            "1级"
+          ],
+          "base": [
+            583.968,
+            438.94399999999996
+          ]
+        }
+      ],
+      "hud": [
+        {
+          "name": "CollectAllButton",
+          "box": [
+            834,
+            0,
+            96,
+            34
+          ]
+        },
+        {
+          "name": "TechOpenButton",
+          "box": [
+            12,
+            354,
+            96,
+            34
+          ]
+        },
+        {
+          "name": "ZoomOutButton",
+          "box": [
+            890,
+            428,
+            40,
+            34
+          ]
+        },
+        {
+          "name": "ZoomInButton",
+          "box": [
+            890,
+            390,
+            40,
+            34
+          ]
+        },
+        {
+          "name": "Queue",
+          "box": [
+            147.04,
+            4.5,
+            116.96,
+            27
+          ]
+        },
+        {
+          "name": "ResourcePlate",
+          "box": [
+            14,
+            34,
+            342,
+            29
+          ]
+        },
+        {
+          "name": "ResourcePlateRight",
+          "box": [
+            604,
+            34,
+            342,
+            29
+          ]
+        },
+        {
+          "name": "ResourceToggleButton",
+          "box": [
+            272,
+            4,
+            80,
+            28
+          ]
+        },
+        {
+          "name": "ReturnMainCityButton",
+          "box": [
+            360,
+            4,
+            80,
+            28
+          ]
+        }
+      ],
+      "home": [
+        360,
+        4,
+        80,
+        28
+      ],
+      "zoom": 0.95,
+      "frame": 46,
+      "second": 1797979092,
+      "adjusted": false,
+      "x": 0,
+      "y": 13,
+      "selected": null,
+      "title": null,
+      "nav": [
+        30,
+        480,
+        900,
+        52
+      ],
+      "bottom": 480,
+      "events": [
+        {
+          "target": "CityStage",
+          "at": [
+            60,
+            240
+          ]
+        }
+      ],
+      "canvas": [
+        0,
+        0,
+        960,
+        540
+      ],
+      "offline": false,
+      "status": null,
+      "expanded": false,
+      "mode": false,
+      "reference": true,
+      "actions": [],
+      "rows": [
+        [
+          "bld_main_city",
+          "main_city",
+          3,
+          3,
+          "IDLE",
+          8
+        ],
+        [
+          "bld_f742e384_wall",
+          "wall",
+          1,
+          0,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_lumber_camp",
+          "lumber_camp",
+          3,
+          0,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_quarry",
+          "quarry",
+          5,
+          0,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_farm",
+          "farm",
+          4,
+          4,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_iron_mine",
+          "iron_mine",
+          0,
+          5,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_warehouse",
+          "warehouse",
+          2,
+          5,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_barracks",
+          "barracks",
+          4,
+          5,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_stable",
+          "stable",
+          1,
+          1,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_archery_range",
+          "archery_range",
+          3,
+          1,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_siege_workshop",
+          "siege_workshop",
+          1,
+          2,
+          "PAUSED",
+          1
+        ],
+        [
+          "bld_f742e384_drill_ground",
+          "drill_ground",
+          3,
+          2,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_hospital",
+          "hospital",
+          1,
+          3,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_academy",
+          "academy",
+          4,
+          3,
+          "IDLE",
+          1
+        ],
+        [
+          "bld_f742e384_embassy",
+          "embassy",
+          2,
+          4,
+          "IDLE",
+          1
+        ]
+      ],
+      "marks": [
+        {
+          "name": "paused",
+          "box": [
+            73.60265454545456,
+            328.85164545454546,
+            4.75000909090909,
+            4.75000909090909
+          ],
+          "color": [
+            200,
+            96,
+            64
+          ],
+          "count": 13,
+          "sample": [
+            75,
+            329,
+            200,
+            96,
+            64
+          ]
+        }
+      ],
+      "sha256": "767d7ade74108b3e4d6c45125566809550d608533dc633423e4cc84990ee940e"
+    }
+  ],
+  "status": "PASS",
+  "dismissal": {
+    "x": 480,
+    "y": 355.99999999999994
+  },
+  "offlineHash": "f35912fa510e7be9fab92caef25c8c7a8f9bdc80b059a10b2c90879dc581c6fa",
+  "plans": [
+    {
+      "key": "workshop-plate",
+      "type": "siege_workshop",
+      "point": [
+        118,
+        331
+      ],
+      "id": "bld_f742e384_siege_workshop",
+      "receiver": "LabelAnchor-13"
+    }
+  ]
+}

@@ -3126,7 +3126,10 @@ export class CityPanelView extends Component {
     const sceneScale = this.sceneLayout.scale
     const plaqueHeight = NAMEPLATE_HEIGHT * NAMEPLATE_BASE_SCALE
 
-    const tiles = occupiedTiles.map(({ tile, width, lumber, roofHeight }) => {
+    const westTower = GATE_TOWERS[0]!
+    const towerRight = (westTower.x + westTower.width / 2) * sceneScale
+    const towerTop = (westTower.y + westTower.height / 2) * sceneScale
+    const tiles = occupiedTiles.map(({ tile, icon, width, lumber, roofHeight }) => {
       const bounds = (x: number, y: number): Box => projectAtView(x, y, camera, width)
       const teachingClear = (x: number, y: number): boolean => teaching === null
         || clearAcrossZooms(x, y, teaching, width)
@@ -3140,16 +3143,29 @@ export class CityPanelView extends Component {
       for (let x = -24; x <= 24; x += 4) {
         for (let gap = 0; gap <= 16; gap += 4) roofSlots.push({ x, y: roofOffset + gap })
       }
+      // 门前的楼脚紧挨西塔。两块牌各自沿右缘排，给左侧的暂停点留足空间。
+      const sideInset = (width / 2 + 8) * NAMEPLATE_BASE_SCALE
+      let beside: { x: number; y: number } | undefined
       if (tile.gate) {
-        // 前庭有楼时，牌面可紧贴西门屋脊，避免 8px 步长把城墙牌推到邻楼脚下。
+        beside = {
+          x: towerRight + sideInset + 0.25 / zoom - tile.plate.x,
+          y: towerTop + 2.65 / zoom - NAMEPLATE_Y * NAMEPLATE_BASE_SCALE - labelBaseY,
+        }
         const west = GATE_FLANKS[0]!
-        const tower = GATE_TOWERS[0]!
         roofSlots.push({
-          x: (tower.x + tower.width / 2) * sceneScale + 2 - tile.plate.x,
+          x: towerRight + 2 - tile.plate.x,
           y: (west.y + GATE_HEIGHT / 2) * sceneScale + 2.25 / zoom - labelBaseY
             + (NAMEPLATE_HEIGHT / 2 - NAMEPLATE_Y) * NAMEPLATE_BASE_SCALE,
         })
+      } else if (this.referenceStage && tile.icon.active && icon
+          && Math.abs(tile.plate.x - towerRight) < icon.width / 2
+          && labelBaseY > towerTop && labelBaseY - towerTop < GATE_HEIGHT * sceneScale) {
+        beside = {
+          x: icon.width / 2 + sideInset,
+          y: (NAMEPLATE_HEIGHT / 2 - NAMEPLATE_Y) * NAMEPLATE_BASE_SCALE + 2.25 / zoom,
+        }
       }
+      if (beside) roofSlots.push(beside)
       const baseX = tile.plate.x - (isMain(tile) && this.referenceStage ? 30 : 0)
       const enlargedArea = visibleArea(projectAtView(baseX, labelBaseY, enlarged, width))
       const original = bounds(baseX, labelBaseY)
@@ -3184,10 +3200,12 @@ export class CityPanelView extends Component {
         const closeRoof = centered && tile.icon.active && byRoof
         const aboveLumber = closeRoof && lumber && offset.y <= roofOffset + 2
         const belowFoot = centered && byFoot
-        return [{ x, y, box, clear, clipped, coversBuilding, obstructsRoad, aboveLumber, belowFoot, closeRoof, distance }]
+        return [{ x, y, box, clear, clipped, coversBuilding, obstructsRoad, beside: offset === beside,
+          aboveLumber, belowFoot, closeRoof, distance }]
       }).sort((a, b) => Number(a.clipped) - Number(b.clipped)
         || Number(a.obstructsRoad) - Number(b.obstructsRoad)
         || Number(a.coversBuilding) - Number(b.coversBuilding)
+        || Number(b.beside) - Number(a.beside)
         || Number(b.aboveLumber) - Number(a.aboveLumber)
         || Number(b.belowFoot) - Number(a.belowFoot)
         || Number(b.closeRoof) - Number(a.closeRoof)
@@ -3539,12 +3557,14 @@ export class CityPanelView extends Component {
 
     if (row.upgrading) {
       const ratio = row.collectable ? 1 : Math.min(1, Math.max(0, Number.parseInt(row.progressText ?? '0', 10) / 100))
-      const barWidth = width - 8
+      // 以最短铭牌两边各留 4 为基准。长楼名不把进度条拉进支路，最小总览仍有两像素高。
+      const barWidth = 60, barHeight = 4
+      const barBottom = -NAMEPLATE_HEIGHT / 2 - barHeight
       nameplateGraphics.fillColor = COLOR_PANEL
-      nameplateGraphics.rect(-barWidth / 2, -NAMEPLATE_HEIGHT / 2 - 4, barWidth, 2)
+      nameplateGraphics.rect(-barWidth / 2, barBottom, barWidth, barHeight)
       nameplateGraphics.fill()
       nameplateGraphics.fillColor = row.collectable ? COLOR_GOOD : COLOR_COPPER_GOLD
-      nameplateGraphics.rect(-barWidth / 2, -NAMEPLATE_HEIGHT / 2 - 4, barWidth * ratio, 2)
+      nameplateGraphics.rect(-barWidth / 2, barBottom, barWidth * ratio, barHeight)
       nameplateGraphics.fill()
     }
   }
