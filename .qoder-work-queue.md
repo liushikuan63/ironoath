@@ -1,3 +1,8 @@
+[CURRENT #2836 CITY-ART-06 / 城内收取提示避让操作区]
+唯一writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，codex/actionable-main-20261205。#2835 父提交 ce37b22b6aaa5f25b5b8cf4f54559e55b3b54cf2。2026-12-23 21:50:39 UTC inspect-thread-compaction 成功 1、连续失败 0。
+#2835 C215 三档 57 帧和 24 次模拟写入与 #2823 对齐。马厩和兵营共 12 张同帧计时截图、12 个错误读数负控，见 tmp/city-art05-a16-20261224-run01/acceptance.json。#2749 原始失败和旧经济版本对照缺口保留。 仅本地提交，待本批收口。
+#2836 三档收取成功后的公共提示底板盖住详情栏升级按钮。保留公共提示、四项资源长文与队列，核对实际按钮、短屏及详情展开、收起。随后做 CITY-ART-06 至 08 综合复查和原队列。真实服务、微信 release 和真机另验。
+
 [CURRENT #2835 CITY-ART-05 / C215 城内操作与队列计时]
 唯一writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，codex/actionable-main-20261205。#2834 父提交 bb759748e6f84bb7b559ec5cffef951e0cfbfcf0。2026-12-23 21:35:19 UTC inspect-thread-compaction 成功 1、连续失败 0。
 #2834 三档各验五种存档，三套满城合计覆盖每档 36 格，162 次基座和 162 次铭牌点按均选中真实实例。常规 645 点，重叠边界 18 点。实拍标注见 tmp/city-art04-a16-20261224-run06/review.html。仅本地提交，待本批收口。
