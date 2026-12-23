@@ -1,3 +1,8 @@
+[CURRENT #2820 CITY-ART-06 / 城内详情与底栏的安全间距]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2819 父提交 99442a67da1daa8a624808dd4debfe1f82cff44a。2026-12-23 03:15:44 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
+#2819 三份满城存档在每档合计覆盖 36 格，首登与八栋中期同构建。tmp/city-art04-a16-20261222-run28/acceptance.json 核对 15 帧、162 次建筑显示、645 次点按和 984 处净空。反例均报错。仅本地 fixture。
+#2820 按 CITY-ART-06 核对选中后详情与底栏、铭牌、入口的间距，优先 960×360 的西南门和南侧建筑。未做真机、微信、真实后端、DB、CI 与推送。
+
 [CURRENT #2819 CITY-ART-02 / 全部合法格位的建筑显示与点选复核]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2818 父提交 756f07c5fda141f8da83b9dca5988383eb125620。2026-12-23 02:53:44 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
 #2818 兵营盾面和农田麦垄随正稿缩放。tmp/city-art04-a16-20261222-run27/review.html、acceptance.json。c192 三档四布局的 18 栋楼体实色区域内采样增强，首登 3 档无残影。507 次点按、87 图、84 个对照状态通过。check.sh 客户端 1916 和脚本 603 通过，已提交未推。
