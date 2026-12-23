@@ -1,3 +1,8 @@
+[CURRENT #2822 CITY-ART-07 / 城内建筑状态与可读性复核]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2821 父提交 a61cc057585c1150f672b26d3a2fb9cc2df53a36。2026-12-23 04:13:16 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
+#2821 四份 960×540 存档共 80 次点按，60 图。实点 y=33 教学、34 和 35 右资源栏、48.5 体力。伐木场按总览与选中镜头分别核实命中。tmp/city-art04-a16-20261222-run30/acceptance.json。
+#2822 对照 CITY-ART-07 核空地建造、升级、暂停、可收取及资源不足的图形与文字，优先短屏。仅本地模拟 HTTP/WS，未做真机验证、微信、真实后端、DB、CI 与推送。
+
 [CURRENT #2821 CITY-ART-06 / 资源栏与收取入口边缘复核]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2820 父提交 61f683d5f0bbb617b76c9482def3ecdaa38a3ad3。2026-12-23 03:49:51 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
 #2820 三档四布局共 64 次选中及收起后恢复，东塔净空最小 4 px，铭牌与详情、建造入口最小均 12 px，底部导航净距 16 px。tmp/city-art04-a16-20261222-run29/acceptance.json。

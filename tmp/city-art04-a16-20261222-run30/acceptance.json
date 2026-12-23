@@ -1,0 +1,252 @@
+{
+  "task": "CITY-ART-06 #2821",
+  "head": "a61cc057585c1150f672b26d3a2fb9cc2df53a36",
+  "localFixtureOnly": true,
+  "build": {
+    "creator": "3.8.7",
+    "wrapper": 0,
+    "raw": 36,
+    "missingOrInvalid": 0,
+    "profiler": false
+  },
+  "configs": {
+    "contract/config/resource.json": "9be55be278a76b49b9b8837ac2e1ccbc0fb592d3e535ae003b86592c0bdddfee",
+    "contract/config/global.json": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7"
+  },
+  "cases": [
+    {
+      "name": "540-north",
+      "selected": "bld_d347bd68_lumber_camp",
+      "lumberPositions": {
+        "before": [
+          213.3857,
+          200.6143,
+          64.9167,
+          17.4167
+        ],
+        "opened": [
+          213.3857,
+          200.6143,
+          64.9167,
+          17.4167
+        ],
+        "reference": "tmp/city-art04-a16-20261222-run29/540-north/details.json",
+        "referenceSha256": "df2731fe238cb6e348d0140cd265ff76bfd14c5c33dc74613f9ae429f07d0834"
+      },
+      "clicks": 20,
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "rightPlate": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "stamina": "体力 114/114",
+      "anchor": "LabelAnchor-2",
+      "images": 15
+    },
+    {
+      "name": "540-south",
+      "selected": "bld_e5a85d2e_lumber_camp",
+      "lumberPositions": {
+        "before": [
+          456.6617,
+          441.0783,
+          64.9167,
+          17.4167
+        ],
+        "opened": [
+          456.6617,
+          355.4167,
+          64.9167,
+          17.4167
+        ],
+        "reference": "tmp/city-art04-a16-20261222-run29/540-south/details.json",
+        "referenceSha256": "946a688603c119d8b50fe2325ef0641379d5a7b9c83a8d5b2ce07224cb989d32"
+      },
+      "clicks": 20,
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "rightPlate": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "stamina": "体力 114/114",
+      "anchor": "LabelAnchor-33",
+      "images": 15
+    },
+    {
+      "name": "540-mixed",
+      "selected": "bld_f742e384_lumber_camp",
+      "lumberPositions": {
+        "before": [
+          755.7977,
+          433.7823,
+          64.9167,
+          17.4167
+        ],
+        "opened": [
+          755.7977,
+          355.4167,
+          64.9167,
+          17.4167
+        ],
+        "reference": "tmp/city-art04-a16-20261222-run29/540-mixed/details.json",
+        "referenceSha256": "417bf04fbfb2606b23b6cb1e8f08bf63ccb5fab8129afaa72b06be11465ebb1c"
+      },
+      "clicks": 20,
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "rightPlate": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "stamina": "体力 114/114",
+      "anchor": "LabelAnchor-3",
+      "images": 15
+    },
+    {
+      "name": "540-partial",
+      "selected": "bld_d347bd68_lumber_camp",
+      "lumberPositions": {
+        "before": [
+          213.3857,
+          200.6143,
+          64.9167,
+          17.4167
+        ],
+        "opened": [
+          213.3857,
+          200.6143,
+          64.9167,
+          17.4167
+        ],
+        "reference": "tmp/city-art04-a16-20261222-run29/540-partial/details.json",
+        "referenceSha256": "daf6384471b53d487be31a60149f180bead8e0accbcc7b40797e9a9e522dddee"
+      },
+      "clicks": 20,
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "rightPlate": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "stamina": "体力 114/114",
+      "anchor": "LabelAnchor-2",
+      "images": 15
+    }
+  ],
+  "clicks": 80,
+  "images": 60,
+  "edgeTargets": {
+    "x": 882,
+    "y33": "CollectAllButton",
+    "y34": "ResourcePlateRight",
+    "y35": "ResourcePlateRight",
+    "y48_5": "Resource-1-2"
+  },
+  "workingTreeCrlfSha256": {
+    "inputs.json": "009fd8b02ef7b721f16857863e1159fe671cc03f5d822e9122f9c2c39d9245e1",
+    "bundle.json": "1b86171ef37992627903c9b01a21cccfe450078cdd87732ec7c33dc029898b1f"
+  },
+  "files": {
+    "inputs.json": "e3f61418befd9773d6c40ac9ef7e376af467f7703dd7d432b96770ca6baa1929",
+    "bundle.json": "eb5d64c9dc61aee4af61d501d6688571d8e7641939ac5f50975559008634a50e",
+    "resource-2821-stamina.mjs": "24304a923d2a5157b04b07a942e824d7e1f3582fc099f790318be6b3472a95a9",
+    "540-north/city.png": "f70ab81c20b301337472c41c6e778163ef6e69c92d0efaec426173008e0140d2",
+    "540-north/report.actual.json": "2b45321fa6e4a086e3359b0ab4e5e32e945dbaf007fe1d7d8c765fad5604f495",
+    "540-north/interactions.json": "f89b3be16748f360d2d2489183d22929527ef0bc37de2897e196f9da3c439c91",
+    "540-north/geometry.json": "dd09f4578ef8fcd9db0bc19a9468c51848b23e7c85d736bfa0e9ef50f7645f43",
+    "540-north/selected.png": "291a2858ae6234a448bc0827e77740faf734b3d31e19575dd24c45424a52cb1d",
+    "540-north/above.png": "42165d4a42020caa7b3c0f48e459fbb3b67e281fa8f1ff42c5eec6b667b239cf",
+    "540-north/page-2.png": "3954c7dce863d49175e7fff86021779e4302cd138d4e5ef178671c738b06b272",
+    "540-north/page-3.png": "cb0c5c18c60c5430a3fbe33df09618df1a5778be3abe16c9ff47a4cc43dd0a8a",
+    "540-north/page-4.png": "c478cc5773e395c1a1809e6809e42e6fef08be40eb765985d7e0708b3eeebb10",
+    "540-north/page-5.png": "3bf01cd4a1db663901fe2ba267bdad5d9e6da189ed3755b9e18026d198707c69",
+    "540-north/page-6.png": "a84fcdaeec30fe373f3255e2b9759ef0cac28090ef271700ee40aec67366819a",
+    "540-north/fold.png": "54c3d807d06f2a59c397d18c7bf7d279e79c9c7a8c649fa1c2bd1ad62b78bd68",
+    "540-north/folded-button.png": "e144684053dfa225c2307df9d87360ac65b4732486131b9d30f66db51b8cb0da",
+    "540-north/restore.png": "291a2858ae6234a448bc0827e77740faf734b3d31e19575dd24c45424a52cb1d",
+    "540-north/reading.png": "5cf12bfb9cc7518fab7eadd0202ada2d95da7fa9893ad031ad935c316bb07c3f",
+    "540-north/stamina-closed.png": "291a2858ae6234a448bc0827e77740faf734b3d31e19575dd24c45424a52cb1d",
+    "540-north/restored-button.png": "42165d4a42020caa7b3c0f48e459fbb3b67e281fa8f1ff42c5eec6b667b239cf",
+    "540-north/reselect.png": "291a2858ae6234a448bc0827e77740faf734b3d31e19575dd24c45424a52cb1d",
+    "540-south/city.png": "5c3cbeb55dcbd03d89d4b617dc5e46773aaa0992d4f457a8dc565ee5924453ad",
+    "540-south/report.actual.json": "65d55a487f22a3f75a66b094da03af04f316dce45ce0f02a55f62904aa29758f",
+    "540-south/interactions.json": "888a6c786dbb8c6bd9c42da027eacb2ff5ec1a52476b9e0370d377934d46d302",
+    "540-south/geometry.json": "805a63059abe3677b11fdb1eea445e1ab53c07dcc83ab406277952ce4c39877c",
+    "540-south/selected.png": "1616a08fe2135487e129e1619e394309c1efc8e1bf5223093583c7400c880d65",
+    "540-south/above.png": "eafd73ae48984873a703802c31ec212bb6b496ec10e0731d3067106bab49bad6",
+    "540-south/page-2.png": "d257eb0e374cf28d554538883ae0cfde491f25a4741ff99509a488f791d66e7a",
+    "540-south/page-3.png": "caebbd2425a70b2f0352316a1112dcc724b8945ef02aa9e0d2125642ce20f6d7",
+    "540-south/page-4.png": "d895a9b873083406c97029130a4b3574dd175940ab27788543457a442c08ebd0",
+    "540-south/page-5.png": "2635b1808e42154b32bc75f0bca32d820e3c5177d890ded9e9c2ced4c9066d89",
+    "540-south/page-6.png": "d9d65e34c1404e2bbe4524452e57ed579f1cd33044784a96b20af68c972ec7ab",
+    "540-south/fold.png": "2a0e2e002aa5f8eb08cb94892da2a8a95740219e7a68d3d258d5ee25c3755122",
+    "540-south/folded-button.png": "645bebfcebff3ea2a6748aa33ff729ffa67a28da4b0a89a8796b0b3bfdaedd11",
+    "540-south/restore.png": "1616a08fe2135487e129e1619e394309c1efc8e1bf5223093583c7400c880d65",
+    "540-south/reading.png": "ad7e50352bf1e3fea2e770cc59126f236be8e6ef27a965a8f01e8c87b1283af5",
+    "540-south/stamina-closed.png": "1616a08fe2135487e129e1619e394309c1efc8e1bf5223093583c7400c880d65",
+    "540-south/restored-button.png": "eafd73ae48984873a703802c31ec212bb6b496ec10e0731d3067106bab49bad6",
+    "540-south/reselect.png": "1616a08fe2135487e129e1619e394309c1efc8e1bf5223093583c7400c880d65",
+    "540-mixed/city.png": "e1ae7c1bb1b5d2aa5cfa3a273d5c36797f3c7d42068038078e0ef516ddc802f9",
+    "540-mixed/report.actual.json": "df0cd8611e5a1b41376dacd47e9b3d94e046f3884373dbafb3b0f864a8f7dff2",
+    "540-mixed/interactions.json": "4a88aadf982d6710c2b0eae657c42e66df38ea1030c556460c51fb6e0b56088b",
+    "540-mixed/geometry.json": "506bd158d6af974a33164a60e1397c939df690c2ac1f83e5545bf0d1b3674848",
+    "540-mixed/selected.png": "54697c5f8f5650af2ad138f951f26b079379e731e7946fed4e3e5be3898449d0",
+    "540-mixed/above.png": "07da6235d633750ca6b5848cbb3124fe8c50ca26aeab6a0994b660f55f92914e",
+    "540-mixed/page-2.png": "c8ee2cc73bc3e5bfaa5a97d29a23376b07473d90552df17d7e16703f79c729fb",
+    "540-mixed/page-3.png": "82bd41b5ccbfc62a54d00534b17234e1f8812fdaf983647e816eaf395e39d2b7",
+    "540-mixed/page-4.png": "b444829cd5a713fd4f1e6380251faa9b9cd4bafb8441795e6acca0ff946af003",
+    "540-mixed/page-5.png": "5e7956496e5bccd170858cc465519d853ba14d807a18c900a84e9efd18e37167",
+    "540-mixed/page-6.png": "1242ebbd4a7266cb8ce45290a62de477cb35c814a30959253d33a177ad700483",
+    "540-mixed/fold.png": "761b5144c8b3ec8c1f2484e11470386905358c7a97047c8dd68ab1d3b61f9510",
+    "540-mixed/folded-button.png": "acddf81ae30ec5b8c875a6986d100f24a99b44fb31bab7c526c00f538fb1712a",
+    "540-mixed/restore.png": "54697c5f8f5650af2ad138f951f26b079379e731e7946fed4e3e5be3898449d0",
+    "540-mixed/reading.png": "cbb140dcd1be985c41b80d9ba7a18f9d1ba1c5ca713060ac62c2c6e5288f7620",
+    "540-mixed/stamina-closed.png": "54697c5f8f5650af2ad138f951f26b079379e731e7946fed4e3e5be3898449d0",
+    "540-mixed/restored-button.png": "07da6235d633750ca6b5848cbb3124fe8c50ca26aeab6a0994b660f55f92914e",
+    "540-mixed/reselect.png": "54697c5f8f5650af2ad138f951f26b079379e731e7946fed4e3e5be3898449d0",
+    "540-partial/city.png": "6a8d8f5d11402fb864c5bce5a63e93de108c46831ba0511335d9f5d1992620ac",
+    "540-partial/report.actual.json": "21526be82465b6d46dcc72d9686fc99616fe4f781189ab04bc17eb85dd15e014",
+    "540-partial/interactions.json": "3a9b3ba3ddcd589620ab59214c605c79813a3b347e476a8c63cad25d643b60a8",
+    "540-partial/geometry.json": "ff8a028bc5ede9991a07c30927331486ee4957a901fb432473751e6acd19ec40",
+    "540-partial/selected.png": "46e8240fa197b1d9ec2bd11fe3b6ffb76927d760c149d8ceb51c373e0bd129c5",
+    "540-partial/above.png": "9be0fed72080d710d61c2f5719f1693b0448a10139e33305b503b5cb9368111d",
+    "540-partial/page-2.png": "0ccad70ea65d8cf93f30f88d6575b0091917ac334bfb491a1d46d8212ebddab5",
+    "540-partial/page-3.png": "74054b8ef4f1899bbd9178f9bfb84f7f409c20a9abfa91b894f9ce60f33cd646",
+    "540-partial/page-4.png": "799251e5a029352e633964fc34e807b17108642f9b954a2e3024546932cf558f",
+    "540-partial/page-5.png": "2957f5b32b502c61871dc8bf69c95c481a945fd2d6f5624e3333c685e0434e14",
+    "540-partial/page-6.png": "57a198e2210c50d6c821e3fe1e8cb694089c1f4b11e9fb1061d2bd17a8c136e2",
+    "540-partial/fold.png": "71a851065dcd5ebea4ab185b6a8d718c6bbba410a1e45207571a9cf598662b04",
+    "540-partial/folded-button.png": "69a84aa25be0c4a784eac3a237c535ed460e8ad0042147f47dc3301229463226",
+    "540-partial/restore.png": "46e8240fa197b1d9ec2bd11fe3b6ffb76927d760c149d8ceb51c373e0bd129c5",
+    "540-partial/reading.png": "74256cfd7864075e976ec7352065ef49d50ba7647f423c89fbb67f3d468a13e3",
+    "540-partial/stamina-closed.png": "46e8240fa197b1d9ec2bd11fe3b6ffb76927d760c149d8ceb51c373e0bd129c5",
+    "540-partial/restored-button.png": "9be0fed72080d710d61c2f5719f1693b0448a10139e33305b503b5cb9368111d",
+    "540-partial/reselect.png": "46e8240fa197b1d9ec2bd11fe3b6ffb76927d760c149d8ceb51c373e0bd129c5"
+  }
+}

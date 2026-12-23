@@ -1,0 +1,2158 @@
+{
+  "learning": {
+    "resources": [
+      {
+        "type": "WOOD",
+        "name": "木材",
+        "description": "木材用于建造和升级建筑。先建伐木场，再选择它手动收割一次。",
+        "manualRequired": true,
+        "manuallyCollected": false,
+        "collectableBuildingId": null
+      },
+      {
+        "type": "STONE",
+        "name": "石料",
+        "description": "石料用于建造和升级建筑。先建采石场，再选择它手动收割一次。",
+        "manualRequired": true,
+        "manuallyCollected": false,
+        "collectableBuildingId": null
+      },
+      {
+        "type": "IRON",
+        "name": "铁矿",
+        "description": "铁矿用于训练部队和建筑升级。先建铁矿场，再选择它手动收割一次。",
+        "manualRequired": true,
+        "manuallyCollected": false,
+        "collectableBuildingId": null
+      },
+      {
+        "type": "GRAIN",
+        "name": "粮草",
+        "description": "粮草用于练兵和军事行动。先建农田，再选择它手动收割一次；攒粮任务达标后记得领奖。",
+        "manualRequired": true,
+        "manuallyCollected": false,
+        "collectableBuildingId": null
+      },
+      {
+        "type": "GOLD",
+        "name": "金币",
+        "description": "金币用于召募、购买商品及付费加速。金币不会自动产出，不计入手动采集教学。",
+        "manualRequired": false,
+        "manuallyCollected": false,
+        "collectableBuildingId": null
+      },
+      {
+        "type": "STAMINA",
+        "name": "体力",
+        "description": "体力用于打野与关卡，随服务端时间恢复，上限后停止恢复；不计入手动采集教学。",
+        "manualRequired": false,
+        "manuallyCollected": false,
+        "collectableBuildingId": null
+      }
+    ],
+    "collectAllUnlocked": false,
+    "requiredMainLevel": 12,
+    "serverNow": 1798634992000,
+    "unlockReason": "一键收割需主城 12 级，并完成四种资源手动采集。"
+  },
+  "stamina": {
+    "current": 114,
+    "cap": 114,
+    "recoverPerHour": 10,
+    "nextPointAt": null,
+    "boughtToday": 0,
+    "buyCostGold": 50,
+    "serverNow": 1798634992000
+  },
+  "steps": [
+    {
+      "name": "selected",
+      "point": [
+        788.25605,
+        442.49065
+      ],
+      "staminaPanel": null,
+      "targets": [
+        "LabelAnchor-3"
+      ],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": true,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": [
+            22,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": [
+            132,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": [
+            242,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": [
+            612,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": [
+            722,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": [
+            832,
+            35,
+            100,
+            27
+          ],
+          "font": 10
+        }
+      ],
+      "title": null,
+      "close": null,
+      "next": null,
+      "previous": null,
+      "body": null,
+      "modal": false,
+      "locked": true,
+      "file": "selected.png",
+      "sha256": "54697c5f8f5650af2ad138f951f26b079379e731e7946fed4e3e5be3898449d0"
+    },
+    {
+      "name": "below",
+      "point": [
+        882,
+        35
+      ],
+      "staminaPanel": null,
+      "targets": [
+        "ResourcePlateRight"
+      ],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": true,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": [
+            22,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": [
+            132,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": [
+            242,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": [
+            612,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": [
+            722,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": [
+            832,
+            35,
+            100,
+            27
+          ],
+          "font": 10
+        }
+      ],
+      "title": null,
+      "close": null,
+      "next": null,
+      "previous": null,
+      "body": null,
+      "modal": false,
+      "locked": true
+    },
+    {
+      "name": "boundary",
+      "point": [
+        882,
+        34
+      ],
+      "staminaPanel": null,
+      "targets": [
+        "ResourcePlateRight"
+      ],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": true,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": [
+            22,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": [
+            132,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": [
+            242,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": [
+            612,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": [
+            722,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": [
+            832,
+            35,
+            100,
+            27
+          ],
+          "font": 10
+        }
+      ],
+      "title": null,
+      "close": null,
+      "next": null,
+      "previous": null,
+      "body": null,
+      "modal": false,
+      "locked": true
+    },
+    {
+      "name": "above",
+      "point": [
+        882,
+        33
+      ],
+      "staminaPanel": null,
+      "targets": [
+        "CollectAllButton"
+      ],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": true,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": [
+            22,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": [
+            132,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": [
+            242,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": [
+            612,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": [
+            722,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": [
+            832,
+            35,
+            100,
+            27
+          ],
+          "font": 10
+        }
+      ],
+      "title": "木材 · 1/6",
+      "close": [
+        666.4,
+        402,
+        113.6,
+        38
+      ],
+      "next": [
+        423.2,
+        402,
+        113.6,
+        38
+      ],
+      "previous": [
+        180,
+        402,
+        113.6,
+        38
+      ],
+      "body": "木材用于建造和升级建筑。先建伐木场，再选择它手动收割一次。\n\n请选择对应资源建筑，等待产出后手动收割。\n\n一键收割需主城 12 级，并完成四种资源手动采集。",
+      "modal": true,
+      "locked": true,
+      "file": "above.png",
+      "sha256": "07da6235d633750ca6b5848cbb3124fe8c50ca26aeab6a0994b660f55f92914e"
+    },
+    {
+      "name": "page-2",
+      "point": [
+        480,
+        421
+      ],
+      "staminaPanel": null,
+      "targets": [
+        "ResourceTutorialNext"
+      ],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": true,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": [
+            22,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": [
+            132,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": [
+            242,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": [
+            612,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": [
+            722,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": [
+            832,
+            35,
+            100,
+            27
+          ],
+          "font": 10
+        }
+      ],
+      "title": "石料 · 2/6",
+      "close": [
+        666.4,
+        402,
+        113.6,
+        38
+      ],
+      "next": [
+        423.2,
+        402,
+        113.6,
+        38
+      ],
+      "previous": [
+        180,
+        402,
+        113.6,
+        38
+      ],
+      "body": "石料用于建造和升级建筑。先建采石场，再选择它手动收割一次。\n\n请选择对应资源建筑，等待产出后手动收割。\n\n一键收割需主城 12 级，并完成四种资源手动采集。",
+      "modal": true,
+      "locked": true,
+      "file": "page-2.png",
+      "sha256": "c8ee2cc73bc3e5bfaa5a97d29a23376b07473d90552df17d7e16703f79c729fb"
+    },
+    {
+      "name": "page-3",
+      "point": [
+        480,
+        421
+      ],
+      "staminaPanel": null,
+      "targets": [
+        "ResourceTutorialNext"
+      ],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": true,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": [
+            22,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": [
+            132,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": [
+            242,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": [
+            612,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": [
+            722,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": [
+            832,
+            35,
+            100,
+            27
+          ],
+          "font": 10
+        }
+      ],
+      "title": "铁矿 · 3/6",
+      "close": [
+        666.4,
+        402,
+        113.6,
+        38
+      ],
+      "next": [
+        423.2,
+        402,
+        113.6,
+        38
+      ],
+      "previous": [
+        180,
+        402,
+        113.6,
+        38
+      ],
+      "body": "铁矿用于训练部队和建筑升级。先建铁矿场，再选择它手动收割一次。\n\n请选择对应资源建筑，等待产出后手动收割。\n\n一键收割需主城 12 级，并完成四种资源手动采集。",
+      "modal": true,
+      "locked": true,
+      "file": "page-3.png",
+      "sha256": "82bd41b5ccbfc62a54d00534b17234e1f8812fdaf983647e816eaf395e39d2b7"
+    },
+    {
+      "name": "page-4",
+      "point": [
+        480,
+        421
+      ],
+      "staminaPanel": null,
+      "targets": [
+        "ResourceTutorialNext"
+      ],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": true,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": [
+            22,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": [
+            132,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": [
+            242,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": [
+            612,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": [
+            722,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": [
+            832,
+            35,
+            100,
+            27
+          ],
+          "font": 10
+        }
+      ],
+      "title": "粮草 · 4/6",
+      "close": [
+        666.4,
+        402,
+        113.6,
+        38
+      ],
+      "next": [
+        423.2,
+        402,
+        113.6,
+        38
+      ],
+      "previous": [
+        180,
+        402,
+        113.6,
+        38
+      ],
+      "body": "粮草用于练兵和军事行动。先建农田，再选择它手动收割一次；攒粮任务达标后记得领奖。\n\n请选择对应资源建筑，等待产出后手动收割。\n\n一键收割需主城 12 级，并完成四种资源手动采集。",
+      "modal": true,
+      "locked": true,
+      "file": "page-4.png",
+      "sha256": "b444829cd5a713fd4f1e6380251faa9b9cd4bafb8441795e6acca0ff946af003"
+    },
+    {
+      "name": "page-5",
+      "point": [
+        480,
+        421
+      ],
+      "staminaPanel": null,
+      "targets": [
+        "ResourceTutorialNext"
+      ],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": true,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": [
+            22,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": [
+            132,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": [
+            242,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": [
+            612,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": [
+            722,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": [
+            832,
+            35,
+            100,
+            27
+          ],
+          "font": 10
+        }
+      ],
+      "title": "金币 · 5/6",
+      "close": [
+        666.4,
+        402,
+        113.6,
+        38
+      ],
+      "next": [
+        423.2,
+        402,
+        113.6,
+        38
+      ],
+      "previous": [
+        180,
+        402,
+        113.6,
+        38
+      ],
+      "body": "金币用于召募、购买商品及付费加速。金币不会自动产出，不计入手动采集教学。\n\n本资源只需了解用途，不计入四种手动采集。\n\n一键收割需主城 12 级，并完成四种资源手动采集。",
+      "modal": true,
+      "locked": true,
+      "file": "page-5.png",
+      "sha256": "5e7956496e5bccd170858cc465519d853ba14d807a18c900a84e9efd18e37167"
+    },
+    {
+      "name": "page-6",
+      "point": [
+        480,
+        421
+      ],
+      "staminaPanel": null,
+      "targets": [
+        "ResourceTutorialNext"
+      ],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": true,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": [
+            22,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": [
+            132,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": [
+            242,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": [
+            612,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": [
+            722,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": [
+            832,
+            35,
+            100,
+            27
+          ],
+          "font": 10
+        }
+      ],
+      "title": "体力 · 6/6",
+      "close": [
+        666.4,
+        402,
+        113.6,
+        38
+      ],
+      "next": [
+        423.2,
+        402,
+        113.6,
+        38
+      ],
+      "previous": [
+        180,
+        402,
+        113.6,
+        38
+      ],
+      "body": "体力用于打野与关卡，随服务端时间恢复，上限后停止恢复；不计入手动采集教学。\n\n本资源只需了解用途，不计入四种手动采集。\n\n一键收割需主城 12 级，并完成四种资源手动采集。",
+      "modal": true,
+      "locked": true,
+      "file": "page-6.png",
+      "sha256": "1242ebbd4a7266cb8ce45290a62de477cb35c814a30959253d33a177ad700483"
+    },
+    {
+      "name": "previous",
+      "point": [
+        236.8,
+        421
+      ],
+      "staminaPanel": null,
+      "targets": [
+        "ResourceTutorialPrev"
+      ],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": true,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": [
+            22,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": [
+            132,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": [
+            242,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": [
+            612,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": [
+            722,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": [
+            832,
+            35,
+            100,
+            27
+          ],
+          "font": 10
+        }
+      ],
+      "title": "金币 · 5/6",
+      "close": [
+        666.4,
+        402,
+        113.6,
+        38
+      ],
+      "next": [
+        423.2,
+        402,
+        113.6,
+        38
+      ],
+      "previous": [
+        180,
+        402,
+        113.6,
+        38
+      ],
+      "body": "金币用于召募、购买商品及付费加速。金币不会自动产出，不计入手动采集教学。\n\n本资源只需了解用途，不计入四种手动采集。\n\n一键收割需主城 12 级，并完成四种资源手动采集。",
+      "modal": true,
+      "locked": true
+    },
+    {
+      "name": "above-close",
+      "point": [
+        723.1999999999999,
+        421
+      ],
+      "staminaPanel": null,
+      "targets": [
+        "ResourceTutorialClose"
+      ],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": true,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": [
+            22,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": [
+            132,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": [
+            242,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": [
+            612,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": [
+            722,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": [
+            832,
+            35,
+            100,
+            27
+          ],
+          "font": 10
+        }
+      ],
+      "title": null,
+      "close": null,
+      "next": null,
+      "previous": null,
+      "body": null,
+      "modal": false,
+      "locked": true
+    },
+    {
+      "name": "fold",
+      "point": [
+        312,
+        18
+      ],
+      "staminaPanel": null,
+      "targets": [
+        "ResourceToggleButton"
+      ],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": false,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": null,
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": null,
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": null,
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": null,
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": null,
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": null,
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": null,
+          "font": 10
+        }
+      ],
+      "title": null,
+      "close": null,
+      "next": null,
+      "previous": null,
+      "body": null,
+      "modal": false,
+      "locked": true,
+      "file": "fold.png",
+      "sha256": "761b5144c8b3ec8c1f2484e11470386905358c7a97047c8dd68ab1d3b61f9510"
+    },
+    {
+      "name": "folded-button",
+      "point": [
+        882,
+        33
+      ],
+      "staminaPanel": null,
+      "targets": [
+        "CollectAllButton"
+      ],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": false,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": null,
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": null,
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": null,
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": null,
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": null,
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": null,
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": null,
+          "font": 10
+        }
+      ],
+      "title": "木材 · 1/6",
+      "close": [
+        666.4,
+        402,
+        113.6,
+        38
+      ],
+      "next": [
+        423.2,
+        402,
+        113.6,
+        38
+      ],
+      "previous": [
+        180,
+        402,
+        113.6,
+        38
+      ],
+      "body": "木材用于建造和升级建筑。先建伐木场，再选择它手动收割一次。\n\n请选择对应资源建筑，等待产出后手动收割。\n\n一键收割需主城 12 级，并完成四种资源手动采集。",
+      "modal": true,
+      "locked": true,
+      "file": "folded-button.png",
+      "sha256": "acddf81ae30ec5b8c875a6986d100f24a99b44fb31bab7c526c00f538fb1712a"
+    },
+    {
+      "name": "folded-button-close",
+      "point": [
+        723.1999999999999,
+        421
+      ],
+      "staminaPanel": null,
+      "targets": [
+        "ResourceTutorialClose"
+      ],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": false,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": null,
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": null,
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": null,
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": null,
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": null,
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": null,
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": null,
+          "font": 10
+        }
+      ],
+      "title": null,
+      "close": null,
+      "next": null,
+      "previous": null,
+      "body": null,
+      "modal": false,
+      "locked": true
+    },
+    {
+      "name": "restore",
+      "point": [
+        312,
+        18
+      ],
+      "staminaPanel": null,
+      "targets": [
+        "ResourceToggleButton"
+      ],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": true,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": [
+            22,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": [
+            132,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": [
+            242,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": [
+            612,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": [
+            722,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": [
+            832,
+            35,
+            100,
+            27
+          ],
+          "font": 10
+        }
+      ],
+      "title": null,
+      "close": null,
+      "next": null,
+      "previous": null,
+      "body": null,
+      "modal": false,
+      "locked": true,
+      "file": "restore.png",
+      "sha256": "54697c5f8f5650af2ad138f951f26b079379e731e7946fed4e3e5be3898449d0"
+    },
+    {
+      "name": "reading",
+      "point": [
+        882,
+        48.5
+      ],
+      "staminaPanel": {
+        "title": "体力 114/114",
+        "recover": "每小时恢复 10 点",
+        "next": "",
+        "bought": "今日已买 0 次",
+        "note": "体力已满，买了会溢出损失",
+        "buyLabel": "买 1 次（50 金币）",
+        "close": [
+          560,
+          354,
+          40,
+          40
+        ]
+      },
+      "targets": [
+        "Resource-1-2"
+      ],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": true,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": [
+            22,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": [
+            132,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": [
+            242,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": [
+            612,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": [
+            722,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": [
+            832,
+            35,
+            100,
+            27
+          ],
+          "font": 10
+        }
+      ],
+      "title": null,
+      "close": null,
+      "next": null,
+      "previous": null,
+      "body": null,
+      "modal": false,
+      "locked": true,
+      "file": "reading.png",
+      "sha256": "cbb140dcd1be985c41b80d9ba7a18f9d1ba1c5ca713060ac62c2c6e5288f7620"
+    },
+    {
+      "name": "stamina-closed",
+      "point": [
+        580,
+        374
+      ],
+      "staminaPanel": null,
+      "targets": [],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": true,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": [
+            22,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": [
+            132,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": [
+            242,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": [
+            612,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": [
+            722,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": [
+            832,
+            35,
+            100,
+            27
+          ],
+          "font": 10
+        }
+      ],
+      "title": null,
+      "close": null,
+      "next": null,
+      "previous": null,
+      "body": null,
+      "modal": false,
+      "locked": true,
+      "file": "stamina-closed.png",
+      "sha256": "54697c5f8f5650af2ad138f951f26b079379e731e7946fed4e3e5be3898449d0"
+    },
+    {
+      "name": "restored-button",
+      "point": [
+        882,
+        33
+      ],
+      "staminaPanel": null,
+      "targets": [
+        "CollectAllButton"
+      ],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": true,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": [
+            22,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": [
+            132,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": [
+            242,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": [
+            612,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": [
+            722,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": [
+            832,
+            35,
+            100,
+            27
+          ],
+          "font": 10
+        }
+      ],
+      "title": "木材 · 1/6",
+      "close": [
+        666.4,
+        402,
+        113.6,
+        38
+      ],
+      "next": [
+        423.2,
+        402,
+        113.6,
+        38
+      ],
+      "previous": [
+        180,
+        402,
+        113.6,
+        38
+      ],
+      "body": "木材用于建造和升级建筑。先建伐木场，再选择它手动收割一次。\n\n请选择对应资源建筑，等待产出后手动收割。\n\n一键收割需主城 12 级，并完成四种资源手动采集。",
+      "modal": true,
+      "locked": true,
+      "file": "restored-button.png",
+      "sha256": "07da6235d633750ca6b5848cbb3124fe8c50ca26aeab6a0994b660f55f92914e"
+    },
+    {
+      "name": "restored-button-close",
+      "point": [
+        723.1999999999999,
+        421
+      ],
+      "staminaPanel": null,
+      "targets": [
+        "ResourceTutorialClose"
+      ],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": true,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": [
+            22,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": [
+            132,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": [
+            242,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": [
+            612,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": [
+            722,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": [
+            832,
+            35,
+            100,
+            27
+          ],
+          "font": 10
+        }
+      ],
+      "title": null,
+      "close": null,
+      "next": null,
+      "previous": null,
+      "body": null,
+      "modal": false,
+      "locked": true
+    },
+    {
+      "name": "reselect",
+      "point": [
+        788.25605,
+        364.12505
+      ],
+      "staminaPanel": null,
+      "targets": [
+        "LabelAnchor-3"
+      ],
+      "id": "bld_f742e384_lumber_camp",
+      "expanded": true,
+      "caption": "资源教学",
+      "button": [
+        834,
+        0,
+        96,
+        34
+      ],
+      "right": [
+        604,
+        34,
+        342,
+        29
+      ],
+      "toggle": [
+        272,
+        4,
+        80,
+        28
+      ],
+      "readings": [
+        {
+          "value": "木材 9123/52000",
+          "box": [
+            22,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "石料 11022/52000",
+          "box": [
+            132,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "铁矿 8269/42000",
+          "box": [
+            242,
+            35,
+            100,
+            27
+          ],
+          "font": 12
+        },
+        {
+          "value": "粮草 28960/62000",
+          "box": [
+            612,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "金币 200/1000000",
+          "box": [
+            722,
+            35,
+            100,
+            27
+          ],
+          "font": 11
+        },
+        {
+          "value": "体力 114/114（满）",
+          "box": [
+            832,
+            35,
+            100,
+            27
+          ],
+          "font": 10
+        }
+      ],
+      "title": null,
+      "close": null,
+      "next": null,
+      "previous": null,
+      "body": null,
+      "modal": false,
+      "locked": true,
+      "file": "reselect.png",
+      "sha256": "54697c5f8f5650af2ad138f951f26b079379e731e7946fed4e3e5be3898449d0"
+    }
+  ]
+}
