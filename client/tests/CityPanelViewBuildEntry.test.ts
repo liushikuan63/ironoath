@@ -2060,6 +2060,80 @@ function assertCityControlsClear(city: PainterCity): void {
 }
 
 const gateNames = ['CityWallEast', 'CityWallEastWing', 'CityWallWest', 'CityWallWestWing']
+test('A16 外围城郭沿北坡和东西林缘布置，墙柱竖直且不占地块或道路', () => {
+  const crops = new Map<Node, { x: number; y: number; width: number; height: number }>()
+  const city = setupPainter(600, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    { getVisibleSize: () => ({ width: 960, height: 600 }) }, true, true, true,
+    (node, key, w, h, region) => {
+      if (key === 'city.scene.reference') return true
+      if (key !== 'city.wall' || !region || !w || !h) return false
+      node.addComponent(UITransform).setContentSize(w, h)
+      crops.set(node, region)
+      return true
+    }) as PainterCity & TerrainCity
+  city.attach(response(), 0)
+  const ground = city.stage.getChildByName('CityGrid')!.getChildByName('Ground')!
+  const perimeter = ground.getChildByName('CityPerimeter')
+  assert.ok(perimeter?.activeInHierarchy, '城墙只剩西南门两翼，缺少外围城郭')
+  assert.deepEqual(perimeter.children.map(course => course.children.length), [5, 4, 1, 4, 1, 2, 4],
+    '北垣、东西墙根和崖脚各段均需保留')
+  const stage = city.stage.getComponent(UITransform)!
+  const scale = city.sceneLayout.scale
+  const samples: { point: Vec3; course: number }[] = []
+  const visit = (node: Node, course = -1): void => {
+    if (node.name === 'RampartCourse') course = perimeter.children.indexOf(node)
+    assert.ok(!node.hasEventListener('touch-start') && !node.hasEventListener('touch-end'), '装饰墙不可抢点')
+    node.children.forEach(child => visit(child, course))
+    const crop = crops.get(node)
+    if (!crop) return
+    assert.ok(crop.x + crop.width <= 312 || crop.x >= 472, '装饰墙不可画出旗塔')
+    const ui = node.getComponent(UITransform)!
+    const local = (u: number, v: number) => stage.convertToNodeSpaceAR(ui.convertToWorldSpaceAR(
+      new Vec3((u - ui.anchorX) * ui.width, (v - ui.anchorY) * ui.height)))
+    const a = local(0, 0), b = local(1, 0), c = local(0, 1)
+    assert.ok(Math.abs(a.x - c.x) < 1e-5 && c.y > a.y, '斜坡上的墙柱应保持直立')
+    const ratio = Math.hypot(b.x - a.x, b.y - a.y) / (c.y - a.y)
+    assert.ok(Math.abs(ratio - crop.width / crop.height) < 0.02, '墙砖拉伸')
+    for (let i = 0; i <= Math.ceil(ui.width); ++i) {
+      const p = local(i / Math.ceil(ui.width), 0)
+      assert.equal(anchors.coversReferenceRoad(p.x, p.y + (c.y - a.y) / 2, 2, c.y - a.y, scale), false,
+        '城墙压住道路 ' + [p.x, p.y])
+      samples.push({ point: p, course })
+    }
+    const bounds = worldBounds(node)
+    for (const tile of city.gridTiles) {
+      const plate = tile.plate
+      const pos = stage.convertToWorldSpaceAR(new Vec3(plate.x, plate.y))
+      const dx = plate.width * city.zoom / 2, dy = plate.height * city.zoom / 2
+      assert.ok(boxGap(bounds, { left: pos.x - dx, right: pos.x + dx, top: pos.y + dy, bottom: pos.y - dy }) >= 2,
+        '城郭压住基座 ' + [plate.gridX, plate.gridY])
+    }
+  }
+  visit(perimeter)
+  // city-base-v2 原图的瀑布与湖岸。折回山脊的墙脚不可从水面横穿。
+  for (const { point, course } of samples) {
+    const x = 500 + point.x / scale, y = 312.5 - point.y / scale
+    if (course === 0 && x >= 78 && x <= 121) assert.ok(y >= 154, '西墙横穿瀑布 ' + [x, y])
+    if (course === 1) assert.ok(y >= 120 + (x - 642) * 0.26, '东北墙横穿湖面 ' + [x, y])
+  }
+  for (const [course, x, y] of [[0, 150, 130], [0, 360, 80], [1, 655, 130], [1, 852, 180],
+    [2, 45, 240], [3, 45, 385], [4, 954, 250], [5, 954, 385], [6, 848, 555], [6, 635, 569]] as const) {
+    assert.ok(samples.some(({ point, course: actual }) => actual === course
+      && Math.hypot(500 + point.x / scale - x, 312.5 - point.y / scale - y) <= 42),
+      '对应外围墙线缺失 ' + [course, x, y])
+  }
+  // 侧墙接近纵向时，直立墙身在屏幕上会投影成细线。垛道应在墙身两侧留出石沿。
+  const paving = ground.getChildByName('CityPaving')!
+  const marks = paving.getComponent(Graphics)!.calls.filter(mark => mark.name === 'moveTo' || mark.name === 'lineTo')
+  const edges = marks.map(({ args }) => stage.convertToNodeSpaceAR(paving.getComponent(UITransform)!
+    .convertToWorldSpaceAR(new Vec3(args[0]!, args[1]!))))
+  for (const [x, y] of [[7, 288], [991, 291]] as const) {
+    const nearby = edges.filter(p => Math.abs(312.5 - p.y / scale - y) < 4).map(p => 500 + p.x / scale)
+    assert.ok(nearby.some(u => u >= x - 7 && u <= x - 4) && nearby.some(u => u >= x + 4 && u <= x + 7),
+      '侧墙垛道缺少石沿 ' + [x, y])
+  }
+})
+
 // 对照三份存档，坐标按服务端 gridX、gridY 顺序登记。
 const northCells = ['33','20','40','21','01','02','41','22','42','23','03','43','04','24','00']
 const mixedCells = ['33','30','50','05','44','45','25','11','31','32','12','13','43','24','10']
@@ -2075,6 +2149,7 @@ for (const height of overviewHeights) for (const { layout, cells, targets } of [
 ]) {
   test('A16 ' + layout + '铭牌紧邻自家基座并留出楼体 ' + height, () => {
     const walls = new Map<Node, { x: number; y: number; width: number; height: number }>()
+    const ramparts: Node[] = []
     const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
       { getVisibleSize: () => ({ width: 960, height }) }, true, true, true,
       (node, key, w, h, region) => {
@@ -2082,7 +2157,8 @@ for (const height of overviewHeights) for (const { layout, cells, targets } of [
         if (key !== 'city.wall' || !region || !w || !h) return false
         const ui = node.getComponent(UITransform) ?? node.addComponent(UITransform)
         ui.setContentSize(new Size(w, h))
-        walls.set(node, region)
+        if (node.parent?.parent?.name === 'RampartCourse') ramparts.push(node)
+        else walls.set(node, region)
         return true
       }) as PainterCity & TerrainCity
     const resp = fifteenBuildings()
@@ -2101,6 +2177,14 @@ for (const height of overviewHeights) for (const { layout, cells, targets } of [
     if (height === 483 || height === 484) {
       const plate = worldBounds(city.card.getChildByName('ResourcePlate')!)
       assert.equal(plate.right - plate.left < 160, height === 483, '西侧资源栏换列')
+    }
+    // 只有门楼和它的外翼需要完整露出在底栏之上。林缘城郭和地形一起延伸到镜头外。
+    const rim = ramparts.map(worldBounds)
+    assert.ok(rim.length > 0, '外围城郭没有参与铭牌避让复核')
+    for (const tile of occupied) {
+      const plaque = worldBounds(tile.nameplate)
+      const gap = Math.min(...rim.map(bounds => boxGap(bounds, plaque)))
+      assert.ok(gap >= 2, tile.nameLabel.string + '铭牌与外围城郭净距 ' + gap)
     }
     for (const wall of walls.keys()) {
       const gap = worldBounds(wall).bottom - navigationTop
@@ -5011,7 +5095,12 @@ test('A16 塔顶受光、旗面和墙脚跟随原图，两翼与缺失贴图处�
   for (const loaded of [true, false]) {
     const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
       { getVisibleSize: () => ({ width: 960, height }) }, true, true, true,
-      (_node, key) => key === 'city.scene.reference' || (key === 'city.wall' && loaded)) as PainterCity & TerrainCity
+      (node, key, width, h) => {
+        if (key === 'city.scene.reference') return true
+        if (key !== 'city.wall' || !loaded) return false
+        node.addComponent(UITransform).setContentSize(width!, h!)
+        return true
+      }) as PainterCity & TerrainCity
     const grid = city.stage.getChildByName('CityGrid')!
     for (const name of gateNames) {
       const wall = grid.getChildByName(name)!

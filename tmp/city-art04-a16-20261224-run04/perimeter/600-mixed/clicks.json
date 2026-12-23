@@ -1,0 +1,176 @@
+[
+  {
+    "type": "west",
+    "part": "decoration",
+    "expected": null,
+    "dismissal": {
+      "x": 480,
+      "y": 385.99999999999994
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 44
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            37,
+            287
+          ]
+        }
+      ],
+      "frame": 46
+    },
+    "before": null,
+    "zoom": 0.95,
+    "observed": [
+      37,
+      313
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      37,
+      313
+    ],
+    "actual": [
+      37,
+      313
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.95,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [],
+    "expectedNode": "CityStage",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "east",
+    "part": "decoration",
+    "expected": null,
+    "dismissal": {
+      "x": 480,
+      "y": 385.99999999999994
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 26
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            921,
+            287
+          ]
+        }
+      ],
+      "frame": 29
+    },
+    "before": null,
+    "zoom": 0.95,
+    "observed": [
+      921,
+      313
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      921,
+      313
+    ],
+    "actual": [
+      921,
+      313
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.95,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [],
+    "expectedNode": "CityStage",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "ridge",
+    "part": "decoration",
+    "expected": null,
+    "dismissal": {
+      "x": 480,
+      "y": 385.99999999999994
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 26
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            765,
+            434
+          ]
+        }
+      ],
+      "frame": 28
+    },
+    "before": null,
+    "zoom": 0.95,
+    "observed": [
+      765,
+      166
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      765,
+      166
+    ],
+    "actual": [
+      765,
+      166
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.95,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [],
+    "expectedNode": "CityStage",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  }
+]

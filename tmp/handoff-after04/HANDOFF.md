@@ -1,3 +1,8 @@
+[CURRENT #2833 A16 / 最远镜头南侧林带衔接]
+唯一writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，codex/actionable-main-20261205。#2832 父提交 6731a71ccb848fbb915d485921d97eedbf48f826。2026-12-23 20:31:38 UTC inspect-thread-compaction 成功 1、连续失败 0。
+#2832 C214 城郭本地模拟通过。三档 12 组 507 点，东西及北垣 9 组 27 点落在 CityStage，地块/铭牌净距最低 8.456/3.020 px，82 张拖缩图，见 tmp/city-art04-a16-20261224-run04/acceptance.json。仅本地提交，待本批收口。
+#2833 最小镜头中央南缘树丛横切。按两份存档实测过渡，保护西南石路、城门、主堡与东岸，并继续 CITY-ART-01~08 和原队列。微信 release、真机、真实服务另验。
+
 [CURRENT #2832 A16 / 静态城郭围合]
 唯一writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，codex/actionable-main-20261205。#2831 父提交 c5fa6549588229766c477348b7299865fb09944c。2026-12-23 19:21:58 UTC inspect-thread-compaction 成功 0、连续失败 0。
 #2831 C211 校场本地模拟通过，三档 12 组 507 点，校场专项 27 正 9 反与 3 组空档，82 张拖缩图，见 tmp/city-art04-a16-20261224-run03/acceptance.json。仅本地提交，待本批收口。

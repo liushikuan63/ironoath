@@ -299,8 +299,9 @@ function paintBuildingDetail(graphics: Graphics, kind: typeof BUILDING_DETAILS[n
   }
 }
 
-/** 沿东街支巷错缝铺石。共用转角截面，避免路弯处留下草缝或叠出深色三角。 */
-function paintEastLane(graphics: Graphics, lane: readonly (readonly [number, number])[], stone: readonly Color[]): void {
+/** 支巷和墙顶走道错缝铺石。共用转角截面，避免路弯处留下草缝或叠出深色三角。 */
+function paintStoneStrip(graphics: Graphics, lane: readonly (readonly [number, number])[], stone: readonly Color[],
+                         half = EAST_LANE_HALF_WIDTH, mortar = new Color(84, 69, 48, 148)): void {
   type Point = readonly [number, number]
   const sections = lane.map(([x, y], i) => {
     const [x0, y0] = lane[Math.max(0, i - 1)]!
@@ -308,8 +309,6 @@ function paintEastLane(graphics: Graphics, lane: readonly (readonly [number, num
     const length = Math.hypot(x1 - x0, y1 - y0)
     return { x, y, nx: (y1 - y0) / length, ny: (x0 - x1) / length }
   })
-  const half = EAST_LANE_HALF_WIDTH
-  const mortar = new Color(84, 69, 48, 148)
   for (let i = 1; i < sections.length; i++) {
     const start = sections[i - 1]!, end = sections[i]!
     const at = (offset: number, t: number): Point => [
@@ -463,6 +462,75 @@ const CITY_WALL_WIDTH = 140
 const CITY_WALL_HEIGHT = 56
 const CITY_WALL_ANGLE = 7
 const CITY_GATE_HUD_CLEARANCE = 4
+// A16 的北垣与东西墙根。工作视图中的墙脚折线在山岩、主堡和城门处收住。
+// 只从背景墙片取无塔石墙。真实城防的门楼、标牌和命中仍由存档实例绘制。
+const PERIMETER = [
+  [[31, 212], [105, 166], [177, 126], [254, 93], [342, 75], [411, 98]],
+  [[642, 132], [746, 159], [840, 178], [934, 198], [965, 234]],
+  [[7, 297], [31, 212]], [[7, 297], [22, 376], [40, 433], [79, 459], [139, 473]],
+  [[965, 234], [991, 300]], [[938, 487], [970, 397], [991, 300]],
+  [[533, 571], [641, 574], [765, 572], [875, 571], [938, 487]],
+] as const
+
+function buildCityPerimeter(ground: Node, scale: number, paving: Graphics): void {
+  const perimeter = new Node('CityPerimeter')
+  perimeter.layer = ground.layer
+  ground.addChild(perimeter)
+  perimeter.setScale(scale, scale, 1)
+  const source = { x: 0, y: 88, width: 304, height: 215 }
+  const walks: [number, number][][] = []
+  const pixel = scale / paving.node.scale.x
+  const top = paving.node.position.y / paving.node.scale.y - SCENE_VIEW_HEIGHT * pixel / 2
+  for (const path of PERIMETER) {
+    const course = new Node('RampartCourse')
+    course.layer = ground.layer
+    perimeter.addChild(course)
+    for (let i = 1; i < path.length; ++i) {
+      const [x, y] = path[i - 1]!, [endX, endY] = path[i]!
+      const length = Math.hypot(endX - x, endY - y)
+      const half = Math.atan2(y - endY, endX - x) / 2
+      // 将横轴投到坡向、纵轴保留竖直。沿两轴的角平分线分别缩放，不旋歪垛口和立柱。
+      const slope = new Node('RampartSlope')
+      slope.layer = ground.layer
+      course.addChild(slope)
+      slope.setPosition(new Vec3(x - SCENE_VIEW_WIDTH / 2, SCENE_VIEW_HEIGHT / 2 - y, 0))
+      slope.angle = 45 + half * 180 / Math.PI
+      slope.setScale(Math.cos(half) + Math.sin(half), Math.cos(half) - Math.sin(half), 1)
+      const count = Math.max(1, Math.round(length / (y < 175 ? 20 : 26)))
+      const step = length / count
+      const width = step + 0.5
+      // 沿视线的墙身投影很窄，露出俯视垛道；基准线取墙身中部，避免接头悬空。
+      if (Math.abs(endY - y) > endX - x) {
+        const walk: [number, number][] = []
+        for (let j = 0; j <= count; ++j) {
+          walk.push([(x + (endX - x) * j / count) * pixel, top + (y - 9 + (endY - y) * j / count) * pixel])
+        }
+        walks.push(walk)
+      }
+      for (let j = 0; j < count; ++j) {
+        const piece = new Node('RampartStone')
+        piece.layer = ground.layer
+        slope.addChild(piece)
+        const offset = j * step * Math.SQRT1_2
+        piece.setPosition(new Vec3(offset, -offset, 0))
+        piece.angle = -45
+        if (!applySimpleSprite(piece, 'city.wall', width, width * source.height / source.width, source)) {
+          perimeter.destroy()
+          return
+        }
+        piece.getComponent(UITransform)!.setAnchorPoint(0, 0)
+        const sprite = piece.getComponent(Sprite)
+        if (sprite) sprite.color = new Color(255, 252, 242, y < 175 ? 212 : 235)
+      }
+    }
+  }
+  // 所有墙片就绪后才填静态底层。缺图时不留下孤立的垛道。
+  const stone = [new Color(145, 133, 107, 211), new Color(102, 94, 77, 207),
+    new Color(130, 120, 103, 225), new Color(115, 104, 83, 218)]
+  const mortar = new Color(35, 29, 21, 232)
+  for (const walk of walks) paintStoneStrip(paving, walk, stone, 5.5 * pixel, mortar)
+}
+
 // 768×310 墙片的旗塔占 [312,472)。内缘各留 8 像素，塔脚依斜坡错层，塔身保持竖直。
 const GATE_HEIGHT = 41
 const WALL_SCALE = GATE_HEIGHT / 310
@@ -2269,14 +2337,15 @@ export class CityPanelView extends Component {
       // 静态地景都在墙体下方，按底图像素顺序绘制，共用一份顶点和索引缓冲。
       const graphics = paving.addComponent(Graphics)
       paintCityPaving(graphics)
-      paintEastLane(graphics, EAST_LANE, [
+      paintStoneStrip(graphics, EAST_LANE, [
         new Color(197, 178, 140, 204), new Color(175, 156, 124, 202),
         new Color(215, 197, 160, 195), new Color(188, 173, 143, 213),
       ])
-      paintEastLane(graphics, EAST_TERRACE_LANE, [
+      paintStoneStrip(graphics, EAST_TERRACE_LANE, [
         new Color(174, 156, 98, 204), new Color(152, 134, 82, 202),
         new Color(192, 175, 118, 195), new Color(165, 151, 101, 213),
       ])
+      buildCityPerimeter(ground, this.sceneLayout.scale, graphics)
       this.buildGateWalls(grid, graphics)
       return
     }

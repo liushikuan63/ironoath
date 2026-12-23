@@ -1,0 +1,165 @@
+{
+  "status": "WATER_PASS",
+  "baseline": {
+    "north": "ec3153b51598d7a1391f06cb0d8829ad23a9bde7327df0e5850324b3f7625246",
+    "partial": "238fc066ae66c2432862989a232ca2b3db2a3df5e55b538cddd10a02302a84a0"
+  },
+  "candidate": {
+    "north": "dc693404724ba396a5da9efdf20804ab429280ed6be8615c2f0e211c4c4cd6a9",
+    "partial": "95105a830dc3c64e24dfe3245b9347f3b2242afed51fb50d6b5ab749a3db75cb"
+  },
+  "results": [
+    {
+      "layout": "north",
+      "height": 540,
+      "base": {
+        "firstDryY": 453,
+        "targetY": 469,
+        "before": 0.9739,
+        "edge": 0,
+        "target": 0,
+        "targetBand": 0,
+        "connected": 0,
+        "maxDrop": 0.8693,
+        "dropY": 452,
+        "textureX": 5.9094,
+        "textureY": 6.9179
+      },
+      "measured": {
+        "firstDryY": 453,
+        "targetY": 469,
+        "before": 0.9739,
+        "edge": 0.7647,
+        "target": 0.902,
+        "targetBand": 0.9216,
+        "connected": 0.8627,
+        "maxDrop": 0.3007,
+        "dropY": 463,
+        "textureX": 3.9518,
+        "textureY": 7.2929
+      },
+      "changes": {
+        "gate": 0,
+        "road": 0,
+        "keep": 0,
+        "shore": 0
+      },
+      "failures": [],
+      "sha256": "c156cbec0c571c2f50d1ed318e131c33d2ac11ceade1a5957f7510b3aa2b191a"
+    },
+    {
+      "layout": "north",
+      "height": 600,
+      "base": {
+        "firstDryY": 483,
+        "targetY": 499,
+        "before": 0.9739,
+        "edge": 0,
+        "target": 0,
+        "targetBand": 0,
+        "connected": 0,
+        "maxDrop": 0.8693,
+        "dropY": 482,
+        "textureX": 5.9094,
+        "textureY": 6.9179
+      },
+      "measured": {
+        "firstDryY": 483,
+        "targetY": 499,
+        "before": 0.9739,
+        "edge": 0.7647,
+        "target": 0.902,
+        "targetBand": 0.9216,
+        "connected": 0.8627,
+        "maxDrop": 0.3007,
+        "dropY": 493,
+        "textureX": 3.9518,
+        "textureY": 7.2929
+      },
+      "changes": {
+        "gate": 0,
+        "road": 0,
+        "keep": 0,
+        "shore": 0
+      },
+      "failures": [],
+      "sha256": "cfd88c895ee4cafc8b96d2cbd62f85d62714aa41cfd4b29a4e448b3289ef3ad7"
+    },
+    {
+      "layout": "partial",
+      "height": 540,
+      "base": {
+        "firstDryY": 453,
+        "targetY": 469,
+        "before": 0.9739,
+        "edge": 0,
+        "target": 0,
+        "targetBand": 0,
+        "connected": 0,
+        "maxDrop": 0.8693,
+        "dropY": 452,
+        "textureX": 5.9094,
+        "textureY": 6.9179
+      },
+      "measured": {
+        "firstDryY": 453,
+        "targetY": 469,
+        "before": 0.9739,
+        "edge": 0.7647,
+        "target": 0.902,
+        "targetBand": 0.9216,
+        "connected": 0.8627,
+        "maxDrop": 0.3007,
+        "dropY": 463,
+        "textureX": 3.9518,
+        "textureY": 7.2929
+      },
+      "changes": {
+        "gate": 0,
+        "road": 0,
+        "keep": 0,
+        "shore": 0
+      },
+      "failures": [],
+      "sha256": "454fa4b351aeeb0d5b905fb3c23359aecb8c0198615598a747320a77f906d174"
+    },
+    {
+      "layout": "partial",
+      "height": 600,
+      "base": {
+        "firstDryY": 483,
+        "targetY": 499,
+        "before": 0.9739,
+        "edge": 0,
+        "target": 0,
+        "targetBand": 0,
+        "connected": 0,
+        "maxDrop": 0.8693,
+        "dropY": 482,
+        "textureX": 5.9094,
+        "textureY": 6.9179
+      },
+      "measured": {
+        "firstDryY": 483,
+        "targetY": 499,
+        "before": 0.9739,
+        "edge": 0.7647,
+        "target": 0.902,
+        "targetBand": 0.9216,
+        "connected": 0.8627,
+        "maxDrop": 0.3007,
+        "dropY": 493,
+        "textureX": 3.9518,
+        "textureY": 7.2929
+      },
+      "changes": {
+        "gate": 0,
+        "road": 0,
+        "keep": 0,
+        "shore": 0
+      },
+      "failures": [],
+      "sha256": "bb8770f5f8ce5b43a8f7da104b65cb6b9ecd147e821a94c0d7bcf573b8b3d322"
+    }
+  ]
+}
