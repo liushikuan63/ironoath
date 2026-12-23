@@ -4721,14 +4721,17 @@ test('#2817 使馆石巷与东街同层，拖缩后接缝和院前均有铺石',
   const city = setupPainter(360, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
     { getVisibleSize: () => ({ width: 960, height: 360 }) }, true, true, true) as PainterCity & TerrainCity
   const paving = city.stage.getChildByName('CityGrid')!.getChildByName('Ground')!.getChildByName('CityPaving')!
-  const lane = paving.getChildByName('EastLane')
-  assert.ok(lane?.activeInHierarchy, '使馆院前缺少石巷')
-  assert.ok(!lane.hasEventListener('touch-start'))
-  const marks = lane.getComponent(Graphics)!.calls.filter(m => m.name === 'moveTo' || m.name === 'lineTo')
+  assert.ok(paving.activeInHierarchy && !paving.hasEventListener('touch-start'))
+  const marks = paving.getComponent(Graphics)!.calls.filter(m => m.name === 'moveTo' || m.name === 'lineTo')
   city.stage.setPosition(new Vec3(72, -33, 0))
   city.stage.setScale(new Vec3(1.5, 1.5, 1))
-  const ground = paving.getComponent(UITransform)!, path = lane.getComponent(UITransform)!
-  const points = marks.map(({ args }) => ground.convertToNodeSpaceAR(path.convertToWorldSpaceAR(new Vec3(args[0]!, args[1]!, 0))))
+  const ground = paving.getComponent(UITransform)!, stage = city.stage.getComponent(UITransform)!
+  const points = marks.map(({ args }) => {
+    const world = ground.convertToWorldSpaceAR(new Vec3(args[0]!, args[1]!, 0))
+    const local = stage.convertToNodeSpaceAR(world)
+    const scale = city.sceneLayout.scale / 1.536
+    return { x: local.x / scale + 768, y: local.y / scale - 512 }
+  })
   for (const [x, y] of [[910, 648], [905, 676], [895, 706], [899, 723]] as const) {
     for (const edge of [-6, 6]) {
       assert.ok(points.some(p => Math.hypot(p.x - x - edge, p.y + y) < 3), '巷边断开 ' + [x, y, edge])
@@ -4778,9 +4781,15 @@ test('A16 门楼和外翼的接地影收在各自墙脚内，缺图时清空', (
       }) as PainterCity & TerrainCity
     const grid = city.stage.getChildByName('CityGrid')!
     const ground = grid.getChildByName('Ground')!
-    const shadows = ground.getChildByName('GateShadows')
-    assert.ok(shadows && !shadows.hasEventListener('touch-start'))
-    const marks = shadows.getComponent(Graphics)!.calls.filter(mark => mark.name === 'ellipse')
+    const paving = ground.getChildByName('CityPaving')!
+    const layers = (node: Node): Node[] => [node, ...node.children.flatMap(layers)]
+    const groundLayers = layers(ground).filter(node => node.getComponent(Graphics))
+    assert.equal(groundLayers.length, 1, '静态铺石、东巷和门墙接地影应共用一份绘图缓冲')
+    assert.equal(groundLayers[0], paving)
+    assert.ok(!paving.hasEventListener('touch-start'))
+    const calls = paving.getComponent(Graphics)!.calls
+    const marks = calls.filter(mark => mark.name === 'ellipse')
+    if (loaded) assert.ok(calls.slice(calls.indexOf(marks[0]!)).every(mark => mark.name !== 'lineTo'))
     assert.equal(marks.length, loaded ? 4 : 0, '两座旗塔与两段外翼需要各自的墙脚暗影')
     for (const name of gateNames) {
       const wall = grid.getChildByName(name)!
@@ -4789,7 +4798,9 @@ test('A16 门楼和外翼的接地影收在各自墙脚内，缺图时清空', (
       const size = wall.getComponent(UITransform)!
       const foot = wall.position.y - size.height / 2
       assert.ok(marks.some(({ args }) => {
-        const [x, y, rx, ry] = args as [number, number, number, number]
+        const [px, py, radiusX, radiusY] = args as [number, number, number, number]
+        const x = paving.position.x + px * paving.scale.x, y = paving.position.y + py * paving.scale.y
+        const rx = radiusX * paving.scale.x, ry = radiusY * paving.scale.y
         return Math.abs(x - wall.position.x) + rx <= size.width / 2 + 1e-6
           && rx >= size.width * 0.4 && ry > 0 && y - ry >= foot - 1e-6 && y + ry <= foot + size.height / 4
       }), name + ' 贴地影不得伸进门洞或导航栏')
@@ -4919,7 +4930,13 @@ test('A16 王庭石阶与广场在拖缩后仍对齐舞台上的主路', () => {
   const grid = city.stage.getChildByName('CityGrid')!
   const paving = grid.getChildByName('Ground')!.getChildByName('CityPaving')
   assert.ok(paving?.activeInHierarchy, '参考地形缺少王庭到广场的铺装')
-  const marks = paving.getComponent(Graphics)!.calls
+  // 从支巷第一块铺石的西北角起，后续图元用于接通东街，另由支巷和墙影用例核对。
+  const calls = paving.getComponent(Graphics)!.calls
+  const [laneX, laneY] = anchors.EAST_LANE[0]
+  const laneStart = calls.findIndex(c => c.name === 'moveTo'
+    && c.args[0] === laneX - anchors.EAST_LANE_HALF_WIDTH && c.args[1] === -laneY)
+  assert.ok(laneStart > 0, '东巷应接在广场铺石之后')
+  const marks = calls.slice(0, laneStart)
   const edges = marks.filter(c => c.name === 'moveTo' || c.name === 'lineTo')
   const plaza = edges.filter(c => -c.args[1]! > 500)
   assert.ok(!marks.some(c => c.name === 'ellipse' && -c.args[1]! > 500), '整圈石沿会封住街口')

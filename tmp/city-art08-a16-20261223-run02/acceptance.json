@@ -1,0 +1,597 @@
+{
+  "scope": "#2826 CITY-ART-08 local Cocos web-mobile. Timing and memory on north, interaction checks on north, starter, mixed, south.",
+  "head": "25c0aa1a7c7e2421ba993b2f89f199a04ba5833b",
+  "build": {
+    "source": "37015cd8bb06da1cdd3454f90cc987f57afff97d",
+    "before": "../city-art05-a16-20261223-run01",
+    "after": "./",
+    "creator": "3.8.7",
+    "wrapper": 0,
+    "raw": 36,
+    "profiler": false,
+    "missing": 0
+  },
+  "measurements": [
+    {
+      "file": "measurements.json",
+      "chromium": "153.0.8010.12",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "scope": "initial",
+      "runs": 12
+    },
+    {
+      "file": "repeat/measurements.json",
+      "chromium": "153.0.8010.12",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "scope": "short screen rerun",
+      "runs": 4
+    }
+  ],
+  "files": {
+    "inputs.json": "af405e77468cdc2c3859374a158379a0a4d338511bab5c792c7cb9720623557c",
+    "bundle.json": "2872fbde878dedcb32c3045051827892eae510e7ad4c091f7b75a464462a8b0e",
+    "wrapper.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "wrapper.txt": "1a0f18542361b92488c8fffef86865cddd13a672a20e594679f32e2050cf3132",
+    "a16-opaque136.mjs": "9f2807aacbfdef711532c7bed5a819ab911195944f22c1cb9f85df76b90cbb51",
+    "a16-wing137.mjs": "61f2aaa89a4263d60227a012fc3af4bfd18ddf9bdb78a544195a6c7250e583cb",
+    "600-north-art.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "600-north-art.txt": "aa52934cc212d692cc2a63c87baaaf459fe02c471ab7707cd97357ba221a2a48",
+    "600-north-art/active-nodes.actual.json": "bf8c75a49919f8b754fb6e6329e27d7ad6304b57a745d6d7966e41e9399a54b1",
+    "600-north-art/city.png": "3c55fbb57ad25de82d1b1ec67b3886a62fb57abc20d633638e324b95570587af",
+    "600-north-art/clicks.json": "093e658e27b524698c121974b4aca86d8eb0955f9095230b7904d363f3745c13",
+    "600-north-art/geometry.json": "ee0fed7e94b3c36f6884813b9fa845237d2360ab5d763b4dafaeea375c02b635",
+    "600-north-art/hit-barracks-face.png": "886bd424bd8e9894006ab11bdd45326e0ec89d62fc913af82eb8cf077440c1b7",
+    "600-north-art/hit-main_city-body.png": "e10bd76375fc4a945c2af72d76cb78eaea388acb67a501844c80f3923fc4d618",
+    "600-north-art/hit-main_city-mirror-face.png": "e10bd76375fc4a945c2af72d76cb78eaea388acb67a501844c80f3923fc4d618",
+    "600-north-art/hit-wall-base.png": "eab521bcfe767adfe54a51c9bb7b86ffcf0a2cbba34bf64ff48d8fbecfa29b70",
+    "600-north-art/hit-wall-east-face.png": "3760ee27d0be961c81b27dfab8ee6563b43f3cf2f4002c5de3b02bbaa36965e2",
+    "600-north-art/hit-wall-plate.png": "3760ee27d0be961c81b27dfab8ee6563b43f3cf2f4002c5de3b02bbaa36965e2",
+    "600-north-art/hit-wall-west-face.png": "3760ee27d0be961c81b27dfab8ee6563b43f3cf2f4002c5de3b02bbaa36965e2",
+    "600-north-art/points.json": "a0cdb4f27fdb55e34ab703fa479ee88b8085a73ddf1756f617d2e57178c2dacf",
+    "600-north-art/report.actual.json": "204d276c1c6a6006530d99e70d5502b935fca4c4573d00a6f46b48761735f79f",
+    "360-north-art.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "360-north-art.txt": "2bfff0313225b37e46368684eba88550fea8eae0c49981a4a3a3cfa569133d7a",
+    "360-north-art/active-nodes.actual.json": "3e3aced004a524736918bb9469ed59e50336566d849c9639f5b804d942fc8809",
+    "360-north-art/city.png": "fdfd7208254ba6151cfcecfd17221fcc7e09b17457213dec1cfb45e131ef7fc0",
+    "360-north-art/clicks.json": "cde9d096172cad37e8920a8a4b410b404111c181a76188e47474f117fc61137b",
+    "360-north-art/geometry.json": "0cad29cb7d590402dfc9df922b38d170c6856c71781804b4f20f8959d9e615d4",
+    "360-north-art/hit-barracks-face.png": "b717c11427c5ac9555493df3572714c6aa3f95a2f266152962b565d6b87cdfd3",
+    "360-north-art/hit-main_city-body.png": "00acc1725eadadce89aa9af0583a730027eef942bef1122e0c6e8d25c8a42d34",
+    "360-north-art/hit-main_city-mirror-face.png": "00acc1725eadadce89aa9af0583a730027eef942bef1122e0c6e8d25c8a42d34",
+    "360-north-art/hit-wall-base.png": "f47526ac7351f423e8735e055a0e55535d4700b3efb87e419ed1057d9fa5b351",
+    "360-north-art/hit-wall-east-face.png": "63bf06930e4556fc4db782e9fc16b974a4c05582f286d0f740758d82e72c653e",
+    "360-north-art/hit-wall-plate.png": "f47526ac7351f423e8735e055a0e55535d4700b3efb87e419ed1057d9fa5b351",
+    "360-north-art/hit-wall-west-face.png": "f47526ac7351f423e8735e055a0e55535d4700b3efb87e419ed1057d9fa5b351",
+    "360-north-art/points.json": "527fb1e156af2aac1e7d17a15ece89c95526bc7889145f728c6379c16dd74fd5",
+    "360-north-art/report.actual.json": "f45e7ecdc4434af2754948049f36469ee59d5eeda8047b768c0cb4a6d747f5f9",
+    "540-north-art.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "540-north-art.txt": "47ba0051beca38391f215ad1d9603811a782efed6a9b50079b05afa8d4db31eb",
+    "540-north-art/active-nodes.actual.json": "9b47fb9078af0dd56e1f72676071e5263d71d9c2dfba54fcf13498e6ab045ec9",
+    "540-north-art/city.png": "185fabf1db7db4464f7b38e3364b5279a8ffaa047737d38e0b244d756a68ead7",
+    "540-north-art/clicks.json": "db0e7c76ab4156cf5b9d88511c2737f7a1355e3e191d9860815b165e734e34dd",
+    "540-north-art/geometry.json": "0171c4fbafe58667e594da3bf1915f1660af6aa38c39a2c2e8a8fc3c862da497",
+    "540-north-art/hit-barracks-face.png": "e547fc8c58b96904c683afc140e73b4dfc1c2eacb62c375123694c78916bdf34",
+    "540-north-art/hit-main_city-body.png": "eebfa526acf442f3629d40d27e8a7f28b8a3838baefb807a7c4fbc821db4c83d",
+    "540-north-art/hit-main_city-mirror-face.png": "eebfa526acf442f3629d40d27e8a7f28b8a3838baefb807a7c4fbc821db4c83d",
+    "540-north-art/hit-wall-base.png": "bd12260fda14389a025b20f13a6da6077ab0ad5fe9d6ae4e61b711e414d1cc6c",
+    "540-north-art/hit-wall-east-face.png": "bd12260fda14389a025b20f13a6da6077ab0ad5fe9d6ae4e61b711e414d1cc6c",
+    "540-north-art/hit-wall-plate.png": "bd12260fda14389a025b20f13a6da6077ab0ad5fe9d6ae4e61b711e414d1cc6c",
+    "540-north-art/hit-wall-west-face.png": "bd12260fda14389a025b20f13a6da6077ab0ad5fe9d6ae4e61b711e414d1cc6c",
+    "540-north-art/points.json": "6ec8f2dbf2a204771a3e07b662f527ad662748a863ca1964f13909c929748049",
+    "540-north-art/report.actual.json": "76fdbc2ebb7fe4724ce82dab4bf74ee9099fff8a303cb7c19542bb98a80bcef9",
+    "600-starter-art.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "600-starter-art.txt": "abed2398c88cb686a2d52f411dc965cfa63105bf61c6f3307a3f83063c65974f",
+    "600-starter-art/active-nodes.actual.json": "92db2d13915a0f29267b0d4e5527cf0349f765edf21331698a166b232aad2a35",
+    "600-starter-art/city.png": "e69dd479c9a8090735146322f023c42a1cafff8738b1235f1df330fac7f66289",
+    "600-starter-art/clicks.json": "7a62297d974da810fd237fc4d409f970f2ae9ea810d13b49c49d3e28b8a400a0",
+    "600-starter-art/geometry.json": "83f84401bdd92f979da82aa57bf9718b22f804c6833b208872ff6c4845a8cdbc",
+    "600-starter-art/hit-main_city-body.png": "c6f3b400cb72e6edb7e8d6735abbe291360893dd2b2672e81511bf7fc11302f3",
+    "600-starter-art/hit-main_city-mirror-face.png": "c6f3b400cb72e6edb7e8d6735abbe291360893dd2b2672e81511bf7fc11302f3",
+    "600-starter-art/points.json": "df73b2aa344767216b13a88b4198289b251b4a6ed7234798741fdc645cd78bcd",
+    "600-starter-art/report.actual.json": "20c6c6c8404504113bfb5b4a3510b5ceb4d226ec0c78fadef3589a31f8fd35bd",
+    "360-starter-art.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "360-starter-art.txt": "373d129bd0c761010ef1c1be6b600292f0c74a55395aa7ab1a7bf738f2c182da",
+    "360-starter-art/active-nodes.actual.json": "384e9a59c1e04bf4b7d112b48acd2ab163ae108edb3b2cf4541405190d226cba",
+    "360-starter-art/city.png": "32c746cc3f99a8da8f8837bb65d652710fb2505b294b3f86572d2e12835d5030",
+    "360-starter-art/clicks.json": "6e2d1233f1a6b299775681b7f7b38c175a204a5788467e4e10cdca7d8b63e95b",
+    "360-starter-art/geometry.json": "fe70bec0590661be4da212f20d00c8cc6af61936acbbaaf3b604e06e701545f6",
+    "360-starter-art/hit-main_city-body.png": "b6451a0bc42dc4bb006052ea3134122bf8bb246aab62951eb344fa25e16adb22",
+    "360-starter-art/hit-main_city-mirror-face.png": "b6451a0bc42dc4bb006052ea3134122bf8bb246aab62951eb344fa25e16adb22",
+    "360-starter-art/points.json": "d6b1e32e19181a4c6d54c8122b5bd05f9705dd69435a08d90dabfb71e36c6ab3",
+    "360-starter-art/report.actual.json": "7c1fe75840603cc171a7725121f700c58838f7f2b1546cd8d1e606f5efaffbf2",
+    "540-starter-art.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "540-starter-art.txt": "c174d274a68d00719b061f785d0ab8b14f90835d2c9bccdf3faaa74f278e0f45",
+    "540-starter-art/active-nodes.actual.json": "f02c91b38dc0f9e6b56cb120a28fa8f52413ca8de06d40bf85ce6e36e44a9167",
+    "540-starter-art/city.png": "cb7aa48409644825e4496ba9ac2bffb1539eed591af4e8b9ce101b3121e51945",
+    "540-starter-art/clicks.json": "619efbdea45a1ac655608f1898cf0ea872a792b05f4b9f7a62aadbb75b490547",
+    "540-starter-art/geometry.json": "9ba70d6564f600efff0af03bf8f178a63fd899375a534f540d5f0b129575bc5f",
+    "540-starter-art/hit-main_city-body.png": "94aef998f0f55007a1e0242feda134b5891fd19011798defb68f5163fd9ba5d6",
+    "540-starter-art/hit-main_city-mirror-face.png": "94aef998f0f55007a1e0242feda134b5891fd19011798defb68f5163fd9ba5d6",
+    "540-starter-art/points.json": "1f88367e4d846c40783eccf05b5bb365dfefe9598a7cdc93cbbe956cb82bfe52",
+    "540-starter-art/report.actual.json": "0b5ab701d0c88cec7509dc90f1c61f147525b135522f96642fe7a7149d09da22",
+    "360-mixed-wing.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "360-mixed-wing.txt": "7654e4505229d6181e1b09754fd829e68eac49961a3add37036ed672c698c138",
+    "360-mixed-wing/active-nodes.actual.json": "7e64eada4818722e916ea65c4607825047aba8071dd5e23cb802b37347b0c392",
+    "360-mixed-wing/before-dismiss.png": "04b0553d5dafba0d4cb66aec8ed9586dc7d6fd0e8249ef59aa0766766c01a5d4",
+    "360-mixed-wing/city.png": "9f89cd90d96ec4ad15f863f0353f65c907fe85c9e45571bba2e0ecd2a11f0a72",
+    "360-mixed-wing/clicks.json": "d96be49e95483599eff916cf02483746d619c8a2ce137aa4c1014b9ee7d4b387",
+    "360-mixed-wing/geometry.json": "1d068bf30301c110a5e2fc9edcf065eb8d059f9cf4c5bd09397699b9e4c99f74",
+    "360-mixed-wing/hit-wall-base.png": "c92e2724d35a96767095a8958b2a4d7b0daa36976af39e23d3754a124da5fdbe",
+    "360-mixed-wing/hit-wall-east-air.png": "cc423f5a9cf336ab8a29ed284b00d97d964443522ad9c4b92e15dc507155322b",
+    "360-mixed-wing/hit-wall-east-face.png": "2d8a665e568cc70ee7d727228d88ddd8b45838950281cc91e16b9caadb05691d",
+    "360-mixed-wing/hit-wall-old-site.png": "116058b4d9b243b87b81fe61e34dbd0d4be1615b97b123aa9db2620ce00f3a95",
+    "360-mixed-wing/hit-wall-plate.png": "c92e2724d35a96767095a8958b2a4d7b0daa36976af39e23d3754a124da5fdbe",
+    "360-mixed-wing/hit-wall-west-air.png": "9f89cd90d96ec4ad15f863f0353f65c907fe85c9e45571bba2e0ecd2a11f0a72",
+    "360-mixed-wing/hit-wall-west-face.png": "c92e2724d35a96767095a8958b2a4d7b0daa36976af39e23d3754a124da5fdbe",
+    "360-mixed-wing/points.json": "addbe7a875ac18df8411adea6ecab29ee4c6f56402605af5d1e3ae9fc3aec7d8",
+    "360-mixed-wing/report.actual.json": "0390380e91cfcefc3d5d8b4548f11fb5f89d401e247804c08f280df6d821b783",
+    "360-south-wing.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "360-south-wing.txt": "ea3b1a09aaeb97e3c18a7b6880619e8f23a0db864eeb4fe64e8a6bc4728ce8e6",
+    "360-south-wing/active-nodes.actual.json": "3439474784f8a6467aefed2898efcbc98339fe67289e53f3c0b3e893de535ef7",
+    "360-south-wing/before-dismiss.png": "1862f61eb90bf5aca27078144a8be14cabab61a6ca5eca726a421933fd1046c9",
+    "360-south-wing/city.png": "80db517d7e6e48f7e96bdfd914bdf9d99bb7fb0b5f269feec28ff22d17ce3af5",
+    "360-south-wing/clicks.json": "9242a3a6064b5671637d83d70d486853b677f473ef4c2798766208e3c72eaa32",
+    "360-south-wing/geometry.json": "db1d1799d604fafd54598736f5b8382bea4897953ffdcc1457bc4e44393bb181",
+    "360-south-wing/hit-wall-base.png": "a1e3bbae1ceae06fefd74603fef47b8cf8b031c4f587b451410cad010e91a7ae",
+    "360-south-wing/hit-wall-east-air.png": "a8173c0483f1da5301e064cd26293d07bba602dd33b9cda2811abc46945f98ab",
+    "360-south-wing/hit-wall-east-face.png": "a1e3bbae1ceae06fefd74603fef47b8cf8b031c4f587b451410cad010e91a7ae",
+    "360-south-wing/hit-wall-old-site.png": "e678530ffb64f0e60a5a0aa6eaa3988bbc02e3e9f2bbb42d884f8f1fdb7ebfeb",
+    "360-south-wing/hit-wall-plate.png": "a1e3bbae1ceae06fefd74603fef47b8cf8b031c4f587b451410cad010e91a7ae",
+    "360-south-wing/hit-wall-west-air.png": "bfed609db03f0ed144b59b560d9785899731b5710090b3254ff26031bfef667f",
+    "360-south-wing/hit-wall-west-face.png": "af72b21b257d736e39eb2c1fbdca4be52549cf550c99e613d7089a468803856b",
+    "360-south-wing/points.json": "addbe7a875ac18df8411adea6ecab29ee4c6f56402605af5d1e3ae9fc3aec7d8",
+    "360-south-wing/report.actual.json": "9278f58d761a3bdb6bef927f0ba893b8f2981ba11ef6b568071ccf307f19a8cd",
+    "540-mixed-wing.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "540-mixed-wing.txt": "8533dd99af9318906b5ed12b5cf5df4fd11a574d10ac9298246f8b521e468162",
+    "540-mixed-wing/active-nodes.actual.json": "8875b5585646c989742e428a6dab7b38369ea6f20cff7d175e92f8bd9c4809b1",
+    "540-mixed-wing/before-dismiss.png": "313d237cb34d75baf69f8897166dcd6c3b13b69d353b613340d3e01787ec2672",
+    "540-mixed-wing/city.png": "e1ae7c1bb1b5d2aa5cfa3a273d5c36797f3c7d42068038078e0ef516ddc802f9",
+    "540-mixed-wing/clicks.json": "9f76cc4de2c4c60b03bf540e89fea86e116cc0cef906d3eede51fe87fc22ab52",
+    "540-mixed-wing/geometry.json": "155fd727afb5c18e81d19ed4c8958ee33a88958a3c1452bd335136ab91d5bb09",
+    "540-mixed-wing/hit-wall-base.png": "fa7cc849c65ee11dac67e470e88a6f27b6f38bd2fa95a06425c10a2e1b6332b7",
+    "540-mixed-wing/hit-wall-east-air.png": "19c8f7c992cc30d543e9df09e4af16c31d94ae670805e4344386ee8ae05eb511",
+    "540-mixed-wing/hit-wall-east-face.png": "dd622f672d420593bf6484c28430bb2635ab8665b650049fd11c938e8e83edd2",
+    "540-mixed-wing/hit-wall-old-site.png": "e1ae7c1bb1b5d2aa5cfa3a273d5c36797f3c7d42068038078e0ef516ddc802f9",
+    "540-mixed-wing/hit-wall-plate.png": "e279b459574525f3c963b8521c70899bcc8d8a3b75ef620484a52a66354249fd",
+    "540-mixed-wing/hit-wall-west-air.png": "e1ae7c1bb1b5d2aa5cfa3a273d5c36797f3c7d42068038078e0ef516ddc802f9",
+    "540-mixed-wing/hit-wall-west-face.png": "dd622f672d420593bf6484c28430bb2635ab8665b650049fd11c938e8e83edd2",
+    "540-mixed-wing/points.json": "277760355faad8fc79b1fb3c68a7ac985ed45a461d1f366be697014e54ef7844",
+    "540-mixed-wing/report.actual.json": "a24f3bdf4b7cdc3c4c1c84b777d820da4126015f85eff41777ebbbbe785bdfd5",
+    "540-south-wing.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "540-south-wing.txt": "c4f864ae1e0fae8bc1e30c99b1ce308e2ddbd041d1ba64827d91f44bdf98ad0f",
+    "540-south-wing/active-nodes.actual.json": "a182d0dfe70b6ae7c9cae3e5394cc458fa45ee5e235c1e62752cf8b652b5146f",
+    "540-south-wing/before-dismiss.png": "6e52a0d1666442f4ae80f8be176d68c759f23ba4ae03796d79fcbb37e6a05cc0",
+    "540-south-wing/city.png": "5c3cbeb55dcbd03d89d4b617dc5e46773aaa0992d4f457a8dc565ee5924453ad",
+    "540-south-wing/clicks.json": "c56549a8ccbeeea230fa88ba3f0507854f46becf5d4ee79db2c36126bc660af5",
+    "540-south-wing/geometry.json": "93dad2139571e4beffd9d51fe4181b65170545f47b40c67aceddb2a7241609ef",
+    "540-south-wing/hit-wall-base.png": "43115be5b1704dd5cde634d6cba45a2455704253fe2fadf649df479f440102b7",
+    "540-south-wing/hit-wall-east-air.png": "5c3cbeb55dcbd03d89d4b617dc5e46773aaa0992d4f457a8dc565ee5924453ad",
+    "540-south-wing/hit-wall-east-face.png": "43115be5b1704dd5cde634d6cba45a2455704253fe2fadf649df479f440102b7",
+    "540-south-wing/hit-wall-old-site.png": "5c3cbeb55dcbd03d89d4b617dc5e46773aaa0992d4f457a8dc565ee5924453ad",
+    "540-south-wing/hit-wall-plate.png": "43115be5b1704dd5cde634d6cba45a2455704253fe2fadf649df479f440102b7",
+    "540-south-wing/hit-wall-west-air.png": "5c3cbeb55dcbd03d89d4b617dc5e46773aaa0992d4f457a8dc565ee5924453ad",
+    "540-south-wing/hit-wall-west-face.png": "43115be5b1704dd5cde634d6cba45a2455704253fe2fadf649df479f440102b7",
+    "540-south-wing/points.json": "277760355faad8fc79b1fb3c68a7ac985ed45a461d1f366be697014e54ef7844",
+    "540-south-wing/report.actual.json": "ddfd972d44c667a9d7cb4abc99e0ab045fd8727a8fa8aed6675e272d7ac145fd",
+    "600-mixed-wing.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "600-mixed-wing.txt": "e862f589518d31005b3060c600021a3d756f890afc625dc727c90dc19f87ec78",
+    "600-mixed-wing/active-nodes.actual.json": "99159275fc6eb158bd4c3e01451fd8f978adfcefd44f93cec33ae7d12469491e",
+    "600-mixed-wing/before-dismiss.png": "04fbfded691da3794d8f41fa0fa1b810847bcd39794a8881f112d5a207916342",
+    "600-mixed-wing/city.png": "524689fe72d67d03bd80aaccbb773a22784515c2ab445a2d8c44bbe4876d87a5",
+    "600-mixed-wing/clicks.json": "499f492e6a7dc41e13b73efc3846a13ade66d636bd6d916075dcb0795318f89b",
+    "600-mixed-wing/geometry.json": "a01a413d6edc8c0009ce66d55818f0ef440df619315f0400bbdd86d61c18326a",
+    "600-mixed-wing/hit-wall-base.png": "97af50395b198aa6f1a1621c9204d4bda2e120202df439dd647a201a414a5c87",
+    "600-mixed-wing/hit-wall-east-air.png": "f1804072c13b2f301b9813e3e82e3aa4d36d48d556ad5223b8b899804317ea4a",
+    "600-mixed-wing/hit-wall-east-face.png": "14a5e8dbe1827aca8438fe50f84618083ea59ca11c9a6bba23ebd44a113273a5",
+    "600-mixed-wing/hit-wall-old-site.png": "4d59460ef5c4d061d2d0e27c0c2ccabf716f42f366ff34a9b9beb23570168ec7",
+    "600-mixed-wing/hit-wall-plate.png": "31ce5a872a2cca225dfef2932fb36fb654ad27f161eed3e3d006ed021cf643a1",
+    "600-mixed-wing/hit-wall-west-air.png": "f1804072c13b2f301b9813e3e82e3aa4d36d48d556ad5223b8b899804317ea4a",
+    "600-mixed-wing/hit-wall-west-face.png": "1940d200e3013f97705072fe1bcb5fd7f7496941b7e23373a93470cc34965275",
+    "600-mixed-wing/points.json": "a7bc76ce89951d580a05b74c25f898e1b0b0b7157d36ae4a96c05f6e0b59ec48",
+    "600-mixed-wing/report.actual.json": "3e1562e1cfb56199d3991d122dbd630e980cf0cf416e8032b403f546d75afabb",
+    "600-south-wing.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "600-south-wing.txt": "9dedc2c45236b61923c48ced0e0ee55c09fca96251967c9bc504bb70178511da",
+    "600-south-wing/active-nodes.actual.json": "658299ecb87d128fadad07dff7eaa4edcf7d397c19297f2c43a405dbe07e859f",
+    "600-south-wing/before-dismiss.png": "6e6470df61bf1682b101a9f16c9abe7fc9c26f92dda693f25963729f3f3b874e",
+    "600-south-wing/city.png": "ce9ca01c97104851672138f9b5c9f2f6d994f970df787005f69079c988eb9a7e",
+    "600-south-wing/clicks.json": "078d45aa3519efa546979958fcffb48538771e3d6569fd140df96a5e40dde05d",
+    "600-south-wing/geometry.json": "065b530d561e7db95c017632e6ba238b779239f7e5ac4cfb40a7585c41e105a5",
+    "600-south-wing/hit-wall-base.png": "e156939845f9f6a5429b9db4a3f1d61b80ff2274ccf44ce32607e38f9fbc1c5c",
+    "600-south-wing/hit-wall-east-air.png": "ce9ca01c97104851672138f9b5c9f2f6d994f970df787005f69079c988eb9a7e",
+    "600-south-wing/hit-wall-east-face.png": "e156939845f9f6a5429b9db4a3f1d61b80ff2274ccf44ce32607e38f9fbc1c5c",
+    "600-south-wing/hit-wall-old-site.png": "ce9ca01c97104851672138f9b5c9f2f6d994f970df787005f69079c988eb9a7e",
+    "600-south-wing/hit-wall-plate.png": "56eda09464a845c6cb98584a04275743c47ff97b047e2242ec0dcab4a5e664c3",
+    "600-south-wing/hit-wall-west-air.png": "ce9ca01c97104851672138f9b5c9f2f6d994f970df787005f69079c988eb9a7e",
+    "600-south-wing/hit-wall-west-face.png": "e156939845f9f6a5429b9db4a3f1d61b80ff2274ccf44ce32607e38f9fbc1c5c",
+    "600-south-wing/points.json": "a7bc76ce89951d580a05b74c25f898e1b0b0b7157d36ae4a96c05f6e0b59ec48",
+    "600-south-wing/report.actual.json": "4310192a0c66ac5feec58d520b8c83e0e3cee4db4f7e78315d1f89cc4579b441",
+    "screenshot-manifest.json": "dd317aeaedfade83fc79c9373c3d746b24d94d9a46daafada0b5b23e01ae2bbc",
+    "compare-render.mjs": "8235d408933f11ffa054bcbd4ae2a795c6df9f952c835d87d81211e531490fd3",
+    "audit-ground.mjs": "0c28a6a8821f856399000422ca38e4ba048dae7c24d0df4092260da3b6842932",
+    "measurements.json": "c48c36ca5502090910387368a5d91106da492736235fc1ba43b81a44ab9e0df7",
+    "AB-before-360/city.png": "8090ef70b0a7c859482a59a4bfbd8823cc4c50b518f61e41c83ce6a7e994fa18",
+    "AB-before-360/report.json": "1de8b98df628b4decaf7d5c663faf53bf6ef3a6dfefe568292e6381eed287e95",
+    "AB-before-360/frames.json": "2407f0658fc0182ae0a288422795fa8f6e51a67589a4f2086f812a2079863e3d",
+    "AB-after-360/city.png": "6e14946d2c149a7c9f054c96ce4322a13b36a4bfa0d841dbef33938356335e7e",
+    "AB-after-360/report.json": "113c8355f3e72927ca297f85d17c8f933a2134591f1cae736bb49bec960e8a72",
+    "AB-after-360/frames.json": "cc9f6cc460a428b3c6d7408772088276757b68539ff2149dfbdcf96b702c585c",
+    "BA-after-360/city.png": "89965bf938973e4bfb865e844310dc5d8c7a3174560d8b2e2b6e8ebb99a6ce6d",
+    "BA-after-360/report.json": "cf8757904a76bb25ce91ba013f71171ef70dfb03da635c1ce6824588d19b664e",
+    "BA-after-360/frames.json": "c4596c0996b6e10ce27f00536640252799f0495ae6491390b6f55ccadf7aa058",
+    "BA-before-360/city.png": "96bcf519d043c2d965ab941548d4fa31ace9a724c1b615ee32e7b3aebb51a699",
+    "BA-before-360/report.json": "f674796c952f63de26f27251fdb47e28cf17b6516295b53db1b7a709ad51f601",
+    "BA-before-360/frames.json": "eac4918d7666a2b1274e22286d006e802e8cb25c262ee21f944e177925846381",
+    "AB-before-540/city.png": "185fabf1db7db4464f7b38e3364b5279a8ffaa047737d38e0b244d756a68ead7",
+    "AB-before-540/report.json": "df3209bd27f791c5f9753d3b4e26e507823081dd876213e3f941c4491bf9deb2",
+    "AB-before-540/frames.json": "0da552b836ef9258a552687f30fe34339d310e385ec17983693d8b1983b5afae",
+    "AB-after-540/city.png": "7d7b564fad1b8af6ad2b2c791aed8a30e08927701cb13b2f55b9a1ae486b3cef",
+    "AB-after-540/report.json": "83317e2a50fe2c4c650c10e5510ef3bfb0ae67f332591a571e9f71b9e05c45f8",
+    "AB-after-540/frames.json": "84c4649b92d594a6b6b3611feab036d121ea8a9e704ba25589e220009b1ee709",
+    "BA-after-540/city.png": "185fabf1db7db4464f7b38e3364b5279a8ffaa047737d38e0b244d756a68ead7",
+    "BA-after-540/report.json": "6fdbc83622ad1ed8d26cc769f2f918c4bc98923310c281907e2b177c5b5d4a5b",
+    "BA-after-540/frames.json": "c109173e5e4ecdce736e0cc824722fb96dd40dc82038178a0a6b6ecf130e8585",
+    "BA-before-540/city.png": "568ae3d99c446ac74cbfcace1f31d49b48190d0077d41657effa6658446a9f86",
+    "BA-before-540/report.json": "59b5bb49db25a36b7751a4f746706b108c4f64434b7a2d5d1e9396b885a6e71a",
+    "BA-before-540/frames.json": "f12bd2ac3a56f0a4a9d8ad297c4a63e264015cd4e6df71936835fe855e4dd8b3",
+    "AB-before-600/city.png": "3c55fbb57ad25de82d1b1ec67b3886a62fb57abc20d633638e324b95570587af",
+    "AB-before-600/report.json": "2c7cdd9013d724862728bcd4dd7f96f577e517830aa5ca78e6879a1b10510d93",
+    "AB-before-600/frames.json": "e5679adfc6d0e59963cac2eedb1b1ca5d5bfc2f7d0ca8eb2725cdcdb57d59ba5",
+    "AB-after-600/city.png": "3c55fbb57ad25de82d1b1ec67b3886a62fb57abc20d633638e324b95570587af",
+    "AB-after-600/report.json": "4de92fd3580ecc158eade98e28e143011f3a2c7afbdad0d4b6221011ac1f9604",
+    "AB-after-600/frames.json": "b190800ec66aea9ec5e5f5f0031cd2d978346fbfcb48a001699c6568ea539b38",
+    "BA-after-600/city.png": "3c55fbb57ad25de82d1b1ec67b3886a62fb57abc20d633638e324b95570587af",
+    "BA-after-600/report.json": "b18351b43d9c7b635e0a2ff7bd6a2531905517e153561287f29af702759adc91",
+    "BA-after-600/frames.json": "95ad824ca8ac9a40ab058179164b302562dbb8162726d70e4f02cdbca155bc6a",
+    "BA-before-600/city.png": "3c55fbb57ad25de82d1b1ec67b3886a62fb57abc20d633638e324b95570587af",
+    "BA-before-600/report.json": "77bb3c930ba414ee810203b525ea8c140f5a13ee6a03345b5ec6682d86922699",
+    "BA-before-600/frames.json": "434eb2c9f39bcfeae9249b7e1df79c123d5e70184b2d77a3707e80e02ec2abb0",
+    "repeat/measurements.json": "4a6a4b3e1caa45f05e3a10809657b3b0a4943b0ad483798a5c5cece089d17c87",
+    "repeat/AB-before-360/city.png": "d67c7a3351563be00d04dfddfea89e2d6ccafd976c289ecc26c4d0f4db6aad0b",
+    "repeat/AB-before-360/report.json": "52ef0f13abba4e927cbbd8bba741a4a61ebb99d91053b6d8ee6073dfdf2799ce",
+    "repeat/AB-before-360/frames.json": "42e39a44adc5b918dd7c698037278378891c3a218cc50e4c7d0210001124b354",
+    "repeat/AB-after-360/city.png": "6e14946d2c149a7c9f054c96ce4322a13b36a4bfa0d841dbef33938356335e7e",
+    "repeat/AB-after-360/report.json": "504e32036f000d5ffbfaa78026e0b3cead6727ff6b33677e165220d9f51d431b",
+    "repeat/AB-after-360/frames.json": "4b0157ab469ca4299fec0cee1f9b4e22489b7768d4b705310658f2cb0d5fc1ae",
+    "repeat/BA-after-360/city.png": "6e14946d2c149a7c9f054c96ce4322a13b36a4bfa0d841dbef33938356335e7e",
+    "repeat/BA-after-360/report.json": "ff932047ad7d1c1a3cef19abde3e10f3e1ce21aea0174ba0e511e0cf8fc91632",
+    "repeat/BA-after-360/frames.json": "d1308b0fa16f7ff1ba64119d46841e49db12f1a7931761215836f038400b2775",
+    "repeat/BA-before-360/city.png": "6e14946d2c149a7c9f054c96ce4322a13b36a4bfa0d841dbef33938356335e7e",
+    "repeat/BA-before-360/report.json": "5662eb9fe63be300481fa70b02c3eb561f2bf99048cb5981dd85e8c0ca1d8e70",
+    "repeat/BA-before-360/frames.json": "db35318f19935971768dabd2b84c607c28fe693695d077c3e678d7a58aa051ad",
+    "audit-terrain-2826.mjs": "c28974d41c9c426ad40095bf568850ce6e88e8e6f565f9a6e2e6d8ed0844f1c1",
+    "audit-clicks-2826.mjs": "7b9d98743c710e6d0c74a3ef80f6a5fd7b26c93e85ac5d0792be52a368354219",
+    "clicks-review.json": "8ef186106bf693b4265293227560ebaf22a546170fe7e1e566759079ee3a08b3",
+    "gate-review.json": "222bf3c704e41f6b8b6f91cb4415721612f1af67c22ad0bc858a4bc3f4864afb",
+    "stairs-review.json": "8912bd6fc4b2ff6c9e63e156b8edd28bb7c9c8080b9035a637b16c0a2321e7d8",
+    "gate-terrain.json": "a47bd5eda2a724aa1eeebfaede581ca6c718e8aba97375d5a76df169478c7d08",
+    "stairs-terrain.json": "88ef73ecf46a2202b71fb66d11d5343088cc199bec28f9a6e466f5c5a18a9614",
+    "lighting.json": "21c66677ef0c2207a98d56dcc7a9c8a46a94f7a57dd3b893cf4cb2cd070bcdc5"
+  },
+  "workingTreeCrlfSha256": {
+    "inputs.json": "b5e6304e0dc0eebab30d59b7975b73d54a39d90afe2b8204f3494206f7d88f53",
+    "bundle.json": "04c536d6b2c834be9ba227ae5fc9b11c2e0678178549cf351e804f5c544b54c5",
+    "wrapper.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "wrapper.txt": "8136ad2d076b1e2aca8b3c9f7d42864409f00b92d367b7d6be929903352b671a",
+    "600-north-art.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "600-north-art.txt": "c4f1ddb96c5bb4b18c77d8c03189439c33d8a1ceeafb1ec90643353c31308f21",
+    "360-north-art.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "360-north-art.txt": "4ca11540fee239ad8ba4fed91a9f8c4a6cdc3458c95b005e001fdac9fc3ce5ac",
+    "540-north-art.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "540-north-art.txt": "f90351c013d8174f4e5886cd9e3b29849c9ff9eb1bccef45bb0d14eed4c8161c",
+    "600-starter-art.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "600-starter-art.txt": "c02d00c5f48461ea6a13a73a0b63eb265dd6cbd35864e3437ea5f60620e8fbe4",
+    "360-starter-art.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "360-starter-art.txt": "3981b1c7dbb99f7e2f2cfad4d75829d513425407941d601328cb1f3c64317f97",
+    "540-starter-art.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "540-starter-art.txt": "46d3a901ebc5928eda25024541f24e99b19634f13a55ebf78be3492612c6bfc1",
+    "360-mixed-wing.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "360-mixed-wing.txt": "0085334767023c27bf0492c2f779c7e27bcb758b635a59ef1e08abd9b812ae94",
+    "360-south-wing.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "360-south-wing.txt": "969c47fdb9d63c9aadfdc5f7d74b2123cd53caf66a7ae3f9427d84ab3d48d2e3",
+    "540-mixed-wing.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "540-mixed-wing.txt": "f05f983e09665b57f4e9b31811510ccf90b463c762c8095a01ec076faa1b38ad",
+    "540-south-wing.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "540-south-wing.txt": "f765ff09dc6b33dec2df65d4c824177101379901daec178cb6052c5cf9c0c0c5",
+    "600-mixed-wing.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "600-mixed-wing.txt": "b630865e60f72435284bad1fd87bd411586b7107ea5e0c779a444fe4f8e1cf86",
+    "600-south-wing.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "600-south-wing.txt": "bd639b66871ef906683c0481ad2516b917b01c6b2f58d651f15abc2027401ef3"
+  },
+  "totals": {
+    "intervals": 4769,
+    "over50ms": 0,
+    "clicks": 16,
+    "framesCompared": 8,
+    "pixels": 3571200,
+    "maxChannelDifference": 2,
+    "bufferBytesSaved": 4719032,
+    "drawsSavedPerFrame": 2,
+    "extraTriangles": 4
+  },
+  "pairs": [
+    {
+      "repeat": false,
+      "height": 360,
+      "round": "AB",
+      "pixels": {
+        "count": 345600,
+        "changed": 11,
+        "max": 1,
+        "aboveTwo": 0,
+        "examples": []
+      },
+      "draws": [
+        129,
+        127
+      ],
+      "triangles": [
+        4516,
+        4520
+      ],
+      "buffers": [
+        99169168,
+        94450136
+      ],
+      "fps": [
+        60.013956734124214,
+        51.221748316104204
+      ]
+    },
+    {
+      "repeat": false,
+      "height": 360,
+      "round": "BA",
+      "pixels": {
+        "count": 345600,
+        "changed": 25,
+        "max": 1,
+        "aboveTwo": 0,
+        "examples": []
+      },
+      "draws": [
+        129,
+        127
+      ],
+      "triangles": [
+        4516,
+        4520
+      ],
+      "buffers": [
+        99169168,
+        94450136
+      ],
+      "fps": [
+        60.00079735250358,
+        60.01874339608858
+      ]
+    },
+    {
+      "repeat": false,
+      "height": 540,
+      "round": "AB",
+      "pixels": {
+        "count": 518400,
+        "changed": 49,
+        "max": 2,
+        "aboveTwo": 0,
+        "examples": []
+      },
+      "draws": [
+        131,
+        129
+      ],
+      "triangles": [
+        4542,
+        4546
+      ],
+      "buffers": [
+        99171196,
+        94452164
+      ],
+      "fps": [
+        60.00797448165869,
+        60.02233389225135
+      ]
+    },
+    {
+      "repeat": false,
+      "height": 540,
+      "round": "BA",
+      "pixels": {
+        "count": 518400,
+        "changed": 47,
+        "max": 2,
+        "aboveTwo": 0,
+        "examples": []
+      },
+      "draws": [
+        131,
+        129
+      ],
+      "triangles": [
+        4542,
+        4546
+      ],
+      "buffers": [
+        99171196,
+        94452164
+      ],
+      "fps": [
+        60.01754665901515,
+        60.02592481802772
+      ]
+    },
+    {
+      "repeat": false,
+      "height": 600,
+      "round": "AB",
+      "pixels": {
+        "count": 576000,
+        "changed": 0,
+        "max": 0,
+        "aboveTwo": 0,
+        "examples": []
+      },
+      "draws": [
+        130,
+        128
+      ],
+      "triangles": [
+        4523,
+        4527
+      ],
+      "buffers": [
+        96811680,
+        92092648
+      ],
+      "fps": [
+        59.98200539838049,
+        60.012760187927505
+      ]
+    },
+    {
+      "repeat": false,
+      "height": 600,
+      "round": "BA",
+      "pixels": {
+        "count": 576000,
+        "changed": 0,
+        "max": 0,
+        "aboveTwo": 0,
+        "examples": []
+      },
+      "draws": [
+        130,
+        128
+      ],
+      "triangles": [
+        4523,
+        4527
+      ],
+      "buffers": [
+        96811680,
+        92092648
+      ],
+      "fps": [
+        60.00797448165869,
+        60.02592481802772
+      ]
+    },
+    {
+      "repeat": true,
+      "height": 360,
+      "round": "AB",
+      "pixels": {
+        "count": 345600,
+        "changed": 19,
+        "max": 1,
+        "aboveTwo": 0,
+        "examples": []
+      },
+      "draws": [
+        129,
+        127
+      ],
+      "triangles": [
+        4516,
+        4520
+      ],
+      "buffers": [
+        99169168,
+        94450136
+      ],
+      "fps": [
+        60.022333890824534,
+        59.99880002371343
+      ]
+    },
+    {
+      "repeat": true,
+      "height": 360,
+      "round": "BA",
+      "pixels": {
+        "count": 345600,
+        "changed": 0,
+        "max": 0,
+        "aboveTwo": 0,
+        "examples": []
+      },
+      "draws": [
+        129,
+        127
+      ],
+      "triangles": [
+        4516,
+        4520
+      ],
+      "buffers": [
+        99169168,
+        94450136
+      ],
+      "fps": [
+        60.02951617492195,
+        60
+      ]
+    }
+  ],
+  "notes": [
+    "The first 360 AB candidate run measured 51.22 FPS, with max gap 34.1 ms. Preserved in full. Repeat in a fresh browser process.",
+    "No WeChat package or device measurement."
+  ],
+  "toolHashes": {
+    "tmp/city-art04-a16-20261222-run16/audit-gate135.mjs": "78a46f087004abfb5a45957e02c55eb1b743fe8cc57709c395a87c9903160d5d",
+    "tmp/city-art04-a16-20261222-run16/audit-stairs135.mjs": "7ddc59d07bc14093d52646cdc2345e37b796efee385f0579b799672a3b95e38d",
+    "tmp/city-art04-a16-20261222-run16/audit-clicks.mjs": "1b38a4b9a17cfb5346caec6751b8d90caac881b746f0bf384e4c9165c8609f79",
+    "tmp/city-art04-a16-20261222-run24/audit-light-2816.mjs": "3d927a594b20a78f14cc0d5fd2664128c8fb74dba36e984fcabd953ce3399ba4"
+  },
+  "regression": {
+    "defaultViewports": [
+      360,
+      540,
+      600
+    ],
+    "width": 960,
+    "layouts": 12,
+    "clicks": {
+      "clicks": 507,
+      "positive": 363,
+      "negative": 144,
+      "opaque": 135,
+      "clear": 75,
+      "decoration": 48,
+      "towers": 36,
+      "oldSite": 9,
+      "mirror": 12,
+      "frames": 243,
+      "packed": 129,
+      "requests": 11394,
+      "fallbacks": 3549,
+      "cleanup": 12,
+      "processExit": 12,
+      "summary": 12,
+      "screenshots": 87,
+      "manifestVerified": 87,
+      "reportScreenshotVerified": 12
+    },
+    "gate": 6,
+    "stairs": 6,
+    "light": 18,
+    "beforeCorrection": {
+      "gate": "gate-review.json",
+      "stairs": "stairs-review.json",
+      "reason": "CityStage is the input plane, extended to 960 since #2820. It is wider than the terrain."
+    },
+    "projection": "Terrain from workOrigin and scene scale/zoom, independently checked against p33 corners and stage height. Negative controls move p33 and clip input width.",
+    "commands": [
+      "node audit-terrain-2826.mjs gate <archive>",
+      "node audit-terrain-2826.mjs stairs <archive>",
+      "node audit-clicks-2826.mjs <archive>",
+      "node tmp/city-art04-a16-20261222-run24/audit-light-2816.mjs <checkout> <archive> --self-test tmp/city-art04-a16-20261222-run24"
+    ]
+  },
+  "tests": {
+    "client": 1931,
+    "scripts": 603,
+    "skipped": 0
+  }
+}

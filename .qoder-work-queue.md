@@ -1,3 +1,8 @@
+[CURRENT #2827 A16 / 城门东翼收尾]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2826 父提交 25c0aa1a7c7e2421ba993b2f89f199a04ba5833b。2026-12-23 09:17 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
+#2826 三档同机每帧少 2 次绘制、缓冲少 4,719,032 B。12 组本地模拟、507 点与原始测量偏差见 tmp/city-art08-a16-20261223-run02/acceptance.json。微信 release、真机另验。
+#2827 在原框内调整城门东翼取景，核对末端垛口、外沿立柱与南城伐木场净距，再复核短屏两翼外景比例。
+
 [CURRENT #2826 A16 / 合并同层静态地景]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2825 父提交 5dba542cb88bcd88bc6e88baa3dee6d60809af62。2026-12-23 07:42 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
 #2825 同机 Chromium 12 组 3600 帧间隔，北城短屏缓冲区多 21,241,572 B，详见 tmp/city-art08-a16-20261223-run01/acceptance.json。微信 release 和真机待验。

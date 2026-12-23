@@ -1,0 +1,155 @@
+{
+  "root": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art08-a16-20261223-run02",
+  "passed": 0,
+  "failed": 0,
+  "incomplete": 6,
+  "basis": {
+    "anchorsSha256": "e2bfc83d2523f3f307034f49795c2e8bb882f289fbe7c9d29a81c01fe9199f78",
+    "radius": 33,
+    "points": [
+      [
+        880,
+        342
+      ],
+      [
+        916,
+        391
+      ],
+      [
+        969,
+        438
+      ],
+      [
+        978,
+        462
+      ],
+      [
+        949,
+        495
+      ],
+      [
+        870,
+        537
+      ],
+      [
+        813,
+        575
+      ],
+      [
+        796,
+        607
+      ],
+      [
+        799,
+        644
+      ],
+      [
+        778,
+        667
+      ],
+      [
+        696,
+        702
+      ],
+      [
+        542,
+        770
+      ],
+      [
+        439,
+        817
+      ],
+      [
+        304,
+        852
+      ],
+      [
+        171,
+        900
+      ],
+      [
+        95,
+        948
+      ]
+    ],
+    "wall": {
+      "name": "buildings/building-wall-v1.png",
+      "size": [
+        256,
+        256
+      ],
+      "uuid": "b3f72eb4-62dc-4e2f-98ce-598375bb4e86",
+      "compact": "b39y60YtxOL5jOWYN1u06G",
+      "sha256": "17aae3e83988630dc03288cb93f76c47fce4050846b2f59043b04148b66343eb"
+    },
+    "decoration": {
+      "name": "city/city-wall-band-v1.png",
+      "size": [
+        768,
+        310
+      ],
+      "uuid": "57ebd198-89f3-457f-a732-a9bf8fb80df5",
+      "compact": "5769GYifNFf6cyqb+PuA31",
+      "sha256": "2e30c6e74aef8376d567e48c63b069c0775f7e59ef8a2971c0b5bc0c192337ee"
+    }
+  },
+  "alphaMinimum": 128,
+  "units": "road gap/error in 1536x1024 source px; labels/HUD gap and screenError in content px",
+  "scope": "Initial frame. Four wall sprites, two jambs and active functional towers only. Excludes GateRoof, graphics, shadows, unrecorded HUD and input dispatch.",
+  "cases": [
+    {
+      "name": "360-north-art",
+      "failures": [],
+      "missing": [
+        "CityStage disagrees with source-to-screen transform"
+      ],
+      "pieces": {},
+      "status": "INCOMPLETE"
+    },
+    {
+      "name": "360-starter-art",
+      "failures": [],
+      "missing": [
+        "CityStage disagrees with source-to-screen transform"
+      ],
+      "pieces": {},
+      "status": "INCOMPLETE"
+    },
+    {
+      "name": "540-north-art",
+      "failures": [],
+      "missing": [
+        "CityStage disagrees with source-to-screen transform"
+      ],
+      "pieces": {},
+      "status": "INCOMPLETE"
+    },
+    {
+      "name": "540-starter-art",
+      "failures": [],
+      "missing": [
+        "CityStage disagrees with source-to-screen transform"
+      ],
+      "pieces": {},
+      "status": "INCOMPLETE"
+    },
+    {
+      "name": "600-north-art",
+      "failures": [],
+      "missing": [
+        "CityStage disagrees with source-to-screen transform"
+      ],
+      "pieces": {},
+      "status": "INCOMPLETE"
+    },
+    {
+      "name": "600-starter-art",
+      "failures": [],
+      "missing": [
+        "CityStage disagrees with source-to-screen transform"
+      ],
+      "pieces": {},
+      "status": "INCOMPLETE"
+    }
+  ]
+}

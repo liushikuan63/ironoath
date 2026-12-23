@@ -2146,17 +2146,11 @@ export class CityPanelView extends Component {
       const scale = this.terrainWidth / 1536
       paving.setScale(new Vec3(scale, scale, 1))
       paving.setPosition(new Vec3(-this.terrainWidth / 2, this.terrainHeight / 2, 0))
-      paintCityPaving(paving.addComponent(Graphics))
-      const lane = new Node('EastLane')
-      lane.layer = paving.layer
-      paving.addChild(lane)
-      lane.addComponent(UITransform)
-      paintEastLane(lane.addComponent(Graphics))
-      const gateShadows = new Node('GateShadows')
-      gateShadows.layer = ground.layer
-      ground.addChild(gateShadows)
-      gateShadows.addComponent(UITransform)
-      this.buildGateWalls(grid, gateShadows.addComponent(Graphics))
+      // 三处静态地景都在墙体下方，按底图像素顺序绘制，共用一份顶点和索引缓冲。
+      const graphics = paving.addComponent(Graphics)
+      paintCityPaving(graphics)
+      paintEastLane(graphics)
+      this.buildGateWalls(grid, graphics)
       return
     }
     ground.setScale(new Vec3(this.decorScale, this.decorScale, 1))
@@ -2235,7 +2229,7 @@ export class CityPanelView extends Component {
     this.buildGateWalls(grid, graphics)
   }
 
-  private buildGateWalls(grid: Node, shadowGraphics?: Graphics): void {
+  private buildGateWalls(grid: Node, shadowGraphics: Graphics): void {
     if (this.referenceStage) {
       // 参考图的石板路从西南斜入城，门塔与外翼随地形一起移动，门洞对准斜坡。
       const scale = this.sceneLayout.scale
@@ -2254,10 +2248,13 @@ export class CityPanelView extends Component {
         const pixel = WALL_SCALE * scale
         const loaded = applySimpleSprite(wall, 'city.wall', width * scale, (310 - cut) * pixel,
           { x: cropX, y: cut, width: cropWidth, height: 310 - cut })
-        if (loaded && shadowGraphics) {
-          // 原墙片下沿有草丛和透明留白。阴影收在墙脚内，门洞与斜坡仍完整透出。
+        if (loaded) {
+          // 墙片以舞台中心为原点，铺石以底图左上角为原点。暗影下沿与墙脚相切。
+          const paving = shadowGraphics.node
+          const cx = (wall.position.x - paving.position.x) / paving.scale.x
+          const cy = (wall.position.y - paving.position.y - (GATE_HEIGHT / 2 - 3) * scale) / paving.scale.y
           shadowGraphics.fillColor = WALL_SHADOW
-          shadowGraphics.ellipse(x * scale, (y - GATE_HEIGHT / 2 + 3) * scale, width * scale / 2, 3 * scale)
+          shadowGraphics.ellipse(cx, cy, width * scale / (2 * paving.scale.x), 3 * scale / paving.scale.y)
           shadowGraphics.fill()
         }
         if (!loaded || !jamb) {
@@ -2304,11 +2301,9 @@ export class CityPanelView extends Component {
     eastWall.setPosition(new Vec3(330 * this.decorScale, wallY, 0))
     eastWall.angle = -CITY_WALL_ANGLE
     applySimpleSprite(eastWall, 'city.wall', CITY_WALL_WIDTH * this.decorScale, CITY_WALL_HEIGHT * this.decorScale)
-    if (shadowGraphics !== undefined) {
-      shadowGraphics.fillColor = WALL_SHADOW
-      shadowGraphics.ellipse(0, wallY / this.decorScale - 18, 160, 18)
-      shadowGraphics.fill()
-    }
+    shadowGraphics.fillColor = WALL_SHADOW
+    shadowGraphics.ellipse(0, wallY / this.decorScale - 18, 160, 18)
+    shadowGraphics.fill()
     this.layoutGateWalls()
   }
 
