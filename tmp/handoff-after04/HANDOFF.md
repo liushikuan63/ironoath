@@ -1,3 +1,8 @@
+[CURRENT #2826 A16 / 合并同层静态地景]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2825 父提交 5dba542cb88bcd88bc6e88baa3dee6d60809af62。2026-12-23 07:42 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
+#2825 同机 Chromium 12 组 3600 帧间隔，北城短屏缓冲区多 21,241,572 B，详见 tmp/city-art08-a16-20261223-run01/acceptance.json。微信 release 和真机待验。
+#2826 按现有层序合画王庭铺石、东街支巷和门墙接地影，对照缓冲区与逐像素实拍。随后处理东侧墙端和 360 高外景比例。
+
 [CURRENT #2825 CITY-ART-08 / 本地城景资源与性能复核]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2824 父提交 7e535525ba9b987f09f6b35ae1066861635a553a。2026-12-23 06:44 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
 #2824 四场景六视口 509 项队列断言、36 帧控件检查及 98 图见 tmp/city-art06-a16-20261223-run01/acceptance.json。

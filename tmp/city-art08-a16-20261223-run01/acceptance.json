@@ -1,0 +1,205 @@
+{
+  "scope": "CITY-ART-08 local desktop web-mobile only, same north fixture in a single Chromium process",
+  "head": "5dba542cb88bcd88bc6e88baa3dee6d60809af62",
+  "fixture": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+  "chromium": "153.0.8010.12",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "frameColumns": [
+    "frame",
+    "timestampMs",
+    "drawCalls",
+    "instances",
+    "triangles",
+    "textureBytes",
+    "bufferBytes"
+  ],
+  "durationMs": 5000,
+  "order": "AB before then after, BA after then before",
+  "builds": {
+    "before": {
+      "raw": 36,
+      "wrapper": null
+    },
+    "after": {
+      "raw": 36,
+      "wrapper": 0,
+      "receipts": "../city-art05-a16-20261223-run01/acceptance.json"
+    }
+  },
+  "intervals": 3600,
+  "over50ms": 0,
+  "clicks": 12,
+  "groups": [
+    {
+      "height": 360,
+      "before": [
+        {
+          "fps": 59.9880023995201,
+          "over50": 0,
+          "draw": 116,
+          "texture": 46052488,
+          "buffer": 77927596,
+          "cityRGBA8": 12012544
+        },
+        {
+          "fps": 59.60093288501664,
+          "over50": 0,
+          "draw": 116,
+          "texture": 46052488,
+          "buffer": 77927596,
+          "cityRGBA8": 12012544
+        }
+      ],
+      "after": [
+        {
+          "fps": 59.999601330982316,
+          "over50": 0,
+          "draw": 129,
+          "texture": 46025532,
+          "buffer": 99169168,
+          "cityRGBA8": 12078080
+        },
+        {
+          "fps": 60,
+          "over50": 0,
+          "draw": 129,
+          "texture": 46025532,
+          "buffer": 99169168,
+          "cityRGBA8": 12078080
+        }
+      ],
+      "deltaBuffer": 21241572,
+      "deltaDraw": 13
+    },
+    {
+      "height": 540,
+      "before": [
+        {
+          "fps": 60.00438570175391,
+          "over50": 0,
+          "draw": 116,
+          "texture": 46080352,
+          "buffer": 77927596,
+          "cityRGBA8": 12012544
+        },
+        {
+          "fps": 59.994817723100915,
+          "over50": 0,
+          "draw": 116,
+          "texture": 46080352,
+          "buffer": 77927596,
+          "cityRGBA8": 12012544
+        }
+      ],
+      "after": [
+        {
+          "fps": 59.9976000968544,
+          "over50": 0,
+          "draw": 131,
+          "texture": 46016784,
+          "buffer": 99171196,
+          "cityRGBA8": 14900480
+        },
+        {
+          "fps": 60.01036724009361,
+          "over50": 0,
+          "draw": 131,
+          "texture": 46016784,
+          "buffer": 99171196,
+          "cityRGBA8": 14900480
+        }
+      ],
+      "deltaBuffer": 21243600,
+      "deltaDraw": 15
+    },
+    {
+      "height": 600,
+      "before": [
+        {
+          "fps": 60.02353081882024,
+          "over50": 0,
+          "draw": 116,
+          "texture": 46069792,
+          "buffer": 77927596,
+          "cityRGBA8": 12012544
+        },
+        {
+          "fps": 60.00438570317988,
+          "over50": 0,
+          "draw": 116,
+          "texture": 46069792,
+          "buffer": 77927596,
+          "cityRGBA8": 12012544
+        }
+      ],
+      "after": [
+        {
+          "fps": 58.61010326486289,
+          "over50": 0,
+          "draw": 130,
+          "texture": 46016784,
+          "buffer": 96811680,
+          "cityRGBA8": 14900480
+        },
+        {
+          "fps": 60.009170837024406,
+          "over50": 0,
+          "draw": 130,
+          "texture": 46016784,
+          "buffer": 96811680,
+          "cityRGBA8": 14900480
+        }
+      ],
+      "deltaBuffer": 18884084,
+      "deltaDraw": 14
+    }
+  ],
+  "resources": {
+    "requestedUniquePNG": 47,
+    "pngBytes": 2410773,
+    "estimatedRGBA8": 28537664,
+    "dynamicAtlasRGBA8": 16777216,
+    "scope": "Per city sprite counts use original._texture, deduplicated by texture identity. Device counters cover the full renderer. Decode estimates, atlas capacity and engine allocations overlap."
+  },
+  "pending": "微信 release 首包及总包预算未验。未做真机验证。",
+  "files": {
+    "AB-before-360/city.png": "68b71bf1b7633225ecb1b47b6a1f32e69de9c70fc0db70b0405f1917ae8a9a49",
+    "AB-before-360/report.json": "ea5bda9fa4645075423d298639c40a4ce6af813cc6398647afd7e40f548dd4cb",
+    "AB-before-360/frames.json": "e0f06e0694ca6500409e808ed3b796f8b2d3e7f886e2baedb903ecb21213064d",
+    "BA-before-360/city.png": "75011dbe98dc7a2d2c8a96c3632ba48490b0d83ea60a9daf930198ff37c007da",
+    "BA-before-360/report.json": "b1734bc2ffb67d0215791e5df048b1cd8a4854e0bd7e438447c65f57d7e3aab1",
+    "BA-before-360/frames.json": "842a77ee5205759090355ce12b0d3606a5b1fbf5b51b68b0fa7373f686c95eb1",
+    "AB-after-360/city.png": "6e14946d2c149a7c9f054c96ce4322a13b36a4bfa0d841dbef33938356335e7e",
+    "AB-after-360/report.json": "f04f13238ce5da229758bd173084a811eddd7386096c16476d87ac66f65ab9d2",
+    "AB-after-360/frames.json": "2f2b3dc8feaf9c7bf6abe9dee2ba89ee7567b6f4bf7f8e0309649dacc4208cf0",
+    "BA-after-360/city.png": "fafbd66d7f01c4e92a3b30f07d387b9e06353d3fef0c1591c23ee32f5f99484a",
+    "BA-after-360/report.json": "cdd75817c97e2d448159edc6a5d178ec1c461d7b6ad515b6b9278f7c4a2b4080",
+    "BA-after-360/frames.json": "3a5051e3329723524d7785ad29fed09c65014b67316cca4493436770a1d9dff5",
+    "AB-before-540/city.png": "938b7332b8c4b35e5315935a30b43a850eb5b1dc649011f64da2b3d3563c35c4",
+    "AB-before-540/report.json": "1baa10558c4ee156cdbeb383775646ffe4f41776716c79cc7d3455bc4735d472",
+    "AB-before-540/frames.json": "ca8282e1057bf67dacee283794bf9821d355710cefc256f3c9be1a8890b7df2f",
+    "BA-before-540/city.png": "f60b18234727acc72211a2982d1e10d945ab4173707b48a9d4e218f4888ea055",
+    "BA-before-540/report.json": "f5a52e13fde291333af97c573f4f1bacd94ea0f716c05dfaf8ad9dd8967c8a69",
+    "BA-before-540/frames.json": "bc34aafe1b56220ea02ea8e10196c8585f71631236ea35390542e22e0c35e375",
+    "AB-after-540/city.png": "db6c7e8c9d656da9b9c695d6c28fdb83a75cc8cdce07da871984afc54d385d7c",
+    "AB-after-540/report.json": "9ce438482e780218cdd9bbc91482cde9d75a290050587bb6801f1f5e849e055c",
+    "AB-after-540/frames.json": "958f6488e0c208c6b4b83c679be0a980ac73acc24d32b91e1703d26cc7817e02",
+    "BA-after-540/city.png": "185fabf1db7db4464f7b38e3364b5279a8ffaa047737d38e0b244d756a68ead7",
+    "BA-after-540/report.json": "4c13e645998cc26668b66dfafe13d77d435e6e969aab6d0765c1f87b42f1fc0e",
+    "BA-after-540/frames.json": "87b4bcba2e0a32358c87f8a0e08ed0c631397e315312f3b8b21febc97fac6495",
+    "AB-before-600/city.png": "036373a445a3365bbde64293ae7df7cbbe47e842433f9aa17c8bda16359059c1",
+    "AB-before-600/report.json": "0776f62f93d52e8e4d792d422c15018332ee0e19a9a4e2be0df89c157eeb55be",
+    "AB-before-600/frames.json": "dcc3b66c66ab9059523389281e8160604d401132850fb15d4d623343f4e0d141",
+    "BA-before-600/city.png": "ee48db182ce052a3d294479ff7c6868c81cc16997d5af56f6f37a917f1c1a07d",
+    "BA-before-600/report.json": "61120c8bccb0be67a1eb7a5b11eb7926e8c7b118566a39c46395ad79050b7c18",
+    "BA-before-600/frames.json": "de311ce40cb77a4a7817bd48471a5da8f9c5296f009399f319c6d1c838bc513f",
+    "AB-after-600/city.png": "3c55fbb57ad25de82d1b1ec67b3886a62fb57abc20d633638e324b95570587af",
+    "AB-after-600/report.json": "704fb5c0fdd1bdb00e1d1a83778a24ac9e65d0a6ce7943d9eb561e2e75556a3e",
+    "AB-after-600/frames.json": "79e4433a65a315b28aac5362f545831c07d161bd6d82d6da1affcba8a030d1ee",
+    "BA-after-600/city.png": "3c55fbb57ad25de82d1b1ec67b3886a62fb57abc20d633638e324b95570587af",
+    "BA-after-600/report.json": "bbe6d44a767fb1a439dc87aed6263780963ae9234b64966df03d43a0960c969f",
+    "BA-after-600/frames.json": "01f09503c8ce132317be824c562f2ded51535f54072b00b2145ff4a4afa82248",
+    "measurements.json": "ee82bd01a621e5b3ebe787ed6902d2d2306a7b0f2e5e10c9ab9b09ceeb485608",
+    "compare-render.mjs": "03853b7c178835ab02455aa8ab55ea58813dfa8d1044fab01d03a261439f4748"
+  }
+}
