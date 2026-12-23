@@ -1,3 +1,8 @@
+[CURRENT #2834 A16 / C215 内城布局整体验收]
+唯一writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，codex/actionable-main-20261205。#2833 父提交 57a13813634814f759eccc670008593d9bd91d6e。2026-12-23 21:16:12 UTC inspect-thread-compaction 成功 1、连续失败 0。
+#2833 C215 南侧林带本地模拟通过，8 组连续断水 12–58 行降至 1–2 行，石路、门楼、主堡与近岸保护区零差异。三档 12 组 507 点，82 张拖缩图，见 tmp/city-art04-a16-20261224-run05/acceptance.json。仅本地提交，待本批收口。
+#2834 同一构建补三档半城，核对新号、半城和三套满城的实例、36 格、道路、高差、遮挡与命中，更新 CITY-ART-01 至 04 逐项标注。接着复核 05 至 08 和原队列。微信 release、真机、真实服务另验。
+
 [CURRENT #2833 A16 / 最远镜头南侧林带衔接]
 唯一writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，codex/actionable-main-20261205。#2832 父提交 6731a71ccb848fbb915d485921d97eedbf48f826。2026-12-23 20:31:38 UTC inspect-thread-compaction 成功 1、连续失败 0。
 #2832 C214 城郭本地模拟通过。三档 12 组 507 点，东西及北垣 9 组 27 点落在 CityStage，地块/铭牌净距最低 8.456/3.020 px，82 张拖缩图，见 tmp/city-art04-a16-20261224-run04/acceptance.json。仅本地提交，待本批收口。

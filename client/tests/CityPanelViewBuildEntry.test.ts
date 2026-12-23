@@ -2514,6 +2514,32 @@ test('A16 缩到近岸时西南路和东岸沿原图方向接出视口，回到�
       assert.ok(shore.activeInHierarchy, '南沿进入视口时要续接石路和水面')
       const ref = worldBounds(city.stage.getChildByName('CityReferenceScene')!)
       const pixel = (ref.top - ref.bottom) / 1024
+      // 南溪在主图边界前就会被放大的前景遮住。核对水道和两旁林地的实际取样及投影。
+      const grove = shore.children.filter(part => part.name.startsWith('Grove-'))
+      assert.ok(grove.length, '南溪在前景林带入口横断')
+      const sampleGrove = (x: number, y: number) => {
+        const wx = ref.left + x * pixel, wy = ref.top - y * pixel
+        const parts = grove.filter(part => {
+          const box = worldBounds(part)
+          return wx >= box.left && wx < box.right && wy <= box.top && wy > box.bottom
+        })
+        assert.equal(parts.length, 1, '前景裁片应连续且不重叠')
+        const part = parts[0]!, box = worldBounds(part)
+        const [sx, sy, w, h] = crops.get(part)!
+        const dx = (box.right - box.left) / (w! * pixel), dy = (box.top - box.bottom) / (h! * pixel)
+        assert.ok(dx > 0 && dx < 2 && dy > 0 && dy < 2, '保留林地纹理密度')
+        assert.ok(!part.hasEventListener('touch-start') && part.scale.x > 0 && part.scale.y > 0)
+        return { u: sx! + (wx - box.left) / (dx * pixel), v: sy! + (box.top - wy) / (dy * pixel),
+          alpha: part.getComponent(Sprite)!.color.a }
+      }
+      for (const x of [314, 434, 694, 980]) {
+        const crown = sampleGrove(x, 988), bank = sampleGrove(x, 1024), foot = sampleGrove(x, 1140)
+        assert.ok(crown.alpha > 0 && crown.alpha < bank.alpha && bank.alpha >= 220 && foot.alpha >= 200)
+        assert.ok(crown.v < bank.v && bank.v < foot.v && foot.v <= 1024, '林地从上往下连续取样')
+        assert.ok(Math.abs(crown.u - foot.u) < 1e-6)
+        if (x === 434) assert.ok(bank.u >= 320 && bank.u <= 364 && bank.v >= 928 && bank.v <= 958,
+          '南溪出口须接入原图溪水，不能被草地封住')
+      }
       for (const name of ['Road', 'Water']) {
         const parts: Node[] = shore.children.filter(n => n.name.startsWith(name + '-') && !n.name.includes('-bank-'))
         assert.ok(parts.length > 1, name + ' 需要过渡')

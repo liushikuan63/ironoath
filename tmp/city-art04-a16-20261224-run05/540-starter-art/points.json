@@ -1,0 +1,178 @@
+{
+  "main_city": [
+    {
+      "part": "face",
+      "point": [
+        495,
+        70
+      ],
+      "pixel": [
+        270,
+        147
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "air",
+      "point": [
+        552,
+        42
+      ],
+      "pixel": [
+        22,
+        26
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "body",
+      "point": [
+        498,
+        70
+      ],
+      "pixel": [
+        257,
+        147
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "turret",
+      "point": [
+        542,
+        90
+      ],
+      "pixel": [
+        65,
+        234
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "battlement",
+      "point": [
+        454,
+        105
+      ],
+      "pixel": [
+        448,
+        299
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "sky",
+      "point": [
+        522,
+        63
+      ],
+      "pixel": [
+        152,
+        117
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "mirror-face",
+      "point": [
+        482,
+        67
+      ],
+      "pixel": [
+        326,
+        134
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "frame": "BuildingIcon",
+      "unmirrored": {
+        "pixel": [
+          185,
+          134
+        ],
+        "alpha": 0
+      }
+    },
+    {
+      "part": "mirror-air",
+      "point": [
+        515,
+        67
+      ],
+      "pixel": [
+        183,
+        134
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "frame": "BuildingIcon",
+      "unmirrored": {
+        "pixel": [
+          328,
+          134
+        ],
+        "alpha": 252
+      }
+    }
+  ]
+}

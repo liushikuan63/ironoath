@@ -1284,6 +1284,22 @@ export class CityPanelView extends Component {
       }
     }
 
+    // 远景的整幅林带放大后会盖住南溪。溪床和两岸取同一片原图，按出水口对齐，
+    // 四边渐入林地。上缘在石路尽头 (948 + 33) 以南，近景不侵入城内。
+    const groveX = [0, 24, 48, 624, 648, 672]
+    const groveY = [0, 6, 12, 18, 96, 102, 108]
+    const sideFade = [0.18, 0.65, 1, 0.65, 0.18]
+    const rowAlpha = [42, 130, 214, 255, 166, 52]
+    for (let row = 0; row < rowAlpha.length; row++) {
+      const y = groveY[row]!, h = groveY[row + 1]! - y
+      for (let column = 0; column < sideFade.length; column++) {
+        const x = groveX[column]!, w = groveX[column + 1]! - x
+        draw('Grove-' + row + '-' + column, { x: 188 + x, y: 916 + y, width: w, height: h },
+          228 + x * 1.375, 982 + y * 1.75, w * 1.375, h * 1.75,
+          Math.round(rowAlpha[row]! * sideFade[column]!))
+      }
+    }
+
     // 共用原图右下的一段岩岸与水面，跨过主图和外景的接缝。横纵取样保持相同比例。
     const wing = stage.getChildByName('CityLandscapeEast')
     const right = 1536 + Math.max(0, (wing?.getComponent(UITransform)?.width ?? 0) - 1) / pixel

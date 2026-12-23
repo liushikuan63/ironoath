@@ -1,0 +1,787 @@
+{
+  "scope": "C205_OFFLINE_SOUTHWEST_ROAD",
+  "passed": 8,
+  "total": 8,
+  "archives": {
+    "north": {
+      "c205": "ec3153b51598d7a1391f06cb0d8829ad23a9bde7327df0e5850324b3f7625246",
+      "candidate": "ef94e0f57e193e1d9dc3923acf6216e8432345f7f3219e7da45fc449a1a1c1b4",
+      "cityPanel": "f5a51bb7fe49757590046d4f18e2262f6417dbfbf9c007cfdc060ec802ef736f",
+      "main": "33781be4e4324956e7dda15b29e73f0ccc2447e07d385f38703f06ed3aa592b1",
+      "fixture": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2"
+    },
+    "partial": {
+      "c205": "238fc066ae66c2432862989a232ca2b3db2a3df5e55b538cddd10a02302a84a0",
+      "candidate": "7ba185a4f359b1a68d7cc535a33bac225186b60257b9f7e2ac1d8df3e1e4bf17",
+      "cityPanel": "f5a51bb7fe49757590046d4f18e2262f6417dbfbf9c007cfdc060ec802ef736f",
+      "main": "33781be4e4324956e7dda15b29e73f0ccc2447e07d385f38703f06ed3aa592b1",
+      "fixture": "eb6f87e4dbd5b549bbe5d66356e51d431621f7e2d06d7c5e75aa76fdf45a5bb5"
+    }
+  },
+  "shots": [
+    {
+      "layout": "north",
+      "name": "960x540-minimum.png",
+      "baselinePng": "9d199dd44700d74c63bd48bae12a4ee9842c4b816d3ae37287486b39ba205938",
+      "candidatePng": "f36d57348258fea761a89da8a26e826bf0c3e8a39c28356546ac268adf2e8fdd",
+      "issues": [],
+      "bottom": 462,
+      "navTop": 480,
+      "exposed": 18,
+      "seamOnly": false,
+      "center": [
+        [
+          236,
+          435
+        ],
+        [
+          210,
+          462
+        ],
+        [
+          194,
+          479
+        ]
+      ],
+      "control": {
+        "westTower": {
+          "max": 0,
+          "changed": 0
+        },
+        "eastTower": {
+          "max": 0,
+          "changed": 0
+        },
+        "entrance": {
+          "max": 0,
+          "changed": 0
+        },
+        "upstream": {
+          "max": 0,
+          "changed": 0
+        }
+      },
+      "metrics": {
+        "approach": {
+          "pixels": 228,
+          "validRows": 16,
+          "longestGap": 3,
+          "brightness": 120.54,
+          "gain": 56.31,
+          "contrast": 46.93,
+          "texture": 19.08
+        },
+        "seam": {
+          "pixels": 96,
+          "validRows": 8,
+          "longestGap": 0,
+          "brightness": 159.24,
+          "gain": 94.26,
+          "contrast": 93.65,
+          "texture": 22.73
+        },
+        "extension1": {
+          "pixels": 108,
+          "validRows": 9,
+          "longestGap": 0,
+          "brightness": 157.31,
+          "gain": 98.21,
+          "contrast": 84.52,
+          "texture": 21.85
+        },
+        "extension2": {
+          "pixels": 108,
+          "validRows": 9,
+          "longestGap": 0,
+          "brightness": 156.77,
+          "gain": 128.07,
+          "contrast": 101.14,
+          "texture": 18.6
+        }
+      },
+      "offRoad": {
+        "approach": {
+          "brightPercent": 6.56,
+          "gain": 5.22
+        },
+        "outside": {
+          "brightPercent": 27.8,
+          "gain": 18.64
+        }
+      }
+    },
+    {
+      "layout": "north",
+      "name": "960x540-zoom-065.png",
+      "baselinePng": "28f8e7451b85726ca6eea966a71cd17264fa07b222d8dd312d85af9af132b7b1",
+      "candidatePng": "5f49a3a82572e821a86add73748f2f554357b40f6eed3096079d36820bc67f74",
+      "issues": [],
+      "bottom": 478,
+      "navTop": 480,
+      "exposed": 2,
+      "seamOnly": true,
+      "center": [
+        [
+          216,
+          448
+        ],
+        [
+          187,
+          478
+        ],
+        [
+          187,
+          479
+        ]
+      ],
+      "control": {
+        "westTower": {
+          "max": 0,
+          "changed": 0
+        },
+        "eastTower": {
+          "max": 0,
+          "changed": 0
+        },
+        "entrance": {
+          "max": 0,
+          "changed": 0
+        },
+        "upstream": {
+          "max": 0,
+          "changed": 0
+        }
+      },
+      "metrics": {
+        "approach": {
+          "pixels": 264,
+          "validRows": 18,
+          "longestGap": 4,
+          "brightness": 119.72,
+          "gain": 55.94,
+          "contrast": 47.31,
+          "texture": 18.84
+        },
+        "seam": {
+          "pixels": 96,
+          "validRows": 8,
+          "longestGap": 0,
+          "brightness": 157.97,
+          "gain": 93.99,
+          "contrast": 82.65,
+          "texture": 20.42
+        },
+        "extension1": {
+          "pixels": 24,
+          "validRows": 2,
+          "longestGap": 0,
+          "brightness": 148.65,
+          "gain": 79.09,
+          "contrast": 72.17,
+          "texture": 22.14
+        }
+      },
+      "offRoad": {
+        "approach": {
+          "brightPercent": 7.03,
+          "gain": 5.54
+        },
+        "outside": {
+          "brightPercent": 25.56,
+          "gain": 16.98
+        }
+      }
+    },
+    {
+      "layout": "north",
+      "name": "960x600-minimum.png",
+      "baselinePng": "8e61d5c32556be28a0f4d3ea3c091765fee25a86b4816a129eaa2c74bb7eb48a",
+      "candidatePng": "1a5fa892476e3e7b4a2149100fe8a23d8eaaaa47cfdee202bf1e21e8c6d491c7",
+      "issues": [],
+      "bottom": 492,
+      "navTop": 540,
+      "exposed": 48,
+      "seamOnly": false,
+      "center": [
+        [
+          236,
+          465
+        ],
+        [
+          209,
+          492
+        ],
+        [
+          153,
+          539
+        ]
+      ],
+      "control": {
+        "westTower": {
+          "max": 0,
+          "changed": 0
+        },
+        "eastTower": {
+          "max": 0,
+          "changed": 0
+        },
+        "entrance": {
+          "max": 0,
+          "changed": 0
+        },
+        "upstream": {
+          "max": 0,
+          "changed": 0
+        }
+      },
+      "metrics": {
+        "approach": {
+          "pixels": 228,
+          "validRows": 16,
+          "longestGap": 3,
+          "brightness": 120.54,
+          "gain": 56.31,
+          "contrast": 46.93,
+          "texture": 19.08
+        },
+        "seam": {
+          "pixels": 96,
+          "validRows": 8,
+          "longestGap": 0,
+          "brightness": 159.24,
+          "gain": 94.26,
+          "contrast": 93.65,
+          "texture": 22.73
+        },
+        "extension1": {
+          "pixels": 144,
+          "validRows": 12,
+          "longestGap": 0,
+          "brightness": 155.05,
+          "gain": 105.35,
+          "contrast": 89.19,
+          "texture": 21.72
+        },
+        "extension2": {
+          "pixels": 144,
+          "validRows": 12,
+          "longestGap": 0,
+          "brightness": 161.38,
+          "gain": 132.45,
+          "contrast": 106.82,
+          "texture": 21.03
+        },
+        "extension3": {
+          "pixels": 144,
+          "validRows": 12,
+          "longestGap": 0,
+          "brightness": 156.7,
+          "gain": 100.05,
+          "contrast": 102.57,
+          "texture": 22.5
+        },
+        "extension4": {
+          "pixels": 144,
+          "validRows": 12,
+          "longestGap": 0,
+          "brightness": 156.63,
+          "gain": 102.3,
+          "contrast": 106.03,
+          "texture": 19.94
+        }
+      },
+      "offRoad": {
+        "approach": {
+          "brightPercent": 6.64,
+          "gain": 5.31
+        },
+        "outside": {
+          "brightPercent": 26.91,
+          "gain": 18.36
+        }
+      }
+    },
+    {
+      "layout": "north",
+      "name": "960x600-zoom-065.png",
+      "baselinePng": "61babccbc578e3bbdc09fb4294fc4bca94f403a244479c1205006ac742e282ab",
+      "candidatePng": "323cb640ae19fd03844ee23209c61f7bd72a564d6ae1706e3663cc4bee3dcc7f",
+      "issues": [],
+      "bottom": 508,
+      "navTop": 540,
+      "exposed": 32,
+      "seamOnly": false,
+      "center": [
+        [
+          216,
+          478
+        ],
+        [
+          187,
+          508
+        ],
+        [
+          150,
+          539
+        ]
+      ],
+      "control": {
+        "westTower": {
+          "max": 0,
+          "changed": 0
+        },
+        "eastTower": {
+          "max": 0,
+          "changed": 0
+        },
+        "entrance": {
+          "max": 0,
+          "changed": 0
+        },
+        "upstream": {
+          "max": 0,
+          "changed": 0
+        }
+      },
+      "metrics": {
+        "approach": {
+          "pixels": 264,
+          "validRows": 18,
+          "longestGap": 4,
+          "brightness": 119.72,
+          "gain": 55.94,
+          "contrast": 47.31,
+          "texture": 18.84
+        },
+        "seam": {
+          "pixels": 96,
+          "validRows": 8,
+          "longestGap": 0,
+          "brightness": 157.97,
+          "gain": 93.99,
+          "contrast": 82.65,
+          "texture": 20.42
+        },
+        "extension1": {
+          "pixels": 120,
+          "validRows": 10,
+          "longestGap": 0,
+          "brightness": 158.06,
+          "gain": 103.15,
+          "contrast": 85.23,
+          "texture": 23.01
+        },
+        "extension2": {
+          "pixels": 132,
+          "validRows": 11,
+          "longestGap": 0,
+          "brightness": 156.28,
+          "gain": 125.67,
+          "contrast": 105.91,
+          "texture": 19.98
+        },
+        "extension3": {
+          "pixels": 132,
+          "validRows": 11,
+          "longestGap": 0,
+          "brightness": 156.97,
+          "gain": 121.81,
+          "contrast": 99.45,
+          "texture": 19.99
+        }
+      },
+      "offRoad": {
+        "approach": {
+          "brightPercent": 6.31,
+          "gain": 5.13
+        },
+        "outside": {
+          "brightPercent": 28.23,
+          "gain": 19.15
+        }
+      }
+    },
+    {
+      "layout": "partial",
+      "name": "960x540-minimum.png",
+      "baselinePng": "a71971133ba2131aaeb977f83559a22ec90e945ee4fe66b5de71439d9cf3d364",
+      "candidatePng": "d1fb8592a441bb05d55a264bcef1a378da5ebd89fcf437b6db4477233ed94558",
+      "issues": [],
+      "bottom": 462,
+      "navTop": 480,
+      "exposed": 18,
+      "seamOnly": false,
+      "center": [
+        [
+          236,
+          435
+        ],
+        [
+          210,
+          462
+        ],
+        [
+          194,
+          479
+        ]
+      ],
+      "control": {
+        "westTower": {
+          "max": 0,
+          "changed": 0
+        },
+        "eastTower": {
+          "max": 0,
+          "changed": 0
+        },
+        "entrance": {
+          "max": 0,
+          "changed": 0
+        },
+        "upstream": {
+          "max": 0,
+          "changed": 0
+        }
+      },
+      "metrics": {
+        "approach": {
+          "pixels": 228,
+          "validRows": 16,
+          "longestGap": 3,
+          "brightness": 120.54,
+          "gain": 56.31,
+          "contrast": 46.93,
+          "texture": 19.08
+        },
+        "seam": {
+          "pixels": 96,
+          "validRows": 8,
+          "longestGap": 0,
+          "brightness": 159.24,
+          "gain": 94.26,
+          "contrast": 93.65,
+          "texture": 22.73
+        },
+        "extension1": {
+          "pixels": 108,
+          "validRows": 9,
+          "longestGap": 0,
+          "brightness": 157.31,
+          "gain": 98.21,
+          "contrast": 84.52,
+          "texture": 21.85
+        },
+        "extension2": {
+          "pixels": 108,
+          "validRows": 9,
+          "longestGap": 0,
+          "brightness": 156.77,
+          "gain": 128.07,
+          "contrast": 101.14,
+          "texture": 18.6
+        }
+      },
+      "offRoad": {
+        "approach": {
+          "brightPercent": 6.56,
+          "gain": 5.22
+        },
+        "outside": {
+          "brightPercent": 27.8,
+          "gain": 18.64
+        }
+      }
+    },
+    {
+      "layout": "partial",
+      "name": "960x540-zoom-065.png",
+      "baselinePng": "34ac59b178c00951190304598c475c81e35e1b769f88e759b11bd1e117abaf5a",
+      "candidatePng": "7bce4e5288832bf7f8bfe30d3294ef8c96dde9c3602da4537747c91bbd256cd1",
+      "issues": [],
+      "bottom": 478,
+      "navTop": 480,
+      "exposed": 2,
+      "seamOnly": true,
+      "center": [
+        [
+          216,
+          448
+        ],
+        [
+          187,
+          478
+        ],
+        [
+          187,
+          479
+        ]
+      ],
+      "control": {
+        "westTower": {
+          "max": 0,
+          "changed": 0
+        },
+        "eastTower": {
+          "max": 0,
+          "changed": 0
+        },
+        "entrance": {
+          "max": 0,
+          "changed": 0
+        },
+        "upstream": {
+          "max": 0,
+          "changed": 0
+        }
+      },
+      "metrics": {
+        "approach": {
+          "pixels": 264,
+          "validRows": 18,
+          "longestGap": 4,
+          "brightness": 119.72,
+          "gain": 55.94,
+          "contrast": 47.31,
+          "texture": 18.84
+        },
+        "seam": {
+          "pixels": 96,
+          "validRows": 8,
+          "longestGap": 0,
+          "brightness": 157.97,
+          "gain": 93.99,
+          "contrast": 82.65,
+          "texture": 20.42
+        },
+        "extension1": {
+          "pixels": 24,
+          "validRows": 2,
+          "longestGap": 0,
+          "brightness": 148.65,
+          "gain": 79.09,
+          "contrast": 72.17,
+          "texture": 22.14
+        }
+      },
+      "offRoad": {
+        "approach": {
+          "brightPercent": 7.03,
+          "gain": 5.54
+        },
+        "outside": {
+          "brightPercent": 25.56,
+          "gain": 16.98
+        }
+      }
+    },
+    {
+      "layout": "partial",
+      "name": "960x600-minimum.png",
+      "baselinePng": "c0aada7eca9540bbe3e1e83c2141ea4225f294fe49b27a1836054f4caeeb8b1a",
+      "candidatePng": "d0c3c1f11ae98bebd99d2b17930a96aa6572df63adbe610d88bf41c81de802b7",
+      "issues": [],
+      "bottom": 492,
+      "navTop": 540,
+      "exposed": 48,
+      "seamOnly": false,
+      "center": [
+        [
+          236,
+          465
+        ],
+        [
+          209,
+          492
+        ],
+        [
+          153,
+          539
+        ]
+      ],
+      "control": {
+        "westTower": {
+          "max": 0,
+          "changed": 0
+        },
+        "eastTower": {
+          "max": 0,
+          "changed": 0
+        },
+        "entrance": {
+          "max": 0,
+          "changed": 0
+        },
+        "upstream": {
+          "max": 0,
+          "changed": 0
+        }
+      },
+      "metrics": {
+        "approach": {
+          "pixels": 228,
+          "validRows": 16,
+          "longestGap": 3,
+          "brightness": 120.54,
+          "gain": 56.31,
+          "contrast": 46.93,
+          "texture": 19.08
+        },
+        "seam": {
+          "pixels": 96,
+          "validRows": 8,
+          "longestGap": 0,
+          "brightness": 159.24,
+          "gain": 94.26,
+          "contrast": 93.65,
+          "texture": 22.73
+        },
+        "extension1": {
+          "pixels": 144,
+          "validRows": 12,
+          "longestGap": 0,
+          "brightness": 155.05,
+          "gain": 105.35,
+          "contrast": 89.19,
+          "texture": 21.72
+        },
+        "extension2": {
+          "pixels": 144,
+          "validRows": 12,
+          "longestGap": 0,
+          "brightness": 161.38,
+          "gain": 132.45,
+          "contrast": 106.82,
+          "texture": 21.03
+        },
+        "extension3": {
+          "pixels": 144,
+          "validRows": 12,
+          "longestGap": 0,
+          "brightness": 156.7,
+          "gain": 100.05,
+          "contrast": 102.57,
+          "texture": 22.5
+        },
+        "extension4": {
+          "pixels": 144,
+          "validRows": 12,
+          "longestGap": 0,
+          "brightness": 156.63,
+          "gain": 102.3,
+          "contrast": 106.03,
+          "texture": 19.94
+        }
+      },
+      "offRoad": {
+        "approach": {
+          "brightPercent": 6.64,
+          "gain": 5.31
+        },
+        "outside": {
+          "brightPercent": 26.91,
+          "gain": 18.36
+        }
+      }
+    },
+    {
+      "layout": "partial",
+      "name": "960x600-zoom-065.png",
+      "baselinePng": "1588210c30418a4769eb7154c4351c8d03c2b98aaa664addb495109ad74019c8",
+      "candidatePng": "6439a5f746693c959543a28c6a191c34d0a77d435729cf4f4238c47c8cfe4768",
+      "issues": [],
+      "bottom": 508,
+      "navTop": 540,
+      "exposed": 32,
+      "seamOnly": false,
+      "center": [
+        [
+          215,
+          478
+        ],
+        [
+          175,
+          508
+        ],
+        [
+          147,
+          539
+        ]
+      ],
+      "control": {
+        "westTower": {
+          "max": 0,
+          "changed": 0
+        },
+        "eastTower": {
+          "max": 0,
+          "changed": 0
+        },
+        "entrance": {
+          "max": 0,
+          "changed": 0
+        },
+        "upstream": {
+          "max": 0,
+          "changed": 0
+        }
+      },
+      "metrics": {
+        "approach": {
+          "pixels": 264,
+          "validRows": 18,
+          "longestGap": 4,
+          "brightness": 127,
+          "gain": 45.53,
+          "contrast": 51.47,
+          "texture": 19.37
+        },
+        "seam": {
+          "pixels": 96,
+          "validRows": 8,
+          "longestGap": 0,
+          "brightness": 158.98,
+          "gain": 82.67,
+          "contrast": 92.71,
+          "texture": 18.64
+        },
+        "extension1": {
+          "pixels": 120,
+          "validRows": 10,
+          "longestGap": 0,
+          "brightness": 160.15,
+          "gain": 111.73,
+          "contrast": 92.89,
+          "texture": 18.95
+        },
+        "extension2": {
+          "pixels": 132,
+          "validRows": 11,
+          "longestGap": 0,
+          "brightness": 155.7,
+          "gain": 114.96,
+          "contrast": 99.05,
+          "texture": 18.23
+        },
+        "extension3": {
+          "pixels": 132,
+          "validRows": 11,
+          "longestGap": 0,
+          "brightness": 155.85,
+          "gain": 116.43,
+          "contrast": 99.33,
+          "texture": 21.98
+        }
+      },
+      "offRoad": {
+        "approach": {
+          "brightPercent": 6.31,
+          "gain": 5.13
+        },
+        "outside": {
+          "brightPercent": 28.23,
+          "gain": 19.15
+        }
+      }
+    }
+  ]
+}
