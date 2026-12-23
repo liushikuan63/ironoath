@@ -47,6 +47,7 @@ const COLOR_TEXT = new Color(226, 214, 190, 255)
 const COLOR_TEXT_DIM = new Color(150, 140, 124, 255)
 const COLOR_WARNING = new Color(200, 96, 64, 255)
 const COLOR_TERRAIN_WARNING = new Color(255, 195, 142, 255)
+const COLOR_TERRAIN_SUCCESS = new Color(207, 245, 165, 255)
 const COLOR_GOOD = new Color(120, 176, 96, 255)
 /**
  * 建筑名 / 等级字的描边色。城景是亮暗交错的厚涂，小字不描边就与城墙同亮度、几乎读不出来
@@ -1003,7 +1004,7 @@ export class CityPanelView extends Component {
 
   /** 取消建造的回执：退回来多少，照服务端给的数念。 */
   attachCancel(resp: CityCancelResp): void {
-    this.showMessage(cancelMessage(resp), COLOR_GOOD)
+    this.showMessage(cancelMessage(resp, this.referenceStage), COLOR_GOOD)
   }
 
   attachCollect(resp: CityCollectResp): void {
@@ -1732,6 +1733,56 @@ export class CityPanelView extends Component {
     // 常态使用初始槽，保护区进入文字行时才重新切分。
     let atBaseSlots = true
     this.layoutFeedbackForNameplate = (caption, showMessage, showOverflow) => {
+      if (showMessage && message.string.includes('\n') && this.stage) {
+        const { hud, occupiedTiles } = this.nameplateGeometry(this.resourcesExpanded)
+        const { x: dx, y: dy } = this.stage.position
+        const scale = this.zoom
+        const sceneScale = this.sceneLayout.scale
+        if (caption) hud.push(caption)
+        if (showOverflow) hud.push(baseOverflow)
+        if (this.cityGuideVisible) hud.push(hudBoxes[hudBoxes.length - 1]!)
+        for (const name of ['ZoomInButton', 'ZoomOutButton']) {
+          const button = card.getChildByName(name)
+          if (button) hud.push(rect(button))
+        }
+        for (const { tile, icon, width } of occupiedTiles) {
+          const anchor = tile.labelAnchor
+          hud.push(projectNameplateBounds(anchor.position.x, anchor.position.y, scale, dx, dy, width, anchor.scale.x))
+          if (!icon || !tile.icon.active) continue
+          const x = tile.plate.x * scale + dx, y = tile.plate.y * scale + dy
+          hud.push({ left: x - icon.width * scale / 2, right: x + icon.width * scale / 2,
+            bottom: y - icon.anchorY * icon.height * scale, top: y + (1 - icon.anchorY) * icon.height * scale })
+        }
+        for (const part of GATE_BOUNDS) {
+          const x = part.x * sceneScale * scale + dx, y = part.y * sceneScale * scale + dy
+          const w = part.width * sceneScale * scale / 2, h = part.height * sceneScale * scale / 2
+          hud.push({ left: x - w, right: x + w, bottom: y - h, top: y + h })
+        }
+        const height = message.string.split('\n').length * message.lineHeight + 4
+        const span = 212
+        const upper = this.cameraCaptionTop() - height / 2
+        const lower = navTop + 4 + height / 2
+        let fallback: HudBounds | undefined
+        for (let y = upper; y >= lower; y -= 8) {
+          const slots = slotsAt(y, safeLeft, messageRight, hud, height)
+          for (const slot of slots) {
+            if (width(slot) < span) continue
+            fallback ??= slot
+            for (let left = slot.left; left + span <= slot.right; left += 8) {
+              if (coversReferenceRoad((left + span / 2 - dx) / scale, (y - dy) / scale,
+                span / scale, height / scale, sceneScale)) continue
+              atBaseSlots = false
+              placeFeedback({ ...slot, left, right: left + span }, baseOverflow)
+              return
+            }
+          }
+        }
+        if (fallback) {
+          atBaseSlots = false
+          placeFeedback(fallback, baseOverflow)
+          return
+        }
+      }
       const blocksMessage = showMessage && caption !== null && conflicts(baseMessage, caption)
       const blocksOverflow = showOverflow && caption !== null && conflicts(baseOverflow, caption)
       if (caption === null || (!blocksMessage && !blocksOverflow)) {
@@ -3909,7 +3960,7 @@ export class CityPanelView extends Component {
       return
     }
     this.messageLabel.string = text
-    this.messageLabel.color = color
+    this.messageLabel.color = this.referenceStage && color === COLOR_GOOD ? COLOR_TERRAIN_SUCCESS : color
     this.refreshFeedbackLayout()
     this.layoutSelectedNameplate(this.panel?.rows.find(row => row.id === this.selectedId) ?? null)
   }

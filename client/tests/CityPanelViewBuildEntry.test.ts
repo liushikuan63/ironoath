@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
-import { CITY_GRID_FALLBACK_SIZE, buildCityGrid, buildCityPanel } from '../assets/scripts/game/city/CityPanel'
+import { CITY_GRID_FALLBACK_SIZE, buildCityGrid, buildCityPanel, cancelMessage } from '../assets/scripts/game/city/CityPanel'
 import type { BuildingRow, CityGrid, CityPanelView as CityData } from '../assets/scripts/game/city/CityPanel'
 import { buildBuildChoices } from '../assets/scripts/game/session/Choices'
 import { GuideDriver } from '../assets/scripts/game/guide/GuideDriver'
@@ -254,7 +254,7 @@ function setupPainter(height = 600, transformSource?: (source: string) => string
   const font = exportsFor('UiFont', {})
   const sceneExports = exportsFor('CityPanelView', {
     ...anchors, PANEL_FRAME_BAND, buildingArtContains, buildingArtFootRatio, CITY_GRID_FALLBACK_SIZE,
-    buildCityGrid, buildCityPanel, buildBuildChoices, guideBubbleLayout, ...font,
+    buildCityGrid, cancelMessage, buildCityPanel, buildBuildChoices, guideBubbleLayout, ...font,
     view, sys: { now: () => 1000 },
     viewportSafeInsets: () => safeInsets, ChoiceOverlay: Picker,
     artFrame: () => ({ originalSize: { width: 1536, height: 1024 } }),
@@ -4450,6 +4450,54 @@ test('#2822 短屏灰度选址保留深底和清晰的金色十字', () => {
   assert.ok(cross.a >= 240 && grayscale(cross) - grayscale(ground) >= 150, '十字与地面须有明暗差')
   assert.ok(graphics.lineWidth * city.stage.scale.x >= 1.5, '缩小后十字至少覆盖一个完整像素')
 })
+
+for (const height of [360, 540, 600]) {
+  test('#2823 退款文字避开道路、建筑及铭牌，换回短提示时复位 ' + height, () => {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity & {
+        attachCancel(resp: Parameters<typeof cancelMessage>[0]): void
+      }
+    const data = fifteenBuildings()
+    const plots = [['main_city', 3, 3], ['wall', 0, 0], ['lumber_camp', 2, 0], ['quarry', 4, 0],
+      ['farm', 0, 1], ['iron_mine', 2, 1], ['warehouse', 4, 1], ['barracks', 0, 2]] as const
+    city.attach({ ...data, buildings: plots.map(([configId, gridX, gridY]) => ({
+      ...data.buildings.find(row => row.configId === configId)!, gridX, gridY,
+    })) }, 0)
+    const message = city.card.getChildByName('Message')!
+    const label = message.getComponent(Label)!
+    const short = worldBounds(message)
+    const refund = [{ type: 'WOOD', amount: 420 }, { type: 'STONE', amount: 180 },
+      { type: 'IRON', amount: 180 }, { type: 'GRAIN', amount: 120 }] as const
+    const check = () => {
+      const box = worldBounds(message)
+      const stage = city.stage.position
+      const lines = label.string.split('\n')
+      assert.deepEqual(lines, ['已取消建造 · 退回', '木材 +420 · 石料 +180', '铁矿 +180 · 粮草 +120'])
+      assert.ok(box.top - box.bottom >= lines.length * label.lineHeight)
+      assert.ok(box.right - box.left >= 12 * label.fontSize, '每行保留两组资源名和金额的宽度')
+      assert.ok(!anchors.coversReferenceRoad(((box.left + box.right) / 2 - stage.x) / city.zoom,
+        ((box.top + box.bottom) / 2 - stage.y) / city.zoom, (box.right - box.left) / city.zoom,
+        (box.top - box.bottom) / city.zoom, city.sceneLayout.scale), '退款文字压住通路')
+      for (const tile of city.gridTiles) {
+        for (const node of [tile.icon, tile.nameplate]) {
+          if (node.activeInHierarchy) assert.ok(boxGap(box, worldBounds(node)) >= 2, '退款遮挡 ' + tile.node.name)
+        }
+      }
+    }
+    city.attachCancel({ buildingId: 'stable', refund: [...refund] })
+    for (const amount of ['木材 +420', '石料 +180', '铁矿 +180', '粮草 +120']) assert.ok(label.string.includes(amount))
+    check()
+    city.viewAdjusted = true
+    city.setFocus(0, -138 / city.zoom)
+    check()
+    city.card.getChildByName('ResourceToggleButton')!.emit('touch-start')
+    check()
+    city.showBlocked('木材不足')
+    assert.equal(label.string, '木材不足')
+    const restored = worldBounds(message)
+    assert.equal(restored.top - restored.bottom, short.top - short.bottom)
+  })
+}
 
 test('#2743 城景资源不足反馈须有独立暗描边并保持原文字槽', () => {
   for (const height of [320, 360, 600]) {

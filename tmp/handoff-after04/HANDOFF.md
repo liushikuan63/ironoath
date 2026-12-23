@@ -1,3 +1,8 @@
+[CURRENT #2824 CITY-ART-06 / 资源栏、队列与详情遮挡复核]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2823 父提交 6e913967b62dd8b053e0c959f5478fb211dac7a7。2026-12-23 05:58:21 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
+#2823 退款分行并避让道路，三档 57 帧与 24 次模拟写入已核实。tmp/city-art05-a16-20261223-run01/acceptance.json。
+#2824 对照 CITY-ART-06，在当前本地构建检查资源收展、队列、详情栏与关键入口的遮挡及点选。未做真机验证、微信、真实后端、DB、CI 与推送。
+
 [CURRENT #2823 CITY-ART-05 / 建造、升级、收取与取消]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2822 父提交 a7201261a333a3454cded461fbaf29645d147fc7。2026-12-23 05:03:22 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
 #2822 三档各核五态，66 图。手动上拖后所有空地金圈距栏至少 4px，详情到点显示“已完成，待收割”。tmp/city-art07-a16-20261223-run01/acceptance.json。
