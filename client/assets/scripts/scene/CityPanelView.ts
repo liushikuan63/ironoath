@@ -616,6 +616,23 @@ interface HudBounds {
   top: number
 }
 
+/** 仅排版公共回执，队列和本地反馈仍用原文。四项金额每行一对，标题独占首行。 */
+function resultHintLayout(text: string): { caption: string; width: number; height: number } {
+  const groups = text.split(' · ')
+  // 只识别“标题 项目 +数额”的排版结构。资源名、顺序及标题均来自上游原文。
+  const first = groups[0]?.match(/^(\S+) (.+ \+\d+)$/)
+  if (first && groups.length === 4 && groups.every(item => /^.+ \+\d+$/.test(item))) {
+    const caption = first[1] + '\n' + first[2] + ' · ' + groups[1] + '\n' + groups.slice(2).join(' · ')
+    // 每行两项六位数在 16px 下可排进 256px；更长的金额按每位 10px 预留。
+    const digits = Math.max(...caption.split('\n').map(line => line.replace(/\D/g, '').length))
+    const width = Math.min(540, 256 + Math.max(0, digits - 12) * 10)
+    return { caption, width, height: ACTION_HEIGHT - 8 }
+  }
+  const width = Math.max(168, text.length * 16 + 24)
+  const multiline = width > 540 || text.includes('\n')
+  return { caption: text, width: Math.min(540, width), height: multiline ? 54 : 32 }
+}
+
 /** 先扣掉固定控件的并集，重叠的 HUD 只计一次。后续排入的楼牌不参与楼体可见性。 */
 function sceneAreaMeasure(viewport: HudBounds, hud: readonly HudBounds[]): (box: HudBounds) => number {
   let visibleRegions = [viewport]
@@ -744,6 +761,7 @@ export class CityPanelView extends Component {
   /** 只清理选地流程自己的提示，showBlocked 写入的真实反馈由公共消息通路保留。 */
   private buildPromptVisible = false
   private messageFramingBounds: HudBounds | null = null
+  placeResultHint: ((text: string) => (HudBounds & { caption: string }) | null) | null = null
   private layoutFeedbackForNameplate: ((caption: HudBounds | null, showMessage: boolean, showOverflow: boolean) => void) | null = null
   /** 主城图标与铭牌是真实城景镜头子节点，供Guide按当前相机避让。 */
   private mainCityIcon: Node | null = null
@@ -1008,6 +1026,7 @@ export class CityPanelView extends Component {
     this.queueLabel = null
     this.messageLabel = null
     this.messageFramingBounds = null
+    this.placeResultHint = null
     this.layoutFeedbackForNameplate = null
     this.mainCityIcon = null
     this.mainNameplate = null
@@ -1580,7 +1599,7 @@ export class CityPanelView extends Component {
   }
 
   private refreshFeedbackLayout(): void {
-    const showMessage = !!this.messageLabel?.string
+    const showMessage = !!this.messageLabel?.node.active && !!this.messageLabel.string
     const showOverflow = this.resourcesExpanded && !!this.resourceOverflowLabel?.string
     if (!showMessage && !showOverflow) {
       this.layoutFeedbackForNameplate?.(null, false, false)
@@ -1828,14 +1847,15 @@ export class CityPanelView extends Component {
     // 场景与底板只负责绘制。交互槽按可能出现的动作预留，切换建筑时文字也能保持可读。
     const names = new Set(['Header', 'Queue', 'ResourceToggleButton', 'ReturnMainCityButton',
       'ResourcePlate', 'ResourcePlateRight', 'CollectAllButton', 'TechOpenButton', 'ZoomInButton', 'ZoomOutButton'])
-    const hudBoxes = [
+    const hudNodes = [
       ...card.children.filter(node => names.has(node.name)),
       ...this.selectionBar!.children.filter(node => node.name.startsWith('Detail')),
-    ].map(rect)
-    hudBoxes.push({
+    ]
+    const guideBox = {
       left: guide.x - guide.width / 2, right: guide.x + guide.width / 2,
       bottom: guide.y - guide.height / 2, top: guide.y + guide.height / 2,
-    })
+    }
+    const hudBoxes = [...hudNodes.map(rect), guideBox]
 
     const title = this.selectedTitle!
     const status = this.selectedStatus!
@@ -1923,6 +1943,55 @@ export class CityPanelView extends Component {
     }
     const safeLeft = -this.contentWidth / 2 + this.safeInsets.left
     const safeTop = this.contentHeight / 2 - this.safeInsets.top
+    // 操作栏放不下完整回执时，优先保留当前镜头下的楼体、铭牌与城门。
+    const sceneObstacles = (geometry = this.nameplateGeometry(this.resourcesExpanded)): HudBounds[] => {
+      if (!this.stage) return []
+      const { occupiedTiles } = geometry
+      const { x: dx, y: dy } = this.stage.position
+      const scale = this.zoom
+      const sceneScale = this.sceneLayout.scale
+      const boxes: HudBounds[] = []
+      for (const { tile, icon, width } of occupiedTiles) {
+        const anchor = tile.labelAnchor
+        boxes.push(projectNameplateBounds(anchor.position.x, anchor.position.y, scale, dx, dy, width, anchor.scale.x))
+        if (!icon || !tile.icon.active) continue
+        const x = tile.plate.x * scale + dx, y = tile.plate.y * scale + dy
+        boxes.push({ left: x - icon.width * scale / 2, right: x + icon.width * scale / 2,
+          bottom: y - icon.anchorY * icon.height * scale, top: y + (1 - icon.anchorY) * icon.height * scale })
+      }
+      for (const part of GATE_BOUNDS) {
+        const x = part.x * sceneScale * scale + dx, y = part.y * sceneScale * scale + dy
+        const w = part.width * sceneScale * scale / 2, h = part.height * sceneScale * scale / 2
+        boxes.push({ left: x - w, right: x + w, bottom: y - h, top: y + h })
+      }
+      return boxes
+    }
+    // 公共回执停留三秒。取出队时的操作与状态，按资源或建筑分组换行，保留队列中的原文。
+    this.placeResultHint = text => {
+      // 串行队列实际播到这条时，才让本地的同一回执让位。排队期间新到的其他反馈仍须可读。
+      if (message.string === text && !this.buildPromptVisible) message.node.active = false
+      const barTop = rect(this.selectionBar!).top
+      const obstacles = [...hudNodes.filter(node => node.activeInHierarchy).map(rect), titleBox, statusBox]
+      if (message.node.activeInHierarchy) obstacles.push(rect(message.node))
+      if (overflow.node.activeInHierarchy && overflow.string) obstacles.push(rect(overflow.node))
+      if (this.cityGuideVisible) obstacles.push(guideBox)
+      const { caption, width: preferredWidth, height } = resultHintLayout(text)
+      const upper = slotsAt(barTop - 4 - height / 2, 0, messageRight, obstacles, height).reverse()
+        .find(slot => width(slot) >= preferredWidth)
+      if (upper) return { ...upper, left: upper.right - preferredWidth, caption }
+      const aboveBar = (boxes: HudBounds[]): HudBounds[] => {
+        const bottoms = [barTop + 4, ...boxes.map(box => box.top + 4)]
+          .filter(y => y >= barTop + 4 && y + height <= safeTop).sort((a, b) => a - b)
+        return bottoms.flatMap(bottom => slotsAt(bottom + height / 2, safeLeft, messageRight, boxes, height))
+      }
+      const slots = aboveBar(obstacles)
+      const slot = aboveBar([...obstacles, ...sceneObstacles()]).find(box => width(box) >= preferredWidth)
+        ?? slots.find(box => width(box) >= preferredWidth) ?? slots.sort((a, b) => width(b) - width(a))[0]
+      if (!slot) return null
+      const half = Math.min(preferredWidth, width(slot)) / 2
+      const x = Math.max(slot.left + half, Math.min(0, slot.right - half))
+      return { ...slot, left: x - half, right: x + half, caption }
+    }
     const upperRowTop = rect(plate).top - 2
     const compactMessageHeight = message.lineHeight + 1
     const compactOverflowHeight = overflow.lineHeight + 1
@@ -1938,30 +2007,19 @@ export class CityPanelView extends Component {
     let atBaseSlots = true
     this.layoutFeedbackForNameplate = (caption, showMessage, showOverflow) => {
       if (showMessage && message.string.includes('\n') && this.stage) {
-        const { hud, occupiedTiles } = this.nameplateGeometry(this.resourcesExpanded)
+        const geometry = this.nameplateGeometry(this.resourcesExpanded)
+        const { hud } = geometry
         const { x: dx, y: dy } = this.stage.position
         const scale = this.zoom
         const sceneScale = this.sceneLayout.scale
         if (caption) hud.push(caption)
         if (showOverflow) hud.push(baseOverflow)
-        if (this.cityGuideVisible) hud.push(hudBoxes[hudBoxes.length - 1]!)
+        if (this.cityGuideVisible) hud.push(guideBox)
         for (const name of ['ZoomInButton', 'ZoomOutButton']) {
           const button = card.getChildByName(name)
           if (button) hud.push(rect(button))
         }
-        for (const { tile, icon, width } of occupiedTiles) {
-          const anchor = tile.labelAnchor
-          hud.push(projectNameplateBounds(anchor.position.x, anchor.position.y, scale, dx, dy, width, anchor.scale.x))
-          if (!icon || !tile.icon.active) continue
-          const x = tile.plate.x * scale + dx, y = tile.plate.y * scale + dy
-          hud.push({ left: x - icon.width * scale / 2, right: x + icon.width * scale / 2,
-            bottom: y - icon.anchorY * icon.height * scale, top: y + (1 - icon.anchorY) * icon.height * scale })
-        }
-        for (const part of GATE_BOUNDS) {
-          const x = part.x * sceneScale * scale + dx, y = part.y * sceneScale * scale + dy
-          const w = part.width * sceneScale * scale / 2, h = part.height * sceneScale * scale / 2
-          hud.push({ left: x - w, right: x + w, bottom: y - h, top: y + h })
-        }
+        hud.push(...sceneObstacles(geometry))
         const height = message.string.split('\n').length * message.lineHeight + 4
         const span = 212
         const upper = this.cameraCaptionTop() - height / 2
@@ -4165,6 +4223,7 @@ export class CityPanelView extends Component {
     if (this.messageLabel === null) {
       return
     }
+    this.messageLabel.node.active = true
     this.messageLabel.string = text
     this.messageLabel.color = this.referenceStage && color === COLOR_GOOD ? COLOR_TERRAIN_SUCCESS : color
     this.refreshFeedbackLayout()

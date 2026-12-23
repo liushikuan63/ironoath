@@ -64,7 +64,9 @@ class Node {
   constructor(readonly name: string) {}
   get activeInHierarchy(): boolean { return this.active && (this.parent?.activeInHierarchy ?? true) }
   addChild(node: Node): void { node.parent = this; this.children.push(node) }
-  setPosition(value: Vec3): void { this.position = value }
+  setPosition(value: Vec3 | number, y?: number, z?: number): void {
+    this.position = typeof value === 'number' ? new Vec3(value, y, z) : value
+  }
   setScale(value: Vec3 | number, y?: number, z?: number): void {
     this.scale = typeof value === 'number' ? new Vec3(value, y ?? value, z ?? value) : value
   }
@@ -431,6 +433,78 @@ function assertGuideClear(guide: WiredGuide, nodes: readonly Node[], context: st
       `${context}: Guide overlaps ${node.name} ${JSON.stringify({ bubble, obstacle: worldBounds(node) })}`)
   }
 }
+
+test('#2836 公共结果在详情展开和收起时均避开城内操作、状态、资源和安全区', async () => {
+  const short = '升级完成 兵营 Lv2'
+  const long = '补结算产出 木材 +123456 · 石料 +123456 · 铁矿 +123456 · 粮草 +123456'
+  for (const height of [360, 320, 443.6018957345971, 540, 600]) {
+    for (const safe of hud320Insets) {
+      const view = { getVisibleSize: () => ({ width: 960, height }) }
+      const city = setupPainter(height, undefined, safe, true, view, true, true, true) as PainterCity & TerrainCity
+      city.attach(response(), 0)
+      const timers: Array<() => void> = []
+      const Bootstrap = exportsFor('GameBootstrap', { ...exportsFor('UiFont', {}), view,
+        CityPanelView: city.constructor, setTimeout: (callback: () => void) => timers.push(callback),
+      }).GameBootstrap as new () => { nav: { current(): string }; paintHint(text: string): Promise<void> }
+      const canvas = new Node('Canvas'), game = new Node('Game')
+      canvas.addChild(game)
+      game.addChild(city.node)
+      const boot = game.addComponent(Bootstrap)
+      boot.nav = { current: () => 'city' }
+      for (const selected of [true, false]) {
+        city.selectedId = selected ? 'bld_main_city' : null
+        city.render()
+        city.showBlocked(short)
+        const upgrade = city.selectionBar.getChildByName('DetailUpgradeButton')!
+        assert.equal(upgrade.activeInHierarchy, selected)
+        const message = city.card.getChildByName('Message')!
+        const controls = [...city.card.children.filter(node => /Button$|^(Header|Queue|ResourcePlate|ResourcePlateRight|Message|ResourceOverflow)$/.test(node.name)),
+          ...city.selectionBar.children.filter(node => /^(Detail|Selected)/.test(node.name))]
+          .filter(node => node.activeInHierarchy && node.getComponent(Label)?.string !== '')
+        for (const text of [short, long]) {
+          city.showBlocked(text)
+          assert.ok(message.activeInHierarchy)
+          const pending = boot.paintHint(text)
+          const hint = canvas.getChildByName('SettingsHint')!, box = worldBounds(hint)
+          const caption = hint.getChildByName('Caption')!.getComponent(Label)!
+          const state = JSON.stringify({ height, safe, selected, text, box })
+          if (text === short) assert.equal(caption.string, text)
+          assert.equal(message.activeInHierarchy, false, '相同回执不能再缩成第二行小字')
+          if (selected) assert.ok(boxGap(box, worldBounds(upgrade)) >= 4 - 1e-6, '升级被遮挡 ' + state)
+          assert.ok(box.left >= -480 + safe.left && box.right <= 480 - safe.right &&
+            box.bottom >= -height / 2 + safe.bottom + 76 && box.top <= height / 2 - safe.top, state)
+          for (const node of controls) {
+            if (!node.activeInHierarchy) continue
+            assert.ok(boxGap(box, worldBounds(node)) >= 4 - 1e-6,
+              node.name + ' ' + JSON.stringify(worldBounds(node)) + ' ' + state)
+          }
+          if (text === long) {
+            if (selected && height === 360) {
+              assert.ok(box.top <= worldBounds(city.selectionBar).top, '一键收割回执越过操作栏盖住采石场 ' + state)
+            }
+            assert.deepEqual(caption.string.split('\n'), ['补结算产出', '木材 +123456 · 石料 +123456', '铁矿 +123456 · 粮草 +123456'])
+            assert.equal(caption.enableWrapText, true)
+            assert.ok(box.top - box.bottom >= 3 * caption.lineHeight && box.right - box.left >= 240, state)
+          }
+          timers.shift()!()
+          await pending
+          assert.equal(canvas.getChildByName('SettingsHint'), null)
+        }
+        city.showBlocked('木材不足')
+        const other = boot.paintHint(short)
+        assert.ok(message.activeInHierarchy, '独立的资源反馈继续显示')
+        assert.ok(boxGap(worldBounds(canvas.getChildByName('SettingsHint')!), worldBounds(message)) >= 4 - 1e-6)
+        timers.shift()!()
+        await other
+        const renamed = boot.paintHint('本次收入 木材 +7 · 石料 +6 · 铁矿 +3 · 粮草 +13')
+        const label = canvas.getChildByName('SettingsHint')!.getChildByName('Caption')!.getComponent(Label)!
+        assert.equal(label.string, '本次收入\n木材 +7 · 石料 +6\n铁矿 +3 · 粮草 +13', '只按金额分组，不依赖标题用词')
+        timers.shift()!()
+        await renamed
+      }
+    }
+  }
+})
 
 test('#2725生产City→Bootstrap→Guide连续320→360→600保持镜头且避开主城图标/铭牌', () => {
   let height = 320

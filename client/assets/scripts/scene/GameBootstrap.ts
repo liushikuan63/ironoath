@@ -914,28 +914,36 @@ export class GameBootstrap extends Component {
     canvas.addChild(hint)
     hint.layer = canvas.layer
     const visible = view.getVisibleSize()
-    // 内城详情栏的左侧是状态文字、右端是缩小键；原来 880 宽的整条提示横跨两者。
-    // 内城只用中右侧的净区（当前 960 宽画布上约 x=330..870），其他面板维持原位置。
-    const cityHint = this.nav?.current() === 'city'
-    const hintWidth = cityHint ? Math.min(540, visible.width - 80) : visible.width - 80
-    const hintX = cityHint ? Math.min(120, Math.max(0, (visible.width - hintWidth) / 2 - 40)) : 0
-    hint.addComponent(UITransform).setContentSize(new Size(hintWidth, 36))
-    hint.setPosition(hintX, -visible.height / 2 + 90, 0)
+    // 排队的提示在实际出队时取内城 HUD 的净区，覆盖层和全屏 Card 共用画布中心。
+    const city = this.nav?.current() === 'city' ? this.panel(CityPanelView, 'city') : null
+    const bounds = city?.placeResultHint?.(text)
+    const hintWidth = bounds ? bounds.right - bounds.left : visible.width - 80
+    const hintHeight = bounds ? bounds.top - bounds.bottom : 36
+    hint.addComponent(UITransform).setContentSize(new Size(hintWidth, hintHeight))
+    if (bounds) hint.setPosition((bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2, 0)
+    else hint.setPosition(0, city ? 0 : -visible.height / 2 + 90, 0)
     const caption = new Node('Caption')
     hint.addChild(caption)
     caption.layer = hint.layer
-    caption.addComponent(UITransform).setContentSize(new Size(hintWidth, 36))
+    const captionBox = caption.addComponent(UITransform)
     const label = applySystemUiFont(caption.addComponent(Label))
-    label.string = text
+    label.string = bounds?.caption ?? text
     label.fontSize = 16
     label.lineHeight = 22
     label.color = new Color(226, 214, 190, 255)
     label.overflow = Label.Overflow.SHRINK
+    if (bounds) {
+      const rows = Math.floor(hintHeight / 20)
+      if (rows === 3) label.lineHeight = 20
+      label.enableWrapText = hintHeight >= 2 * label.lineHeight
+      const textHeight = label.enableWrapText ? rows * label.lineHeight : hintHeight
+      captionBox.setContentSize(new Size(hintWidth - 16, textHeight))
+    } else captionBox.setContentSize(new Size(hintWidth, hintHeight))
     hint.addComponent(Graphics)
     const background = hint.getComponent(Graphics)
     if (background !== null) {
       background.fillColor = new Color(24, 20, 18, 235)
-      background.roundRect(-hintWidth / 2, -18, hintWidth, 36, 6)
+      background.roundRect(-hintWidth / 2, -hintHeight / 2, hintWidth, hintHeight, 6)
       background.fill()
     }
     return new Promise<void>((resolve) => {

@@ -1,0 +1,30 @@
+TAP version 13
+# Subtest: 提示出口确实接上了串行队列（画了不等于排了队）
+ok 1 - 提示出口确实接上了串行队列（画了不等于排了队）
+  ---
+  duration_ms: 0.7657
+  ...
+# Subtest: 队列的三个参数来自 init 下发，客户端一个都不写死
+ok 2 - 队列的三个参数来自 init 下发，客户端一个都不写死
+  ---
+  duration_ms: 0.4588
+  ...
+# Subtest: 播完才 resolve：先销毁再 resolve，顺序反了队列就会叠着放
+ok 3 - 播完才 resolve：先销毁再 resolve，顺序反了队列就会叠着放
+  ---
+  duration_ms: 0.0893
+  ...
+# Subtest: 公共结果提示的底板与文字各占一个绘制节点，文字不会被同节点Graphics替代
+ok 4 - 公共结果提示的底板与文字各占一个绘制节点，文字不会被同节点Graphics替代
+  ---
+  duration_ms: 93.6638
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 271.7209

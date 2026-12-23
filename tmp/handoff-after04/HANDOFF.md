@@ -1,3 +1,8 @@
+[CURRENT #2837 CITY-ART-06 / 城内公共结果提示与操作区综合复核]
+唯一writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，codex/actionable-main-20261205。#2836 父提交 9418deb2ec7cd6b2dde6c549d72c06127a01b7a7。2026-12-23 23:19:52 UTC inspect-thread-compaction 成功 1、连续失败 0。
+#2836 公共提示依可见 HUD 净区避让，不重复显示本地消息。四项金额标题与资源分三行、16px。C220 三档各 7 状态、9 次点按、4 次模拟写入，83 次请求；升级按钮实点成功，所有活跃控件净距至少 8 px。CityPanel 214/214、AppRoot 目标 1/1（361 条因 name pattern 跳过）、串行提示 4/4，59 道静态门通过。见 tmp/city-art06-a16-20261224-run01/acceptance.json。仅本地 HTTP/WS fixture；真实后端、玩家库、微信原生、真机、CI、push 和费用均未执行。 仅本地提交，待本批收口。
+#2837 综合复核 CITY-ART-06、CITY-ART-07、CITY-ART-08 并沿原队列推进。先查已有 C220 组件、状态和资产证据，再依各项当前判据补缺，封存历史失败，不重跑已封存的旧输入。
+
 [CURRENT #2836 CITY-ART-06 / 城内收取提示避让操作区]
 唯一writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，codex/actionable-main-20261205。#2835 父提交 ce37b22b6aaa5f25b5b8cf4f54559e55b3b54cf2。2026-12-23 21:50:39 UTC inspect-thread-compaction 成功 1、连续失败 0。
 #2835 C215 三档 57 帧和 24 次模拟写入与 #2823 对齐。马厩和兵营共 12 张同帧计时截图、12 个错误读数负控，见 tmp/city-art05-a16-20261224-run01/acceptance.json。#2749 原始失败和旧经济版本对照缺口保留。 仅本地提交，待本批收口。
