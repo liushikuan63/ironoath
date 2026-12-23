@@ -3227,7 +3227,11 @@ for (const height of [360, 540, 600]) {
   })
 }
 
-for (const kind of ['barracks', 'farm']) {
+for (const [kind, detailName, failure] of [
+  ['barracks', 'BarracksShields', '短屏盾牌缩成零散暗点'],
+  ['farm', 'FarmRows', '短屏田垄与草地混色'],
+  ['drill_ground', 'DrillYard', '短屏校场训练区与木人缩成暗点'],
+] as const) {
   test('#2818 总览细节只在对应楼体内部，换楼和空地复用时消失 ' + kind, () => {
     const city = setupPainter(360, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
       { getVisibleSize: () => ({ width: 960, height: 360 }) }, true, true, true) as PainterCity & TerrainCity
@@ -3237,13 +3241,24 @@ for (const kind of ['barracks', 'farm']) {
     const attach = (configId: string) => city.attach({ ...base, buildings: [...base.buildings, { ...plot, configId }] }, 0)
     attach(kind)
     const tile = city.gridTiles.find(t => t.plate.gridX === 0 && t.plate.gridY === 2)!
-    const detail = tile.icon.getChildByName(kind === 'barracks' ? 'BarracksShields' : 'FarmRows')
-    assert.ok(detail?.activeInHierarchy, kind === 'barracks' ? '短屏盾牌缩成零散暗点' : '短屏田垄与草地混色')
+    const detail = tile.icon.getChildByName(detailName)
+    assert.ok(detail?.activeInHierarchy, failure)
     assert.ok(!detail.hasEventListener('touch-start'))
     const icon = tile.icon.getComponent(UITransform)!
     const paint = detail.getComponent(Graphics)!
     const vertices = paint.calls.filter(c => c.name === 'moveTo' || c.name === 'lineTo')
     assert.ok(vertices.length > 0)
+    if (kind === 'drill_ground') {
+      const points = vertices.map(({ args }) => [args[0]! + 128, 207 - args[1]!] as const)
+      for (const [x, y] of [[108, 154], [146, 167]] as const) {
+        for (const side of [-1, 1]) {
+          assert.ok(points.some(([u, v]) => Math.abs(v - y) <= 7 && Math.abs(u - x - 20 * side) <= 4),
+            '训练木人应有横臂 ' + [x, y, side])
+        }
+      }
+      assert.ok(points.some(([x, y]) => x < 60 && y > 140), '缺校场左围栏')
+      assert.ok(points.some(([x, y]) => x > 190 && y > 158), '缺校场右围栏')
+    }
     for (const { args } of vertices) {
       const u = icon.anchorX + args[0]! * detail.scale.x / icon.width
       const v = 1 - icon.anchorY - args[1]! * detail.scale.y / icon.height

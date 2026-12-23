@@ -1,3 +1,8 @@
+[CURRENT #2832 A16 / 静态城郭围合]
+唯一writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，codex/actionable-main-20261205。#2831 父提交 c5fa6549588229766c477348b7299865fb09944c。2026-12-23 19:21:58 UTC inspect-thread-compaction 成功 0、连续失败 0。
+#2831 C211 校场本地模拟通过，三档 12 组 507 点，校场专项 27 正 9 反与 3 组空档，82 张拖缩图，见 tmp/city-art04-a16-20261224-run03/acceptance.json。仅本地提交，待本批收口。
+#2832 按 A16 补静态城郭，核实城防功能分层、墙与地块/铭牌/道路净空、穿透点击及三档实拍。后续复核最远镜头南侧林带与整体验收。微信 release、真机、真实服务另验。
+
 [CURRENT #2831 A16 / 校场短屏辨识]
 唯一writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，codex/actionable-main-20261205。#2830 父提交 b85d080c9e11791566a6d9c60a3cffd88cb9a83f。2026-12-23 18:50:08 UTC inspect-thread-compaction 成功 0、连续失败 0。
 #2830 C210 东岩台支路本地模拟已验。12 组 507 点，首屏道路 11/12，教学气泡覆盖的 360 新号拖动后 1/1，升级 3/3。首红、重试和 82 张拖缩图见 tmp/city-art04-a16-20261224-run02/acceptance.json。仅本地提交，待本批收口。

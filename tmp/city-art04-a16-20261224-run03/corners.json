@@ -1,0 +1,120 @@
+{
+  "count": 82,
+  "drags": 34,
+  "dismiss": 12,
+  "returned": 6,
+  "loads": [
+    {
+      "layout": "north",
+      "height": 360,
+      "attempts": [
+        {
+          "name": "building-main-city-v1",
+          "width": 2048,
+          "height": 2048,
+          "x": 1313,
+          "y": 5,
+          "zoom": 0.6
+        }
+      ]
+    },
+    {
+      "layout": "north",
+      "height": 540,
+      "attempts": [
+        {
+          "name": "building-main-city-v1",
+          "width": 2048,
+          "height": 2048,
+          "x": 1313,
+          "y": 5,
+          "zoom": 0.95
+        }
+      ]
+    },
+    {
+      "layout": "north",
+      "height": 600,
+      "attempts": [
+        {
+          "name": "building-main-city-v1",
+          "width": 2048,
+          "height": 2048,
+          "x": 541,
+          "y": 263,
+          "zoom": 0.95
+        },
+        {
+          "name": "building-main-city-v1",
+          "width": 2048,
+          "height": 2048,
+          "x": 1313,
+          "y": 5,
+          "zoom": 0.95
+        }
+      ]
+    },
+    {
+      "layout": "partial",
+      "height": 360,
+      "attempts": [
+        {
+          "name": "building-main-city-v1",
+          "width": 2048,
+          "height": 2048,
+          "x": 25,
+          "y": 263,
+          "zoom": 0.6
+        }
+      ]
+    },
+    {
+      "layout": "partial",
+      "height": 540,
+      "attempts": [
+        {
+          "name": "building-main-city-v1",
+          "width": 2048,
+          "height": 2048,
+          "x": 25,
+          "y": 263,
+          "zoom": 0.95
+        },
+        {
+          "name": "building-main-city-v1",
+          "width": 2048,
+          "height": 2048,
+          "x": 1313,
+          "y": 5,
+          "zoom": 0.95
+        }
+      ]
+    },
+    {
+      "layout": "partial",
+      "height": 600,
+      "attempts": [
+        {
+          "name": "building-main-city-v1",
+          "width": 2048,
+          "height": 2048,
+          "x": 1313,
+          "y": 5,
+          "zoom": 0.95
+        }
+      ]
+    }
+  ],
+  "layouts": [
+    {
+      "name": "north",
+      "loadedFiles": 170,
+      "fixture": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2"
+    },
+    {
+      "name": "partial",
+      "loadedFiles": 170,
+      "fixture": "eb6f87e4dbd5b549bbe5d66356e51d431621f7e2d06d7c5e75aa76fdf45a5bb5"
+    }
+  ]
+}

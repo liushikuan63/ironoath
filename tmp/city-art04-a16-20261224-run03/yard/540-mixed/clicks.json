@@ -1,0 +1,310 @@
+[
+  {
+    "type": "drill_ground",
+    "part": "left",
+    "expected": "bld_f742e384_drill_ground",
+    "dismissal": {
+      "x": 480,
+      "y": 355.99999999999994
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 101
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-15",
+          "ui": [
+            335,
+            268
+          ]
+        }
+      ],
+      "frame": 104
+    },
+    "before": null,
+    "zoom": 0.95,
+    "observed": [
+      335,
+      272
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      335,
+      272
+    ],
+    "actual": [
+      335,
+      272
+    ],
+    "after": {
+      "selectedId": "bld_f742e384_drill_ground",
+      "title": "校场 Lv1",
+      "visible": true,
+      "zoom": 0.95,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": {
+      "part": "left",
+      "point": [
+        335,
+        272
+      ],
+      "pixel": [
+        106,
+        152
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    },
+    "actualPlates": [],
+    "expectedNode": "Grid-15",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "drill_ground",
+    "part": "right",
+    "expected": "bld_f742e384_drill_ground",
+    "dismissal": {
+      "x": 480,
+      "y": 355.99999999999994
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 26
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-15",
+          "ui": [
+            347,
+            267
+          ]
+        }
+      ],
+      "frame": 30
+    },
+    "before": null,
+    "zoom": 0.95,
+    "observed": [
+      347,
+      273
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      347,
+      273
+    ],
+    "actual": [
+      347,
+      273
+    ],
+    "after": {
+      "selectedId": "bld_f742e384_drill_ground",
+      "title": "校场 Lv1",
+      "visible": true,
+      "zoom": 0.95,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": {
+      "part": "right",
+      "point": [
+        347,
+        273
+      ],
+      "pixel": [
+        146,
+        155
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    },
+    "actualPlates": [],
+    "expectedNode": "Grid-15",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "drill_ground",
+    "part": "yard",
+    "expected": "bld_f742e384_drill_ground",
+    "dismissal": {
+      "x": 480,
+      "y": 355.99999999999994
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 25
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-15",
+          "ui": [
+            325,
+            262
+          ]
+        }
+      ],
+      "frame": 29
+    },
+    "before": null,
+    "zoom": 0.95,
+    "observed": [
+      325,
+      278
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      325,
+      278
+    ],
+    "actual": [
+      325,
+      278
+    ],
+    "after": {
+      "selectedId": "bld_f742e384_drill_ground",
+      "title": "校场 Lv1",
+      "visible": true,
+      "zoom": 0.95,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": {
+      "part": "yard",
+      "point": [
+        325,
+        278
+      ],
+      "pixel": [
+        73,
+        172
+      ],
+      "alpha": 238,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    },
+    "actualPlates": [],
+    "expectedNode": "Grid-15",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "drill_ground",
+    "part": "air",
+    "expected": null,
+    "dismissal": {
+      "x": 480,
+      "y": 355.99999999999994
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 26
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            314,
+            294
+          ]
+        }
+      ],
+      "frame": 28
+    },
+    "before": null,
+    "zoom": 0.95,
+    "observed": [
+      314,
+      246
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      314,
+      246
+    ],
+    "actual": [
+      314,
+      246
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.95,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": {
+      "part": "air",
+      "point": [
+        314,
+        246
+      ],
+      "pixel": [
+        37,
+        66
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    },
+    "actualPlates": [],
+    "expectedNode": "CityStage",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  }
+]

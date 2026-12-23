@@ -248,9 +248,13 @@ function paintCityPaving(graphics: Graphics): void {
   awning(833.5, 643, 18, 2, new Color(148, 76, 37, 252))
 }
 
-/** 以两张 256 像素母版的脚面为原点，保留缩小后容易混成暗点的盾面和麦垄。 */
-function paintBuildingDetail(graphics: Graphics, shields: boolean): void {
-  const foot = 256 * (1 - buildingArtFootRatio(shields ? 'barracks' : 'farm'))
+const BUILDING_DETAILS = [
+  ['barracks', 'BarracksShields'], ['farm', 'FarmRows'], ['drill_ground', 'DrillYard'],
+] as const
+
+/** 以 256 像素母版的脚面为原点，沿原画轮廓保留总览下的辨识特征。 */
+function paintBuildingDetail(graphics: Graphics, kind: typeof BUILDING_DETAILS[number][0]): void {
+  const foot = 256 * (1 - buildingArtFootRatio(kind))
   const face = (color: Color, ...points: [number, number][]): void => {
     graphics.fillColor = color
     graphics.moveTo(points[0]![0] - 128, foot - points[0]![1])
@@ -258,7 +262,26 @@ function paintBuildingDetail(graphics: Graphics, shields: boolean): void {
     graphics.close()
     graphics.fill()
   }
-  if (shields) {
+  if (kind === 'drill_ground') {
+    // 浅沙沿两侧围栏向后收窄，木人按前后排错开，留出中间的训练区。
+    const wood = new Color(71, 42, 22, 243)
+    const sun = new Color(244, 202, 125, 226)
+    face(new Color(222, 182, 117, 173), [51, 177], [109, 139], [205, 165], [148, 198])
+    face(new Color(250, 218, 154, 119), [69, 182], [122, 148], [186, 166], [136, 195])
+    face(wood, [39, 165], [82, 151], [82, 159], [39, 173])
+    face(sun, [39, 160], [82, 149], [82, 152], [39, 166])
+    face(wood, [174, 180], [218, 164], [218, 171], [174, 189])
+    face(sun, [174, 176], [218, 160], [218, 165], [174, 182])
+    for (const [x, y] of [[108, 154], [146, 167]] as const) {
+      face(wood, [x - 16, y + 31], [x - 4, y + 17], [x + 5, y + 18], [x + 15, y + 31], [x, y + 25])
+      face(wood, [x - 20, y - 7], [x + 20, y + 1], [x + 20, y + 9], [x - 20, y + 1])
+      face(wood, [x - 8, y - 13], [x + 8, y - 12], [x + 5, y + 25], [x - 5, y + 23])
+      face(sun, [x - 6, y - 11], [x + 4, y - 10], [x + 4, y - 6], [x - 6, y - 7])
+      face(new Color(168, 41, 24, 242), [x - 8, y - 4], [x + 8, y - 1], [x + 6, y + 10], [x - 8, y + 7])
+    }
+    return
+  }
+  if (kind === 'barracks') {
     for (const x of [109, 130]) {
       const y = x === 109 ? 162 : 168
       face(new Color(75, 42, 20, 214), [x - 2, y], [x + 18, y + 4], [x + 15, y + 22], [x + 6, y + 28], [x - 2, y + 17])
@@ -3670,8 +3693,7 @@ export class CityPanelView extends Component {
   }
 
   private syncBuildingDetail(icon: Node, kind: string, side: number): void {
-    for (const type of ['barracks', 'farm']) {
-      const name = type === 'barracks' ? 'BarracksShields' : 'FarmRows'
+    for (const [type, name] of BUILDING_DETAILS) {
       let detail = icon.getChildByName(name)
       if (type !== kind) {
         if (detail) detail.active = false
@@ -3681,7 +3703,7 @@ export class CityPanelView extends Component {
         detail = new Node(name)
         detail.layer = icon.layer
         icon.addChild(detail)
-        paintBuildingDetail(detail.addComponent(Graphics), type === 'barracks')
+        paintBuildingDetail(detail.addComponent(Graphics), type)
       }
       detail.active = true
       detail.setScale(side / 256, side / 256, 1)
