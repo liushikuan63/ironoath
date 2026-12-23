@@ -2404,6 +2404,93 @@ test('A16 缩小与前排选中时远天、近岸接住上下边界和四角', (
   }
 })
 
+test('A16 缩到近岸时西南路和东岸沿原图方向接出视口，回到城内后退场', () => {
+  for (const height of [360, 540, 600]) {
+    const crops = new Map<Node, readonly number[]>()
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true,
+      (node, key, _width, _height, region) => {
+        if (region) {
+          node.addComponent(Sprite)
+          crops.set(node, [region.x, region.y, region.width, region.height])
+        }
+        return key === 'city.scene.reference' || key === 'city.ridge'
+      }) as PainterCity & TerrainCity
+    city.attach(fifteenBuildings(), 0)
+    const shore = city.stage.getChildByName('CityNearShore')
+    if (height === 360) {
+      assert.ok(!shore?.activeInHierarchy, '短屏默认首帧不重复铺设近景')
+      continue
+    }
+    assert.ok(shore && !shore.activeInHierarchy, '近岸应在主图下方，默认镜头不绘制')
+    assert.equal(shore.children.length, 0, '初始镜头不创建视口外的近岸裁片')
+    assert.ok(city.stage.children.indexOf(shore) < city.stage.children.indexOf(city.stage.getChildByName('CityGrid')!))
+    for (const zoom of [0.65, 0.6]) {
+      city.zoomTo(zoom)
+      assert.ok(shore.activeInHierarchy, '南沿进入视口时要续接石路和水面')
+      const ref = worldBounds(city.stage.getChildByName('CityReferenceScene')!)
+      const pixel = (ref.top - ref.bottom) / 1024
+      for (const name of ['Road', 'Water']) {
+        const parts: Node[] = shore.children.filter(n => n.name.startsWith(name + '-') && !n.name.includes('-bank-'))
+        assert.ok(parts.length > 1, name + ' 需要过渡')
+        let edge = worldBounds(parts[0]!).top
+        assert.ok(edge > ref.bottom && edge <= ref.bottom + 65 * pixel, '限定在城门外')
+        let opacity = 0
+        for (const part of parts) {
+          const [x, y, w, h] = crops.get(part)!
+          assert.ok(x! >= 0 && y! >= 0 && x! + w! <= 1536 && y! + h! <= 1024)
+          assert.ok(part.scale.x > 0 && part.scale.y > 0 && !part.hasEventListener('touch-start'))
+          const box = worldBounds(part)
+          assert.ok(Math.abs(box.top - edge) < 1e-6, name + ' 各段要连续')
+          const alpha = part.getComponent(Sprite)!.color.a
+          if (edge >= ref.bottom) assert.ok(alpha >= opacity, '与底图渐入')
+          opacity = alpha
+          edge = box.bottom
+        }
+        assert.ok(edge <= -height / 2 + 60, name + ' 应延伸至导航下方')
+        const first = worldBounds(parts[0]!), last = worldBounds(parts.at(-1)!)
+        if (name === 'Road') {
+          assert.ok(first.left <= ref.left + 108 * pixel && first.right >= ref.left + 108 * pixel)
+          assert.ok(last.right < ref.left, '向西南继续出城')
+        } else {
+          assert.ok(last.left < ref.right - 240 * pixel && last.right >= 480, '岸石和水面须连续跨过外景接缝')
+          for (const part of parts) {
+            const crop = crops.get(part)!
+            const box = worldBounds(part)
+            const ratio = (box.right - box.left) * crop[3]! / ((box.top - box.bottom) * crop[2]!)
+            assert.ok(ratio > 0.7 && ratio < 1.4, '水纹保持横向，不能拉成瀑布')
+            const bank: Node[] = shore.children.filter(n => n.name.startsWith(part.name + '-bank-'))
+            assert.ok(bank.length >= 2, '水面西侧应沿岩岸渐入林地，不能留下矩形直边')
+            let left = box.left, sourceX = crop[0]!, alpha = part.getComponent(Sprite)!.color.a
+            for (const strip of bank) {
+              const slice = crops.get(strip)!, bounds = worldBounds(strip)
+              assert.ok(Math.abs(bounds.right - left) < 1e-6 && Math.abs(bounds.top - box.top) < 1e-6
+                && Math.abs(bounds.bottom - box.bottom) < 1e-6, '同一段水岸的外景要对齐')
+              assert.ok(slice[0]! >= 0 && Math.abs(slice[0]! + slice[2]! - sourceX) < 1e-6)
+              assert.equal(slice[1], crop[1])
+              assert.equal(slice[3], crop[3])
+              const opacity = strip.getComponent(Sprite)!.color.a
+              assert.ok(opacity > 0 && opacity < alpha, '岩岸向西融入林带')
+              left = bounds.left
+              sourceX = slice[0]!
+              alpha = opacity
+            }
+            assert.ok(alpha < part.getComponent(Sprite)!.color.a / 4, '林带边缘仅保留轻微过渡')
+          }
+        }
+      }
+    }
+    const firstPass = [...shore.children]
+    city.zoomTo(0.95)
+    assert.ok(!shore.activeInHierarchy)
+    city.zoomTo(0.6)
+    assert.ok(shore.activeInHierarchy)
+    assert.equal(shore.children.length, firstPass.length)
+    assert.ok(shore.children.every((part, index) => part === firstPass[index]), '再次入镜复用近岸裁片')
+    assert.equal(city.gridTiles.length, 36)
+  }
+})
+
 test('A16 总览铭牌为建筑名称和等级分别保留可读行高', () => {
   const city = setupPainter(360, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
     { getVisibleSize: () => ({ width: 960, height: 360 }) }, true, true, true) as PainterCity & TerrainCity

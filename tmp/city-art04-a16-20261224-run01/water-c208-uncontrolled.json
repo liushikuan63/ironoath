@@ -1,0 +1,169 @@
+{
+  "status": "WATER_FAIL",
+  "baseline": {
+    "north": "ec3153b51598d7a1391f06cb0d8829ad23a9bde7327df0e5850324b3f7625246",
+    "partial": "238fc066ae66c2432862989a232ca2b3db2a3df5e55b538cddd10a02302a84a0"
+  },
+  "candidate": {
+    "north": "05ccd54745fe37f866908f57a0ccf939472abba1454cce2c79b156ae58c765aa",
+    "partial": "72bdaf685ef02e0624ed365f87abd29a4302623c90826ad42ac894b0a56722e6"
+  },
+  "results": [
+    {
+      "layout": "north",
+      "height": 540,
+      "base": {
+        "firstDryY": 453,
+        "targetY": 469,
+        "before": 0.9739,
+        "edge": 0,
+        "target": 0,
+        "targetBand": 0,
+        "connected": 0,
+        "maxDrop": 0.8693,
+        "dropY": 452,
+        "textureX": 5.9094,
+        "textureY": 6.9179
+      },
+      "measured": {
+        "firstDryY": 453,
+        "targetY": 469,
+        "before": 0.9869,
+        "edge": 0.7059,
+        "target": 1,
+        "targetBand": 1,
+        "connected": 1,
+        "maxDrop": 0.2157,
+        "dropY": 451,
+        "textureX": 3.0671,
+        "textureY": 4.8824
+      },
+      "changes": {
+        "gate": 0,
+        "road": 0,
+        "keep": 2,
+        "shore": 0
+      },
+      "failures": [
+        "keep"
+      ],
+      "sha256": "c54ccb9ca9d078c4d318a12988f25f8c200192ee0a30313a14dae73f4a0c65ae"
+    },
+    {
+      "layout": "north",
+      "height": 600,
+      "base": {
+        "firstDryY": 483,
+        "targetY": 499,
+        "before": 0.9739,
+        "edge": 0,
+        "target": 0,
+        "targetBand": 0,
+        "connected": 0,
+        "maxDrop": 0.8693,
+        "dropY": 482,
+        "textureX": 5.9094,
+        "textureY": 6.9179
+      },
+      "measured": {
+        "firstDryY": 483,
+        "targetY": 499,
+        "before": 0.9869,
+        "edge": 0.7059,
+        "target": 1,
+        "targetBand": 1,
+        "connected": 1,
+        "maxDrop": 0.2157,
+        "dropY": 481,
+        "textureX": 3.0671,
+        "textureY": 4.8824
+      },
+      "changes": {
+        "gate": 0,
+        "road": 0,
+        "keep": 2,
+        "shore": 0
+      },
+      "failures": [
+        "keep"
+      ],
+      "sha256": "74fd7f006e082119d36bc186d87f6aa3713cc607e11c0f571056e018208505d6"
+    },
+    {
+      "layout": "partial",
+      "height": 540,
+      "base": {
+        "firstDryY": 453,
+        "targetY": 469,
+        "before": 0.9739,
+        "edge": 0,
+        "target": 0,
+        "targetBand": 0,
+        "connected": 0,
+        "maxDrop": 0.8693,
+        "dropY": 452,
+        "textureX": 5.9094,
+        "textureY": 6.9179
+      },
+      "measured": {
+        "firstDryY": 453,
+        "targetY": 469,
+        "before": 0.9869,
+        "edge": 0.7059,
+        "target": 1,
+        "targetBand": 1,
+        "connected": 1,
+        "maxDrop": 0.2157,
+        "dropY": 451,
+        "textureX": 3.0671,
+        "textureY": 4.8824
+      },
+      "changes": {
+        "gate": 0,
+        "road": 0,
+        "keep": 0,
+        "shore": 0
+      },
+      "failures": [],
+      "sha256": "ca67bd730ee3752b153597a7d5619bcaae97d1a244e370de337e06d790087e00"
+    },
+    {
+      "layout": "partial",
+      "height": 600,
+      "base": {
+        "firstDryY": 483,
+        "targetY": 499,
+        "before": 0.9739,
+        "edge": 0,
+        "target": 0,
+        "targetBand": 0,
+        "connected": 0,
+        "maxDrop": 0.8693,
+        "dropY": 482,
+        "textureX": 5.9094,
+        "textureY": 6.9179
+      },
+      "measured": {
+        "firstDryY": 483,
+        "targetY": 499,
+        "before": 0.9869,
+        "edge": 0.7059,
+        "target": 1,
+        "targetBand": 1,
+        "connected": 1,
+        "maxDrop": 0.2157,
+        "dropY": 481,
+        "textureX": 3.0671,
+        "textureY": 4.8824
+      },
+      "changes": {
+        "gate": 0,
+        "road": 0,
+        "keep": 0,
+        "shore": 0
+      },
+      "failures": [],
+      "sha256": "c16bc403bc87c5aae7f7f1cadc30cfcb71a5758be821982b2c52abecb91bf98b"
+    }
+  ]
+}

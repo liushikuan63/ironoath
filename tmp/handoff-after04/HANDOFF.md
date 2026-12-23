@@ -1,3 +1,13 @@
+[CURRENT #2830 A16 / 东岩台兵营支路]
+唯一writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，codex/actionable-main-20261205。#2829 父提交 a3279695e5b5da38840e68aa5c58487d33992f97。2026-12-23 18:05:55 UTC inspect-thread-compaction 成功 0、连续失败 0。
+#2829 C209 已在本地模拟复核。三档 12 组 507 点、两档缩放 8 组零保护区差异与 82 张拖缩图见 tmp/city-art04-a16-20261224-run01/acceptance.json。保留 C208、C209 非同图集首红，动态图集定位见 atlas-diagnosis.json。仅本地提交，待本批收口。
+#2830 复用原 south_lane_fit 落点，在 (5,3) 东岩台补支路，同步道路避让，核旧档缩放、遮挡及三档实拍。后续复核校场、城墙围合和最远镜头南侧林带。微信 release、真机、真实服务另验。
+
+[CURRENT #2829 A16 / 原生接续 · 近岸与西南路尾]
+唯一writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，codex/actionable-main-20261205。D:/tmp/ironoath-release-20261205，#2828 HEAD a3279695e5b5da38840e68aa5c58487d33992f97。2026-12-23 17:21:15 UTC inspect-thread-compaction 成功 0、连续失败 0，未触发轮转。
+监督 01a2a3c8-e3d8-7993-8bd7-0ee08d2dec54 指定从 01a28c8e-1796-7300-89a6-0ca63c8d9426 接管，新旧原生轮次均实读 auto/gpt-6.3-astra / persistent。2026-12-23 17:02:37.800Z 首红 HTTP 413 Payload Too Large (Magpie 512 MB decoded)，17:03:33、17:03:42 UTC 连续终止，监督交接记录压缩亦 413，旧目标 blocked。新原生轮次 01a2a3eb-9fad-7320-b635-acaed59d45a2 已执行工具，旧线程归档和桌面 UI 另核。
+暂存空，接续 client/assets/scripts/scene/CityPanelView.ts、client/tests/CityPanelViewBuildEntry.test.ts 两处跟踪改动。原候选 D:/tmp/ironoath-layout-01a28c8e/c208，备份 ../resume-01a2a3eb/before-2829。本地模拟西南路 8/8，water.json WATER_FAIL，满城 540、600 主堡各 2 像素。保留 C205 与 C208，核对绑定后在新目录复跑两存档、三档默认及九项定向测试。后续按 A16 复核兵营支路、城墙围合与校场辨识度。仅本地集成，微信 release、真机独立验收。
+
 [CURRENT #2829 A16 / 近岸与西南路尾]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2828 父提交 d377075e4f1d667697c19fcf9854b5a8f663971f。2026-12-23 12:33:57 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
 #2828 三段林坡与近岸过渡。三档 12 组本地模拟、507 点与 82 张拖缩图见 tmp/city-art04-a16-20261223-run02/acceptance.json。

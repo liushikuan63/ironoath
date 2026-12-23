@@ -1,0 +1,172 @@
+{
+  "wall": [
+    {
+      "part": "west-face",
+      "point": [
+        341,
+        259
+      ],
+      "pixel": [
+        69,
+        102
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        20,
+        37,
+        84,
+        149
+      ],
+      "frame": "GateTowerWest"
+    },
+    {
+      "part": "west-air",
+      "point": [
+        335,
+        251
+      ],
+      "pixel": [
+        30,
+        51
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        20,
+        37,
+        84,
+        149
+      ],
+      "frame": "GateTowerWest"
+    },
+    {
+      "part": "east-face",
+      "point": [
+        414,
+        284
+      ],
+      "pixel": [
+        183,
+        131
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        138,
+        55,
+        112,
+        161
+      ],
+      "frame": "GateTowerEast"
+    },
+    {
+      "part": "east-air",
+      "point": [
+        421,
+        275
+      ],
+      "pixel": [
+        232,
+        69
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        138,
+        55,
+        112,
+        161
+      ],
+      "frame": "GateTowerEast"
+    }
+  ],
+  "CityWallWest": [
+    {
+      "part": "decoration",
+      "point": [
+        327,
+        264
+      ],
+      "pixel": [
+        239,
+        203
+      ],
+      "alpha": 254,
+      "clear": false,
+      "crop": [
+        0,
+        88,
+        480,
+        222
+      ],
+      "frame": "CityWallWest"
+    }
+  ],
+  "CityWallEast": [
+    {
+      "part": "decoration",
+      "point": [
+        426,
+        288
+      ],
+      "pixel": [
+        536,
+        202
+      ],
+      "alpha": 254,
+      "clear": false,
+      "crop": [
+        304,
+        88,
+        464,
+        222
+      ],
+      "frame": "CityWallEast"
+    }
+  ],
+  "CityWallWestWing": [
+    {
+      "part": "decoration",
+      "point": [
+        300,
+        260
+      ],
+      "pixel": [
+        196,
+        151
+      ],
+      "alpha": 254,
+      "clear": false,
+      "crop": [
+        72,
+        0,
+        240,
+        310
+      ],
+      "frame": "CityWallWestWing"
+    }
+  ],
+  "CityWallEastWing": [
+    {
+      "part": "decoration",
+      "point": [
+        448,
+        284
+      ],
+      "pixel": [
+        607,
+        150
+      ],
+      "alpha": 254,
+      "clear": false,
+      "crop": [
+        551,
+        0,
+        120,
+        310
+      ],
+      "frame": "CityWallEastWing"
+    }
+  ]
+}

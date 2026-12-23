@@ -1,0 +1,165 @@
+{
+  "status": "WATER_PASS",
+  "baseline": {
+    "north": "ec3153b51598d7a1391f06cb0d8829ad23a9bde7327df0e5850324b3f7625246",
+    "partial": "238fc066ae66c2432862989a232ca2b3db2a3df5e55b538cddd10a02302a84a0"
+  },
+  "candidate": {
+    "north": "e073eb0f3acc46cc0ab7bea1c06937393f73b2dad32f9a57162d31cf14773940",
+    "partial": "6dbf05597af7a649a88e76563ea81d281b8201bd2a124190853f0f54ebc4818f"
+  },
+  "results": [
+    {
+      "layout": "north",
+      "height": 540,
+      "base": {
+        "firstDryY": 453,
+        "targetY": 469,
+        "before": 0.9739,
+        "edge": 0,
+        "target": 0,
+        "targetBand": 0,
+        "connected": 0,
+        "maxDrop": 0.8693,
+        "dropY": 452,
+        "textureX": 5.9094,
+        "textureY": 6.9179
+      },
+      "measured": {
+        "firstDryY": 453,
+        "targetY": 469,
+        "before": 0.9739,
+        "edge": 0.7647,
+        "target": 0.902,
+        "targetBand": 0.9216,
+        "connected": 0.8627,
+        "maxDrop": 0.3007,
+        "dropY": 463,
+        "textureX": 3.9518,
+        "textureY": 7.2929
+      },
+      "changes": {
+        "gate": 0,
+        "road": 0,
+        "keep": 0,
+        "shore": 0
+      },
+      "failures": [],
+      "sha256": "fbd43a07fd183986238a1acc72ff5fec1fab5dba192bbc7496189a6f2fdc5c24"
+    },
+    {
+      "layout": "north",
+      "height": 600,
+      "base": {
+        "firstDryY": 483,
+        "targetY": 499,
+        "before": 0.9739,
+        "edge": 0,
+        "target": 0,
+        "targetBand": 0,
+        "connected": 0,
+        "maxDrop": 0.8693,
+        "dropY": 482,
+        "textureX": 5.9094,
+        "textureY": 6.9179
+      },
+      "measured": {
+        "firstDryY": 483,
+        "targetY": 499,
+        "before": 0.9739,
+        "edge": 0.7647,
+        "target": 0.902,
+        "targetBand": 0.9216,
+        "connected": 0.8627,
+        "maxDrop": 0.3007,
+        "dropY": 493,
+        "textureX": 3.9518,
+        "textureY": 7.2929
+      },
+      "changes": {
+        "gate": 0,
+        "road": 0,
+        "keep": 0,
+        "shore": 0
+      },
+      "failures": [],
+      "sha256": "2d9db9a8d69853eac65451151607e134e30525306a5613d6b78e908e8d776766"
+    },
+    {
+      "layout": "partial",
+      "height": 540,
+      "base": {
+        "firstDryY": 453,
+        "targetY": 469,
+        "before": 0.9739,
+        "edge": 0,
+        "target": 0,
+        "targetBand": 0,
+        "connected": 0,
+        "maxDrop": 0.8693,
+        "dropY": 452,
+        "textureX": 5.9094,
+        "textureY": 6.9179
+      },
+      "measured": {
+        "firstDryY": 453,
+        "targetY": 469,
+        "before": 0.9739,
+        "edge": 0.7647,
+        "target": 0.902,
+        "targetBand": 0.9216,
+        "connected": 0.8627,
+        "maxDrop": 0.3007,
+        "dropY": 463,
+        "textureX": 3.9518,
+        "textureY": 7.2929
+      },
+      "changes": {
+        "gate": 0,
+        "road": 0,
+        "keep": 0,
+        "shore": 0
+      },
+      "failures": [],
+      "sha256": "f086a97268206feef3d4193e487cb812f608e42ea752fd4993bfeb29144c5892"
+    },
+    {
+      "layout": "partial",
+      "height": 600,
+      "base": {
+        "firstDryY": 483,
+        "targetY": 499,
+        "before": 0.9739,
+        "edge": 0,
+        "target": 0,
+        "targetBand": 0,
+        "connected": 0,
+        "maxDrop": 0.8693,
+        "dropY": 482,
+        "textureX": 5.9094,
+        "textureY": 6.9179
+      },
+      "measured": {
+        "firstDryY": 483,
+        "targetY": 499,
+        "before": 0.9739,
+        "edge": 0.7647,
+        "target": 0.902,
+        "targetBand": 0.9216,
+        "connected": 0.8627,
+        "maxDrop": 0.3007,
+        "dropY": 493,
+        "textureX": 3.9518,
+        "textureY": 7.2929
+      },
+      "changes": {
+        "gate": 0,
+        "road": 0,
+        "keep": 0,
+        "shore": 0
+      },
+      "failures": [],
+      "sha256": "e2432c3d1a33631ebf1c641ddcc25794972c6000961ad3d2474d63b2e9c41a7a"
+    }
+  ]
+}

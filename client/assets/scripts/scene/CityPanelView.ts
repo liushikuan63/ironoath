@@ -1080,6 +1080,9 @@ export class CityPanelView extends Component {
         this.buildLandscapeWings(stage, width)
       }
       this.buildLandscapeEnds(stage)
+      const shore = new Node('CityNearShore')
+      shore.layer = stage.layer
+      stage.addChild(shore)
       // reference可拖入默认裁口外，触摸框也须覆盖整块地形，否则可见草地会失去后续拖动。
       stage.getComponent(UITransform)!.setContentSize(new Size(cover.width, cover.height))
       this.applyStageTransform()
@@ -1157,6 +1160,61 @@ export class CityPanelView extends Component {
         applySimpleSprite(band, key, width, step, { x: region.x, y, width: region.width, height: strip })
         const blend = band.getComponent(Sprite)
         if (blend) blend.color = tint(Math.round(255 * Math.cos(i * Math.PI / (2 * bands)) ** 2))
+      }
+    }
+  }
+
+  /** 原图南端的石路和水面跨过林岸，按原图坐标继续向外铺，避免缩远时被同一条树线横切。 */
+  private buildNearShore(stage: Node, shore: Node): void {
+    const pixel = this.terrainHeight / 1024
+    const draw = (name: string, region: { x: number; y: number; width: number; height: number },
+                  left: number, top: number, width: number, height: number, alpha: number) => {
+      const part = new Node(name)
+      part.layer = shore.layer
+      shore.addChild(part)
+      part.setPosition(new Vec3((left + width / 2 - 768) * pixel, (512 - top - height / 2) * pixel, 0))
+      part.addComponent(UITransform).setContentSize(new Size(width * pixel, height * pixel))
+      applySimpleSprite(part, 'city.scene.reference', width * pixel, height * pixel, region)
+      const sprite = part.getComponent(Sprite)
+      if (sprite) sprite.color = new Color(255, 255, 255, alpha)
+    }
+
+    // 从南缘以内 64 像素接出石路。按同一投影取样，路肩渐隐在原有树丛中。
+    const centers = [724, 700, 674, 650, 624, 598, 566, 532, 504, 474, 436, 396, 346]
+    for (let i = 0; i < centers.length; i++) {
+      const center = centers[i]!
+      const alpha = Math.min(242, 128 + i * 90, (centers.length - i) * 88)
+      const top = 960 + i * 20
+      const y = 688 + i * 12
+      draw('Road-' + i, { x: center - 64, y, width: 128, height: 12 },
+        (center - 64) * 0.9 - 558, top, 128 * 0.9, 20, alpha)
+      for (const side of [-1, 1]) {
+        const x = center + (side === -1 ? -90 : 64)
+        draw('RoadEdge-' + i + '-' + side, { x, y, width: 26, height: 12 },
+          x * 0.9 - 558, top, 26 * 0.9, 20, Math.round(alpha * 0.48))
+      }
+    }
+
+    // 共用原图右下的一段岩岸与水面，跨过主图和外景的接缝。横纵取样保持相同比例。
+    const wing = stage.getChildByName('CityLandscapeEast')
+    const right = 1536 + Math.max(0, (wing?.getComponent(UITransform)?.width ?? 0) - 1) / pixel
+    const left = 1200
+    const width = right - left
+    const sourceWidth = 240
+    const scale = width / sourceWidth
+    const stops = [0, 8, 16, 24, 36, 170, 186, 202]
+    const opacity = [50, 150, 228, 252, 255, 170, 74]
+    const bankOpacity = [0.84, 0.5, 0.16]
+    for (let i = 0; i < opacity.length; i++) {
+      const from = stops[i]!, height = stops[i + 1]! - from
+      const region = { x: 1536 - sourceWidth, y: 1024 - (202 - from) / scale, width: sourceWidth, height: height / scale }
+      const name = 'Water-' + i
+      draw(name, region, left, 984 + from, width, height, opacity[i]!)
+      // 左沿延用同一片斜岩岸的相邻像素，避免整列水纹在林地里截断。
+      for (let j = 0; j < bankOpacity.length; j++) {
+        const offset = (j + 1) * 16
+        draw(name + '-bank-' + j, { ...region, x: region.x - offset, width: 16 },
+          left - offset * scale, 984 + from, 16 * scale, height, Math.round(opacity[i]! * bankOpacity[j]!))
       }
     }
   }
@@ -1404,6 +1462,11 @@ export class CityPanelView extends Component {
       const hitWidth = Math.max(this.terrainWidth, (this.contentWidth + 2 * Math.abs(x)) / this.zoom)
       const hitHeight = Math.max(this.terrainHeight, (this.contentHeight + 2 * Math.abs(y)) / this.zoom)
       stage.getComponent(UITransform)!.setContentSize(new Size(hitWidth, hitHeight))
+      const shore = stage.getChildByName('CityNearShore')
+      if (shore) {
+        shore.active = this.terrainHeight * this.zoom / 2 - y < this.contentHeight / 2 - 0.5
+        if (shore.active && shore.children.length === 0) this.buildNearShore(stage, shore)
+      }
     }
     stage.setPosition(new Vec3(x, y, 0))
     this.layoutGateWalls()
