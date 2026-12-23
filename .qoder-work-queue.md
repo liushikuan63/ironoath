@@ -1,3 +1,8 @@
+[CURRENT #2825 CITY-ART-08 / 本地城景资源与性能复核]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2824 父提交 7e535525ba9b987f09f6b35ae1066861635a553a。2026-12-23 06:44 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
+#2824 四场景六视口 509 项队列断言、36 帧控件检查及 98 图见 tmp/city-art06-a16-20261223-run01/acceptance.json。
+#2825 按 CITY-ART-08 先核可本地复现的资源与渲染开销。微信 release 首包、真机性能仍待验证。
+
 [CURRENT #2824 CITY-ART-06 / 资源栏、队列与详情遮挡复核]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2823 父提交 6e913967b62dd8b053e0c959f5478fb211dac7a7。2026-12-23 05:58:21 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
 #2823 退款分行并避让道路，三档 57 帧与 24 次模拟写入已核实。tmp/city-art05-a16-20261223-run01/acceptance.json。
