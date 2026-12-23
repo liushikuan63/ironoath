@@ -5093,6 +5093,10 @@ test('#2778 the 16:9 city entrance leaves an open road-width gap above the fixed
   const westWing = referenceGrid.getChildByName('CityWallWestWing')
   const eastWing = referenceGrid.getChildByName('CityWallEastWing')
   assert.ok(westWing && eastWing, '双塔外侧缺少接续的城墙')
+  // 原图第 96 行的两块垛口占 571..603、624..650，下一块自 671 起。旧裁口在 591 截断了垛口。
+  const wingCrop = crops.get(eastWing)!
+  assert.equal(wingCrop.x + wingCrop.width, 671, '东翼应以外沿立柱收尾，保留两块完整垛口')
+  assert.equal(wingCrop.width, 120, '加宽东翼会挤占伐木场前的空隙')
   const outerWest = span(westWing), outerEast = span(eastWing)
   assert.ok(Math.abs(outerWest.right - left.left) < 0.01 && Math.abs(outerEast.left - right.right) < 0.01,
     '外翼与门塔应无缝拼接')

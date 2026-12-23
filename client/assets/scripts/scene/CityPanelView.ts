@@ -439,7 +439,8 @@ const GATE_FLANKS = [
   { name: 'CityWallWest', x: 234.5, y: 472.75, cropX: 0, cropWidth: 480 },
   { name: 'CityWallEast', x: 406.25, y: 514.5, cropX: 304, cropWidth: 464 },
   { name: 'CityWallWestWing', x: 234.5 - (480 + 240) * WALL_SCALE / 2, y: 472.75, cropX: 72, cropWidth: 240 },
-  { name: 'CityWallEastWing', x: 406.25 + (464 + 120) * WALL_SCALE / 2, y: 514.5, cropX: 472, cropWidth: 120 },
+  // 取右段两块完整垛口到外侧木柱，末端停在下一块垛口之前。
+  { name: 'CityWallEastWing', x: 406.25 + (464 + 120) * WALL_SCALE / 2, y: 514.5, cropX: 551, cropWidth: 120 },
 ].map(({ name, x, y, cropX, cropWidth }) => ({
   name, cropX, cropWidth, width: cropWidth * WALL_SCALE,
   x: x - SCENE_VIEW_WIDTH / 2, y: SCENE_VIEW_HEIGHT / 2 - y,

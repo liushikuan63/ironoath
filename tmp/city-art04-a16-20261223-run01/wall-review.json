@@ -1,0 +1,1178 @@
+{
+  "exit": 0,
+  "passed": 12,
+  "total": 12,
+  "baseline": "D:/tmp/ironoath-release-20261205/tmp/city-art08-a16-20261223-run02",
+  "candidate": "D:/tmp/ironoath-release-20261205/tmp/city-art04-a16-20261223-run01",
+  "sprite": "CityWallEastWing",
+  "texture": "client/assets/resources/ui/generated/city/city-wall-band-v1.png",
+  "uuid": "57ebd198-89f3-457f-a732-a9bf8fb80df5",
+  "sha256": "2e30c6e74aef8376d567e48c63b069c0775f7e59ef8a2971c0b5bc0c192337ee",
+  "method": "Native PNG, max absolute channel difference >2. Half-pixel AA margin. Screen XYWH, half-open row ranges. Y-prime = 0.2126R + 0.7152G + 0.0722B. End column vs left neighbor and both source estimates at y in [195,258). Interior MAE pairs are against the 472 and 551 crops respectively.",
+  "cases": [
+    {
+      "folder": "360-north-art",
+      "pass": true,
+      "errors": [],
+      "fixture": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+      "sha256": [
+        "fdfd7208254ba6151cfcecfd17221fcc7e09b17457213dec1cfb45e131ef7fc0",
+        "fb8dd6505fc45f27558ce615dcfcc1168ea587b10386480b8ce4e3de8215c5a1"
+      ],
+      "bounds": [
+        443.6739,
+        272.544,
+        9.1417,
+        23.616
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          551,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 150,
+        "edge": 19,
+        "outside": 0,
+        "peakOutside": 1,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 452,
+        "yRange": [
+          287,
+          292
+        ],
+        "sourceX": [
+          587.36,
+          666.36
+        ],
+        "sourceMean": [
+          74.56,
+          19.04
+        ],
+        "interior": {
+          "samples": 35,
+          "oldMAE": [
+            3.22,
+            27.47
+          ],
+          "newMAE": [
+            23.3,
+            6.79
+          ]
+        },
+        "old": {
+          "end": 79.71,
+          "left": 51.46,
+          "values": [
+            80.82,
+            65.76,
+            98.11,
+            94.9,
+            58.98
+          ]
+        },
+        "current": {
+          "end": 41.21,
+          "left": 67.96,
+          "values": [
+            40.84,
+            44.27,
+            48.33,
+            40.2,
+            32.42
+          ]
+        },
+        "drop": 38.5,
+        "oldLight": true,
+        "newDark": true,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "360-starter-art",
+      "pass": true,
+      "errors": [],
+      "fixture": "f31f9b08ddc4ebf8d5af145ef8bfc8ec033bc88f0bb769a8bf6e20205196c77e",
+      "sha256": [
+        "32c746cc3f99a8da8f8837bb65d652710fb2505b294b3f86572d2e12835d5030",
+        "e2b48349d5a159377b050688eca2a161acb80ef5634b7760759681911d50a65b"
+      ],
+      "bounds": [
+        443.6739,
+        272.544,
+        9.1417,
+        23.616
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          551,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 150,
+        "edge": 19,
+        "outside": 0,
+        "peakOutside": 0,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 452,
+        "yRange": [
+          287,
+          292
+        ],
+        "sourceX": [
+          587.36,
+          666.36
+        ],
+        "sourceMean": [
+          74.56,
+          19.04
+        ],
+        "interior": {
+          "samples": 35,
+          "oldMAE": [
+            3.22,
+            27.47
+          ],
+          "newMAE": [
+            23.3,
+            6.79
+          ]
+        },
+        "old": {
+          "end": 79.71,
+          "left": 51.46,
+          "values": [
+            80.82,
+            65.76,
+            98.11,
+            94.9,
+            58.98
+          ]
+        },
+        "current": {
+          "end": 41.21,
+          "left": 67.96,
+          "values": [
+            40.84,
+            44.27,
+            48.33,
+            40.2,
+            32.42
+          ]
+        },
+        "drop": 38.5,
+        "oldLight": true,
+        "newDark": true,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "360-mixed-wing",
+      "pass": true,
+      "errors": [],
+      "fixture": "5e1ce807342632b85092ac1a1784bfac8e2f6ffe2e0201aadf684097e3560fad",
+      "sha256": [
+        "9f89cd90d96ec4ad15f863f0353f65c907fe85c9e45571bba2e0ecd2a11f0a72",
+        "d7e514a7769bb2ab6f933cb805b7b1297dc1df4acbbc0d4f542cfaf12865459f"
+      ],
+      "bounds": [
+        443.6739,
+        272.544,
+        9.1417,
+        23.616
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          551,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 150,
+        "edge": 19,
+        "outside": 0,
+        "peakOutside": 0,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 452,
+        "yRange": [
+          287,
+          292
+        ],
+        "sourceX": [
+          587.36,
+          666.36
+        ],
+        "sourceMean": [
+          74.56,
+          19.04
+        ],
+        "interior": {
+          "samples": 35,
+          "oldMAE": [
+            3.22,
+            27.47
+          ],
+          "newMAE": [
+            23.3,
+            6.79
+          ]
+        },
+        "old": {
+          "end": 79.71,
+          "left": 51.46,
+          "values": [
+            80.82,
+            65.76,
+            98.11,
+            94.9,
+            58.98
+          ]
+        },
+        "current": {
+          "end": 41.21,
+          "left": 67.96,
+          "values": [
+            40.84,
+            44.27,
+            48.33,
+            40.2,
+            32.42
+          ]
+        },
+        "drop": 38.5,
+        "oldLight": true,
+        "newDark": true,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "360-south-wing",
+      "pass": true,
+      "errors": [],
+      "fixture": "8bbffb93668003c675f0e25b57492cd5e6ee74301371b65a9274f990986ac4ae",
+      "sha256": [
+        "80db517d7e6e48f7e96bdfd914bdf9d99bb7fb0b5f269feec28ff22d17ce3af5",
+        "02946c691628e3d8fda716672195e7b9f59aecfc2732aafa195e48e236718dbf"
+      ],
+      "bounds": [
+        443.6739,
+        272.544,
+        9.1417,
+        23.616
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          551,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 150,
+        "edge": 19,
+        "outside": 0,
+        "peakOutside": 1,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 452,
+        "yRange": [
+          287,
+          292
+        ],
+        "sourceX": [
+          587.36,
+          666.36
+        ],
+        "sourceMean": [
+          74.56,
+          19.04
+        ],
+        "interior": {
+          "samples": 35,
+          "oldMAE": [
+            3.22,
+            27.47
+          ],
+          "newMAE": [
+            23.3,
+            6.79
+          ]
+        },
+        "old": {
+          "end": 79.71,
+          "left": 51.46,
+          "values": [
+            80.82,
+            65.76,
+            98.11,
+            94.9,
+            58.98
+          ]
+        },
+        "current": {
+          "end": 41.21,
+          "left": 67.96,
+          "values": [
+            40.84,
+            44.27,
+            48.33,
+            40.2,
+            32.42
+          ]
+        },
+        "drop": 38.5,
+        "oldLight": true,
+        "newDark": true,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "540-north-art",
+      "pass": true,
+      "errors": [],
+      "fixture": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+      "sha256": [
+        "185fabf1db7db4464f7b38e3364b5279a8ffaa047737d38e0b244d756a68ead7",
+        "402139a602b19f245a15843cf552c905f801ea48f8edd02e9113705ef4b2f97c"
+      ],
+      "bounds": [
+        422.4837,
+        422.528,
+        14.4743,
+        37.392
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          551,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 370,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 2,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 436,
+        "yRange": [
+          446,
+          454
+        ],
+        "sourceX": [
+          587.7,
+          666.7
+        ],
+        "sourceMean": [
+          76.85,
+          20.88
+        ],
+        "interior": {
+          "samples": 104,
+          "oldMAE": [
+            1.73,
+            27.91
+          ],
+          "newMAE": [
+            27.5,
+            1.34
+          ]
+        },
+        "old": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "current": {
+          "end": 22.25,
+          "left": 66.98,
+          "values": [
+            14.92,
+            21.78,
+            19.78,
+            35.41,
+            20.78,
+            21.78,
+            21.78,
+            21.78
+          ]
+        },
+        "drop": 52.07,
+        "oldLight": true,
+        "newDark": true,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "540-starter-art",
+      "pass": true,
+      "errors": [],
+      "fixture": "f31f9b08ddc4ebf8d5af145ef8bfc8ec033bc88f0bb769a8bf6e20205196c77e",
+      "sha256": [
+        "cb7aa48409644825e4496ba9ac2bffb1539eed591af4e8b9ce101b3121e51945",
+        "20085837ee06624f9fd33cce1c5ddf6c976cbe446bddc0cf9436e8148d568370"
+      ],
+      "bounds": [
+        422.4837,
+        422.528,
+        14.4743,
+        37.392
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          551,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 370,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 0,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 436,
+        "yRange": [
+          446,
+          454
+        ],
+        "sourceX": [
+          587.7,
+          666.7
+        ],
+        "sourceMean": [
+          76.85,
+          20.88
+        ],
+        "interior": {
+          "samples": 104,
+          "oldMAE": [
+            1.73,
+            27.91
+          ],
+          "newMAE": [
+            27.5,
+            1.34
+          ]
+        },
+        "old": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "current": {
+          "end": 22.25,
+          "left": 66.98,
+          "values": [
+            14.92,
+            21.78,
+            19.78,
+            35.41,
+            20.78,
+            21.78,
+            21.78,
+            21.78
+          ]
+        },
+        "drop": 52.07,
+        "oldLight": true,
+        "newDark": true,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "540-mixed-wing",
+      "pass": true,
+      "errors": [],
+      "fixture": "5e1ce807342632b85092ac1a1784bfac8e2f6ffe2e0201aadf684097e3560fad",
+      "sha256": [
+        "e1ae7c1bb1b5d2aa5cfa3a273d5c36797f3c7d42068038078e0ef516ddc802f9",
+        "468a4454d58ac2d2588aa19e2136a3d4f0d874a0e813988cf2d0a7b652d47b11"
+      ],
+      "bounds": [
+        422.4837,
+        422.528,
+        14.4743,
+        37.392
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          551,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 370,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 2,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 436,
+        "yRange": [
+          446,
+          454
+        ],
+        "sourceX": [
+          587.7,
+          666.7
+        ],
+        "sourceMean": [
+          76.85,
+          20.88
+        ],
+        "interior": {
+          "samples": 104,
+          "oldMAE": [
+            1.73,
+            27.91
+          ],
+          "newMAE": [
+            27.5,
+            1.34
+          ]
+        },
+        "old": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "current": {
+          "end": 22.25,
+          "left": 66.98,
+          "values": [
+            14.92,
+            21.78,
+            19.78,
+            35.41,
+            20.78,
+            21.78,
+            21.78,
+            21.78
+          ]
+        },
+        "drop": 52.07,
+        "oldLight": true,
+        "newDark": true,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "540-south-wing",
+      "pass": true,
+      "errors": [],
+      "fixture": "8bbffb93668003c675f0e25b57492cd5e6ee74301371b65a9274f990986ac4ae",
+      "sha256": [
+        "5c3cbeb55dcbd03d89d4b617dc5e46773aaa0992d4f457a8dc565ee5924453ad",
+        "9637151bd88969953988ab86e91ae310c294827745a5fc75a1189a42e9aa76e7"
+      ],
+      "bounds": [
+        422.4837,
+        422.528,
+        14.4743,
+        37.392
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          551,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 370,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 1,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 436,
+        "yRange": [
+          446,
+          454
+        ],
+        "sourceX": [
+          587.7,
+          666.7
+        ],
+        "sourceMean": [
+          76.85,
+          20.88
+        ],
+        "interior": {
+          "samples": 104,
+          "oldMAE": [
+            1.73,
+            27.91
+          ],
+          "newMAE": [
+            27.5,
+            1.34
+          ]
+        },
+        "old": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "current": {
+          "end": 22.25,
+          "left": 66.98,
+          "values": [
+            14.92,
+            21.78,
+            19.78,
+            35.41,
+            20.78,
+            21.78,
+            21.78,
+            21.78
+          ]
+        },
+        "drop": 52.07,
+        "oldLight": true,
+        "newDark": true,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "600-north-art",
+      "pass": true,
+      "errors": [],
+      "fixture": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+      "sha256": [
+        "3c55fbb57ad25de82d1b1ec67b3886a62fb57abc20d633638e324b95570587af",
+        "db1c385cea557afca8f16f2d23abf7255c623dc57fbc648ac0fabe2853cb7f85"
+      ],
+      "bounds": [
+        422.4837,
+        465.528,
+        14.4743,
+        37.392
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          551,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 370,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 0,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 436,
+        "yRange": [
+          489,
+          497
+        ],
+        "sourceX": [
+          587.7,
+          666.7
+        ],
+        "sourceMean": [
+          76.85,
+          20.88
+        ],
+        "interior": {
+          "samples": 104,
+          "oldMAE": [
+            1.73,
+            27.91
+          ],
+          "newMAE": [
+            27.5,
+            1.34
+          ]
+        },
+        "old": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "current": {
+          "end": 22.25,
+          "left": 66.98,
+          "values": [
+            14.92,
+            21.78,
+            19.78,
+            35.41,
+            20.78,
+            21.78,
+            21.78,
+            21.78
+          ]
+        },
+        "drop": 52.07,
+        "oldLight": true,
+        "newDark": true,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "600-starter-art",
+      "pass": true,
+      "errors": [],
+      "fixture": "f31f9b08ddc4ebf8d5af145ef8bfc8ec033bc88f0bb769a8bf6e20205196c77e",
+      "sha256": [
+        "e69dd479c9a8090735146322f023c42a1cafff8738b1235f1df330fac7f66289",
+        "eee7c3b8212af870d409b48a70df84dd9452f6a25baf8b241e67b2c153d375cf"
+      ],
+      "bounds": [
+        422.4837,
+        465.528,
+        14.4743,
+        37.392
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          551,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 370,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 0,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 436,
+        "yRange": [
+          489,
+          497
+        ],
+        "sourceX": [
+          587.7,
+          666.7
+        ],
+        "sourceMean": [
+          76.85,
+          20.88
+        ],
+        "interior": {
+          "samples": 104,
+          "oldMAE": [
+            1.73,
+            27.91
+          ],
+          "newMAE": [
+            27.5,
+            1.34
+          ]
+        },
+        "old": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "current": {
+          "end": 22.25,
+          "left": 66.98,
+          "values": [
+            14.92,
+            21.78,
+            19.78,
+            35.41,
+            20.78,
+            21.78,
+            21.78,
+            21.78
+          ]
+        },
+        "drop": 52.07,
+        "oldLight": true,
+        "newDark": true,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "600-mixed-wing",
+      "pass": true,
+      "errors": [],
+      "fixture": "5e1ce807342632b85092ac1a1784bfac8e2f6ffe2e0201aadf684097e3560fad",
+      "sha256": [
+        "524689fe72d67d03bd80aaccbb773a22784515c2ab445a2d8c44bbe4876d87a5",
+        "afc3b1947ac459068ad621df8d9281fc4f016fb33f3f4cac59ea262b41ff0bc2"
+      ],
+      "bounds": [
+        422.4837,
+        465.528,
+        14.4743,
+        37.392
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          551,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 370,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 2,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 436,
+        "yRange": [
+          489,
+          497
+        ],
+        "sourceX": [
+          587.7,
+          666.7
+        ],
+        "sourceMean": [
+          76.85,
+          20.88
+        ],
+        "interior": {
+          "samples": 104,
+          "oldMAE": [
+            1.73,
+            27.91
+          ],
+          "newMAE": [
+            27.5,
+            1.34
+          ]
+        },
+        "old": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "current": {
+          "end": 22.25,
+          "left": 66.98,
+          "values": [
+            14.92,
+            21.78,
+            19.78,
+            35.41,
+            20.78,
+            21.78,
+            21.78,
+            21.78
+          ]
+        },
+        "drop": 52.07,
+        "oldLight": true,
+        "newDark": true,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "600-south-wing",
+      "pass": true,
+      "errors": [],
+      "fixture": "8bbffb93668003c675f0e25b57492cd5e6ee74301371b65a9274f990986ac4ae",
+      "sha256": [
+        "ce9ca01c97104851672138f9b5c9f2f6d994f970df787005f69079c988eb9a7e",
+        "f1c69bc30ebc0cfd4d9aca72c3e28d7db3acc1122384d1e15cc42c04816e5878"
+      ],
+      "bounds": [
+        422.4837,
+        465.528,
+        14.4743,
+        37.392
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          551,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 370,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 1,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 436,
+        "yRange": [
+          489,
+          497
+        ],
+        "sourceX": [
+          587.7,
+          666.7
+        ],
+        "sourceMean": [
+          76.85,
+          20.88
+        ],
+        "interior": {
+          "samples": 104,
+          "oldMAE": [
+            1.73,
+            27.91
+          ],
+          "newMAE": [
+            27.5,
+            1.34
+          ]
+        },
+        "old": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "current": {
+          "end": 22.25,
+          "left": 66.98,
+          "values": [
+            14.92,
+            21.78,
+            19.78,
+            35.41,
+            20.78,
+            21.78,
+            21.78,
+            21.78
+          ]
+        },
+        "drop": 52.07,
+        "oldLight": true,
+        "newDark": true,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    }
+  ]
+}

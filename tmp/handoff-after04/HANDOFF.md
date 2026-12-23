@@ -1,3 +1,8 @@
+[CURRENT #2828 A16 / 短屏两翼外景]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2827 父提交 20d5d828adea976eaa99bd70878dac4cfdaaee4f。2026-12-23 10:10 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
+#2827 原框取两块完整垛口和右立柱。南城短屏实色边界相隔 6.55 px，三档 12 组本地模拟、507 点见 tmp/city-art04-a16-20261223-run01/acceptance.json。
+#2828 调整两翼山林的投影比例和衔接，三档对照中央城景，复测两翼空地、四角越界拖动与回主堡。 只用本地 HTTP/WS 模拟，微信 release、真机另验。
+
 [CURRENT #2827 A16 / 城门东翼收尾]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2826 父提交 25c0aa1a7c7e2421ba993b2f89f199a04ba5833b。2026-12-23 09:17 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
 #2826 三档同机每帧少 2 次绘制、缓冲少 4,719,032 B。12 组本地模拟、507 点与原始测量偏差见 tmp/city-art08-a16-20261223-run02/acceptance.json。微信 release、真机另验。
