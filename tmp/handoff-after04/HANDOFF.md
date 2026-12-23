@@ -1,3 +1,8 @@
+[CURRENT #2835 CITY-ART-05 / C215 城内操作与队列计时]
+唯一writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，codex/actionable-main-20261205。#2834 父提交 bb759748e6f84bb7b559ec5cffef951e0cfbfcf0。2026-12-23 21:35:19 UTC inspect-thread-compaction 成功 1、连续失败 0。
+#2834 三档各验五种存档，三套满城合计覆盖每档 36 格，162 次基座和 162 次铭牌点按均选中真实实例。常规 645 点，重叠边界 18 点。实拍标注见 tmp/city-art04-a16-20261224-run06/review.html。仅本地提交，待本批收口。
+#2835 复核建造、升级、收取的成功与失败，核对取消选择零写入、退款、队列及余额。对当前 C215 增加自然倒计时的同帧取样；保留 #2749 原结果。然后复核 CITY-ART-06 至 08 与原队列。真实服务、微信 release 和真机另验。
+
 [CURRENT #2834 A16 / C215 内城布局整体验收]
 唯一writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，codex/actionable-main-20261205。#2833 父提交 57a13813634814f759eccc670008593d9bd91d6e。2026-12-23 21:16:12 UTC inspect-thread-compaction 成功 1、连续失败 0。
 #2833 C215 南侧林带本地模拟通过，8 组连续断水 12–58 行降至 1–2 行，石路、门楼、主堡与近岸保护区零差异。三档 12 组 507 点，82 张拖缩图，见 tmp/city-art04-a16-20261224-run05/acceptance.json。仅本地提交，待本批收口。
