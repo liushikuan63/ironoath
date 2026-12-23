@@ -1,3 +1,8 @@
+[CURRENT #2819 CITY-ART-02 / 全部合法格位的建筑显示与点选复核]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2818 父提交 756f07c5fda141f8da83b9dca5988383eb125620。2026-12-23 02:53:44 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
+#2818 兵营盾面和农田麦垄随正稿缩放。tmp/city-art04-a16-20261222-run27/review.html、acceptance.json。c192 三档四布局的 18 栋楼体实色区域内采样增强，首登 3 档无残影。507 次点按、87 图、84 个对照状态通过。check.sh 客户端 1916 和脚本 603 通过，已提交未推。
+#2819 按 CITY-ART-02 复核旧档覆盖 36 个合法格位时的实际显示、路沿净空、楼型与点选归属。仅本地 fixture，未做真机、微信、真实后端、DB、CI 和推送。
+
 [CURRENT #2818 CITY-ART-03 / 短屏兵营与农田的辨识度]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2817 父提交 9ce973326920b369b3aab8cdbf073e081618f31f。2026-12-23 02:15:50 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
 #2817 东街支巷沿柏树东侧接至使馆院前。tmp/city-art04-a16-20261222-run26/lane-review.html、acceptance.json。c190 本地 Cocos 三档四布局 448 行连续，楼、牌、墙、地块与 run25 同位。507 次楼体与邻近区域点按通过。另测支巷 48 次点地、24 次选楼和 24 次收起。12 次铭牌上移后松手收到 touch-cancel，均在按下时准确选中且松手保留。check.sh 客户端 1914 和脚本 603 通过。

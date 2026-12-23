@@ -246,6 +246,34 @@ function paintCityPaving(graphics: Graphics): void {
   awning(833.5, 643, 18, 2, new Color(148, 76, 37, 252))
 }
 
+/** 以两张 256 像素母版的脚面为原点，保留缩小后容易混成暗点的盾面和麦垄。 */
+function paintBuildingDetail(graphics: Graphics, shields: boolean): void {
+  const foot = 256 * (1 - buildingArtFootRatio(shields ? 'barracks' : 'farm'))
+  const face = (color: Color, ...points: [number, number][]): void => {
+    graphics.fillColor = color
+    graphics.moveTo(points[0]![0] - 128, foot - points[0]![1])
+    for (const [x, y] of points.slice(1)) graphics.lineTo(x - 128, foot - y)
+    graphics.close()
+    graphics.fill()
+  }
+  if (shields) {
+    for (const x of [109, 130]) {
+      const y = x === 109 ? 162 : 168
+      face(new Color(75, 42, 20, 214), [x - 2, y], [x + 18, y + 4], [x + 15, y + 22], [x + 6, y + 28], [x - 2, y + 17])
+      face(new Color(175, 40, 28, 218), [x, y + 2], [x + 16, y + 5], [x + 13, y + 20], [x + 6, y + 25], [x, y + 16])
+      face(new Color(239, 192, 97, 225), [x, y + 1], [x + 17, y + 4], [x + 16, y + 8], [x, y + 5])
+      face(new Color(235, 179, 79, 211), [x + 6, y + 4], [x + 10, y + 5], [x + 8, y + 21], [x + 5, y + 18])
+    }
+    return
+  }
+  face(new Color(98, 67, 31, 170), [143, 187], [201, 165], [219, 180], [162, 202])
+  for (let i = 0; i < 3; i++) {
+    const x = 145 + 7 * i, y = 186 + 5 * i
+    face(new Color(229, 175, 69, 199), [x, y], [x + 56, y - 20], [x + 60, y - 17], [x + 4, y + 4])
+    face(new Color(253, 211, 113, 161), [x, y], [x + 56, y - 20], [x + 57, y - 19], [x + 1, y + 2])
+  }
+}
+
 /** 沿东街支巷错缝铺石。共用转角截面，避免路弯处留下草缝或叠出深色三角。 */
 function paintEastLane(graphics: Graphics): void {
   type Point = readonly [number, number]
@@ -3473,6 +3501,25 @@ export class CityPanelView extends Component {
     }
   }
 
+  private syncBuildingDetail(icon: Node, kind: string, side: number): void {
+    for (const type of ['barracks', 'farm']) {
+      const name = type === 'barracks' ? 'BarracksShields' : 'FarmRows'
+      let detail = icon.getChildByName(name)
+      if (type !== kind) {
+        if (detail) detail.active = false
+        continue
+      }
+      if (!detail) {
+        detail = new Node(name)
+        detail.layer = icon.layer
+        icon.addChild(detail)
+        paintBuildingDetail(detail.addComponent(Graphics), type === 'barracks')
+      }
+      detail.active = true
+      detail.setScale(side / 256, side / 256, 1)
+    }
+  }
+
   private syncKeepLighting(icon: Node, mirror: boolean, side: number): void {
     let lighting = icon.getChildByName('KeepLighting')
     if (!mirror) {
@@ -3659,6 +3706,7 @@ export class CityPanelView extends Component {
     const mirror = this.referenceStage && tile.hasBuildingArt && row.configId === 'main_city'
     tile.icon.setScale(mirror ? -1 : 1, 1, 1)
     this.syncKeepLighting(tile.icon, mirror, iconSide)
+    this.syncBuildingDetail(tile.icon, this.referenceStage && tile.hasBuildingArt ? row.configId : '', iconSide)
     if (iconVisible) {
       const iconSprite = tile.icon.getComponent(Sprite) as (Sprite & { trim: boolean }) | null
       if (iconSprite !== null) {

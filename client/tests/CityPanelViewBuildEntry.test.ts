@@ -3090,6 +3090,45 @@ for (const height of [360, 540, 600]) {
   })
 }
 
+for (const kind of ['barracks', 'farm']) {
+  test('#2818 总览细节只在对应楼体内部，换楼和空地复用时消失 ' + kind, () => {
+    const city = setupPainter(360, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height: 360 }) }, true, true, true) as PainterCity & TerrainCity
+    const base = response()
+    const row = fifteenBuildings().buildings.find(b => b.configId === kind)!
+    const plot = { ...row, gridX: 0, gridY: 2 }
+    const attach = (configId: string) => city.attach({ ...base, buildings: [...base.buildings, { ...plot, configId }] }, 0)
+    attach(kind)
+    const tile = city.gridTiles.find(t => t.plate.gridX === 0 && t.plate.gridY === 2)!
+    const detail = tile.icon.getChildByName(kind === 'barracks' ? 'BarracksShields' : 'FarmRows')
+    assert.ok(detail?.activeInHierarchy, kind === 'barracks' ? '短屏盾牌缩成零散暗点' : '短屏田垄与草地混色')
+    assert.ok(!detail.hasEventListener('touch-start'))
+    const icon = tile.icon.getComponent(UITransform)!
+    const paint = detail.getComponent(Graphics)!
+    const vertices = paint.calls.filter(c => c.name === 'moveTo' || c.name === 'lineTo')
+    assert.ok(vertices.length > 0)
+    for (const { args } of vertices) {
+      const u = icon.anchorX + args[0]! * detail.scale.x / icon.width
+      const v = 1 - icon.anchorY - args[1]! * detail.scale.y / icon.height
+      for (const dx of [-4, 0, 4]) for (const dy of [-4, 0, 4]) {
+        assert.ok(buildingArtContains(kind, u + dx / 256, v + dy / 256),
+          '细节越出建筑实色轮廓 ' + [kind, u * 256, v * 256, dx, dy])
+      }
+    }
+    const count = paint.calls.length
+    city.zoomTo(1.5)
+    city.render()
+    assert.equal(paint.calls.length, count)
+    attach(kind === 'barracks' ? 'farm' : 'barracks')
+    assert.equal(detail.activeInHierarchy, false)
+    city.attach(base, 0)
+    assert.equal(detail.activeInHierarchy, false)
+    attach(kind)
+    assert.ok(detail.activeInHierarchy)
+    assert.equal(paint.calls.length, count)
+  })
+}
+
 test('#2816 仅主堡正稿的石面随图受光，缩放、换楼和回收不留下亮块', () => {
   const city = setupPainter(600, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
     { getVisibleSize: () => ({ width: 960, height: 600 }) }, true, true, true) as PainterCity & TerrainCity
