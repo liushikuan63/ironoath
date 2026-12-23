@@ -1,0 +1,34 @@
+[
+  {
+    "Hash": "19DE83B85EEE3BEEC64E5A39A53BE9D14DEB6A34F9D7E04E33ECEE011D9252B0",
+    "Path": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\assets\\scripts\\game\\city\\CitySceneAnchors.ts"
+  },
+  {
+    "Hash": "575FD93508DFC2831622E71FEACCCEE347C60773917B215EF6D78F4E136B5110",
+    "Path": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\assets\\scripts\\scene\\CityPanelView.ts"
+  },
+  {
+    "Hash": "77490E557326348C0078EE8E28937DF02942F8F0C62146379180F14F03C24695",
+    "Path": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\assets\\scripts\\scene\\GuideView.ts"
+  },
+  {
+    "Hash": "D98E207E653D39DBD8F5344A4AA8558EB6363F106688BFE3A7F3D696E0C3972B",
+    "Path": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\assets\\scripts\\scene\\GameBootstrap.ts"
+  },
+  {
+    "Hash": "CFB459C3F946B1A97AC48D4B5ADC79C9566A7FE8E6FE6045AE6658CAD8F0E9DD",
+    "Path": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\assets\\scripts\\game\\ui\\GuideLayout.ts"
+  },
+  {
+    "Hash": "50409033D9FF3467A11B8114A800075FEE447394D5D84856E7C63E9CF0C972FD",
+    "Path": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\assets\\scripts\\scene\\ArtCatalog.ts"
+  },
+  {
+    "Hash": "2CB1A7AB46BEA2FC99B90953723B4FBC64AE203DA40A9A5A6B46B4F19BEEEC82",
+    "Path": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\assets\\scripts\\game\\city\\CityPanel.ts"
+  },
+  {
+    "Hash": "DECA13A1F8494D68FE1D91EF5B33CCE0C67E2EB0B20B8E8980D3F58F15F70DC4",
+    "Path": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\assets\\scripts\\game\\art\\ArtFamilies.ts"
+  }
+]

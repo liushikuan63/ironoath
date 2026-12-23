@@ -30,7 +30,7 @@ import { applySystemUiFont, capWidth, oneLineFloorHeight } from './UiFont'
 import { viewportSafeInsets } from './ViewportSafeArea'
 import { guideBubbleLayout } from '../game/ui/GuideLayout'
 import {
-  CITY_PLAZA, DISTRICT_TINT_RGB, EAST_LANE, EAST_LANE_HALF_WIDTH,
+  CITY_PLAZA, DISTRICT_TINT_RGB, EAST_LANE, EAST_LANE_HALF_WIDTH, EAST_TERRACE_LANE,
   SCENE_GRID_WIDTH, SCENE_RUNTIME_HEIGHT, SCENE_RUNTIME_WIDTH,
   SCENE_STAGE_HEIGHT, SCENE_STAGE_WIDTH, SCENE_VIEW_HEIGHT, SCENE_VIEW_WIDTH,
   buildingIconSize, compareScenePlates, coversReferenceRoad, projectGatePlate, fitBuildingToRoads, referenceSceneSize, scenePanLimit,
@@ -277,18 +277,16 @@ function paintBuildingDetail(graphics: Graphics, shields: boolean): void {
 }
 
 /** 沿东街支巷错缝铺石。共用转角截面，避免路弯处留下草缝或叠出深色三角。 */
-function paintEastLane(graphics: Graphics): void {
+function paintEastLane(graphics: Graphics, lane: readonly (readonly [number, number])[], stone: readonly Color[]): void {
   type Point = readonly [number, number]
-  const sections = EAST_LANE.map(([x, y], i) => {
-    const [x0, y0] = EAST_LANE[Math.max(0, i - 1)]!
-    const [x1, y1] = EAST_LANE[Math.min(EAST_LANE.length - 1, i + 1)]!
+  const sections = lane.map(([x, y], i) => {
+    const [x0, y0] = lane[Math.max(0, i - 1)]!
+    const [x1, y1] = lane[Math.min(lane.length - 1, i + 1)]!
     const length = Math.hypot(x1 - x0, y1 - y0)
     return { x, y, nx: (y1 - y0) / length, ny: (x0 - x1) / length }
   })
   const half = EAST_LANE_HALF_WIDTH
   const mortar = new Color(84, 69, 48, 148)
-  const stone = [new Color(197, 178, 140, 204), new Color(175, 156, 124, 202),
-    new Color(215, 197, 160, 195), new Color(188, 173, 143, 213)]
   for (let i = 1; i < sections.length; i++) {
     const start = sections[i - 1]!, end = sections[i]!
     const at = (offset: number, t: number): Point => [
@@ -2245,10 +2243,17 @@ export class CityPanelView extends Component {
       const scale = this.terrainWidth / 1536
       paving.setScale(new Vec3(scale, scale, 1))
       paving.setPosition(new Vec3(-this.terrainWidth / 2, this.terrainHeight / 2, 0))
-      // 三处静态地景都在墙体下方，按底图像素顺序绘制，共用一份顶点和索引缓冲。
+      // 静态地景都在墙体下方，按底图像素顺序绘制，共用一份顶点和索引缓冲。
       const graphics = paving.addComponent(Graphics)
       paintCityPaving(graphics)
-      paintEastLane(graphics)
+      paintEastLane(graphics, EAST_LANE, [
+        new Color(197, 178, 140, 204), new Color(175, 156, 124, 202),
+        new Color(215, 197, 160, 195), new Color(188, 173, 143, 213),
+      ])
+      paintEastLane(graphics, EAST_TERRACE_LANE, [
+        new Color(174, 156, 98, 204), new Color(152, 134, 82, 202),
+        new Color(192, 175, 118, 195), new Color(165, 151, 101, 213),
+      ])
       this.buildGateWalls(grid, graphics)
       return
     }

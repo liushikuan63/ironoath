@@ -1,0 +1,76 @@
+[
+  {
+    "type": "main_city",
+    "part": "face",
+    "expected": "bld_main_city",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 249
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            493,
+            517
+          ]
+        }
+      ],
+      "frame": 255
+    },
+    "before": null,
+    "zoom": 0.95,
+    "observed": [
+      493,
+      83
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      493,
+      83
+    ],
+    "actual": [
+      493,
+      83
+    ],
+    "after": {
+      "selectedId": "bld_main_city",
+      "title": "主城 Lv8",
+      "visible": true,
+      "zoom": 0.95,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": {
+      "part": "face",
+      "point": [
+        493,
+        83
+      ],
+      "pixel": [
+        272,
+        147
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "frame": "BuildingIcon"
+    },
+    "actualPlates": [],
+    "expectedNode": "CityStage",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  }
+]

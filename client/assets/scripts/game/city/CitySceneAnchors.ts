@@ -182,6 +182,10 @@ export const CITY_PLAZA = { x: 825, y: 639, rx: 63, ry: 36 } as const
 export const EAST_LANE = [
   [910, 640 + 30 * 39 / 158], [910, 660], [905, 676], [898, 692], [895, 706], [899, 723],
 ] as const
+// 东岩台 (5,3) 的巷口落在东街 (1130,469) 到 (1323,501) 之间，巷尾给升级条留空。
+export const EAST_TERRACE_LANE = [
+  [1281, 469 + 151 * 32 / 193], [1288, 483], [1296, 477], [1300, 470],
+] as const
 export const EAST_LANE_HALF_WIDTH = 6
 
 const REFERENCE_ROADS = [
@@ -196,6 +200,7 @@ const REFERENCE_ROADS = [
   ...roadSegments(8, [[984, 454], [1130, 469], [1323, 501], [1392, 515]]),
   ...roadSegments(8, [[430, 354], [482, 334], [547, 301]]),
   ...roadSegments(EAST_LANE_HALF_WIDTH + 1, EAST_LANE),
+  ...roadSegments(EAST_LANE_HALF_WIDTH + 1, EAST_TERRACE_LANE),
 ]
 
 // 256px 建筑母版 alpha ≥ 128 的外轮廓折点，相对脚面中心向右、向上为正。

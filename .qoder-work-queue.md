@@ -1,3 +1,8 @@
+[CURRENT #2831 A16 / 校场短屏辨识]
+唯一writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，codex/actionable-main-20261205。#2830 父提交 b85d080c9e11791566a6d9c60a3cffd88cb9a83f。2026-12-23 18:50:08 UTC inspect-thread-compaction 成功 0、连续失败 0。
+#2830 C210 东岩台支路本地模拟已验。12 组 507 点，首屏道路 11/12，教学气泡覆盖的 360 新号拖动后 1/1，升级 3/3。首红、重试和 82 张拖缩图见 tmp/city-art04-a16-20261224-run02/acceptance.json。仅本地提交，待本批收口。
+#2831 按 A16 缩小校场屋面存在感，突出开放训练场、围栏和列队标记，核九组有校场旧档、空地与真实点按。后续复核城墙围合、最远镜头南侧林带与整体验收。微信 release、真机、真实服务另验。
+
 [CURRENT #2830 A16 / 东岩台兵营支路]
 唯一writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，codex/actionable-main-20261205。#2829 父提交 a3279695e5b5da38840e68aa5c58487d33992f97。2026-12-23 18:05:55 UTC inspect-thread-compaction 成功 0、连续失败 0。
 #2829 C209 已在本地模拟复核。三档 12 组 507 点、两档缩放 8 组零保护区差异与 82 张拖缩图见 tmp/city-art04-a16-20261224-run01/acceptance.json。保留 C208、C209 非同图集首红，动态图集定位见 atlas-diagnosis.json。仅本地提交，待本批收口。

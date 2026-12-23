@@ -4833,7 +4833,22 @@ test('#2817 东街接到柏树东侧的院前，铭牌留出路面，旧档兵�
   assert.ok(anchors.fitBuildingToRoads('barracks', plot, layout.scale, side) >= 84.63, '巷尾挤小了旧档兵营')
 })
 
-test('#2817 使馆石巷与东街同层，拖缩后接缝和院前均有铺石', () => {
+test('#2830 东岩台从东街接到兵营前，支路让开屋脚和铭牌', () => {
+  const onRoad = (x: number, y: number) => anchors.coversReferenceRoad(x - 768, 512 - y, 1, 1, 1.536)
+  for (const [x, y] of [[1281, 494], [1288, 483], [1296, 477], [1300, 470]] as const) {
+    assert.ok(onRoad(x, y), '东岩台支路未登记 ' + [x, y])
+  }
+  assert.equal(onRoad(1300, 459), false, '兵营门前留出铭牌和升级条的位置')
+  assert.equal(onRoad(1311, 471), false, '支路东侧保留林缘')
+  for (const height of [360, 540, 600]) {
+    const layout = anchors.projectSceneLayout(960, height, 0, 'cover')
+    const plot = layout.plates.find(p => p.gridX === 5 && p.gridY === 3)!
+    const side = anchors.buildingIconSize('barracks', plot.width, height, plot.artScale)
+    assert.ok(Math.abs(anchors.fitBuildingToRoads('barracks', plot, layout.scale, side) - side) < 1e-6)
+  }
+})
+
+test('#2817 使馆石巷与 #2830 东岩台支路随地面拖缩，接缝和院前均有铺石', () => {
   const city = setupPainter(360, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
     { getVisibleSize: () => ({ width: 960, height: 360 }) }, true, true, true) as PainterCity & TerrainCity
   const paving = city.stage.getChildByName('CityGrid')!.getChildByName('Ground')!.getChildByName('CityPaving')!
@@ -4852,6 +4867,10 @@ test('#2817 使馆石巷与东街同层，拖缩后接缝和院前均有铺石',
     for (const edge of [-6, 6]) {
       assert.ok(points.some(p => Math.hypot(p.x - x - edge, p.y + y) < 3), '巷边断开 ' + [x, y, edge])
     }
+  }
+  for (const [x, y] of [[1281, 494], [1288, 483], [1296, 477], [1300, 470]] as const) {
+    const nearby = points.filter(p => Math.hypot(p.x - x, p.y + y) < 7)
+    assert.ok(nearby.some(p => p.x < x - 3) && nearby.some(p => p.x > x + 3), '东岩台缺少两侧铺石 ' + [x, y])
   }
 })
 

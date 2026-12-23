@@ -1,0 +1,180 @@
+{
+  "exit": 0,
+  "fixtureOnly": true,
+  "gesture": {
+    "start": [
+      530,
+      206
+    ],
+    "end": [
+      530,
+      260
+    ],
+    "steps": 10
+  },
+  "transport": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/ops/app/version"
+      },
+      {
+        "method": "POST",
+        "path": "/player/init"
+      },
+      {
+        "method": "GET",
+        "path": "/city/list"
+      },
+      {
+        "method": "GET",
+        "path": "/army/list"
+      },
+      {
+        "method": "GET",
+        "path": "/hero/list"
+      },
+      {
+        "method": "GET",
+        "path": "/bag/list"
+      },
+      {
+        "method": "GET",
+        "path": "/resource/detail"
+      },
+      {
+        "method": "GET",
+        "path": "/stage/list"
+      },
+      {
+        "method": "GET",
+        "path": "/stamina"
+      },
+      {
+        "method": "GET",
+        "path": "/social/summary"
+      },
+      {
+        "method": "GET",
+        "path": "/player/power"
+      },
+      {
+        "method": "GET",
+        "path": "/world/marches"
+      },
+      {
+        "method": "GET",
+        "path": "/quest/list"
+      },
+      {
+        "method": "GET",
+        "path": "/social/reddot"
+      },
+      {
+        "method": "GET",
+        "path": "/city/harvest-learning"
+      },
+      {
+        "method": "GET",
+        "path": "/social/helpRequests"
+      },
+      {
+        "method": "GET",
+        "path": "/gift/popup"
+      },
+      {
+        "method": "GET",
+        "path": "/battle/reports"
+      },
+      {
+        "method": "GET",
+        "path": "/world/reports"
+      },
+      {
+        "method": "GET",
+        "path": "/guide/script"
+      },
+      {
+        "method": "GET",
+        "path": "/city/list"
+      },
+      {
+        "method": "GET",
+        "path": "/city/harvest-learning"
+      }
+    ],
+    "fallbacks": [
+      {
+        "method": "GET",
+        "path": "/army/list"
+      },
+      {
+        "method": "GET",
+        "path": "/hero/list"
+      },
+      {
+        "method": "GET",
+        "path": "/bag/list"
+      },
+      {
+        "method": "GET",
+        "path": "/resource/detail"
+      },
+      {
+        "method": "GET",
+        "path": "/stage/list"
+      },
+      {
+        "method": "GET",
+        "path": "/stamina"
+      },
+      {
+        "method": "GET",
+        "path": "/quest/list"
+      }
+    ],
+    "deniedWrites": [],
+    "blocked": [],
+    "failed": [],
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  "cleanup": true,
+  "sourceAudit": {
+    "runner": "0fbc8b610dc793e4c931e3444da1f33324cf6e4130e3bb131c51bc44dd2b0cdc",
+    "adapter": "e52f9e107b8cdb0231e7444566a250d4f370c532f66596d75e70078065b49503",
+    "fixtureSha256": "f31f9b08ddc4ebf8d5af145ef8bfc8ec033bc88f0bb769a8bf6e20205196c77e",
+    "bundle": [
+      {
+        "Path": "index.html",
+        "Hash": "6AAF5A4EB7F3F2849E9247C102B8D1216618A8631CD9CBA023ECFE9DB75701CC"
+      },
+      {
+        "Path": "application.js",
+        "Hash": "359F85DD922E2568AA991AF95A5C356A0102042C8918252987BFBD37F2153EB2"
+      },
+      {
+        "Path": "assets/main/index.js",
+        "Hash": "F46ED92579FE3995CC77C5CDE95DCDD0272B44285C046423238EAE6B53AD2D1F"
+      },
+      {
+        "Path": "assets/main/config.json",
+        "Hash": "2056597CA3397EA841EAE37084BA5465DAC8587251B19C0EA2700AB477ADB85A"
+      },
+      {
+        "Path": "assets/resources/config.json",
+        "Hash": "10F583F83EE8B0FC962DC1F2FF463249AE9E4CF31DA7E397B042B8A6C741A202"
+      },
+      {
+        "Path": "assets/internal/config.json",
+        "Hash": "ED5FE4286AC7CCC8BC08188296502480F98CF956E74DC04780AFA9B58FC60385"
+      }
+    ]
+  },
+  "initial": {
+    "sha256": "b184c05fc7d1983116c4e7ce3ca1c44f4c53dd4887c3e5cbad5843cd4a1e65de"
+  },
+  "screenshot": {
+    "sha256": "9053b32245b3db0042f8fb68e422717c029ac8d0b43a45cef4a43d84cba09edf"
+  }
+}

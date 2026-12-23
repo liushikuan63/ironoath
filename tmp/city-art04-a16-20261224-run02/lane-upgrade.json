@@ -1,0 +1,141 @@
+{
+  "passed": 3,
+  "total": 3,
+  "results": [
+    {
+      "folder": "360-south-wing",
+      "passed": true,
+      "before": "aaa7297a8d07ac23443212e5d2469412936f64b936e1b8f8860868952d5655f3",
+      "after": "bf5133783e088dece5c518ff1b95f70461820d225ce651f83f42cc644177849d",
+      "expected": 4.5,
+      "widths": [
+        5.449,
+        5.8,
+        5.961
+      ],
+      "changed": 64,
+      "largest": 64,
+      "connected": true,
+      "outside": 0,
+      "worstOutside": 1,
+      "labelGap": 5.628,
+      "labels": 15,
+      "route": [
+        [
+          672.375,
+          161.26360103626948
+        ],
+        [
+          675,
+          157.12500000000006
+        ],
+        [
+          678,
+          154.87500000000006
+        ],
+        [
+          679.5,
+          152.25000000000006
+        ]
+      ],
+      "upgrade": {
+        "row": 145,
+        "gold": 12,
+        "dark": 17,
+        "gap": 5.52,
+        "covered": 0,
+        "hash": "1bd1ca0b32c582b5c43b6103924d62998dddf5c0166784a2d2b1ce449736e5f5"
+      }
+    },
+    {
+      "folder": "540-south-wing",
+      "passed": true,
+      "before": "c3ed90f257df97da6796f8b8cf9f9aec6169d6d0ccf691185223b146a359f321",
+      "after": "bc6588a66e64dc4def7a30e84311a86c54b835c48dcd65f846417a657665bfa3",
+      "expected": 7.125,
+      "widths": [
+        8.209,
+        8.2,
+        8.194
+      ],
+      "changed": 148,
+      "largest": 148,
+      "connected": true,
+      "outside": 0,
+      "worstOutside": 0,
+      "labelGap": 6.801,
+      "labels": 15,
+      "route": [
+        [
+          784.59375,
+          246.33403497409319
+        ],
+        [
+          788.75,
+          239.78124999999994
+        ],
+        [
+          793.5,
+          236.21874999999994
+        ],
+        [
+          795.875,
+          232.06249999999994
+        ]
+      ],
+      "upgrade": {
+        "row": 224,
+        "gold": 18,
+        "dark": 28,
+        "gap": 3.634,
+        "covered": 0,
+        "hash": "92e6f4581b175d22de8d3fa317a54a6238ae8baf5053459771f81f3b258885f5"
+      }
+    },
+    {
+      "folder": "600-south-wing",
+      "passed": true,
+      "before": "43dab0f833f1cf106101e77afd4fa1fd1a15c62e1f61829e9046f7185ed81252",
+      "after": "8624c72ca9c064fb2225c5f0b0d05b66aab5362feb9e38310b35416c0ad64979",
+      "expected": 7.125,
+      "widths": [
+        8.209,
+        8.2,
+        8.194
+      ],
+      "changed": 148,
+      "largest": 148,
+      "connected": true,
+      "outside": 0,
+      "worstOutside": 0,
+      "labelGap": 6.801,
+      "labels": 15,
+      "route": [
+        [
+          784.59375,
+          289.3340349740932
+        ],
+        [
+          788.75,
+          282.78124999999994
+        ],
+        [
+          793.5,
+          279.21874999999994
+        ],
+        [
+          795.875,
+          275.06249999999994
+        ]
+      ],
+      "upgrade": {
+        "row": 267,
+        "gold": 18,
+        "dark": 28,
+        "gap": 3.634,
+        "covered": 0,
+        "hash": "82c8a9dd9b2c64637d6b979b3b4d24843b13a4a20f87bf463ee1efa6e423797e"
+      }
+    }
+  ]
+}
