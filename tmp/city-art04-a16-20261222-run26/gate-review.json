@@ -1,0 +1,1638 @@
+{
+  "root": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art04-a16-20261222-run26",
+  "passed": 6,
+  "failed": 0,
+  "incomplete": 0,
+  "basis": {
+    "anchorsSha256": "e2bfc83d2523f3f307034f49795c2e8bb882f289fbe7c9d29a81c01fe9199f78",
+    "radius": 33,
+    "points": [
+      [
+        880,
+        342
+      ],
+      [
+        916,
+        391
+      ],
+      [
+        969,
+        438
+      ],
+      [
+        978,
+        462
+      ],
+      [
+        949,
+        495
+      ],
+      [
+        870,
+        537
+      ],
+      [
+        813,
+        575
+      ],
+      [
+        796,
+        607
+      ],
+      [
+        799,
+        644
+      ],
+      [
+        778,
+        667
+      ],
+      [
+        696,
+        702
+      ],
+      [
+        542,
+        770
+      ],
+      [
+        439,
+        817
+      ],
+      [
+        304,
+        852
+      ],
+      [
+        171,
+        900
+      ],
+      [
+        95,
+        948
+      ]
+    ],
+    "wall": {
+      "name": "buildings/building-wall-v1.png",
+      "size": [
+        256,
+        256
+      ],
+      "uuid": "b3f72eb4-62dc-4e2f-98ce-598375bb4e86",
+      "compact": "b39y60YtxOL5jOWYN1u06G",
+      "sha256": "17aae3e83988630dc03288cb93f76c47fce4050846b2f59043b04148b66343eb"
+    },
+    "decoration": {
+      "name": "city/city-wall-band-v1.png",
+      "size": [
+        768,
+        310
+      ],
+      "uuid": "57ebd198-89f3-457f-a732-a9bf8fb80df5",
+      "compact": "5769GYifNFf6cyqb+PuA31",
+      "sha256": "2e30c6e74aef8376d567e48c63b069c0775f7e59ef8a2971c0b5bc0c192337ee"
+    }
+  },
+  "alphaMinimum": 128,
+  "units": "road gap/error in 1536x1024 source px; labels/HUD gap and screenError in content px",
+  "scope": "Initial frame. Four wall sprites, two jambs and active functional towers only. Excludes GateRoof, graphics, shadows, unrecorded HUD and input dispatch.",
+  "cases": [
+    {
+      "name": "360-north-art",
+      "failures": [],
+      "missing": [],
+      "pieces": {
+        "CityWallWest": {
+          "crop": [
+            0,
+            88,
+            480,
+            222
+          ],
+          "samples": 100072,
+          "road": {
+            "gap": 2.731142,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 12,
+              "pixel": [
+                479,
+                301
+              ],
+              "source": [
+                408.846039,
+                787.905239
+              ],
+              "screen": [
+                345.317265,
+                271.464465
+              ]
+            }
+          }
+        },
+        "CityWallWest.GateJamb": {
+          "crop": [
+            72,
+            85,
+            220,
+            220
+          ],
+          "samples": 44968,
+          "road": {
+            "gap": 4.052579,
+            "hits": 0,
+            "error": 0.074053,
+            "closest": {
+              "segment": 11,
+              "pixel": [
+                291,
+                301
+              ],
+              "source": [
+                431.563636,
+                779.665455
+              ],
+              "screen": [
+                353.836364,
+                268.374545
+              ]
+            }
+          }
+        },
+        "CityWallEast": {
+          "crop": [
+            304,
+            88,
+            464,
+            222
+          ],
+          "samples": 96792,
+          "road": {
+            "gap": 17.406191,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 10,
+              "pixel": [
+                314,
+                88
+              ],
+              "source": [
+                579.002632,
+                808.762632
+              ],
+              "screen": [
+                409.125987,
+                279.285987
+              ]
+            }
+          }
+        },
+        "CityWallEast.GateJamb": {
+          "crop": [
+            482,
+            85,
+            194,
+            220
+          ],
+          "samples": 39641,
+          "road": {
+            "gap": 4.291043,
+            "hits": 0,
+            "error": 0.083953,
+            "closest": {
+              "segment": 11,
+              "pixel": [
+                482,
+                90
+              ],
+              "source": [
+                554.555381,
+                805.2608
+              ],
+              "screen": [
+                399.958268,
+                277.9728
+              ]
+            }
+          }
+        },
+        "CityWallWestWing": {
+          "crop": [
+            72,
+            0,
+            240,
+            310
+          ],
+          "samples": 48982,
+          "road": {
+            "gap": 27.006123,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 12,
+              "pixel": [
+                311,
+                302
+              ],
+              "source": [
+                311.334813,
+                788.108387
+              ],
+              "screen": [
+                308.750555,
+                271.540645
+              ]
+            }
+          }
+        },
+        "CityWallEastWing": {
+          "crop": [
+            472,
+            0,
+            120,
+            310
+          ],
+          "samples": 24573,
+          "road": {
+            "gap": 55.852905,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 10,
+              "pixel": [
+                482,
+                90
+              ],
+              "source": [
+                673.263484,
+                809.168929
+              ],
+              "screen": [
+                444.473806,
+                279.438348
+              ]
+            }
+          }
+        },
+        "GateTowerWest": {
+          "crop": [
+            20,
+            37,
+            84,
+            149
+          ],
+          "samples": 7635,
+          "road": {
+            "gap": 3.835669,
+            "hits": 0,
+            "error": 0.293251,
+            "closest": {
+              "segment": 12,
+              "pixel": [
+                99,
+                179
+              ],
+              "source": [
+                409.78176,
+                786.5216
+              ],
+              "screen": [
+                345.66816,
+                270.9456
+              ]
+            }
+          },
+          "screenError": 0.110069,
+          "labels": {
+            "gap": 4.663646,
+            "hits": 0,
+            "closest": {
+              "name": "wall.plate",
+              "screen": [
+                346.29024,
+                253.37184
+              ]
+            }
+          },
+          "hud": {
+            "gap": 28.58784,
+            "hits": 0,
+            "closest": {
+              "name": "NavBar",
+              "screen": [
+                342.71328,
+                271.41216
+              ]
+            }
+          }
+        },
+        "GateTowerEast": {
+          "crop": [
+            138,
+            55,
+            112,
+            161
+          ],
+          "samples": 10471,
+          "road": {
+            "gap": 8.818342,
+            "hits": 0,
+            "error": 0.271529,
+            "closest": {
+              "segment": 10,
+              "pixel": [
+                183,
+                59
+              ],
+              "source": [
+                591.936,
+                793.664
+              ],
+              "screen": [
+                413.976,
+                273.624
+              ]
+            }
+          },
+          "screenError": 0.101923,
+          "labels": {
+            "gap": 33.147907,
+            "hits": 0,
+            "closest": {
+              "name": "wall.levelBox",
+              "screen": [
+                413.976,
+                273.624
+              ]
+            }
+          },
+          "hud": {
+            "gap": 4.2,
+            "hits": 0,
+            "closest": {
+              "name": "NavBar",
+              "screen": [
+                414.12,
+                295.8
+              ]
+            }
+          }
+        }
+      },
+      "stage": {
+        "scale": 0.375,
+        "left": 192,
+        "top": -24
+      },
+      "controls": [
+        "CollectAllButton",
+        "TechOpenButton",
+        "ZoomOutButton",
+        "ZoomInButton",
+        "ResourcePlate",
+        "ResourcePlateRight",
+        "ResourceToggleButton",
+        "ReturnMainCityButton",
+        "NavBar"
+      ],
+      "labelBoxes": 60,
+      "towers": [
+        "GateTowerEast",
+        "GateTowerWest"
+      ],
+      "reportBound": true,
+      "status": "PASS"
+    },
+    {
+      "name": "360-starter-art",
+      "failures": [],
+      "missing": [],
+      "pieces": {
+        "CityWallWest": {
+          "crop": [
+            0,
+            88,
+            480,
+            222
+          ],
+          "samples": 100072,
+          "road": {
+            "gap": 2.731142,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 12,
+              "pixel": [
+                479,
+                301
+              ],
+              "source": [
+                408.846039,
+                787.905239
+              ],
+              "screen": [
+                345.317265,
+                271.464465
+              ]
+            }
+          }
+        },
+        "CityWallWest.GateJamb": {
+          "crop": [
+            72,
+            85,
+            220,
+            220
+          ],
+          "samples": 44968,
+          "road": {
+            "gap": 4.052579,
+            "hits": 0,
+            "error": 0.074053,
+            "closest": {
+              "segment": 11,
+              "pixel": [
+                291,
+                301
+              ],
+              "source": [
+                431.563636,
+                779.665455
+              ],
+              "screen": [
+                353.836364,
+                268.374545
+              ]
+            }
+          }
+        },
+        "CityWallEast": {
+          "crop": [
+            304,
+            88,
+            464,
+            222
+          ],
+          "samples": 96792,
+          "road": {
+            "gap": 17.406191,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 10,
+              "pixel": [
+                314,
+                88
+              ],
+              "source": [
+                579.002632,
+                808.762632
+              ],
+              "screen": [
+                409.125987,
+                279.285987
+              ]
+            }
+          }
+        },
+        "CityWallEast.GateJamb": {
+          "crop": [
+            482,
+            85,
+            194,
+            220
+          ],
+          "samples": 39641,
+          "road": {
+            "gap": 4.291043,
+            "hits": 0,
+            "error": 0.083953,
+            "closest": {
+              "segment": 11,
+              "pixel": [
+                482,
+                90
+              ],
+              "source": [
+                554.555381,
+                805.2608
+              ],
+              "screen": [
+                399.958268,
+                277.9728
+              ]
+            }
+          }
+        },
+        "CityWallWestWing": {
+          "crop": [
+            72,
+            0,
+            240,
+            310
+          ],
+          "samples": 48982,
+          "road": {
+            "gap": 27.006123,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 12,
+              "pixel": [
+                311,
+                302
+              ],
+              "source": [
+                311.334813,
+                788.108387
+              ],
+              "screen": [
+                308.750555,
+                271.540645
+              ]
+            }
+          }
+        },
+        "CityWallEastWing": {
+          "crop": [
+            472,
+            0,
+            120,
+            310
+          ],
+          "samples": 24573,
+          "road": {
+            "gap": 55.852905,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 10,
+              "pixel": [
+                482,
+                90
+              ],
+              "source": [
+                673.263484,
+                809.168929
+              ],
+              "screen": [
+                444.473806,
+                279.438348
+              ]
+            }
+          }
+        }
+      },
+      "stage": {
+        "scale": 0.375,
+        "left": 192,
+        "top": -24
+      },
+      "controls": [
+        "DetailBuildButton",
+        "CollectAllButton",
+        "TechOpenButton",
+        "ZoomOutButton",
+        "ZoomInButton",
+        "ResourcePlate",
+        "ResourcePlateRight",
+        "ResourceToggleButton",
+        "ReturnMainCityButton",
+        "NavBar",
+        "GuideBubblePlate",
+        "GuideButtons",
+        "GuideBubble"
+      ],
+      "labelBoxes": 4,
+      "towers": [],
+      "reportBound": true,
+      "status": "PASS"
+    },
+    {
+      "name": "540-north-art",
+      "failures": [],
+      "missing": [],
+      "pieces": {
+        "CityWallWest": {
+          "crop": [
+            0,
+            88,
+            480,
+            222
+          ],
+          "samples": 100072,
+          "road": {
+            "gap": 2.731142,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 12,
+              "pixel": [
+                479,
+                301
+              ],
+              "source": [
+                408.846039,
+                787.905239
+              ],
+              "screen": [
+                266.752335,
+                420.818735
+              ]
+            }
+          }
+        },
+        "CityWallWest.GateJamb": {
+          "crop": [
+            72,
+            85,
+            220,
+            220
+          ],
+          "samples": 44968,
+          "road": {
+            "gap": 4.052579,
+            "hits": 0,
+            "error": 0.074053,
+            "closest": {
+              "segment": 11,
+              "pixel": [
+                291,
+                301
+              ],
+              "source": [
+                431.563636,
+                779.665455
+              ],
+              "screen": [
+                280.240909,
+                415.926364
+              ]
+            }
+          }
+        },
+        "CityWallEast": {
+          "crop": [
+            304,
+            88,
+            464,
+            222
+          ],
+          "samples": 96792,
+          "road": {
+            "gap": 17.406191,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 10,
+              "pixel": [
+                314,
+                88
+              ],
+              "source": [
+                579.002632,
+                808.762632
+              ],
+              "screen": [
+                367.782813,
+                433.202813
+              ]
+            }
+          }
+        },
+        "CityWallEast.GateJamb": {
+          "crop": [
+            482,
+            85,
+            194,
+            220
+          ],
+          "samples": 39641,
+          "road": {
+            "gap": 4.291043,
+            "hits": 0,
+            "error": 0.083953,
+            "closest": {
+              "segment": 11,
+              "pixel": [
+                482,
+                90
+              ],
+              "source": [
+                554.555381,
+                805.2608
+              ],
+              "screen": [
+                353.267258,
+                431.1236
+              ]
+            }
+          }
+        },
+        "CityWallWestWing": {
+          "crop": [
+            72,
+            0,
+            240,
+            310
+          ],
+          "samples": 48982,
+          "road": {
+            "gap": 27.006123,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 12,
+              "pixel": [
+                311,
+                302
+              ],
+              "source": [
+                311.334813,
+                788.108387
+              ],
+              "screen": [
+                208.855045,
+                420.939355
+              ]
+            }
+          }
+        },
+        "CityWallEastWing": {
+          "crop": [
+            472,
+            0,
+            120,
+            310
+          ],
+          "samples": 24573,
+          "road": {
+            "gap": 55.852905,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 10,
+              "pixel": [
+                482,
+                90
+              ],
+              "source": [
+                673.263484,
+                809.168929
+              ],
+              "screen": [
+                423.750194,
+                433.444052
+              ]
+            }
+          }
+        },
+        "GateTowerWest": {
+          "crop": [
+            20,
+            37,
+            84,
+            149
+          ],
+          "samples": 7635,
+          "road": {
+            "gap": 3.835669,
+            "hits": 0,
+            "error": 0.293251,
+            "closest": {
+              "segment": 12,
+              "pixel": [
+                99,
+                179
+              ],
+              "source": [
+                409.78176,
+                786.5216
+              ],
+              "screen": [
+                267.30792,
+                419.9972
+              ]
+            }
+          },
+          "screenError": 0.174218,
+          "labels": {
+            "gap": 6.813937,
+            "hits": 0,
+            "closest": {
+              "name": "wall.plate",
+              "screen": [
+                268.29288,
+                392.17208
+              ]
+            }
+          },
+          "hud": {
+            "gap": 59.26408,
+            "hits": 0,
+            "closest": {
+              "name": "NavBar",
+              "screen": [
+                262.62936,
+                420.73592
+              ]
+            }
+          }
+        },
+        "GateTowerEast": {
+          "crop": [
+            138,
+            55,
+            112,
+            161
+          ],
+          "samples": 10471,
+          "road": {
+            "gap": 8.818342,
+            "hits": 0,
+            "error": 0.271529,
+            "closest": {
+              "segment": 10,
+              "pixel": [
+                183,
+                59
+              ],
+              "source": [
+                591.936,
+                793.664
+              ],
+              "screen": [
+                375.462,
+                424.238
+              ]
+            }
+          },
+          "screenError": 0.16132,
+          "labels": {
+            "gap": 56.711706,
+            "hits": 0,
+            "closest": {
+              "name": "wall.levelBox",
+              "screen": [
+                365.202,
+                434.726
+              ]
+            }
+          },
+          "hud": {
+            "gap": 20.65,
+            "hits": 0,
+            "closest": {
+              "name": "NavBar",
+              "screen": [
+                375.69,
+                459.35
+              ]
+            }
+          }
+        }
+      },
+      "stage": {
+        "scale": 0.59375,
+        "left": 24,
+        "top": -47
+      },
+      "controls": [
+        "CollectAllButton",
+        "TechOpenButton",
+        "ZoomOutButton",
+        "ZoomInButton",
+        "ResourcePlate",
+        "ResourcePlateRight",
+        "ResourceToggleButton",
+        "ReturnMainCityButton",
+        "NavBar"
+      ],
+      "labelBoxes": 60,
+      "towers": [
+        "GateTowerEast",
+        "GateTowerWest"
+      ],
+      "reportBound": true,
+      "status": "PASS"
+    },
+    {
+      "name": "540-starter-art",
+      "failures": [],
+      "missing": [],
+      "pieces": {
+        "CityWallWest": {
+          "crop": [
+            0,
+            88,
+            480,
+            222
+          ],
+          "samples": 100072,
+          "road": {
+            "gap": 2.731142,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 12,
+              "pixel": [
+                479,
+                301
+              ],
+              "source": [
+                408.846039,
+                787.905239
+              ],
+              "screen": [
+                266.752335,
+                420.818735
+              ]
+            }
+          }
+        },
+        "CityWallWest.GateJamb": {
+          "crop": [
+            72,
+            85,
+            220,
+            220
+          ],
+          "samples": 44968,
+          "road": {
+            "gap": 4.052579,
+            "hits": 0,
+            "error": 0.074053,
+            "closest": {
+              "segment": 11,
+              "pixel": [
+                291,
+                301
+              ],
+              "source": [
+                431.563636,
+                779.665455
+              ],
+              "screen": [
+                280.240909,
+                415.926364
+              ]
+            }
+          }
+        },
+        "CityWallEast": {
+          "crop": [
+            304,
+            88,
+            464,
+            222
+          ],
+          "samples": 96792,
+          "road": {
+            "gap": 17.406191,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 10,
+              "pixel": [
+                314,
+                88
+              ],
+              "source": [
+                579.002632,
+                808.762632
+              ],
+              "screen": [
+                367.782813,
+                433.202813
+              ]
+            }
+          }
+        },
+        "CityWallEast.GateJamb": {
+          "crop": [
+            482,
+            85,
+            194,
+            220
+          ],
+          "samples": 39641,
+          "road": {
+            "gap": 4.291043,
+            "hits": 0,
+            "error": 0.083953,
+            "closest": {
+              "segment": 11,
+              "pixel": [
+                482,
+                90
+              ],
+              "source": [
+                554.555381,
+                805.2608
+              ],
+              "screen": [
+                353.267258,
+                431.1236
+              ]
+            }
+          }
+        },
+        "CityWallWestWing": {
+          "crop": [
+            72,
+            0,
+            240,
+            310
+          ],
+          "samples": 48982,
+          "road": {
+            "gap": 27.006123,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 12,
+              "pixel": [
+                311,
+                302
+              ],
+              "source": [
+                311.334813,
+                788.108387
+              ],
+              "screen": [
+                208.855045,
+                420.939355
+              ]
+            }
+          }
+        },
+        "CityWallEastWing": {
+          "crop": [
+            472,
+            0,
+            120,
+            310
+          ],
+          "samples": 24573,
+          "road": {
+            "gap": 55.852905,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 10,
+              "pixel": [
+                482,
+                90
+              ],
+              "source": [
+                673.263484,
+                809.168929
+              ],
+              "screen": [
+                423.750194,
+                433.444052
+              ]
+            }
+          }
+        }
+      },
+      "stage": {
+        "scale": 0.59375,
+        "left": 24,
+        "top": -47
+      },
+      "controls": [
+        "DetailBuildButton",
+        "CollectAllButton",
+        "TechOpenButton",
+        "ZoomOutButton",
+        "ZoomInButton",
+        "ResourcePlate",
+        "ResourcePlateRight",
+        "ResourceToggleButton",
+        "ReturnMainCityButton",
+        "NavBar",
+        "GuideBubblePlate",
+        "GuideButtons",
+        "GuideBubble"
+      ],
+      "labelBoxes": 4,
+      "towers": [],
+      "reportBound": true,
+      "status": "PASS"
+    },
+    {
+      "name": "600-north-art",
+      "failures": [],
+      "missing": [],
+      "pieces": {
+        "CityWallWest": {
+          "crop": [
+            0,
+            88,
+            480,
+            222
+          ],
+          "samples": 100072,
+          "road": {
+            "gap": 2.731142,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 12,
+              "pixel": [
+                479,
+                301
+              ],
+              "source": [
+                408.846039,
+                787.905239
+              ],
+              "screen": [
+                266.752335,
+                463.818735
+              ]
+            }
+          }
+        },
+        "CityWallWest.GateJamb": {
+          "crop": [
+            72,
+            85,
+            220,
+            220
+          ],
+          "samples": 44968,
+          "road": {
+            "gap": 4.052579,
+            "hits": 0,
+            "error": 0.074053,
+            "closest": {
+              "segment": 11,
+              "pixel": [
+                291,
+                301
+              ],
+              "source": [
+                431.563636,
+                779.665455
+              ],
+              "screen": [
+                280.240909,
+                458.926364
+              ]
+            }
+          }
+        },
+        "CityWallEast": {
+          "crop": [
+            304,
+            88,
+            464,
+            222
+          ],
+          "samples": 96792,
+          "road": {
+            "gap": 17.406191,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 10,
+              "pixel": [
+                314,
+                88
+              ],
+              "source": [
+                579.002632,
+                808.762632
+              ],
+              "screen": [
+                367.782813,
+                476.202813
+              ]
+            }
+          }
+        },
+        "CityWallEast.GateJamb": {
+          "crop": [
+            482,
+            85,
+            194,
+            220
+          ],
+          "samples": 39641,
+          "road": {
+            "gap": 4.291043,
+            "hits": 0,
+            "error": 0.083953,
+            "closest": {
+              "segment": 11,
+              "pixel": [
+                482,
+                90
+              ],
+              "source": [
+                554.555381,
+                805.2608
+              ],
+              "screen": [
+                353.267258,
+                474.1236
+              ]
+            }
+          }
+        },
+        "CityWallWestWing": {
+          "crop": [
+            72,
+            0,
+            240,
+            310
+          ],
+          "samples": 48982,
+          "road": {
+            "gap": 27.006123,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 12,
+              "pixel": [
+                311,
+                302
+              ],
+              "source": [
+                311.334813,
+                788.108387
+              ],
+              "screen": [
+                208.855045,
+                463.939355
+              ]
+            }
+          }
+        },
+        "CityWallEastWing": {
+          "crop": [
+            472,
+            0,
+            120,
+            310
+          ],
+          "samples": 24573,
+          "road": {
+            "gap": 55.852905,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 10,
+              "pixel": [
+                482,
+                90
+              ],
+              "source": [
+                673.263484,
+                809.168929
+              ],
+              "screen": [
+                423.750194,
+                476.444052
+              ]
+            }
+          }
+        },
+        "GateTowerWest": {
+          "crop": [
+            20,
+            37,
+            84,
+            149
+          ],
+          "samples": 7635,
+          "road": {
+            "gap": 3.835669,
+            "hits": 0,
+            "error": 0.293251,
+            "closest": {
+              "segment": 12,
+              "pixel": [
+                99,
+                179
+              ],
+              "source": [
+                409.78176,
+                786.5216
+              ],
+              "screen": [
+                267.30792,
+                462.9972
+              ]
+            }
+          },
+          "screenError": 0.174218,
+          "labels": {
+            "gap": 6.813937,
+            "hits": 0,
+            "closest": {
+              "name": "wall.plate",
+              "screen": [
+                268.29288,
+                435.17208
+              ]
+            }
+          },
+          "hud": {
+            "gap": 76.26408,
+            "hits": 0,
+            "closest": {
+              "name": "NavBar",
+              "screen": [
+                262.62936,
+                463.73592
+              ]
+            }
+          }
+        },
+        "GateTowerEast": {
+          "crop": [
+            138,
+            55,
+            112,
+            161
+          ],
+          "samples": 10471,
+          "road": {
+            "gap": 8.818342,
+            "hits": 0,
+            "error": 0.271529,
+            "closest": {
+              "segment": 10,
+              "pixel": [
+                183,
+                59
+              ],
+              "source": [
+                591.936,
+                793.664
+              ],
+              "screen": [
+                375.462,
+                467.238
+              ]
+            }
+          },
+          "screenError": 0.16132,
+          "labels": {
+            "gap": 56.711706,
+            "hits": 0,
+            "closest": {
+              "name": "wall.levelBox",
+              "screen": [
+                365.202,
+                477.726
+              ]
+            }
+          },
+          "hud": {
+            "gap": 37.65,
+            "hits": 0,
+            "closest": {
+              "name": "NavBar",
+              "screen": [
+                375.69,
+                502.35
+              ]
+            }
+          }
+        }
+      },
+      "stage": {
+        "scale": 0.59375,
+        "left": 24,
+        "top": -4
+      },
+      "controls": [
+        "CollectAllButton",
+        "TechOpenButton",
+        "ZoomOutButton",
+        "ZoomInButton",
+        "ResourcePlate",
+        "ResourceToggleButton",
+        "ReturnMainCityButton",
+        "NavBar"
+      ],
+      "labelBoxes": 60,
+      "towers": [
+        "GateTowerEast",
+        "GateTowerWest"
+      ],
+      "reportBound": true,
+      "status": "PASS"
+    },
+    {
+      "name": "600-starter-art",
+      "failures": [],
+      "missing": [],
+      "pieces": {
+        "CityWallWest": {
+          "crop": [
+            0,
+            88,
+            480,
+            222
+          ],
+          "samples": 100072,
+          "road": {
+            "gap": 2.731142,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 12,
+              "pixel": [
+                479,
+                301
+              ],
+              "source": [
+                408.846039,
+                787.905239
+              ],
+              "screen": [
+                266.752335,
+                463.818735
+              ]
+            }
+          }
+        },
+        "CityWallWest.GateJamb": {
+          "crop": [
+            72,
+            85,
+            220,
+            220
+          ],
+          "samples": 44968,
+          "road": {
+            "gap": 4.052579,
+            "hits": 0,
+            "error": 0.074053,
+            "closest": {
+              "segment": 11,
+              "pixel": [
+                291,
+                301
+              ],
+              "source": [
+                431.563636,
+                779.665455
+              ],
+              "screen": [
+                280.240909,
+                458.926364
+              ]
+            }
+          }
+        },
+        "CityWallEast": {
+          "crop": [
+            304,
+            88,
+            464,
+            222
+          ],
+          "samples": 96792,
+          "road": {
+            "gap": 17.406191,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 10,
+              "pixel": [
+                314,
+                88
+              ],
+              "source": [
+                579.002632,
+                808.762632
+              ],
+              "screen": [
+                367.782813,
+                476.202813
+              ]
+            }
+          }
+        },
+        "CityWallEast.GateJamb": {
+          "crop": [
+            482,
+            85,
+            194,
+            220
+          ],
+          "samples": 39641,
+          "road": {
+            "gap": 4.291043,
+            "hits": 0,
+            "error": 0.083953,
+            "closest": {
+              "segment": 11,
+              "pixel": [
+                482,
+                90
+              ],
+              "source": [
+                554.555381,
+                805.2608
+              ],
+              "screen": [
+                353.267258,
+                474.1236
+              ]
+            }
+          }
+        },
+        "CityWallWestWing": {
+          "crop": [
+            72,
+            0,
+            240,
+            310
+          ],
+          "samples": 48982,
+          "road": {
+            "gap": 27.006123,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 12,
+              "pixel": [
+                311,
+                302
+              ],
+              "source": [
+                311.334813,
+                788.108387
+              ],
+              "screen": [
+                208.855045,
+                463.939355
+              ]
+            }
+          }
+        },
+        "CityWallEastWing": {
+          "crop": [
+            472,
+            0,
+            120,
+            310
+          ],
+          "samples": 24573,
+          "road": {
+            "gap": 55.852905,
+            "hits": 0,
+            "error": 0.143648,
+            "closest": {
+              "segment": 10,
+              "pixel": [
+                482,
+                90
+              ],
+              "source": [
+                673.263484,
+                809.168929
+              ],
+              "screen": [
+                423.750194,
+                476.444052
+              ]
+            }
+          }
+        }
+      },
+      "stage": {
+        "scale": 0.59375,
+        "left": 24,
+        "top": -4
+      },
+      "controls": [
+        "DetailBuildButton",
+        "CollectAllButton",
+        "TechOpenButton",
+        "ZoomOutButton",
+        "ZoomInButton",
+        "ResourcePlate",
+        "ResourceToggleButton",
+        "ReturnMainCityButton",
+        "NavBar",
+        "GuideBubblePlate",
+        "GuideButtons",
+        "GuideBubble"
+      ],
+      "labelBoxes": 4,
+      "towers": [],
+      "reportBound": true,
+      "status": "PASS"
+    }
+  ]
+}

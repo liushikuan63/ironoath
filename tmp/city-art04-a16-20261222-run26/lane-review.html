@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>铁誓 · 东街与使馆院前</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151714;color:#efe7d6;font:16px/1.55 'Microsoft YaHei',system-ui,sans-serif}main{width:min(100%,1016px);margin:auto;padding:24px 28px}header,nav,footer,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}header,footer{justify-content:space-between}h1{font:600 26px/1.3 'Songti SC',serif;margin:0}fieldset{border:0;padding:0;display:flex;margin:0;gap:5px;flex-wrap:wrap}select,button{background:#272b25;color:inherit;font:inherit;padding:7px 12px;border:1px solid #625b48;border-radius:5px;cursor:pointer}button[aria-pressed=true]{background:#e2c68d;color:#221906}a{color:#ecd4a2}figure{margin:0 0 12px;position:relative;overflow:hidden;background:#22241e}img{width:100%;display:block}#detail{width:100%;image-rendering:pixelated;display:block}footer{font-size:14px;color:#c6bfae}.row{justify-content:space-between}#zone{position:absolute;border:1.5px solid #ffe08b;box-shadow:0 0 0 1px #252015;pointer-events:none}#warning{color:#ffc091}small{font-size:14px;color:#c6bfae}button:focus-visible,select:focus-visible{outline:3px solid #ffdf89} @media(max-width:620px){main{padding:12px}h1{font-size:21px}button,select{font-size:14px;padding:7px 9px}}
+</style><main><header><h1>铁誓 · 东街与使馆院前</h1><select id="layout" aria-label="城内存档"><option value="north-art">北城</option><option value="starter-art">新号</option><option value="mixed-wing">混合城</option><option value="south-wing">南城</option></select></header>
+<nav class="row"><fieldset id="sizes" aria-label="视口高度"><button value="600">960 × 600</button><button value="540">960 × 540</button><button value="360">960 × 360</button></fieldset><fieldset id="versions" aria-label="铺装版本"><button value="0">铺路前</button><button value="1">铺路后</button></fieldset></nav>
+<p id="warning" hidden></p><figure><img id="scene" alt="城内实拍全景"><div id="zone"></div></figure><footer><label><input type="checkbox" id="mark" checked> 标出局部范围</label><a id="full" target="_blank" rel="noopener">查看原图</a></footer><figure><canvas id="detail" width="240" height="106" aria-label="东街、柏树和使馆院前放大图"></canvas></figure><footer><span id="summary" aria-live="polite"></span><small>左右方向键切换铺路前后</small></footer></main>
+<script>
+const byId=id=>document.getElementById(id), scene=byId('scene'), zone=byId('zone'), detail=byId('detail'), layout=byId('layout');
+let h=600, version=1, seq=0;
+const records={"600-north-art":[446,354],"360-north-art":[414,183],"540-north-art":[446,311],"600-starter-art":[446,354],"360-starter-art":[414,183],"540-starter-art":[446,311],"360-mixed-wing":[414,183],"360-south-wing":[414,183],"540-mixed-wing":[446,311],"540-south-wing":[446,311],"600-mixed-wing":[446,354],"600-south-wing":[446,354]};
+async function render(){
+  const request=++seq, key=h+'-'+layout.value, item=records[key];
+  for(const group of ['versions','sizes']) for(const btn of byId(group).querySelectorAll('button')) btn.setAttribute('aria-pressed',String(Number(btn.value)===(group==='sizes'?h:version)));
+  const src=(version?'':'../city-art04-a16-20261222-run25/')+key+'/city.png';
+  const next=new Image();next.src=src;
+  try{await next.decode();if(request!==seq)return;if(next.naturalHeight!==h||next.naturalWidth!==960||!item)throw Error();
+    byId('warning').hidden=true;scene.src=src;byId('full').href=src;scene.alt=layout.selectedOptions[0].text+' · '+(version?'铺路后':'铺路前');
+    const [x,y]=item;
+    Object.assign(zone.style,{left:x/9.6+'%',top:y/h*100+'%',width:'25%',height:106/h*100+'%'});
+    const ctx=detail.getContext('2d');ctx.clearRect(0,0,240,106);ctx.drawImage(next,x,y,240,106,0,0,240,106);
+    byId('summary').textContent=scene.alt+' · '+(h===360?'0.6':'0.95')+' 倍 · 本地 Chromium 实拍';
+  }catch{if(request!==seq)return;byId('warning').hidden=false;byId('warning').textContent='缺少与此存档匹配的实拍图。请检查两版验收目录。';scene.removeAttribute('src');zone.hidden=true;detail.getContext('2d').clearRect(0,0,240,106);byId('summary').textContent='';byId('full').removeAttribute('href')}
+  zone.hidden=!byId('mark').checked||!byId('warning').hidden;
+}
+byId('mark').onchange=e=>zone.hidden=!e.target.checked||!byId('warning').hidden;
+layout.onchange=render;
+for(const btn of document.querySelectorAll('fieldset button'))btn.onclick=()=>{if(btn.parentNode.id==='sizes')h=Number(btn.value);else version=Number(btn.value);render()};
+window.addEventListener('keydown',e=>{if(e.target===layout||!['ArrowLeft','ArrowRight'].includes(e.key))return;version=Number(e.key==='ArrowRight');render()});render();
+</script></html>

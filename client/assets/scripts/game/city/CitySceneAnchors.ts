@@ -178,6 +178,12 @@ function roadSegments(radius: number, points: readonly (readonly [number, number
 // 东西街口的铺石外沿。与绘制共用原图像素坐标，西侧两个角仍是学院门前的草地。
 export const CITY_PLAZA = { x: 825, y: 639, rx: 63, ry: 36 } as const
 
+// 东街的支巷绕过柏树，在 (2,4) 院前收住。首点落在 (880,640) 到 (1038,679) 的石路上。
+export const EAST_LANE = [
+  [910, 640 + 30 * 39 / 158], [910, 660], [905, 676], [898, 692], [895, 706], [899, 723],
+] as const
+export const EAST_LANE_HALF_WIDTH = 6
+
 const REFERENCE_ROADS = [
   ...roadSegments(33, [[880, 342], [916, 391], [969, 438], [978, 462], [949, 495], [870, 537],
     [813, 575], [796, 607], [799, 644], [778, 667], [696, 702], [542, 770], [439, 817],
@@ -189,6 +195,7 @@ const REFERENCE_ROADS = [
   ...roadSegments(8, [[947, 413], [1031, 389], [1143, 370], [1199, 325]]),
   ...roadSegments(8, [[984, 454], [1130, 469], [1323, 501], [1392, 515]]),
   ...roadSegments(8, [[430, 354], [482, 334], [547, 301]]),
+  ...roadSegments(EAST_LANE_HALF_WIDTH + 1, EAST_LANE),
 ]
 
 // 256px 建筑母版 alpha ≥ 128 的外轮廓折点，相对脚面中心向右、向上为正。

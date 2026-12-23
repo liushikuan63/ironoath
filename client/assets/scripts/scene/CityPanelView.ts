@@ -30,7 +30,8 @@ import { applySystemUiFont, capWidth, oneLineFloorHeight } from './UiFont'
 import { viewportSafeInsets } from './ViewportSafeArea'
 import { guideBubbleLayout } from '../game/ui/GuideLayout'
 import {
-  CITY_PLAZA, DISTRICT_TINT_RGB, SCENE_GRID_WIDTH, SCENE_RUNTIME_HEIGHT, SCENE_RUNTIME_WIDTH,
+  CITY_PLAZA, DISTRICT_TINT_RGB, EAST_LANE, EAST_LANE_HALF_WIDTH,
+  SCENE_GRID_WIDTH, SCENE_RUNTIME_HEIGHT, SCENE_RUNTIME_WIDTH,
   SCENE_STAGE_HEIGHT, SCENE_STAGE_WIDTH, SCENE_VIEW_HEIGHT, SCENE_VIEW_WIDTH,
   buildingIconSize, compareScenePlates, coversReferenceRoad, projectGatePlate, fitBuildingToRoads, referenceSceneSize, scenePanLimit,
   fitSceneLandmark, projectSceneLayout, scenePlatesBackToFront, scenePointInFootprint,
@@ -243,6 +244,43 @@ function paintCityPaving(graphics: Graphics): void {
   }
   awning(833, 607, 15.5, 5.5, new Color(160, 50, 32, 252))
   awning(833.5, 643, 18, 2, new Color(148, 76, 37, 252))
+}
+
+/** 沿东街支巷错缝铺石。共用转角截面，避免路弯处留下草缝或叠出深色三角。 */
+function paintEastLane(graphics: Graphics): void {
+  type Point = readonly [number, number]
+  const sections = EAST_LANE.map(([x, y], i) => {
+    const [x0, y0] = EAST_LANE[Math.max(0, i - 1)]!
+    const [x1, y1] = EAST_LANE[Math.min(EAST_LANE.length - 1, i + 1)]!
+    const length = Math.hypot(x1 - x0, y1 - y0)
+    return { x, y, nx: (y1 - y0) / length, ny: (x0 - x1) / length }
+  })
+  const half = EAST_LANE_HALF_WIDTH
+  const mortar = new Color(84, 69, 48, 148)
+  const stone = [new Color(197, 178, 140, 204), new Color(175, 156, 124, 202),
+    new Color(215, 197, 160, 195), new Color(188, 173, 143, 213)]
+  for (let i = 1; i < sections.length; i++) {
+    const start = sections[i - 1]!, end = sections[i]!
+    const at = (offset: number, t: number): Point => [
+      start.x + (end.x - start.x) * t + offset * (start.nx + (end.nx - start.nx) * t),
+      start.y + (end.y - start.y) * t + offset * (start.ny + (end.ny - start.ny) * t),
+    ]
+    const slab = (color: Color, left: number, right: number, from: number, to: number): void => {
+      graphics.fillColor = color
+      const [x, y] = at(left, from)
+      graphics.moveTo(x, -y)
+      for (const [u, v] of [at(right, from), at(right, to), at(left, to)]) graphics.lineTo(u, -v)
+      graphics.close()
+      graphics.fill()
+    }
+    slab(mortar, -half, half, 0, 1)
+    for (let row = 0; row < 3; row++) {
+      const seam = (i + row) % 2 === 0 ? -1.5 : 1.5
+      const top = row / 3, bottom = (row + 0.85) / 3
+      slab(stone[(i + row) % stone.length]!, -half, seam - 0.35, top, bottom)
+      slab(stone[(i + row + 2) % stone.length]!, seam + 0.35, half, top, bottom)
+    }
+  }
 }
 
 /** 墙片原图中以 (392, 0) 为原点的塔面。只给向阳石材、绛旗和墙脚着色，保留砖纹。 */
@@ -2015,6 +2053,11 @@ export class CityPanelView extends Component {
       paving.setScale(new Vec3(scale, scale, 1))
       paving.setPosition(new Vec3(-this.terrainWidth / 2, this.terrainHeight / 2, 0))
       paintCityPaving(paving.addComponent(Graphics))
+      const lane = new Node('EastLane')
+      lane.layer = paving.layer
+      paving.addChild(lane)
+      lane.addComponent(UITransform)
+      paintEastLane(lane.addComponent(Graphics))
       const gateShadows = new Node('GateShadows')
       gateShadows.layer = ground.layer
       ground.addChild(gateShadows)

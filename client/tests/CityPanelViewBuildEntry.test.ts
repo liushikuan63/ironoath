@@ -4503,6 +4503,38 @@ test('#2754 SC3 transparent, adjacent, overlapping, tall, wall and edge hit samp
   assert.equal(edgeCity.selectedId, edgeRow.id, 'left-edge base center must remain hittable')
 })
 
+test('#2817 东街接到柏树东侧的院前，铭牌留出路面，旧档兵营可按原比例显示', () => {
+  const occupied = (x: number, y: number) => anchors.coversReferenceRoad(x - 768, 512 - y, 1, 1, 1.536)
+  for (const [x, y] of [[910, 648], [910, 660], [903, 681], [896, 702], [899, 723]] as const) {
+    assert.ok(occupied(x, y), '支巷未登记 ' + [x, y])
+  }
+  assert.equal(occupied(881, 705), false, '柏树仍在路外')
+  assert.equal(occupied(899, 734), false, '院前须保留旧档建筑的屋顶净空')
+  const layout = anchors.projectSceneLayout(960, 360, 0, 'cover')
+  const plot = layout.plates.find(p => p.gridX === 2 && p.gridY === 4)!
+  const side = anchors.buildingIconSize('barracks', plot.width, 360, plot.artScale)
+  assert.ok(anchors.fitBuildingToRoads('barracks', plot, layout.scale, side) >= 84.63, '巷尾挤小了旧档兵营')
+})
+
+test('#2817 使馆石巷与东街同层，拖缩后接缝和院前均有铺石', () => {
+  const city = setupPainter(360, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    { getVisibleSize: () => ({ width: 960, height: 360 }) }, true, true, true) as PainterCity & TerrainCity
+  const paving = city.stage.getChildByName('CityGrid')!.getChildByName('Ground')!.getChildByName('CityPaving')!
+  const lane = paving.getChildByName('EastLane')
+  assert.ok(lane?.activeInHierarchy, '使馆院前缺少石巷')
+  assert.ok(!lane.hasEventListener('touch-start'))
+  const marks = lane.getComponent(Graphics)!.calls.filter(m => m.name === 'moveTo' || m.name === 'lineTo')
+  city.stage.setPosition(new Vec3(72, -33, 0))
+  city.stage.setScale(new Vec3(1.5, 1.5, 1))
+  const ground = paving.getComponent(UITransform)!, path = lane.getComponent(UITransform)!
+  const points = marks.map(({ args }) => ground.convertToNodeSpaceAR(path.convertToWorldSpaceAR(new Vec3(args[0]!, args[1]!, 0))))
+  for (const [x, y] of [[910, 648], [905, 676], [895, 706], [899, 723]] as const) {
+    for (const edge of [-6, 6]) {
+      assert.ok(points.some(p => Math.hypot(p.x - x - edge, p.y + y) < 3), '巷边断开 ' + [x, y, edge])
+    }
+  }
+})
+
 test('A16 广场石沿也要让开铭牌，保留学院下方的空地', () => {
   const occupied = (x: number, y: number, w: number, h: number) =>
     anchors.coversReferenceRoad(x - 768, 512 - y, w, h, 1.536)

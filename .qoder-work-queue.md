@@ -1,3 +1,8 @@
+[CURRENT #2818 CITY-ART-03 / 短屏兵营与农田的辨识度]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2817 父提交 9ce973326920b369b3aab8cdbf073e081618f31f。2026-12-23 02:15:50 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
+#2817 东街支巷沿柏树东侧接至使馆院前。tmp/city-art04-a16-20261222-run26/lane-review.html、acceptance.json。c190 本地 Cocos 三档四布局 448 行连续，楼、牌、墙、地块与 run25 同位。507 次楼体与邻近区域点按通过。另测支巷 48 次点地、24 次选楼和 24 次收起。12 次铭牌上移后松手收到 touch-cancel，均在按下时准确选中且松手保留。check.sh 客户端 1914 和脚本 603 通过。
+#2818 对照 A16 原图和 960×360 实拍核对兵营、农田的识别细节与贴图比例，兼顾通路、相邻建筑和点选。仅本地 fixture，未做真机、微信、真实后端、DB、CI 与推送。
+
 [CURRENT #2817 CITY-ART-03 / 东街至使馆院前的支巷]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2816 父提交 b016b15343187d61b96f9e9c0d0ad82ea9c71e1c。2026-12-23 01:39:56 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
 #2816 主堡与前塔恢复左上光。tmp/city-art04-a16-20261222-run25/review.html、acceptance.json。c189 核 8 份源码、6 件产物、12 组本地浏览器实拍、87 图、507 点。18 个亮度样本通过，轮廓外差异峰值 1，旧图 6 项反向。
