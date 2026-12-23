@@ -2291,7 +2291,9 @@ test('A16 总览两翼连续铺到屏幕边缘，主图单独承担拖动和地�
     assert.equal(crops.has('CityReferenceScene'), false)
     assert.deepEqual(crops.get(west.name), [208, 0, 208, 416])
     assert.deepEqual(crops.get(east.name), [1296, 0, 240, 480])
-    assert.equal(city.stage.getComponent(UITransform)!.width, city.terrainWidth)
+    assert.equal(city.stage.getChildByName('CityReferenceScene')!.getComponent(UITransform)!.width, city.terrainWidth)
+    const hit = worldBounds(city.stage)
+    assert.ok(hit.left <= -480 && hit.right >= 480, '两翼可见空地都能接收触摸')
     assert.equal(city.gridTiles.length, 36)
   }
 })
@@ -2341,7 +2343,9 @@ test('A16 缩小与前排选中时远天、近岸接住上下边界和四角', (
         }
         assert.ok(opacity < 20)
       }
-      assert.equal(city.stage.getComponent(UITransform)!.width, city.terrainWidth)
+      assert.equal(city.stage.getChildByName('CityReferenceScene')!.getComponent(UITransform)!.width, city.terrainWidth)
+      const hit = worldBounds(city.stage)
+      assert.ok(hit.left <= -480 && hit.right >= 480, '缩小和选中后视口两端仍能起手拖动')
       assert.equal(city.gridTiles.length, 36)
     }
     for (const zoom of [0.65, 0.6]) {
@@ -3210,6 +3214,58 @@ test('#2807 不同旧档城墙归位西南门，取消后还原原址与绘制�
     order()
   }
 })
+
+for (const height of [360, 540, 600]) {
+  test('#2820 选中城墙后两座门塔的塔脚均留在详情栏上方 ' + height, () => {
+    const city = northAfterCancellation(height)
+    const gate = city.gridTiles.find(tile => tile.nameLabel.string === '城墙')!
+    gate.labelAnchor.emit('touch-start')
+    assert.equal(city.selectedId, 'fixture_wall')
+    const bar = worldBounds(city.selectionBar.getChildByName('SelectionBarBackground')!)
+    for (const part of ['GateTowerWest', 'GateTowerEast']) {
+      const tower = worldBounds(gate.node.getChildByName(part)!)
+      assert.ok(tower.bottom - bar.top >= 4 - 1e-6, part + ' 距详情栏 ' + (tower.bottom - bar.top))
+    }
+  })
+}
+
+test('#2820 短屏两翼空地收到轻点后收起详情并恢复总览', () => {
+  const city = northAfterCancellation(360)
+  const gate = city.gridTiles.find(tile => tile.nameLabel.string === '城墙')!
+  const homeY = city.stage.position.y
+  for (const x of [295, -295]) {
+    gate.labelAnchor.emit('touch-start')
+    assert.equal(city.selectedId, 'fixture_wall')
+    const point = new Vec3(x, 71, 0)
+    const hit = worldBounds(city.stage)
+    assert.ok(hit.left <= x && x <= hit.right && hit.bottom <= point.y && point.y <= hit.top,
+      '两翼空地超出触摸框 ' + JSON.stringify({ x, hit }))
+    const event = { target: city.stage, getAllTouches: () => [], getUILocation: () => point }
+    city.stage.emit('touch-start', event)
+    city.stage.emit('touch-end', event)
+    assert.equal(city.selectedId, null)
+    assert.equal(city.stage.position.y, homeY)
+  }
+})
+
+for (const height of [360, 540, 600]) {
+  test('#2820 中期城墙铭牌与建造入口的点击区域分开 ' + height, () => {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
+    const base = fifteenBuildings()
+    const buildings = base.buildings.map((row, i) => ({ ...row,
+      gridX: Number(northCells[i]![0]), gridY: Number(northCells[i]![1]),
+    })).filter((_, i) => i < 7 || i === 14)
+    city.attach({ ...base, buildings, buildOptions: response().buildOptions }, 0)
+    const gate = city.gridTiles.find(tile => tile.nameLabel.string === '城墙')!
+    const button = action(city, 'DetailBuildButton')
+    gate.labelAnchor.emit('touch-start')
+    assert.equal(city.selectedId, 'fixture_wall')
+    assert.ok(button.activeInHierarchy && gate.labelAnchor.activeInHierarchy)
+    const gap = boxGap(worldBounds(button), worldBounds(gate.labelAnchor))
+    assert.ok(gap >= 8 - 1e-6, '城墙铭牌和建造按钮间距 ' + gap)
+  })
+}
 
 function northAfterCancellation(height: number): PainterCity & TerrainCity {
   const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,

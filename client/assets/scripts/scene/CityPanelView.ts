@@ -1332,14 +1332,18 @@ export class CityPanelView extends Component {
     const maxY = scenePanLimit(this.contentHeight, this.terrainHeight, this.zoom)
     const x = Math.max(-maxX, Math.min(maxX, -this.focusX * this.zoom))
     const selected = this.panel?.rows.find(row => row.id === this.selectedId) ?? null
-    // 详情栏覆盖的地形可暂时移出视口，允许向上多平移到刚好露出铭牌的位置。
+    // 城门沿坡错层，东塔脚比门洞的铭牌更低。选中时两者都要让出详情栏。
     let selectionY = -maxY
     if (this.referenceStage && selected && this.selectionBar) {
       const tile = this.gridTiles.find(item => item.plate.gridX === selected.gridX && item.plate.gridY === selected.gridY)
       if (tile) {
         const top = this.selectionBar.position.y + ACTION_HEIGHT / 2
         const caption = projectNameplateBounds(tile.plate.x, tile.plate.y, this.zoom, x, 0)
-        selectionY = Math.min(top + 12 - caption.bottom, top + this.terrainHeight * this.zoom / 2)
+        const captionY = top + 12 - caption.bottom
+        const requiredY = selected.configId === 'wall'
+          ? Math.max(captionY, top + CITY_GATE_HUD_CLEARANCE - GATE_BOTTOM * this.sceneLayout.scale * this.zoom)
+          : captionY
+        selectionY = Math.min(requiredY, top + this.terrainHeight * this.zoom / 2)
       }
     }
     // 收回越界焦点，默认镜头的临时位移不写回，切换建筑从总览重算。
@@ -1348,10 +1352,11 @@ export class CityPanelView extends Component {
     this.focusX = -x / this.zoom
     this.focusY = -projectedY / this.zoom
     const y = this.viewAdjusted ? projectedY : Math.max(projectedY, selectionY)
-    // 前排建筑抬高到详情栏上方后，舞台下沿仍须接住从视口底部开始的拖动。
+    // 触摸框覆盖两翼和抬高镜头后露出的近岸，空地轻点、拖动与双指缩放共用舞台。
     if (this.referenceStage) {
+      const hitWidth = Math.max(this.terrainWidth, (this.contentWidth + 2 * Math.abs(x)) / this.zoom)
       const hitHeight = Math.max(this.terrainHeight, (this.contentHeight + 2 * Math.abs(y)) / this.zoom)
-      stage.getComponent(UITransform)!.setContentSize(new Size(this.terrainWidth, hitHeight))
+      stage.getComponent(UITransform)!.setContentSize(new Size(hitWidth, hitHeight))
     }
     stage.setPosition(new Vec3(x, y, 0))
     this.layoutGateWalls()
@@ -2943,7 +2948,7 @@ export class CityPanelView extends Component {
       'Message', 'ResourceOverflow'])
     const obstacles = [
       { bounds: barBounds, clearance: 12 },
-      ...Array.from(card.children).filter(node => hudNames.has(node.name)
+      ...[...card.children, ...bar.children].filter(node => (hudNames.has(node.name) || node.name === 'DetailBuildButton')
         && (node.name !== 'Message' || (this.messageLabel?.string.length ?? 0) > 0)
         && (node.name !== 'ResourceOverflow' || (this.resourcesExpanded
           && (this.resourceOverflowLabel?.string.length ?? 0) > 0))).flatMap(node => {

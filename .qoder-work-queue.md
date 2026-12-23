@@ -1,3 +1,8 @@
+[CURRENT #2821 CITY-ART-06 / 资源栏与收取入口边缘复核]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2820 父提交 61f683d5f0bbb617b76c9482def3ecdaa38a3ad3。2026-12-23 03:49:51 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
+#2820 三档四布局共 64 次选中及收起后恢复，东塔净空最小 4 px，铭牌与详情、建造入口最小均 12 px，底部导航净距 16 px。tmp/city-art04-a16-20261222-run29/acceptance.json。
+#2821 960×540 选中伐木场时 CollectAllButton 与 ResourcePlateRight 边界相接。量实际内容、边缘触摸和收展影响，仅本地模拟 HTTP/WS，未做真机验证、微信、真实后端、DB、CI 与推送。
+
 [CURRENT #2820 CITY-ART-06 / 城内详情与底栏的安全间距]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2819 父提交 99442a67da1daa8a624808dd4debfe1f82cff44a。2026-12-23 03:15:44 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
 #2819 三份满城存档在每档合计覆盖 36 格，首登与八栋中期同构建。tmp/city-art04-a16-20261222-run28/acceptance.json 核对 15 帧、162 次建筑显示、645 次点按和 984 处净空。反例均报错。仅本地 fixture。
