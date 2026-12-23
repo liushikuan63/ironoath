@@ -2269,14 +2269,14 @@ for (const height of [360, 540, 600]) {
 }
 
 test('A16 总览两翼连续铺到屏幕边缘，主图单独承担拖动和地块投影', () => {
-  for (const height of [360, 600]) {
-    const crops = new Map<string, readonly number[]>()
+  for (const height of [360, 540, 600]) {
+    const crops = new Map<Node, readonly [number, number, number, number]>()
     const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
       { getVisibleSize: () => ({ width: 960, height }) }, true, true, true,
       (node, key, _width, _height, region) => {
         if (region) {
           node.addComponent(Sprite)
-          crops.set(node.name, [region.x, region.y, region.width, region.height])
+          crops.set(node, [region.x, region.y, region.width, region.height])
         }
         return key === 'city.scene.reference'
       }) as PainterCity & TerrainCity
@@ -2289,11 +2289,41 @@ test('A16 总览两翼连续铺到屏幕边缘，主图单独承担拖动和地�
     assert.ok(worldBounds(west).left <= -480 && worldBounds(east).right >= 480)
     for (const wing of [west, east]) {
       assert.ok(wing.scale.x > 0, '两翼不能镜像复制主图中的河道和石路')
-      assert.ok(wing.children.length > 1, '主图与外景之间需要渐变过渡')
+      const originalPixel = (scene.right - scene.left) / 1536
+      const layers: readonly Node[] = [wing, ...wing.children].filter(part => crops.has(part))
+      const landscape = layers.filter(part => !part.name.startsWith('LandscapeBlend-'))
+      let last = scene.top
+      let opaque = 0
+      let fades = 0
+      for (const part of landscape) {
+        const [x, y, width, height] = crops.get(part)!
+        const box = worldBounds(part)
+        assert.ok((box.right - box.left) / width < 2 * originalPixel
+          && (box.top - box.bottom) / height < 2 * originalPixel, '外景林木放大到主图两倍以上')
+        assert.ok(part.scale.x > 0 && part.scale.y > 0)
+        assert.ok(!part.hasEventListener('touch-start') && !part.hasEventListener('mouse-wheel'))
+        assert.ok(x >= 0 && y >= 0 && x + width <= 1536 && y + height <= 1024)
+        const px = anchors.SCENE_VIEW_WIDTH / 1536
+        assert.equal(anchors.coversReferenceRoad((x + width / 2 - 768) * px, (512 - y - height / 2) * px,
+          width * px, height * px, 1), false, '外景裁片不能复制车道或广场')
+        if (part.getComponent(Sprite)!.color.a !== 255) {
+          fades++
+          continue
+        }
+        opaque++
+        assert.ok(Math.abs(box.top - last) < 1e-6, '实色层未接上上一段地形')
+        assert.ok(Math.abs(worldBounds(wing).left - box.left) < 1e-6
+          && Math.abs(worldBounds(wing).right - box.right) < 1e-6)
+        last = box.bottom
+      }
+      assert.equal(opaque, 3, '山林、草地和近岸各一段')
+      assert.ok(fades >= 2 && Math.abs(last - scene.bottom) < 1e-6, '草坡两端应渐变衔接，近岸铺到底部')
       let alpha: number = 256
       let edge = wing === west ? scene.left : scene.right
-      const bands: readonly Node[] = wing.children
+      const bands = layers.filter(part => part.name.startsWith('LandscapeBlend-'))
+      assert.ok(bands.length > 1, '主图与外景之间需要渐变过渡')
       for (const band of bands) {
+        assert.ok(band.scale.x > 0, '倒映的树冠与真实树林相撞')
         const opacity: number = band.getComponent(Sprite)!.color.a
         assert.ok(opacity < alpha && opacity > 0, '从内到外平滑减弱边缘取样')
         if (alpha === 256) assert.equal(opacity, 255)
@@ -2304,10 +2334,9 @@ test('A16 总览两翼连续铺到屏幕边缘，主图单独承担拖动和地�
         edge = wing === west ? box.left : box.right
       }
       assert.ok(alpha < 20)
+      assert.ok(Math.abs(edge - (wing === west ? scene.left : scene.right)) <= originalPixel * 48 + 1e-6)
     }
-    assert.equal(crops.has('CityReferenceScene'), false)
-    assert.deepEqual(crops.get(west.name), [208, 0, 208, 416])
-    assert.deepEqual(crops.get(east.name), [1296, 0, 240, 480])
+    assert.equal(crops.has(city.stage.getChildByName('CityReferenceScene')!), false)
     assert.equal(city.stage.getChildByName('CityReferenceScene')!.getComponent(UITransform)!.width, city.terrainWidth)
     const hit = worldBounds(city.stage)
     assert.ok(hit.left <= -480 && hit.right >= 480, '两翼可见空地都能接收触摸')

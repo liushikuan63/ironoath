@@ -427,6 +427,17 @@ const ACTION_BUTTON_HEIGHT = 32
  * 选择栏与提示文案要落在它上方 —— 否则会像审计里那条"底部导航盖住城门"一样互相压。
  */
 const NAV_BAR_HEIGHT = 76
+// 每段依次为原图裁框和在 1024 高外景中的上下沿。相邻段的交叠区用于从树林过渡到草坡和近岸。
+const LANDSCAPE_WEST = [
+  [216, 50, 288, 254, 0, 456],
+  [1236, 536, 300, 164, 392, 704],
+  [724, 804, 352, 220, 640, 1024],
+] as const
+const LANDSCAPE_EAST = [
+  [380, 2, 324, 240, 0, 376],
+  [0, 558, 300, 164, 320, 624],
+  [1232, 780, 304, 244, 560, 1024],
+] as const
 const CITY_WALL_WIDTH = 140
 const CITY_WALL_HEIGHT = 56
 const CITY_WALL_ANGLE = 7
@@ -1123,8 +1134,10 @@ export class CityPanelView extends Component {
       const key = clouds ? 'city.ridge' : 'city.scene.reference'
       const region = clouds ? { x: 0, y: 16, width: 1344, height: 224 }
         : sky ? { x: 366, y: 0, width: 348, height: 12 }
-        : { x: 472, y: 876, width: 1024, height: 148 }
-      const tint = (alpha: number) => clouds ? new Color(186, 212, 255, alpha) : new Color(255, 255, 255, alpha)
+        : { x: 465, y: 872, width: 1071, height: 152 }
+      // 近岸与过渡条共用前景的暗色，避免石路下方露出一条亮草坡。
+      const shade = sky ? 255 : 198
+      const tint = (alpha: number) => clouds ? new Color(186, 212, 255, alpha) : new Color(shade, shade, shade, alpha)
       applySimpleSprite(end, key, width, height, region)
       const sprite = end.getComponent(Sprite)
       if (sprite) sprite.color = tint(255)
@@ -1148,7 +1161,7 @@ export class CityPanelView extends Component {
     }
   }
 
-  /** 城景原图为 1536×1024。两翼只延伸岩坡和湖畔林地，不改变地块投影或拖动边界。 */
+  /** 两翼沿用 1536×1024 地形中的无人景物。分段取景，使树木与主图中的远近比例相接。 */
   private buildLandscapeWings(stage: Node, viewportWidth: number): void {
     const gap = (viewportWidth / CITY_ZOOM_MIN - this.terrainWidth) / 2
     const width = Math.max(this.terrainWidth / 3, gap) + 2
@@ -1160,26 +1173,48 @@ export class CityPanelView extends Component {
       wing.setSiblingIndex(0)
       wing.setPosition(new Vec3(side * ((this.terrainWidth + width) / 2 - 1), 0, 0))
       wing.addComponent(UITransform).setContentSize(new Size(width, height))
-      const region = side < 0
-        ? { x: 208, y: 0, width: 208, height: 416 }
-        : { x: 1296, y: 0, width: 240, height: 480 }
-      applySimpleSprite(wing, 'city.scene.reference', width, height, region)
+      const pixel = height / 1024
+      const rows = side < 0 ? LANDSCAPE_WEST : LANDSCAPE_EAST
+      let previousBottom = 0
+      for (let i = 0; i < rows.length; i++) {
+        const [x, y, sourceWidth, sourceHeight, top, bottom] = rows[i]!
+        const ratio = sourceHeight / (bottom - top)
+        const draw = (from: number, to: number, name: string, alpha: number) => {
+          const part = new Node(name)
+          part.layer = wing.layer
+          wing.addChild(part)
+          const h = (to - from) * pixel
+          part.setPosition(new Vec3(0, height / 2 - from * pixel - h / 2, 0))
+          part.addComponent(UITransform).setContentSize(new Size(width, h))
+          applySimpleSprite(part, 'city.scene.reference', width, h, {
+            x, y: y + (from - top) * ratio, width: sourceWidth, height: (to - from) * ratio,
+          })
+          const sprite = part.getComponent(Sprite)
+          if (sprite) sprite.color = new Color(255, 255, 255, alpha)
+        }
+        const step = (previousBottom - top) / 4
+        for (let n = 0; n < 4 && step > 0; n++) {
+          const alpha = Math.round(255 * Math.sin((n + 0.5) * Math.PI / 8) ** 2)
+          draw(top + step * n, top + step * (n + 1), 'SlopeBlend-' + i + '-' + n, alpha)
+        }
+        draw(previousBottom, bottom, wing.name + '-' + i, 255)
+        previousBottom = bottom
+      }
 
-      // 在主图外按原比例折回边缘 96 像素，逐条淡入外景。整张反射会多出一条主路。
-      const bands = 8
-      const strip = 96 / bands
-      const step = this.terrainWidth * strip / 1536
-      for (let i = 0; i < bands; i++) {
+      // 只从主图边缘的 48 像素取样。靠内第一条在最小倍率下约一像素，向外逐渐淡入外景。
+      const edges = [0, 8 / 3, 8, 16, 24, 32, 40, 48]
+      for (let i = 1; i < edges.length; i++) {
+        const start = edges[i - 1]!, end = edges[i]!
+        const strip = end - start
         const band = new Node('LandscapeBlend-' + i)
         band.layer = wing.layer
         wing.addChild(band)
-        band.addComponent(UITransform).setContentSize(new Size(step, height))
-        band.setPosition(new Vec3(side * (1 - width / 2 + step * (i + 0.5)), 0, 0))
-        const x = side < 0 ? strip * i : 1536 - strip * (i + 1)
-        applySimpleSprite(band, 'city.scene.reference', step, height, { x, y: 0, width: strip, height: 1024 })
-        band.setScale(new Vec3(-1, 1, 1))
+        band.addComponent(UITransform).setContentSize(new Size(strip * pixel, height))
+        band.setPosition(new Vec3(side * (1 - width / 2 + (start + end) * pixel / 2), 0, 0))
+        const x = side < 0 ? start : 1536 - end
+        applySimpleSprite(band, 'city.scene.reference', strip * pixel, height, { x, y: 0, width: strip, height: 1024 })
         const sprite = band.getComponent(Sprite)
-        const alpha = Math.round(255 * Math.cos(i * Math.PI / (2 * bands)) ** 2)
+        const alpha = i === 1 ? 255 : Math.round(255 * Math.cos((start + end) * Math.PI / 192) ** 2)
         if (sprite) sprite.color = new Color(255, 255, 255, alpha)
       }
     }

@@ -1,0 +1,893 @@
+{
+  "version": "c135-p33-520x193-v2",
+  "root": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art04-a16-20261223-run02",
+  "basis": {
+    "texture": {
+      "name": "building-main-city-v1.png",
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "5d1cda03ae1e618bad7e9f4254ef99ab290313336c8f914239c19a3920505c44",
+      "sill": [
+        195,
+        397
+      ],
+      "lip": [
+        [
+          108,
+          442
+        ],
+        [
+          180,
+          471
+        ]
+      ]
+    },
+    "ground": {
+      "name": "city-base-v2.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf",
+      "landing": [
+        [
+          818,
+          320
+        ],
+        [
+          886,
+          293
+        ],
+        [
+          909,
+          338
+        ],
+        [
+          846,
+          349
+        ]
+      ],
+      "firstEdge": [
+        [
+          844,
+          346
+        ],
+        [
+          907,
+          335
+        ]
+      ],
+      "lastEdge": [
+        [
+          890.5,
+          400
+        ],
+        [
+          954.5,
+          389
+        ]
+      ]
+    },
+    "road": {
+      "segment": [
+        [
+          880,
+          342
+        ],
+        [
+          916,
+          391
+        ]
+      ],
+      "halfWidth": 32
+    },
+    "p33": {
+      "anchor": [
+        520,
+        193
+      ],
+      "footprint": [
+        60,
+        30
+      ],
+      "artWidth": 138,
+      "factor": 1.3
+    },
+    "units": "source px; anchor and footprint in work units; textureScale is source px per sprite px",
+    "projection": "measured icon corners, terrain projection and p33 corners; fixed reference polygons, no pixel rendering"
+  },
+  "checked": 6,
+  "passed": 6,
+  "failed": 0,
+  "absent": [],
+  "cases": [
+    {
+      "name": "360-north-art",
+      "errors": [],
+      "zoom": 0.6,
+      "stage": [
+        192,
+        -24,
+        576,
+        384
+      ],
+      "scale": 0.375,
+      "buildings": 15,
+      "p33": {
+        "anchor": [
+          520,
+          193
+        ],
+        "footprint": [
+          60,
+          30
+        ],
+        "footprintGap": 5.71865,
+        "footDrift": 0,
+        "textureScale": 0.405,
+        "plateOffsetStageYDown": [
+          -30,
+          13.33333
+        ]
+      },
+      "projection": "iconCorners",
+      "iconScaleX": -1,
+      "screen": {
+        "gate": [
+          500.78438,
+          85.49925
+        ],
+        "center": [
+          508.53,
+          94.53581
+        ],
+        "first": [
+          520.3125,
+          103.6875
+        ]
+      },
+      "gate": [
+        823.425,
+        291.998
+      ],
+      "angleDegrees": 0.43405,
+      "rays": {
+        "left": {
+          "point": [
+            829.5,
+            321.968
+          ],
+          "landingInset": 6.07297,
+          "t": 0.95884,
+          "u": 0.08421,
+          "intersection": [
+            849.30492,
+            345.07374
+          ],
+          "run": 30.43206
+        },
+        "center": {
+          "point": [
+            844.08,
+            316.0955
+          ],
+          "landingInset": 5.99547,
+          "t": 1.07893,
+          "u": 0.355,
+          "intersection": [
+            866.36525,
+            342.09496
+          ],
+          "run": 34.24331
+        },
+        "right": {
+          "point": [
+            858.66,
+            310.223
+          ],
+          "landingInset": 5.91798,
+          "t": 1.19901,
+          "u": 0.6258,
+          "intersection": [
+            883.42557,
+            339.11617
+          ],
+          "run": 38.05455
+        }
+      },
+      "mainGaps": {
+        "plate": {
+          "short": 19.78088,
+          "landing": 12.8582,
+          "longStair": 29.28,
+          "firstRoad": 33.28
+        },
+        "plateHit": {
+          "short": 19.78088,
+          "landing": 12.8582,
+          "longStair": 29.28,
+          "firstRoad": 33.28
+        },
+        "label": {
+          "short": 65.43834,
+          "landing": 54.56701,
+          "longStair": 79.28,
+          "firstRoad": 83.28
+        },
+        "levelBox": {
+          "short": 20.01718,
+          "landing": 12.46129,
+          "longStair": 31.94667,
+          "firstRoad": 35.94667
+        }
+      },
+      "closest": {
+        "key": "main_city.levelBox",
+        "section": "landing",
+        "gap": 12.46129,
+        "screenPx": 4.67298
+      },
+      "nearestNeighbor": {
+        "type": "barracks",
+        "screenPx": 25.3555,
+        "boxOverlapNeedsAlphaCheck": false
+      },
+      "guideGapPx": null
+    },
+    {
+      "name": "360-starter-art",
+      "errors": [],
+      "zoom": 0.6,
+      "stage": [
+        192,
+        -24,
+        576,
+        384
+      ],
+      "scale": 0.375,
+      "buildings": 1,
+      "p33": {
+        "anchor": [
+          520,
+          193
+        ],
+        "footprint": [
+          60,
+          30
+        ],
+        "footprintGap": 5.71865,
+        "footDrift": 0,
+        "textureScale": 0.405,
+        "plateOffsetStageYDown": [
+          -30,
+          13.33333
+        ]
+      },
+      "projection": "iconCorners",
+      "iconScaleX": -1,
+      "screen": {
+        "gate": [
+          500.78438,
+          85.49925
+        ],
+        "center": [
+          508.53,
+          94.53581
+        ],
+        "first": [
+          520.3125,
+          103.6875
+        ]
+      },
+      "gate": [
+        823.425,
+        291.998
+      ],
+      "angleDegrees": 0.43405,
+      "rays": {
+        "left": {
+          "point": [
+            829.5,
+            321.968
+          ],
+          "landingInset": 6.07297,
+          "t": 0.95884,
+          "u": 0.08421,
+          "intersection": [
+            849.30492,
+            345.07374
+          ],
+          "run": 30.43206
+        },
+        "center": {
+          "point": [
+            844.08,
+            316.0955
+          ],
+          "landingInset": 5.99547,
+          "t": 1.07893,
+          "u": 0.355,
+          "intersection": [
+            866.36525,
+            342.09496
+          ],
+          "run": 34.24331
+        },
+        "right": {
+          "point": [
+            858.66,
+            310.223
+          ],
+          "landingInset": 5.91798,
+          "t": 1.19901,
+          "u": 0.6258,
+          "intersection": [
+            883.42557,
+            339.11617
+          ],
+          "run": 38.05455
+        }
+      },
+      "mainGaps": {
+        "plate": {
+          "short": 19.78088,
+          "landing": 12.8582,
+          "longStair": 29.28,
+          "firstRoad": 33.28
+        },
+        "plateHit": {
+          "short": 19.78088,
+          "landing": 12.8582,
+          "longStair": 29.28,
+          "firstRoad": 33.28
+        },
+        "label": {
+          "short": 65.43834,
+          "landing": 54.56701,
+          "longStair": 79.28,
+          "firstRoad": 83.28
+        },
+        "levelBox": {
+          "short": 20.01718,
+          "landing": 12.46129,
+          "longStair": 31.94667,
+          "firstRoad": 35.94667
+        }
+      },
+      "closest": {
+        "key": "main_city.levelBox",
+        "section": "landing",
+        "gap": 12.46129,
+        "screenPx": 4.67298
+      },
+      "nearestNeighbor": null,
+      "guideGapPx": 93.6
+    },
+    {
+      "name": "540-north-art",
+      "errors": [],
+      "zoom": 0.95,
+      "stage": [
+        24,
+        -47,
+        912,
+        608
+      ],
+      "scale": 0.59375,
+      "buildings": 15,
+      "p33": {
+        "anchor": [
+          520,
+          193
+        ],
+        "footprint": [
+          60,
+          30
+        ],
+        "footprintGap": 5.71865,
+        "footDrift": 0,
+        "textureScale": 0.38739,
+        "plateOffsetStageYDown": [
+          -30,
+          13.33332
+        ]
+      },
+      "projection": "iconCorners",
+      "iconScaleX": -1,
+      "screen": {
+        "gate": [
+          512.27075,
+          127.31489
+        ],
+        "center": [
+          524.00138,
+          141.00062
+        ],
+        "first": [
+          543.82813,
+          155.17187
+        ]
+      },
+      "gate": [
+        822.35074,
+        293.58297
+      ],
+      "angleDegrees": 0.43405,
+      "rays": {
+        "left": {
+          "point": [
+            828.16158,
+            322.24977
+          ],
+          "landingInset": 5.74757,
+          "t": 1.00062,
+          "u": 0.06239,
+          "intersection": [
+            847.93065,
+            345.3137
+          ],
+          "run": 30.37698
+        },
+        "center": {
+          "point": [
+            842.10759,
+            316.63263
+          ],
+          "landingInset": 5.76681,
+          "t": 1.1207,
+          "u": 0.32141,
+          "intersection": [
+            864.24914,
+            342.46444
+          ],
+          "run": 34.0225
+        },
+        "right": {
+          "point": [
+            856.0536,
+            311.01549
+          ],
+          "landingInset": 5.69268,
+          "t": 1.24079,
+          "u": 0.58044,
+          "intersection": [
+            880.56762,
+            339.61518
+          ],
+          "run": 37.66802
+        }
+      },
+      "mainGaps": {
+        "plate": {
+          "short": 18.60591,
+          "landing": 12.85816,
+          "longStair": 29.28,
+          "firstRoad": 33.28
+        },
+        "plateHit": {
+          "short": 18.60591,
+          "landing": 12.85816,
+          "longStair": 29.28,
+          "firstRoad": 33.28
+        },
+        "label": {
+          "short": 62.76382,
+          "landing": 53.26586,
+          "longStair": 77.94661,
+          "firstRoad": 81.94661
+        },
+        "levelBox": {
+          "short": 19.29381,
+          "landing": 12.94097,
+          "longStair": 32.61339,
+          "firstRoad": 36.61339
+        }
+      },
+      "closest": {
+        "key": "main_city.plate",
+        "section": "landing",
+        "gap": 12.85816,
+        "screenPx": 7.63453
+      },
+      "nearestNeighbor": {
+        "type": "barracks",
+        "screenPx": 42.8231,
+        "boxOverlapNeedsAlphaCheck": false
+      },
+      "guideGapPx": null
+    },
+    {
+      "name": "540-starter-art",
+      "errors": [],
+      "zoom": 0.95,
+      "stage": [
+        24,
+        -47,
+        912,
+        608
+      ],
+      "scale": 0.59375,
+      "buildings": 1,
+      "p33": {
+        "anchor": [
+          520,
+          193
+        ],
+        "footprint": [
+          60,
+          30
+        ],
+        "footprintGap": 5.71865,
+        "footDrift": 0,
+        "textureScale": 0.38739,
+        "plateOffsetStageYDown": [
+          -30,
+          13.33332
+        ]
+      },
+      "projection": "iconCorners",
+      "iconScaleX": -1,
+      "screen": {
+        "gate": [
+          512.27075,
+          127.31489
+        ],
+        "center": [
+          524.00138,
+          141.00062
+        ],
+        "first": [
+          543.82813,
+          155.17187
+        ]
+      },
+      "gate": [
+        822.35074,
+        293.58297
+      ],
+      "angleDegrees": 0.43405,
+      "rays": {
+        "left": {
+          "point": [
+            828.16158,
+            322.24977
+          ],
+          "landingInset": 5.74757,
+          "t": 1.00062,
+          "u": 0.06239,
+          "intersection": [
+            847.93065,
+            345.3137
+          ],
+          "run": 30.37698
+        },
+        "center": {
+          "point": [
+            842.10759,
+            316.63263
+          ],
+          "landingInset": 5.76681,
+          "t": 1.1207,
+          "u": 0.32141,
+          "intersection": [
+            864.24914,
+            342.46444
+          ],
+          "run": 34.0225
+        },
+        "right": {
+          "point": [
+            856.0536,
+            311.01549
+          ],
+          "landingInset": 5.69268,
+          "t": 1.24079,
+          "u": 0.58044,
+          "intersection": [
+            880.56762,
+            339.61518
+          ],
+          "run": 37.66802
+        }
+      },
+      "mainGaps": {
+        "plate": {
+          "short": 18.60591,
+          "landing": 12.85816,
+          "longStair": 29.28,
+          "firstRoad": 33.28
+        },
+        "plateHit": {
+          "short": 18.60591,
+          "landing": 12.85816,
+          "longStair": 29.28,
+          "firstRoad": 33.28
+        },
+        "label": {
+          "short": 62.76382,
+          "landing": 53.26586,
+          "longStair": 77.94661,
+          "firstRoad": 81.94661
+        },
+        "levelBox": {
+          "short": 19.29381,
+          "landing": 12.94097,
+          "longStair": 32.61339,
+          "firstRoad": 36.61339
+        }
+      },
+      "closest": {
+        "key": "main_city.plate",
+        "section": "landing",
+        "gap": 12.85816,
+        "screenPx": 7.63453
+      },
+      "nearestNeighbor": null,
+      "guideGapPx": 66.8769
+    },
+    {
+      "name": "600-north-art",
+      "errors": [],
+      "zoom": 0.95,
+      "stage": [
+        24,
+        -4,
+        912,
+        608
+      ],
+      "scale": 0.59375,
+      "buildings": 15,
+      "p33": {
+        "anchor": [
+          520,
+          193
+        ],
+        "footprint": [
+          60,
+          30
+        ],
+        "footprintGap": 5.71865,
+        "footDrift": 0,
+        "textureScale": 0.5361,
+        "plateOffsetStageYDown": [
+          -30,
+          13.33332
+        ]
+      },
+      "projection": "iconCorners",
+      "iconScaleX": -1,
+      "screen": {
+        "gate": [
+          517.65679,
+          162.36828
+        ],
+        "center": [
+          533.8905,
+          181.30761
+        ],
+        "first": [
+          543.82813,
+          198.17187
+        ]
+      },
+      "gate": [
+        831.42196,
+        280.19921
+      ],
+      "angleDegrees": 0.43405,
+      "rays": {
+        "left": {
+          "point": [
+            839.46343,
+            319.87044
+          ],
+          "landingInset": 7.80029,
+          "t": 0.73413,
+          "u": 0.24659,
+          "intersection": [
+            859.5352,
+            343.28751
+          ],
+          "run": 30.8421
+        },
+        "center": {
+          "point": [
+            858.76294,
+            312.09702
+          ],
+          "landingInset": 7.69771,
+          "t": 0.85421,
+          "u": 0.60505,
+          "intersection": [
+            882.11792,
+            339.34449
+          ],
+          "run": 35.88704
+        },
+        "right": {
+          "point": [
+            878.06246,
+            304.3236
+          ],
+          "landingInset": 7.59513,
+          "t": 0.97429,
+          "u": 0.9635,
+          "intersection": [
+            904.70064,
+            335.40148
+          ],
+          "run": 40.93198
+        }
+      },
+      "mainGaps": {
+        "plate": {
+          "short": 29.06238,
+          "landing": 12.85816,
+          "longStair": 29.28,
+          "firstRoad": 33.28
+        },
+        "plateHit": {
+          "short": 29.06238,
+          "landing": 12.85816,
+          "longStair": 29.28,
+          "firstRoad": 33.28
+        },
+        "label": {
+          "short": 74.31308,
+          "landing": 53.26586,
+          "longStair": 77.94661,
+          "firstRoad": 81.94661
+        },
+        "levelBox": {
+          "short": 30.49882,
+          "landing": 12.94097,
+          "longStair": 32.61339,
+          "firstRoad": 36.61339
+        }
+      },
+      "closest": {
+        "key": "main_city.plate",
+        "section": "landing",
+        "gap": 12.85816,
+        "screenPx": 7.63453
+      },
+      "nearestNeighbor": {
+        "type": "barracks",
+        "screenPx": 20.2194,
+        "boxOverlapNeedsAlphaCheck": false
+      },
+      "guideGapPx": null
+    },
+    {
+      "name": "600-starter-art",
+      "errors": [],
+      "zoom": 0.95,
+      "stage": [
+        24,
+        -4,
+        912,
+        608
+      ],
+      "scale": 0.59375,
+      "buildings": 1,
+      "p33": {
+        "anchor": [
+          520,
+          193
+        ],
+        "footprint": [
+          60,
+          30
+        ],
+        "footprintGap": 5.71865,
+        "footDrift": 0,
+        "textureScale": 0.5361,
+        "plateOffsetStageYDown": [
+          -30,
+          13.33332
+        ]
+      },
+      "projection": "iconCorners",
+      "iconScaleX": -1,
+      "screen": {
+        "gate": [
+          517.65679,
+          162.36828
+        ],
+        "center": [
+          533.8905,
+          181.30761
+        ],
+        "first": [
+          543.82813,
+          198.17187
+        ]
+      },
+      "gate": [
+        831.42196,
+        280.19921
+      ],
+      "angleDegrees": 0.43405,
+      "rays": {
+        "left": {
+          "point": [
+            839.46343,
+            319.87044
+          ],
+          "landingInset": 7.80029,
+          "t": 0.73413,
+          "u": 0.24659,
+          "intersection": [
+            859.5352,
+            343.28751
+          ],
+          "run": 30.8421
+        },
+        "center": {
+          "point": [
+            858.76294,
+            312.09702
+          ],
+          "landingInset": 7.69771,
+          "t": 0.85421,
+          "u": 0.60505,
+          "intersection": [
+            882.11792,
+            339.34449
+          ],
+          "run": 35.88704
+        },
+        "right": {
+          "point": [
+            878.06246,
+            304.3236
+          ],
+          "landingInset": 7.59513,
+          "t": 0.97429,
+          "u": 0.9635,
+          "intersection": [
+            904.70064,
+            335.40148
+          ],
+          "run": 40.93198
+        }
+      },
+      "mainGaps": {
+        "plate": {
+          "short": 29.06238,
+          "landing": 12.85816,
+          "longStair": 29.28,
+          "firstRoad": 33.28
+        },
+        "plateHit": {
+          "short": 29.06238,
+          "landing": 12.85816,
+          "longStair": 29.28,
+          "firstRoad": 33.28
+        },
+        "label": {
+          "short": 74.31308,
+          "landing": 53.26586,
+          "longStair": 77.94661,
+          "firstRoad": 81.94661
+        },
+        "levelBox": {
+          "short": 30.49882,
+          "landing": 12.94097,
+          "longStair": 32.61339,
+          "firstRoad": 36.61339
+        }
+      },
+      "closest": {
+        "key": "main_city.plate",
+        "section": "landing",
+        "gap": 12.85816,
+        "screenPx": 7.63453
+      },
+      "nearestNeighbor": null,
+      "guideGapPx": 44.2732
+    }
+  ]
+}

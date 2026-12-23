@@ -1,3 +1,8 @@
+[CURRENT #2829 A16 / 近岸与西南路尾]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2828 父提交 d377075e4f1d667697c19fcf9854b5a8f663971f。2026-12-23 12:33:57 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
+#2828 三段林坡与近岸过渡。三档 12 组本地模拟、507 点与 82 张拖缩图见 tmp/city-art04-a16-20261223-run02/acceptance.json。
+#2829 修复 0.60、0.65 倍南沿横切水面及西南石路断点。复核两种存档、四角、回主堡及默认视口。仅本地 HTTP/WS 模拟。
+
 [CURRENT #2828 A16 / 短屏两翼外景]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2827 父提交 20d5d828adea976eaa99bd70878dac4cfdaaee4f。2026-12-23 10:10 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
 #2827 原框取两块完整垛口和右立柱。南城短屏实色边界相隔 6.55 px，三档 12 组本地模拟、507 点见 tmp/city-art04-a16-20261223-run01/acceptance.json。
