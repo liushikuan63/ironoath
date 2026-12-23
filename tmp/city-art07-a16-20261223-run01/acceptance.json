@@ -1,0 +1,214 @@
+{
+  "scope": "CITY-ART-07",
+  "sourceParent": "a7201261a333a3454cded461fbaf29645d147fc7",
+  "buildBase": "37015cd8bb06da1cdd3454f90cc987f57afff97d",
+  "sourceInputs": {
+    "client/assets/scripts/game/city/CitySceneAnchors.ts": "e2bfc83d2523f3f307034f49795c2e8bb882f289fbe7c9d29a81c01fe9199f78",
+    "client/assets/scripts/scene/CityPanelView.ts": "9d81af8bf0e472ac0b6e42294ec46a64b3b21905bdf68b7ce26d4da56c53da12",
+    "client/assets/scripts/scene/GuideView.ts": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695",
+    "client/assets/scripts/scene/GameBootstrap.ts": "d98e207e653d39dbd8f5344a4aa8558eb6363f106688bfe3a7f3d696e0c3972b",
+    "client/assets/scripts/game/ui/GuideLayout.ts": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+    "client/assets/scripts/scene/ArtCatalog.ts": "50409033d9ff3467a11b8114a800075fee447394d5d84856e7c63e9cf0c972fd",
+    "client/assets/scripts/game/city/CityPanel.ts": "5e6149a7e7c30703bbbe90daec3e0ac560360681dfb101f0231491d548618eb2",
+    "client/assets/scripts/game/art/ArtFamilies.ts": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4"
+  },
+  "bundle": [
+    {
+      "Path": "index.html",
+      "Hash": "6AAF5A4EB7F3F2849E9247C102B8D1216618A8631CD9CBA023ECFE9DB75701CC"
+    },
+    {
+      "Path": "application.js",
+      "Hash": "359F85DD922E2568AA991AF95A5C356A0102042C8918252987BFBD37F2153EB2"
+    },
+    {
+      "Path": "assets/main/index.js",
+      "Hash": "88221F3D5E390AFAAD38123A891E98EE8D57BDB4E39D88025C11E67CAF073E21"
+    },
+    {
+      "Path": "assets/main/config.json",
+      "Hash": "2056597CA3397EA841EAE37084BA5465DAC8587251B19C0EA2700AB477ADB85A"
+    },
+    {
+      "Path": "assets/resources/config.json",
+      "Hash": "10F583F83EE8B0FC962DC1F2FF463249AE9E4CF31DA7E397B042B8A6C741A202"
+    },
+    {
+      "Path": "assets/internal/config.json",
+      "Hash": "ED5FE4286AC7CCC8BC08188296502480F98CF956E74DC04780AFA9B58FC60385"
+    }
+  ],
+  "build": {
+    "wrapperExit": 0,
+    "cocosRawExit": 36,
+    "missingOrInvalid": 0,
+    "inputDrift": false
+  },
+  "check": {
+    "command": "bash scripts/check.sh",
+    "exit": 0,
+    "client": 1928,
+    "scripts": 603,
+    "skipped": 0,
+    "logSha256": "e5461a4442b55e42c13f6f2bd6367203b71478520ca320b1d1caf3fbeb3cce7d"
+  },
+  "fixture": "partial, local HTTP/WS only",
+  "runs": [
+    {
+      "height": 360,
+      "zoom": 0.6,
+      "min": 4,
+      "states": [
+        "01-build-mode-empty-plot",
+        "02-building-upgrading",
+        "03-building-collectable",
+        "04-building-paused",
+        "05-resource-insufficient"
+      ],
+      "plotCount": 28,
+      "clicks": 7,
+      "dismissed": 5,
+      "configId": "stable",
+      "gridX": 1,
+      "gridY": 2,
+      "screenshots": 22,
+      "requestResult": 19001,
+      "report": "360/city-art-07-report.actual.json"
+    },
+    {
+      "height": 540,
+      "zoom": 0.95,
+      "min": 4,
+      "states": [
+        "01-build-mode-empty-plot",
+        "02-building-upgrading",
+        "03-building-collectable",
+        "04-building-paused",
+        "05-resource-insufficient"
+      ],
+      "plotCount": 28,
+      "clicks": 7,
+      "dismissed": 5,
+      "configId": "stable",
+      "gridX": 1,
+      "gridY": 2,
+      "screenshots": 22,
+      "requestResult": 19001,
+      "report": "540/city-art-07-report.actual.json"
+    },
+    {
+      "height": 600,
+      "zoom": 0.95,
+      "min": 4,
+      "states": [
+        "01-build-mode-empty-plot",
+        "02-building-upgrading",
+        "03-building-collectable",
+        "04-building-paused",
+        "05-resource-insufficient"
+      ],
+      "plotCount": 28,
+      "clicks": 7,
+      "dismissed": 5,
+      "configId": "stable",
+      "gridX": 1,
+      "gridY": 2,
+      "screenshots": 22,
+      "requestResult": 19001,
+      "report": "600/city-art-07-report.actual.json"
+    }
+  ],
+  "checks": {
+    "states": 15,
+    "cityClicks": 21,
+    "offlineDismissals": 15,
+    "drags": 3,
+    "screenShots": 66
+  },
+  "limits": "Each viewport tests one stable placement at (1,2), with a simulated 19001 response. No real backend, WeChat or device.",
+  "files": {
+    "verify-states.mjs": "fd1265c3d4b77ef77f47dd4a41b49207c74507f48187cfd010d82de7aa979e47",
+    "inputs.json": "50b03e9a12d29379a692b2ca064143cfa6ec478a0683241caea09c70d31f0676",
+    "bundle.json": "bee181f521f8aa2aa80e04fd94a69181ddbfc41a8153af79f2cb9e00172ea355",
+    "wrapper.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "360/city-art-07-report.actual.json": "dbba14c088959b3ac681553aeaa33936bf3cbad223884ea182246d969e2fa807",
+    "360/initial-before-build.png": "2556cdfb70727fb1016c80fe314b30cb4dc0c069dec344748f20b41fc48a9df7",
+    "360/plot-after-drag.png": "e38c4576fe8516831ea0cf29a47cc23489696e0c7c1fd7d677ea7130fe8b03ed",
+    "360/00-offline-report-01-before-dismiss.png": "f2780f2460cd6e548afdd9ee950515cfcb97533f134af517bc7507716ef8441c",
+    "360/00-offline-report-01-dismissed.png": "2556cdfb70727fb1016c80fe314b30cb4dc0c069dec344748f20b41fc48a9df7",
+    "360/00-offline-report-02-before-dismiss.png": "060c43b586baf2e509519069292bf129269754520d9de41544ead755727e9f0f",
+    "360/00-offline-report-02-dismissed.png": "ac8e36c1765dd0f4508d64bed6a144a19e0a69820696733b341f5d8121c01e44",
+    "360/00-offline-report-03-before-dismiss.png": "f9907ccf55747e5d278199d81e68c1cc5c689d3bbda6d9ca4063fa0be1b18337",
+    "360/00-offline-report-03-dismissed.png": "5c2f0495b9e6023034dee3fdcb056b9f5430cfb8046dcddc8ba10a83b55341cc",
+    "360/00-offline-report-04-before-dismiss.png": "60b8baf838c1629ff4a4f6f6a7e716299d1df4c5898da993de9801c20a22374f",
+    "360/00-offline-report-04-dismissed.png": "8021fabdcc7d01e3f5e10ee0a50efa667c2490f39264b5a1680d9adec0671aec",
+    "360/00-offline-report-05-before-dismiss.png": "0e43926baed360d47ddc37be61275b8e47d9ddd3ad86fc4243a358c55c14dc64",
+    "360/00-offline-report-05-dismissed.png": "7d4314309819ede7f068f9ed242040f17083de2c1f9bdb857b18679e6cbe89c3",
+    "360/01-build-mode-empty-plot-color.png": "e39f608c9f7fa1aec8c8373e3106cf801ab7acab4f1f7b24a952a9034625f1e4",
+    "360/01-build-mode-empty-plot-gray.png": "eaccdc4a4fe1ad9cdeb7ab122a8adcabfe19d42b06df099022d56372073ab424",
+    "360/02-building-upgrading-color.png": "89b4a640a946fc5a62e83a2206163ac7b10a4499f0f7a99982694e9964ef2a72",
+    "360/02-building-upgrading-gray.png": "f9b10f18a0f52e146ccb5d3d41571b3eb4d12bd56e53506f223ca004e17d743e",
+    "360/03-building-collectable-color.png": "8c9e15ca254255eec33ed808b361e0484456ce7a563b1c04f96fceabdac1eab3",
+    "360/03-building-collectable-gray.png": "5d2ccfcf797d15b4f6925c1b201bc3b04fc4881fd16345c0aaaabbd15de94fcf",
+    "360/04-building-paused-color.png": "151c8fee25de1d4e63ecef81c09c552597cb0a1982d55b7752ef431829371ddc",
+    "360/04-building-paused-gray.png": "609f7974729e6ece287820332627a869de70b534402e1954d986ebffbf313e15",
+    "360/05-resource-insufficient-color.png": "1894af9fda563e191c870f2d79a9fcf3ecaba02ce69596653bebc34c7270cace",
+    "360/05-resource-insufficient-gray.png": "e60efed039015887dad149b012c1f6535043188e4a82c2bb258f0c1e391e0887",
+    "540/city-art-07-report.actual.json": "117bfac56ffe44f6b9b32686721bd6a9a98f5be5b4b45d851e47aed52da3f269",
+    "540/initial-before-build.png": "6a8d8f5d11402fb864c5bce5a63e93de108c46831ba0511335d9f5d1992620ac",
+    "540/plot-after-drag.png": "ea61809c331590553a66cc2ca3cbc19573a73ebdab19d47d048f59e35e18ff57",
+    "540/00-offline-report-01-before-dismiss.png": "d5c981ee3789b5e66369b196335acab6491308523dc3c3db72f6bea79eaccac3",
+    "540/00-offline-report-01-dismissed.png": "6a8d8f5d11402fb864c5bce5a63e93de108c46831ba0511335d9f5d1992620ac",
+    "540/00-offline-report-02-before-dismiss.png": "a18224d6f91168a1b71daf6d399c2ba12ac7fd3c6bee319a75f19f8b4df78378",
+    "540/00-offline-report-02-dismissed.png": "56ec2d981ea1e8e4fca6d8a9ab1e5d8b322c0096220182e8e252e8dc552679c6",
+    "540/00-offline-report-03-before-dismiss.png": "791f4a4541c73856456aad778220c3355eaff6635cccf5c05702f42e68b9bb9e",
+    "540/00-offline-report-03-dismissed.png": "43a77252e02181fde056b4add5feb9499e2bef31532db0ab2853f39ad622306e",
+    "540/00-offline-report-04-before-dismiss.png": "a18224d6f91168a1b71daf6d399c2ba12ac7fd3c6bee319a75f19f8b4df78378",
+    "540/00-offline-report-04-dismissed.png": "542f6f7e7ac90f438ecdb93b8b74dd7c27cb4cb8c2017b013d4712f8834d04a2",
+    "540/00-offline-report-05-before-dismiss.png": "eb7a9c2f7e502ce7e0fa2b780156a2ded7f125b227f990cb20dd9112cbb61792",
+    "540/00-offline-report-05-dismissed.png": "e2f304ba99c30c713baa88fd5697409a0a3ea3579fc7cb5771bb6adaf88cbf9a",
+    "540/01-build-mode-empty-plot-color.png": "103a299c1d7910cd0d0edd97ef30c461bc9e4df52d3a36c735c70fc1a8dc6bf0",
+    "540/01-build-mode-empty-plot-gray.png": "c36c168a08c164b352dfc7d3d5a4dd67b7942cfc7101eaca99d9bd44f7b54a4a",
+    "540/02-building-upgrading-color.png": "baa97f0dee8b1f7eed9f5bf2043f8d16a7b3b9b1259846118357e5ba6821f29c",
+    "540/02-building-upgrading-gray.png": "ad536c0a583d72068fcb31fd33dffe7e6c99b113c3a7288bfecd1908892bb0e7",
+    "540/03-building-collectable-color.png": "809f29bbe22886762735756fe1d85a0c9b537aef2dfc35a54f9e8b78725d128b",
+    "540/03-building-collectable-gray.png": "ae283d7457d71d851aba053f1b871163fa6ff02714821a7f750897ff6a6ee465",
+    "540/04-building-paused-color.png": "9daf8fe9ea90534ed4a084f08bde5d233dc00f0b9eaaf915eaf333d22fd4f3d4",
+    "540/04-building-paused-gray.png": "4c03eb9e8abf383c7e28bcf2e6a2830198c7474e23241afb5ddcd7ae3fa5e1f2",
+    "540/05-resource-insufficient-color.png": "5927bc170f679ad490ec4529e41c5ffaf02fc893b1d7ff3abccab2233f22bcf9",
+    "540/05-resource-insufficient-gray.png": "d1f3a83880e528b318c091dd26b674ce8e423784109bef8cbff22745f005e805",
+    "600/city-art-07-report.actual.json": "cd5c363e78e40b5e4c487cd02075f35c8f2c2d0e4e9f0cbf53d75b313f66c008",
+    "600/initial-before-build.png": "d68572c662326a87569c3968411a8019dd1e5b8dde4b92ed3e7c6debe4335e01",
+    "600/plot-after-drag.png": "672925298e3146aff583adadba25da95f52a15008a909ae044ea96d06b74d6a7",
+    "600/00-offline-report-01-before-dismiss.png": "17ef1bd9f84c4f96d08795f2aef62dd4bcdd5239fc8fb74d821353dd809a66f0",
+    "600/00-offline-report-01-dismissed.png": "d68572c662326a87569c3968411a8019dd1e5b8dde4b92ed3e7c6debe4335e01",
+    "600/00-offline-report-02-before-dismiss.png": "bbf7d062aaf335a7551a6a3667f1a94b577cd4f433ccd4d90ba9dee68bdf45fe",
+    "600/00-offline-report-02-dismissed.png": "c5bf53bd562e6d3c7bf4b7e81e53b9632c3db894bd7fedf14159bd6ab2b431fd",
+    "600/00-offline-report-03-before-dismiss.png": "545770fe3e05d630545db9df59ebc7390d1f008b85ce1c33817fe37220c63e5b",
+    "600/00-offline-report-03-dismissed.png": "ffe8ef5975fd2c6d05015a50fe6419b40179ecaea4d7198d7ebde6135d914bce",
+    "600/00-offline-report-04-before-dismiss.png": "813b911a7870514c6a6b557ea20a826324c02f9089f7cd5160cbc8d43961a30d",
+    "600/00-offline-report-04-dismissed.png": "09317fe7e573fc9277458b47d84a9c91ecf0ae9c1ad1984a2c72a11a9846acd4",
+    "600/00-offline-report-05-before-dismiss.png": "8e7edd42d1cb79fa8faf835288581c8ff4b66496db6edafa3ab2a08dc6ab27f1",
+    "600/00-offline-report-05-dismissed.png": "e6f9c9ecb00a1cd428f0d72f7e760835528f7b4b94ccac66cca86711f5b447f5",
+    "600/01-build-mode-empty-plot-color.png": "a00731b271b4089d6bee3f3d8bfa04fcf33a0a7847d3f79b7e87f24fb2222730",
+    "600/01-build-mode-empty-plot-gray.png": "53003074d1d4261a6c15571191eb9d2fd4858f92a7b43b9037be4303cdcd33fe",
+    "600/02-building-upgrading-color.png": "585666f9b7d9a16bed273e917c0eba0f548bb4c0bb6e5f57ca40b95afa93da2b",
+    "600/02-building-upgrading-gray.png": "d88979cf138405fc42fdac045fd47cf7a902f67f6169cbf4dbc798b03fc693b9",
+    "600/03-building-collectable-color.png": "99c0113fce2bfe190cef6560694c1bd181fb3fb2846ba244387822d82d1de67e",
+    "600/03-building-collectable-gray.png": "9a86fdd94e161a8844301554a144b1116be49b844d452b20ffa80ea8c47fd792",
+    "600/04-building-paused-color.png": "d7b3b41b8726ac8b7bce24de5a35ff672964f3418995a1bfbaacb594a0b017e9",
+    "600/04-building-paused-gray.png": "c418242d7754dee236478b22452fefe4d8e69f0d20b5c7b6a7b6a2844bc3f011",
+    "600/05-resource-insufficient-color.png": "aa82c5b3704ef361ffffb473f5448c3af197489feb5952f1ae97c5bc7fef514a",
+    "600/05-resource-insufficient-gray.png": "17daa975a7f0bacd8d0f5f48fd8ee4a664f41f3831eed77c878145407e567bab"
+  },
+  "workingTreeCrlfSha256": {
+    "inputs.json": "970252d8cb3facb6946098e0678744af4caf46f2467124e97739b3af9c356e74",
+    "bundle.json": "56bcb499b00ec95580dc91e4d9d7a954a6c5b1882b3b9a18ec108066b799ef69",
+    "wrapper.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  "localBuildLog": {
+    "name": "wrapper.log",
+    "sha256": "8136ad2d076b1e2aca8b3c9f7d42864409f00b92d367b7d6be929903352b671a",
+    "tracked": false
+  }
+}

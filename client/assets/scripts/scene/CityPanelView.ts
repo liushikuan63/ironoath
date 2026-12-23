@@ -46,6 +46,7 @@ const COLOR_COPPER_GOLD = new Color(184, 134, 11, 255)
 const COLOR_TEXT = new Color(226, 214, 190, 255)
 const COLOR_TEXT_DIM = new Color(150, 140, 124, 255)
 const COLOR_WARNING = new Color(200, 96, 64, 255)
+const COLOR_TERRAIN_WARNING = new Color(255, 195, 142, 255)
 const COLOR_GOOD = new Color(120, 176, 96, 255)
 /**
  * 建筑名 / 等级字的描边色。城景是亮暗交错的厚涂，小字不描边就与城墙同亮度、几乎读不出来
@@ -1344,6 +1345,15 @@ export class CityPanelView extends Component {
           ? Math.max(captionY, top + CITY_GATE_HUD_CLEARANCE - GATE_BOTTOM * this.sceneLayout.scale * this.zoom)
           : captionY
         selectionY = Math.min(requiredY, top + this.terrainHeight * this.zoom / 2)
+      }
+    }
+    // 选址栏会盖住南侧地块。手动上拖时，让最南端空地的金圈连同描边越过栏顶。
+    if (this.referenceStage && this.buildMode && this.selectionBar && this.viewAdjusted) {
+      const top = this.selectionBar.position.y + ACTION_HEIGHT / 2
+      for (const tile of this.gridTiles) {
+        if (tile.nameplate.active) continue
+        const bottom = (tile.plate.y - BUILD_MARKER_RY - 1) * this.zoom
+        selectionY = Math.max(selectionY, top + CITY_GATE_HUD_CLEARANCE - bottom)
       }
     }
     // 收回越界焦点，默认镜头的临时位移不写回，切换建筑从总览重算。
@@ -2718,6 +2728,9 @@ export class CityPanelView extends Component {
       const zoom = this.defaultCameraZoom()
       const stageY = framing.stageY
       if (!this.viewAdjusted) this.setFocus(zoom === CITY_ZOOM_MIN ? 0 : x, -stageY / zoom)
+      else if (this.stage && this.stage.position.y > scenePanLimit(this.contentHeight, this.terrainHeight, this.zoom)) {
+        this.applyStageTransform()
+      }
       // 先还原选中和镜头造成的临时位移，复用的是舞台局部坐标。
       this.restoreSelectedNameplateBase()
       this.restoreMainNameplateBase()
@@ -3569,13 +3582,15 @@ export class CityPanelView extends Component {
       tile.hasBuildingArt = false
       // 默认城景没有“空格子”；只有进入建造模式才显示可落点。
       if (this.buildMode) {
-        graphics.fillColor = new Color(184, 134, 11, 46)
+        graphics.fillColor = new Color(41, 32, 20, 176)
         graphics.ellipse(0, 0, BUILD_MARKER_RX, BUILD_MARKER_RY)
         graphics.fill()
-        graphics.strokeColor = new Color(214, 178, 90, 210)
+        graphics.strokeColor = new Color(235, 199, 117, 230)
         graphics.lineWidth = 2
         graphics.ellipse(0, 0, BUILD_MARKER_RX, BUILD_MARKER_RY)
         graphics.stroke()
+        graphics.strokeColor = new Color(255, 230, 164, 255)
+        graphics.lineWidth = 3
         graphics.moveTo(-7, 0)
         graphics.lineTo(7, 0)
         graphics.moveTo(0, -7)
@@ -3885,7 +3900,7 @@ export class CityPanelView extends Component {
    * 只有适配层会调它，本场景不判断任何"能不能"。
    */
   showBlocked(message: string): void {
-    this.showMessage(message, COLOR_WARNING)
+    this.showMessage(message, this.referenceStage ? COLOR_TERRAIN_WARNING : COLOR_WARNING)
   }
 
   private showMessage(text: string, color: Color): void {
@@ -3910,6 +3925,7 @@ function isUnbuiltPlot(row: BuildingRow): boolean {
 
 function selectionStatus(row: BuildingRow, compact: boolean): string {
   if (isUnbuiltPlot(row)) return '原址待建'
+  if (row.collectable) return row.statusText
   const parts = [row.statusText]
   if (row.progressText !== null) {
     parts.push(row.progressText)

@@ -1,3 +1,8 @@
+[CURRENT #2823 CITY-ART-05 / 建造、升级、收取与取消]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2822 父提交 a7201261a333a3454cded461fbaf29645d147fc7。2026-12-23 05:03:22 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
+#2822 三档各核五态，66 图。手动上拖后所有空地金圈距栏至少 4px，详情到点显示“已完成，待收割”。tmp/city-art07-a16-20261223-run01/acceptance.json。
+#2823 用同构建本地模拟 HTTP/WS 复核建造、升级、收取成功与失败的请求、队列和余额，取消应零提交。未做真机验证、微信、真实后端、DB、CI 与推送。
+
 [CURRENT #2822 CITY-ART-07 / 城内建筑状态与可读性复核]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2821 父提交 a61cc057585c1150f672b26d3a2fb9cc2df53a36。2026-12-23 04:13:16 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
 #2821 四份 960×540 存档共 80 次点按，60 图。实点 y=33 教学、34 和 35 右资源栏、48.5 体力。伐木场按总览与选中镜头分别核实命中。tmp/city-art04-a16-20261222-run30/acceptance.json。

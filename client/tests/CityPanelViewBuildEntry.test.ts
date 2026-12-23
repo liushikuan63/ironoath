@@ -562,6 +562,23 @@ test('#2725生产障碍含R8非空资源不足/Overflow/选中说明和活动动
   }
 })
 
+test('#2822 到点的详情只显示待收割，升级中的进度仍以 99% 封顶', () => {
+  for (const height of [360, 540, 600]) {
+    const city = setupPainter(height)
+    city.attach(response(), 0)
+    const row = main(city)
+    city.selectedId = row.id
+    const atLimit = { ...row, upgrading: true, statusText: '升级中', progressText: '99%', countdownText: '00分01秒' }
+    city.panel = { ...city.panel, rows: [atLimit] }
+    city.render()
+    assert.match(city.selectedStatus.string, /升级中.*99%.*00分01秒/)
+    city.panel = { ...city.panel, rows: [{ ...atLimit, collectable: true, statusText: '已完成，待收割', countdownText: '可收割' }] }
+    city.render()
+    assert.equal(city.selectedStatus.string, '已完成，待收割')
+    assert.equal(city.selectionBar.getChildByName('DetailCollectButton')!.active, true)
+  }
+})
+
 test('生产setup到cover格位和render默认主堡须与实际Guide保持12px净区', () => {
   for (const height of [360, 600, 640, 960]) {
     const view = { getVisibleSize: () => ({ width: 960, height }) }
@@ -1764,8 +1781,8 @@ test('#2729退出选地不清掉真实资源不足反馈，包括与提示相同
 })
 test('负控：删除建造模式标记后现有绘制判据必须变红', () => {
   const city = setupPainter(600, source => replaceExactlyOnce(source,
-    'if (this.buildMode) {\n        graphics.fillColor = new Color(184, 134, 11, 46)',
-    'if (false && this.buildMode) {\n        graphics.fillColor = new Color(184, 134, 11, 46)',
+    'if (this.buildMode) {\n        graphics.fillColor =',
+    'if (false && this.buildMode) {\n        graphics.fillColor =',
     'build marker'))
   action(city, 'DetailBuildButton').emit('touch-start')
   assert.equal(city.buildMode, true)
@@ -1791,7 +1808,7 @@ test('生产空地绘制只在建造模式出现，重复重绘不累积且确�
   assert.equal(chosen.buildMode, true); assertPainted(chosen, true)
   assert.deepEqual(tile.graphics.calls, [
     { name: 'ellipse', args: [0, 0, 24, 11] },
-    { name: 'fill', args: [], color: new Color(184, 134, 11, 46) },
+    { name: 'fill', args: [], color: new Color(41, 32, 20, 176) },
     { name: 'ellipse', args: [0, 0, 24, 11] },
     { name: 'stroke', args: [] },
     { name: 'moveTo', args: [-7, 0] },
@@ -3336,6 +3353,30 @@ for (const height of [360, 540, 600]) {
   })
 }
 
+for (const height of [360, 540, 600]) {
+  test('#2822 建造时上拖能把最南端的空地金圈完整移出详情栏 ' + height, () => {
+    const city = northAfterCancellation(height)
+    action(city, 'DetailBuildButton').emit('touch-start')
+    const plots = city.gridTiles.filter(tile => !tile.nameplate.active)
+    assert.ok(plots.length > 0)
+    const start = new Vec3(100, 0, 0)
+    const end = new Vec3(100, 140, 0)
+    const event = (point: Vec3) => ({ target: city.stage, getAllTouches: () => [], getUILocation: () => point })
+    city.stage.emit('touch-start', event(start))
+    city.stage.emit('touch-move', event(end))
+    city.stage.emit('touch-end', event(end))
+    city.render()
+    const bar = worldBounds(city.selectionBar)
+    for (const plot of plots) {
+      const bottom = plot.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(0, -12, 0)).y
+      assert.ok(bottom >= bar.top + 4 - 1e-6, plot.node.name + ' 金圈距选址栏 ' + (bottom - bar.top))
+    }
+    action(city, 'DetailBuildButton').emit('touch-start')
+    assert.ok(Math.abs(city.stage.position.y) <= anchors.scenePanLimit(height, city.terrainHeight, city.stage.scale.y) + 1e-6,
+      '退出选址后收回建造专用拖动余量')
+  })
+}
+
 test('#2806 选址栏背景阻断其下方的空地，收起时让出城景', () => {
   const city = northAfterCancellation(600)
   const background = city.selectionBar.getChildByName('SelectionBarBackground')!
@@ -4394,6 +4435,22 @@ test('#2742 production UITransform main-city caption remains clear of ResourcePl
 })
 
 
+function grayscale(color: Color): number {
+  return .2126 * color.r + .7152 * color.g + .0722 * color.b
+}
+
+test('#2822 短屏灰度选址保留深底和清晰的金色十字', () => {
+  const city = northAfterCancellation(360)
+  action(city, 'DetailBuildButton').emit('touch-start')
+  const plot = city.gridTiles.find(tile => !tile.nameplate.active)!
+  const graphics = plot.node.getComponent(Graphics)!
+  const ground = graphics.calls.find(call => call.name === 'fill')!.color!
+  const cross = graphics.strokeColor as Color
+  assert.ok(ground.a >= 160 && grayscale(ground) < 65, '亮草地会淹没半透明落点')
+  assert.ok(cross.a >= 240 && grayscale(cross) - grayscale(ground) >= 150, '十字与地面须有明暗差')
+  assert.ok(graphics.lineWidth * city.stage.scale.x >= 1.5, '缩小后十字至少覆盖一个完整像素')
+})
+
 test('#2743 城景资源不足反馈须有独立暗描边并保持原文字槽', () => {
   for (const height of [320, 360, 600]) {
     const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
@@ -4407,6 +4464,7 @@ test('#2743 城景资源不足反馈须有独立暗描边并保持原文字槽',
     assert.ok(outline !== null && outline.width >= 1,
       `${height}: terrain feedback needs a dark glyph edge to remain distinguishable in grayscale`)
     const edge = outline.color as Color
+    assert.ok(grayscale(label.color as Color) - grayscale(edge) >= 165, '资源不足文字须与暗描边分离')
     assert.ok(Math.max(edge.r, edge.g, edge.b) <= 16 && edge.a >= 180,
       'the glyph edge must stay visibly dark after grayscale conversion')
     const activeSlot = worldBounds(message)
