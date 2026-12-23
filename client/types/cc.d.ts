@@ -163,8 +163,19 @@ declare module 'cc' {
     convertToWorldSpaceAR(localPoint: Vec3): Vec3
   }
 
+  /** 主堡立面使用 3.8.7 内置图形效果，单独指定混色规则。 */
+  export class Material {
+    initialize(info: {
+      effectName: string
+      states: { blendState: { targets: { blend: boolean; blendSrc: number; blendDst: number }[] } }
+    }): void
+    destroy(): boolean
+  }
+
   /** 矢量绘图组件。占位美术用它在运行时画纯色块，不需要任何图片资源。 */
   export class Graphics extends Component {
+    static BlendState: { SRC_COLOR: number; DST_COLOR: number }
+    customMaterial: Material | null
     fillColor: Color
     strokeColor: Color
     lineWidth: number

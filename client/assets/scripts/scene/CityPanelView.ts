@@ -7,7 +7,7 @@
  */
 
 import {
-  _decorator, Color, Component, EventMouse, EventTouch, Graphics, Label, LabelOutline, Node, Size, Sprite,
+  _decorator, Color, Component, EventMouse, EventTouch, Graphics, Label, LabelOutline, Material, Node, Size, Sprite,
   UITransform, Vec2, Vec3, sys, view,
 } from 'cc'
 import {
@@ -114,6 +114,43 @@ const BUILDING_PREVIEWS: Readonly<Record<string, readonly [number, number, numbe
   wall: [2, 5, 0.90],
   academy: [3, 2, 0.98],
   embassy: [4, 2, 0.96],
+}
+
+/** 左上光。以 512 主堡母版的立面转角分面，子节点继承翻面与缩放。 */
+function paintKeepLighting(graphics: Graphics): void {
+  type Point = readonly [number, number]
+  const foot = 512 * (1 - buildingArtFootRatio('main_city'))
+  const face = (color: Color, first: Point, ...rest: Point[]): void => {
+    graphics.fillColor = color
+    graphics.moveTo(first[0] - 256, foot - first[1])
+    for (const [x, y] of rest) graphics.lineTo(x - 256, foot - y)
+    graphics.close()
+    graphics.fill()
+  }
+  // 材质按原色 × 2 × 分面色相乘，128 附近为中性，石缝、窗洞和浮雕仍取自原图。
+  const sun = new Color(201, 195, 185, 255)
+  const shade = new Color(79, 82, 89, 255)
+  const halfShade = new Color(102, 104, 111, 255)
+  const reflected = new Color(161, 158, 153, 255)
+  // 主塔、前墙和城门。踏步上表面与旗帜保留原来的明度。
+  face(shade, [230, 124], [306, 144], [306, 332], [269, 318], [269, 287], [230, 274])
+  face(sun, [306, 144], [354, 122], [354, 242], [351, 249], [351, 318], [306, 337])
+  face(halfShade, [240, 118], [270, 55], [305, 64], [291, 131])
+  face(reflected, [291, 131], [305, 64], [330, 117], [306, 129])
+  face(shade, [90, 278], [160, 301], [160, 397], [138, 398], [90, 378])
+  face(shade, [160, 301], [254, 329], [254, 443], [230, 434], [230, 409], [160, 397])
+  face(reflected, [254, 329], [270, 320], [270, 442], [254, 448])
+  face(shade, [270, 334], [335, 355], [335, 468], [270, 444])
+  face(sun, [335, 355], [429, 321], [429, 429], [335, 468])
+  // 圆塔用窄带过渡。向原图右侧提亮，翻转后朝向画面左方。
+  const tower = (x: number, y: number, width: number, height: number): void => {
+    const bands = [shade, shade, halfShade, reflected, sun, sun]
+    const edge = (i: number, offset: number): Point => [x + width * i / bands.length,
+      y + offset + 4 * Math.sin(Math.PI * i / bands.length)]
+    bands.forEach((color, i) => face(color, edge(i, 0), edge(i + 1, 0), edge(i + 1, height), edge(i, height)))
+  }
+  tower(45, 237, 43, 147)
+  tower(431, 286, 39, 136)
 }
 
 /** 在参考图上补王庭前阶和街口铺石。坐标从原图左上角起算，向下为正。 */
@@ -545,6 +582,7 @@ export class CityPanelView extends Component {
 
   private readonly gridTiles: GridTileRefs[] = []
   private buildingShadows: Graphics | null = null
+  private keepLightMaterial: Material | null = null
   private nameplateLayoutKey = ''
   private readonly cameraCaptions: Array<{ anchor: Node; position: Vec3 | null }> = []
   private readonly previewNodes = new Map<string, Node>()
@@ -862,6 +900,8 @@ export class CityPanelView extends Component {
     this.onOpenHarvestQuest = null
     this.gridTiles.length = 0
     this.buildingShadows = null
+    this.keepLightMaterial?.destroy()
+    this.keepLightMaterial = null
     this.previewNodes.clear()
     this.actionButtons.clear()
     this.buildPicker?.hide()
@@ -3390,6 +3430,33 @@ export class CityPanelView extends Component {
     }
   }
 
+  private syncKeepLighting(icon: Node, mirror: boolean, side: number): void {
+    let lighting = icon.getChildByName('KeepLighting')
+    if (!mirror) {
+      if (lighting) lighting.active = false
+      return
+    }
+    if (!lighting) {
+      if (!this.keepLightMaterial) {
+        const material = new Material()
+        material.initialize({
+          effectName: 'internal/builtin-graphics',
+          states: { blendState: { targets: [{ blend: true,
+            blendSrc: Graphics.BlendState.DST_COLOR, blendDst: Graphics.BlendState.SRC_COLOR }] } },
+        })
+        this.keepLightMaterial = material
+      }
+      lighting = new Node('KeepLighting')
+      lighting.layer = icon.layer
+      icon.addChild(lighting)
+      const graphics = lighting.addComponent(Graphics)
+      graphics.customMaterial = this.keepLightMaterial
+      paintKeepLighting(graphics)
+    }
+    lighting.active = true
+    lighting.setScale(side / 512, side / 512, 1)
+  }
+
   private paintTile(tile: GridTileRefs, row: BuildingRow | null): void {
     const selected = row !== null && row.id === this.selectedId
     const graphics = tile.graphics
@@ -3548,7 +3615,7 @@ export class CityPanelView extends Component {
     // SIMPLE 在赋材质时会重置缩放。只翻转主堡正稿，牌面、基座和后续复用图标按原方向绘制。
     const mirror = this.referenceStage && tile.hasBuildingArt && row.configId === 'main_city'
     tile.icon.setScale(mirror ? -1 : 1, 1, 1)
-    // 建筑母版与舞台使用同一材质、视角与光向；保持原色，避免整栋乘棕后失去石灰层次。
+    this.syncKeepLighting(tile.icon, mirror, iconSide)
     if (iconVisible) {
       const iconSprite = tile.icon.getComponent(Sprite) as (Sprite & { trim: boolean }) | null
       if (iconSprite !== null) {

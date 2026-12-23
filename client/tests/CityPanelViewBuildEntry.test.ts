@@ -34,7 +34,15 @@ class Label {
   overflow = 0; horizontalAlign = 0; verticalAlign = 0
   updateRenderData(): void {}
 }
+class Material {
+  settings?: { effectName: string; states: { blendState: { targets: { blendSrc: number; blendDst: number }[] } } }
+  destroyed = false
+  initialize(options: NonNullable<Material['settings']>): void { this.settings = options }
+  destroy(): void { this.destroyed = true }
+}
 class Graphics {
+  static BlendState = { SRC_COLOR: 6, DST_COLOR: 7 }
+  customMaterial: Material | null = null
   fillColor: unknown; strokeColor: unknown; lineWidth = 0
   readonly calls: Array<{ name: string; args: number[]; color?: Color }> = []
   clear(): void { this.calls.length = 0 }
@@ -198,7 +206,7 @@ function exportsFor(file: string, values: Record<string, unknown>, transformSour
   const stripped = ts.createPrinter().printFile(ts.factory.updateSourceFile(ast, ast.statements.filter(s => !ts.isImportDeclaration(s))))
   const code = ts.transpileModule(stripped, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, experimentalDecorators: true } }).outputText
   const exports: Record<string, unknown> = {}
-  runInNewContext(code + (file === 'CityPanelView' ? '\nexports.buildingIconSize = buildingIconSize; exports.nameplateBaseScale = NAMEPLATE_BASE_SCALE;' : ''), { exports, _decorator: { ccclass: () => (klass: unknown) => klass }, Node, Component, Color, Vec2, Vec3, Size, UITransform, Label, LabelOutline, Graphics, Sprite, NodePool, ...values })
+  runInNewContext(code + (file === 'CityPanelView' ? '\nexports.buildingIconSize = buildingIconSize; exports.nameplateBaseScale = NAMEPLATE_BASE_SCALE;' : ''), { exports, _decorator: { ccclass: () => (klass: unknown) => klass }, Node, Component, Color, Vec2, Vec3, Size, UITransform, Label, LabelOutline, Graphics, Material, Sprite, NodePool, ...values })
   return exports
 }
 function response(): CityListResp {
@@ -3081,6 +3089,49 @@ for (const height of [360, 540, 600]) {
     assert.ok(box.width * city.zoom >= 64, '不能靠缩成小图标来给石阶让路')
   })
 }
+
+test('#2816 仅主堡正稿的石面随图受光，缩放、换楼和回收不留下亮块', () => {
+  const city = setupPainter(600, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    { getVisibleSize: () => ({ width: 960, height: 600 }) }, true, true, true) as PainterCity & TerrainCity
+  const resp = response()
+  city.attach(resp, 0)
+  const tile = city.gridTiles.find(t => t.nameLabel.string === '主城')!
+  const light = tile.icon.getChildByName('KeepLighting')
+  assert.ok(light?.activeInHierarchy, '翻面后主堡左侧仍为暗面')
+  const graphics = light.getComponent(Graphics)!
+  const material = graphics.customMaterial!
+  assert.equal(material.settings!.effectName, 'internal/builtin-graphics')
+  const blend = material.settings!.states.blendState.targets[0]!
+  assert.equal(blend.blendSrc, Graphics.BlendState.DST_COLOR)
+  assert.equal(blend.blendDst, Graphics.BlendState.SRC_COLOR)
+  const snapshot = graphics.calls.slice()
+  const box = tile.icon.getComponent(UITransform)!
+  assert.equal(light.scale.x * 512, box.width)
+  assert.equal(light.scale.y * 512, box.height)
+  const vertices = snapshot.filter(c => c.name === 'moveTo' || c.name === 'lineTo')
+  assert.ok(vertices.length > 0)
+  for (const { args } of vertices) {
+    const u = args[0]! / 512 + box.anchorX, v = 1 - box.anchorY - args[1]! / 512
+    // 最小总览下半个屏幕像素约占 3.3 个母版像素，保留整四像素的边缘采样余量。
+    for (const dx of [-4, 0, 4]) for (const dy of [-4, 0, 4]) {
+      assert.ok(buildingArtContains('main_city', u + dx / 512, v + dy / 512),
+        '受光区域越出主堡轮廓 ' + [u * 512, v * 512, dx, dy])
+    }
+  }
+  city.zoomTo(1.5)
+  city.render()
+  assert.deepEqual(graphics.calls, snapshot)
+  assert.equal(tile.icon.getChildByName('KeepLighting'), light)
+  const barracks = fifteenBuildings().buildings.find(b => b.configId === 'barracks')!
+  city.attach({ ...resp, buildings: [{ ...barracks, gridX: 3, gridY: 3 }] }, 0)
+  assert.equal(tile.icon.scale.x, 1)
+  assert.equal(light.activeInHierarchy, false, '旧地皮复用时只有主堡层可以受光')
+  city.attach(resp, 0)
+  assert.equal(light.activeInHierarchy, true)
+  assert.equal(graphics.customMaterial, material)
+  city.onDestroy()
+  assert.equal(material.destroyed, true)
+})
 
 test('#2807 不同旧档城墙归位西南门，取消后还原原址与绘制次序', () => {
   const city = setupPainter(600, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,

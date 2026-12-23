@@ -1,0 +1,122 @@
+[
+  {
+    "folder": "600-north-art",
+    "total": 7727,
+    "peak": 93,
+    "outside": 0,
+    "transparent": 0,
+    "maxExternal": 1,
+    "nonSolid": 0,
+    "points": []
+  },
+  {
+    "folder": "360-north-art",
+    "total": 1815,
+    "peak": 88,
+    "outside": 0,
+    "transparent": 0,
+    "maxExternal": 1,
+    "nonSolid": 0,
+    "points": []
+  },
+  {
+    "folder": "540-north-art",
+    "total": 4079,
+    "peak": 90,
+    "outside": 0,
+    "transparent": 0,
+    "maxExternal": 1,
+    "nonSolid": 0,
+    "points": []
+  },
+  {
+    "folder": "600-starter-art",
+    "total": 7727,
+    "peak": 93,
+    "outside": 0,
+    "transparent": 0,
+    "maxExternal": 0,
+    "nonSolid": 0,
+    "points": []
+  },
+  {
+    "folder": "360-starter-art",
+    "total": 1815,
+    "peak": 88,
+    "outside": 0,
+    "transparent": 0,
+    "maxExternal": 0,
+    "nonSolid": 0,
+    "points": []
+  },
+  {
+    "folder": "540-starter-art",
+    "total": 4079,
+    "peak": 90,
+    "outside": 0,
+    "transparent": 0,
+    "maxExternal": 0,
+    "nonSolid": 0,
+    "points": []
+  },
+  {
+    "folder": "360-mixed-wing",
+    "total": 1815,
+    "peak": 88,
+    "outside": 0,
+    "transparent": 0,
+    "maxExternal": 1,
+    "nonSolid": 0,
+    "points": []
+  },
+  {
+    "folder": "360-south-wing",
+    "total": 1815,
+    "peak": 88,
+    "outside": 0,
+    "transparent": 0,
+    "maxExternal": 1,
+    "nonSolid": 0,
+    "points": []
+  },
+  {
+    "folder": "540-mixed-wing",
+    "total": 4079,
+    "peak": 90,
+    "outside": 0,
+    "transparent": 0,
+    "maxExternal": 0,
+    "nonSolid": 0,
+    "points": []
+  },
+  {
+    "folder": "540-south-wing",
+    "total": 4079,
+    "peak": 90,
+    "outside": 0,
+    "transparent": 0,
+    "maxExternal": 1,
+    "nonSolid": 0,
+    "points": []
+  },
+  {
+    "folder": "600-mixed-wing",
+    "total": 7727,
+    "peak": 93,
+    "outside": 0,
+    "transparent": 0,
+    "maxExternal": 0,
+    "nonSolid": 0,
+    "points": []
+  },
+  {
+    "folder": "600-south-wing",
+    "total": 7727,
+    "peak": 93,
+    "outside": 0,
+    "transparent": 0,
+    "maxExternal": 0,
+    "nonSolid": 0,
+    "points": []
+  }
+]

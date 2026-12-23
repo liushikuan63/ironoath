@@ -1,3 +1,8 @@
+[CURRENT #2817 CITY-ART-03 / 东街至使馆院前的支巷]
+唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2816 父提交 b016b15343187d61b96f9e9c0d0ad82ea9c71e1c。2026-12-23 01:39:56 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
+#2816 主堡与前塔恢复左上光。tmp/city-art04-a16-20261222-run25/review.html、acceptance.json。c189 核 8 份源码、6 件产物、12 组本地浏览器实拍、87 图、507 点。18 个亮度样本通过，轮廓外差异峰值 1，旧图 6 项反向。
+#2817 沿柏树东缘从东街接入使馆院前，按旧档格位和楼型复验贴图比例、路宽与点按。仅本地 fixture，未做真机验证、微信、真实后端、DB、CI 和推送。
+
 [CURRENT #2816 CITY-ART-03 / 主堡反向受光]
 唯一writer 01a28c8e-1796-7300-89a6-0ca63c8d9426，codex/actionable-main-20261205。#2815 父提交 1111ccbae01fc8233944328b3369c7659dea5cd2。2026-12-23 00:31:38 UTC inspect-thread-compaction 成功 3、连续失败 0，末次 2026-12-22T03:00:05.123Z。
 #2815 已用 c187 实拍，tmp/city-art04-a16-20261222-run24/review.html、acceptance.json。12 组 507 点、87 图核验通过，北城与新号各三档门塔及接阶通过。五类楼同材质采样 12 项正、主堡与圆塔 6 项反向，亮度首红已留。原图 3 档仅作对照，历史 wrapper 未知。
