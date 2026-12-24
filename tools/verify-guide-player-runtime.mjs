@@ -305,6 +305,8 @@ function readPlayerFrame() {
     main: main && { id: main.id, name: main.name, level: main.level, upgrading: main.upgrading, collectable: main.collectable },
     mainTileName: mainTile?.node.name, selectedTitle: labelOf(find(city, 'SelectedTitle')),
     cityActions: ['DetailUpgradeButton', 'DetailCollectButton'].map(name => buttonOf(find(city, name))),
+    cityObstacles: nav?.currentKey === 'city' ? (cityView?.guideObstacleNodes?.() ?? [])
+      .map(node => ({ name: node.name, box: boxOf(node) })) : [],
     guide: { active: guide?.activeInHierarchy === true, bubbleActive: bubble?.activeInHierarchy === true,
       width: bubble?.getComponent('cc.UITransform')?.width, height: bubble?.getComponent('cc.UITransform')?.height, box: boxOf(bubble),
       plateMaterial: drawable(plate, plateSprite) && !!plateSprite.spriteFrame,
@@ -515,9 +517,23 @@ try {
     must(`${name}实际CSS视口及生产窄窗guard未挡操作`, frame.viewport.width === viewport.width
       && frame.viewport.height === viewport.height && frame.viewportGuard.found && frame.viewportGuard.display === 'none'
       && !frame.viewportGuard.fullscreen, { cssViewport: frame.viewport, designVisibleSize: frame.visibleSize, guard: frame.viewportGuard })
-    const compact = frame.current === 'city' && frame.visibleSize.height < 600
+    const inCity = frame.current === 'city'
+    const short = inCity && frame.visibleSize.height < 600
+    // 600/640 高也会遇到主堡。按屏幕投影反查默认右上角 420×150 是否真的撞到障碍，
+    // 只有实测冲突且紧凑版退让成功，才接受常规屏的 324 宽。
+    const scale = (frame.canvas.right - frame.canvas.left) / frame.visibleSize.width
+    const preferred = { left: frame.canvas.right - 432 * scale, right: frame.canvas.right - 12 * scale,
+      top: frame.canvas.top + 12 * scale, bottom: frame.canvas.top + 162 * scale }
+    const conflicts = frame.cityObstacles.filter(item => intersects(preferred, item.box))
+    const fallback = inCity && !short && near(guide.width, 324)
+    if (inCity) {
+      must(`${name}城内引导与实测障碍分离，常规屏收窄须有宽版碰撞`,
+        frame.cityObstacles.length > 0 && frame.cityObstacles.every(item => item.box?.verified && !intersects(guide.box, item.box))
+        && (!fallback || (conflicts.length > 0 && near(guide.box.top, preferred.top, 1))),
+        { preferred, conflicts, fallback, actual: guide.box, obstacles: frame.cityObstacles })
+    }
     const bodyIssues = copyIssues(guide.body, step(index).text, frame)
-    must(`${name}实际视口与响应式150高气泡`, near(guide.width, compact ? 324 : 420) && near(guide.height, 150)
+    must(`${name}实际视口与响应式150高气泡`, near(guide.width, short || fallback ? 324 : 420) && near(guide.height, 150)
       && contains(frame.canvas, guide.box), { visibleSize: frame.visibleSize, width: guide.width, box: guide.box })
     must(`${name}引导正文全文保持20号字与62高/26行高`, bodyIssues.length === 0
       && fontMetrics(guide.body, 20).pass
