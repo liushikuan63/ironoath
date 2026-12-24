@@ -1,0 +1,72 @@
+{
+  "subject": "#2841 满城农田牌越过小径",
+  "scope": "Chromium Web Mobile + local Spring dev, full default layout. Original pixels, no active player accounts.",
+  "source": "e55ae755664d030c7c3db29e7965b24481db80a2",
+  "anchors": "64b412c557cbc4f374e2b48c28cfe266bbcb3d71802776632fb028136040a504",
+  "webMain": "9036858615c41bdb38ea3a83579d1f976e81d60674015526cbf9763c4c00728b",
+  "maskTool": "fc2282179a464179e2875a65c2e3226bfeb2cb5d54c187a59c6293a3456aed55",
+  "method": "In CSS px, shortest distance from nameplate quad or center to pixel centers of source PNG alpha >=128, projected via snapshot quads, with subsequent buildings subtracted in paint order. Other HUD not subtracted. Road clearance and selected ID checked separately.",
+  "measurements": [
+    {
+      "phase": "initial",
+      "raw": "D:/tmp/iron-oath-run-20261224/five-2840-runtime-01/full/city-occlusion-initial-snapshot.json",
+      "hash": "a056c2180aa9e092a4024d1ac9b098697a226df94943e08e44760417d701333a",
+      "farm": {
+        "id": "farm",
+        "tile": "Grid-2",
+        "label": [
+          376.841,
+          416.7215,
+          457.591,
+          442.8465
+        ],
+        "own": 52.221,
+        "neighbor": "lumber_camp",
+        "other": 31.909,
+        "ownCenter": 65.629,
+        "centerNeighbor": "lumber_camp",
+        "otherCenter": 73.394
+      }
+    },
+    {
+      "phase": "overview",
+      "raw": "D:/tmp/iron-oath-run-20261224/five-2840-runtime-01/full/city-occlusion-overview-snapshot.json",
+      "hash": "aad81e22397be772c79861e751487e5cf925ca08c896fd820ac65c2758ecf8a1",
+      "farm": {
+        "id": "farm",
+        "tile": "Grid-2",
+        "label": [
+          503.268,
+          428.98199999999997,
+          554.268,
+          445.48199999999997
+        ],
+        "own": 33.482,
+        "neighbor": "lumber_camp",
+        "other": 20.232,
+        "ownCenter": 41.95,
+        "centerNeighbor": "lumber_camp",
+        "otherCenter": 46.473
+      }
+    }
+  ],
+  "beforePng": "151b86fb1d603db1be40010fc8352fda24fa4b180916609236caeb7f7998c5a4",
+  "unitTest": {
+    "path": "D:\\tmp\\iron-oath-run-20261224\\farm-2841-red-01\\tests.log",
+    "sha256": "41db18cbfe7757a62839b4c7158efb45772c3a1055d5a9b6619511d0c208e3ba",
+    "result": [
+      "not ok 100 - \\#2841 满城农田牌贴在北坡本楼脚下，保留与马厩的选中边界 360",
+      "  error: '农田牌距楼脚 21.7'",
+      "not ok 101 - \\#2841 满城农田牌贴在北坡本楼脚下，保留与马厩的选中边界 540",
+      "  error: '农田牌距楼脚 34.358333333333334'",
+      "not ok 102 - \\#2841 满城农田牌贴在北坡本楼脚下，保留与马厩的选中边界 600",
+      "  error: '农田牌距楼脚 34.358333333333334'",
+      "# tests 228",
+      "# pass 0",
+      "# fail 3",
+      "# skipped 225"
+    ],
+    "exit": 1,
+    "units": "960-wide design px"
+  }
+}
