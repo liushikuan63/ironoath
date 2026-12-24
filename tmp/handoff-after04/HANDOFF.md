@@ -1,3 +1,9 @@
+[COMPLETED #2842 原批八项独立复验 / CURRENT #2843 城内新旧客户端对照]
+唯一 writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，branch codex/actionable-main-20261205。2026-12-24T15:01:47+00:00 核对原生压缩 2 次，连续失败 0。
+#2841 ad7f9813 已本地提交。#2842 使用同一 340 文件 Web、48 配置基线及 JAR bea8ea29，在本机 Spring dev 内存库新号独立复验。原 7 PREREQ、1 NO-RUN 全部有退出 0 回执。保留初批 88/102、背包武将页空号 82/120 与三张世界地图遮挡反例。见 tmp/integration-2842-20261224/acceptance.json。9 次运行均结束，端口已释放。
+#2843 核 D:/tmp/iron-oath-run-20261224/economy-pre-a16-03/acceptance.json 与 #2841 动作回执。旧端 41507d17 已用锚点。保留 #2749 原封样、HTTP 413 和 C208。另核王城、关卡、要塞的邻牌遮挡与战报可读性。仅本地，未做真机验证。
+本线程沿用 auto/gpt-6.3-astra / persistent，原 writer 01a28c8e-1796-7300-89a6-0ca63c8d9426 曾遇 HTTP 413。工作树 D:/tmp/ironoath-release-20261205。原始隔离结果留在 D:/tmp/iron-oath-run-20261224/integration-2842-01/，无待用运行进程。仅本地集成，不触达正式服、真实玩家、付费、push 或 CI。
+
 [COMPLETED #2841 满城北坡铭牌 / CURRENT #2842 本地集成未验项核对]
 唯一 writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，branch codex/actionable-main-20261205。2026-12-24T13:17:51+00:00 核对原生压缩 2 次，连续失败 0。
 基线 8481d50a，Web 主脚本 57aa598d，核对包中仅 p10/p11/p50/p51 显示参数变化。回执 tmp/city-farm-2841-20261224/acceptance.json，实看 after.png、overview.png、review/review.html。普通 Spring dev 同号 4 档 32 点，15 项批跑全过，9069/68/67 已收。两档近岸 4 组、西南路 8 组及 82 帧复核通过。本地微信 release 首包 3,162,336 B，整包 7,544,484 B。留存 HTTP 413、C208、#2749 和早批 88/102。未做真机验证，未上传、未推送。
