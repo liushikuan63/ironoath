@@ -2117,7 +2117,7 @@ function assertNameplateLayout(city: PainterCity & TerrainCity): void {
 function checkPlaqueRoads(city: PainterCity & TerrainCity): void {
   const samples = [
     [880, 342, 916, 391, 32], [949, 495, 870, 537, 32], [796, 607, 799, 644, 32], [696, 702, 542, 770, 32],
-    [348, 337, 429, 354, 7], [484, 382, 531, 429, 7], [254, 511, 354, 473, 7],
+    [348, 337, 429, 354, 7], [484, 382, 531, 429, 7], [254, 511, 354, 473, 7], [354, 473, 530, 430, 7],
     [880, 640, 1038, 679, 7], [1131, 685, 1233, 715, 7], [1233, 715, 1390, 759, 7],
     [984, 454, 1130, 469, 7], [1130, 469, 1323, 501, 7],
   ] as const
@@ -2415,6 +2415,47 @@ for (const height of overviewHeights) for (const { layout, cells, targets } of [
         }
         assert.equal(overlaps(plaque, { left: icon.left + inset, right: icon.right - inset,
           bottom: icon.bottom + inset, top: icon.top - inset }), false, name + '铭牌遮挡' + other.nameLabel.string)
+      }
+    }
+  })
+}
+
+for (const height of [360, 540, 600]) {
+  test('#2841 满城农田牌贴在北坡本楼脚下，保留与马厩的选中边界 ' + height, () => {
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
+    city.attach(fifteenBuildings(), 0)
+    const farm = city.gridTiles.find(t => t.plate.gridX === 2 && t.plate.gridY === 0)!
+    assert.equal(farm.nameLabel.string, '农田')
+    assert.ok(farm.icon.activeInHierarchy && farm.labelAnchor.activeInHierarchy && farm.nameplate.activeInHierarchy)
+    assertCityControlsClear(city)
+    assertNeighborBasesClear(city)
+    checkPlaqueRoads(city)
+    // 只查牌面不压路，会放过跨到支路另一侧、靠近伐木场的旧位置。
+    const foot = farm.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3())
+    const sign = worldBounds(farm.nameplate)
+    const gap = foot.y - sign.top
+    assert.ok(gap >= 0 && gap <= sign.top - sign.bottom, '农田牌距楼脚 ' + gap)
+    assert.ok(Math.abs((sign.left + sign.right) / 2 - foot.x) < (sign.right - sign.left) / 3)
+    // 相邻牌可能落在同一张透明方图里。用马厩的实色轮廓核对两侧，防止让开农田却遮住兵营牌。
+    const stable = city.gridTiles.find(t => t.plate.gridX === 1 && t.plate.gridY === 1)!
+    const barracks = city.gridTiles.find(t => t.plate.gridX === 0 && t.plate.gridY === 1)!
+    assert.equal(stable.nameLabel.string, '马厩')
+    assert.equal(barracks.nameLabel.string, '兵营')
+    const icon = worldBounds(stable.icon)
+    for (const tile of [farm, barracks]) {
+      assert.ok(tile.nameplate.activeInHierarchy && stable.icon.activeInHierarchy)
+      const plaque = worldBounds(tile.nameplate)
+      for (let x = 0; x < 256; x++) {
+        const u = (x + 0.5) / 256
+        const px = icon.left + u * (icon.right - icon.left)
+        if (px < plaque.left || px > plaque.right) continue
+        for (let y = 0; y < 256; y++) {
+          const v = (y + 0.5) / 256
+          const py = icon.top - v * (icon.top - icon.bottom)
+          if (py < plaque.bottom || py > plaque.top) continue
+          assert.equal(buildingArtContains('stable', u, v), false, tile.nameLabel.string + '牌盖住马厩')
+        }
       }
     }
   })

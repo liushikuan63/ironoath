@@ -1,3 +1,9 @@
+[COMPLETED #2841 满城北坡铭牌 / CURRENT #2842 本地集成未验项核对]
+唯一 writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，branch codex/actionable-main-20261205。2026-12-24T13:17:51+00:00 核对原生压缩 2 次，连续失败 0。
+基线 8481d50a，Web 主脚本 57aa598d，核对包中仅 p10/p11/p50/p51 显示参数变化。回执 tmp/city-farm-2841-20261224/acceptance.json，实看 after.png、overview.png、review/review.html。普通 Spring dev 同号 4 档 32 点，15 项批跑全过，9069/68/67 已收。两档近岸 4 组、西南路 8 组及 82 帧复核通过。本地微信 release 首包 3,162,336 B，整包 7,544,484 B。留存 HTTP 413、C208、#2749 和早批 88/102。未做真机验证，未上传、未推送。
+#2842 核对 D:/tmp/iron-oath-run-20261224/ 原批独立 owner、输入和回执，初批 7 PREREQ、1 NO-RUN 仍在 tmp/city-layout-2838-20261224/first-red.json。只用自有隔离运行输入及新目录，保留首红，按实际验证汇总原队列、CITY-ART-01 至 08。
+本线程沿用 auto/gpt-6.3-astra / persistent，原 01a28c8e-1796-7300-89a6-0ca63c8d9426 在 2026-12-23 17:02 UTC 留存 HTTP 413。D:/tmp/ironoath-release-20261205。前批提交 #2837 ebba3bed、#2838 d0c300c5、#2839 fa7439fa、#2840 e55ae755、#2841 首红 8481d50a。本地隔离输入目录 D:/tmp/iron-oath-run-20261224/farm-2841-*，无待操作的同号进程。保留 #2749 原始结论及历史项目限制，未授权外发、生产、付费、玩家库、push 或新 CI。
+
 [CURRENT #2837 CITY-ART-06 / 城内公共结果提示与操作区综合复核]
 唯一writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，codex/actionable-main-20261205。#2836 父提交 9418deb2ec7cd6b2dde6c549d72c06127a01b7a7。2026-12-23 23:19:52 UTC inspect-thread-compaction 成功 1、连续失败 0。
 #2836 公共提示依可见 HUD 净区避让，不重复显示本地消息。四项金额标题与资源分三行、16px。C220 三档各 7 状态、9 次点按、4 次模拟写入，83 次请求；升级按钮实点成功，所有活跃控件净距至少 8 px。CityPanel 214/214、AppRoot 目标 1/1（361 条因 name pattern 跳过）、串行提示 4/4，59 道静态门通过。见 tmp/city-art06-a16-20261224-run01/acceptance.json。仅本地 HTTP/WS fixture；真实后端、玩家库、微信原生、真机、CI、push 和费用均未执行。 仅本地提交，待本批收口。

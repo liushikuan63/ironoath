@@ -1,0 +1,2590 @@
+{
+  "task": "#2841 北坡农田铭牌与西坡四处显示锚点，复验 #2829 至 #2840。",
+  "scope": "Chromium Web Mobile, local fixture suite plus a separate loopback Spring dev test batch. Tech writes are intercepted. WeChat release build only.",
+  "checkedUtc": "2026-12-24T13:15:56+00:00",
+  "parent": "8481d50af9bc096fc57872487b544aacacc5f63d",
+  "dirtyAtBuild": [
+    "client/assets/scripts/game/city/CitySceneAnchors.ts",
+    "client/tests/CityPanelViewBuildEntry.test.ts"
+  ],
+  "sourceHashes": {
+    "client/assets/scripts/game/city/CitySceneAnchors.ts": "2cd4606f8789b0f67c81491c704b0cc5fda40990145da126f573217416f158df",
+    "client/assets/scripts/scene/CityPanelView.ts": "18763787c272d1c1ed2b1f2d3f70769c6e3fda140c86aa061db6ee7cfc4ed8c6",
+    "client/assets/scripts/scene/GuideView.ts": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695",
+    "client/assets/scripts/scene/GameBootstrap.ts": "a466c729dbce368ad9cc315b342a0c4af987b9d06ea3f1c879cfe93f521f2b94",
+    "client/assets/scripts/game/ui/GuideLayout.ts": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+    "client/assets/scripts/scene/ArtCatalog.ts": "50409033d9ff3467a11b8114a800075fee447394d5d84856e7c63e9cf0c972fd",
+    "client/assets/scripts/game/city/CityPanel.ts": "2cb1a7ab46bea2fc99b90953723b4fbc64ae203da40a9a5a6b46b4f19beeec82",
+    "client/assets/scripts/game/art/ArtFamilies.ts": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4",
+    "client/tests/CityPanelViewBuildEntry.test.ts": "ff2bb9e01e49ecbde44ca74e0116fa42c95a0efac29eb02a01741159b3394760",
+    "scripts/build-webmobile.sh": "07674f7b2446728a14450620fbbc32b1f5e8d81ba79e4b8a2c89cd540f45639e"
+  },
+  "firstRedSha256": "2feecfbfb0b9f18cd0d237cd972b67de271b932afde417898915f3cf328149d8",
+  "web": {
+    "parent": "8481d50af9bc096fc57872487b544aacacc5f63d",
+    "startUtc": "2026-12-24T12:17:48.697405+00:00",
+    "finishedUtc": "2026-12-24T12:18:20.611685+00:00",
+    "exit": 0,
+    "wrapper": "1a0f18542361b92488c8fffef86865cddd13a672a20e594679f32e2050cf3132",
+    "cocos": "7158e6c12c528b90f698b3304bc90a252898cbfc01943269e23d3d9833cbb21b",
+    "input": "a19320c4ec319ecbca5b14af795ad0c2a1a64d7d592b384f1dbb8b8081c75735",
+    "served": "408398107ed2714122b7ac5730b7d7c8b2473e270def3e86807a0157113b6e92",
+    "main": "57aa598dc04ea84ed7f4a396cfd6f4463ac946c78ca77d7c6a64054aad9b1ccd",
+    "count": 340,
+    "changed": [
+      "assets/main/index.js"
+    ],
+    "creatorVersion": "3.8.7",
+    "rawExit": 36,
+    "missingInvalid": 0,
+    "manifest": "83fb463213fbdbb6120a5b0d757cd392ce8da449573eac41b87dd7386da9bc66"
+  },
+  "node": "v20.13.0",
+  "static": {
+    "focus": {
+      "exit": 0,
+      "tests": [
+        267
+      ],
+      "pass": [
+        49
+      ],
+      "fail": [
+        0
+      ],
+      "skipped": [
+        218
+      ]
+    },
+    "check": {
+      "exit": 0,
+      "tests": [
+        10,
+        1950,
+        6,
+        606
+      ],
+      "pass": [
+        10,
+        1950,
+        6,
+        606
+      ],
+      "fail": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "skipped": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "trialHistory": [
+    {
+      "name": "red-01",
+      "passed": 0,
+      "failed": 3,
+      "filtered": 225,
+      "exit": 1,
+      "failedTests": [
+        "not ok 100 - \\#2841 满城农田牌贴在北坡本楼脚下，保留与马厩的选中边界 360",
+        "not ok 101 - \\#2841 满城农田牌贴在北坡本楼脚下，保留与马厩的选中边界 540",
+        "not ok 102 - \\#2841 满城农田牌贴在北坡本楼脚下，保留与马厩的选中边界 600"
+      ],
+      "log": "farm-2841-red-01/tests.log"
+    },
+    {
+      "name": "trial-01",
+      "passed": 266,
+      "failed": 1,
+      "filtered": 0,
+      "exit": 1,
+      "failedTests": [
+        "not ok 129 - A16 手动镜头收起资源时原板内的铭牌恢复，重开后让出热区"
+      ],
+      "log": "farm-2841-trial-01/tests.log"
+    },
+    {
+      "name": "focused-02",
+      "passed": 20,
+      "failed": 1,
+      "filtered": 246,
+      "exit": 1,
+      "failedTests": [
+        "not ok 226 - \\#2779 moves the lumber-camp label above its roof without changing the building cell"
+      ],
+      "log": "farm-2841-focused-02/tests.log"
+    },
+    {
+      "name": "trial-03",
+      "passed": 264,
+      "failed": 3,
+      "filtered": 0,
+      "exit": 1,
+      "failedTests": [
+        "not ok 73 - A16 北侧铭牌紧邻自家基座并留出楼体 480",
+        "not ok 76 - A16 北侧铭牌紧邻自家基座并留出楼体 483",
+        "not ok 147 - A16 轮换楼型仍避让主路和上下栏 483 33-24-40-01-14-54-32-31-04-00-35-45-41-52"
+      ],
+      "log": "farm-2841-trial-03/tests.log"
+    },
+    {
+      "name": "focused-04",
+      "passed": 49,
+      "failed": 0,
+      "filtered": 218,
+      "exit": 0,
+      "failedTests": [],
+      "log": "farm-2841-focused-04/tests.log"
+    }
+  ],
+  "defaultCity": {
+    "method": "In CSS px, shortest distance from nameplate quad or center to pixel centers of source PNG alpha >=128, projected via snapshot quads, with subsequent buildings subtracted in paint order. Other HUD not subtracted. Road clearance and selected ID checked separately.",
+    "sourcePng": "151b86fb1d603db1be40010fc8352fda24fa4b180916609236caeb7f7998c5a4",
+    "before": [
+      {
+        "phase": "initial",
+        "raw": "D:/tmp/iron-oath-run-20261224/five-2840-runtime-01/full/city-occlusion-initial-snapshot.json",
+        "hash": "a056c2180aa9e092a4024d1ac9b098697a226df94943e08e44760417d701333a",
+        "farm": {
+          "id": "farm",
+          "tile": "Grid-2",
+          "label": [
+            376.841,
+            416.7215,
+            457.591,
+            442.8465
+          ],
+          "own": 52.221,
+          "neighbor": "lumber_camp",
+          "other": 31.909,
+          "ownCenter": 65.629,
+          "centerNeighbor": "lumber_camp",
+          "otherCenter": 73.394
+        }
+      },
+      {
+        "phase": "overview",
+        "raw": "D:/tmp/iron-oath-run-20261224/five-2840-runtime-01/full/city-occlusion-overview-snapshot.json",
+        "hash": "aad81e22397be772c79861e751487e5cf925ca08c896fd820ac65c2758ecf8a1",
+        "farm": {
+          "id": "farm",
+          "tile": "Grid-2",
+          "label": [
+            503.268,
+            428.98199999999997,
+            554.268,
+            445.48199999999997
+          ],
+          "own": 33.482,
+          "neighbor": "lumber_camp",
+          "other": 20.232,
+          "ownCenter": 41.95,
+          "centerNeighbor": "lumber_camp",
+          "otherCenter": 46.473
+        }
+      }
+    ],
+    "after": [
+      {
+        "phase": "initial",
+        "source": "D:/tmp/iron-oath-run-20261224/farm-2841-runtime-01/full/city-occlusion-initial-snapshot.json",
+        "sourceSha": "b2f68665453a41fd81314f2e3ec5a1a3378278ae14fb4522a2719d93f7154ed8",
+        "rows": [
+          {
+            "id": "quarry",
+            "tile": "Grid-1",
+            "label": [
+              342.99249999999995,
+              259.40150000000017,
+              440.3675,
+              285.52650000000006
+            ],
+            "own": 0.902,
+            "neighbor": "farm",
+            "other": 26.973,
+            "ownCenter": 13.965,
+            "centerNeighbor": "farm",
+            "otherCenter": 40.325
+          },
+          {
+            "id": "main_city",
+            "tile": "Grid-21",
+            "label": [
+              647.61,
+              292.4615000000001,
+              761.61,
+              318.5865
+            ],
+            "own": 5.962,
+            "neighbor": "drill_ground",
+            "other": 63.11,
+            "ownCenter": 19.642,
+            "centerNeighbor": "drill_ground",
+            "otherCenter": 120.147
+          },
+          {
+            "id": "drill_ground",
+            "tile": "Grid-12",
+            "label": [
+              510.22100000000006,
+              340.11350000000004,
+              590.971,
+              366.23849999999993
+            ],
+            "own": 0.614,
+            "neighbor": "lumber_camp",
+            "other": 34.262,
+            "ownCenter": 13.676,
+            "centerNeighbor": "lumber_camp",
+            "otherCenter": 55.654
+          },
+          {
+            "id": "archery_range",
+            "tile": "Grid-10",
+            "label": [
+              1095.497,
+              349.9175,
+              1176.2469999999998,
+              376.0425
+            ],
+            "own": 6.418,
+            "neighbor": "academy",
+            "other": 29.971,
+            "ownCenter": 22.63,
+            "centerNeighbor": "academy",
+            "otherCenter": 72.088
+          },
+          {
+            "id": "barracks",
+            "tile": "Grid-6",
+            "label": [
+              142.00100000000006,
+              345.5855,
+              222.75100000000006,
+              371.7105
+            ],
+            "own": 1.086,
+            "neighbor": "stable",
+            "other": 9.781,
+            "ownCenter": 15.84,
+            "centerNeighbor": "stable",
+            "otherCenter": 52.003
+          },
+          {
+            "id": "farm",
+            "tile": "Grid-2",
+            "label": [
+              336.94100000000003,
+              365.42150000000004,
+              417.69100000000003,
+              391.5465
+            ],
+            "own": 0.922,
+            "neighbor": "stable",
+            "other": 14.441,
+            "ownCenter": 18.264,
+            "centerNeighbor": "stable",
+            "otherCenter": 54.852
+          },
+          {
+            "id": "stable",
+            "tile": "Grid-7",
+            "label": [
+              236.39300000000006,
+              390.7295000000001,
+              317.14300000000003,
+              416.8545
+            ],
+            "own": 1.23,
+            "neighbor": "barracks",
+            "other": 51.798,
+            "ownCenter": 15.399,
+            "centerNeighbor": "barracks",
+            "otherCenter": 85.261
+          },
+          {
+            "id": "academy",
+            "tile": "Grid-16",
+            "label": [
+              1210.409,
+              282.81995000000006,
+              1291.1589999999999,
+              308.94494999999995
+            ],
+            "own": 7.555,
+            "neighbor": "archery_range",
+            "other": 34.944,
+            "ownCenter": 29.944,
+            "centerNeighbor": "archery_range",
+            "otherCenter": 76.69
+          },
+          {
+            "id": "lumber_camp",
+            "tile": "Grid-0",
+            "label": [
+              490.7365,
+              464.82950000000005,
+              588.1115,
+              490.95449999999994
+            ],
+            "own": 6.33,
+            "neighbor": "drill_ground",
+            "other": 125.33,
+            "ownCenter": 22.602,
+            "centerNeighbor": "drill_ground",
+            "otherCenter": 138.689
+          },
+          {
+            "id": "iron_mine",
+            "tile": "Grid-4",
+            "label": [
+              980.2525,
+              368.26467416242303,
+              1077.6275,
+              394.3896741624231
+            ],
+            "own": 24.11,
+            "neighbor": "archery_range",
+            "other": 43.641,
+            "ownCenter": 37.253,
+            "centerNeighbor": "siege_workshop",
+            "otherCenter": 65.596
+          },
+          {
+            "id": "embassy",
+            "tile": "Grid-17",
+            "label": [
+              1076.345,
+              509.2894999999999,
+              1157.095,
+              535.4145
+            ],
+            "own": 6.789,
+            "neighbor": "siege_workshop",
+            "other": 32.561,
+            "ownCenter": 20.111,
+            "centerNeighbor": "siege_workshop",
+            "otherCenter": 74.899
+          },
+          {
+            "id": "siege_workshop",
+            "tile": "Grid-11",
+            "label": [
+              936.5999999999999,
+              520.9175,
+              1050.6,
+              547.0425
+            ],
+            "own": 6.418,
+            "neighbor": "embassy",
+            "other": 40.877,
+            "ownCenter": 19.48,
+            "centerNeighbor": "iron_mine",
+            "otherCenter": 78.054
+          },
+          {
+            "id": "hospital",
+            "tile": "Grid-13",
+            "label": [
+              136.52900000000002,
+              548.2774999999999,
+              217.27900000000002,
+              574.4024999999999
+            ],
+            "own": 6.777,
+            "neighbor": "stable",
+            "other": 170.449,
+            "ownCenter": 21.802,
+            "centerNeighbor": "stable",
+            "otherCenter": 194.858
+          },
+          {
+            "id": "warehouse",
+            "tile": "Grid-5",
+            "label": [
+              953.2250000000001,
+              698.7575,
+              1033.975,
+              724.8824999999999
+            ],
+            "own": 6.257,
+            "neighbor": "siege_workshop",
+            "other": 184.257,
+            "ownCenter": 19.32,
+            "centerNeighbor": "siege_workshop",
+            "otherCenter": 197.32
+          },
+          {
+            "id": "wall",
+            "tile": "Grid-18",
+            "label": [
+              412.49899999999997,
+              624.8245,
+              493.249,
+              650.9495
+            ],
+            "own": 10.319,
+            "neighbor": "lumber_camp",
+            "other": 171.832,
+            "ownCenter": 52.738,
+            "centerNeighbor": "lumber_camp",
+            "otherCenter": 191.407
+          }
+        ]
+      },
+      {
+        "phase": "overview",
+        "source": "D:/tmp/iron-oath-run-20261224/farm-2841-runtime-01/full/city-occlusion-overview-snapshot.json",
+        "sourceSha": "20ec78caae802d4c7bf756b2b4cfb0241e748b44c50753b9ff16d3f8c011e33e",
+        "rows": [
+          {
+            "id": "quarry",
+            "tile": "Grid-1",
+            "label": [
+              481.89,
+              329.62199999999996,
+              543.39,
+              346.12199999999996
+            ],
+            "own": 1.122,
+            "neighbor": "farm",
+            "other": 17.378,
+            "ownCenter": 9.373,
+            "centerNeighbor": "farm",
+            "otherCenter": 25.787
+          },
+          {
+            "id": "main_city",
+            "tile": "Grid-21",
+            "label": [
+              674.28,
+              350.50199999999995,
+              746.28,
+              367.00200000000007
+            ],
+            "own": 4.002,
+            "neighbor": "drill_ground",
+            "other": 39.78,
+            "ownCenter": 12.668,
+            "centerNeighbor": "drill_ground",
+            "otherCenter": 75.8
+          },
+          {
+            "id": "drill_ground",
+            "tile": "Grid-12",
+            "label": [
+              587.508,
+              380.59800000000007,
+              638.508,
+              397.09800000000007
+            ],
+            "own": 1.098,
+            "neighbor": "lumber_camp",
+            "other": 22.402,
+            "ownCenter": 9.361,
+            "centerNeighbor": "lumber_camp",
+            "otherCenter": 35.087
+          },
+          {
+            "id": "archery_range",
+            "tile": "Grid-10",
+            "label": [
+              957.1560000000001,
+              386.78999999999996,
+              1008.156,
+              403.29
+            ],
+            "own": 4.29,
+            "neighbor": "academy",
+            "other": 19.638,
+            "ownCenter": 14.747,
+            "centerNeighbor": "embassy",
+            "otherCenter": 45.43
+          },
+          {
+            "id": "barracks",
+            "tile": "Grid-6",
+            "label": [
+              354.948,
+              384.054,
+              405.94800000000004,
+              400.55400000000003
+            ],
+            "own": 0.554,
+            "neighbor": "stable",
+            "other": 6.552,
+            "ownCenter": 10.151,
+            "centerNeighbor": "stable",
+            "otherCenter": 33.083
+          },
+          {
+            "id": "farm",
+            "tile": "Grid-2",
+            "label": [
+              478.0679999999999,
+              396.582,
+              529.068,
+              413.08199999999994
+            ],
+            "own": 1.082,
+            "neighbor": "stable",
+            "other": 9.568,
+            "ownCenter": 11.496,
+            "centerNeighbor": "stable",
+            "otherCenter": 35.093
+          },
+          {
+            "id": "stable",
+            "tile": "Grid-7",
+            "label": [
+              414.5640000000001,
+              412.566,
+              465.564,
+              429.066
+            ],
+            "own": 1.066,
+            "neighbor": "barracks",
+            "other": 33.193,
+            "ownCenter": 9.929,
+            "centerNeighbor": "barracks",
+            "otherCenter": 54.376
+          },
+          {
+            "id": "academy",
+            "tile": "Grid-16",
+            "label": [
+              1029.732,
+              344.4126,
+              1080.7319999999997,
+              360.9126
+            ],
+            "own": 4.587,
+            "neighbor": "archery_range",
+            "other": 22.24,
+            "ownCenter": 19.193,
+            "centerNeighbor": "archery_range",
+            "otherCenter": 48.543
+          },
+          {
+            "id": "lumber_camp",
+            "tile": "Grid-0",
+            "label": [
+              575.202,
+              459.366,
+              636.702,
+              475.86599999999993
+            ],
+            "own": 3.866,
+            "neighbor": "farm",
+            "other": 79.491,
+            "ownCenter": 14.344,
+            "centerNeighbor": "drill_ground",
+            "otherCenter": 88.13
+          },
+          {
+            "id": "iron_mine",
+            "tile": "Grid-4",
+            "label": [
+              884.3699999999999,
+              398.37768894468826,
+              945.8699999999999,
+              414.8776889446882
+            ],
+            "own": 14.622,
+            "neighbor": "archery_range",
+            "other": 27.494,
+            "ownCenter": 22.93,
+            "centerNeighbor": "siege_workshop",
+            "otherCenter": 41.133
+          },
+          {
+            "id": "embassy",
+            "tile": "Grid-17",
+            "label": [
+              945.06,
+              487.44599999999997,
+              996.06,
+              503.94599999999997
+            ],
+            "own": 3.946,
+            "neighbor": "siege_workshop",
+            "other": 20.935,
+            "ownCenter": 13.239,
+            "centerNeighbor": "siege_workshop",
+            "otherCenter": 47.647
+          },
+          {
+            "id": "siege_workshop",
+            "tile": "Grid-11",
+            "label": [
+              856.8000000000001,
+              494.79,
+              928.8000000000001,
+              511.29
+            ],
+            "own": 4.29,
+            "neighbor": "embassy",
+            "other": 25.655,
+            "ownCenter": 12.544,
+            "centerNeighbor": "iron_mine",
+            "otherCenter": 49.701
+          },
+          {
+            "id": "hospital",
+            "tile": "Grid-13",
+            "label": [
+              351.4920000000001,
+              512.0699999999999,
+              402.49199999999996,
+              528.5699999999999
+            ],
+            "own": 4.57,
+            "neighbor": "stable",
+            "other": 107.75,
+            "ownCenter": 13.9,
+            "centerNeighbor": "stable",
+            "otherCenter": 123.347
+          },
+          {
+            "id": "warehouse",
+            "tile": "Grid-5",
+            "label": [
+              867.3,
+              607.11,
+              918.3,
+              623.61
+            ],
+            "own": 4.61,
+            "neighbor": "siege_workshop",
+            "other": 116.61,
+            "ownCenter": 12.863,
+            "centerNeighbor": "siege_workshop",
+            "otherCenter": 124.86
+          },
+          {
+            "id": "wall",
+            "tile": "Grid-18",
+            "label": [
+              525.7888421052631,
+              560.4154736842105,
+              576.7888421052631,
+              576.9154736842105
+            ],
+            "own": 6.485,
+            "neighbor": "lumber_camp",
+            "other": 109.017,
+            "ownCenter": 33.275,
+            "centerNeighbor": "lumber_camp",
+            "otherCenter": 120.998
+          }
+        ]
+      },
+      {
+        "phase": "restored",
+        "source": "D:/tmp/iron-oath-run-20261224/farm-2841-runtime-01/full/city-occlusion-restored-snapshot.json",
+        "sourceSha": "3766367fc86e84e8d7cf4b5caa47f5533acf17d189ee26b999f6227229e51795",
+        "rows": [
+          {
+            "id": "quarry",
+            "tile": "Grid-1",
+            "label": [
+              481.89,
+              329.62199999999996,
+              543.39,
+              346.12199999999996
+            ],
+            "own": 1.122,
+            "neighbor": "farm",
+            "other": 17.378,
+            "ownCenter": 9.373,
+            "centerNeighbor": "farm",
+            "otherCenter": 25.787
+          },
+          {
+            "id": "main_city",
+            "tile": "Grid-21",
+            "label": [
+              674.28,
+              350.50199999999995,
+              746.28,
+              367.00200000000007
+            ],
+            "own": 4.002,
+            "neighbor": "drill_ground",
+            "other": 39.78,
+            "ownCenter": 12.668,
+            "centerNeighbor": "drill_ground",
+            "otherCenter": 75.8
+          },
+          {
+            "id": "drill_ground",
+            "tile": "Grid-12",
+            "label": [
+              587.508,
+              380.59800000000007,
+              638.508,
+              397.09800000000007
+            ],
+            "own": 1.098,
+            "neighbor": "lumber_camp",
+            "other": 22.402,
+            "ownCenter": 9.361,
+            "centerNeighbor": "lumber_camp",
+            "otherCenter": 35.087
+          },
+          {
+            "id": "archery_range",
+            "tile": "Grid-10",
+            "label": [
+              957.1560000000001,
+              386.78999999999996,
+              1008.156,
+              403.29
+            ],
+            "own": 4.29,
+            "neighbor": "academy",
+            "other": 19.638,
+            "ownCenter": 14.747,
+            "centerNeighbor": "embassy",
+            "otherCenter": 45.43
+          },
+          {
+            "id": "barracks",
+            "tile": "Grid-6",
+            "label": [
+              354.948,
+              384.054,
+              405.94800000000004,
+              400.55400000000003
+            ],
+            "own": 0.554,
+            "neighbor": "stable",
+            "other": 6.552,
+            "ownCenter": 10.151,
+            "centerNeighbor": "stable",
+            "otherCenter": 33.083
+          },
+          {
+            "id": "farm",
+            "tile": "Grid-2",
+            "label": [
+              478.0679999999999,
+              396.582,
+              529.068,
+              413.08199999999994
+            ],
+            "own": 1.082,
+            "neighbor": "stable",
+            "other": 9.568,
+            "ownCenter": 11.496,
+            "centerNeighbor": "stable",
+            "otherCenter": 35.093
+          },
+          {
+            "id": "stable",
+            "tile": "Grid-7",
+            "label": [
+              414.5640000000001,
+              412.566,
+              465.564,
+              429.066
+            ],
+            "own": 1.066,
+            "neighbor": "barracks",
+            "other": 33.193,
+            "ownCenter": 9.929,
+            "centerNeighbor": "barracks",
+            "otherCenter": 54.376
+          },
+          {
+            "id": "academy",
+            "tile": "Grid-16",
+            "label": [
+              1029.732,
+              344.4126,
+              1080.7319999999997,
+              360.9126
+            ],
+            "own": 4.587,
+            "neighbor": "archery_range",
+            "other": 22.24,
+            "ownCenter": 19.193,
+            "centerNeighbor": "archery_range",
+            "otherCenter": 48.543
+          },
+          {
+            "id": "lumber_camp",
+            "tile": "Grid-0",
+            "label": [
+              575.202,
+              459.366,
+              636.702,
+              475.86599999999993
+            ],
+            "own": 3.866,
+            "neighbor": "farm",
+            "other": 79.491,
+            "ownCenter": 14.344,
+            "centerNeighbor": "drill_ground",
+            "otherCenter": 88.13
+          },
+          {
+            "id": "iron_mine",
+            "tile": "Grid-4",
+            "label": [
+              884.3699999999999,
+              398.37768894468826,
+              945.8699999999999,
+              414.8776889446882
+            ],
+            "own": 14.622,
+            "neighbor": "archery_range",
+            "other": 27.494,
+            "ownCenter": 22.93,
+            "centerNeighbor": "siege_workshop",
+            "otherCenter": 41.133
+          },
+          {
+            "id": "embassy",
+            "tile": "Grid-17",
+            "label": [
+              945.06,
+              487.44599999999997,
+              996.06,
+              503.94599999999997
+            ],
+            "own": 3.946,
+            "neighbor": "siege_workshop",
+            "other": 20.935,
+            "ownCenter": 13.239,
+            "centerNeighbor": "siege_workshop",
+            "otherCenter": 47.647
+          },
+          {
+            "id": "siege_workshop",
+            "tile": "Grid-11",
+            "label": [
+              856.8000000000001,
+              494.79,
+              928.8000000000001,
+              511.29
+            ],
+            "own": 4.29,
+            "neighbor": "embassy",
+            "other": 25.655,
+            "ownCenter": 12.544,
+            "centerNeighbor": "iron_mine",
+            "otherCenter": 49.701
+          },
+          {
+            "id": "hospital",
+            "tile": "Grid-13",
+            "label": [
+              351.4920000000001,
+              512.0699999999999,
+              402.49199999999996,
+              528.5699999999999
+            ],
+            "own": 4.57,
+            "neighbor": "stable",
+            "other": 107.75,
+            "ownCenter": 13.9,
+            "centerNeighbor": "stable",
+            "otherCenter": 123.347
+          },
+          {
+            "id": "warehouse",
+            "tile": "Grid-5",
+            "label": [
+              867.3,
+              607.11,
+              918.3,
+              623.61
+            ],
+            "own": 4.61,
+            "neighbor": "siege_workshop",
+            "other": 116.61,
+            "ownCenter": 12.863,
+            "centerNeighbor": "siege_workshop",
+            "otherCenter": 124.86
+          },
+          {
+            "id": "wall",
+            "tile": "Grid-18",
+            "label": [
+              525.7888421052631,
+              560.4154736842105,
+              576.7888421052631,
+              576.9154736842105
+            ],
+            "own": 6.485,
+            "neighbor": "lumber_camp",
+            "other": 109.017,
+            "ownCenter": 33.275,
+            "centerNeighbor": "lumber_camp",
+            "otherCenter": 120.998
+          }
+        ]
+      }
+    ],
+    "sameDevPlayer": true,
+    "heights": [
+      900,
+      360,
+      540,
+      600
+    ],
+    "selections": 32,
+    "cityWrites": 0,
+    "guide": "Guide and gift hidden by zoom fixture helper. Offline report uses normal dismissal when present.",
+    "firstHarnessFailure": "liveclick-01 used a missing UITransform reference. liveclick-02 resolved cc.UITransform by component name and verified all 32 transitions."
+  },
+  "zoom090": {
+    "archivedLayouts": [
+      "north",
+      "partial"
+    ],
+    "notes": "The expanded resource panel overlaps part of the crop field on both Web builds at manual zoom 0.9 in 960x360. With resources expanded, click the plaque. With resources folded, select main city before clicking farm base.",
+    "events": [
+      {
+        "version": "old",
+        "layout": "north",
+        "sourceReport": "cc2a715a0c5a1a9515a1e58ac2008c8e4c57292e56f71b2814926db0c620ae89",
+        "matchMaxDelta": 1,
+        "matchedPng": "f19acf188370e3bd883eb32817f0f9ea2f31081f432b20a2a17759faca560600",
+        "expanded": {
+          "sprite": [
+            113.54834745714189,
+            37.93064340490906,
+            182.8996525428582,
+            107.28194849062538
+          ],
+          "plate": [
+            119.34900000000003,
+            130.875,
+            177.09900000000005,
+            147.375
+          ],
+          "png": "f93715bfac06b169aa03a6ce2c293696938245b3f7d73463c3ecf7b0529e5952"
+        },
+        "folded": {
+          "plate": [
+            119.34900000000003,
+            99.65400000000005,
+            177.09900000000005,
+            116.15400000000002
+          ],
+          "png": "c6ff4c94f8a3724032ff7e498d2139b9dd7c7f1fdf962165fb4e8b57389f7653"
+        },
+        "actions": [
+          {
+            "type": "farm-expanded-plate",
+            "x": 148.22400000000005,
+            "y": 139.125,
+            "selectedId": "bld_d347bd68_farm",
+            "expectedId": "bld_d347bd68_farm",
+            "expanded": true
+          },
+          {
+            "type": "farm-collapsed-base",
+            "x": 148.22400000000005,
+            "y": 95.90400000000005,
+            "selectedId": "bld_d347bd68_farm",
+            "expectedId": "bld_d347bd68_farm",
+            "expanded": false
+          }
+        ]
+      },
+      {
+        "version": "old",
+        "layout": "partial",
+        "sourceReport": "8a6aada1d1fe41cc7eb80930a1fa475d1c8e58b3d3daf9b4c75174ed00b01ff4",
+        "matchMaxDelta": 1,
+        "matchedPng": "8eb0b2761184b3b483ecd1836eff1997ae9ed5d6f842ba6ec7e06d28aa14a14b",
+        "expanded": {
+          "sprite": [
+            113.54834745714189,
+            37.93064340490906,
+            182.8996525428582,
+            107.28194849062538
+          ],
+          "plate": [
+            119.34900000000003,
+            130.875,
+            177.09900000000005,
+            147.375
+          ],
+          "png": "706ee8d17ea51dd385612ac678665b7e4a819cc1cd9300f35cb45bd947d0ebbe"
+        },
+        "folded": {
+          "plate": [
+            119.34900000000003,
+            99.65400000000005,
+            177.09900000000005,
+            116.15400000000002
+          ],
+          "png": "4673be98e2a6cbced8973a3cf009fb4c1ca8bd9ffbb97eff487f4d5ca892eefa"
+        },
+        "actions": [
+          {
+            "type": "farm-expanded-plate",
+            "x": 148.22400000000005,
+            "y": 139.125,
+            "selectedId": "bld_d347bd68_farm",
+            "expectedId": "bld_d347bd68_farm",
+            "expanded": true
+          },
+          {
+            "type": "farm-collapsed-base",
+            "x": 148.22400000000005,
+            "y": 95.90400000000005,
+            "selectedId": "bld_d347bd68_farm",
+            "expectedId": "bld_d347bd68_farm",
+            "expanded": false
+          }
+        ]
+      },
+      {
+        "version": "new",
+        "layout": "north",
+        "sourceReport": "93a8f74cd528df33dfd42f36231507fa9c0af97c231d33183d5241bdf281df9c",
+        "matchMaxDelta": 1,
+        "matchedPng": "9c76fe1ca99263633601abae1b6a341cecdc8b7a45326070f501bfe872501096",
+        "expanded": {
+          "sprite": [
+            110.35073280000002,
+            45.58513140000008,
+            170.54526720000007,
+            105.77966580000006
+          ],
+          "plate": [
+            111.57300000000004,
+            130.875,
+            169.32300000000004,
+            147.375
+          ],
+          "png": "8a9d7580802763e478864ac0c22b9e4d744fb9d7d3954d7ce037c5dc20c780c0"
+        },
+        "folded": {
+          "plate": [
+            111.57300000000004,
+            99.65400000000005,
+            169.32300000000004,
+            116.15400000000002
+          ],
+          "png": "ec2e9fb60a96d87d9b79c4b34386b7d16ac7064d03994cbdb0e1ccb4db00bcd7"
+        },
+        "actions": [
+          {
+            "type": "farm-expanded-plate",
+            "x": 140.44800000000004,
+            "y": 139.125,
+            "selectedId": "bld_d347bd68_farm",
+            "expectedId": "bld_d347bd68_farm",
+            "expanded": true
+          },
+          {
+            "type": "farm-collapsed-base",
+            "x": 140.44800000000004,
+            "y": 95.90400000000005,
+            "selectedId": "bld_d347bd68_farm",
+            "expectedId": "bld_d347bd68_farm",
+            "expanded": false
+          }
+        ]
+      },
+      {
+        "version": "new",
+        "layout": "partial",
+        "sourceReport": "f61eda0e5d47141d5104936b207784b51a2b9e9ff3dd60c69a77ba855a6f823d",
+        "matchMaxDelta": 0,
+        "matchedPng": "32f347a9e73724a2ad48eaf37f8dc4c60e01aa7e370a99bc26b860e768dda706",
+        "expanded": {
+          "sprite": [
+            110.35073280000002,
+            45.58513140000008,
+            170.54526720000007,
+            105.77966580000006
+          ],
+          "plate": [
+            111.57300000000004,
+            130.875,
+            169.32300000000004,
+            147.375
+          ],
+          "png": "32f347a9e73724a2ad48eaf37f8dc4c60e01aa7e370a99bc26b860e768dda706"
+        },
+        "folded": {
+          "plate": [
+            111.57300000000004,
+            99.65400000000005,
+            169.32300000000004,
+            116.15400000000002
+          ],
+          "png": "2657fb7ebeab75f644b5a165ae4019b00d6b89a362f90836a9005b3cec3e7faa"
+        },
+        "actions": [
+          {
+            "type": "farm-expanded-plate",
+            "x": 140.44800000000004,
+            "y": 139.125,
+            "selectedId": "bld_d347bd68_farm",
+            "expectedId": "bld_d347bd68_farm",
+            "expanded": true
+          },
+          {
+            "type": "farm-collapsed-base",
+            "x": 140.44800000000004,
+            "y": 95.90400000000005,
+            "selectedId": "bld_d347bd68_farm",
+            "expectedId": "bld_d347bd68_farm",
+            "expanded": false
+          }
+        ]
+      }
+    ]
+  },
+  "guided": [
+    {
+      "height": 360,
+      "zoom": 0.6,
+      "resources": {
+        "ResourcePlate": [
+          12,
+          34,
+          342,
+          29
+        ],
+        "ResourcePlateRight": [
+          12,
+          65,
+          342,
+          29
+        ]
+      },
+      "barracksBelowResourcesPx": 6.9118,
+      "buildings": [
+        {
+          "type": "main_city",
+          "grid": [
+            3,
+            3
+          ],
+          "icon": [
+            452.64,
+            25.2049,
+            77.76,
+            77.76
+          ],
+          "plate": [
+            449.52,
+            101.668,
+            48,
+            11
+          ],
+          "placement": "keep",
+          "gapPx": null,
+          "clicked": {
+            "base": [
+              491,
+              99
+            ],
+            "plate": [
+              473,
+              107
+            ]
+          }
+        },
+        {
+          "type": "barracks",
+          "grid": [
+            1,
+            5
+          ],
+          "icon": [
+            221.353,
+            100.9118,
+            47.2781,
+            47.2781
+          ],
+          "plate": [
+            225.742,
+            142.564,
+            38.5,
+            11
+          ],
+          "placement": "foot",
+          "gapPx": 2.5,
+          "clicked": {
+            "base": [
+              244,
+              140
+            ],
+            "plate": [
+              244,
+              148
+            ]
+          }
+        },
+        {
+          "type": "farm",
+          "grid": [
+            1,
+            1
+          ],
+          "icon": [
+            271.4002,
+            106.2032,
+            43.9516,
+            43.9516
+          ],
+          "plate": [
+            274.126,
+            143.044,
+            38.5,
+            11
+          ],
+          "placement": "foot",
+          "gapPx": 0.1,
+          "clicked": {
+            "base": [
+              293,
+              142
+            ],
+            "plate": [
+              293,
+              148
+            ]
+          }
+        },
+        {
+          "type": "warehouse",
+          "grid": [
+            5,
+            1
+          ],
+          "icon": [
+            571.1462,
+            155.1451,
+            48.1075,
+            48.1075
+          ],
+          "plate": [
+            575.95,
+            197.86,
+            38.5,
+            11
+          ],
+          "placement": "foot",
+          "gapPx": 2.5,
+          "clicked": {
+            "base": [
+              595,
+              195
+            ],
+            "plate": [
+              595,
+              203
+            ]
+          }
+        },
+        {
+          "type": "iron_mine",
+          "grid": [
+            5,
+            5
+          ],
+          "icon": [
+            618.48,
+            236.9906,
+            45.6,
+            45.6
+          ],
+          "plate": [
+            617.53,
+            278.5,
+            47.5,
+            11
+          ],
+          "placement": "foot",
+          "gapPx": 2.5,
+          "clicked": {
+            "base": [
+              641,
+              276
+            ],
+            "plate": [
+              641,
+              284
+            ]
+          }
+        }
+      ],
+      "clicks": 10
+    },
+    {
+      "height": 540,
+      "zoom": 0.95,
+      "resources": {
+        "ResourcePlate": [
+          14,
+          34,
+          342,
+          29
+        ],
+        "ResourcePlateRight": [
+          14,
+          65,
+          342,
+          29
+        ]
+      },
+      "barracksBelowResourcesPx": 56.7771,
+      "buildings": [
+        {
+          "type": "main_city",
+          "grid": [
+            3,
+            3
+          ],
+          "icon": [
+            439.3568,
+            36,
+            117.7663,
+            117.7663
+          ],
+          "plate": [
+            431.74,
+            151.9743,
+            76,
+            17.4167
+          ],
+          "placement": "keep",
+          "gapPx": null,
+          "clicked": {
+            "base": [
+              498,
+              148
+            ],
+            "plate": [
+              469,
+              160
+            ]
+          }
+        },
+        {
+          "type": "barracks",
+          "grid": [
+            1,
+            5
+          ],
+          "icon": [
+            70.4755,
+            150.7771,
+            74.857,
+            74.857
+          ],
+          "plate": [
+            80.9873,
+            216.7263,
+            53.8333,
+            17.4167
+          ],
+          "placement": "foot",
+          "gapPx": 3.9583,
+          "clicked": {
+            "base": [
+              107,
+              212
+            ],
+            "plate": [
+              107,
+              225
+            ]
+          }
+        },
+        {
+          "type": "farm",
+          "grid": [
+            1,
+            1
+          ],
+          "icon": [
+            149.717,
+            159.1551,
+            69.59,
+            69.59
+          ],
+          "plate": [
+            157.5953,
+            217.4863,
+            53.8333,
+            17.4167
+          ],
+          "placement": "foot",
+          "gapPx": 0.1583,
+          "clicked": {
+            "base": [
+              184,
+              217
+            ],
+            "plate": [
+              184,
+              226
+            ]
+          }
+        },
+        {
+          "type": "warehouse",
+          "grid": [
+            5,
+            1
+          ],
+          "icon": [
+            624.3149,
+            236.6464,
+            76.1702,
+            76.1702
+          ],
+          "plate": [
+            559.4833,
+            289.0783,
+            53.8333,
+            17.4167
+          ],
+          "placement": "side",
+          "gapPx": 10.9983,
+          "clicked": {
+            "base": [
+              662,
+              300
+            ],
+            "plate": [
+              586,
+              297
+            ]
+          }
+        },
+        {
+          "type": "iron_mine",
+          "grid": [
+            5,
+            5
+          ],
+          "icon": [
+            699.26,
+            366.2352,
+            72.2,
+            72.2
+          ],
+          "plate": [
+            702.9017,
+            431.9583,
+            64.9167,
+            17.4167
+          ],
+          "placement": "foot",
+          "gapPx": 3.9583,
+          "clicked": {
+            "base": [
+              735,
+              428
+            ],
+            "plate": [
+              735,
+              440
+            ]
+          }
+        }
+      ],
+      "clicks": 10
+    },
+    {
+      "height": 600,
+      "zoom": 0.95,
+      "resources": {
+        "ResourcePlate": [
+          14,
+          34,
+          342,
+          64
+        ]
+      },
+      "barracksBelowResourcesPx": 95.7771,
+      "buildings": [
+        {
+          "type": "main_city",
+          "grid": [
+            3,
+            3
+          ],
+          "icon": [
+            416.7531,
+            36,
+            162.9737,
+            162.9737
+          ],
+          "plate": [
+            431.74,
+            194.9743,
+            76,
+            17.4167
+          ],
+          "placement": "keep",
+          "gapPx": null,
+          "clicked": {
+            "base": [
+              498,
+              191
+            ],
+            "plate": [
+              469,
+              203
+            ]
+          }
+        },
+        {
+          "type": "barracks",
+          "grid": [
+            1,
+            5
+          ],
+          "icon": [
+            70.4755,
+            193.7771,
+            74.857,
+            74.857
+          ],
+          "plate": [
+            80.9873,
+            259.7263,
+            53.8333,
+            17.4167
+          ],
+          "placement": "foot",
+          "gapPx": 3.9583,
+          "clicked": {
+            "base": [
+              107,
+              255
+            ],
+            "plate": [
+              107,
+              268
+            ]
+          }
+        },
+        {
+          "type": "farm",
+          "grid": [
+            1,
+            1
+          ],
+          "icon": [
+            149.717,
+            202.1551,
+            69.59,
+            69.59
+          ],
+          "plate": [
+            157.5953,
+            260.4863,
+            53.8333,
+            17.4167
+          ],
+          "placement": "foot",
+          "gapPx": 0.1583,
+          "clicked": {
+            "base": [
+              184,
+              260
+            ],
+            "plate": [
+              184,
+              269
+            ]
+          }
+        },
+        {
+          "type": "warehouse",
+          "grid": [
+            5,
+            1
+          ],
+          "icon": [
+            624.3149,
+            279.6464,
+            76.1702,
+            76.1702
+          ],
+          "plate": [
+            559.4833,
+            332.0783,
+            53.8333,
+            17.4167
+          ],
+          "placement": "side",
+          "gapPx": 10.9983,
+          "clicked": {
+            "base": [
+              662,
+              343
+            ],
+            "plate": [
+              586,
+              340
+            ]
+          }
+        },
+        {
+          "type": "iron_mine",
+          "grid": [
+            5,
+            5
+          ],
+          "icon": [
+            699.26,
+            409.2352,
+            72.2,
+            72.2
+          ],
+          "plate": [
+            702.9017,
+            474.9583,
+            64.9167,
+            17.4167
+          ],
+          "placement": "foot",
+          "gapPx": 3.9583,
+          "clicked": {
+            "base": [
+              735,
+              471
+            ],
+            "plate": [
+              735,
+              483
+            ]
+          }
+        }
+      ],
+      "clicks": 10
+    }
+  ],
+  "layout": {
+    "views": 15,
+    "heights": [
+      360,
+      540,
+      600
+    ],
+    "saves": [
+      "starter",
+      "partial",
+      "north",
+      "mixed",
+      "south"
+    ],
+    "coveredSlotsPerHeight": 36,
+    "instances": 162,
+    "centerHits": 162,
+    "plateHits": 162,
+    "regularClicks": 645,
+    "positive": 450,
+    "negative": 195,
+    "edgeClicks": 18,
+    "edgeSelections": 9,
+    "edgeMisses": 9,
+    "observedParts": {
+      "face": 66,
+      "air": 66,
+      "body": 9,
+      "turret": 9,
+      "battlement": 9,
+      "sky": 9,
+      "mirror-face": 9,
+      "mirror-air": 9,
+      "plot": 15,
+      "decoration": 60,
+      "base": 162,
+      "plate": 162,
+      "west-face": 12,
+      "west-air": 12,
+      "east-face": 12,
+      "east-air": 12,
+      "old-site": 12
+    },
+    "roadSegments": 51,
+    "minimumClearanceSourcePixels": {
+      "caption": 1.00223,
+      "building": 1.20842,
+      "wall": 3.73114,
+      "jamb": 5.05258,
+      "roof": 8.1125,
+      "foundation": 1.26004,
+      "tower": 4.83567
+    },
+    "verifiedScreenshots": 114,
+    "light": 18,
+    "gate": 6,
+    "stairs": 6,
+    "reviewCounts": {
+      "views": 15,
+      "identified": 72,
+      "labels": 84,
+      "edges": 18,
+      "images": [
+        "north-360.png",
+        "north-540.png",
+        "edge-540.png",
+        "north-600.png",
+        "building-0.png",
+        "building-1.png",
+        "building-2.png",
+        "building-3.png",
+        "building-4.png"
+      ],
+      "errors": [],
+      "chromium": "153.0.8010.12"
+    },
+    "viewerScreenshotComparison": [
+      {
+        "frame": "north-360.png",
+        "changedPixels": 24,
+        "maxChannelDelta": 1,
+        "bounds": [
+          957,
+          37,
+          960,
+          220
+        ],
+        "source": "0403ca2ddf625df6862da6a03501df2397b1345938011e2ea661bec38675f3d8",
+        "published": "a35dfef33a719453f9466daa1c968e317697693a1b2bc425781590691372ea13"
+      },
+      {
+        "frame": "north-540.png",
+        "changedPixels": 0,
+        "maxChannelDelta": 0,
+        "bounds": [],
+        "source": "a33b4e6d2b651a817ca0350866e504b4bacc94cde70a1f0f63099cb73129beac",
+        "published": "a33b4e6d2b651a817ca0350866e504b4bacc94cde70a1f0f63099cb73129beac"
+      },
+      {
+        "frame": "edge-540.png",
+        "changedPixels": 0,
+        "maxChannelDelta": 0,
+        "bounds": [],
+        "source": "115ad1a33291e8374b2d956480334ee6836b3efc30756ff47c3fa46cfdca43d5",
+        "published": "115ad1a33291e8374b2d956480334ee6836b3efc30756ff47c3fa46cfdca43d5"
+      },
+      {
+        "frame": "north-600.png",
+        "changedPixels": 0,
+        "maxChannelDelta": 0,
+        "bounds": [],
+        "source": "0abeee653baebdd61f333381903e683a635a2cbeba55d67e264b6bc0c4b56b04",
+        "published": "0abeee653baebdd61f333381903e683a635a2cbeba55d67e264b6bc0c4b56b04"
+      },
+      {
+        "frame": "building-0.png",
+        "changedPixels": 0,
+        "maxChannelDelta": 0,
+        "bounds": [],
+        "source": "51764515aaa434c7857af6f99948757c066984b41a00401a0d64609c949b5b86",
+        "published": "51764515aaa434c7857af6f99948757c066984b41a00401a0d64609c949b5b86"
+      },
+      {
+        "frame": "building-1.png",
+        "changedPixels": 0,
+        "maxChannelDelta": 0,
+        "bounds": [],
+        "source": "9015f32964b64ef0345b845d74b9d59f95b5a66d2ed7603a515398772cb5554a",
+        "published": "9015f32964b64ef0345b845d74b9d59f95b5a66d2ed7603a515398772cb5554a"
+      },
+      {
+        "frame": "building-2.png",
+        "changedPixels": 0,
+        "maxChannelDelta": 0,
+        "bounds": [],
+        "source": "48aaa0bae2d16b508472c6456d7cad65d12b3e0449ea2d7cc3f6018573c132a5",
+        "published": "48aaa0bae2d16b508472c6456d7cad65d12b3e0449ea2d7cc3f6018573c132a5"
+      },
+      {
+        "frame": "building-3.png",
+        "changedPixels": 0,
+        "maxChannelDelta": 0,
+        "bounds": [],
+        "source": "6875864d099289ded29fdfdf0bee51e33f468e488118805e5b55cc3360b546d8",
+        "published": "6875864d099289ded29fdfdf0bee51e33f468e488118805e5b55cc3360b546d8"
+      },
+      {
+        "frame": "building-4.png",
+        "changedPixels": 0,
+        "maxChannelDelta": 0,
+        "bounds": [],
+        "source": "55b0292cc8d093cd9b9ee1fa0ec959c262eb6b9fdc5311e7d2f664526885fa9e",
+        "published": "55b0292cc8d093cd9b9ee1fa0ec959c262eb6b9fdc5311e7d2f664526885fa9e"
+      }
+    ]
+  },
+  "terrain": {
+    "frames": 82,
+    "water": 4,
+    "road": 8,
+    "negativeControls": 12,
+    "changes": [
+      {
+        "gate": 0,
+        "road": 0,
+        "keep": 0,
+        "shore": 0
+      },
+      {
+        "gate": 0,
+        "road": 0,
+        "keep": 0,
+        "shore": 0
+      },
+      {
+        "gate": 0,
+        "road": 0,
+        "keep": 0,
+        "shore": 0
+      },
+      {
+        "gate": 0,
+        "road": 0,
+        "keep": 0,
+        "shore": 0
+      }
+    ],
+    "identicalTo2840": 6,
+    "maxChannelDeltaVs2840": 205,
+    "maxChannelDeltaOutsideFarmAndLabelWithOnePixelEdge": 1,
+    "changedBeyondTwoLevelsInsideFarmAndLabel": 68,
+    "maxPixelsVs2840": 5005
+  },
+  "browserSuites": [
+    {
+      "probe": "hints",
+      "height": 360,
+      "states": 7,
+      "simulatedWrites": 4,
+      "api": 83,
+      "png": 13,
+      "errors": 0
+    },
+    {
+      "probe": "hints",
+      "height": 540,
+      "states": 7,
+      "simulatedWrites": 4,
+      "api": 83,
+      "png": 13,
+      "errors": 0
+    },
+    {
+      "probe": "hints",
+      "height": 600,
+      "states": 7,
+      "simulatedWrites": 4,
+      "api": 83,
+      "png": 13,
+      "errors": 0
+    },
+    {
+      "probe": "states",
+      "height": 360,
+      "states": 5,
+      "simulatedWrites": 0,
+      "api": 106,
+      "png": 22,
+      "errors": 0
+    },
+    {
+      "probe": "states",
+      "height": 540,
+      "states": 5,
+      "simulatedWrites": 0,
+      "api": 106,
+      "png": 22,
+      "errors": 0
+    },
+    {
+      "probe": "states",
+      "height": 600,
+      "states": 5,
+      "simulatedWrites": 0,
+      "api": 106,
+      "png": 22,
+      "errors": 0
+    },
+    {
+      "probe": "actions",
+      "height": 360,
+      "states": 19,
+      "simulatedWrites": 8,
+      "api": 137,
+      "png": 37,
+      "errors": 0
+    },
+    {
+      "probe": "actions",
+      "height": 540,
+      "states": 19,
+      "simulatedWrites": 8,
+      "api": 137,
+      "png": 37,
+      "errors": 0
+    },
+    {
+      "probe": "actions",
+      "height": 600,
+      "states": 19,
+      "simulatedWrites": 8,
+      "api": 137,
+      "png": 37,
+      "errors": 0
+    }
+  ],
+  "actionTotals": {
+    "states": 57,
+    "images": 111,
+    "cityClicks": 75,
+    "dismissals": 15,
+    "drags": 12,
+    "writes": 24,
+    "rejected": 9,
+    "http": 411,
+    "fallbackGets": 180,
+    "clock": 12,
+    "rejectedClockControls": 12
+  },
+  "comparison": "The local fixture used the #2823 state transitions and #2835 clock checks. Both rejections and successful requests were observed. The #2749 historical exit 1 remains recorded.",
+  "springRuntime": {
+    "root": "D:/tmp/iron-oath-run-20261224/farm-2841-runtime-01",
+    "jarSha256": "bea8ea293158f04d25a5a53bcb90a178d5498f2e6f80b097f6a2db4deb6cf359",
+    "probes": [
+      "verify-city-zoom-runtime.mjs",
+      "verify-city-full-city.mjs",
+      "verify-city-multi-types.mjs",
+      "verify-city-states.mjs",
+      "verify-city-phone.mjs",
+      "verify-guide-player-runtime.mjs",
+      "verify-tech-research-runtime.mjs",
+      "verify-city-queue-clock-runtime.mjs",
+      "verify-city-build-many.mjs",
+      "verify-social-permission-runtime.mjs",
+      "verify-social-create-runtime.mjs",
+      "verify-rank-runtime.mjs",
+      "verify-guide-buttons-runtime.mjs",
+      "verify-tech-runtime.mjs",
+      "verify-art-runtime.mjs"
+    ],
+    "passed": 15,
+    "failed": 0,
+    "unverified": 0,
+    "reruns": 0,
+    "exit": 0,
+    "portsClosed": [
+      9069,
+      9068,
+      9067
+    ],
+    "reentry": {
+      "samePlayer": true,
+      "sameLoginWindow": true,
+      "minIdleMinutes": 10,
+      "minItems": 1,
+      "idleMs": 602668
+    },
+    "firstOfflineReportDismissed": true,
+    "navigations": 21,
+    "nameplateObservations": 61,
+    "intersections": 0,
+    "hudViewports": 6,
+    "queueViewports": 6,
+    "cityCancel": {
+      "path": "/city/cancel",
+      "httpStatus": 200,
+      "businessCode": 0,
+      "refund": [
+        {
+          "type": "WOOD",
+          "amount": 240
+        }
+      ],
+      "label": "木材",
+      "before": 4601,
+      "after": 4842,
+      "queue": "队列0/2 详情"
+    },
+    "fullCityMasks": [
+      {
+        "phase": "initial",
+        "configId": "iron_mine",
+        "visibleBeforeOcclusion": 2016,
+        "occluded": 312,
+        "ratio": 0.15476190476190477,
+        "gateExit": 0
+      },
+      {
+        "phase": "overview",
+        "configId": "iron_mine",
+        "visibleBeforeOcclusion": 806,
+        "occluded": 126,
+        "ratio": 0.15632754342431762,
+        "gateExit": 0
+      },
+      {
+        "phase": "negative-academy",
+        "configId": "academy",
+        "visibleBeforeOcclusion": 2056,
+        "occluded": 1909,
+        "ratio": 0.9285019455252919,
+        "gateExit": 1
+      },
+      {
+        "phase": "restored",
+        "configId": "iron_mine",
+        "visibleBeforeOcclusion": 806,
+        "occluded": 126,
+        "ratio": 0.15632754342431762,
+        "gateExit": 0
+      }
+    ],
+    "restoredSameAsOverview": true
+  },
+  "performance": {
+    "scope": "LOCAL_WEB_MOBILE",
+    "chromium": "153.0.8010.12",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "before": "41507d1765248621490b82ccafb9ed99d1994541",
+    "after": "8481d50af9bc096fc57872487b544aacacc5f63d",
+    "anchorInput": "2cd4606f8789b0f67c81491c704b0cc5fda40990145da126f573217416f158df",
+    "sceneInput": "18763787c272d1c1ed2b1f2d3f70769c6e3fda140c86aa061db6ee7cfc4ed8c6",
+    "webBytesDelta": 98813,
+    "warmupMs": 1600,
+    "durationMs": 5000,
+    "records": [
+      {
+        "name": "AB-before-360",
+        "fps": 60.008,
+        "drawCallsMedian": 116,
+        "slowFramesOver50ms": 0,
+        "textureBytes": 46052488,
+        "bufferBytes": 77927596,
+        "resources": {
+          "fileBytes": 5712997,
+          "pngBytes": 2410773,
+          "rgba8Bytes": 28537664,
+          "citySpriteRGBA8": 12012544,
+          "atlasRGBA8": 16777216
+        }
+      },
+      {
+        "name": "AB-after-360",
+        "fps": 60.004,
+        "drawCallsMedian": 128,
+        "slowFramesOver50ms": 0,
+        "textureBytes": 46025532,
+        "bufferBytes": 96824160,
+        "resources": {
+          "fileBytes": 5811810,
+          "pngBytes": 2410773,
+          "rgba8Bytes": 28537664,
+          "citySpriteRGBA8": 12078080,
+          "atlasRGBA8": 16777216
+        }
+      },
+      {
+        "name": "BA-after-360",
+        "fps": 59.987,
+        "drawCallsMedian": 128,
+        "slowFramesOver50ms": 0,
+        "textureBytes": 46025532,
+        "bufferBytes": 96824160,
+        "resources": {
+          "fileBytes": 5811810,
+          "pngBytes": 2410773,
+          "rgba8Bytes": 28537664,
+          "citySpriteRGBA8": 12078080,
+          "atlasRGBA8": 16777216
+        }
+      },
+      {
+        "name": "BA-before-360",
+        "fps": 59.994,
+        "drawCallsMedian": 116,
+        "slowFramesOver50ms": 0,
+        "textureBytes": 46052488,
+        "bufferBytes": 77927596,
+        "resources": {
+          "fileBytes": 5712997,
+          "pngBytes": 2410773,
+          "rgba8Bytes": 28537664,
+          "citySpriteRGBA8": 12012544,
+          "atlasRGBA8": 16777216
+        }
+      },
+      {
+        "name": "AB-before-540",
+        "fps": 60.027,
+        "drawCallsMedian": 116,
+        "slowFramesOver50ms": 0,
+        "textureBytes": 46080352,
+        "bufferBytes": 77927596,
+        "resources": {
+          "fileBytes": 5712997,
+          "pngBytes": 2410773,
+          "rgba8Bytes": 28537664,
+          "citySpriteRGBA8": 12012544,
+          "atlasRGBA8": 16777216
+        }
+      },
+      {
+        "name": "AB-after-540",
+        "fps": 60.021,
+        "drawCallsMedian": 130,
+        "slowFramesOver50ms": 0,
+        "textureBytes": 46016784,
+        "bufferBytes": 96826188,
+        "resources": {
+          "fileBytes": 5811810,
+          "pngBytes": 2410773,
+          "rgba8Bytes": 28537664,
+          "citySpriteRGBA8": 14900480,
+          "atlasRGBA8": 16777216
+        }
+      },
+      {
+        "name": "BA-after-540",
+        "fps": 60.002,
+        "drawCallsMedian": 130,
+        "slowFramesOver50ms": 0,
+        "textureBytes": 46016784,
+        "bufferBytes": 96826188,
+        "resources": {
+          "fileBytes": 5811810,
+          "pngBytes": 2410773,
+          "rgba8Bytes": 28537664,
+          "citySpriteRGBA8": 14900480,
+          "atlasRGBA8": 16777216
+        }
+      },
+      {
+        "name": "BA-before-540",
+        "fps": 60.004,
+        "drawCallsMedian": 116,
+        "slowFramesOver50ms": 0,
+        "textureBytes": 46080352,
+        "bufferBytes": 77927596,
+        "resources": {
+          "fileBytes": 5712997,
+          "pngBytes": 2410773,
+          "rgba8Bytes": 28537664,
+          "citySpriteRGBA8": 12012544,
+          "atlasRGBA8": 16777216
+        }
+      },
+      {
+        "name": "AB-before-600",
+        "fps": 59.199,
+        "drawCallsMedian": 116,
+        "slowFramesOver50ms": 0,
+        "textureBytes": 46069792,
+        "bufferBytes": 77927596,
+        "resources": {
+          "fileBytes": 5712997,
+          "pngBytes": 2410773,
+          "rgba8Bytes": 28537664,
+          "citySpriteRGBA8": 12012544,
+          "atlasRGBA8": 16777216
+        }
+      },
+      {
+        "name": "AB-after-600",
+        "fps": 59.996,
+        "drawCallsMedian": 129,
+        "slowFramesOver50ms": 0,
+        "textureBytes": 46016784,
+        "bufferBytes": 94466672,
+        "resources": {
+          "fileBytes": 5811810,
+          "pngBytes": 2410773,
+          "rgba8Bytes": 28537664,
+          "citySpriteRGBA8": 14900480,
+          "atlasRGBA8": 16777216
+        }
+      },
+      {
+        "name": "BA-after-600",
+        "fps": 60.015,
+        "drawCallsMedian": 129,
+        "slowFramesOver50ms": 0,
+        "textureBytes": 46016784,
+        "bufferBytes": 94466672,
+        "resources": {
+          "fileBytes": 5811810,
+          "pngBytes": 2410773,
+          "rgba8Bytes": 28537664,
+          "citySpriteRGBA8": 14900480,
+          "atlasRGBA8": 16777216
+        }
+      },
+      {
+        "name": "BA-before-600",
+        "fps": 59.803,
+        "drawCallsMedian": 116,
+        "slowFramesOver50ms": 0,
+        "textureBytes": 46069792,
+        "bufferBytes": 77927596,
+        "resources": {
+          "fileBytes": 5712997,
+          "pngBytes": 2410773,
+          "rgba8Bytes": 28537664,
+          "citySpriteRGBA8": 12012544,
+          "atlasRGBA8": 16777216
+        }
+      }
+    ]
+  },
+  "wechatLocalRelease": {
+    "root": "D:/tmp/ironoath-release-20261205/client/build/wechatgame",
+    "fileCount": 345,
+    "firstPackageBytes": 3162336,
+    "subpackageBytes": 4382148,
+    "totalPackageBytes": 7544484
+  },
+  "boundaries": [
+    "本轮 15 项本机探针单列，首轮 102 项中 7 PREREQ、1 NO-RUN 不计通过。",
+    "旧经济客户端二进制 A/B、正式服、真实玩家库、上传、微信 DevTools、真机、CI 和 push 未执行。",
+    "未做真机验证。Web 性能基线 41507d17 为历史城景，性能差值含多轮场景改动。",
+    "标注页复核得到相同的 18 张原图和同样的交互计数。两轮网页截图中 8 张同字节，north-360 的右缘 24 像素通道差 1。"
+  ],
+  "files": {
+    "after.png": "b1b16b3f112ee9029a9f9b70161f0a48ea55a3ef8bdb410fabf9e68802b3a8f6",
+    "check-corners-2841.mjs": "a4c121ee0f253262d748dfff4a0ce33428fc56edd1529cf7dd3a7d22337e93fe",
+    "clicks/360-plate-farm.png": "fe8a8bc2f5c47a40ecbddf79379d36cbfec569e6252ea8da8a700b95b26973fe",
+    "clicks/600-base-barracks.png": "e6e8068d1c5a9524eb553d3465537a1886539e44a819de02530a70dcd46afd96",
+    "clicks/report.json": "ae9f753ec7c9ae6de4d72e541cedeb5061f85f8533f719527d8d943c004d0885",
+    "compare-2840.json": "c342a6610be4e837475165cea4a3fb50ad3252d167f9216f3fd88c36826d46bf",
+    "guided/360-after.png": "aa813e1b024474082f5070f4bb5a765d9ebc17d0210076c5e50a8be427ae6cd3",
+    "guided/360-clicks.json": "dcfc1f50f2395c26d811567a01e15e20fc750ec25dce223f619f7843a7ef2e52",
+    "guided/540-after.png": "d453021b9c3550d6185afe65e64732989913ff7340b54d828a350df7af2dbea4",
+    "guided/540-clicks.json": "d117b48b79e9964db44223c8b238937a15430d30b72e1d1e75ca1c565d121c3e",
+    "guided/600-after.png": "a2a9a1b9af7f8e411bdb161e01feef29931ddcc950d0a89ebe48786aa33bd005",
+    "guided/600-clicks.json": "9718ec0e63c84e1683bb4c95236b8c0b87fc6031d47465c4358f92acc1b8e06f",
+    "measurements.json": "98e5491c0984ba747f1367ae4fb6c51f14a080a7e755629994ff2ca6a25be270",
+    "overview.png": "79f5e89afabbe4bf2d730974ecf4a617c73a74fcc3893ce9a5f75164ac2b4f21",
+    "review/360-mixed-wing/city.png": "28879daf531f9db20263634fb9a8881e600488d3bd4fe310a9f356b67479be46",
+    "review/360-mixed-wing/clicks.json": "35af7087094a6b8b764070734331194e6ef83a890c7575aae16ce23dcbad5e7b",
+    "review/360-north-art/city.png": "fdbbba31966913c1aa5e00b61d8a8d6a9c1d0488037f191f47b555c4864e911a",
+    "review/360-north-art/clicks.json": "b66944b3d475e661e3aa3ac29649f9a06938fd99397fb508d80c7c340fd647d4",
+    "review/360-partial-art/city.png": "502f9b7af3db3a59f0f4fd87a2d7c312535e028f69872c9e454201f745ded187",
+    "review/360-partial-art/clicks.json": "50ec6fa67ce95a8372c7fa48b21531951c00d8229577e3a00122261fc5fb0ef6",
+    "review/360-south-wing/city.png": "e5dc4e28bf60d13afd5fbce9932b6dbea95667ca5198d7c77fa73a8313a55f6a",
+    "review/360-south-wing/clicks.json": "c3c8e962c6e8473d6805108a67a328640bff95473ab993d86d910a7f91b2a405",
+    "review/360-starter-art/city.png": "2050351bc67ea85b4cb9c4b2a17cfd366a9e6109dbf753d72eb48b264c73e6a4",
+    "review/360-starter-art/clicks.json": "831be576a24e94cda73bed51c39f2131c71bc260b8dd518d3dcaf0a0f4746763",
+    "review/540-mixed-wing/city.png": "c0f3c9031a9bb9c3208b124787505e8d985e9f5d0803a193c6b812289441c762",
+    "review/540-mixed-wing/clicks.json": "1ee28376524129943b896b7a6e3b69979a0c29dc768e23615fa59f44ab7af935",
+    "review/540-north-art/city.png": "2c237695d6330335fb550c33ac766e48555ba9b75c7bff21f45a286b3c13cef4",
+    "review/540-north-art/clicks.json": "dffc0b91dfa010a80b05268d5ff5b3820442f096b0bf1b11a953acbf4f4f48ff",
+    "review/540-partial-art/city.png": "504456a45e3e902feea6e3332ae2c63080dbf73393d152a8829011275107e3ce",
+    "review/540-partial-art/clicks.json": "14d9b1de5b0f953e9b83f65007eb94cadf88eb67cc54b238ed9b6f90c875a9af",
+    "review/540-south-wing/city.png": "61778b37c1bdaf1062d26235da9fe87efa002b786e8b8a12fee0e900b6b86955",
+    "review/540-south-wing/clicks.json": "2414175a50d0d29031841cae08372442c5932599a276a8b0adbe5b908e78a665",
+    "review/540-starter-art/city.png": "24a2b4f60d63f31e611ddf6a11ec759f74c601809d24c3c81802ef98c0160092",
+    "review/540-starter-art/clicks.json": "9a0f490814e606a50f1a04d51fe63d925a3173857037c1efb126cc50c2695055",
+    "review/600-mixed-wing/city.png": "b08af166d6bc02e995fd42e4e3afe71454248aa44bd75f29aac8b69f6b0f669d",
+    "review/600-mixed-wing/clicks.json": "4550888651e75d4d6fcc81785144d33c2044d96796c676299967e72a35d56745",
+    "review/600-north-art/city.png": "3eb749de00f0710f2ee6f8c9f018bcec3ef08432c30b37fad066ec53f719ab14",
+    "review/600-north-art/clicks.json": "95c3e7918856ac5be9e5af2ba23dea018ae52cf05c40687cf914039e95966bd0",
+    "review/600-partial-art/city.png": "1e580184e38366fe2683e58dc4a485248c09c0997ae95876c58e7ca15b40b488",
+    "review/600-partial-art/clicks.json": "570b675c483f4467fc0311cc7422490720564255a2d4d5e84add16125874a708",
+    "review/600-south-wing/city.png": "d8c387e4fe354f6607031a66c0e226b448c008b091c02b439c66eb6e33ae1401",
+    "review/600-south-wing/clicks.json": "0256e041371b3567700eaaf46a217aae59753fb32b0c915e33d90d1464de1a94",
+    "review/600-starter-art/city.png": "56bae0bee7fe8bd22ddd62f106e0660413bd8aaca9bb386eb5923d04c6a4f3fe",
+    "review/600-starter-art/clicks.json": "e77ff97a030c6d123977995e53ff06a8120f9c3d386e1a51f87048fc2d29a7ab",
+    "review/layout-review.json": "cc1f322b8239a5ff7427ea0c0057da9166c522043f1bfa019f6038257ad1ce99",
+    "review/overlap/360/city.png": "443e141a7ba60f0cfaea044eecec1c98bbe64e249a0349c4092fa01128d69119",
+    "review/overlap/360/clicks.json": "3bae37d1a45ea23ffba766c173f1a40440321663195a358d5efb76f5fec6b52b",
+    "review/overlap/540/city.png": "2c237695d6330335fb550c33ac766e48555ba9b75c7bff21f45a286b3c13cef4",
+    "review/overlap/540/clicks.json": "bc3962871b7ad6fe7589fe11dcf68519ef5ae5df8349a4b64bbd7700d3057257",
+    "review/overlap/600/city.png": "3eb749de00f0710f2ee6f8c9f018bcec3ef08432c30b37fad066ec53f719ab14",
+    "review/overlap/600/clicks.json": "8039d263b97c0a79ac9600d4a4127aebff2bee02e1d2ab1ebf5e65645d1a6ee7",
+    "review/review.html": "9da36cf84d32d23d0d405ee5e550bcce8f7cc8436e1d4535523ffc1b30c715ce",
+    "review/viewer.json": "f15a15009ec5a2e25f155fdb240f061d67088be07c37fb108c8de0729f64a0f3",
+    "terrain.json": "8cc11767361ff0f4f8f473b01dcdf925de198bd8535fe6e8529d4409308d0b75",
+    "transactions.json": "69585ecdf590e18a4cfd43b6c964ed909ddf4accfd6f54fff8ead4fe9cc46706",
+    "wechat/receipt.json": "58efd3bc13b8684a3dab7c11385044541a949a05ed1c5ec1bfb52555140b648c",
+    "wechat/wechat-package-manifest.json": "12ee4e6408751f6cef4c62310224af9bc1ab15de34ee08bea782c876fc047fed",
+    "zoom-expanded.png": "8a9d7580802763e478864ac0c22b9e4d744fb9d7d3954d7ce037c5dc20c780c0",
+    "zoom-folded.png": "ec2e9fb60a96d87d9b79c4b34386b7d16ac7064d03994cbdb0e1ccb4db00bcd7",
+    "zoom-hits.json": "c9fabb68f07a431145b8250c2bf5cea250754600c858925939240ae47fae4c34"
+  },
+  "localEvidenceRoot": "D:/tmp/iron-oath-run-20261224",
+  "localEvidenceSha256": {
+    "farm-2841-check-01/runner.log": "1a4e1dc5ae440b31ca8cbd74c83120560cf7c13e923d6bba6c959add41c7bef2",
+    "farm-2841-corners-01/bindings.json": "c26ae0371d49bb4cccf97eb9f52a0f1c1a4457dcce7f0870fadfbbe8947c1208",
+    "farm-2841-corners-01/check.json": "8cc11767361ff0f4f8f473b01dcdf925de198bd8535fe6e8529d4409308d0b75",
+    "farm-2841-corners-01/compare-2840.json": "c342a6610be4e837475165cea4a3fb50ad3252d167f9216f3fd88c36826d46bf",
+    "farm-2841-corners-01/zoom-hits.json": "c9fabb68f07a431145b8250c2bf5cea250754600c858925939240ae47fae4c34",
+    "farm-2841-focused-02/tests.log": "de6ec1e4dbd2625630cb34dfaca1c7c47d0da81741313c22e7851402a6b96e9e",
+    "farm-2841-focused-04/tests.log": "1d10a9eb15ed4b6fe3a2b892c8a7d28454d6451b720cb7f664054554f70ad43b",
+    "farm-2841-guided-01/360/geometry.json": "c2fbac71861110dd92cf4450672052d3af7658a6fb03bc040f9cd6ee1892e445",
+    "farm-2841-guided-01/360/report.actual.json": "67e2701ad4e03378b10ce2379fb90a8b368be2c8f0b3202c1cfebcd9a351c518",
+    "farm-2841-guided-01/540/geometry.json": "fcfa8d2f2eabea576d3447f65ffe4136d3968eb2c0338b2e8765217d3c3df49b",
+    "farm-2841-guided-01/540/report.actual.json": "4bef0b206d11236a0184fbfc4ea10c1e1e71917f99974c97b30aa5bf43e92019",
+    "farm-2841-guided-01/600/geometry.json": "830d511eec25ef750776b93d30a0765a0bdc54804780af7becc361b8aba802d2",
+    "farm-2841-guided-01/600/report.actual.json": "93703d5d91e0f2da2c6a561626e9076d67b5091ea590ab99fe75ad3e068d18a4",
+    "farm-2841-guided-clicks-01/360/clicks.json": "dcfc1f50f2395c26d811567a01e15e20fc750ec25dce223f619f7843a7ef2e52",
+    "farm-2841-guided-clicks-01/360/geometry.json": "65ccf6d2792d22980261c086770092d2dc8998a9bb1171a73dd43177bb1fb755",
+    "farm-2841-guided-clicks-01/360/report.actual.json": "bf8a1bc7cacad117ab265e05bf4ffa25d048d46ad9b4df5e5034ec5bfc5619e8",
+    "farm-2841-guided-clicks-01/540/clicks.json": "d117b48b79e9964db44223c8b238937a15430d30b72e1d1e75ca1c565d121c3e",
+    "farm-2841-guided-clicks-01/540/geometry.json": "fcfa8d2f2eabea576d3447f65ffe4136d3968eb2c0338b2e8765217d3c3df49b",
+    "farm-2841-guided-clicks-01/540/report.actual.json": "b67d738119099a7eedbe5b134cf1c8e708767589fb77cd4a689a5b9b2c880a24",
+    "farm-2841-guided-clicks-01/600/clicks.json": "9718ec0e63c84e1683bb4c95236b8c0b87fc6031d47465c4358f92acc1b8e06f",
+    "farm-2841-guided-clicks-01/600/geometry.json": "830d511eec25ef750776b93d30a0765a0bdc54804780af7becc361b8aba802d2",
+    "farm-2841-guided-clicks-01/600/report.actual.json": "748ce86382c5c587f17a47807a02db831a579cab9d956993d1435dd5051d7f5e",
+    "farm-2841-layout-01/audit-final.mjs": "7154789255f785db9b07c1d783ba1df53b7ae749f1f7fb9ba26b0d3ee9c87b35",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/360-mixed-wing/geometry.json": "7c0fb6851291a4ac77ca1da2815c6762992c7303709f4472da174712e9fa52fc",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/360-mixed-wing/report.actual.json": "c1bcfce770f0ba5cc9a5a22762f88f40d950d7a0502f571ff05adbb3772e28ec",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/360-north-art/geometry.json": "9c50f787418ab181e80cff6795583267df7de3517f7806dd27ade010ca4c1b18",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/360-north-art/report.actual.json": "718eaaee2221b3376c13b22de0c98067b9f4e1cc320b5465be49328470d849bf",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/360-south-wing/geometry.json": "b04816e01462a40a75bd66c5361cc3fe4e96cea43edcbe97f4d8d7b2d09551a8",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/360-south-wing/report.actual.json": "34c8bb1bd5c50d40b39d672fe81ae0ca7d6e57ef4a90cfe5b2064f30ae50a621",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/360-starter-art/geometry.json": "eb05874abb018a81e5aed67c1cfd25f1bb2925ba5aabbfc8d4c10d7df9a72f73",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/360-starter-art/report.actual.json": "e2595a091ea824c33294df2ff04e72b52576b184c019c495e6896867c413d5b5",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/540-mixed-wing/geometry.json": "757be55d0b042a02425aec79f9ee2d8d6d0bda217ee5ae9063fd03dc21393671",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/540-mixed-wing/report.actual.json": "0450f7691fb4fa99cd4b9b31e470eeb7b2bb1f934ba2c5f5a3ff3a7799fe5f55",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/540-north-art/geometry.json": "3ea00a913709308b4625631dbc74432902234bee1ede2aeeb2c6ed4857138a9f",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/540-north-art/report.actual.json": "c349c073b8d4f325a7df2f4a32aa23a48e634c1a81639a85f6e6f716f758c0aa",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/540-south-wing/geometry.json": "70191cab0b24b7294512be1c0e419802e55e8aedf29ce8b628101637d066eb80",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/540-south-wing/report.actual.json": "947bf20465a4fb98a833c3dd283ae084b82196689d8c13902a985e34092a14d0",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/540-starter-art/geometry.json": "5a4c73d39939eaa2bf90d3ec3dbcc77a10a2a8642fd7259aac88657b29599cbd",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/540-starter-art/report.actual.json": "2f759c05b7de8154a6e2835d0409d9ac9253f274af7b98c5ba29af360960d862",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/600-mixed-wing/geometry.json": "a0313eaf416da12a4f441f15b46c60d714f67b49433e70547e490f226884e84b",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/600-mixed-wing/report.actual.json": "8634500ee1b91f751beaa9c265c4b42e1f411d46192f0a214416a53784737794",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/600-north-art/geometry.json": "df56a0acba6f2985d60b292e1b7646b419354276ab6afc6875903eedc3ed9fe3",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/600-north-art/report.actual.json": "052bd22eab23135911771c4e87276e3a6568cc7b2b167b133e83e3504a859a45",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/600-south-wing/geometry.json": "99f0bb42f98989f2dc69ae2bfd20ea449de2bb6cb418264c6b856d184381ab7f",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/600-south-wing/report.actual.json": "7322ed498b3ebd7573a54ef1d110b9232b89466afaab1fc0b94a244fb7d0ee07",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/600-starter-art/geometry.json": "fdc4e54002d0b67660e9d948e33c85a0b4388f41f7ec2729c0526acab97a4c7e",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/600-starter-art/report.actual.json": "5290aa40ec8ab5c407d9116b3b6418d4eec44c4ec30f8be11ed1b9f72a2b0071",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/screenshot-manifest.json": "a35c797f08208c2f446ff900173d17b9926a80615c8fd61d81b7e744836a78a5",
+    "farm-2841-layout-01/city-art04-a16-20261224-run05/source-binding.json": "31ba8c191dce7ab4c65629c747917b126a1eb9d0fc81e79af4e905b88a53900b",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/360-partial-art/geometry.json": "033440937f861a5426f74506172c95af8c93cd8f6cbfc8d225e6cde2c49a9344",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/360-partial-art/report.actual.json": "7d8d2dbc3ecc22109a817b03c61d5a280a82aaad4370f173a54679f3076d7346",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/540-partial-art/geometry.json": "0b0ff22e83f4c02c3d8f631c7c4f3985ef77405008a550bc1fc7e613d89245e9",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/540-partial-art/report.actual.json": "5970686255e3c2fb6d3385c7f05f19527f08e8abb51a4dcfb3cd8054cd604171",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/600-partial-art/geometry.json": "f1ed877921648bb71b0d2da2dcfb8b343815878cce20fcac817f9bced740feb8",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/600-partial-art/report.actual.json": "588f5f643c8c59797ab6b92ebe891a81707899e748030989017898bd60011e86",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/annotations/building-0.png": "51764515aaa434c7857af6f99948757c066984b41a00401a0d64609c949b5b86",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/annotations/building-1.png": "9015f32964b64ef0345b845d74b9d59f95b5a66d2ed7603a515398772cb5554a",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/annotations/building-2.png": "48aaa0bae2d16b508472c6456d7cad65d12b3e0449ea2d7cc3f6018573c132a5",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/annotations/building-3.png": "6875864d099289ded29fdfdf0bee51e33f468e488118805e5b55cc3360b546d8",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/annotations/building-4.png": "55b0292cc8d093cd9b9ee1fa0ec959c262eb6b9fdc5311e7d2f664526885fa9e",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/annotations/edge-540.png": "115ad1a33291e8374b2d956480334ee6836b3efc30756ff47c3fa46cfdca43d5",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/annotations/north-360.png": "0403ca2ddf625df6862da6a03501df2397b1345938011e2ea661bec38675f3d8",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/annotations/north-540.png": "a33b4e6d2b651a817ca0350866e504b4bacc94cde70a1f0f63099cb73129beac",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/annotations/north-600.png": "0abeee653baebdd61f333381903e683a635a2cbeba55d67e264b6bc0c4b56b04",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/annotations/viewer.json": "f15a15009ec5a2e25f155fdb240f061d67088be07c37fb108c8de0729f64a0f3",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/overlap/360/geometry.json": "7d9f00274a5d64572d9450b440deee0f38d2d3367425bae8061eb3dfa1121060",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/overlap/360/report.actual.json": "07731218af4f045edffa1f9b18f594f5bb2b914b920fa8b30173133ce0af23e6",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/overlap/540/geometry.json": "3ea00a913709308b4625631dbc74432902234bee1ede2aeeb2c6ed4857138a9f",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/overlap/540/report.actual.json": "ca3cb7ce539015c2d266b85076eba99dcf55ae279b6016398160ac2d1c93d662",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/overlap/600/geometry.json": "df56a0acba6f2985d60b292e1b7646b419354276ab6afc6875903eedc3ed9fe3",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/overlap/600/report.actual.json": "d78bde3f54ba6b2d44cb786f9131804a39ae0a1ae9121c16750203d5c9b5ed31",
+    "farm-2841-layout-01/city-art04-a16-20261224-run06/screenshot-manifest.json": "66b921f8f8a75dd95a11cf11ea66ab0470a85ef5d0ae14a8794d73b482bb0c8f",
+    "farm-2841-layout-01/replay.py": "6b89ba3cee9a0cbeeb9fbbc0643c15f09c1e2263dab9df5ab0cedbcea2dfd6af",
+    "farm-2841-liveclick-01/exit.txt": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "farm-2841-liveclick-01/report.json": "7abd6a78f16cadeb0c641cd1f23277e5dc7902339ee21e503f3a3d88b62d233b",
+    "farm-2841-liveclick-01/run.log": "0d48f1e3cbefb7ad5a74a66c34afc958d617fca8df4ccbeff19b5c900c987ab1",
+    "farm-2841-liveclick-01/run.mjs": "3102a1620601a94889b922e4016e587be5b16cc75d1efd62df2badf2fe09019c",
+    "farm-2841-liveclick-02/360-base-barracks.png": "7bebcc842a7ba37af68849a8f09993e9e52b5420ea94a3ffb0ce0534b249e163",
+    "farm-2841-liveclick-02/360-base-farm.png": "fe8a8bc2f5c47a40ecbddf79379d36cbfec569e6252ea8da8a700b95b26973fe",
+    "farm-2841-liveclick-02/360-base-lumber_camp.png": "43150d088ec1f19fd2fb62bd02c799e3da67ee817197db43c6be3fbb05900867",
+    "farm-2841-liveclick-02/360-base-stable.png": "a763d154f47a7bb9e91a2acd4c842d2e0331ab1db8af0a129bf278cfe0b969a3",
+    "farm-2841-liveclick-02/360-default.png": "04abb3b10aacd4d0ae0c6cf93de1cde1ce40ca63cb602e247e8e4fc196734a1b",
+    "farm-2841-liveclick-02/360-plate-barracks.png": "7bebcc842a7ba37af68849a8f09993e9e52b5420ea94a3ffb0ce0534b249e163",
+    "farm-2841-liveclick-02/360-plate-farm.png": "fe8a8bc2f5c47a40ecbddf79379d36cbfec569e6252ea8da8a700b95b26973fe",
+    "farm-2841-liveclick-02/360-plate-lumber_camp.png": "43150d088ec1f19fd2fb62bd02c799e3da67ee817197db43c6be3fbb05900867",
+    "farm-2841-liveclick-02/360-plate-stable.png": "a763d154f47a7bb9e91a2acd4c842d2e0331ab1db8af0a129bf278cfe0b969a3",
+    "farm-2841-liveclick-02/540-base-barracks.png": "a28c16ed7a48154409cd60243b9475a916fc45a2843f3dedaccf97225bf80d19",
+    "farm-2841-liveclick-02/540-base-farm.png": "04021968f28d8d001894c708897c95f7f6d365064314a36c99d36bdef1fac866",
+    "farm-2841-liveclick-02/540-base-lumber_camp.png": "e636ff95ab6c5bef47afc6f8e671f7c1cfabf055363cb8bc4ad2020544e84064",
+    "farm-2841-liveclick-02/540-base-stable.png": "fc2f98b6012106f45642634a6b8cd3cb2fbfb0c04404565fbe0883fa2b5a2bfb",
+    "farm-2841-liveclick-02/540-default.png": "73f1598664e65206653c2801206cace16e9133e2db9b29eeda7e7c24a0ebfb7a",
+    "farm-2841-liveclick-02/540-plate-barracks.png": "a28c16ed7a48154409cd60243b9475a916fc45a2843f3dedaccf97225bf80d19",
+    "farm-2841-liveclick-02/540-plate-farm.png": "04021968f28d8d001894c708897c95f7f6d365064314a36c99d36bdef1fac866",
+    "farm-2841-liveclick-02/540-plate-lumber_camp.png": "e636ff95ab6c5bef47afc6f8e671f7c1cfabf055363cb8bc4ad2020544e84064",
+    "farm-2841-liveclick-02/540-plate-stable.png": "fc2f98b6012106f45642634a6b8cd3cb2fbfb0c04404565fbe0883fa2b5a2bfb",
+    "farm-2841-liveclick-02/600-base-barracks.png": "e6e8068d1c5a9524eb553d3465537a1886539e44a819de02530a70dcd46afd96",
+    "farm-2841-liveclick-02/600-base-farm.png": "c7833d89efe932e8565783b9c5cf83bd6589114d61f87ff3953ce74d8ec811c1",
+    "farm-2841-liveclick-02/600-base-lumber_camp.png": "065f13eb14f2b2cf18f39976ead6b6361c83a3ef195ca684e6bc8fd5b946d112",
+    "farm-2841-liveclick-02/600-base-stable.png": "f6926be192acad68462d7666708903ee0a71c7bce007eaf0fea4229c3a6e1956",
+    "farm-2841-liveclick-02/600-default.png": "6dd054b87db2d6e4b080ebfa40016c383251029b90b6391774f1b88db7ee4f8d",
+    "farm-2841-liveclick-02/600-plate-barracks.png": "e6e8068d1c5a9524eb553d3465537a1886539e44a819de02530a70dcd46afd96",
+    "farm-2841-liveclick-02/600-plate-farm.png": "c7833d89efe932e8565783b9c5cf83bd6589114d61f87ff3953ce74d8ec811c1",
+    "farm-2841-liveclick-02/600-plate-lumber_camp.png": "065f13eb14f2b2cf18f39976ead6b6361c83a3ef195ca684e6bc8fd5b946d112",
+    "farm-2841-liveclick-02/600-plate-stable.png": "f6926be192acad68462d7666708903ee0a71c7bce007eaf0fea4229c3a6e1956",
+    "farm-2841-liveclick-02/900-base-barracks.png": "abe2029be6116d200f3724bb13c603ecc8c1ba31e9e37e3e5d4036e0c8bf1ce0",
+    "farm-2841-liveclick-02/900-base-farm.png": "a90da8fa1fe3bfba69d8cc5d17235a62e2730f81a69937893df9ef207ba7d8f7",
+    "farm-2841-liveclick-02/900-base-lumber_camp.png": "5ebce602e87f7b789a0ab4bd2eddcaa155e582369cddca89aa750bc4bac0f0d6",
+    "farm-2841-liveclick-02/900-base-stable.png": "03c959e5fedbf1e72dfe4b1f450dc1651d902a9b64ce281a56e3bec2c73e03d1",
+    "farm-2841-liveclick-02/900-default.png": "f3cdc37fd52c9f7e02aa0aba571c113d95f3bc5185cabd9e9dfe54d6d50bc262",
+    "farm-2841-liveclick-02/900-plate-barracks.png": "abe2029be6116d200f3724bb13c603ecc8c1ba31e9e37e3e5d4036e0c8bf1ce0",
+    "farm-2841-liveclick-02/900-plate-farm.png": "a90da8fa1fe3bfba69d8cc5d17235a62e2730f81a69937893df9ef207ba7d8f7",
+    "farm-2841-liveclick-02/900-plate-lumber_camp.png": "5ebce602e87f7b789a0ab4bd2eddcaa155e582369cddca89aa750bc4bac0f0d6",
+    "farm-2841-liveclick-02/900-plate-stable.png": "03c959e5fedbf1e72dfe4b1f450dc1651d902a9b64ce281a56e3bec2c73e03d1",
+    "farm-2841-liveclick-02/exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "farm-2841-liveclick-02/report.json": "ae9f753ec7c9ae6de4d72e541cedeb5061f85f8533f719527d8d943c004d0885",
+    "farm-2841-liveclick-02/run.log": "bf116653139512c12fb14ec6b34f955e9d361f847526766b6b6b8347cfeb3491",
+    "farm-2841-liveclick-02/run.mjs": "46cb4a4928445d59f6c28b23989f4645f4624bd61b8e7391bde33a626e7b4b47",
+    "farm-2841-red-01/tests.log": "41db18cbfe7757a62839b4c7158efb45772c3a1055d5a9b6619511d0c208e3ba",
+    "farm-2841-release-01/build.log": "c07b99ff34ffba9881c5ef4d5aa0ad606489b3570369e11badc331988bca605c",
+    "farm-2841-release-01/first-size-minus-one.log": "cff0d57436b912a31d219ea5a945958c05689dce509d7e6401266d231b0421db",
+    "farm-2841-release-01/receipt.json": "58efd3bc13b8684a3dab7c11385044541a949a05ed1c5ec1bfb52555140b648c",
+    "farm-2841-release-01/release.log": "68856c9cc5fafe68baf64ca1fbb66323037aebdffef4ead479d56ec17c7aead3",
+    "farm-2841-release-01/total-size-minus-one.log": "6932c69734cfd2b829854c078872aee08a848cd8962b7f1cf30ff107f21a6a8d",
+    "farm-2841-release-01/wechat-package-manifest.json": "12ee4e6408751f6cef4c62310224af9bc1ab15de34ee08bea782c876fc047fed",
+    "farm-2841-review-01/building-0.png": "51764515aaa434c7857af6f99948757c066984b41a00401a0d64609c949b5b86",
+    "farm-2841-review-01/building-1.png": "9015f32964b64ef0345b845d74b9d59f95b5a66d2ed7603a515398772cb5554a",
+    "farm-2841-review-01/building-2.png": "48aaa0bae2d16b508472c6456d7cad65d12b3e0449ea2d7cc3f6018573c132a5",
+    "farm-2841-review-01/building-3.png": "6875864d099289ded29fdfdf0bee51e33f468e488118805e5b55cc3360b546d8",
+    "farm-2841-review-01/building-4.png": "55b0292cc8d093cd9b9ee1fa0ec959c262eb6b9fdc5311e7d2f664526885fa9e",
+    "farm-2841-review-01/edge-540.png": "115ad1a33291e8374b2d956480334ee6836b3efc30756ff47c3fa46cfdca43d5",
+    "farm-2841-review-01/north-360.png": "a35dfef33a719453f9466daa1c968e317697693a1b2bc425781590691372ea13",
+    "farm-2841-review-01/north-540.png": "a33b4e6d2b651a817ca0350866e504b4bacc94cde70a1f0f63099cb73129beac",
+    "farm-2841-review-01/north-600.png": "0abeee653baebdd61f333381903e683a635a2cbeba55d67e264b6bc0c4b56b04",
+    "farm-2841-review-01/viewer.json": "f15a15009ec5a2e25f155fdb240f061d67088be07c37fb108c8de0729f64a0f3",
+    "farm-2841-runtime-01/batch.log": "cd46c363224f06d50352be8cc12f7985acd8e3f69cf44cdfcc8947434c3fdd5e",
+    "farm-2841-runtime-01/city-states-506-9074/city-state-evidence.json": "e3e76aca80928c365cec8fe44c3d1502efef94093f6cdb6d54e12160ea8ee81e",
+    "farm-2841-runtime-01/exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "farm-2841-runtime-01/exitcodes.txt": "4f84830de62631e5a3bc65ef3c870d972917999a7eef8e872b91a11a9c46f54a",
+    "farm-2841-runtime-01/full/14-city-full-negative-academy.png": "122bb4f3f4a8651f8248ed5b27333a7fce5d28b73476e68f297ab225c9d30679",
+    "farm-2841-runtime-01/full/14-city-full-overview.png": "79f5e89afabbe4bf2d730974ecf4a617c73a74fcc3893ce9a5f75164ac2b4f21",
+    "farm-2841-runtime-01/full/14-city-full-restored-overview.png": "79f5e89afabbe4bf2d730974ecf4a617c73a74fcc3893ce9a5f75164ac2b4f21",
+    "farm-2841-runtime-01/full/14-city-full.png": "b1b16b3f112ee9029a9f9b70161f0a48ea55a3ef8bdb410fabf9e68802b3a8f6",
+    "farm-2841-runtime-01/full/city-occlusion-initial-snapshot.json": "b2f68665453a41fd81314f2e3ec5a1a3378278ae14fb4522a2719d93f7154ed8",
+    "farm-2841-runtime-01/full/city-occlusion-initial.json": "11c3802234702aa272d23f1c15c0cff5f08fd461428c90780b6c80a763432cf9",
+    "farm-2841-runtime-01/full/city-occlusion-negative-academy-snapshot.json": "2b20b308c4a36b9fc168f1c6b18bc447346a7462a549bdc025c4e89d14b156c8",
+    "farm-2841-runtime-01/full/city-occlusion-negative-academy.json": "c6e7bd0ac81dc1d8d250a66cbf8504bac082c34a68de7d94ed7bf8e20a43a187",
+    "farm-2841-runtime-01/full/city-occlusion-overview-snapshot.json": "20ec78caae802d4c7bf756b2b4cfb0241e748b44c50753b9ff16d3f8c011e33e",
+    "farm-2841-runtime-01/full/city-occlusion-overview.json": "33a3ecee05f45475beefbc51d140bd9cd5b2109ab405de7381d8380d73b01106",
+    "farm-2841-runtime-01/full/city-occlusion-restored-snapshot.json": "3766367fc86e84e8d7cf4b5caa47f5533acf17d189ee26b999f6227229e51795",
+    "farm-2841-runtime-01/full/city-occlusion-restored.json": "fbdbc2a24c30a9a00b243ca02e68917567a1123c4008103df9cb6074aca669c4",
+    "farm-2841-runtime-01/probe-verify-art-runtime.mjs.log": "5bb7c4ce145d22e0f33252707095f8692c84ea938603d913a01b684a74918862",
+    "farm-2841-runtime-01/probe-verify-city-build-many.mjs.log": "58cd4564df86b7416cfce70b0327c5f0b0afb86a57ecb9d54487799dcac4b3c0",
+    "farm-2841-runtime-01/probe-verify-city-full-city.mjs.log": "5eb27dd2b92b40244c0b23a0508dcc336708fe8d2a470e0a86b4348f6e1a6957",
+    "farm-2841-runtime-01/probe-verify-city-multi-types.mjs.log": "ca5f229af5285e96dcf5908ccdc247da87132cf57ba9baa75b965a8e73ebcbe7",
+    "farm-2841-runtime-01/probe-verify-city-phone.mjs.log": "4b295de0321d870cdd4190e20c0baa66a8df8fa3c7792edf66d744c782aee287",
+    "farm-2841-runtime-01/probe-verify-city-queue-clock-runtime.mjs.log": "290d702cb02359c3fbc5c1120eb072843225abdb79defaa868aa25004b65ebeb",
+    "farm-2841-runtime-01/probe-verify-city-states.mjs.log": "8b982d42114160b7a7ed2cadd3ed4ac2aa098d87e3d5055e31ae3cc7ab35a39d",
+    "farm-2841-runtime-01/probe-verify-city-zoom-runtime.mjs.log": "5ed08d2d93ba01aeb19f780a14b5eb891a60344f055513712592636306e111a4",
+    "farm-2841-runtime-01/probe-verify-guide-buttons-runtime.mjs.log": "de73ae5916ce3afcbd6f45a3073f2bad970221847b93c4f829cb596076606552",
+    "farm-2841-runtime-01/probe-verify-guide-player-runtime.mjs.log": "1952e19e72080eb62221627422f69c3e2927f722e52a9d650a2f713ade429049",
+    "farm-2841-runtime-01/probe-verify-rank-runtime.mjs.log": "52901009f7ca5f9acde039831e52863e1f063ff52751ba234388fd971dbf0c75",
+    "farm-2841-runtime-01/probe-verify-social-create-runtime.mjs.log": "4a53f2b156e240f10bcab38d3e344b58ca346e805e9c0c7092a1c16a2cfb83e3",
+    "farm-2841-runtime-01/probe-verify-social-permission-runtime.mjs.log": "61b9cf11e9d8cf587b4f8fab41e2372db55d057c1c6e49d9b4be7552c7e83207",
+    "farm-2841-runtime-01/probe-verify-tech-research-runtime.mjs.log": "b0ff54af4255c592bb38f9ad2938810485f6c8a755609db593632c7ccbacb08a",
+    "farm-2841-runtime-01/probe-verify-tech-runtime.mjs.log": "96391bd9f3dd1f14f65d5f9d25a9928863a0e79f35a31e15c21e5479f2855311",
+    "farm-2841-runtime-01/probes.txt": "6b1be31722baef84272aed90150a689077a7d42397674dfeb03e98e72fd0dc32",
+    "farm-2841-runtime-01/zoom/city-nameplate-follow.json": "305206597cbb307d38acb34b2b28f4d8fcfac1380cb78347240276bc5ff6b0f6",
+    "farm-2841-suites-01/actions/360/city-art-05-report.actual.json": "5585e318e4088efab15c141901e60cd3d9b3ab9f36102fcffda41655a7fe2907",
+    "farm-2841-suites-01/actions/540/city-art-05-report.actual.json": "f8e4d4071f5ce97292248bde3671b2b6d10f726bd395a2033be6a1e330e13e05",
+    "farm-2841-suites-01/actions/600/city-art-05-report.actual.json": "a0702addb4b4d63ef403da0aff33b8781beee63104ce0e6b454be8adb13b2a21",
+    "farm-2841-suites-01/audit.log": "69585ecdf590e18a4cfd43b6c964ed909ddf4accfd6f54fff8ead4fe9cc46706",
+    "farm-2841-suites-01/build-release.py": "1d6493d41c4efad5cadb569a7561a12ac8a69ded457b28896efeba3da2e5ad47",
+    "farm-2841-suites-01/compare-corners.py": "90505886805a8bce3a97af0a54e022315ca015ceb5ccdd964b438da226bf7c57",
+    "farm-2841-suites-01/compare-render.mjs": "507e8b0c0215f346a1bcc9036221dc65f54d3805a7d3d6eedf3b4ee05504eb64",
+    "farm-2841-suites-01/hints/360/hint-report.actual.json": "763d3671afadb9aebe636186dcca73ebe31fbca9dd37616858750f74444e4bf8",
+    "farm-2841-suites-01/hints/540/hint-report.actual.json": "56f4178a82b7b1cab38d5f99fd04843e6d8c4e0ee18f3804981eac89d2d8d140",
+    "farm-2841-suites-01/hints/600/hint-report.actual.json": "ed9a4964be020eef01d5b721ecce10e4aa4c2c3995e009f6e00195e393a944ab",
+    "farm-2841-suites-01/measurements/AB-after-360/city.png": "71d490efc2f88253c7bcfcd43d8640846ab05fc628354c1859d312d4c2bb97a1",
+    "farm-2841-suites-01/measurements/AB-after-360/frames.json": "2632a0adbbee8bdfb20617ffd00d614dce20308d1eb956cfb5ed0d90ee959f84",
+    "farm-2841-suites-01/measurements/AB-after-360/report.json": "e39b334d978ab0cbb38657167619e4cd1e02280ed2d824d806759c7fd6a5fa7c",
+    "farm-2841-suites-01/measurements/AB-after-540/city.png": "2c237695d6330335fb550c33ac766e48555ba9b75c7bff21f45a286b3c13cef4",
+    "farm-2841-suites-01/measurements/AB-after-540/frames.json": "80c362327e98235dba820dc1381f5dbb7728cc8159797d589b4d073281fdaa39",
+    "farm-2841-suites-01/measurements/AB-after-540/report.json": "cf1dd436e59c7f46082bf425356bbac7beafbeb24e3bd087f3838b70a9483bb9",
+    "farm-2841-suites-01/measurements/AB-after-600/city.png": "3eb749de00f0710f2ee6f8c9f018bcec3ef08432c30b37fad066ec53f719ab14",
+    "farm-2841-suites-01/measurements/AB-after-600/frames.json": "2da03a113c4d39bed5daa142ecfa6b78431e44b4605beb572ab4c4b58229dd99",
+    "farm-2841-suites-01/measurements/AB-after-600/report.json": "1a02c5dfcf7c58325863f5da69386a1ff43903c192076366733ed0ff6f64ab69",
+    "farm-2841-suites-01/measurements/AB-before-360/city.png": "68b71bf1b7633225ecb1b47b6a1f32e69de9c70fc0db70b0405f1917ae8a9a49",
+    "farm-2841-suites-01/measurements/AB-before-360/frames.json": "b0e7ed4152c5b6f4e29dd94973313c61d44a8f7bc72f73bb64b23e318696e6ba",
+    "farm-2841-suites-01/measurements/AB-before-360/report.json": "f5064e4236db2f71105e3a8cdb5492efb3409663bf2d966be011b753cc59c962",
+    "farm-2841-suites-01/measurements/AB-before-540/city.png": "8b39802974df65dea44cefea3b32941df3a897d6864fc8ed5e50934d43991ada",
+    "farm-2841-suites-01/measurements/AB-before-540/frames.json": "263b6eb465f4e61c5e35637c5334c3abe3ecffa463a8bd43b8b3a64e12c3c28b",
+    "farm-2841-suites-01/measurements/AB-before-540/report.json": "8204d50d881ebb33d7dfb209a0af9e715d6c32ed01e1481be64b7e42024d3bc6",
+    "farm-2841-suites-01/measurements/AB-before-600/city.png": "ee48db182ce052a3d294479ff7c6868c81cc16997d5af56f6f37a917f1c1a07d",
+    "farm-2841-suites-01/measurements/AB-before-600/frames.json": "4eb967610061f8d510d98ae504828db0e8d9e1984d926e0b56c9f7bb719974e4",
+    "farm-2841-suites-01/measurements/AB-before-600/report.json": "20a4047ad9403d31cac929003d3a3ca6d5345ddf3f412bc51e3b71b5c62714db",
+    "farm-2841-suites-01/measurements/BA-after-360/city.png": "29b88dd67d678dc24230cddc1856247a8685cc5e10499dc585ac89ad8bda4c03",
+    "farm-2841-suites-01/measurements/BA-after-360/frames.json": "1ec881fbc11eddc03173b9d82a49bc3d24ccbdc5708c2716f6b58f65159eb6e4",
+    "farm-2841-suites-01/measurements/BA-after-360/report.json": "5b49720306fc6748e37838e94a79893e63586b58ae3abd6ca4cf5c0f8ee9f926",
+    "farm-2841-suites-01/measurements/BA-after-540/city.png": "2c237695d6330335fb550c33ac766e48555ba9b75c7bff21f45a286b3c13cef4",
+    "farm-2841-suites-01/measurements/BA-after-540/frames.json": "647504766b97ca8c2f370ed6f8ea1ccf3784294b9d6aebdcdcea2fbe0a84ed50",
+    "farm-2841-suites-01/measurements/BA-after-540/report.json": "23ba6407447985c6cf4eed6cf2c5752c056f27936b7d168320db24b8a6b79cc7",
+    "farm-2841-suites-01/measurements/BA-after-600/city.png": "3eb749de00f0710f2ee6f8c9f018bcec3ef08432c30b37fad066ec53f719ab14",
+    "farm-2841-suites-01/measurements/BA-after-600/frames.json": "9eac2472bf0e064010bec3fa8655c148ba50bb276fc5cb4a11197f022afce409",
+    "farm-2841-suites-01/measurements/BA-after-600/report.json": "4e5205663d55dea0767830bca50a68cda262834d6fbe195ea44e4dd530e8fcf1",
+    "farm-2841-suites-01/measurements/BA-before-360/city.png": "68b71bf1b7633225ecb1b47b6a1f32e69de9c70fc0db70b0405f1917ae8a9a49",
+    "farm-2841-suites-01/measurements/BA-before-360/frames.json": "bd654d960919c19dc4666401a155d1e80abffd4ffce2192ff3f40fb7e24692b7",
+    "farm-2841-suites-01/measurements/BA-before-360/report.json": "1da20b3d0f8726706a9ac45abaf181df9061753fcbca84c5128d7ac52635d5cf",
+    "farm-2841-suites-01/measurements/BA-before-540/city.png": "45490722fa169000eccbdaf875f8281a4538bf4ca28ca09e448a583404b5ee72",
+    "farm-2841-suites-01/measurements/BA-before-540/frames.json": "646d861c8c17e7cebbf58f56a180e3c805988d4104e0119957742e08dbc6bbf4",
+    "farm-2841-suites-01/measurements/BA-before-540/report.json": "7f3ae10d2ce774a739173939496112ecbe79820faca6899f5a9ed158fe9e9eb0",
+    "farm-2841-suites-01/measurements/BA-before-600/city.png": "ee48db182ce052a3d294479ff7c6868c81cc16997d5af56f6f37a917f1c1a07d",
+    "farm-2841-suites-01/measurements/BA-before-600/frames.json": "3a6dd4844f431d80026cc4656baa88018c8bc7857c347e88c72602529f753788",
+    "farm-2841-suites-01/measurements/BA-before-600/report.json": "396902edb243d016a24b24cd41fc07da5a2cff1ec0cd62341088fca7a2aff1c4",
+    "farm-2841-suites-01/measurements/measurements.json": "98e5491c0984ba747f1367ae4fb6c51f14a080a7e755629994ff2ca6a25be270",
+    "farm-2841-suites-01/record.py": "a6e1b6e303e9f325fa99028c0f9fbb17c3b1f6008303cb4d39a09ad97f738e0b",
+    "farm-2841-suites-01/run-guide.py": "3ca87d9c9bfd3964791c4ccb871a7bc095a2706a31cf22b0a364eb32aaefb12c",
+    "farm-2841-suites-01/run-performance.py": "53fc86542d761538c436d57c26a6419ba62d02cb16b1eefb9bd17a938681ef9e",
+    "farm-2841-suites-01/run.py": "0a2b488f520cbddfa91edd6f8aea5de690181277c87ac7e7a2214ab5792cb42a",
+    "farm-2841-suites-01/states/360/01-build-mode-empty-plot-gray.png": "d4fcfd07e6f57e3d82b25f30dd67bebf25aec43079361d6f05dbb9362b062083",
+    "farm-2841-suites-01/states/360/02-building-upgrading-gray.png": "c60377c29a1cd76c820e56b8ad97955deaf4dab9ffc235b5d9685a354aecd8cc",
+    "farm-2841-suites-01/states/360/03-building-collectable-gray.png": "9db4474f974d374767c8b1075dd4206342ebdc3d9783aae5d551fe19b349aab5",
+    "farm-2841-suites-01/states/360/04-building-paused-gray.png": "0f3b0ad8b243b2c8cf450ebeb7cc1b65bb2fa268299deec35b90e05538af3c56",
+    "farm-2841-suites-01/states/360/05-resource-insufficient-gray.png": "1900a880469ff27d6eb4d9eb142d72e3f8007e9f94ad44a35704d3491dbc2eb7",
+    "farm-2841-suites-01/states/360/city-art-07-report.actual.json": "c34b2f153a03dd38b710ff7018ad00654abce36cc7633fb4cab6c76ba8c58641",
+    "farm-2841-suites-01/states/540/01-build-mode-empty-plot-gray.png": "fa99cdb69206745dcfff64aade4d1ff2e9f050c187d3d8a7be8ea32c0fefd5d4",
+    "farm-2841-suites-01/states/540/02-building-upgrading-gray.png": "1a5533f1e299199680d76d7e6dd804d5eb2e6c8a36e0250e134db9c4699165c3",
+    "farm-2841-suites-01/states/540/03-building-collectable-gray.png": "f486abcb0c5b66aa61b0b9493a4c0b3cfbd64361a80f96a269112ca32801e2e8",
+    "farm-2841-suites-01/states/540/04-building-paused-gray.png": "e8417c7c5af0a935823c54f31430b51003d5c30969e3a9c3b59af6323e31f3c8",
+    "farm-2841-suites-01/states/540/05-resource-insufficient-gray.png": "32c7e803e687c46618784e178ed811374ad633476968ba5ff81ba8563bcb7c24",
+    "farm-2841-suites-01/states/540/city-art-07-report.actual.json": "e8af072407e6d73eba6afb7fee50339664b3be8a8888f220c2c8addfdc351b31",
+    "farm-2841-suites-01/states/600/01-build-mode-empty-plot-gray.png": "48111f9f373999da6a3370f2c1fa7bbb3037c7decf49481a5d1958b84e08b51f",
+    "farm-2841-suites-01/states/600/02-building-upgrading-gray.png": "84ee6c89a0204dc0cd5e2ff7e2da2928b80e90d44958d946b5ad79ac99dd120c",
+    "farm-2841-suites-01/states/600/03-building-collectable-gray.png": "5c3da1bb8c3d64f4fc786485b96cb85f8946d48358e76c3569b1fdf04c235df7",
+    "farm-2841-suites-01/states/600/04-building-paused-gray.png": "dba7f1fad777402c607c1f064a353c156407d08ea0047c8d6a1b4262cff7b8dd",
+    "farm-2841-suites-01/states/600/05-resource-insufficient-gray.png": "e702a72b862ba46c0a746bdc632fded17edc449bba6cfc6048bc21f8d69845fc",
+    "farm-2841-suites-01/states/600/city-art-07-report.actual.json": "d6f58bdc945c596719abe2f36d0580e4bba2fd070d02f793c91d00f3b6893f27",
+    "farm-2841-suites-01/verify-actions.mjs": "6f834558da5e73d4018ad0ea585d64d638596e168800b94e0a5d95669c03da1d",
+    "farm-2841-suites-01/verify-hints.mjs": "46d7ade0eec69a20e7dc66cb3b90c5163b6ac58c2c386f0fec6e1024f2e39069",
+    "farm-2841-suites-01/verify-release.py": "30432b7460c3c1314f0468d14b9742d1e4ae53b667c83e2dbc125d234400e0e4",
+    "farm-2841-suites-01/verify-states.mjs": "952b23d5968b2f8ae28fe3be6449a5b3bc36b8714f41c939f1536d3543269198",
+    "farm-2841-suites-01/zoom-090.py": "533eb67588c2d3b9a89f1ce8b14020b68102dd5b2339e6a0843a4e54ce88e76d",
+    "farm-2841-trial-01/tests.log": "23bd8e275baa7d1270ef8118a6bf0793d5363e2c8d08d26d0ac55eb00d063f89",
+    "farm-2841-trial-03/tests.log": "3cef96abe81a8f229fd9dc133fb63f5be699b9907437162b1aa778e4dca3306b",
+    "farm-2841-web-01/build.json": "d7c5d92cd1a0ed80129cb9ba70be5e85ba0ad26632566f4a161e5d3bca843be5",
+    "farm-2841-web-01/cocos-web.log": "7158e6c12c528b90f698b3304bc90a252898cbfc01943269e23d3d9833cbb21b",
+    "farm-2841-web-01/exit.txt": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "farm-2841-web-01/inputs.json": "a19320c4ec319ecbca5b14af795ad0c2a1a64d7d592b384f1dbb8b8081c75735",
+    "farm-2841-web-01/served.json": "408398107ed2714122b7ac5730b7d7c8b2473e270def3e86807a0157113b6e92",
+    "farm-2841-web-01/wrapper.log": "1a0f18542361b92488c8fffef86865cddd13a672a20e594679f32e2050cf3132",
+    "farm-2841-zoom090-01/new-north/landscape-corners-audit.json": "93a8f74cd528df33dfd42f36231507fa9c0af97c231d33183d5241bdf281df9c",
+    "farm-2841-zoom090-01/new-partial/landscape-corners-audit.json": "f61eda0e5d47141d5104936b207784b51a2b9e9ff3dd60c69a77ba855a6f823d",
+    "farm-2841-zoom090-01/old-north/landscape-corners-audit.json": "cc2a715a0c5a1a9515a1e58ac2008c8e4c57292e56f71b2814926db0c620ae89",
+    "farm-2841-zoom090-01/old-partial/landscape-corners-audit.json": "8a6aada1d1fe41cc7eb80930a1fa475d1c8e58b3d3daf9b4c75174ed00b01ff4",
+    "farm-2841-zoom090-01/zoom-farm.mjs": "8a75affbca71a7a73c88edbba01573d62a89bceb31b63a5baa34d6d73383553d"
+  }
+}

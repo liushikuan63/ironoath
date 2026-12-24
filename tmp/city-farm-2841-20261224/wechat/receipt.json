@@ -1,0 +1,139 @@
+{
+  "task": "#2841",
+  "scope": "LOCAL_WECHAT_RELEASE_BUILD_ONLY",
+  "parent": "8481d50af9bc096fc57872487b544aacacc5f63d",
+  "sourceHashes": {
+    "client/assets/scripts/game/city/CitySceneAnchors.ts": "2cd4606f8789b0f67c81491c704b0cc5fda40990145da126f573217416f158df",
+    "client/assets/scripts/scene/CityPanelView.ts": "18763787c272d1c1ed2b1f2d3f70769c6e3fda140c86aa061db6ee7cfc4ed8c6",
+    "client/assets/scripts/scene/GuideView.ts": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695",
+    "client/assets/scripts/scene/GameBootstrap.ts": "a466c729dbce368ad9cc315b342a0c4af987b9d06ea3f1c879cfe93f521f2b94",
+    "client/assets/scripts/game/ui/GuideLayout.ts": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+    "client/assets/scripts/scene/ArtCatalog.ts": "50409033d9ff3467a11b8114a800075fee447394d5d84856e7c63e9cf0c972fd",
+    "client/assets/scripts/game/city/CityPanel.ts": "2cb1a7ab46bea2fc99b90953723b4fbc64ae203da40a9a5a6b46b4f19beeec82",
+    "client/assets/scripts/game/art/ArtFamilies.ts": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4",
+    "client/tests/CityPanelViewBuildEntry.test.ts": "ff2bb9e01e49ecbde44ca74e0116fa42c95a0efac29eb02a01741159b3394760",
+    "scripts/build-webmobile.sh": "07674f7b2446728a14450620fbbc32b1f5e8d81ba79e4b8a2c89cd540f45639e",
+    "contract/config/global.json": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+    "scripts/check-wechat-artifact.sh": "17a61166b7d689e666de10946eef90af066167882da7bc1b6e4c3c5011b66ad6",
+    "scripts/build-wechatgame.sh": "190a47df0b6a90ff7873e85f2af79893696651711eb89efc636f0355ac4e40ea",
+    "scripts/patch-wechat-config.mjs": "230cadc84c3e6056b960ae53652168a8e2c0e4e00897e82686666bb62bbe2023",
+    "scripts/patch-wechat-backend.mjs": "a2b27daaee9ece5edac474ccd2750e498ed6c88b92f0329ec5db830eaff32e97",
+    "scripts/patch-wechat-global.mjs": "0e7c2975a3511709cdcb5ee9fa1146ed85393efce7afe4f0865122335d2d8606",
+    "scripts/patch-wechat-orientation.mjs": "a0ea0f01777ce62507e32b6d347b7993b5a72a4e3501e9c54128014950044085",
+    "scripts/patch-wechat-adapter.mjs": "bde95ab56b17ddbcbdf2dedd5614eaf8a6cec8b95f3e6499e19bbc759488908e"
+  },
+  "startedUtc": "2026-12-24T13:02:19.413003+00:00",
+  "checkedUtc": "2026-12-24T13:04:55.086374+00:00",
+  "creator": "3.8.7",
+  "node": "v20.13.0",
+  "command": "C:/Program Files/Git/bin/bash.exe scripts/build-wechatgame.sh",
+  "debug": false,
+  "showFPS": false,
+  "WECHAT_RELEASE_BUILD": true,
+  "appidMatches2840": true,
+  "deviceOrientation": "landscape",
+  "urlCheck": true,
+  "backend": "http://localhost:8080",
+  "cocosExit": 36,
+  "wrapperExit": 0,
+  "localLog": "D:/tmp/iron-oath-run-20261224/farm-2841-release-01/build.log",
+  "logSha256": "c07b99ff34ffba9881c5ef4d5aa0ad606489b3570369e11badc331988bca605c",
+  "inventory": {
+    "root": "D:/tmp/ironoath-release-20261205/client/build/wechatgame",
+    "fileCount": 345,
+    "firstPackageBytes": 3162336,
+    "subpackageBytes": 4382148,
+    "totalPackageBytes": 7544484
+  },
+  "manifestSha256": "12ee4e6408751f6cef4c62310224af9bc1ab15de34ee08bea782c876fc047fed",
+  "comparedTo2840": {
+    "previousManifest": "43db87119f875489b6d41b9c07965ec84ecaa43c270948e568ca08eb1f7b7b07",
+    "count": 345,
+    "changed": [
+      "assets/main/index.js"
+    ],
+    "mainBefore": "233f2eecb5906e0faf209ccd009056b305e85c876306f40f61d8e722d3c63f9e",
+    "mainAfter": "d111f1cc37c49a1f3b7d1199d067d15030afaa6974b53cf82005d65c114ebfdc",
+    "onlyChangedSceneAnchors": [
+      [
+        "[0,1,\"suburb\",116,236,58,28,\"西坡矿道\",1.08]",
+        "[0,1,\"suburb\",107,236,58,28,\"西坡矿道\",.84]"
+      ],
+      [
+        "[1,1,\"suburb\",200,268,58,28,\"西工坊场\"]",
+        "[1,1,\"suburb\",176,269,58,28,\"西工坊场\",.92]"
+      ],
+      [
+        "[0,5,\"military\",107,297,54,28,\"门西外场\"]",
+        "[0,5,\"military\",92,297,54,28,\"门西外场\"]"
+      ],
+      [
+        "[1,5,\"military\",112,264,54,28,\"西营草坡\"]",
+        "[1,5,\"military\",92,264,54,28,\"西营草坡\"]"
+      ]
+    ],
+    "deltaBytes": 1
+  },
+  "budgets": {
+    "PERF_FIRST_PACKAGE_MAX_BYTES": 4194304,
+    "PERF_TOTAL_PACKAGE_MAX_BYTES": 31457280
+  },
+  "independentChecks": [
+    {
+      "case": "release",
+      "changedKey": null,
+      "thresholdBytes": null,
+      "configSha256": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+      "exit": 0,
+      "output": [
+        "[check-wechat-artifact] 方向：landscape ✓",
+        "[check-wechat-artifact] DevTools 全局适配补丁：存在 ✓",
+        "[check-wechat-artifact] global 别名兼容补丁：存在 ✓",
+        "[check-wechat-artifact] 本次是 false 构建；首包：3.02MB（预算 4.00MB，来源 global.PERF_FIRST_PACKAGE_MAX_BYTES）｜分包：4.18MB｜整包：7.19MB（预算 30.00MB，来源 global.PERF_TOTAL_PACKAGE_MAX_BYTES）",
+        "[check-wechat-artifact] 分包目录存在，不计入首包判定；整包由主包与全部分包合计判定。",
+        "[check-wechat-artifact] 微信小游戏产物检查通过。"
+      ]
+    },
+    {
+      "case": "first-size-minus-one",
+      "changedKey": "PERF_FIRST_PACKAGE_MAX_BYTES",
+      "thresholdBytes": 3162335,
+      "configSha256": "8731332a2592ae81fa484d560b42f84b8b3fc0ddf0cca0a115ec367207dda26c",
+      "exit": 1,
+      "output": [
+        "[check-wechat-artifact] 方向：landscape ✓",
+        "[check-wechat-artifact] DevTools 全局适配补丁：存在 ✓",
+        "[check-wechat-artifact] global 别名兼容补丁：存在 ✓",
+        "[check-wechat-artifact] 本次是 false 构建；首包：3.02MB（预算 3.02MB，来源 global.PERF_FIRST_PACKAGE_MAX_BYTES）｜分包：4.18MB｜整包：7.19MB（预算 30.00MB，来源 global.PERF_TOTAL_PACKAGE_MAX_BYTES）",
+        "[check-wechat-artifact] 分包目录存在，不计入首包判定；整包由主包与全部分包合计判定。",
+        "[check-wechat-artifact][FAIL] release 首包 3.02MB 超过 3.02MB。",
+        "  先看构成：cocos-js/（引擎）与 assets/（图集）各占多少，再决定裁剪引擎模块还是把资源分包。"
+      ]
+    },
+    {
+      "case": "total-size-minus-one",
+      "changedKey": "PERF_TOTAL_PACKAGE_MAX_BYTES",
+      "thresholdBytes": 7544483,
+      "configSha256": "f6c11dd99c8ac4ec0a02c7893f003cd638d54239a887ab2ea75fb4bd6bc55843",
+      "exit": 1,
+      "output": [
+        "[check-wechat-artifact] 方向：landscape ✓",
+        "[check-wechat-artifact] DevTools 全局适配补丁：存在 ✓",
+        "[check-wechat-artifact] global 别名兼容补丁：存在 ✓",
+        "[check-wechat-artifact] 本次是 false 构建；首包：3.02MB（预算 4.00MB，来源 global.PERF_FIRST_PACKAGE_MAX_BYTES）｜分包：4.18MB｜整包：7.19MB（预算 7.19MB，来源 global.PERF_TOTAL_PACKAGE_MAX_BYTES）",
+        "[check-wechat-artifact] 分包目录存在，不计入首包判定；整包由主包与全部分包合计判定。",
+        "[check-wechat-artifact][FAIL] release 整包 7.19MB 超过 7.19MB 预算。",
+        "  整包预算来自 PERF_TOTAL_PACKAGE_MAX_BYTES，主包与全部分包均计入。"
+      ]
+    }
+  ],
+  "notRun": [
+    "DevTools/native",
+    "physical devices",
+    "WeChat upload",
+    "production services",
+    "player data",
+    "CI",
+    "push"
+  ]
+}

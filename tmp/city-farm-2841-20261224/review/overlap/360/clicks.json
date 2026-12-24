@@ -1,0 +1,454 @@
+[
+  {
+    "type": "lumber_camp",
+    "part": "plate",
+    "expected": "bld_d347bd68_lumber_camp",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 35
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-2",
+          "ui": [
+            352,
+            219
+          ]
+        }
+      ],
+      "frame": 38
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      352,
+      141
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [
+      "lumber_camp"
+    ],
+    "point": [
+      352,
+      141
+    ],
+    "actual": [
+      352,
+      141
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_lumber_camp",
+      "title": "伐木场 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": {
+      "pixels": [
+        {
+          "type": "lumber_camp",
+          "pixel": [
+            185,
+            254
+          ],
+          "alpha": 0
+        },
+        {
+          "type": "stable",
+          "pixel": [
+            109,
+            2
+          ],
+          "alpha": 0
+        }
+      ],
+      "route": "LabelAnchor-2"
+    },
+    "actualPlates": [
+      "lumber_camp"
+    ],
+    "expectedNode": "LabelAnchor-2",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "lumber_camp",
+    "part": "outside-plate",
+    "expected": null,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 24
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-2",
+          "ui": [
+            353,
+            219
+          ]
+        }
+      ],
+      "frame": 26
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      353,
+      141
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      353,
+      141
+    ],
+    "actual": [
+      353,
+      141
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": {
+      "pixels": [
+        {
+          "type": "lumber_camp",
+          "pixel": [
+            191,
+            254
+          ],
+          "alpha": 0
+        },
+        {
+          "type": "stable",
+          "pixel": [
+            114,
+            2
+          ],
+          "alpha": 0
+        }
+      ],
+      "route": "Grid-2"
+    },
+    "actualPlates": [],
+    "expectedNode": "Grid-2",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "lumber_camp",
+    "part": "last-grid",
+    "expected": null,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 27
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-2",
+          "ui": [
+            359,
+            219
+          ]
+        }
+      ],
+      "frame": 29
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      359,
+      141
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      359,
+      141
+    ],
+    "actual": [
+      359,
+      141
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": {
+      "pixels": [
+        {
+          "type": "lumber_camp",
+          "pixel": [
+            229,
+            254
+          ],
+          "alpha": 0
+        },
+        {
+          "type": "stable",
+          "pixel": [
+            145,
+            2
+          ],
+          "alpha": 0
+        }
+      ],
+      "route": "Grid-2"
+    },
+    "actualPlates": [],
+    "expectedNode": "Grid-2",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "lumber_camp",
+    "part": "stage",
+    "expected": null,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 22
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            360,
+            219
+          ]
+        }
+      ],
+      "frame": 24
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      360,
+      141
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      360,
+      141
+    ],
+    "actual": [
+      360,
+      141
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": {
+      "pixels": [
+        {
+          "type": "lumber_camp",
+          "pixel": [
+            235,
+            254
+          ],
+          "alpha": 0
+        },
+        {
+          "type": "stable",
+          "pixel": [
+            150,
+            2
+          ],
+          "alpha": 0
+        }
+      ],
+      "route": "CityStage"
+    },
+    "actualPlates": [],
+    "expectedNode": "CityStage",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "lumber_camp",
+    "part": "face",
+    "expected": "bld_d347bd68_lumber_camp",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 23
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            341,
+            241
+          ]
+        }
+      ],
+      "frame": 27
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      341,
+      119
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      341,
+      119
+    ],
+    "actual": [
+      341,
+      119
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_lumber_camp",
+      "title": "伐木场 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": {
+      "part": "face",
+      "point": [
+        341,
+        119
+      ],
+      "pixel": [
+        115,
+        116
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    },
+    "actualPlates": [],
+    "expectedNode": "CityStage",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "stable",
+    "part": "face",
+    "expected": "bld_d347bd68_stable",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 22
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            355,
+            199
+          ]
+        }
+      ],
+      "frame": 26
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      355,
+      161
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      355,
+      161
+    ],
+    "actual": [
+      355,
+      161
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_stable",
+      "title": "马厩 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": {
+      "part": "face",
+      "point": [
+        355,
+        161
+      ],
+      "pixel": [
+        125,
+        103
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    },
+    "actualPlates": [],
+    "expectedNode": "CityStage",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  }
+]

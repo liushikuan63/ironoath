@@ -1,0 +1,835 @@
+{
+  "input": "b2f68665453a41fd81314f2e3ec5a1a3378278ae14fb4522a2719d93f7154ed8",
+  "source": "7d44dfe8a12a8b5b3f6de0d40cf9e621445813e158b68a79b754b7e9e8ebb80c",
+  "zoom": "c27633c6ad7a03cb871652cdfd4076e7698ae220976e59713f8f6f44f0ed7a6a",
+  "backend": "http://127.0.0.1:9069",
+  "modal": [
+    {
+      "navigation": 1,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "dismissOfflineReport": true,
+      "beforeVisible": false,
+      "point": null,
+      "afterVisible": false
+    },
+    {
+      "navigation": 2,
+      "viewport": {
+        "width": 960,
+        "height": 360
+      },
+      "dismissOfflineReport": true,
+      "beforeVisible": false,
+      "point": null,
+      "afterVisible": false
+    },
+    {
+      "navigation": 3,
+      "viewport": {
+        "width": 960,
+        "height": 540
+      },
+      "dismissOfflineReport": true,
+      "beforeVisible": false,
+      "point": null,
+      "afterVisible": false
+    },
+    {
+      "navigation": 4,
+      "viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "dismissOfflineReport": true,
+      "beforeVisible": false,
+      "point": null,
+      "afterVisible": false
+    }
+  ],
+  "checks": [
+    {
+      "height": 900,
+      "part": "plate",
+      "key": "farm",
+      "xy": {
+        "x": 377.31600000000003,
+        "y": 378.48400000000004,
+        "drift": 2.842170943040401e-14
+      },
+      "before": null,
+      "expected": "bld_80ebcf19_farm",
+      "after": "bld_80ebcf19_farm"
+    },
+    {
+      "height": 900,
+      "part": "plate",
+      "key": "stable",
+      "xy": {
+        "x": 276.76800000000003,
+        "y": 403.79200000000003,
+        "drift": 0
+      },
+      "before": "bld_80ebcf19_farm",
+      "expected": "bld_80ebcf19_stable",
+      "after": "bld_80ebcf19_stable"
+    },
+    {
+      "height": 900,
+      "part": "plate",
+      "key": "barracks",
+      "xy": {
+        "x": 182.37600000000006,
+        "y": 358.648,
+        "drift": 0
+      },
+      "before": "bld_80ebcf19_stable",
+      "expected": "bld_80ebcf19_barracks",
+      "after": "bld_80ebcf19_barracks"
+    },
+    {
+      "height": 900,
+      "part": "plate",
+      "key": "lumber_camp",
+      "xy": {
+        "x": 539.424,
+        "y": 477.892,
+        "drift": 8.038873388460929e-14
+      },
+      "before": "bld_80ebcf19_barracks",
+      "expected": "bld_80ebcf19_lumber_camp",
+      "after": "bld_80ebcf19_lumber_camp"
+    },
+    {
+      "height": 900,
+      "part": "base",
+      "key": "farm",
+      "xy": {
+        "x": 394.41600000000005,
+        "y": 365.18399999999997,
+        "drift": 5.684341886080802e-14
+      },
+      "before": "bld_80ebcf19_lumber_camp",
+      "expected": "bld_80ebcf19_farm",
+      "after": "bld_80ebcf19_farm"
+    },
+    {
+      "height": 900,
+      "part": "base",
+      "key": "stable",
+      "xy": {
+        "x": 276.76800000000003,
+        "y": 390.492,
+        "drift": 0
+      },
+      "before": "bld_80ebcf19_farm",
+      "expected": "bld_80ebcf19_stable",
+      "after": "bld_80ebcf19_stable"
+    },
+    {
+      "height": 900,
+      "part": "base",
+      "key": "barracks",
+      "xy": {
+        "x": 182.37600000000006,
+        "y": 345.34800000000007,
+        "drift": 0
+      },
+      "before": "bld_80ebcf19_stable",
+      "expected": "bld_80ebcf19_barracks",
+      "after": "bld_80ebcf19_barracks"
+    },
+    {
+      "height": 900,
+      "part": "base",
+      "key": "lumber_camp",
+      "xy": {
+        "x": 539.424,
+        "y": 458.892,
+        "drift": 5.684341886080802e-14
+      },
+      "before": "bld_80ebcf19_barracks",
+      "expected": "bld_80ebcf19_lumber_camp",
+      "after": "bld_80ebcf19_lumber_camp"
+    },
+    {
+      "height": 360,
+      "part": "plate",
+      "key": "farm",
+      "xy": {
+        "x": 333.312,
+        "y": 137.88800000000006,
+        "drift": 6.355287432313019e-14
+      },
+      "before": null,
+      "expected": "bld_80ebcf19_farm",
+      "after": "bld_80ebcf19_farm"
+    },
+    {
+      "height": 360,
+      "part": "plate",
+      "key": "stable",
+      "xy": {
+        "x": 286.17600000000004,
+        "y": 148.54400000000004,
+        "drift": 5.684341886080802e-14
+      },
+      "before": "bld_80ebcf19_farm",
+      "expected": "bld_80ebcf19_stable",
+      "after": "bld_80ebcf19_stable"
+    },
+    {
+      "height": 360,
+      "part": "plate",
+      "key": "barracks",
+      "xy": {
+        "x": 253.63200000000003,
+        "y": 129.53600000000006,
+        "drift": 4.0194366942304644e-14
+      },
+      "before": "bld_80ebcf19_stable",
+      "expected": "bld_80ebcf19_barracks",
+      "after": "bld_80ebcf19_barracks"
+    },
+    {
+      "height": 360,
+      "part": "plate",
+      "key": "lumber_camp",
+      "xy": {
+        "x": 403.968,
+        "y": 179.74400000000003,
+        "drift": 5.684341886080802e-14
+      },
+      "before": "bld_80ebcf19_barracks",
+      "expected": "bld_80ebcf19_lumber_camp",
+      "after": "bld_80ebcf19_lumber_camp"
+    },
+    {
+      "height": 360,
+      "part": "base",
+      "key": "farm",
+      "xy": {
+        "x": 342.91200000000003,
+        "y": 132.28800000000007,
+        "drift": 6.355287432313019e-14
+      },
+      "before": "bld_80ebcf19_lumber_camp",
+      "expected": "bld_80ebcf19_farm",
+      "after": "bld_80ebcf19_farm"
+    },
+    {
+      "height": 360,
+      "part": "base",
+      "key": "stable",
+      "xy": {
+        "x": 293.37600000000003,
+        "y": 142.94400000000007,
+        "drift": 8.038873388460929e-14
+      },
+      "before": "bld_80ebcf19_farm",
+      "expected": "bld_80ebcf19_stable",
+      "after": "bld_80ebcf19_stable"
+    },
+    {
+      "height": 360,
+      "part": "base",
+      "key": "barracks",
+      "xy": {
+        "x": 253.63200000000003,
+        "y": 123.93600000000006,
+        "drift": 4.0194366942304644e-14
+      },
+      "before": "bld_80ebcf19_stable",
+      "expected": "bld_80ebcf19_barracks",
+      "after": "bld_80ebcf19_barracks"
+    },
+    {
+      "height": 360,
+      "part": "base",
+      "key": "lumber_camp",
+      "xy": {
+        "x": 403.968,
+        "y": 171.74400000000003,
+        "drift": 5.684341886080802e-14
+      },
+      "before": "bld_80ebcf19_barracks",
+      "expected": "bld_80ebcf19_lumber_camp",
+      "after": "bld_80ebcf19_lumber_camp"
+    },
+    {
+      "height": 540,
+      "part": "plate",
+      "key": "farm",
+      "xy": {
+        "x": 251.544,
+        "y": 209.3226666666667,
+        "drift": 0
+      },
+      "before": null,
+      "expected": "bld_80ebcf19_farm",
+      "after": "bld_80ebcf19_farm"
+    },
+    {
+      "height": 540,
+      "part": "plate",
+      "key": "stable",
+      "xy": {
+        "x": 184.51200000000003,
+        "y": 226.1946666666667,
+        "drift": 0
+      },
+      "before": "bld_80ebcf19_farm",
+      "expected": "bld_80ebcf19_stable",
+      "after": "bld_80ebcf19_stable"
+    },
+    {
+      "height": 540,
+      "part": "plate",
+      "key": "barracks",
+      "xy": {
+        "x": 121.58400000000003,
+        "y": 196.0986666666667,
+        "drift": 0
+      },
+      "before": "bld_80ebcf19_stable",
+      "expected": "bld_80ebcf19_barracks",
+      "after": "bld_80ebcf19_barracks"
+    },
+    {
+      "height": 540,
+      "part": "plate",
+      "key": "lumber_camp",
+      "xy": {
+        "x": 359.616,
+        "y": 275.5946666666667,
+        "drift": 0
+      },
+      "before": "bld_80ebcf19_barracks",
+      "expected": "bld_80ebcf19_lumber_camp",
+      "after": "bld_80ebcf19_lumber_camp"
+    },
+    {
+      "height": 540,
+      "part": "base",
+      "key": "farm",
+      "xy": {
+        "x": 262.944,
+        "y": 200.45599999999996,
+        "drift": 5.684341886080802e-14
+      },
+      "before": "bld_80ebcf19_lumber_camp",
+      "expected": "bld_80ebcf19_farm",
+      "after": "bld_80ebcf19_farm"
+    },
+    {
+      "height": 540,
+      "part": "base",
+      "key": "stable",
+      "xy": {
+        "x": 184.51200000000003,
+        "y": 217.32800000000003,
+        "drift": 0
+      },
+      "before": "bld_80ebcf19_farm",
+      "expected": "bld_80ebcf19_stable",
+      "after": "bld_80ebcf19_stable"
+    },
+    {
+      "height": 540,
+      "part": "base",
+      "key": "barracks",
+      "xy": {
+        "x": 121.58400000000003,
+        "y": 187.23200000000003,
+        "drift": 0
+      },
+      "before": "bld_80ebcf19_stable",
+      "expected": "bld_80ebcf19_barracks",
+      "after": "bld_80ebcf19_barracks"
+    },
+    {
+      "height": 540,
+      "part": "base",
+      "key": "lumber_camp",
+      "xy": {
+        "x": 359.616,
+        "y": 262.928,
+        "drift": 0
+      },
+      "before": "bld_80ebcf19_barracks",
+      "expected": "bld_80ebcf19_lumber_camp",
+      "after": "bld_80ebcf19_lumber_camp"
+    },
+    {
+      "height": 600,
+      "part": "plate",
+      "key": "farm",
+      "xy": {
+        "x": 251.544,
+        "y": 252.3226666666667,
+        "drift": 2.842170943040401e-14
+      },
+      "before": null,
+      "expected": "bld_80ebcf19_farm",
+      "after": "bld_80ebcf19_farm"
+    },
+    {
+      "height": 600,
+      "part": "plate",
+      "key": "stable",
+      "xy": {
+        "x": 184.51200000000003,
+        "y": 269.1946666666667,
+        "drift": 0
+      },
+      "before": "bld_80ebcf19_farm",
+      "expected": "bld_80ebcf19_stable",
+      "after": "bld_80ebcf19_stable"
+    },
+    {
+      "height": 600,
+      "part": "plate",
+      "key": "barracks",
+      "xy": {
+        "x": 121.58400000000003,
+        "y": 239.0986666666667,
+        "drift": 0
+      },
+      "before": "bld_80ebcf19_stable",
+      "expected": "bld_80ebcf19_barracks",
+      "after": "bld_80ebcf19_barracks"
+    },
+    {
+      "height": 600,
+      "part": "plate",
+      "key": "lumber_camp",
+      "xy": {
+        "x": 359.616,
+        "y": 318.5946666666667,
+        "drift": 5.684341886080802e-14
+      },
+      "before": "bld_80ebcf19_barracks",
+      "expected": "bld_80ebcf19_lumber_camp",
+      "after": "bld_80ebcf19_lumber_camp"
+    },
+    {
+      "height": 600,
+      "part": "base",
+      "key": "farm",
+      "xy": {
+        "x": 262.944,
+        "y": 243.45600000000002,
+        "drift": 5.684341886080802e-14
+      },
+      "before": "bld_80ebcf19_lumber_camp",
+      "expected": "bld_80ebcf19_farm",
+      "after": "bld_80ebcf19_farm"
+    },
+    {
+      "height": 600,
+      "part": "base",
+      "key": "stable",
+      "xy": {
+        "x": 184.51200000000003,
+        "y": 260.32800000000003,
+        "drift": 0
+      },
+      "before": "bld_80ebcf19_farm",
+      "expected": "bld_80ebcf19_stable",
+      "after": "bld_80ebcf19_stable"
+    },
+    {
+      "height": 600,
+      "part": "base",
+      "key": "barracks",
+      "xy": {
+        "x": 121.58400000000003,
+        "y": 230.23200000000003,
+        "drift": 0
+      },
+      "before": "bld_80ebcf19_stable",
+      "expected": "bld_80ebcf19_barracks",
+      "after": "bld_80ebcf19_barracks"
+    },
+    {
+      "height": 600,
+      "part": "base",
+      "key": "lumber_camp",
+      "xy": {
+        "x": 359.616,
+        "y": 305.928,
+        "drift": 5.684341886080802e-14
+      },
+      "before": "bld_80ebcf19_barracks",
+      "expected": "bld_80ebcf19_lumber_camp",
+      "after": "bld_80ebcf19_lumber_camp"
+    }
+  ],
+  "views": [
+    {
+      "width": 1440,
+      "height": 900,
+      "file": "900-default.png",
+      "sha": "f3cdc37fd52c9f7e02aa0aba571c113d95f3bc5185cabd9e9dfe54d6d50bc262",
+      "geometry": {
+        "zoom": 0.95,
+        "tiles": 36,
+        "targets": {
+          "lumber_camp": {
+            "id": "bld_80ebcf19_lumber_camp",
+            "grid": [
+              0,
+              0
+            ],
+            "tile": "Grid-0",
+            "base": {
+              "x": 539.424,
+              "y": 458.892,
+              "drift": 5.684341886080802e-14
+            },
+            "plate": {
+              "x": 539.424,
+              "y": 477.892,
+              "drift": 8.038873388460929e-14
+            },
+            "visible": true
+          },
+          "farm": {
+            "id": "bld_80ebcf19_farm",
+            "grid": [
+              2,
+              0
+            ],
+            "tile": "Grid-2",
+            "base": {
+              "x": 394.41600000000005,
+              "y": 365.18399999999997,
+              "drift": 5.684341886080802e-14
+            },
+            "plate": {
+              "x": 377.31600000000003,
+              "y": 378.48400000000004,
+              "drift": 2.842170943040401e-14
+            },
+            "visible": true
+          },
+          "barracks": {
+            "id": "bld_80ebcf19_barracks",
+            "grid": [
+              0,
+              1
+            ],
+            "tile": "Grid-6",
+            "base": {
+              "x": 182.37600000000006,
+              "y": 345.34800000000007,
+              "drift": 0
+            },
+            "plate": {
+              "x": 182.37600000000006,
+              "y": 358.648,
+              "drift": 0
+            },
+            "visible": true
+          },
+          "stable": {
+            "id": "bld_80ebcf19_stable",
+            "grid": [
+              1,
+              1
+            ],
+            "tile": "Grid-7",
+            "base": {
+              "x": 276.76800000000003,
+              "y": 390.492,
+              "drift": 0
+            },
+            "plate": {
+              "x": 276.76800000000003,
+              "y": 403.79200000000003,
+              "drift": 0
+            },
+            "visible": true
+          }
+        }
+      },
+      "playerMatched": true,
+      "buildings": 15
+    },
+    {
+      "width": 960,
+      "height": 360,
+      "file": "360-default.png",
+      "sha": "04abb3b10aacd4d0ae0c6cf93de1cde1ce40ca63cb602e247e8e4fc196734a1b",
+      "geometry": {
+        "zoom": 0.6,
+        "tiles": 36,
+        "targets": {
+          "lumber_camp": {
+            "id": "bld_80ebcf19_lumber_camp",
+            "grid": [
+              0,
+              0
+            ],
+            "tile": "Grid-0",
+            "base": {
+              "x": 403.968,
+              "y": 171.74400000000003,
+              "drift": 5.684341886080802e-14
+            },
+            "plate": {
+              "x": 403.968,
+              "y": 179.74400000000003,
+              "drift": 5.684341886080802e-14
+            },
+            "visible": true
+          },
+          "farm": {
+            "id": "bld_80ebcf19_farm",
+            "grid": [
+              2,
+              0
+            ],
+            "tile": "Grid-2",
+            "base": {
+              "x": 342.91200000000003,
+              "y": 132.28800000000007,
+              "drift": 6.355287432313019e-14
+            },
+            "plate": {
+              "x": 333.312,
+              "y": 137.88800000000006,
+              "drift": 6.355287432313019e-14
+            },
+            "visible": true
+          },
+          "barracks": {
+            "id": "bld_80ebcf19_barracks",
+            "grid": [
+              0,
+              1
+            ],
+            "tile": "Grid-6",
+            "base": {
+              "x": 253.63200000000003,
+              "y": 123.93600000000006,
+              "drift": 4.0194366942304644e-14
+            },
+            "plate": {
+              "x": 253.63200000000003,
+              "y": 129.53600000000006,
+              "drift": 4.0194366942304644e-14
+            },
+            "visible": true
+          },
+          "stable": {
+            "id": "bld_80ebcf19_stable",
+            "grid": [
+              1,
+              1
+            ],
+            "tile": "Grid-7",
+            "base": {
+              "x": 293.37600000000003,
+              "y": 142.94400000000007,
+              "drift": 8.038873388460929e-14
+            },
+            "plate": {
+              "x": 286.17600000000004,
+              "y": 148.54400000000004,
+              "drift": 5.684341886080802e-14
+            },
+            "visible": true
+          }
+        }
+      },
+      "playerMatched": true,
+      "buildings": 15
+    },
+    {
+      "width": 960,
+      "height": 540,
+      "file": "540-default.png",
+      "sha": "73f1598664e65206653c2801206cace16e9133e2db9b29eeda7e7c24a0ebfb7a",
+      "geometry": {
+        "zoom": 0.95,
+        "tiles": 36,
+        "targets": {
+          "lumber_camp": {
+            "id": "bld_80ebcf19_lumber_camp",
+            "grid": [
+              0,
+              0
+            ],
+            "tile": "Grid-0",
+            "base": {
+              "x": 359.616,
+              "y": 262.928,
+              "drift": 0
+            },
+            "plate": {
+              "x": 359.616,
+              "y": 275.5946666666667,
+              "drift": 0
+            },
+            "visible": true
+          },
+          "farm": {
+            "id": "bld_80ebcf19_farm",
+            "grid": [
+              2,
+              0
+            ],
+            "tile": "Grid-2",
+            "base": {
+              "x": 262.944,
+              "y": 200.45599999999996,
+              "drift": 5.684341886080802e-14
+            },
+            "plate": {
+              "x": 251.544,
+              "y": 209.3226666666667,
+              "drift": 0
+            },
+            "visible": true
+          },
+          "barracks": {
+            "id": "bld_80ebcf19_barracks",
+            "grid": [
+              0,
+              1
+            ],
+            "tile": "Grid-6",
+            "base": {
+              "x": 121.58400000000003,
+              "y": 187.23200000000003,
+              "drift": 0
+            },
+            "plate": {
+              "x": 121.58400000000003,
+              "y": 196.0986666666667,
+              "drift": 0
+            },
+            "visible": true
+          },
+          "stable": {
+            "id": "bld_80ebcf19_stable",
+            "grid": [
+              1,
+              1
+            ],
+            "tile": "Grid-7",
+            "base": {
+              "x": 184.51200000000003,
+              "y": 217.32800000000003,
+              "drift": 0
+            },
+            "plate": {
+              "x": 184.51200000000003,
+              "y": 226.1946666666667,
+              "drift": 0
+            },
+            "visible": true
+          }
+        }
+      },
+      "playerMatched": true,
+      "buildings": 15
+    },
+    {
+      "width": 960,
+      "height": 600,
+      "file": "600-default.png",
+      "sha": "6dd054b87db2d6e4b080ebfa40016c383251029b90b6391774f1b88db7ee4f8d",
+      "geometry": {
+        "zoom": 0.95,
+        "tiles": 36,
+        "targets": {
+          "lumber_camp": {
+            "id": "bld_80ebcf19_lumber_camp",
+            "grid": [
+              0,
+              0
+            ],
+            "tile": "Grid-0",
+            "base": {
+              "x": 359.616,
+              "y": 305.928,
+              "drift": 5.684341886080802e-14
+            },
+            "plate": {
+              "x": 359.616,
+              "y": 318.5946666666667,
+              "drift": 5.684341886080802e-14
+            },
+            "visible": true
+          },
+          "farm": {
+            "id": "bld_80ebcf19_farm",
+            "grid": [
+              2,
+              0
+            ],
+            "tile": "Grid-2",
+            "base": {
+              "x": 262.944,
+              "y": 243.45600000000002,
+              "drift": 5.684341886080802e-14
+            },
+            "plate": {
+              "x": 251.544,
+              "y": 252.3226666666667,
+              "drift": 2.842170943040401e-14
+            },
+            "visible": true
+          },
+          "barracks": {
+            "id": "bld_80ebcf19_barracks",
+            "grid": [
+              0,
+              1
+            ],
+            "tile": "Grid-6",
+            "base": {
+              "x": 121.58400000000003,
+              "y": 230.23200000000003,
+              "drift": 0
+            },
+            "plate": {
+              "x": 121.58400000000003,
+              "y": 239.0986666666667,
+              "drift": 0
+            },
+            "visible": true
+          },
+          "stable": {
+            "id": "bld_80ebcf19_stable",
+            "grid": [
+              1,
+              1
+            ],
+            "tile": "Grid-7",
+            "base": {
+              "x": 184.51200000000003,
+              "y": 260.32800000000003,
+              "drift": 0
+            },
+            "plate": {
+              "x": 184.51200000000003,
+              "y": 269.1946666666667,
+              "drift": 0
+            },
+            "visible": true
+          }
+        }
+      },
+      "playerMatched": true,
+      "buildings": 15
+    }
+  ],
+  "errors": [],
+  "writes": [],
+  "closed": true
+}
