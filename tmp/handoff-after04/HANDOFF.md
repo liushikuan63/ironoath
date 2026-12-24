@@ -1,3 +1,8 @@
+[CURRENT #2845 战报实拍与回放 / 原生接续]
+唯一 writer 01a2a906-eea2-7dc1-b1fb-b91ce6426456，D:/tmp/ironoath-release-20261205，codex/actionable-main-20261205，起点 fe2173fe3c2876077add7c7a183730d4670f81aa，暂存与跟踪改动为空。2026-12-24 17:14:29 UTC 实测压缩 0 次、连续失败 0 次。
+监督 01a2a3c8-e3d8-7993-8bd7-0ee08d2dec54。旧 writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b 最近三轮 HTTP 400 轮次上限，末轮 01a2a905-3bac-7083-8d44-da218472133b 终止且目标 blocked。新轮 01a2a906-ef37-76e0-9df5-0e8da3dafa55 已实读 Git、原生状态、桌面 UIA 与工件，新旧末轮均 pirten/gpt-6.3-astra / ultra。更早 01a28c8e 首红 2026-12-23 17:02:37.800Z HTTP 413 Payload Too Large，保留原记录。
+#2829 已由 b85d080c9 接在 a3279695 后。复核 C208 水面四组连通，满城 keep 2/2、半城 0/0；C209 同图集两档四区八组零差异，8 个源输入与 287 份证据一致。沿 #2844 实际进度，复用 D:/tmp/iron-oath-run-20261224/battle-2845-01 准备段，新证据 D:/tmp/iron-oath-run-20261225/battle-2845-02，先核本地 Spring dev/memory 100× 新号与 Web 4d29c292，战报与同号回放，再核 CITY-ART-01 至 08、微信本地 release 和整批。仅本地集成，保留 #2749 与原批次，未做真机验证。
+
 [COMPLETED #2844 地图名牌、选中与地形层次 / CURRENT #2845 战报实拍和回放]
 唯一 writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，branch codex/actionable-main-20261205。2026-12-24 16:55:32 UTC 核对原生压缩 2 次，连续失败 0。
 首红 c0c01cbb。当前 Web 主脚本 4d29c292，#2842 同地块四视口 48 帧，压图标 87→0，离屏留牌 51→0。71 次实点含缩放、邻格与模拟归属。另用本机 1× Spring dev 新号三次侦察、召回与选中，均命中。证据 tmp/world-labels-2844-20261224/acceptance.json。
