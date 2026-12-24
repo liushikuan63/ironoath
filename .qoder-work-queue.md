@@ -1,3 +1,7 @@
+[FIRST RED #2845 同号战报与回放 / CURRENT #2845 修正]
+唯一 writer 01a2a906-eea2-7dc1-b1fb-b91ce6426456，codex/actionable-main-20261205，父提交 58704ed7fcbdcabd62dd91d8e5ee9b5a649025c5。2026-12-24 17:25:56 UTC 实测压缩 0 次、连续失败 0 次。
+本机 100× 内存服三新号，实战后同会话打开未拉列表。同号重登见战报，返回再开时 List 和 Playback 同时关闭，返回分享被背景挡，倍速跳过与底栏重叠。见 tmp/battle-2845-20261225/first-red.json，原始 D:/tmp/iron-oath-run-20261225/battle-2845-02，9173/9174 已释放。下一步刷新与复用修正，实选随军武将验技能，随后同版城景及集成。保留旧 #2749、C208、HTTP 413。
+
 [CURRENT #2845 战报实拍与回放 / 原生接续]
 唯一 writer 01a2a906-eea2-7dc1-b1fb-b91ce6426456，D:/tmp/ironoath-release-20261205，codex/actionable-main-20261205，起点 fe2173fe3c2876077add7c7a183730d4670f81aa，暂存与跟踪改动为空。2026-12-24 17:14:29 UTC 实测压缩 0 次、连续失败 0 次。
 监督 01a2a3c8-e3d8-7993-8bd7-0ee08d2dec54。旧 writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b 最近三轮 HTTP 400 轮次上限，末轮 01a2a905-3bac-7083-8d44-da218472133b 终止且目标 blocked。新轮 01a2a906-ef37-76e0-9df5-0e8da3dafa55 已实读 Git、原生状态、桌面 UIA 与工件，新旧末轮均 pirten/gpt-6.3-astra / ultra。更早 01a28c8e 首红 2026-12-23 17:02:37.800Z HTTP 413 Payload Too Large，保留原记录。
