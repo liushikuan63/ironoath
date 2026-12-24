@@ -2043,6 +2043,67 @@ function fifteenBuildings(): CityListResp {
   })) }
 }
 
+for (const [side, farmX, barracksX, barracksY] of [['西', 1, 2, 5], ['东', 3, 4, 4]] as const) {
+  for (const height of [360, 540, 600]) {
+    test('#2846 ' + side + '侧相邻农田和兵营在总览与详情间可以直接换选 ' + height, () => {
+      const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+        { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
+      const base = fifteenBuildings()
+      const buildings = base.buildings.filter(row => ['main_city', 'farm', 'barracks'].includes(row.configId))
+        .map(row => row.configId === 'farm' ? { ...row, gridX: farmX, gridY: 4 }
+          : row.configId === 'barracks' ? { ...row, gridX: barracksX, gridY: barracksY } : row)
+      city.attach({ ...base, buildings }, 0)
+      const farm = city.gridTiles.find(tile => tile.nameLabel.string === '农田')!
+      const barracks = city.gridTiles.find(tile => tile.nameLabel.string === '兵营')!
+      const build = action(city, 'DetailBuildButton')
+      const background = city.selectionBar.getChildByName('SelectionBarBackground')!
+      const pickBase = (tile: PainterTile, type: string) => {
+        const point = tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3())
+        for (const node of [background, build, city.card.getChildByName('TechOpenButton')!]) {
+          if (!node.activeInHierarchy) continue
+          const box = worldBounds(node)
+          assert.ok(point.y > box.top || point.y < box.bottom || point.x < box.left || point.x > box.right,
+            node.name + ' 截获 ' + type + ' ' + JSON.stringify({ point, box }))
+        }
+        tile.node.emit('touch-start', { getUILocation: () => point })
+        assert.equal(city.selectedId, 'fixture_' + type)
+        assert.equal(city.buildMode, false)
+      }
+      if (height === 360) {
+        city.card.getChildByName('ZoomInButton')!.emit('touch-start')
+        city.card.getChildByName('ZoomOutButton')!.emit('touch-start')
+        assert.equal(city.zoom, 0.6)
+      }
+      for (const tile of [farm, barracks, farm]) {
+        assert.ok(tile.labelAnchor.activeInHierarchy, tile.nameLabel.string + ' 换选前铭牌被隐藏')
+        tile.labelAnchor.emit('touch-start')
+        assert.equal(city.selectedId, tile === farm ? 'fixture_farm' : 'fixture_barracks')
+        for (const other of city.gridTiles.filter(item => item.icon.active)) {
+          assert.ok(other.labelAnchor.activeInHierarchy, other.nameLabel.string + ' 换选后铭牌被隐藏')
+          assert.ok(!overlaps(worldBounds(other.nameplate), worldBounds(background)), other.nameLabel.string)
+        }
+      }
+      const blank = { target: city.stage, getAllTouches: () => [], getUILocation: () => ({ x: -260, y: 40 }) }
+      city.stage.emit('touch-start', blank)
+      city.stage.emit('touch-end', blank)
+      assert.equal(city.selectedId, null)
+      pickBase(farm, 'farm')
+      city.render()
+      pickBase(barracks, 'barracks')
+      pickBase(farm, 'farm')
+      assert.ok(build.activeInHierarchy && !overlaps(worldBounds(build), worldBounds(city.selectedTitle.node)))
+      build.emit('touch-start')
+      assert.equal(city.buildMode, true)
+      build.emit('touch-start')
+      assert.equal(city.selectedId, 'fixture_farm')
+      const icon = worldBounds(barracks.icon)
+      const foot = farm.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3())
+      assert.equal(buildingArtContains('barracks', (foot.x - icon.left) / (icon.right - icon.left),
+        (icon.top - foot.y) / (icon.top - icon.bottom)), false, '兵营实色盖住农田基座')
+    })
+  }
+}
+
 test('#2838 满城东田埂在默认镜头和总览下，后绘楼体遮住的实色面积不超过 20%', () => {
   const city = setupPainter(600, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
     { getVisibleSize: () => ({ width: 960, height: 600 }) }, true, true, true) as PainterCity & TerrainCity
@@ -3784,16 +3845,19 @@ for (const height of [360, 540, 600]) {
     const city = northAfterCancellation(height)
     const calls: unknown[][] = []
     city.onUpgrade = (id, x, y) => calls.push([id, x, y])
-    for (const [x, y] of [[3, 4], [1, 4], [5, 2], [1, 3]] as const) {
+    // 东西侧农田错开后，前两个落点由本格接收。保留这两处选址，并在另外四处验证邻格截获。
+    for (const [x, y, offsetX, intercepted] of [
+      [3, 4, 0, false], [1, 4, 0, false], [5, 2, 0, true], [1, 3, 0, true], [5, 1, 5, true], [5, 3, 0, true],
+    ] as const) {
       action(city, 'DetailBuildButton').emit('touch-start')
       const plot = city.gridTiles.find(tile => tile.plate.gridX === x && tile.plate.gridY === y)!
       assert.equal(plot.nameplate.active, false)
-      const point = plot.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(0, -10, 0))
+      const point = plot.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(offsetX, -10, 0))
       const target = city.gridTiles.slice().reverse().find(tile => {
         const box = worldBounds(tile.node)
         return box.left <= point.x && point.x <= box.right && box.bottom <= point.y && point.y <= box.top
       })!
-      assert.notEqual(target.node.name, plot.node.name, '须真实落入邻格触摸盒')
+      assert.equal(target !== plot, intercepted, '金圈真实接收格与预期不符 ' + plot.node.name)
       target.node.emit('touch-start', { target: target.node, getUILocation: () => point })
       assert.equal(city.buildPicker.active, true, '邻楼不能截走金圈 ' + plot.node.name)
       city.buildPicker.choose('lumber_camp')

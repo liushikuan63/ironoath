@@ -1519,6 +1519,10 @@ export class CityPanelView extends Component {
     // 缩小同时收回焦点，避免舞台已贴边而focus还在旧范围，吞掉下一次小拖。
     // 最小总览把地形余量用于上移舞台，让最外围基座落在固定资源板与底栏之间。
     if (this.zoom === CITY_ZOOM_MIN && !(this.viewAdjusted && this.selectedId && this.referenceStage)) {
+      // 矮屏缩回初始总览时，下一次选楼仍须为详情栏抬升镜头。后续拖动会重新接管焦点。
+      if (this.referenceStage && !this.buildMode && this.defaultCameraZoom() === CITY_ZOOM_MIN) {
+        this.viewAdjusted = false
+      }
       const maxY = scenePanLimit(this.contentHeight, this.terrainHeight, this.zoom)
       this.setFocus(0, -maxY / this.zoom)
       return
@@ -1559,7 +1563,17 @@ export class CityPanelView extends Component {
       if (tile) {
         const top = this.selectionBar.position.y + ACTION_HEIGHT / 2
         const caption = projectNameplateBounds(tile.plate.x, tile.plate.y, this.zoom, x, 0)
-        const captionY = top + 12 - caption.bottom
+        let captionY = top + 12 - caption.bottom
+        // 总览中前排相邻楼脚和本楼共用一条视线，展开详情时一并留出换选空间。
+        if (!this.viewAdjusted && this.zoom === CITY_ZOOM_MIN && !tile.gate) {
+          for (const other of this.gridTiles) {
+            if (!other.nameplate.active || other.gate || other.plate.y >= tile.plate.y) continue
+            if (tile.plate.y - other.plate.y > tile.plate.height + other.plate.height
+                || Math.abs(tile.plate.x - other.plate.x) > (tile.plate.width + other.plate.width) / 2) continue
+            const front = projectNameplateBounds(other.plate.x, other.plate.y, this.zoom, x, 0)
+            captionY = Math.max(captionY, top + 4 - front.bottom)
+          }
+        }
         const requiredY = selected.configId === 'wall'
           ? Math.max(captionY, top + CITY_GATE_HUD_CLEARANCE - GATE_BOTTOM * this.sceneLayout.scale * this.zoom)
           : captionY
@@ -2965,14 +2979,18 @@ export class CityPanelView extends Component {
     const researchX = -this.contentWidth / 2 + this.safeInsets.left + FRAME_BAND + 76
     const tech = this.card?.getChildByName('TechOpenButton')
     const title = this.selectedTitle?.node
-    if (this.referenceStage && this.defaultCameraZoom() < 0.8 && tech && title && this.selectionBar) {
-      // 矮屏展开时复用详情栏上排，避免研究、建造两个入口占住西侧建筑的整个楼脚。
+    if (this.referenceStage && tech && title && this.selectionBar) {
+      // 展开时让建造键留在详情栏上排，栏外的西侧楼脚仍可换选。矮屏的研究键也要入栏。
+      const short = this.defaultCameraZoom() < 0.8
       const first = title.position.x + title.getComponent(UITransform)!.width + 8 + CORNER_KEY_WIDTH / 2
-      const barTop = this.selectionBar.position.y + ACTION_HEIGHT / 2
-      const sideX = title.position.x + CORNER_KEY_WIDTH / 2
-      tech.setPosition(new Vec3(expanded ? first : sideX, barTop + (expanded ? -21 : 17), 0))
+      if (short) {
+        const barTop = this.selectionBar.position.y + ACTION_HEIGHT / 2
+        const sideX = title.position.x + CORNER_KEY_WIDTH / 2
+        tech.setPosition(new Vec3(expanded ? first : sideX, barTop + (expanded ? -21 : 17), 0))
+      }
       if (expanded) {
-        build.setPosition(new Vec3(first + CORNER_KEY_WIDTH + 8, ACTION_HEIGHT / 2 - 21, 0))
+        const x = short ? first + CORNER_KEY_WIDTH + 8 : first
+        build.setPosition(new Vec3(x, ACTION_HEIGHT / 2 - 21, 0))
         return
       }
     }

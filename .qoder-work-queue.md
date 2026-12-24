@@ -1,3 +1,13 @@
+[CURRENT #2846 接续核证与 1× 回归]
+唯一 writer 01a2a9ea-fc06-7e31-8d1b-c5646acd2f69，原生轮次 01a2a9ea-fc84-7c73-a3b6-a1e2464006f0，pirten/gpt-6.3-astra / ultra，codex/actionable-main-20261205，父 1ba211ba53d3b964c1b9bd7511e16bfa399fa409。2026-12-24T21:21:12Z 压缩 0、连续失败 0。
+桌面原生目标与轮次已核，前 writer 01a2a9c3-d747-79e2-ab90-242ce3225584 已 failed、目标 blocked（Pirten 100 次 HTTP 400）。锚点代理 01a2a9c9 仅外部 city-2846-anchors。限本地，本轮写本树城景与回归、两表、队列和交接、对应验收资料及自有构建，原 5 项修改和两表已保存在 D:/tmp/iron-oath-run-20261225/city-2846-01/resume-01a2a9ea/before。
+沿用 #2845 回执 2d3a1bc5、city-2846-01/web-01 3cfa5256、build01、static01 与独立 QA 原红。先核证、提交候选，再跑 legal-2846-01 西东双侧 18 景 36 次、CITY-ART-01–08、经济、微信本地 release 及综合验收，保留未验项。
+
+[CURRENT #2846 相邻农田、兵营与详情操作避让]
+唯一 writer 01a2a9c3-d747-79e2-ab90-242ce3225584，原生轮次 01a2a9c3-d7d0-7df0-af7f-bb7067fd2f62，pirten/gpt-6.3-astra / ultra，codex/actionable-main-20261205，父 1ba211ba53d3b964c1b9bd7511e16bfa399fa409。2026-12-24T20:38:13Z 压缩 0，连续失败 0。
+已核桌面当前目标、原生轮次、前 writer 01a2a906-eea2-7dc1-b1fb-b91ce6426456 HTTP 400 停止、其子任务 5 完成，QA 01a2a98f 已停止。仅本地。写入范围为本树城景客户端、对应回归、验收证据及两表与队列；外部工作目录 D:/tmp/iron-oath-run-20261225/city-2846-01，before 下保留原队列、两表与状态。沿用 #2845 1ba211ba 回执 2d3a1bc5。
+首红 D:/tmp/iron-oath-run-20261225/city-2846-first-red-01/first-red.json、同级 legal-2846-01、D:/tmp/ironoath-qa-01a2a3eb-20261225/occlusion-01/result.json。先复测西侧 540 详情建造与东西 360 缩放，再接 CITY-ART-01 至 08、经济、微信本地 release 和综合门禁。保留历史未验项。
+
 [COMPLETED #2845 本机 PVE 战报及回放 / NEXT #2846 城内相邻建筑]
 唯一 writer 01a2a906-eea2-7dc1-b1fb-b91ce6426456，pirten/gpt-6.3-astra / ultra，父 6ab2da2488a60fbde257ca3e6797b5662015c986。2026-12-24T20:07:30Z 压缩 7、连续失败 0，长测已收，转入轮转交接。第 1 批仅本地提交，尚未推送。
 #2845 tmp/battle-2845-20261225/acceptance.json SHA 2d3a1bc5d11ceac127e66607ce1eeff00403c009c5b8d1f8550567bb2e2420a8。D:/tmp/iron-oath-run-20261225/battle-2845-02，web-05 主脚本 f7f1715f，check-live08 550 项，build05 和 static07 退出 0。独立 QA 01a2a98f-e8c7-7721-841f-7f61c8427af0 仅写外部目录，沿用 1× 实测首红。QA 复现先选农田、再点兵营被详情建造键截获，下一格先按 D:/tmp/iron-oath-run-20261225/city-2846-first-red-01/first-red.json 固化反例与覆盖边界。保留历史首红及未做项。
