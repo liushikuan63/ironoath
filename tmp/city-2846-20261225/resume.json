@@ -1,0 +1,148 @@
+{
+  "head": "8b68a3dce67633fa1763feffdca7478098a103ea",
+  "served": "b2983c273a96d3a0c915fd14ce17a5b5e0c2816a744f8e75cc0a348213e0126d",
+  "main": "3cfa5256781ae23a801a4599ddf374d9827749e2118113935b4a4fe37141632a",
+  "root": "D:/tmp/iron-oath-run-20261225",
+  "files": {
+    "city-2846-01/resume-01a2a9ea/legal.json": "7bbc75d310b8fc89b28a89acaec70ea6bfaddbdd75c4755ee7ba06f1ce4e37b5",
+    "city-2846-gates/final-wechat-01/run-8b68a3dce676-b2983c273a96/verify-20261224T215601-528472Z/receipt.json": "7eebeac8f3c4c28a0a6ff9ecd69d7052ad9fa3de642e8e162153129b54cb4560",
+    "ocr-city-2846/full-01/review.json": "9bbc3e915b30a10fd3cc5bf0dcd231123fb4714f4f83039f81aae3c5ba9ece94",
+    "city-2846-gates/final-city-delta-01/final-city-01/run-20261224-212617-178601Z/city-art04-a16-20261224-run05/gate-terrain.json": "56db2cb379b28b2000c556af2fe8601471f4f9bd7d4877d40340ac4fc8b27f2a",
+    "city-2846-gates/final-city-delta-01/final-city-01/run-20261224-212617-178601Z/acceptance.json": "b5cc5943ef2be14d2b163547e37d4b1a5a7cde9b1459028c489daa8942364fda",
+    "final-runtime-01/city-2846-01/inputs.json": "4d5bb4bae4513835a083b77be76cb7ce8a24ea95aa55367016e06b4b7c43712d",
+    "final-runtime-01/city-2846-01/plan.json": "7a5aa7b60051b11ab05aa972ffb95cb184df806f7461b61a85458eb5d421b158",
+    "final-runtime-01/city-2846-01/03-city-multi-types/probe.log": "b2f2fcd7db4116809e94581f90b1a3e3bf335d1b700ab58c60b604c388e66c28",
+    "final-runtime-01/city-2846-01/01-city-zoom-runtime/result.json": "ef2d8d0536881fae66039cc64a4fd38a7c62390316887bf68df057e55ac1bc05",
+    "final-runtime-01/city-2846-01/02-city-full-city/result.json": "b1091a186f33f96de16bb955dfd4d9dff0b436d670f26feeb77152f9a464f092",
+    "city-2846-01/resume-01a2aa2d/takeover.json": "13272b78b5841097ef3151065f73c630d933bf4515a73819127dd6bd7626d63b"
+  },
+  "gate": {
+    "cases": [
+      {
+        "name": "360-north-art",
+        "failures": [],
+        "missing": [
+          "CityStage disagrees with source-to-screen transform"
+        ],
+        "pieces": {},
+        "status": "INCOMPLETE"
+      },
+      {
+        "name": "360-starter-art",
+        "failures": [],
+        "missing": [
+          "CityStage disagrees with source-to-screen transform"
+        ],
+        "pieces": {},
+        "status": "INCOMPLETE"
+      },
+      {
+        "name": "540-north-art",
+        "failures": [],
+        "missing": [
+          "CityStage disagrees with source-to-screen transform"
+        ],
+        "pieces": {},
+        "status": "INCOMPLETE"
+      },
+      {
+        "name": "540-starter-art",
+        "failures": [],
+        "missing": [
+          "CityStage disagrees with source-to-screen transform"
+        ],
+        "pieces": {},
+        "status": "INCOMPLETE"
+      },
+      {
+        "name": "600-north-art",
+        "failures": [],
+        "missing": [
+          "CityStage disagrees with source-to-screen transform"
+        ],
+        "pieces": {},
+        "status": "INCOMPLETE"
+      },
+      {
+        "name": "600-starter-art",
+        "failures": [],
+        "missing": [
+          "CityStage disagrees with source-to-screen transform"
+        ],
+        "pieces": {},
+        "status": "INCOMPLETE"
+      }
+    ],
+    "exit": 2
+  },
+  "city": {
+    "passCount": 2,
+    "interrupted": "03-city-multi-types",
+    "batchReceipt": false
+  },
+  "takeover": {
+    "writer": "01a2aa2d-689b-7ee2-a0e9-f647ef8e7779",
+    "turn": "01a2aa2d-691d-74e2-8d11-335d29c5696b",
+    "model": "pirten/gpt-6.3-astra",
+    "effort": "ultra",
+    "time": "2026-12-24T22:33:58Z 压缩 0、连续失败 0",
+    "head": "8b68a3dce67633fa1763feffdca7478098a103ea",
+    "prior": "01a2a9ea-fc06-7e31-8d1b-c5646acd2f69",
+    "priorState": "failed",
+    "priorFailure": "HTTP 400 Pirten 100",
+    "descendants": {
+      "01a2a9ee-2511-71c1-aa05-b2b35f67db07": "completed",
+      "01a2a9ee-3d98-7cc3-85b6-c7ab24047c9c": "completed",
+      "01a2a9f3-8908-7401-bd3c-fe2c1f3c8a46": "completed",
+      "01a2a9f3-a84f-7950-bbec-c1f44d98b30d": "completed",
+      "01a2aa02-4580-74f0-89fb-a05524438d3b": "completed"
+    },
+    "appServer": 53984,
+    "desktopParent": 59432,
+    "desktop": 43704,
+    "window": 11211086,
+    "ui": "UIA 145/151 #2846, 168 active goal, no ownership alert",
+    "pidsAbsent": [
+      4060,
+      15248,
+      44284,
+      44544,
+      47356,
+      47812,
+      54480,
+      57724,
+      57848,
+      58216,
+      60412
+    ],
+    "portsFree": [
+      9068,
+      9069,
+      9071,
+      9072,
+      9073,
+      9074,
+      9075,
+      9076,
+      9077,
+      9079,
+      9080,
+      9081,
+      9082,
+      9083,
+      9084,
+      9085
+    ],
+    "previousBatch": "INCOMPLETE",
+    "results": {
+      "01-city-zoom-runtime": "ef2d8d0536881fae66039cc64a4fd38a7c62390316887bf68df057e55ac1bc05",
+      "02-city-full-city": "b1091a186f33f96de16bb955dfd4d9dff0b436d670f26feeb77152f9a464f092"
+    },
+    "backup": {
+      ".qoder-work-queue.md": "04a26265d13a213c0486a6f67a5fc3e1f6c1d182400b660a5075a8d1de0da77a",
+      "tmp/handoff-after04/HANDOFF.md": "78c815fcbe8c13e33f7f3b6a7f0311d07d4eb5e1f821ba892466fe45816b2321",
+      "待完善收口_VibeCoding开发包.md": "9dca3350b4ba44b571c2be542a318ceedaf38a28790cdb79c1ae994ee12a792e",
+      "收口清单.md": "c4eceedd71898afad8392f903f31a3fe9af946d5e029a6fb699a5f41218c2e62"
+    }
+  }
+}

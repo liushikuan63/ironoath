@@ -1,3 +1,8 @@
+[CURRENT #2846 城景复测与综合验收]
+唯一 writer 01a2aa2d-689b-7ee2-a0e9-f647ef8e7779，原生轮次 01a2aa2d-691d-74e2-8d11-335d29c5696b，pirten/gpt-6.3-astra / ultra，2026-12-24T22:33:58Z 压缩 0、连续失败 0。codex/actionable-main-20261205，基线 8b68a3dce67633fa1763feffdca7478098a103ea，D:/tmp/ironoath-release-20261205。
+前 writer 01a2a9ea-fc06-7e31-8d1b-c5646acd2f69 HTTP 400 终止，5 子任务完成，旧 Job 退出与端口释放已核，监督仅巡检。桌面接管记录、两表及队列备份见 D:/tmp/iron-oath-run-20261225/city-2846-01/resume-01a2aa2d/takeover.json。限本地，写本树城景回归和验收资料、两表、队列及交接，自有运行目录和回环内存后端，契约无变化。第 1 批已提交未推。
+沿用 D:/tmp/iron-oath-run-20261225 下 legal-2846-01、微信本地回执与 ocr-city-2846/full-01。final-runtime-01/city-2846-01 前两项 PASS，03-city-multi-types 中断无总回执，剩余 13 项另起 city-2846-02。保留 CITY-ART-04 gate-terrain 六项 INCOMPLETE，复核 CityStage 后续跑 CITY-ART-01–08、交互、经济及综合验收。
+
 [CURRENT #2846 接续核证与 1× 回归]
 唯一 writer 01a2a9ea-fc06-7e31-8d1b-c5646acd2f69，原生轮次 01a2a9ea-fc84-7c73-a3b6-a1e2464006f0，pirten/gpt-6.3-astra / ultra，codex/actionable-main-20261205，父 1ba211ba53d3b964c1b9bd7511e16bfa399fa409。2026-12-24T21:21:12Z 压缩 0、连续失败 0。
 桌面原生目标与轮次已核，前 writer 01a2a9c3-d747-79e2-ab90-242ce3225584 已 failed、目标 blocked（Pirten 100 次 HTTP 400）。锚点代理 01a2a9c9 仅外部 city-2846-anchors。限本地，本轮写本树城景与回归、两表、队列和交接、对应验收资料及自有构建，原 5 项修改和两表已保存在 D:/tmp/iron-oath-run-20261225/city-2846-01/resume-01a2a9ea/before。
