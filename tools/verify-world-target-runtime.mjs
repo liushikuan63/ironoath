@@ -22,9 +22,82 @@ const targets = ['CAPITAL','GATE','FORTRESS'].map(type=>{
   if(!row)throw Error('缺少战略目标类型 '+type)
   return {id:row.id,type,x:row.x,y:row.y,name:row.name}
 })
-const preview = await startPreviewServer({root:'client/build/web-mobile',backend,port})
+const preview = await startPreviewServer({root:'client/build/web-mobile',backend,port,host:'127.0.0.1'})
 let browser, page
 const errors=[], warnings=[], requests=[], network=[], rows=[]
+
+// 同帧读取实际精灵和底板。Marker 根节点保留池默认尺寸，Label 高度也不等于底板高度。
+function inspectMapLabels(target) {
+  const scene = window.cc.director.getScene()
+  const maps = scene.getComponentsInChildren('WorldMap').filter(component => component.node.activeInHierarchy)
+  if (maps.length !== 1) throw Error('无法确定当前地图')
+  const map = maps[0]
+  const targetKey = target.type + ':' + target.id
+  const { mapLeft, mapRight, mapBottom, mapTop } = map.sceneLayout
+  const origin = map.node.worldPosition
+  const tiles = [...map.drawnTiles.values()]
+  if (!tiles.length) throw Error('世界地图未绘制地形')
+  const terrainTop = Math.max(...tiles.map(tile => tile.getSiblingIndex()))
+  const routes = map.marchLines.getSiblingIndex()
+  const ring = map.selectionRing.getSiblingIndex()
+  if (terrainTop >= routes || terrainTop >= ring) throw Error('地形盖住选中环或行军线')
+  const icons = []
+  const plates = []
+  const bounds = node => {
+    const { x, y, width, height } = node.getComponent('cc.UITransform').getBoundingBoxToWorld()
+    if (![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) {
+      throw Error('地图实绘矩形无效')
+    }
+    return { x, y, width, height }
+  }
+  const markers = [...map.drawnEntities]
+  for (const [key, node] of map.drawnMarches) markers.push(['MARCH:' + key, node])
+  for (const [key, node] of markers) {
+    if (node.getSiblingIndex() <= terrainTop) throw Error('地形盖住地图图标')
+    const refs = map.refs.get(node)
+    const sprite = refs?.spriteNode.getComponent('cc.Sprite')
+    if (!refs?.spriteNode.activeInHierarchy || !sprite?.enabled || !sprite.spriteFrame) {
+      throw Error('缺少实绘地图图标')
+    }
+    const type = key.split(':')[0]
+    icons.push({ key, type, ...bounds(refs.spriteNode) })
+    if (!refs.captionNode.activeInHierarchy) continue
+    if (!refs.plate.enabled || !refs.plate.node.activeInHierarchy || !refs.label.enabled
+        || !refs.label.node.activeInHierarchy || !refs.label.string) throw Error('地图名牌缺少底板或文字')
+    const plate = bounds(refs.plate.node)
+    const x = node.worldPosition.x - origin.x
+    const y = node.worldPosition.y - origin.y
+    if (x < mapLeft || x >= mapRight || y < mapBottom || y >= mapTop) throw Error('地图外图标残留名牌')
+    if (plate.x < origin.x + mapLeft - 0.5 || plate.x + plate.width > origin.x + mapRight + 0.5
+        || plate.y < origin.y + mapBottom - 0.5 || plate.y + plate.height > origin.y + mapTop + 0.5) {
+      throw Error('地图名牌越过操作区边界')
+    }
+    const font = refs.label.actualFontSize
+    if (key === targetKey && !(font >= refs.label.fontSize && font >= 12)) throw Error('目标文字缩小')
+    plates.push({ key, type, text: refs.label.string, font, ...plate })
+  }
+  const targetIcon = icons.find(icon => icon.key === targetKey)
+  const targetPlate = plates.find(plate => plate.key === targetKey)
+  if (!targetIcon || targetPlate?.text.split(' · ')[0] !== target.name) throw Error('战略目标图标或名称丢失')
+  const overlaps = []
+  for (const [index, plate] of plates.entries()) {
+    for (const other of [...icons, ...plates.slice(index + 1)]) {
+      const width = Math.min(plate.x + plate.width, other.x + other.width) - Math.max(plate.x, other.x)
+      const height = Math.min(plate.y + plate.height, other.y + other.height) - Math.max(plate.y, other.y)
+      if (width > 1 && height > 1) {
+        overlaps.push({ owner: plate.type, covered: other.type, target: other.key === targetKey,
+          kind: other.text ? 'plate' : 'icon', width, height })
+      }
+    }
+  }
+  const selected = map.selectedKey === targetKey
+  if (selected && (!map.selectionRing.activeInHierarchy || !map.hintLabel.string.includes(target.name))) {
+    throw Error('选中环或目标提示丢失')
+  }
+  return { iconCount: icons.length, plateCount: plates.length, targetIcon, targetPlate, overlaps,
+    selected, terrainTop, routes, ring }
+}
+
 try {
   browser = await chromium.launch({headless:true})
   const context = await browser.newContext({viewport:{width:1280,height:720}})
@@ -125,6 +198,8 @@ try {
       },null,{timeout:5000})
       row.giftClosedByPointer=true
     }
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    row.beforeSelection = await page.evaluate(inspectMapLabels, target)
     const point=await page.evaluate(resolveCocosClickPoint,{uuid:row.nodeUuid})
     if(point.verified!==true)throw Error('目标点击点未通过引擎命中自检')
     await page.mouse.click(point.x,point.y)
@@ -134,10 +209,15 @@ try {
         for(const child of n.children??[])visit(child)};visit(window.cc.director.getScene());return selected
     },target,{timeout:5000})
     row.pointerSelected=true
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    row.afterSelection = await page.evaluate(inspectMapLabels, target)
+    if (row.beforeSelection.selected || !row.afterSelection.selected) throw Error('未发生选中切换')
     rows.push(row)
     await page.screenshot({path:path.join(out,target.id+'.png')})
   }
   const missing=targets.filter(t=>!network.some(n=>n.id===t.id&&n.name===t.name))
+  const overlaps = rows.flatMap(row => [...row.beforeSelection.overlaps, ...row.afterSelection.overlaps])
+  if (overlaps.length) throw Error('地图名牌压住图标或其他名牌，选中前后共 ' + overlaps.length + ' 处')
   if(errors.length || missing.length)throw Error(`页面错误${errors.length}，缺真实HTTP目标${missing.length}`)
   const report={backend,rows,network,errors,warnings,requests,previewRewrites:preview.rewrites(),
     scope:'real HTTP + built Cocos rendering; camera/exploration fixture, no combat or occupation acceptance'}
