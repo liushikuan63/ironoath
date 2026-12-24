@@ -1,0 +1,42 @@
+{
+  "schema": "ironoath-wechat-total-package-budget-probe-v2",
+  "testedAtUtc": "2026-12-24T02:27:53.2248794Z",
+  "checker": "scripts/check-wechat-artifact.sh",
+  "checkerSha256": "17a61166b7d689e666de10946eef90af066167882da7bc1b6e4c3c5011b66ad6",
+  "config": "contract/config/global.json",
+  "configuredWholePackageLimitBytes": 31457280,
+  "sourceConfigSha256": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+  "copiedConfigSha256BeforeNegativeControl": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+  "sourcePackageRoot": "D:/tmp/ironoath-layout-01a28c8e/build-a16/client/build/wechatgame",
+  "isolatedTestRoot": "D:\\tmp\\ironoath-wechat-budget-verified-d3e3306e89b54666a6ce94d995d884bb",
+  "copiedPackageRoot": "D:\\tmp\\ironoath-wechat-budget-verified-d3e3306e89b54666a6ce94d995d884bb\\client\\build\\wechatgame",
+  "manifestSha256": "eef88021ee02278e1a85cace0d78ab99c9091d61f3357862c6373047b640049f",
+  "packageFileCount": 345,
+  "manifestEntryCount": 345,
+  "copiedPackageFileCount": 345,
+  "sourcePackageFileBytes": 7543564.0,
+  "copiedPackageFileBytes": 7543564,
+  "copyMissingCount": 0,
+  "copyMismatchCount": 0,
+  "positiveExit": 0,
+  "positiveOutput": [
+    "[check-wechat-artifact] 方向：landscape ✓",
+    "[check-wechat-artifact] DevTools 全局适配补丁：存在 ✓",
+    "[check-wechat-artifact] global 别名兼容补丁：存在 ✓",
+    "[check-wechat-artifact] 本次是 false 构建；首包：3.01MB（预算 4.00MB，来源 global.PERF_FIRST_PACKAGE_MAX_BYTES）｜分包：4.18MB｜整包：7.19MB（预算 30.00MB，来源 global.PERF_TOTAL_PACKAGE_MAX_BYTES）",
+    "[check-wechat-artifact] 分包目录存在，不计入首包判定；整包由主包与全部分包合计判定。",
+    "[check-wechat-artifact] 微信小游戏产物检查通过。"
+  ],
+  "negativeControlLimitBytes": 1,
+  "negativeControlExit": 1,
+  "negativeOutput": [
+    "[check-wechat-artifact] 方向：landscape ✓",
+    "[check-wechat-artifact] DevTools 全局适配补丁：存在 ✓",
+    "[check-wechat-artifact] global 别名兼容补丁：存在 ✓",
+    "[check-wechat-artifact] 本次是 false 构建；首包：3.01MB（预算 4.00MB，来源 global.PERF_FIRST_PACKAGE_MAX_BYTES）｜分包：4.18MB｜整包：7.19MB（预算 0.00MB，来源 global.PERF_TOTAL_PACKAGE_MAX_BYTES）",
+    "[check-wechat-artifact] 分包目录存在，不计入首包判定；整包由主包与全部分包合计判定。",
+    "[check-wechat-artifact][FAIL] release 整包 7.19MB 超过 0.00MB 预算。",
+    "  整包预算来自 PERF_TOTAL_PACKAGE_MAX_BYTES，主包与全部分包均计入。"
+  ],
+  "expected": "manifest and copy match 345/345, release positive exit 0, and 1-byte whole-package negative control exit 1"
+}

@@ -1,0 +1,1032 @@
+{
+  "schema": "ironoath-city-art-07-08-c220-acceptance-v1",
+  "task": "#2837 CITY-ART-06/07/08 integrated local acceptance",
+  "acceptedAtUtc": "2026-12-24T02:27:53.2248794Z",
+  "source": {
+    "repository": "D:/tmp/ironoath-release-20261205",
+    "branch": "codex/actionable-main-20261205",
+    "testedSourceHead": "89046b0f4b241015b9df700808b8b7515fc7a4e4",
+    "c220ArtifactBaseHead": "37015cd8bb06da1cdd3454f90cc987f57afff97d",
+    "c220WebManifestSha256": "6116182717e867a9d24fb2ea328f90be7e16a63e9a89e92c7e3cb4822cef9324",
+    "c220WebFiles": 340,
+    "c220WebBytes": 7685980,
+    "c220MainJsSha256": "830fa6d237d152f6458d3b5ce2b2682ef6409639e4124c8f74bc315f14729b1a",
+    "city07AllInputDriftFalse": true,
+    "currentC220SourceInputMismatchCount": 0,
+    "c220BuildRoot": "D:/tmp/ironoath-layout-01a28c8e/build-a16",
+    "c220BuildRootBaseHead": "37015cd8bb06da1cdd3454f90cc987f57afff97d",
+    "c220BuildRootHasTrackedOverlay": true,
+    "c220BuildRootIncludesUntrackedGateConfig": true,
+    "correctedWechatArtifactCheckerSha256": "17a61166b7d689e666de10946eef90af066167882da7bc1b6e4c3c5011b66ad6"
+  },
+  "cityArt06": {
+    "status": "PASS_CURRENT_C220_LOCAL_BROWSER",
+    "priorReceipt": "tmp/city-art06-a16-20261224-run01/acceptance.json",
+    "priorReceiptSha256": "d34ce77fe1e6b749fa255f303f5c5a1f3531b2c9a1ddd259e015ae945ad9e4bf",
+    "summary": "Three viewports, seven states each, nine clicks, four fixture writes, 83 requests. Active controls retain at least 8 px clearance and the upgrade action remains clickable during and after the notice."
+  },
+  "cityArt07": {
+    "status": "PASS_CITY_ART_07_CURRENT_CAMERA_REGRESSION",
+    "runner": "tmp/city-art07-a16-20261224-run01/verify-states.mjs",
+    "runnerSha256": "fd1265c3d4b77ef77f47dd4a41b49207c74507f48187cfd010d82de7aa979e47",
+    "viewports": [
+      {
+        "report": "tmp/city-art07-a16-20261224-run01/360/city-art-07-report.actual.json",
+        "reportSha256": "55e3df31740366d787ea519dc8175ae4a7c1c879375b71861c24fa120714dfdf",
+        "viewport": {
+          "width": 960,
+          "height": 360
+        },
+        "result": "PASS_CITY_ART_07_CURRENT_CAMERA_REGRESSION",
+        "exit": 0,
+        "cameraDefaultZoom": 0.6,
+        "runnerSha256": "fd1265c3d4b77ef77f47dd4a41b49207c74507f48187cfd010d82de7aa979e47",
+        "inputDrift": false,
+        "states": [
+          "01-build-mode-empty-plot",
+          "02-building-upgrading",
+          "03-building-collectable",
+          "04-building-paused",
+          "05-resource-insufficient"
+        ],
+        "assertions": {
+          "states": 5,
+          "expectedStates": 5,
+          "ccosClicks": true,
+          "realBackend": false,
+          "externalOriginsBlocked": true,
+          "pageErrors": 0,
+          "consoleErrors": 0,
+          "failedRequests": 0,
+          "unexpectedApiPaths": 0,
+          "defaultCameraZoom": {
+            "expected": 0.6,
+            "actual": 0.6,
+            "logicalHeight": 360,
+            "viewport": {
+              "width": 960,
+              "height": 360
+            }
+          }
+        },
+        "build": {
+          "wrapperExit": 0,
+          "cocosRawExit": 36,
+          "missingOrInvalid": 0,
+          "inputDrift": false
+        }
+      },
+      {
+        "report": "tmp/city-art07-a16-20261224-run01/540/city-art-07-report.actual.json",
+        "reportSha256": "98451dd14c959dc7eb7d9e47f630cf9572482156b063fbd52e5a721070849646",
+        "viewport": {
+          "width": 960,
+          "height": 540
+        },
+        "result": "PASS_CITY_ART_07_CURRENT_CAMERA_REGRESSION",
+        "exit": 0,
+        "cameraDefaultZoom": 0.95,
+        "runnerSha256": "fd1265c3d4b77ef77f47dd4a41b49207c74507f48187cfd010d82de7aa979e47",
+        "inputDrift": false,
+        "states": [
+          "01-build-mode-empty-plot",
+          "02-building-upgrading",
+          "03-building-collectable",
+          "04-building-paused",
+          "05-resource-insufficient"
+        ],
+        "assertions": {
+          "states": 5,
+          "expectedStates": 5,
+          "ccosClicks": true,
+          "realBackend": false,
+          "externalOriginsBlocked": true,
+          "pageErrors": 0,
+          "consoleErrors": 0,
+          "failedRequests": 0,
+          "unexpectedApiPaths": 0,
+          "defaultCameraZoom": {
+            "expected": 0.95,
+            "actual": 0.95,
+            "logicalHeight": 540,
+            "viewport": {
+              "width": 960,
+              "height": 540
+            }
+          }
+        },
+        "build": {
+          "wrapperExit": 0,
+          "cocosRawExit": 36,
+          "missingOrInvalid": 0,
+          "inputDrift": false
+        }
+      },
+      {
+        "report": "tmp/city-art07-a16-20261224-run01/600/city-art-07-report.actual.json",
+        "reportSha256": "b645fad3188bbd41abdfd7eaa25acca955f4276d1cedc22bb35fcb7a1146458d",
+        "viewport": {
+          "width": 960,
+          "height": 600
+        },
+        "result": "PASS_CITY_ART_07_CURRENT_CAMERA_REGRESSION",
+        "exit": 0,
+        "cameraDefaultZoom": 0.95,
+        "runnerSha256": "fd1265c3d4b77ef77f47dd4a41b49207c74507f48187cfd010d82de7aa979e47",
+        "inputDrift": false,
+        "states": [
+          "01-build-mode-empty-plot",
+          "02-building-upgrading",
+          "03-building-collectable",
+          "04-building-paused",
+          "05-resource-insufficient"
+        ],
+        "assertions": {
+          "states": 5,
+          "expectedStates": 5,
+          "ccosClicks": true,
+          "realBackend": false,
+          "externalOriginsBlocked": true,
+          "pageErrors": 0,
+          "consoleErrors": 0,
+          "failedRequests": 0,
+          "unexpectedApiPaths": 0,
+          "defaultCameraZoom": {
+            "expected": 0.95,
+            "actual": 0.95,
+            "logicalHeight": 600,
+            "viewport": {
+              "width": 960,
+              "height": 600
+            }
+          }
+        },
+        "build": {
+          "wrapperExit": 0,
+          "cocosRawExit": 36,
+          "missingOrInvalid": 0,
+          "inputDrift": false
+        }
+      }
+    ],
+    "stateCount": 15,
+    "coreStateScreenshotCount": 30,
+    "collectedPngCount": 66,
+    "visuallyInspectedScreenshots": {
+      "height360": 10,
+      "height540": 5,
+      "height600": 5
+    },
+    "visualReview": "360 color and grayscale states were inspected. 540 and 600 color states were inspected. In grayscale at 360, state labels and status remain distinguishable. Active city controls remain visible in the captured layouts.",
+    "backend": "isolated local HTTP/WS fixture",
+    "realBackendReached": false,
+    "realPlayerDatabase": false,
+    "externalOriginsBlocked": true,
+    "inputDrift": false
+  },
+  "cityArt08": {
+    "status": "PASS",
+    "runner": "tmp/city-art08-a16-20261224-run01/compare-render-c220.mjs",
+    "runnerSha256": "df512113acaa76474b5af6d49acb39b8cbe70e7c18f6d46ed8c65e406c7c6eba",
+    "measurements": "tmp/city-art08-a16-20261224-run01/measurements/measurements.json",
+    "measurementsSha256": "772f507eccb64a4664e9b90b1313cbc82898e4af9bead57f70b03dfe96f9d105",
+    "chromium": "153.0.8010.12",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "warmupMs": 1600,
+    "measuredMs": 5000,
+    "runCount": 12,
+    "cleanup": true,
+    "baseline": {
+      "head": "41507d1765248621490b82ccafb9ed99d1994541",
+      "manifest": "3a9c4c32d6547c2dfe5a72c54664891c2fd70fab2859deca23e72323fcbc6f3c",
+      "sources": {
+        "client/assets/scripts/game/city/CitySceneAnchors.ts": "9eae6df0988ae9de5f9c54709b817229390dfa506f1c6e6f33af079d9343be4e",
+        "client/assets/scripts/scene/CityPanelView.ts": "984919fe15684903f7bc2876b8a658fa1e401b6871fc62539318b0d850ef2df6",
+        "client/assets/scripts/scene/GuideView.ts": "25ace326709274da4efc3b8a0255dbf35226620956dfe5705a2032a3a2289e3f",
+        "client/assets/scripts/scene/GameBootstrap.ts": "ea5ca8945e0600ee3014ec70c1b1be67e164041ed90d94f99c5793d176bd27f3",
+        "client/assets/scripts/game/ui/GuideLayout.ts": "79d81d1adbcb62636edae398733c09cccce09fc9ffef9179e3e768eae07a28fc",
+        "client/assets/scripts/scene/ArtCatalog.ts": "b90350aa65b3f277bb99a67a0d9979a8edd402d9f8e9d685b097e0a49dca327c",
+        "client/assets/scripts/game/city/CityPanel.ts": "30a5c6f27c951707a139c6697b2dd6e7c1401bc6ac8a1ef59946e7e4663ae2e6",
+        "client/assets/scripts/game/art/ArtFamilies.ts": "7046e4c7bc311557d4f35e507439abe0028ff777536160e963152c81ef73424a"
+      },
+      "keyOutputs": {
+        "index.html": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+        "application.js": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2",
+        "assets/main/index.js": "3c7224c5d24cd5aa2cec99dc7c364922bb7950c99d035bf92810e1154abc9aff",
+        "assets/main/config.json": "2056597ca3397ea841eae37084ba5465dac8587251b19c0ea2700ab477adb85a",
+        "assets/resources/config.json": "10f583f83ee8b0fc962dc1f2ff463249ae9e4cf31da7e397b042b8a6c741a202",
+        "assets/internal/config.json": "ed5fe4286ac7ccc8bc08188296502480f98cf956e74dc04780afa9b58fc60385"
+      },
+      "fileCount": 340,
+      "webBytes": 7588087
+    },
+    "candidate": {
+      "head": "37015cd8bb06da1cdd3454f90cc987f57afff97d",
+      "manifest": "6116182717e867a9d24fb2ea328f90be7e16a63e9a89e92c7e3cb4822cef9324",
+      "sources": {
+        "client/assets/scripts/game/city/CitySceneAnchors.ts": "19de83b85eee3beec64e5a39a53be9d14deb6a34f9d7e04e33ecee011d9252b0",
+        "client/assets/scripts/scene/CityPanelView.ts": "eeb113252126c52df0493a87b96a50615cdcbb29352ef8ea6c20a2c473752a3c",
+        "client/assets/scripts/scene/GuideView.ts": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695",
+        "client/assets/scripts/scene/GameBootstrap.ts": "a466c729dbce368ad9cc315b342a0c4af987b9d06ea3f1c879cfe93f521f2b94",
+        "client/assets/scripts/game/ui/GuideLayout.ts": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+        "client/assets/scripts/scene/ArtCatalog.ts": "50409033d9ff3467a11b8114a800075fee447394d5d84856e7c63e9cf0c972fd",
+        "client/assets/scripts/game/city/CityPanel.ts": "2cb1a7ab46bea2fc99b90953723b4fbc64ae203da40a9a5a6b46b4f19beeec82",
+        "client/assets/scripts/game/art/ArtFamilies.ts": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4"
+      },
+      "keyOutputs": {
+        "index.html": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+        "application.js": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2",
+        "assets/main/index.js": "830fa6d237d152f6458d3b5ce2b2682ef6409639e4124c8f74bc315f14729b1a",
+        "assets/main/config.json": "2056597ca3397ea841eae37084ba5465dac8587251b19c0ea2700ab477adb85a",
+        "assets/resources/config.json": "10f583f83ee8b0fc962dc1f2ff463249ae9e4cf31da7e397b042b8a6c741a202",
+        "assets/internal/config.json": "ed5fe4286ac7ccc8bc08188296502480f98cf956e74dc04780afa9b58fc60385"
+      },
+      "fileCount": 340,
+      "webBytes": 7685980
+    },
+    "runs": [
+      {
+        "name": "AB-before-360",
+        "height": 360,
+        "stage": "before",
+        "round": "AB",
+        "fps": 60.0,
+        "over50ms": 0,
+        "drawCalls": 116,
+        "triangles": 3441,
+        "textureBytes": 46052488,
+        "bufferBytes": 77927596
+      },
+      {
+        "name": "AB-after-360",
+        "height": 360,
+        "stage": "after",
+        "round": "AB",
+        "fps": 60.01,
+        "over50ms": 0,
+        "drawCalls": 128,
+        "triangles": 5132,
+        "textureBytes": 46025532,
+        "bufferBytes": 96824160
+      },
+      {
+        "name": "BA-after-360",
+        "height": 360,
+        "stage": "after",
+        "round": "BA",
+        "fps": 60.0,
+        "over50ms": 0,
+        "drawCalls": 128,
+        "triangles": 5132,
+        "textureBytes": 46025532,
+        "bufferBytes": 96824160
+      },
+      {
+        "name": "BA-before-360",
+        "height": 360,
+        "stage": "before",
+        "round": "BA",
+        "fps": 60.0,
+        "over50ms": 0,
+        "drawCalls": 116,
+        "triangles": 3441,
+        "textureBytes": 46052488,
+        "bufferBytes": 77927596
+      },
+      {
+        "name": "AB-before-540",
+        "height": 540,
+        "stage": "before",
+        "round": "AB",
+        "fps": 58.21,
+        "over50ms": 0,
+        "drawCalls": 116,
+        "triangles": 3441,
+        "textureBytes": 46080352,
+        "bufferBytes": 77927596
+      },
+      {
+        "name": "AB-after-540",
+        "height": 540,
+        "stage": "after",
+        "round": "AB",
+        "fps": 60.01,
+        "over50ms": 0,
+        "drawCalls": 130,
+        "triangles": 5158,
+        "textureBytes": 46016784,
+        "bufferBytes": 96826188
+      },
+      {
+        "name": "BA-after-540",
+        "height": 540,
+        "stage": "after",
+        "round": "BA",
+        "fps": 60.01,
+        "over50ms": 0,
+        "drawCalls": 130,
+        "triangles": 5158,
+        "textureBytes": 46016784,
+        "bufferBytes": 96826188
+      },
+      {
+        "name": "BA-before-540",
+        "height": 540,
+        "stage": "before",
+        "round": "BA",
+        "fps": 50.03,
+        "over50ms": 0,
+        "drawCalls": 116,
+        "triangles": 3441,
+        "textureBytes": 46080352,
+        "bufferBytes": 77927596
+      },
+      {
+        "name": "AB-before-600",
+        "height": 600,
+        "stage": "before",
+        "round": "AB",
+        "fps": 49.04,
+        "over50ms": 0,
+        "drawCalls": 116,
+        "triangles": 3441,
+        "textureBytes": 46069792,
+        "bufferBytes": 77927596
+      },
+      {
+        "name": "AB-after-600",
+        "height": 600,
+        "stage": "after",
+        "round": "AB",
+        "fps": 60.01,
+        "over50ms": 0,
+        "drawCalls": 129,
+        "triangles": 5139,
+        "textureBytes": 46016784,
+        "bufferBytes": 94466672
+      },
+      {
+        "name": "BA-after-600",
+        "height": 600,
+        "stage": "after",
+        "round": "BA",
+        "fps": 60.02,
+        "over50ms": 0,
+        "drawCalls": 129,
+        "triangles": 5139,
+        "textureBytes": 46016784,
+        "bufferBytes": 94466672
+      },
+      {
+        "name": "BA-before-600",
+        "height": 600,
+        "stage": "before",
+        "round": "BA",
+        "fps": 60.01,
+        "over50ms": 0,
+        "drawCalls": 116,
+        "triangles": 3441,
+        "textureBytes": 46069792,
+        "bufferBytes": 77927596
+      }
+    ],
+    "noRunsOver50ms": true,
+    "interpretation": "All 12 browser runs had zero frames over 50 ms. The candidate adds 12 to 14 draw calls, about 1,700 triangles, and 16.5 to 18.9 MB of buffer allocation versus baseline. SwiftShader desktop browser results do not establish WeChat-device performance."
+  },
+  "wechatRelease": {
+    "status": "PASS_LOCAL_RELEASE_MODE_PACKAGE",
+    "cocosCreator": "3.8.7",
+    "node": "20.13.0",
+    "debug": false,
+    "appId": "wx6293e0f5dc71d6cc",
+    "environment": "ELECTRON_RUN_AS_NODE removed; COCOS_DEBUG=false; WECHAT_RELEASE_BUILD=true; WECHAT_GAME_APPID=wx6293e0f5dc71d6cc",
+    "command": "C:/Program Files/Git/bin/bash.exe scripts/build-wechatgame.sh",
+    "buildExit": 0,
+    "checker": "scripts/check-wechat-artifact.sh",
+    "buildCheckerExit": 0,
+    "firstPackageBudgetBytes": 4194304,
+    "firstPackageBytes": 3161416.0,
+    "subpackageBytes": 4382148.0,
+    "totalPackageBytes": 7543564.0,
+    "wholePackageLimit": "31457280 bytes from global.PERF_TOTAL_PACKAGE_MAX_BYTES, enforced for release builds by the corrected checker",
+    "wholePackageLimitBytes": 31457280,
+    "wholePackageWithinBudget": true,
+    "outputDirectory": "D:/tmp/ironoath-layout-01a28c8e/build-a16/client/build/wechatgame",
+    "fileCount": 345,
+    "manifestPath": "tmp/city-art08-a16-20261224-run01/wechat-package-manifest.json",
+    "manifestSha256": "eef88021ee02278e1a85cace0d78ab99c9091d61f3357862c6373047b640049f",
+    "landscape": true,
+    "devtoolsAdapterPatch": true,
+    "gameGlobalAliasPatch": true,
+    "finalLogPath": "D:/tmp/ironoath-layout-01a28c8e/resume-01a2a3eb/c220-wechat-release-build-final.log",
+    "finalLogSha256": "f837d648a80161fa4f9ce8052cbe06dfe7d94063bf38a0b8d9d80f7f1ed1482c",
+    "gateConfig": "contract/config/global.json copied into isolated sparse build root from the same source HEAD blob",
+    "gateConfigBlob": "cf3492a2859e62971a333d9f256e4926f0865547",
+    "gateConfigSha256": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+    "earlierAttempts": "Two earlier wrapper runs exited 1 because the sparse candidate root lacked contract/config/global.json. The checker hard-codes the project-relative path. The exact current source-HEAD blob was copied into the isolated build root before the final successful build.",
+    "upload": "NO_RUN",
+    "developerTools": "NO_RUN",
+    "nativeWechat": "NO_RUN",
+    "realDevice": "NO_RUN",
+    "actualInventoryVerified": true,
+    "inventoryMismatchCount": 0,
+    "actualFirstPackageBytes": 3161416,
+    "actualSubpackageBytes": 4382148,
+    "actualTotalPackageBytes": 7543564,
+    "checkerEvidence": "The archived release build log records the pre-correction checker. The corrected checker and source config were copied into an isolated root. The candidate package copy matched all 345 manifest entries by byte length and SHA. The corrected checker passed at the configured whole-package limit, while a temporary 1-byte whole-package limit failed.",
+    "budgetGateProbe": {
+      "path": "tmp/city-art08-a16-20261224-run01/wechat-budget-gate-probe.json",
+      "sha256": "aced2fdb313f9366b5a9961052438a2b6a425b1a9325f5ce67116b7c2017b5bb",
+      "positiveExit": 0,
+      "negativeControlExit": 1,
+      "negativeControlLimitBytes": 1,
+      "sourceManifestEntries": 345,
+      "copiedPackageFileCount": 345,
+      "copyMismatchCount": 0,
+      "sourceConfigSha256": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+      "isolatedTestRoot": "D:/tmp/ironoath-wechat-budget-verified-d3e3306e89b54666a6ce94d995d884bb"
+    },
+    "earlierError": "ENOENT: no such file or directory, open 'D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\contract\\config\\global.json'"
+  },
+  "boundaries": {
+    "backend": "No real backend reached",
+    "playerData": "No real player database used",
+    "localFixture": "Browser runtime used isolated local HTTP/WS fixture",
+    "wechatPackage": "Release-mode package built locally with test/dev AppID. No upload.",
+    "device": "No WeChat DevTools/native/device acceptance performed",
+    "external": "No CI, push, publication, paid request, or external message"
+  },
+  "evidenceFiles": [
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/00-offline-report-01-before-dismiss.png",
+      "bytes": 367658,
+      "sha256": "ec04b2071fefb07f34fd8889acf6ea3d7f9a61d9a7a740934ca2305829611478"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/00-offline-report-01-dismissed.png",
+      "bytes": 753837,
+      "sha256": "0381748a5d39acb3b4da78a828afd410b58d0d1eee776632b0785dfc64d48026"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/00-offline-report-02-before-dismiss.png",
+      "bytes": 367654,
+      "sha256": "e06b16987946879f87f69b5e7e3e1767e7b5d7ca00a9e3d556269f21722a0384"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/00-offline-report-02-dismissed.png",
+      "bytes": 753766,
+      "sha256": "b235a6b76b8d855eb181373a8aa76c64cc5f4e97adb850e930870595ca388b74"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/00-offline-report-03-before-dismiss.png",
+      "bytes": 377596,
+      "sha256": "e2aef03a2f5d971b7e822bf428749b391b12b25bbd1cca829db648b229117045"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/00-offline-report-03-dismissed.png",
+      "bytes": 753759,
+      "sha256": "3e716d3bd3a6a0a295ae9b6e27451a746804d8db185e4739fbf4f4955b1f19a4"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/00-offline-report-04-before-dismiss.png",
+      "bytes": 367655,
+      "sha256": "c8e58551b763142505d5f57dc3542f45345938cc72b925383014507a27d34058"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/00-offline-report-04-dismissed.png",
+      "bytes": 753786,
+      "sha256": "1c6e223a598e523839f7722db89ad83d416e7cca74ebc38a5fe91257054e9ff3"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/00-offline-report-05-before-dismiss.png",
+      "bytes": 367886,
+      "sha256": "8005dce82445ca60f34a2434095c823699237e234cfab81b25f3cc6a0dc99b1e"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/00-offline-report-05-dismissed.png",
+      "bytes": 754033,
+      "sha256": "b5b8d535ccbb7d5cbcae13877d56aae95218958ed9b2c0038a7aa3dac3c1c7fa"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/01-build-mode-empty-plot-color.png",
+      "bytes": 594863,
+      "sha256": "c74673d9ea04ff33d51e05d127a945ea6b3139ab01ced1bcbf0821441ee5975e"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/01-build-mode-empty-plot-gray.png",
+      "bytes": 318765,
+      "sha256": "efac08276366f3d2219052059513ac279abc478c89511c42f7968da3e850cad9"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/02-building-upgrading-color.png",
+      "bytes": 599831,
+      "sha256": "651d700aee499691f805221282a25c3c202a4b5b0658e63167d114ae194642aa"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/02-building-upgrading-gray.png",
+      "bytes": 321604,
+      "sha256": "f526b21944121cb68fda59f2adb226aa10913ac8e02a24c2e63a4ece91b1bcc9"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/03-building-collectable-color.png",
+      "bytes": 596474,
+      "sha256": "0394388762cd753e6080fc8af9e1e39244ee297ae985d3b58498e538caba5e19"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/03-building-collectable-gray.png",
+      "bytes": 319300,
+      "sha256": "4c72dc639ad73c4fd67c9f727f0e2ddd6332916edc4db4179817f88e7236dfe2"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/04-building-paused-color.png",
+      "bytes": 597615,
+      "sha256": "e34c5a50dadb5ee0d3ef0291c130b09410274796c7b8025ed60c804d0ca84402"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/04-building-paused-gray.png",
+      "bytes": 319962,
+      "sha256": "f9c5311090ea53570a1e45718bb060e93367202acafb8bafb2e29d3645ffec4f"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/05-resource-insufficient-color.png",
+      "bytes": 754197,
+      "sha256": "67e552709ca65490ed9dd7f502603ec29acefebbe11b98c09b0da59b005f61e4"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/05-resource-insufficient-gray.png",
+      "bytes": 393820,
+      "sha256": "bb5d2859512f3a57f73a2a8dcaf5e35bf9e0f6b9eabd139d31c819b43b598392"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/city-art-07-report.actual.json",
+      "bytes": 82927,
+      "sha256": "55e3df31740366d787ea519dc8175ae4a7c1c879375b71861c24fa120714dfdf"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/initial-before-build.png",
+      "bytes": 753837,
+      "sha256": "0381748a5d39acb3b4da78a828afd410b58d0d1eee776632b0785dfc64d48026"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/360/plot-after-drag.png",
+      "bytes": 591767,
+      "sha256": "f8de590933f233fb49e10f5ad4d0fd5fee25f75618ef0d4c69b332c9c59a0c88"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/00-offline-report-01-before-dismiss.png",
+      "bytes": 623764,
+      "sha256": "8ff24c61f1d83573e7dc4545c1ce667e5dee159ee9112a46394c34bcbd993d28"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/00-offline-report-01-dismissed.png",
+      "bytes": 1146673,
+      "sha256": "0b112ef1639ae3576d4f669376503813989ec3fa0eaa0b9165676e36032bc22d"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/00-offline-report-02-before-dismiss.png",
+      "bytes": 623709,
+      "sha256": "88699c6416f22a95e23c8709dc72dc3d024510441e3b2f8f9f33756013ffda01"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/00-offline-report-02-dismissed.png",
+      "bytes": 1146450,
+      "sha256": "ff17393769a2fa628a2b26224b9cf4ff1934c17dc07ef447ae339f027e7e734d"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/00-offline-report-03-before-dismiss.png",
+      "bytes": 633401,
+      "sha256": "4c2cc457aa6324daa4afb19d1be37b3140ea78d9960f04b558c32c42fda5452a"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/00-offline-report-03-dismissed.png",
+      "bytes": 1146471,
+      "sha256": "f0a5415ebdef4df452f66d5ad4e9dacb3c3b9920400770a549a2b512df6a01a8"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/00-offline-report-04-before-dismiss.png",
+      "bytes": 623709,
+      "sha256": "88699c6416f22a95e23c8709dc72dc3d024510441e3b2f8f9f33756013ffda01"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/00-offline-report-04-dismissed.png",
+      "bytes": 1146624,
+      "sha256": "e0d7e855b2a9a02ae1a587e896964b30956f90a4c8fa935872447cca93893eb3"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/00-offline-report-05-before-dismiss.png",
+      "bytes": 623968,
+      "sha256": "fd5bddc4264f210256fc54659b96f52bc6de396d3efdebe25e34fceb84711eac"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/00-offline-report-05-dismissed.png",
+      "bytes": 1146769,
+      "sha256": "34ba3f020a1d85f8512934b86047bd4af0a5183b1d11d4896027e3dd507bacbf"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/01-build-mode-empty-plot-color.png",
+      "bytes": 980604,
+      "sha256": "784d07d20bca23e29ae93c51bc6c644b75f69c1c9d6b21edb4cfa77cf071d87d"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/01-build-mode-empty-plot-gray.png",
+      "bytes": 515464,
+      "sha256": "c2ad4b6fc09728377309de2026e4784c7bf845b739db565d7e0e71443486f742"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/02-building-upgrading-color.png",
+      "bytes": 985185,
+      "sha256": "fc7ffe1cc0580eb19391714cb2fd7b7e523c6d73ea8e0ea0491797786186dccf"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/02-building-upgrading-gray.png",
+      "bytes": 515789,
+      "sha256": "1ae9150304a2ddcfd6a05a1806e2794f5d037c044cd88885f1c4104fff952de4"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/03-building-collectable-color.png",
+      "bytes": 981782,
+      "sha256": "cd751fa5b3ac6d10cfe5f0cb3a3c736a93dc6537ec851ac91fd10d5af996d7a7"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/03-building-collectable-gray.png",
+      "bytes": 513657,
+      "sha256": "aa33136c6490a9cb98d10bfcac014d21264c02512e68b81f51d60566f52cc300"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/04-building-paused-color.png",
+      "bytes": 983167,
+      "sha256": "6c0286733c556c00e3f242a91fe853a616a80ed1d7ba6a3e389ea28a16c352d8"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/04-building-paused-gray.png",
+      "bytes": 514231,
+      "sha256": "d6eec7eb8f07f21b5b12d687d1eba9b96d6f1e21ea433ad0b862f54cfdff3eff"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/05-resource-insufficient-color.png",
+      "bytes": 1150577,
+      "sha256": "23be49b2412b6cb40e2df0259ef30db0a303a921c186d6664b7acbeff5f8633c"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/05-resource-insufficient-gray.png",
+      "bytes": 592520,
+      "sha256": "de4ddfe2326ec71fd30405a56fb076fef3796e2b1edf8ba884653d25fefb4272"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/city-art-07-report.actual.json",
+      "bytes": 82679,
+      "sha256": "98451dd14c959dc7eb7d9e47f630cf9572482156b063fbd52e5a721070849646"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/initial-before-build.png",
+      "bytes": 1146673,
+      "sha256": "0b112ef1639ae3576d4f669376503813989ec3fa0eaa0b9165676e36032bc22d"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/540/plot-after-drag.png",
+      "bytes": 984785,
+      "sha256": "1f86dc5bfd73ff7fb9429dae7406ba979f3cd05ca084cd7713f61e6b2b2af5bb"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/00-offline-report-01-before-dismiss.png",
+      "bytes": 696867,
+      "sha256": "dbe384748e4941cb200ccd09a8d64445d9ea844ba76eab033bbefb35e871363a"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/00-offline-report-01-dismissed.png",
+      "bytes": 1252800,
+      "sha256": "f9550602e1610f4d7f0bee844bd7e8b2184a60df5dae5b57eb223348c4fe74ba"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/00-offline-report-02-before-dismiss.png",
+      "bytes": 696789,
+      "sha256": "db4fcf63b4e2a61c8398d3ab47a47e2c0449bc8ad0d7c0a1e715a1370a1a3d6a"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/00-offline-report-02-dismissed.png",
+      "bytes": 1252573,
+      "sha256": "3488c96903230393ab1c9b2476d8795e2503bb6f52637c6eef5926358bd682f6"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/00-offline-report-03-before-dismiss.png",
+      "bytes": 706284,
+      "sha256": "4a308d37424ffcab3d2c9411d1e4cb83ffd9a5a297a2aa56b27aacefc51868b1"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/00-offline-report-03-dismissed.png",
+      "bytes": 1252538,
+      "sha256": "136826eaa960f410b18e18fe77814ff377db946f6068c05fda7ab1a6eecee04b"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/00-offline-report-04-before-dismiss.png",
+      "bytes": 696790,
+      "sha256": "4905187c57236c87b57a56258a80f656bf7a0fb08fa8a481dca07b064d5915a8"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/00-offline-report-04-dismissed.png",
+      "bytes": 1252726,
+      "sha256": "930357377e6beebf47692e80b6ff563c86cc530e5490650df5935a9e6171a5a7"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/00-offline-report-05-before-dismiss.png",
+      "bytes": 696995,
+      "sha256": "01eefc5f1bc1e48f378420a4bd6a7ad6948ab3ca1af65829978d56127ea0794b"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/00-offline-report-05-dismissed.png",
+      "bytes": 1252962,
+      "sha256": "2585df11814933dbcc451514b764b7d5e471b03c70ba5c91bf34fe7e361eb01b"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/01-build-mode-empty-plot-color.png",
+      "bytes": 1086320,
+      "sha256": "002f5a85a58a0706e4ad9e375e352d0ec23766004666be199d6cce561a1b1877"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/01-build-mode-empty-plot-gray.png",
+      "bytes": 570725,
+      "sha256": "03952067d746d18cfb9309164c71015dc7551e34130a8e815a8349f4ee8eefb3"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/02-building-upgrading-color.png",
+      "bytes": 1090514,
+      "sha256": "9a0e500046b3e93ba3dd9d000f672a01beb2c85c0695071a6938475204e29a7a"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/02-building-upgrading-gray.png",
+      "bytes": 570831,
+      "sha256": "cc83d37649efac79d4c8b1df88705b9612286c276275e2bab16260730271b780"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/03-building-collectable-color.png",
+      "bytes": 1087106,
+      "sha256": "a1b04a51af2c27e1637330cee8e49892257ad746eab9f50f49cbdc5d611cf03d"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/03-building-collectable-gray.png",
+      "bytes": 568541,
+      "sha256": "b7189b0f2896da62a6ff9dbaee631b6100bc5f40f0a562223527d22687f7876d"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/04-building-paused-color.png",
+      "bytes": 1088493,
+      "sha256": "7916ed80c53820877ce072394642827687bbf8fb6fd8d10b42dab764ef44bba5"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/04-building-paused-gray.png",
+      "bytes": 569280,
+      "sha256": "73f1e0a41005e9c6f67f73a541f98cf9e559a892233148998d6435240337a5a3"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/05-resource-insufficient-color.png",
+      "bytes": 1257021,
+      "sha256": "417a09effd61baa12dde81224d5b2b998113365e6d1a765da2ed9912884c5651"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/05-resource-insufficient-gray.png",
+      "bytes": 649167,
+      "sha256": "3fb61a247c781facca3764bc1c38063d6eb5df9bca722a1565712821da5ecbe7"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/city-art-07-report.actual.json",
+      "bytes": 82922,
+      "sha256": "b645fad3188bbd41abdfd7eaa25acca955f4276d1cedc22bb35fcb7a1146458d"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/initial-before-build.png",
+      "bytes": 1252800,
+      "sha256": "f9550602e1610f4d7f0bee844bd7e8b2184a60df5dae5b57eb223348c4fe74ba"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/600/plot-after-drag.png",
+      "bytes": 1114516,
+      "sha256": "8ffb529797cebd8672c09100fca91f7280d1cc164d456abc2ebd1f105029b0a9"
+    },
+    {
+      "path": "tmp/city-art07-a16-20261224-run01/verify-states.mjs",
+      "bytes": 34914,
+      "sha256": "fd1265c3d4b77ef77f47dd4a41b49207c74507f48187cfd010d82de7aa979e47"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/build-c220/bundle.json",
+      "bytes": 749,
+      "sha256": "b59a6e6d88fafecadc7f634ad22d79411ea923848263a97bb95c4955df7f3939"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/build-c220/inputs.json",
+      "bytes": 1592,
+      "sha256": "32baa2176b393cff61624f318a1d9b6ec4f48e531e50e8842e5585f9172d5e77"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/build-c220/wrapper.exit",
+      "bytes": 1,
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/build-c220/wrapper.log",
+      "bytes": 295,
+      "sha256": "1a0f18542361b92488c8fffef86865cddd13a672a20e594679f32e2050cf3132"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/compare-render-c220.mjs",
+      "bytes": 14139,
+      "sha256": "df512113acaa76474b5af6d49acb39b8cbe70e7c18f6d46ed8c65e406c7c6eba"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/AB-after-360/city.png",
+      "bytes": 759652,
+      "sha256": "ec967f767a85b55d613abca725ac98d36f95361c79c3d04655b428ecae8f6c6a"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/AB-after-360/frames.json",
+      "bytes": 15379,
+      "sha256": "f66867916f196f60d9f41e4c9c217c710d1184726643c891ac00813a073549e4"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/AB-after-360/report.json",
+      "bytes": 44098,
+      "sha256": "6d9439e2d0d64e1a7cb10a9655153cf7261f7b1bfa847559cd0d16f7b8c08710"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/AB-after-540/city.png",
+      "bytes": 1155742,
+      "sha256": "7159f12cde7964bd9bce63830e5c9ed6bfd4739831710d60fe66d576b4733434"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/AB-after-540/frames.json",
+      "bytes": 15184,
+      "sha256": "abd8bee4851fcefc0c7d03477338e22355ff352e53aa2eec3dcc3432a5bd0da2"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/AB-after-540/report.json",
+      "bytes": 44559,
+      "sha256": "aea9ce63eb57432e8d9b2b085695e4dd7ce1a7bf7f9cf84e36f9c496697203c8"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/AB-after-600/city.png",
+      "bytes": 1261570,
+      "sha256": "333ee45426db1b73e57422a32880744995fad7df4cd5155faaf6afc793033fb5"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/AB-after-600/frames.json",
+      "bytes": 15300,
+      "sha256": "b4ac6817a4d739277cb4e21b8658ec5b0eb186143305e8acbaf65c2697ddc030"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/AB-after-600/report.json",
+      "bytes": 44559,
+      "sha256": "f819e8786cbb136e901c29ec847f32e4ce2037b99a3b35f7e475066453cf23b8"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/AB-before-360/city.png",
+      "bytes": 506046,
+      "sha256": "436033843affc8c4e15baf7580fdd7d88cf7d34ee6c2583a5d718856709419f7"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/AB-before-360/frames.json",
+      "bytes": 15219,
+      "sha256": "9935c6c44ef7072d9487c1edcd18d5d601ee0f8498906aeb3ef023ea754b724a"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/AB-before-360/report.json",
+      "bytes": 40457,
+      "sha256": "52d8d68cff855b7f78b8637098d4180be80f1f511f529bd831755956d8b40229"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/AB-before-540/city.png",
+      "bytes": 1048060,
+      "sha256": "45490722fa169000eccbdaf875f8281a4538bf4ca28ca09e448a583404b5ee72"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/AB-before-540/frames.json",
+      "bytes": 14905,
+      "sha256": "ddf457ac57712b70e64194dbc22c469f0d65e5c5ae96381384eb2f7e6626b2de"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/AB-before-540/report.json",
+      "bytes": 40399,
+      "sha256": "be778f7d28b97080c24897eec17180d5e01f01fe9a06a336544bd805c6759d1b"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/AB-before-600/city.png",
+      "bytes": 1179285,
+      "sha256": "ee48db182ce052a3d294479ff7c6868c81cc16997d5af56f6f37a917f1c1a07d"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/AB-before-600/frames.json",
+      "bytes": 12661,
+      "sha256": "34d9bc5e79ac8f04b848d42e1d36df11f24806618d903c3d4930ef6b36c26406"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/AB-before-600/report.json",
+      "bytes": 40393,
+      "sha256": "cf7add82081916b0bb50ca216d48697fd671a03e1fb5c028b2497bafbecb3d91"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/BA-after-360/city.png",
+      "bytes": 759657,
+      "sha256": "dab87b805c8eb56e429960289096c58983ed4a018a7457b149f04da9c37a76a1"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/BA-after-360/frames.json",
+      "bytes": 15286,
+      "sha256": "34190c8c76a58cc3faa43340e64193136a3eb0d5844ea4dcec22bfe8f571a1ab"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/BA-after-360/report.json",
+      "bytes": 44093,
+      "sha256": "edd59237184712becb656c80eddf633886172ecfe9a6e972c4debd41e08e4f18"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/BA-after-540/city.png",
+      "bytes": 1155742,
+      "sha256": "7159f12cde7964bd9bce63830e5c9ed6bfd4739831710d60fe66d576b4733434"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/BA-after-540/frames.json",
+      "bytes": 15368,
+      "sha256": "3cbc721d775c91cb8a184de2808be246960ae51df8ec19883f6e52d076b35a67"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/BA-after-540/report.json",
+      "bytes": 44559,
+      "sha256": "74ede165521241650a33293b86975d89d5346156e049101e2e29ad441a0dbae8"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/BA-after-600/city.png",
+      "bytes": 1261570,
+      "sha256": "333ee45426db1b73e57422a32880744995fad7df4cd5155faaf6afc793033fb5"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/BA-after-600/frames.json",
+      "bytes": 15444,
+      "sha256": "6243df36f51f238d3146e993000afc65b739ddb373d58be40f4e0f054c342e99"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/BA-after-600/report.json",
+      "bytes": 44547,
+      "sha256": "4b35b8e3a216374204c0f4d20990c28123a34c1eb7b392f0b9fba58663a3023c"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/BA-before-360/city.png",
+      "bytes": 506050,
+      "sha256": "68b71bf1b7633225ecb1b47b6a1f32e69de9c70fc0db70b0405f1917ae8a9a49"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/BA-before-360/frames.json",
+      "bytes": 15189,
+      "sha256": "3199a3387e088393db6b85467953abd45956446413f7a8dbdb6485a67d322e50"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/BA-before-360/report.json",
+      "bytes": 40416,
+      "sha256": "fcb23b45e5e0901ec9bbbeb46ad29d3a27a4a5b8fef482f5c7cf547e94b9139e"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/BA-before-540/city.png",
+      "bytes": 1048068,
+      "sha256": "91529e49890bd73871ea0fc7058d79af3d7cd83ff93c7308f6b5a238f7576826"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/BA-before-540/frames.json",
+      "bytes": 12753,
+      "sha256": "2808e4e158db249c62c1c13add27ccf44897d2af5273cf57a185fb4d6ed5de70"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/BA-before-540/report.json",
+      "bytes": 40394,
+      "sha256": "4d3feaad45d131e0097f3ccf5336d80b74dc71f8890c5e1253622a8559faf085"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/BA-before-600/city.png",
+      "bytes": 1179285,
+      "sha256": "ee48db182ce052a3d294479ff7c6868c81cc16997d5af56f6f37a917f1c1a07d"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/BA-before-600/frames.json",
+      "bytes": 15451,
+      "sha256": "cd3cd02aab3ba367752c04419d8c07d51e74d343a2794f312b4860c0d1ee9e82"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/BA-before-600/report.json",
+      "bytes": 40410,
+      "sha256": "6686172accf4a0a91de577af736251bd8f3ff361f475428021033d48bc9ea0c8"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/measurements/measurements.json",
+      "bytes": 18463,
+      "sha256": "772f507eccb64a4664e9b90b1313cbc82898e4af9bead57f70b03dfe96f9d105"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/wechat-package-manifest.json",
+      "bytes": 72045,
+      "sha256": "eef88021ee02278e1a85cace0d78ab99c9091d61f3357862c6373047b640049f"
+    },
+    {
+      "path": "tmp/city-art08-a16-20261224-run01/wechat-budget-gate-probe.json",
+      "sha256": "aced2fdb313f9366b5a9961052438a2b6a425b1a9325f5ce67116b7c2017b5bb"
+    }
+  ],
+  "actualPackageInventoryCheckedAtUtc": "2026-12-24T02:22:08Z"
+}
