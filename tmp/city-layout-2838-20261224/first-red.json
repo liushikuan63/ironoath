@@ -1,0 +1,1495 @@
+{
+  "baseline": "ebba3bed14076f2a07b351332671b2ac678a3d56",
+  "scope": "Local Web, loopback dev only. Baseline used the pre-existing JAR. Never reuse this package result for a later source change.",
+  "baselineJarSha256": "426f33f4c88a359e600e944c4a8b1bd29f24def21e6c763a8c0161e739eb8804",
+  "baselineDir": "D:\\tmp\\iron-oath-run-20261224\\p04-baseline-accepted-input",
+  "rejectedDir": "D:\\tmp\\iron-oath-run-20261224\\p04-red-01\\output",
+  "attempts": {
+    "0": 88,
+    "1": 6,
+    "NO-RUN": 1,
+    "PREREQ": 7
+  },
+  "incompleteOrFailed": {
+    "verify-city-full-city.mjs": "1",
+    "verify-city-phone.mjs": "1",
+    "verify-city-states.mjs": "1",
+    "verify-city-zoom-runtime.mjs": "1",
+    "verify-guide-player-runtime.mjs": "1",
+    "verify-manual-heroes-runtime.mjs": "NO-RUN",
+    "verify-node-pool-ab-runtime.mjs": "PREREQ",
+    "verify-node-pool-consumers-runtime.mjs": "PREREQ",
+    "verify-season-coin-purchase-runtime.mjs": "PREREQ",
+    "verify-tech-research-runtime.mjs": "1",
+    "verify-war-real-battle.mjs": "PREREQ",
+    "verify-world-exile-ui-runtime.mjs": "PREREQ",
+    "verify-world-exile-viewport-runtime.mjs": "PREREQ",
+    "verify-world-target-runtime.mjs": "PREREQ"
+  },
+  "baselineMasks": {
+    "initial": {
+      "file": "city-occlusion-initial.json",
+      "sha256": "48e29368d711f649bea57531707ec9d7b983f35258b4a233a03c8fbb0d329055",
+      "ok": false,
+      "errors": [
+        "tile=Grid-4 configId=iron_mine: occluded 669/2725 (24.550459%) > 20%"
+      ],
+      "buildings": [
+        {
+          "tile": "Grid-1",
+          "configId": "quarry",
+          "depth": 173,
+          "opaquePixels": 5011,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-21",
+          "configId": "main_city",
+          "depth": 193,
+          "opaquePixels": 29062,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-12",
+          "configId": "drill_ground",
+          "depth": 232,
+          "opaquePixels": 3122,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-10",
+          "configId": "archery_range",
+          "depth": 235,
+          "opaquePixels": 2731,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-6",
+          "configId": "barracks",
+          "depth": 236,
+          "opaquePixels": 4021,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-2",
+          "configId": "farm",
+          "depth": 250.5,
+          "opaquePixels": 1786,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-7",
+          "configId": "stable",
+          "depth": 268,
+          "opaquePixels": 4371,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-16",
+          "configId": "academy",
+          "depth": 284,
+          "opaquePixels": 5133,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-0",
+          "configId": "lumber_camp",
+          "depth": 319,
+          "opaquePixels": 3556,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-4",
+          "configId": "iron_mine",
+          "depth": 332,
+          "opaquePixels": 2725,
+          "occludedPixels": 669,
+          "occludedRatio": 0.2455045871559633,
+          "occluders": [
+            {
+              "tile": "Grid-11",
+              "configId": "siege_workshop",
+              "name": "攻城工坊",
+              "frameName": "building-siege-workshop-v1",
+              "order": [
+                25,
+                0
+              ],
+              "overlapPixels": 669,
+              "overlapRatio": 0.2455045871559633,
+              "unionAddedPixels": 669
+            }
+          ],
+          "ok": false
+        },
+        {
+          "tile": "Grid-17",
+          "configId": "embassy",
+          "depth": 351.5,
+          "opaquePixels": 4315,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-11",
+          "configId": "siege_workshop",
+          "depth": 360,
+          "opaquePixels": 4980,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-13",
+          "configId": "hospital",
+          "depth": 380,
+          "opaquePixels": 3219,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-5",
+          "configId": "warehouse",
+          "depth": 490,
+          "opaquePixels": 4886,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-18",
+          "configId": "wall",
+          "depth": 495.5,
+          "opaquePixels": 2274,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        }
+      ]
+    },
+    "overview": {
+      "file": "city-occlusion-overview.json",
+      "sha256": "bd66ef1fbccf7de41bc5283172c99d93e2c521ba1ca202e8adb2815a41a58be3",
+      "ok": false,
+      "errors": [
+        "tile=Grid-4 configId=iron_mine: occluded 268/1089 (24.609734%) > 20%"
+      ],
+      "buildings": [
+        {
+          "tile": "Grid-1",
+          "configId": "quarry",
+          "depth": 173,
+          "opaquePixels": 2007,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-21",
+          "configId": "main_city",
+          "depth": 193,
+          "opaquePixels": 11585,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-12",
+          "configId": "drill_ground",
+          "depth": 232,
+          "opaquePixels": 1243,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-10",
+          "configId": "archery_range",
+          "depth": 235,
+          "opaquePixels": 1093,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-6",
+          "configId": "barracks",
+          "depth": 236,
+          "opaquePixels": 1602,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-2",
+          "configId": "farm",
+          "depth": 250.5,
+          "opaquePixels": 711,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-7",
+          "configId": "stable",
+          "depth": 268,
+          "opaquePixels": 1733,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-16",
+          "configId": "academy",
+          "depth": 284,
+          "opaquePixels": 2051,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-0",
+          "configId": "lumber_camp",
+          "depth": 319,
+          "opaquePixels": 1428,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-4",
+          "configId": "iron_mine",
+          "depth": 332,
+          "opaquePixels": 1089,
+          "occludedPixels": 268,
+          "occludedRatio": 0.2460973370064279,
+          "occluders": [
+            {
+              "tile": "Grid-11",
+              "configId": "siege_workshop",
+              "name": "攻城工坊",
+              "frameName": "building-siege-workshop-v1",
+              "order": [
+                25,
+                0
+              ],
+              "overlapPixels": 268,
+              "overlapRatio": 0.2460973370064279,
+              "unionAddedPixels": 268
+            }
+          ],
+          "ok": false
+        },
+        {
+          "tile": "Grid-17",
+          "configId": "embassy",
+          "depth": 351.5,
+          "opaquePixels": 1732,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-11",
+          "configId": "siege_workshop",
+          "depth": 360,
+          "opaquePixels": 1981,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-13",
+          "configId": "hospital",
+          "depth": 380,
+          "opaquePixels": 1288,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-5",
+          "configId": "warehouse",
+          "depth": 490,
+          "opaquePixels": 1944,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-18",
+          "configId": "wall",
+          "depth": 495.5,
+          "opaquePixels": 914,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        }
+      ]
+    },
+    "negative-academy": {
+      "file": "city-occlusion-negative-academy.json",
+      "sha256": "e260e802a945914accc52285bcd0c88929fa29d9a367af1d49f689ffd102b17e",
+      "ok": false,
+      "errors": [
+        "tile=Grid-16 configId=academy: occluded 1909/2056 (92.850195%) > 20%",
+        "tile=Grid-4 configId=iron_mine: occluded 268/1089 (24.609734%) > 20%"
+      ],
+      "buildings": [
+        {
+          "tile": "Grid-1",
+          "configId": "quarry",
+          "depth": 173,
+          "opaquePixels": 2007,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-16",
+          "configId": "academy",
+          "depth": 284,
+          "opaquePixels": 2056,
+          "occludedPixels": 1909,
+          "occludedRatio": 0.9285019455252919,
+          "occluders": [
+            {
+              "tile": "Grid-21",
+              "configId": "main_city",
+              "name": "主城",
+              "frameName": "building-main-city-v1",
+              "order": [
+                8,
+                0
+              ],
+              "overlapPixels": 1909,
+              "overlapRatio": 0.9285019455252919,
+              "unionAddedPixels": 1909
+            }
+          ],
+          "ok": false
+        },
+        {
+          "tile": "Grid-21",
+          "configId": "main_city",
+          "depth": 193,
+          "opaquePixels": 11585,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-12",
+          "configId": "drill_ground",
+          "depth": 232,
+          "opaquePixels": 1243,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-10",
+          "configId": "archery_range",
+          "depth": 235,
+          "opaquePixels": 1093,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-6",
+          "configId": "barracks",
+          "depth": 236,
+          "opaquePixels": 1602,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-2",
+          "configId": "farm",
+          "depth": 250.5,
+          "opaquePixels": 711,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-7",
+          "configId": "stable",
+          "depth": 268,
+          "opaquePixels": 1733,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-0",
+          "configId": "lumber_camp",
+          "depth": 319,
+          "opaquePixels": 1428,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-4",
+          "configId": "iron_mine",
+          "depth": 332,
+          "opaquePixels": 1089,
+          "occludedPixels": 268,
+          "occludedRatio": 0.2460973370064279,
+          "occluders": [
+            {
+              "tile": "Grid-11",
+              "configId": "siege_workshop",
+              "name": "攻城工坊",
+              "frameName": "building-siege-workshop-v1",
+              "order": [
+                25,
+                0
+              ],
+              "overlapPixels": 268,
+              "overlapRatio": 0.2460973370064279,
+              "unionAddedPixels": 268
+            }
+          ],
+          "ok": false
+        },
+        {
+          "tile": "Grid-17",
+          "configId": "embassy",
+          "depth": 351.5,
+          "opaquePixels": 1732,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-11",
+          "configId": "siege_workshop",
+          "depth": 360,
+          "opaquePixels": 1981,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-13",
+          "configId": "hospital",
+          "depth": 380,
+          "opaquePixels": 1288,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-5",
+          "configId": "warehouse",
+          "depth": 490,
+          "opaquePixels": 1944,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-18",
+          "configId": "wall",
+          "depth": 495.5,
+          "opaquePixels": 914,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        }
+      ]
+    },
+    "restored": {
+      "file": "city-occlusion-restored.json",
+      "sha256": "44724bcc5a6e334ae719fc076029a6b3a643cadd5c6b6cc0379d8afa7413c129",
+      "ok": false,
+      "errors": [
+        "tile=Grid-4 configId=iron_mine: occluded 268/1089 (24.609734%) > 20%"
+      ],
+      "buildings": [
+        {
+          "tile": "Grid-1",
+          "configId": "quarry",
+          "depth": 173,
+          "opaquePixels": 2007,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-21",
+          "configId": "main_city",
+          "depth": 193,
+          "opaquePixels": 11585,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-12",
+          "configId": "drill_ground",
+          "depth": 232,
+          "opaquePixels": 1243,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-10",
+          "configId": "archery_range",
+          "depth": 235,
+          "opaquePixels": 1093,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-6",
+          "configId": "barracks",
+          "depth": 236,
+          "opaquePixels": 1602,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-2",
+          "configId": "farm",
+          "depth": 250.5,
+          "opaquePixels": 711,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-7",
+          "configId": "stable",
+          "depth": 268,
+          "opaquePixels": 1733,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-16",
+          "configId": "academy",
+          "depth": 284,
+          "opaquePixels": 2051,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-0",
+          "configId": "lumber_camp",
+          "depth": 319,
+          "opaquePixels": 1428,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-4",
+          "configId": "iron_mine",
+          "depth": 332,
+          "opaquePixels": 1089,
+          "occludedPixels": 268,
+          "occludedRatio": 0.2460973370064279,
+          "occluders": [
+            {
+              "tile": "Grid-11",
+              "configId": "siege_workshop",
+              "name": "攻城工坊",
+              "frameName": "building-siege-workshop-v1",
+              "order": [
+                25,
+                0
+              ],
+              "overlapPixels": 268,
+              "overlapRatio": 0.2460973370064279,
+              "unionAddedPixels": 268
+            }
+          ],
+          "ok": false
+        },
+        {
+          "tile": "Grid-17",
+          "configId": "embassy",
+          "depth": 351.5,
+          "opaquePixels": 1732,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-11",
+          "configId": "siege_workshop",
+          "depth": 360,
+          "opaquePixels": 1981,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-13",
+          "configId": "hospital",
+          "depth": 380,
+          "opaquePixels": 1288,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-5",
+          "configId": "warehouse",
+          "depth": 490,
+          "opaquePixels": 1944,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-18",
+          "configId": "wall",
+          "depth": 495.5,
+          "opaquePixels": 914,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        }
+      ]
+    }
+  },
+  "rejected455Masks": {
+    "initial": {
+      "file": "city-occlusion-initial.json",
+      "sha256": "2be3fb0d159eeb969828c574bcdf2feb72c3b345c9f37d90ed566eb5d9965896",
+      "ok": false,
+      "errors": [
+        "tile=Grid-4 configId=iron_mine: occluded 243/925 (26.270270%) > 20%"
+      ],
+      "buildings": [
+        {
+          "tile": "Grid-1",
+          "configId": "quarry",
+          "depth": 173,
+          "opaquePixels": 5011,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-21",
+          "configId": "main_city",
+          "depth": 193,
+          "opaquePixels": 29062,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-12",
+          "configId": "drill_ground",
+          "depth": 232,
+          "opaquePixels": 3122,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-10",
+          "configId": "archery_range",
+          "depth": 235,
+          "opaquePixels": 2731,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-6",
+          "configId": "barracks",
+          "depth": 236,
+          "opaquePixels": 4021,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-2",
+          "configId": "farm",
+          "depth": 250.5,
+          "opaquePixels": 1786,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-7",
+          "configId": "stable",
+          "depth": 268,
+          "opaquePixels": 4371,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-16",
+          "configId": "academy",
+          "depth": 284,
+          "opaquePixels": 5133,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-0",
+          "configId": "lumber_camp",
+          "depth": 319,
+          "opaquePixels": 3556,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-17",
+          "configId": "embassy",
+          "depth": 351.5,
+          "opaquePixels": 4315,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-11",
+          "configId": "siege_workshop",
+          "depth": 360,
+          "opaquePixels": 4980,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-13",
+          "configId": "hospital",
+          "depth": 380,
+          "opaquePixels": 3219,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-4",
+          "configId": "iron_mine",
+          "depth": 455,
+          "opaquePixels": 925,
+          "occludedPixels": 243,
+          "occludedRatio": 0.2627027027027027,
+          "occluders": [
+            {
+              "tile": "Grid-5",
+              "configId": "warehouse",
+              "name": "仓库",
+              "frameName": "building-warehouse-v1",
+              "order": [
+                36,
+                0
+              ],
+              "overlapPixels": 243,
+              "overlapRatio": 0.2627027027027027,
+              "unionAddedPixels": 243
+            }
+          ],
+          "ok": false
+        },
+        {
+          "tile": "Grid-5",
+          "configId": "warehouse",
+          "depth": 490,
+          "opaquePixels": 4886,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-18",
+          "configId": "wall",
+          "depth": 495.5,
+          "opaquePixels": 2274,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        }
+      ]
+    },
+    "overview": {
+      "file": "city-occlusion-overview.json",
+      "sha256": "d0383b61f7d161ee7c0282764e0a7d4cd9e1af5ed47f1790fd93d8eed3729ec0",
+      "ok": false,
+      "errors": [
+        "tile=Grid-4 configId=iron_mine: occluded 96/367 (26.158038%) > 20%"
+      ],
+      "buildings": [
+        {
+          "tile": "Grid-1",
+          "configId": "quarry",
+          "depth": 173,
+          "opaquePixels": 2007,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-21",
+          "configId": "main_city",
+          "depth": 193,
+          "opaquePixels": 11585,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-12",
+          "configId": "drill_ground",
+          "depth": 232,
+          "opaquePixels": 1243,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-10",
+          "configId": "archery_range",
+          "depth": 235,
+          "opaquePixels": 1093,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-6",
+          "configId": "barracks",
+          "depth": 236,
+          "opaquePixels": 1602,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-2",
+          "configId": "farm",
+          "depth": 250.5,
+          "opaquePixels": 711,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-7",
+          "configId": "stable",
+          "depth": 268,
+          "opaquePixels": 1733,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-16",
+          "configId": "academy",
+          "depth": 284,
+          "opaquePixels": 2051,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-0",
+          "configId": "lumber_camp",
+          "depth": 319,
+          "opaquePixels": 1428,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-17",
+          "configId": "embassy",
+          "depth": 351.5,
+          "opaquePixels": 1732,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-11",
+          "configId": "siege_workshop",
+          "depth": 360,
+          "opaquePixels": 1981,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-13",
+          "configId": "hospital",
+          "depth": 380,
+          "opaquePixels": 1288,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-4",
+          "configId": "iron_mine",
+          "depth": 455,
+          "opaquePixels": 367,
+          "occludedPixels": 96,
+          "occludedRatio": 0.2615803814713896,
+          "occluders": [
+            {
+              "tile": "Grid-5",
+              "configId": "warehouse",
+              "name": "仓库",
+              "frameName": "building-warehouse-v1",
+              "order": [
+                36,
+                0
+              ],
+              "overlapPixels": 96,
+              "overlapRatio": 0.2615803814713896,
+              "unionAddedPixels": 96
+            }
+          ],
+          "ok": false
+        },
+        {
+          "tile": "Grid-5",
+          "configId": "warehouse",
+          "depth": 490,
+          "opaquePixels": 1944,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-18",
+          "configId": "wall",
+          "depth": 495.5,
+          "opaquePixels": 914,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        }
+      ]
+    },
+    "negative-academy": {
+      "file": "city-occlusion-negative-academy.json",
+      "sha256": "c507d37775f46cc182759dfd17e5e635de56aaec16b37eaa119c44afb4e6df72",
+      "ok": false,
+      "errors": [
+        "tile=Grid-16 configId=academy: occluded 1909/2056 (92.850195%) > 20%",
+        "tile=Grid-4 configId=iron_mine: occluded 96/367 (26.158038%) > 20%"
+      ],
+      "buildings": [
+        {
+          "tile": "Grid-1",
+          "configId": "quarry",
+          "depth": 173,
+          "opaquePixels": 2007,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-16",
+          "configId": "academy",
+          "depth": 284,
+          "opaquePixels": 2056,
+          "occludedPixels": 1909,
+          "occludedRatio": 0.9285019455252919,
+          "occluders": [
+            {
+              "tile": "Grid-21",
+              "configId": "main_city",
+              "name": "主城",
+              "frameName": "building-main-city-v1",
+              "order": [
+                8,
+                0
+              ],
+              "overlapPixels": 1909,
+              "overlapRatio": 0.9285019455252919,
+              "unionAddedPixels": 1909
+            }
+          ],
+          "ok": false
+        },
+        {
+          "tile": "Grid-21",
+          "configId": "main_city",
+          "depth": 193,
+          "opaquePixels": 11585,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-12",
+          "configId": "drill_ground",
+          "depth": 232,
+          "opaquePixels": 1243,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-10",
+          "configId": "archery_range",
+          "depth": 235,
+          "opaquePixels": 1093,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-6",
+          "configId": "barracks",
+          "depth": 236,
+          "opaquePixels": 1602,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-2",
+          "configId": "farm",
+          "depth": 250.5,
+          "opaquePixels": 711,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-7",
+          "configId": "stable",
+          "depth": 268,
+          "opaquePixels": 1733,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-0",
+          "configId": "lumber_camp",
+          "depth": 319,
+          "opaquePixels": 1428,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-17",
+          "configId": "embassy",
+          "depth": 351.5,
+          "opaquePixels": 1732,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-11",
+          "configId": "siege_workshop",
+          "depth": 360,
+          "opaquePixels": 1981,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-13",
+          "configId": "hospital",
+          "depth": 380,
+          "opaquePixels": 1288,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-4",
+          "configId": "iron_mine",
+          "depth": 455,
+          "opaquePixels": 367,
+          "occludedPixels": 96,
+          "occludedRatio": 0.2615803814713896,
+          "occluders": [
+            {
+              "tile": "Grid-5",
+              "configId": "warehouse",
+              "name": "仓库",
+              "frameName": "building-warehouse-v1",
+              "order": [
+                36,
+                0
+              ],
+              "overlapPixels": 96,
+              "overlapRatio": 0.2615803814713896,
+              "unionAddedPixels": 96
+            }
+          ],
+          "ok": false
+        },
+        {
+          "tile": "Grid-5",
+          "configId": "warehouse",
+          "depth": 490,
+          "opaquePixels": 1944,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-18",
+          "configId": "wall",
+          "depth": 495.5,
+          "opaquePixels": 914,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        }
+      ]
+    },
+    "restored": {
+      "file": "city-occlusion-restored.json",
+      "sha256": "80ab0a490f71d0bf21859307bcb061bd3a0b2b3b420d0d3382a62789573f4eb4",
+      "ok": false,
+      "errors": [
+        "tile=Grid-4 configId=iron_mine: occluded 96/367 (26.158038%) > 20%"
+      ],
+      "buildings": [
+        {
+          "tile": "Grid-1",
+          "configId": "quarry",
+          "depth": 173,
+          "opaquePixels": 2007,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-21",
+          "configId": "main_city",
+          "depth": 193,
+          "opaquePixels": 11585,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-12",
+          "configId": "drill_ground",
+          "depth": 232,
+          "opaquePixels": 1243,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-10",
+          "configId": "archery_range",
+          "depth": 235,
+          "opaquePixels": 1093,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-6",
+          "configId": "barracks",
+          "depth": 236,
+          "opaquePixels": 1602,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-2",
+          "configId": "farm",
+          "depth": 250.5,
+          "opaquePixels": 711,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-7",
+          "configId": "stable",
+          "depth": 268,
+          "opaquePixels": 1733,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-16",
+          "configId": "academy",
+          "depth": 284,
+          "opaquePixels": 2051,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-0",
+          "configId": "lumber_camp",
+          "depth": 319,
+          "opaquePixels": 1428,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-17",
+          "configId": "embassy",
+          "depth": 351.5,
+          "opaquePixels": 1732,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-11",
+          "configId": "siege_workshop",
+          "depth": 360,
+          "opaquePixels": 1981,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-13",
+          "configId": "hospital",
+          "depth": 380,
+          "opaquePixels": 1288,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-4",
+          "configId": "iron_mine",
+          "depth": 455,
+          "opaquePixels": 367,
+          "occludedPixels": 96,
+          "occludedRatio": 0.2615803814713896,
+          "occluders": [
+            {
+              "tile": "Grid-5",
+              "configId": "warehouse",
+              "name": "仓库",
+              "frameName": "building-warehouse-v1",
+              "order": [
+                36,
+                0
+              ],
+              "overlapPixels": 96,
+              "overlapRatio": 0.2615803814713896,
+              "unionAddedPixels": 96
+            }
+          ],
+          "ok": false
+        },
+        {
+          "tile": "Grid-5",
+          "configId": "warehouse",
+          "depth": 490,
+          "opaquePixels": 1944,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        },
+        {
+          "tile": "Grid-18",
+          "configId": "wall",
+          "depth": 495.5,
+          "opaquePixels": 914,
+          "occludedPixels": 0,
+          "occludedRatio": 0,
+          "occluders": [],
+          "ok": true
+        }
+      ]
+    }
+  },
+  "localEvidenceSha256": {
+    "p04-baseline-accepted-input/14-city-full-negative-academy.png": "3e178646090b11033f8362e4d4853ace3e24d350be7ce5d821bd612527193f31",
+    "p04-baseline-accepted-input/14-city-full-overview.png": "bbec47e5af4da4b849bcefcf6bf1ba3373e53472252e3f0c691c2c1aea8e88f5",
+    "p04-baseline-accepted-input/14-city-full-restored-overview.png": "bbec47e5af4da4b849bcefcf6bf1ba3373e53472252e3f0c691c2c1aea8e88f5",
+    "p04-baseline-accepted-input/14-city-full.png": "c8ff9ed6c4eb0ec63a46ab7dc6ea14f225b041542602bef805cbabda5aae99c0",
+    "p04-baseline-accepted-input/16-city-small-window.png": "7689e1b357fa79c42ed00aaaf930d7e5157f9b5131058a08909856a196138433",
+    "p04-baseline-accepted-input/batch-dual.log": "40b22d47a5bfd06dca9cb98fc670d86371fd7b7a061a232e168c09f66fce7329",
+    "p04-baseline-accepted-input/city-occlusion-initial-snapshot.json": "0cf9aa9b1001f91bc751841442e9f83733c629cbac90c14091d63c40e75f06d2",
+    "p04-baseline-accepted-input/city-occlusion-initial.json": "48e29368d711f649bea57531707ec9d7b983f35258b4a233a03c8fbb0d329055",
+    "p04-baseline-accepted-input/city-occlusion-negative-academy-snapshot.json": "8a48450b834a9d1f4a5c6e3475d8128ddda327307da2dc97891414df64c794d6",
+    "p04-baseline-accepted-input/city-occlusion-negative-academy.json": "e260e802a945914accc52285bcd0c88929fa29d9a367af1d49f689ffd102b17e",
+    "p04-baseline-accepted-input/city-occlusion-overview-snapshot.json": "20925abcbf55a9c68c6eb5965d2b1c8b849bd5c22d0fab6379bd8537ea21dfbe",
+    "p04-baseline-accepted-input/city-occlusion-overview.json": "bd66ef1fbccf7de41bc5283172c99d93e2c521ba1ca202e8adb2815a41a58be3",
+    "p04-baseline-accepted-input/city-occlusion-restored-snapshot.json": "21c3127db99d8d348d7086e281067d7b1dda4b92aad453d2a2ecec22914323d3",
+    "p04-baseline-accepted-input/city-occlusion-restored.json": "44724bcc5a6e334ae719fc076029a6b3a643cadd5c6b6cc0379d8afa7413c129",
+    "p04-baseline-accepted-input/probe-verify-city-full-city.mjs.log": "402dc451e0ab0eed3f124f5e7bef20abd70e1abfcef18aee45c0a26ba05db0fa",
+    "p04-baseline-accepted-input/probe-verify-city-full-city.mjs.log.retry": "a273d432f73c73331a502143aeba467f301670fbcec76596522d467278ebfb6d",
+    "p04-baseline-accepted-input/probe-verify-city-phone.mjs.log": "7d9378c5a5ca95eda2f9c53092a89efbb9ad00474f98610b6e124ba7353948db",
+    "p04-baseline-accepted-input/probe-verify-city-phone.mjs.log.retry": "dc4bb6e32755e2f27ddac5ba6b8c4b61a7f3f465179901278ea3f5bd2231a271",
+    "p04-baseline-accepted-input/probe-verify-city-states.mjs.log": "88556f7053e70cb7948d6d2644fd4b97803dce35461105f8b8b17835e2dfac8d",
+    "p04-baseline-accepted-input/probe-verify-city-states.mjs.log.retry": "88556f7053e70cb7948d6d2644fd4b97803dce35461105f8b8b17835e2dfac8d",
+    "p04-baseline-accepted-input/probe-verify-city-zoom-runtime.mjs.log": "0da4da0096d13e3f74fed7d5e15768e2402909b588f57149c162f427531e1e99",
+    "p04-baseline-accepted-input/probe-verify-city-zoom-runtime.mjs.log.retry": "ce2e9a237ef10d04238ae127632427e254229a60e52cfc8f3a1a7e99612cde24",
+    "p04-baseline-accepted-input/probe-verify-guide-player-runtime.mjs.log": "dd32611986574a8103dcef849cb2fda5c2a754176ce2ddac1d94d2d0eed8d590",
+    "p04-baseline-accepted-input/probe-verify-guide-player-runtime.mjs.log.retry": "46ba4ed1b1eec27064755eb838b71b2e198fab216c0fa91ced6e315c60f3ebf8",
+    "p04-baseline-accepted-input/probe-verify-tech-research-runtime.mjs.log": "9962f8e1ed93314ca7d4dc519ac4109b29e1a29f129832bc747484420933309a",
+    "p04-baseline-accepted-input/probe-verify-tech-research-runtime.mjs.log.retry": "afb8fc68a1f75fe109cebd2bc17d1a693765df99886cf654b98a9af6557a3bdc",
+    "p04-red-01/output/14-city-full-negative-academy.png": "8f632a2cf9c780a8f54b036b878a4946f82bb6189a895644a987d4a877d08462",
+    "p04-red-01/output/14-city-full-overview.png": "f659c1d747d87dfc9e6d3f5d19ef6ee145fd845d7a9404814d24ffc87a2b23d5",
+    "p04-red-01/output/14-city-full-restored-overview.png": "f659c1d747d87dfc9e6d3f5d19ef6ee145fd845d7a9404814d24ffc87a2b23d5",
+    "p04-red-01/output/14-city-full.png": "fb701ef59a00a45997a111373a896398bc9e01b2b7d19ebf715ecccc0c07d5a8",
+    "p04-red-01/output/city-occlusion-initial-snapshot.json": "4881d58c660ea10d39d408659deef2a6f80e64334f7865f911eb2aed7e5cf2dc",
+    "p04-red-01/output/city-occlusion-initial.json": "2be3fb0d159eeb969828c574bcdf2feb72c3b345c9f37d90ed566eb5d9965896",
+    "p04-red-01/output/city-occlusion-negative-academy-snapshot.json": "06ab8a3c9fc5ddf76eebdcb464cf26381ca999d76e8c122937e6372d9732564c",
+    "p04-red-01/output/city-occlusion-negative-academy.json": "c507d37775f46cc182759dfd17e5e635de56aaec16b37eaa119c44afb4e6df72",
+    "p04-red-01/output/city-occlusion-overview-snapshot.json": "aa177ca0ce808e4dc805d7841d8e1408409b7734e8fb3a02a2ca6de602aa761b",
+    "p04-red-01/output/city-occlusion-overview.json": "d0383b61f7d161ee7c0282764e0a7d4cd9e1af5ed47f1790fd93d8eed3729ec0",
+    "p04-red-01/output/city-occlusion-restored-snapshot.json": "c8399c7a007bc281f008978315c6b52eb2b7eb7ea36ade8bef33c2dec8da8df7",
+    "p04-red-01/output/city-occlusion-restored.json": "80ab0a490f71d0bf21859307bcb061bd3a0b2b3b420d0d3382a62789573f4eb4"
+  }
+}
