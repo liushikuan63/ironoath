@@ -2420,6 +2420,67 @@ for (const height of overviewHeights) for (const { layout, cells, targets } of [
   })
 }
 
+for (const height of [360, 390, 443.6018957345971, 462, 483, 484, 512, 540, 600, 640]) {
+  test('#2840 五楼引导切换时兵营、农田和仓库的铭牌紧邻本楼 ' + height, () => {
+    const view = { getVisibleSize: () => ({ width: 960, height }) }
+    const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+      view, true, true, true) as PainterCity & TerrainCity & { setCityGuideVisible(visible: boolean): void }
+    // verify-city-multi-types 的真实落格。兵营与农田虽隔四行，在舞台上却是近邻。
+    const cells = new Map<string, [number, number]>([
+      ['main_city', [3, 3]], ['barracks', [1, 5]], ['farm', [1, 1]], ['warehouse', [5, 1]], ['iron_mine', [5, 5]],
+    ])
+    const buildings = fifteenBuildings().buildings.filter(row => cells.has(row.configId)).map(row => {
+      const [gridX, gridY] = cells.get(row.configId)!
+      return { ...row, gridX, gridY, level: row.configId === 'main_city' ? 3 : 1 }
+    })
+    const resp = response()
+    const five = { ...resp, buildings, buildOptions: [{ ...resp.buildOptions[0]!, configId: 'stable', name: '马厩' }] }
+    city.attach(five, 0)
+    const occupied = city.gridTiles.filter(tile => tile.nameplate.activeInHierarchy)
+    assert.equal(occupied.length, 5)
+    const initial = occupied.map(tile => worldBounds(tile.nameplate))
+    const readings = city.card.children.filter(node => node.name.startsWith('Resource-'))
+    assert.equal(readings.length, 6)
+    const initialReadings = readings.map(worldBounds)
+    for (const guide of [false, true, false]) {
+      city.setCityGuideVisible(guide)
+      assertCityControlsClear(city)
+      checkPlaqueRoads(city)
+      if (!guide) assert.deepEqual(readings.map(worldBounds), initialReadings)
+      for (const tile of occupied) {
+        const name = tile.nameLabel.string
+        if (name === '主城') continue
+        const foot = tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3(0, 0, 0))
+        const sign = worldBounds(tile.nameplate), icon = worldBounds(tile.icon)
+        const line = sign.top - sign.bottom, centerX = (sign.left + sign.right) / 2
+        const atFoot = Math.abs(centerX - foot.x) < (sign.right - sign.left) / 3
+          && sign.top <= foot.y && foot.y - sign.top <= line
+        const gap = Math.max(sign.left - icon.right, icon.left - sign.right)
+        const beside = gap >= 2 - 1e-6 && gap <= line && sign.top > foot.y && sign.bottom < icon.top
+        assert.ok(atFoot || beside, name + '铭牌远离本楼 ' + JSON.stringify({ guide, foot, sign, icon }))
+        for (const other of occupied) {
+          if (tile === other) continue
+          assert.ok(boxGap(sign, worldBounds(other.nameplate)) >= 4 - 1e-6, name + '挤占邻牌')
+          assert.ok(boxGap(sign, icon) < boxGap(sign, worldBounds(other.icon)), name + '铭牌更近邻楼')
+        }
+      }
+      if (!guide) assert.deepEqual(occupied.map(tile => worldBounds(tile.nameplate)), initial)
+    }
+    if (height <= 390) {
+      // 建楼或重新进城时，引导比五楼列表先到也应重新评估两栏净空。
+      city.attach(resp, 0)
+      city.setCityGuideVisible(true)
+      city.attach(five, 0)
+      assertCityControlsClear(city)
+      const rows = readings.map(worldBounds)
+      assert.equal(new Set(rows.map(box => box.top)).size, 2)
+      for (const [i, box] of rows.entries()) {
+        assert.ok(rows.slice(0, i).every(other => !overlaps(box, other)), '资源数值重叠')
+      }
+    }
+  })
+}
+
 for (const height of [360, 540, 600]) {
   test('A16 门东伐木场让开入城弯道并在选中后露出楼体 ' + height, () => {
     const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,

@@ -1746,54 +1746,83 @@ export class CityPanelView extends Component {
 
     // 总览的两翼各有一块空地，拆开六项资源，避免单列伸入建造栏或三列盖住兵营。
     const rows = narrowWings ? 3 : wideWings ? 1 : 2
-    const addResources = (name: string, left: number): Node => {
+    const addResources = (name: string, left: number) => {
       const plate = new Node(name)
       plate.layer = card.layer
       card.addChild(plate)
       const labels: Label[] = []
-      for (let row = 0; row < rows; row++) {
-        for (let column = 0; column < columns; column++) {
-          const index = this.resourceLabels.length
-          const label = this.addLabel(card, `Resource-${Math.floor(index / 3)}-${index % 3}`,
-            left + 8 + columnWidth * column, 0, COLOR_TEXT, 15, true, columnWidth - 10)
-          this.resourceLabels.push(label)
-          labels.push(label)
-        }
+      for (let i = 0; i < rows * columns; i++) {
+        const index = this.resourceLabels.length
+        const label = this.addLabel(card, `Resource-${Math.floor(index / 3)}-${index % 3}`,
+          0, 0, COLOR_TEXT, 15, true, columnWidth - 10)
+        this.resourceLabels.push(label)
+        labels.push(label)
       }
       const rowHeight = Math.max(...labels.map(label => label.node.getComponent(UITransform)!.height))
-      const blockHeight = rowHeight * rows + rowGap * (rows - 1) + rowInset * 2
-      plate.addComponent(UITransform).setContentSize(new Size(blockWidth, blockHeight))
-      plate.setPosition(new Vec3(left + blockWidth / 2, blockTop - blockHeight / 2, 0))
+      const transform = plate.addComponent(UITransform)
       const graphics = plate.addComponent(Graphics)
-      graphics.fillColor = new Color(14, 11, 9, 172)
-      graphics.roundRect(-blockWidth / 2, -blockHeight / 2, blockWidth, blockHeight, 6)
-      graphics.fill()
       plate.on('touch-start', (event?: EventTouch) => {
         if (event !== undefined) event.propagationStopped = true
       }, this)
-      labels.forEach((label, index) => {
-        const y = blockTop - rowInset - rowHeight / 2 - Math.floor(index / columns) * (rowHeight + rowGap)
-        label.node.setPosition(new Vec3(label.node.position.x, y, 0))
-      })
-      return plate
+      const place = (x: number, topY: number, horizontal: boolean): void => {
+        const cols = horizontal ? 3 : columns
+        const inset = horizontal ? 1 : rowInset
+        const width = columnWidth * cols + 12
+        const count = labels.length / cols
+        const height = rowHeight * count + rowGap * (count - 1) + inset * 2
+        transform.setContentSize(new Size(width, height))
+        plate.setPosition(new Vec3(x + width / 2, topY - height / 2, 0))
+        graphics.clear()
+        graphics.fillColor = new Color(14, 11, 9, 172)
+        graphics.roundRect(-width / 2, -height / 2, width, height, 6)
+        graphics.fill()
+        labels.forEach((label, index) => {
+          const y = topY - inset - rowHeight / 2 - Math.floor(index / cols) * (rowHeight + rowGap)
+          label.node.setPosition(new Vec3(x + 8 + columnWidth * (index % cols), y, 0))
+        })
+      }
+      place(left, blockTop, false)
+      return { plate, place, rowHeight }
     }
-    const plate = addResources('ResourcePlate', blockLeft)
+    const primary = addResources('ResourcePlate', blockLeft)
+    const plate = primary.plate
     let positionWing: ((visible: boolean) => void) | undefined
     if (narrowWings || wideWings) {
       const wing = addResources('ResourcePlateRight', rightPlateLeft)
-      const labels = this.resourceLabels.slice(3)
-      const wingY = wing.position.y
-      const height = wing.getComponent(UITransform)!.height
-      const original = labels.map(({ node }) => ({ x: node.position.x, y: node.position.y }))
+      const pairedLeft = blockLeft + blockWidth + 4
+      const columnBottom = blockTop - wing.plate.getComponent(UITransform)!.height
+      const lineHeight = primary.rowHeight + 2
+      const stackedRight = blockLeft + 3 * columnWidth + 12
+      const stackedBottom = blockTop - 2 * lineHeight - rowGap
+      // 矮屏引导把右栏移到左边时，若并列会压楼且两行都能放下，沿用中屏的两行布局。
+      // 只看默认镜头，手动拖缩时资源栏保持原位。
+      const shouldStack = (): boolean => {
+        if (wideWings) return true
+        if (!this.referenceStage || !this.stage || this.viewAdjusted || stackedRight > headerRight) return false
+        const zoom = this.defaultCameraZoom()
+        const { x: dx, y: dy } = this.stage.position
+        let obstructs = false
+        for (const tile of this.gridTiles) {
+          if (!tile.icon.active || !tile.nameplate.active) continue
+          const icon = tile.icon.getComponent(UITransform)!
+          const x = tile.plate.x * zoom + dx, y = tile.plate.y * zoom + dy
+          if (y - icon.anchorY * icon.height * zoom >= blockTop) continue
+          const left = x - icon.width * zoom / 2, right = x + icon.width * zoom / 2
+          const top = y + (1 - icon.anchorY) * icon.height * zoom
+          if (left < stackedRight && right > blockLeft && top > stackedBottom) return false
+          if (left < pairedLeft + blockWidth && right > pairedLeft && top > columnBottom) obstructs = true
+        }
+        return obstructs
+      }
+      let lastVisible = false, stacked = false
       positionWing = visible => {
-        const left = wideWings ? blockLeft : blockLeft + blockWidth + 4
-        const dx = visible ? left - rightPlateLeft : 0
-        const dy = visible && wideWings ? -height - rowGap : 0
-        wing.setPosition(new Vec3(rightPlateLeft + blockWidth / 2 + dx, wingY + dy, 0))
-        labels.forEach(({ node }, index) => {
-          const { x, y } = original[index]!
-          node.setPosition(new Vec3(x + dx, y + dy, 0))
-        })
+        const stack = visible && shouldStack()
+        if (visible === lastVisible && stack === stacked) return
+        lastVisible = visible
+        stacked = stack
+        primary.place(blockLeft, blockTop, stack)
+        const left = stack ? blockLeft : visible ? pairedLeft : rightPlateLeft
+        wing.place(left, stack ? blockTop - lineHeight - rowGap : blockTop, stack)
       }
     }
     this.resourceToggleLabel = this.createHeaderControl(card, 'ResourceToggleButton',
@@ -3050,6 +3079,7 @@ export class CityPanelView extends Component {
       // 先还原选中和镜头造成的临时位移，复用的是舞台局部坐标。
       this.restoreSelectedNameplateBase()
       this.restoreMainNameplateBase()
+      if (this.cityGuideVisible && !this.viewAdjusted) this.positionResourceControls?.(true)
       const geometry = this.nameplateGeometry()
       const key = JSON.stringify([x, y, stageY, zoom, this.contentWidth, this.contentHeight,
         this.terrainWidth, this.terrainHeight, this.referenceStage, this.sceneLayout.scale,
@@ -3574,6 +3604,7 @@ export class CityPanelView extends Component {
     })
     const sceneScale = this.sceneLayout.scale
     const plaqueHeight = NAMEPLATE_HEIGHT * NAMEPLATE_BASE_SCALE
+    const footLimit = -14
 
     const westTower = GATE_TOWERS[0]!
     const towerRight = (westTower.x + westTower.width / 2) * sceneScale
@@ -3588,6 +3619,7 @@ export class CityPanelView extends Component {
       // 楼脚与屋顶共用道路、邻楼和控件检查。先固定可见面积的比较基准。
       const labelBaseY = tile.plate.y
       const roofOffset = roofY - labelBaseY
+      const teachingRisk = !teachingClear(tile.plate.x, labelBaseY)
       const roofSlots = []
       for (let x = -24; x <= 24; x += 4) {
         for (let gap = 0; gap <= 16; gap += 4) roofSlots.push({ x, y: roofOffset + gap })
@@ -3615,6 +3647,8 @@ export class CityPanelView extends Component {
         }
       }
       if (beside) roofSlots.push(beside)
+      // 常规步长 8 会跳过楼脚下最后一行可用净空，教学入口横穿时也尝试该边界。
+      if (teachingRisk) roofSlots.push({ x: 0, y: footLimit })
       const baseX = tile.plate.x - (isMain(tile) && this.referenceStage ? 30 : 0)
       const enlargedArea = visibleArea(projectAtView(baseX, labelBaseY, enlarged, width))
       const original = bounds(baseX, labelBaseY)
@@ -3643,14 +3677,20 @@ export class CityPanelView extends Component {
         const clipped = area + 1e-7 < originalViewportArea || (!expanded && box.bottom < navTop)
         const obstructsRoad = this.referenceStage && coversReferenceRoad(x, plaqueY, plaqueWidth, plaqueHeight, sceneScale)
         const centered = Math.abs(offset.x) < width * NAMEPLATE_BASE_SCALE / 3
-        const byFoot = offset.y >= -14 && offset.y <= 4
+        const byFoot = offset.y >= footLimit && offset.y <= 4
         const byRoof = offset.y >= roofOffset - 1e-7 && offset.y <= roofOffset + 16
         // 伐木场优先紧贴屋顶，跨过山路才能上移时，先在楼脚找净空。
         const closeRoof = centered && tile.icon.active && byRoof
         const aboveLumber = closeRoof && lumber && offset.y <= roofOffset + 2
         const belowFoot = centered && byFoot
+        // 教学按钮的连续缩放轨迹可能封住楼脚。此时只取与立面同高的侧位，右侧还要让出暂停点。
+        const sideGap = Math.abs(offset.x) - (icon?.width ?? 0) / 2 - (offset.x > 0 ? sideInset : plaqueWidth / 2)
+        const alongside = teachingRisk && tile.icon.active && sideGap * zoom >= 2 && sideGap <= plaqueHeight
+          && plaqueY >= labelBaseY && plaqueY <= labelBaseY + roofHeight
+        const near = !clipped && !obstructsRoad && !coversBuilding
+          && (offset === beside || belowFoot || closeRoof || alongside)
         return [{ x, y, box, clear, clipped, coversBuilding, obstructsRoad, beside: offset === beside,
-          aboveLumber, belowFoot, closeRoof, distance }]
+          aboveLumber, belowFoot, closeRoof, near, distance }]
       }).sort((a, b) => Number(a.clipped) - Number(b.clipped)
         || Number(a.obstructsRoad) - Number(b.obstructsRoad)
         || Number(a.coversBuilding) - Number(b.coversBuilding)
@@ -3658,9 +3698,9 @@ export class CityPanelView extends Component {
         || Number(b.aboveLumber) - Number(a.aboveLumber)
         || Number(b.belowFoot) - Number(a.belowFoot)
         || Number(b.closeRoof) - Number(a.closeRoof)
+        || Number(b.near) - Number(a.near)
         || Number(b.clear) - Number(a.clear)
         || a.distance - b.distance || Math.abs(a.y - labelBaseY) - Math.abs(b.y - labelBaseY))
-      const teachingRisk = !teachingClear(tile.plate.x, labelBaseY)
       const horizontallyVisible = original.left >= viewport.left && original.right <= viewport.right
       return { tile, baseX, original, candidates, priority: inView && horizontallyVisible, teachingRisk }
     })
@@ -3672,8 +3712,15 @@ export class CityPanelView extends Component {
         || a.candidates.length - b.candidates.length
         || a.tile.plate.x - b.tile.plate.x || b.tile.plate.y - a.tile.plate.y)
       const { tile, baseX, original, candidates } = tiles.shift()!
-      const chosen = candidates.find(candidate => tiles.every(next => next.candidates.length === 0
-        || next.candidates.some(other => !intersects(candidate.box, other.box)))) ?? candidates[0]
+      // 先给仍有近位的邻楼至少留一处近位，避免先排的楼占走邻楼最后一个贴脚位置。
+      // 密集布局无法兼顾时，仍按原有顺序给每栋楼保留可显示的位置。
+      const leavesRoom = (box: Box, reserveNear: boolean): boolean => tiles.every(next => {
+        const requireNear = reserveNear && next.candidates[0]?.near
+        return next.candidates.length === 0 || next.candidates.some(other =>
+          (!requireNear || other.near) && !intersects(box, other.box))
+      })
+      const chosen = candidates.find(candidate => candidate.near && leavesRoom(candidate.box, true))
+        ?? candidates.find(candidate => leavesRoom(candidate.box, false)) ?? candidates[0]
       tile.labelAnchor.setPosition(new Vec3(chosen?.x ?? baseX, chosen?.y ?? tile.plate.y, 0))
       const occupied = chosen?.box ?? original
       for (const next of tiles) {
