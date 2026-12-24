@@ -31,7 +31,7 @@ import { startPreviewServer } from './lib/preview-server.mjs'
 const ROOT = 'client/build/web-mobile'
 const BACKEND = process.env.BACKEND_ORIGIN ?? 'http://localhost:8080'
 const PORT = Number(process.env.CITY_TYPES_PORT ?? 8294)
-const OUT = 'client/build/art-verify'
+const OUT = process.env.CITY_TYPES_OUT ?? 'client/build/art-verify'
 const SHOT = path.join(OUT, '13-city-multi-types.png')
 const WAIT_CAP_MS = Number(process.env.CITY_TYPES_WAIT_CAP_MS ?? 120_000)
 
@@ -175,7 +175,15 @@ const frame = await page.evaluate(() => {
   const cc = window.cc
   const scene = cc.director.getScene()
   const cameras = scene.getComponentsInChildren('cc.Camera')
-  const tileRefs = new Map((scene.getComponentInChildren('CityPanelView')?.gridTiles ?? []).map(tile => [tile.node.name, tile]))
+  const view = scene.getComponentInChildren('CityPanelView')
+  const tileRefs = new Map(view.gridTiles.map(tile => [tile.node.name, tile]))
+  const visible = node => {
+    if (!node?.activeInHierarchy) return false
+    for (let ancestor = node; ancestor; ancestor = ancestor.parent) {
+      if (ancestor.getComponent('cc.UIOpacity')?.opacity === 0) return false
+    }
+    return cameras.some(camera => camera.enabled && camera.node.activeInHierarchy && (camera.visibility & node.layer) !== 0)
+  }
   const tiles = []
   const visit = (node, shown) => {
     const on = shown && node.activeInHierarchy === true
@@ -183,7 +191,10 @@ const frame = await page.evaluate(() => {
       const icon = node.getChildByName('BuildingIcon')
       const sprite = icon === null ? null : icon.getComponent('cc.Sprite')
       const ref = tileRefs.get(node.name)
-      const texts = [ref?.levelLabel, ref?.nameLabel].filter(label => label?.string).map(label => label.string)
+      const labels = [ref?.levelLabel, ref?.nameLabel]
+      const texts = labels.filter(label => label?.string).map(label => label.string)
+      const labelsVisible = visible(ref?.nameplate) && labels.every(label => label?.enabledInHierarchy
+        && label.color.a > 0 && visible(label.node) && label.node.parent === ref.labelAnchor)
       // 2026-10-04 诊断读数（先有读数再下结论）：这一格点不中，上一版只有"选择栏成了什么"，
       // 不足以分辨「命中区没盖住基座」与「坐标算错」。这里把**几何**也打出来：
       // 格子节点与 BuildingIcon 的世界坐标 / 尺寸 / 锚点 —— 前者决定点哪儿，后者决定画在哪儿。
@@ -191,16 +202,13 @@ const frame = await page.evaluate(() => {
       const wp = ui === null ? null : ui.convertToWorldSpaceAR(new cc.Vec3(0, 0, 0))
       const iconUi = icon === null ? null : icon.getComponent('cc.UITransform')
       const iwp = iconUi === null ? null : iconUi.convertToWorldSpaceAR(new cc.Vec3(0, 0, 0))
-      let ancestorOpacity = true
-      for (let ancestor = icon; ancestor; ancestor = ancestor.parent) {
-        if (ancestor.getComponent('cc.UIOpacity')?.opacity === 0) ancestorOpacity = false
-      }
-      const drawable = !!icon && icon.activeInHierarchy && !!sprite?.spriteFrame && sprite.enabled
-        && icon._uiProps?.uiComp === sprite && icon.layer === node.layer
-        && cameras.some(camera => camera.enabled && camera.node.activeInHierarchy && (camera.visibility & icon.layer) !== 0)
-        && sprite.color.a > 0 && ancestorOpacity
+      const drawable = visible(icon) && !!sprite?.spriteFrame && sprite.enabled
+        && icon._uiProps?.uiComp === sprite && icon.layer === node.layer && sprite.color.a > 0
       tiles.push({
         tile: node.name,
+        gridX: ref?.plate.gridX,
+        gridY: ref?.plate.gridY,
+        labelsVisible,
         texts,
         iconActive: icon === null ? null : icon.active,
         drawable,
@@ -218,8 +226,10 @@ const frame = await page.evaluate(() => {
     for (const child of node.children) visit(child, on)
   }
   visit(scene, true)
-  return { tiles }
+  return { tiles, selectedId: view.selectedId }
 })
+// 在点击前保存五栋同屏的读数和原图。点主城后的详情栏会盖住右下角铁矿场。
+await page.screenshot({ path: SHOT })
 
 /**
  * **点击命中矩阵**（`CITY-ART-04`：每栋基座中心必须命中自身）。
@@ -268,8 +278,8 @@ const selectedTitle = () => page.evaluate(() => {
 })
 
 const builtNames = built.map((b) => b.name)
-const occupiedTiles = frame.tiles.filter((t) =>
-  t.frameName !== null || t.texts.some((x) => builtNames.includes(x)))
+const buildingAt = tile => built.find(b => b.gridX === tile.gridX && b.gridY === tile.gridY)
+const occupiedTiles = frame.tiles.filter(buildingAt)
 const emptyTiles = frame.tiles.filter((t) => !occupiedTiles.includes(t))
 // 「点某一格」的唯一入口：先把镜头摆向那一格，再**重算**它的页面坐标，确认**在视口内**才点。
 // ⚠️ 三条顺序上的硬要求（都是 2026-10-04 实测踩出来的）：
@@ -467,8 +477,10 @@ for (const tile of ordered) {
   }
   if (clicked.ok === true) hitPoints.push({ tile: tile.tile, x: Math.round(clicked.point.x), y: Math.round(clicked.point.y), drift: clicked.drift })
   const title = await selectedTitle()
-  const expectedName = tile.texts.find((x) => builtNames.includes(x)) ?? ''
-  hitChecks.push({ tile: tile.tile, expected: expectedName, title, ok: title !== null && title.includes(expectedName) })
+  const expected = buildingAt(tile)
+  const selectedId = await page.evaluate(() => window.cc.director.getScene().getComponentInChildren('CityPanelView').selectedId)
+  hitChecks.push({ tile: tile.tile, expected: expected.name, title,
+    ok: selectedId === expected.id && title === expected.name + ' Lv' + expected.level })
 }
 /**
  * 负向对照要能**分辨"点空了"与"串到邻格"**：两种情况下选择栏都不是空 —— 前者的标题**不变**
@@ -597,7 +609,6 @@ for (const check of hitChecks) {
 }
 console.log(`[multi-types] 负向对照（最远的空格 ${emptyControl?.tile ?? '(没找到)'}，距最近建筑 ${emptyControl?.distance ?? '?'}px）：`
   + `点击前「${emptyControl?.before ?? '(没读到)'}」→ 点击后「${emptyControl?.title ?? '(没读到)'}」`)
-await page.screenshot({ path: SHOT })
 await browser.close()
 await preview.close()
 
@@ -612,25 +623,33 @@ console.log(`[multi-types] 页面报错 ${errors.length} 条${errors.length ? '�
 const failures = []
 const expected = built
 const nonMainCount = expected.filter((b) => b.configId !== 'main_city').length
-if (nonMainCount < 4) {
-  failures.push(`只建起 ${nonMainCount} 栋非主城建筑（要 4 栋才覆盖 4 类）—— 前置流程没走通`)
+const types = new Set(expected.map(b => b.configId))
+if (expected.length !== 5 || !['main_city', 'farm', 'warehouse', 'barracks', 'iron_mine'].every(type => types.has(type))) {
+  failures.push('本轮城市列表未准确返回主城和四种已建建筑')
 }
-const byName = new Map(withArt.map((t) => [t.texts.find((x) => !/^\d+级$/.test(x)) ?? t.tile, t]))
+if (frame.selectedId !== null) failures.push('五栋同屏截图时仍有建筑被选中')
+if (frame.tiles.length !== 36 || new Set(frame.tiles.map(t => t.tile)).size !== 36
+    || frame.tiles.some(t => t.tile !== 'Grid-' + (t.gridY * 6 + t.gridX))) {
+  failures.push('36 个格子缺失、重复或与实际落点不一致')
+}
 for (const building of expected) {
-  const tile = byName.get(building.name)
+  const tile = withArt.find(t => t.gridX === building.gridX && t.gridY === building.gridY)
+  if (tile && (!tile.labelsVisible || tile.texts[0] !== building.level + '级' || tile.texts[1] !== building.name)) {
+    failures.push(tile.tile + ' 名称或等级未显示，或与本轮城市列表不符')
+  }
   if (tile === undefined) {
     failures.push(`${building.name} 在画面上没有正稿（应有 building-* 帧名的可见图标）`)
   } else if (tile.frameName !== `building-${building.configId.replaceAll('_', '-')}-v1`) {
     failures.push(`${building.name} 画的是 ${tile.frameName}，不是自身正稿（退回图集或用了其它楼）`)
   }
 }
-const artWithoutBuilding = withArt.filter((t) => !expected.some((b) => t.texts.some((x) => x === b.name)))
+const artWithoutBuilding = withArt.filter(t => !buildingAt(t))
 if (artWithoutBuilding.length > 0) {
   failures.push(`有正稿出现在没建的格子上：${artWithoutBuilding.map((t) => t.tile).join('、')}`)
 }
 // CITY-ART-04：每栋基座中心命中自身 + 空格不误命中
-if (hitChecks.length === 0) {
-  failures.push('点击命中矩阵一条都没跑（没找到有建筑的格子）—— 判据走不到，不许当绿')
+if (hitChecks.length !== expected.length) {
+  failures.push('基座实点数与本轮已建建筑数不一致')
 }
 for (const check of hitChecks.filter((c) => !c.ok)) {
   failures.push(`${check.tile} 基座中心点击后选择栏是「${check.title}」，不是「${check.expected}」`)
@@ -642,8 +661,8 @@ if (emptyControl !== null && emptyControl.title !== null
   failures.push(`点空格子（${emptyControl.tile}，距最近建筑 ${emptyControl.distance}px）后选择栏从`
     + `「${emptyControl.before}」变成「${emptyControl.title}」—— 命中区串到邻格了`)
 }
-if (emptyControl !== null && emptyControl.title === null) {
-  failures.push('负向对照没读到选择栏标题 —— 判据走不到，不许当绿')
+if (!emptyControl?.before?.includes('主城') || !emptyControl.title) {
+  failures.push('缺少主城参照或未完成最远空格负向点击')
 }
 if (errors.length > 0) {
   failures.push(`页面报错 ${errors.length} 条：${errors[0]}`)

@@ -1,0 +1,525 @@
+{
+  "task": "#2839",
+  "parent": "7694a6230aac2a944e054c0f7bb0d951c8107832",
+  "root": "D:/tmp/iron-oath-run-20261224",
+  "scope": "Local Chromium Web / Cocos Creator 3.8.7. Spring dev ordinary accounts on loopback. Academy mutations used fixtures. Earlier 102 run retained separately.",
+  "inputs": {
+    "scripts/check.sh": "d57469e69ae521a5d07c14ede135d19d73c996c820901a41f301f681909f4155",
+    "scripts/run-runtime-probes.sh": "e3baa83a396eab798d55f5c2fa5305d848f0c34148ba38cc4823652c7a96f347",
+    "tools/verify-city-zoom-runtime.mjs": "c27633c6ad7a03cb871652cdfd4076e7698ae220976e59713f8f6f44f0ed7a6a",
+    "tools/verify-city-multi-types.mjs": "ee82dc37d01fdb6cd1427bb8c518981c94833dcb2bcba5a35b05463879876ee5",
+    "tools/lib/city-hud-edge-evidence.mjs": "b6420444bc274d9d0e1adfcc692c867e9d73d6f563fa011f8374ee06d532fb62",
+    "tools/lib/city-phone-layout.mjs": "a6031cbb63cee81b82f24d1fe7165372e17dc5253e1094c43962efaf09240923",
+    "tools/lib/city-phone-layout.test.mjs": "468f35d46035eb10d3c3c38e429da5e0154e13296b4f565d8386605ac3c08e15",
+    "tools/verify-city-phone.mjs": "045c693a713af5762df44a7a4f338e4408a174c5c43b1e08081f32505dbe9809",
+    "tools/verify-city-states.mjs": "fdef8bb60da28334e9d669f62c1a552b41fefda31d0d28da2fdba3147a34f939",
+    "tools/verify-city-full-city.mjs": "7d44dfe8a12a8b5b3f6de0d40cf9e621445813e158b68a79b754b7e9e8ebb80c",
+    "tools/verify-tech-research-runtime.mjs": "0ae75553519b76227aeee513187026bb127c21405bdf895881e9d30d371e456c",
+    "tools/verify-guide-player-runtime.mjs": "362b6fd9150669ef774898ff0ee03ccf78b69f4fdaedf8b472ed217e059f781d"
+  },
+  "webMainSha256": "fc55081d5fc33d842215ec9475dc3bc66d8393d56c6b707a4a4bdb550f9e7d27",
+  "localDevJarSha256": "bea8ea293158f04d25a5a53bcb90a178d5498f2e6f80b097f6a2db4deb6cf359",
+  "batches": [
+    {
+      "run": "p04-r04",
+      "port": 8699,
+      "exit": 0,
+      "portsClosed": [
+        8699,
+        8698,
+        8697
+      ],
+      "results": [
+        "0 verify-city-zoom-runtime.mjs (BACKEND_ORIGIN, port 8701)",
+        "0 verify-city-full-city.mjs (BACKEND_ORIGIN, port 8702)",
+        "0 verify-city-multi-types.mjs (BACKEND_ORIGIN, port 8703)",
+        "0 verify-city-states.mjs (BACKEND_ORIGIN, port 8704)",
+        "0 verify-city-phone.mjs (BACKEND_ORIGIN, port 8705)",
+        "0 verify-guide-player-runtime.mjs (BACKEND_ORIGIN, port 8706)",
+        "0 verify-tech-research-runtime.mjs (BACKEND_ORIGIN, port 8707)",
+        "0 verify-city-queue-clock-runtime.mjs (BACKEND_ORIGIN, port 8708)",
+        "0 verify-city-build-many.mjs (BACKEND_ORIGIN, port 8709)",
+        "0 verify-social-permission-runtime.mjs (SOCIAL_PERM_BACKEND, port 8710)",
+        "0 verify-social-create-runtime.mjs (SOCIAL_CREATE_BACKEND, port 8711)",
+        "0 verify-rank-runtime.mjs (RANK_BACKEND, port 8712)",
+        "0 verify-guide-buttons-runtime.mjs (BACKEND_ORIGIN, port 8713)",
+        "0 verify-tech-runtime.mjs (TECH_BACKEND, port 8714)",
+        "0 verify-art-runtime.mjs (ART_VERIFY_BACKEND, port 8715)"
+      ],
+      "probeOverrides": {
+        "verify-city-multi-types.mjs": "b465c463f1f2724f97c843f7509f135c52133e5c8a2f495ebcd336ad0c9bbe8f",
+        "verify-city-zoom-runtime.mjs": "0fc6e4545f68673ddc8817d78ad96bb6652ffe4f8e2cb4595283b31b34246c34"
+      },
+      "reentry": {
+        "samePlayer": true,
+        "sameLoginWindow": true,
+        "minIdleMinutes": 10,
+        "minItems": 1,
+        "idleMs": 603413
+      },
+      "firstModal": {
+        "navigation": 1,
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dismissOfflineReport": true,
+        "beforeVisible": true,
+        "point": {
+          "clicked": true,
+          "verified": true,
+          "reason": null,
+          "node": "离线汇总知道了",
+          "x": 720,
+          "y": 579,
+          "engine": {
+            "x": 720,
+            "y": 321
+          },
+          "dpr": 1,
+          "camera": "Camera",
+          "attempts": [
+            {
+              "camera": "Camera",
+              "engine": {
+                "x": 720,
+                "y": 321
+              },
+              "css": {
+                "x": 720,
+                "y": 579
+              },
+              "roundTripDrift": 5.684341886080802e-14,
+              "roundTripOk": true,
+              "hitTest": true,
+              "insideCanvas": true
+            }
+          ],
+          "compare": []
+        },
+        "afterVisible": false
+      },
+      "navigationCount": 21,
+      "measurements": 61,
+      "intersections": 0,
+      "errors": [],
+      "pngSha256": {
+        "city-zoom-default-resources-hidden.png": "3d2b813fc6a091179380040a8ffdd4ad53c1e13247b41de652cdf215e002b736",
+        "city-zoom-default.png": "ecffbe80edf1e39092a52d802e87d75a35a31a6b203dc90186f8f6b5bf5ee9ef",
+        "city-zoom-negative-resource-plate.png": "ce85bf8df52414f21a6fa17a418114fe58e462d7f8af90f71ebab7c4ff47fdda",
+        "city-zoom-negative-hud-nameplate.png": "c0093a4833f24294df82d234299510537ee1b10aa99ee4a460c6be6dac15c378",
+        "city-zoom-restored-hud-nameplate.png": "ecffbe80edf1e39092a52d802e87d75a35a31a6b203dc90186f8f6b5bf5ee9ef",
+        "city-zoom-full.png": "f12df985abfef113c55fdf7e4fd2190c3f4e10910579947109c8e29b7e70e8f3",
+        "city-zoom-drag.png": "27886a37f403df518a6c8e657b76f35ac6304f01404fbbeb5f0cd4d2c4266dc6",
+        "city-zoom-negative-fixed-name.png": "addd5c5ebe0d99b6cecd6bd29f4a012a550edf87831193fb427cf60e1afeaa1d",
+        "city-zoom-restored-follow.png": "27886a37f403df518a6c8e657b76f35ac6304f01404fbbeb5f0cd4d2c4266dc6",
+        "city-zoom-max.png": "a52a5c3e2a37488af34f516f6ae07b3a39163165c4d76fc7dcce1d191c5a7f5f",
+        "city-zoom-wheel.png": "a52a5c3e2a37488af34f516f6ae07b3a39163165c4d76fc7dcce1d191c5a7f5f",
+        "city-zoom-web-844-narrow-guard.png": "f4bd21a1ff3d5a804219367e836fb3cd2bd085d12fce5ab0c695839b2aad59ea",
+        "city-zoom-short-360-resources-hidden.png": "a088fc250b5180336524e397fd66113719adad603442d96901377c2cd6d4f85c",
+        "city-zoom-short-360-default.png": "56a1b0d2eced6d1d2261ba060a3711b95eb3b22c3ef1bfe23b86174099349569",
+        "city-zoom-short-360-negative-hud.png": "82f3127eac54d52022b68411ecc4ce7925be6b196940d31334386ba6f234c96c",
+        "city-zoom-short-360-after-input.png": "56d3cc962de499606370344c278e8bec108b3917503a683077087bcd56fda140",
+        "city-zoom-short-360-returned-main.png": "d5fbaa8bf2f9d81ae65931889f846934586b4f9c89d8338c2b02d3fe1b99d80d",
+        "city-zoom-mid-540-resources-hidden.png": "d3965157acacd7a08b15fcbed4f006233b817a2adc592e9c44ab86d9d44906fa",
+        "city-zoom-mid-540-default.png": "cf9af90c741d46dcbaa86ffceb29a8620b322c57e51e484c56c77dbd89b63fed",
+        "city-zoom-mid-540-negative-hud.png": "09cc66f24d05af482b195bf6b506558583d98fe459541d6daa5674ff37998973",
+        "city-zoom-mid-540-after-input.png": "1248b8901228cfaf7f8f7348f5fb6569c124095e2f81a6208336678d3f04d059",
+        "city-zoom-mid-540-returned-main.png": "0e46b2d3759daa27ce67e1e1f83c767e197f483db74a8ea0c499c625af9ae5da",
+        "city-zoom-wechat-landscape-ratio-resources-hidden.png": "f23f88733daea846efc583de3c69783f97031a2a696827f6f3d7b25f637bdd09",
+        "city-zoom-wechat-landscape-ratio-default.png": "b3cd3cd88c7d749d14261f9e5fa2dd8c76285dec363d56a31e6b6aeb993bcb8a",
+        "city-zoom-wechat-landscape-ratio-negative-hud.png": "344b067811b5b638e7cc65b89ea89046533d68086e6a26d3c3d6f4dc5a63eaeb",
+        "city-zoom-wechat-landscape-ratio-after-input.png": "4de3f714ee10b0b663f33281df1788937d9e51fc0b9b519c923faef27b37958b",
+        "city-zoom-wechat-landscape-ratio-returned-main.png": "97a7bbbb4950170b41e4a5cb277aad24ea96087ea612a2e55f580a3f813a4d07",
+        "city-zoom-design-640-resources-hidden.png": "e5edb409868f7838b75040d84bb1216d11edd92de7140fc6b3fccd91cd443f4e",
+        "city-zoom-design-640-default.png": "cb14585a3efb71c73c5dde00b3a357f18e126bbf6eb4e8f1606d78a491e9fb67",
+        "city-zoom-design-640-negative-hud.png": "c0bfc764b55bdc7c7d5e83debee66bb8be3ca7002cafbd0779bc76f763b2ea0e",
+        "city-zoom-design-640-after-input.png": "9b0b470cb9a6fd1dae2e70ce2d4821a704a58882985d0dbd9ee3ec768d342a1b",
+        "city-zoom-design-640-returned-main.png": "38f770ee0317939d16913cc9ce155b0aa8f0da6b5b22fe9b884e77dd5de9739f",
+        "city-zoom-common-600-resources-hidden.png": "92f57dde881a7d44016ad36be294ea8c55ce13e42fb4d932adc5f4713647e32a",
+        "city-zoom-common-600-default.png": "db5357be12f04c51ae033cff058058e6c19f0093d83275afe9a513f9631a1e24",
+        "city-zoom-common-600-negative-hud.png": "fa0c215b0b2718cea5dfe3be85f245f01b97b0fa6ccc06bdca65aec7250162b1",
+        "city-zoom-common-600-after-input.png": "78e9909ad1bd18206e327eb98005d773dc338671de27d1f9add53c6cc6c403e2",
+        "city-zoom-common-600-returned-main.png": "703eaf349288580fdef3ff80dbb0f2d897e2f79510ff9137ae425eabfe806d50",
+        "city-zoom-same-page-resize-hidden.png": "dfef4d327300f53a5bbe178d0b04e10ba01ff0651d1128aa7b040a3b4b054a64",
+        "city-hud-edge-minimum-360-paused.png": "2da868b5c652c3e2a74a790a70d8e079cfbbd5b203b4193f0389b5562b6ec81c",
+        "city-hud-edge-mid-540-paused.png": "74b558d00bdb0726e5c2ef0aa769574cfd145cafc878680330ca1a16b7d43a6d",
+        "city-hud-edge-base-1440-900-paused.png": "65f99c987b493bb94619113dfe6aa05f2eae2b4340bd24a6134d5168d234c035",
+        "city-hud-edge-wechat-landscape-ratio-paused.png": "69da888fd73a38a1c4ddac7eb469de0115d26ce194c9b49f26710a5ca89173c4",
+        "city-hud-edge-design-640-paused.png": "459b142dd2cc7a3cfcf5b5fd7d71cf3bd592d6df88a396c720fe38e210ec5b18",
+        "city-hud-edge-common-600-paused.png": "7d335e5f16b4c7dae813aa80353f1870c1da6cd896125a9391d3aa51c1c2a708",
+        "city-hud-edge-resumed.png": "48a2aa54d006e3b6b9ef5691dc2475dcd7cf20ed7f1d06b5474366ff7d20b497",
+        "city-hud-edge-real-cancelled.png": "c17e4f28199cade6e31f05875cf11c430b900c549ad003f9878bf25d59dd2593",
+        "city-hud-edge-direct-paused-before-cancel.png": "9e96addc47c861264ded309d0a5ebcc3129267f53876c466f485a8e8dbf331ef",
+        "city-hud-edge-direct-paused-cancelled.png": "04dd86c8224a305c99bb1692aee2e708d42be0a3d0259aef304f4f51522e63dc",
+        "city-hud-edge-restored-original-viewport.png": "57e7fad446ff333786fd0f7279b20f5afe7e2a80bf47dc5ff03b89f6bd16ae80",
+        "city-queue-base-1440-900-header.png": "b1c76796280ee4bebef6d39edae44019cac69daf5479550f018487f8d5dc6387",
+        "city-queue-base-1440-900-open.png": "7174b0d61fbcde1f2798c6c9353abe51227d8bb14475e591122c4269fb3a2bd3",
+        "city-queue-wechat-landscape-ratio-header.png": "56db9a4807881366620094b0658739901b9822f2445ceb9cc5e078b56a4876fd",
+        "city-queue-wechat-landscape-ratio-open.png": "9babfb564d399130c71702900c44735741afbc94c9ad5b58f66c51e07ed36455",
+        "city-queue-design-640-header.png": "7a09516a68ebe1000ae919f8266e71fa97a2b450b9878f7e696418c8669324f1",
+        "city-queue-design-640-open.png": "bc7f956f01354aa9ef4873a9c9a2dd7b4c39d2c621e7bb9035fce3301c3c605f",
+        "city-queue-common-600-header.png": "b67eed52baa760018719055bf6f5191e0755a1cea1b7c5ff86beaa2c1ca82918",
+        "city-queue-common-600-open.png": "1f370d7e149b73c2a2c3102c0eb56e11212ff2f5d0ae5d0349909b30fddc3860",
+        "city-queue-short-360-header.png": "679f4a700dd78d9c525f178ee0700a5b74e9e946981d4dd688212f011adbfca4",
+        "city-queue-short-360-open.png": "286e0c5ef14bc91afe3c803b872b3796c9d7b480e7c48fa67ff720ca5847655e",
+        "city-queue-mid-540-header.png": "edd9e74b4fa4e8aa0668f7e71a948ac43eee2035c093d43956f30eeb52a6d196",
+        "city-queue-mid-540-open.png": "3cb093b4d15eb8ef14100f571a7afb8dfd44c196cc87bfabe36c4e2372d11937"
+      },
+      "artifacts": {
+        "batch.log": "94423ff38ff6d27f239ee41c2186dff0d8618e3509186cbac6fcb987e4de41c6",
+        "exitcodes.txt": "fdd3d08d0add164e05fca04d2b4bbb3792cc2e44a1b02d7f419e6a274535219e",
+        "probes.txt": "6b1be31722baef84272aed90150a689077a7d42397674dfeb03e98e72fd0dc32",
+        "probe-verify-art-runtime.mjs.log": "82413a5dd5dc7cc22b820552c3fb974cdd2975f1709aeafdca929626e33c6783",
+        "probe-verify-city-build-many.mjs.log": "249d2c4d566ca6f6857908a13dbeb9995182ddc987bf3368cb7320bf86bbbb01",
+        "probe-verify-city-full-city.mjs.log": "48f0f28947868d530098ca3a5d548a9bd983ef0560cf9217e89becb5aac95cc5",
+        "probe-verify-city-multi-types.mjs.log": "335c8de9961c57ddbfe3c39134697023171a31e71cd0b92dbaea282e395a6502",
+        "probe-verify-city-phone.mjs.log": "5a78b048933b87587c14075b9a5b8ddeee7a7eeb9d6d889eb33dbec8c33d81b1",
+        "probe-verify-city-queue-clock-runtime.mjs.log": "ed665f93f741276e85b101023b0b65f7f04085aa16cda6167ca76873a0129cb7",
+        "probe-verify-city-states.mjs.log": "b4f99a892ff00407570e9ec6d9186e4aecdbfba9731b678060b139a749c00d9e",
+        "probe-verify-city-zoom-runtime.mjs.log": "6daad5e90daf2270bc51a4aae3703dd657131f060452656b614aea3acf696d73",
+        "probe-verify-guide-buttons-runtime.mjs.log": "c9966b4ef3d460b9f8de9caa48a8c0a7b82974298bb764b3ff1c98bde714d41a",
+        "probe-verify-guide-player-runtime.mjs.log": "88139ff0f75d3b6da83eba1c498f72cc3c02569875f922f132f968d03f4eb8bc",
+        "probe-verify-rank-runtime.mjs.log": "119370ce36ad1c988ddd2f5ec4977ddcb308627855d79e70b2f4233bdcdee693",
+        "probe-verify-social-create-runtime.mjs.log": "8bb06beae79fad3aeea4449e974db378472a75f6fe107332db3263f80f5fed57",
+        "probe-verify-social-permission-runtime.mjs.log": "17417d756260dcfcbbe696f691373eaae2b139bbc5397617dfa782745d01189c",
+        "probe-verify-tech-research-runtime.mjs.log": "5bd5fe739fa3cffd968cf4dc884f96b03aa03d100cc61f88f952ee03a69c75be",
+        "probe-verify-tech-runtime.mjs.log": "42b573540567c8b79f15e84a19d1f5c4c7691f4ed347ac3b918ce25c39920475",
+        "city-nameplate-follow.json": "57afea562a11b9a638d2603283fb80c1646e03dd2a235a14dff4d70376aad60b"
+      }
+    },
+    {
+      "run": "p04-r05",
+      "port": 8799,
+      "exit": 0,
+      "portsClosed": [
+        8799,
+        8798,
+        8797
+      ],
+      "results": [
+        "0 verify-city-multi-types.mjs (BACKEND_ORIGIN, port 8801)",
+        "0 verify-city-zoom-runtime.mjs (BACKEND_ORIGIN, port 8802)"
+      ],
+      "probeOverrides": {},
+      "reentry": {
+        "samePlayer": true,
+        "sameLoginWindow": true,
+        "minIdleMinutes": 10,
+        "minItems": 1,
+        "idleMs": 602587
+      },
+      "firstModal": {
+        "navigation": 1,
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dismissOfflineReport": true,
+        "beforeVisible": true,
+        "point": {
+          "clicked": true,
+          "verified": true,
+          "reason": null,
+          "node": "离线汇总知道了",
+          "x": 720,
+          "y": 579,
+          "engine": {
+            "x": 720,
+            "y": 321
+          },
+          "dpr": 1,
+          "camera": "Camera",
+          "attempts": [
+            {
+              "camera": "Camera",
+              "engine": {
+                "x": 720,
+                "y": 321
+              },
+              "css": {
+                "x": 720,
+                "y": 579
+              },
+              "roundTripDrift": 5.684341886080802e-14,
+              "roundTripOk": true,
+              "hitTest": true,
+              "insideCanvas": true
+            }
+          ],
+          "compare": []
+        },
+        "afterVisible": false
+      },
+      "navigationCount": 21,
+      "measurements": 61,
+      "intersections": 0,
+      "errors": [],
+      "pngSha256": {
+        "city-zoom-default-resources-hidden.png": "3d2b813fc6a091179380040a8ffdd4ad53c1e13247b41de652cdf215e002b736",
+        "city-zoom-default.png": "bafe479ac71a5a5e382d2316771467012f7fd7c527d50f533f1b674c738fcc36",
+        "city-zoom-negative-resource-plate.png": "765fbf538647995cd053517ddfdef0790f607b25b0b705d7238c19c54d6d3da2",
+        "city-zoom-negative-hud-nameplate.png": "55eb124b399b2a5dd42ca0d8b4a68e06cf6995c45ee2eea333dd78b6fb1e8014",
+        "city-zoom-restored-hud-nameplate.png": "bafe479ac71a5a5e382d2316771467012f7fd7c527d50f533f1b674c738fcc36",
+        "city-zoom-full.png": "13fa7c9e1c490f7556612b37509af551c72cc8fb2e759898812f1ed093a7a97a",
+        "city-zoom-drag.png": "ebb529e9d2b8e3cf7aa994970956d22ac906f53257bb894d39b7d07b36df6b76",
+        "city-zoom-negative-fixed-name.png": "01917c0b3067170fc5c41b0e38591ba98c5420bb03eead95e3ab8b7cd1947836",
+        "city-zoom-restored-follow.png": "ebb529e9d2b8e3cf7aa994970956d22ac906f53257bb894d39b7d07b36df6b76",
+        "city-zoom-max.png": "fe1c87a5c450a3833470b2cc8f873bf424b53cdf65dffbb9232e087df633712f",
+        "city-zoom-wheel.png": "fe1c87a5c450a3833470b2cc8f873bf424b53cdf65dffbb9232e087df633712f",
+        "city-zoom-web-844-narrow-guard.png": "f4bd21a1ff3d5a804219367e836fb3cd2bd085d12fce5ab0c695839b2aad59ea",
+        "city-zoom-short-360-resources-hidden.png": "a088fc250b5180336524e397fd66113719adad603442d96901377c2cd6d4f85c",
+        "city-zoom-short-360-default.png": "56a1b0d2eced6d1d2261ba060a3711b95eb3b22c3ef1bfe23b86174099349569",
+        "city-zoom-short-360-negative-hud.png": "82f3127eac54d52022b68411ecc4ce7925be6b196940d31334386ba6f234c96c",
+        "city-zoom-short-360-after-input.png": "56d3cc962de499606370344c278e8bec108b3917503a683077087bcd56fda140",
+        "city-zoom-short-360-returned-main.png": "d5fbaa8bf2f9d81ae65931889f846934586b4f9c89d8338c2b02d3fe1b99d80d",
+        "city-zoom-mid-540-resources-hidden.png": "d3965157acacd7a08b15fcbed4f006233b817a2adc592e9c44ab86d9d44906fa",
+        "city-zoom-mid-540-default.png": "cf9af90c741d46dcbaa86ffceb29a8620b322c57e51e484c56c77dbd89b63fed",
+        "city-zoom-mid-540-negative-hud.png": "09cc66f24d05af482b195bf6b506558583d98fe459541d6daa5674ff37998973",
+        "city-zoom-mid-540-after-input.png": "1248b8901228cfaf7f8f7348f5fb6569c124095e2f81a6208336678d3f04d059",
+        "city-zoom-mid-540-returned-main.png": "0e46b2d3759daa27ce67e1e1f83c767e197f483db74a8ea0c499c625af9ae5da",
+        "city-zoom-wechat-landscape-ratio-resources-hidden.png": "f23f88733daea846efc583de3c69783f97031a2a696827f6f3d7b25f637bdd09",
+        "city-zoom-wechat-landscape-ratio-default.png": "b3cd3cd88c7d749d14261f9e5fa2dd8c76285dec363d56a31e6b6aeb993bcb8a",
+        "city-zoom-wechat-landscape-ratio-negative-hud.png": "344b067811b5b638e7cc65b89ea89046533d68086e6a26d3c3d6f4dc5a63eaeb",
+        "city-zoom-wechat-landscape-ratio-after-input.png": "4de3f714ee10b0b663f33281df1788937d9e51fc0b9b519c923faef27b37958b",
+        "city-zoom-wechat-landscape-ratio-returned-main.png": "97a7bbbb4950170b41e4a5cb277aad24ea96087ea612a2e55f580a3f813a4d07",
+        "city-zoom-design-640-resources-hidden.png": "e5edb409868f7838b75040d84bb1216d11edd92de7140fc6b3fccd91cd443f4e",
+        "city-zoom-design-640-default.png": "12bcc89aca4ef72a2dd382e46b789568df447882f28a6f156c1efe856276b8ea",
+        "city-zoom-design-640-negative-hud.png": "f81d86e14ac3d2c41c26ba1949ae27a74dc16d2b31f7d6f2725ad9625e494754",
+        "city-zoom-design-640-after-input.png": "9b0b470cb9a6fd1dae2e70ce2d4821a704a58882985d0dbd9ee3ec768d342a1b",
+        "city-zoom-design-640-returned-main.png": "6f29a93f6ff83b0d70a232889091b0d133f40d4f85a0b00b1be4a3e52cfbfad7",
+        "city-zoom-common-600-resources-hidden.png": "92f57dde881a7d44016ad36be294ea8c55ce13e42fb4d932adc5f4713647e32a",
+        "city-zoom-common-600-default.png": "db5357be12f04c51ae033cff058058e6c19f0093d83275afe9a513f9631a1e24",
+        "city-zoom-common-600-negative-hud.png": "fa0c215b0b2718cea5dfe3be85f245f01b97b0fa6ccc06bdca65aec7250162b1",
+        "city-zoom-common-600-after-input.png": "78e9909ad1bd18206e327eb98005d773dc338671de27d1f9add53c6cc6c403e2",
+        "city-zoom-common-600-returned-main.png": "703eaf349288580fdef3ff80dbb0f2d897e2f79510ff9137ae425eabfe806d50",
+        "city-zoom-same-page-resize-hidden.png": "dfef4d327300f53a5bbe178d0b04e10ba01ff0651d1128aa7b040a3b4b054a64",
+        "city-hud-edge-minimum-360-paused.png": "2da868b5c652c3e2a74a790a70d8e079cfbbd5b203b4193f0389b5562b6ec81c",
+        "city-hud-edge-mid-540-paused.png": "74b558d00bdb0726e5c2ef0aa769574cfd145cafc878680330ca1a16b7d43a6d",
+        "city-hud-edge-base-1440-900-paused.png": "65f99c987b493bb94619113dfe6aa05f2eae2b4340bd24a6134d5168d234c035",
+        "city-hud-edge-wechat-landscape-ratio-paused.png": "69da888fd73a38a1c4ddac7eb469de0115d26ce194c9b49f26710a5ca89173c4",
+        "city-hud-edge-design-640-paused.png": "459b142dd2cc7a3cfcf5b5fd7d71cf3bd592d6df88a396c720fe38e210ec5b18",
+        "city-hud-edge-common-600-paused.png": "7d335e5f16b4c7dae813aa80353f1870c1da6cd896125a9391d3aa51c1c2a708",
+        "city-hud-edge-resumed.png": "48a2aa54d006e3b6b9ef5691dc2475dcd7cf20ed7f1d06b5474366ff7d20b497",
+        "city-hud-edge-real-cancelled.png": "c17e4f28199cade6e31f05875cf11c430b900c549ad003f9878bf25d59dd2593",
+        "city-hud-edge-direct-paused-before-cancel.png": "9e96addc47c861264ded309d0a5ebcc3129267f53876c466f485a8e8dbf331ef",
+        "city-hud-edge-direct-paused-cancelled.png": "04dd86c8224a305c99bb1692aee2e708d42be0a3d0259aef304f4f51522e63dc",
+        "city-hud-edge-restored-original-viewport.png": "57e7fad446ff333786fd0f7279b20f5afe7e2a80bf47dc5ff03b89f6bd16ae80",
+        "city-queue-base-1440-900-header.png": "b1c76796280ee4bebef6d39edae44019cac69daf5479550f018487f8d5dc6387",
+        "city-queue-base-1440-900-open.png": "7174b0d61fbcde1f2798c6c9353abe51227d8bb14475e591122c4269fb3a2bd3",
+        "city-queue-wechat-landscape-ratio-header.png": "56db9a4807881366620094b0658739901b9822f2445ceb9cc5e078b56a4876fd",
+        "city-queue-wechat-landscape-ratio-open.png": "9babfb564d399130c71702900c44735741afbc94c9ad5b58f66c51e07ed36455",
+        "city-queue-design-640-header.png": "7a09516a68ebe1000ae919f8266e71fa97a2b450b9878f7e696418c8669324f1",
+        "city-queue-design-640-open.png": "bc7f956f01354aa9ef4873a9c9a2dd7b4c39d2c621e7bb9035fce3301c3c605f",
+        "city-queue-common-600-header.png": "b67eed52baa760018719055bf6f5191e0755a1cea1b7c5ff86beaa2c1ca82918",
+        "city-queue-common-600-open.png": "1f370d7e149b73c2a2c3102c0eb56e11212ff2f5d0ae5d0349909b30fddc3860",
+        "city-queue-short-360-header.png": "679f4a700dd78d9c525f178ee0700a5b74e9e946981d4dd688212f011adbfca4",
+        "city-queue-short-360-open.png": "286e0c5ef14bc91afe3c803b872b3796c9d7b480e7c48fa67ff720ca5847655e",
+        "city-queue-mid-540-header.png": "edd9e74b4fa4e8aa0668f7e71a948ac43eee2035c093d43956f30eeb52a6d196",
+        "city-queue-mid-540-open.png": "3cb093b4d15eb8ef14100f571a7afb8dfd44c196cc87bfabe36c4e2372d11937"
+      },
+      "artifacts": {
+        "batch.log": "dcbb924768809296ea1beead7ad074c8c1272203ff6849c8f16df7fdfa56cc06",
+        "exitcodes.txt": "bf1c3d39594f951ac3c1a09e4276791c77e994932bd9584aab4722fb44299d12",
+        "probes.txt": "27c6c037039070fd11eded02d6061c42b8ab2b6689d858704feef780b558b4a4",
+        "probe-verify-city-multi-types.mjs.log": "bf9c61e10550a0ba6ec7f5974d4b375819f469cac281774daff56e2379a4d4bc",
+        "probe-verify-city-zoom-runtime.mjs.log": "38f57499d3f9fc27d82981726ac3023ae2aff57d0e3ee0e6ece9035a093dc243",
+        "city-nameplate-follow.json": "773ed94b7fc5e0ea77010703d72129768c9472414e6fe5017e8e2d9ad2a79e56"
+      }
+    }
+  ],
+  "crownMasks": {
+    "initial": {
+      "ok": true,
+      "errors": [],
+      "sha256": "50fa10e4e4d31a417d5d68f6554f5f213b42649b72b449a5de0d215ab4fa00ff",
+      "maximum": {
+        "configId": "iron_mine",
+        "tile": "Grid-4",
+        "opaquePixels": 2016,
+        "occludedPixels": 312,
+        "occludedRatio": 0.15476190476190477
+      }
+    },
+    "overview": {
+      "ok": true,
+      "errors": [],
+      "sha256": "4a464b6a416c348872f39d644d77e278f57a8706f4dc2e0f495d368bff80ff5e",
+      "maximum": {
+        "configId": "iron_mine",
+        "tile": "Grid-4",
+        "opaquePixels": 806,
+        "occludedPixels": 126,
+        "occludedRatio": 0.15632754342431762
+      }
+    },
+    "negative-academy": {
+      "ok": false,
+      "errors": [
+        "tile=Grid-16 configId=academy: occluded 1909/2056 (92.850195%) > 20%"
+      ],
+      "sha256": "c62a87bee7ef24ae540921776385a4b7ce9652d0e5a293cd34ff75a3c533c37a",
+      "maximum": {
+        "configId": "academy",
+        "tile": "Grid-16",
+        "opaquePixels": 2056,
+        "occludedPixels": 1909,
+        "occludedRatio": 0.9285019455252919
+      }
+    },
+    "restored": {
+      "ok": true,
+      "errors": [],
+      "sha256": "74e05635ec16ccc121df40307d4294af2a2e1db054a49ba6a31ac2541858ef16",
+      "maximum": {
+        "configId": "iron_mine",
+        "tile": "Grid-4",
+        "opaquePixels": 806,
+        "occludedPixels": 126,
+        "occludedRatio": 0.15632754342431762
+      }
+    }
+  },
+  "restoredOverviewSha256": "be797608c228580e9d86ae57f089f0f06b1d22cae89c24476e95115f13839929",
+  "states": {
+    "source": "p04-r04/city-states-220-8704/city-state-evidence.json",
+    "sha256": "94e1b826444cff5dccfbfd10111d1c8546ee91b4e6701c3bf59a46adbaf22e5b",
+    "requests": 1,
+    "refund": [
+      {
+        "type": "WOOD",
+        "amount": 240
+      }
+    ],
+    "woodBefore": 4601,
+    "woodAfter": 4842,
+    "queue": "队列0/2 详情",
+    "selectionCorrect": true,
+    "tileStillNamed": false
+  },
+  "runner": {
+    "alias": "FAIL empty primary shadowed alias -> PASS supplied alias",
+    "routingTests": {
+      "fixtures": 12,
+      "probes": 3,
+      "tokenCases": 4,
+      "backends": 16
+    },
+    "dummy": {
+      "scope": "local dummy harness control only, no network",
+      "checks": [
+        "NO-RUN verify-city-zoom-runtime.mjs 缺凭据 ART_VERIFY_OPS_TOKEN（探针要的令牌没有来源：既没设 ART_VERIFY_OPS_TOKEN，本轮批跑也没 mint ⇒ 这一份没跑成，不是红）",
+        "# RERUN verify-city-states.mjs 首跑=1 复跑=0 判定取复跑",
+        "0 verify-city-states.mjs (BACKEND_ORIGIN, port 9022)"
+      ],
+      "exit": 2,
+      "markers": {
+        "city-states-4518-9022": "9022",
+        "city-states-4518-9122": "9122"
+      }
+    }
+  },
+  "adapters": {
+    "firstErrors": [
+      "TypeError: page.waitForResponse is not a function",
+      "missing or ambiguous anchor: await openCity()"
+    ],
+    "result": "zoom and queue, north and partial STATIC_AND_MOCK_PASS"
+  },
+  "multiTypes": {
+    "shotSha256": "d8af2847ee59c32098d0e75c37cd8924f5fb92163b1a37c8dd8adb7a0423f583",
+    "hits": [
+      "Grid-35 期望「铁矿场」实际「铁矿场 Lv1」",
+      "Grid-21 期望「主城」实际「主城 Lv3」",
+      "Grid-31 期望「兵营」实际「兵营 Lv1」",
+      "Grid-7 期望「农田」实际「农田 Lv1」",
+      "Grid-11 期望「仓库」实际「仓库 Lv1」",
+      "[multi-types] 负向对照（最远的空格 Grid-33，距最近建筑 331px）：点击前「主城 Lv3」→ 点击后「主城 Lv3」"
+    ],
+    "control": "b921d7a0ea11f33060b1cdacf1e116463463f9d655efd4fe4af7ef37652accdd",
+    "failures": {
+      "r04": {
+        "baseline": 0,
+        "missingLevel": 0,
+        "hiddenLabel": 0,
+        "wrongGrid": 0,
+        "noEmptyClick": 0,
+        "missingHit": 0,
+        "missingSlot": 0,
+        "selection": 0,
+        "wrongArt": 1
+      },
+      "r05": {
+        "baseline": 0,
+        "missingLevel": 1,
+        "hiddenLabel": 1,
+        "wrongGrid": 5,
+        "noEmptyClick": 1,
+        "missingHit": 1,
+        "missingSlot": 1,
+        "selection": 1,
+        "wrongArt": 1
+      }
+    },
+    "limits": "ID, slot, art, name, level and touch confirmed. Warehouse label separation tracked in #2840."
+  },
+  "staticGate": {
+    "command": "Node v20.13.0 + Git Bash scripts/check.sh",
+    "exit": 0,
+    "logSha256": "733d0355d9c8db0592dc1d0857e0fce26a1992cc2352e83370db5029d5f456ac",
+    "tap": {
+      "tests": [
+        10,
+        1937,
+        6,
+        606
+      ],
+      "pass": [
+        10,
+        1937,
+        6,
+        606
+      ],
+      "fail": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "skipped": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "serverTests": {
+    "surefireDate": "2026-12-24",
+    "reactor": "BUILD SUCCESS",
+    "suites": 427,
+    "counts": {
+      "tests": 4312,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "scope": "Same server sources. scripts/test.sh exited 1 in client Node 24 preflight. Node 20 client subsequently passed separately. Older XML excluded."
+  },
+  "firstBatch": {
+    "ledger": "../../city-layout-2838-20261224/first-red.json",
+    "total": 102,
+    "passed": 88,
+    "failed": 6,
+    "PREREQ": 7,
+    "NO-RUN": 1
+  },
+  "notRun": [
+    "WeChat native",
+    "physical devices",
+    "production",
+    "real player accounts",
+    "CI",
+    "push"
+  ]
+}

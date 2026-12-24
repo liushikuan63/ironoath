@@ -10,6 +10,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
 import { chromium } from 'playwright'
 import { startPreviewServer } from './lib/preview-server.mjs'
 import { hideGuideOverlay } from './lib/guide-overlay.mjs'
@@ -73,11 +74,38 @@ if (init.code !== 0) {
   process.exit(2)
 }
 
+// /player/init 每次都会推进 lastLoginAt。连着刷新二十次也凑不出一个完整的离线窗口。
+// 在第一次浏览器登录前按服务端下发的门槛真实等待，后面仍须命中并关闭实际弹窗。
+const minIdle = init.data?.offlineReport?.minIdleMinutes
+const waitMs = minIdle * 60_000
+if (typeof init.data?.playerId !== 'string' || !init.data.playerId.trim() || !Number.isSafeInteger(init.data.serverNow)
+    || !Number.isSafeInteger(minIdle) || minIdle < 0 || waitMs > 0x7fffffff) {
+  console.error('[city-zoom][前置] 缺少登录身份、服务端时间或可用的离线汇总时长')
+  process.exit(2)
+}
+console.log('[city-zoom] 等待首轮同号重入，服务端离线门槛（分钟）', minIdle)
+await delay(waitMs)
+
 const preview = await startPreviewServer({ root: ROOT, backend: BACKEND, port: PORT })
 const browser = await chromium.launch({ headless: true })
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
 await context.addInitScript((value) => localStorage.setItem('ironoath.deviceId', value), deviceId)
 const page = await context.newPage()
+// 只在真实后端入口监听首个登录响应。离线夹具复用下方的场景操作，不发起登录取证。
+const firstLogin = page.waitForResponse(response => response.request().method() === 'POST'
+  && new URL(response.url()).pathname === '/player/init').then(async response => {
+  const { code, data } = await response.json()
+  const report = data?.offlineReport
+  return {
+    samePlayer: response.ok() && code === 0 && data?.playerId === init.data.playerId,
+    sameLoginWindow: report?.previousLoginAt === init.data.serverNow,
+    minIdleMinutes: report?.minIdleMinutes,
+    minItems: report?.minItems,
+    idleMs: Number.isSafeInteger(report?.previousLoginAt) && Number.isSafeInteger(data.serverNow)
+      ? data.serverNow - report.previousLoginAt : null,
+  }
+}).catch(error => ({ error: error.name }))
+
 const errors = []
 page.on('pageerror', (error) => errors.push(error.message))
 page.on('console', (message) => {
@@ -1533,13 +1561,18 @@ const hudEdgeEvidence = await runCityHudEdgeMatrix({ page, backend: BACKEND, pla
 const queueDetailsEvidence = await runCityQueueMatrix({ page, openCity, report, captureScreenshot, out: OUT,
   resolveCocosClickPoint, clickNodeViaCocos, playerId: init.data.playerId })
 
-report('同号重入至少一次实际关闭离线汇总并记录真实命中与关闭状态', modalExitEvidence.some(item => item.beforeVisible
-  && item.dismissOfflineReport && item.point?.clicked === true && item.point.verified === true && item.afterVisible === false))
+const reentryEvidence = await firstLogin
+report('同号重入达到服务器下发的完整离线窗口', reentryEvidence.samePlayer === true && reentryEvidence.sameLoginWindow === true
+  && reentryEvidence.minIdleMinutes === minIdle
+  && Number.isSafeInteger(reentryEvidence.idleMs) && reentryEvidence.idleMs >= waitMs, JSON.stringify(reentryEvidence))
+report('同号重入至少一次实际关闭离线汇总并记录真实命中与关闭状态（限定首次）', modalExitEvidence.some(item =>
+  item.navigation === 1 && item.beforeVisible && item.dismissOfflineReport && item.point?.clicked === true
+  && item.point.verified === true && item.afterVisible === false))
 report('每次要求关闭的离线汇总均真实退出后才验城景输入', modalExitEvidence.every(item => !item.dismissOfflineReport
   || item.afterVisible === false))
 writeFileSync(path.join(OUT, 'city-nameplate-follow.json'), JSON.stringify({
   backend: BACKEND, deviceId, expectedBuildings: EXPECT_BUILDINGS, initial: first,
-  hudEvidence, resourceControlEvidence, modalExitEvidence, buildCancelEvidence, samePageResizeEvidence,
+  hudEvidence, resourceControlEvidence, modalExitEvidence, reentryEvidence, buildCancelEvidence, samePageResizeEvidence,
   zoomEvidence, captionEvidence, followEvidence, viewportEvidence,
   hudEdgeEvidence, queueDetailsEvidence, nameplateOverlapEvidence, errors,
 }, null, 2))
