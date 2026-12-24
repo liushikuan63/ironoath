@@ -2043,6 +2043,39 @@ function fifteenBuildings(): CityListResp {
   })) }
 }
 
+test('#2838 满城东田埂在默认镜头和总览下，后绘楼体遮住的实色面积不超过 20%', () => {
+  const city = setupPainter(600, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
+    { getVisibleSize: () => ({ width: 960, height: 600 }) }, true, true, true) as PainterCity & TerrainCity
+  const resp = fifteenBuildings()
+  city.attach(resp, 0)
+  const grid = city.stage.getChildByName('CityGrid')!
+  for (const zoom of [city.zoom, 0.6]) {
+    city.zoomTo(zoom)
+    // 按实际脚点、道路限幅后的绘制尺寸和兄弟顺序取并集。城门是独立裁片，另由全城 PNG 探针复核。
+    const art = resp.buildings.filter(row => row.configId !== 'wall').map(row => {
+      const tile = city.gridTiles.find(t => t.plate.gridX === row.gridX && t.plate.gridY === row.gridY)!
+      const order = grid.children.indexOf(tile.node)
+      assert.ok(order >= 0 && tile.icon.activeInHierarchy, row.name)
+      const { left, right, top, bottom } = worldBounds(tile.icon)
+      return { id: row.configId, order, left, right, top, bottom,
+        contains: (x: number, y: number) => buildingArtContains(row.configId,
+          (x - left) / (right - left), (top - y) / (top - bottom)) }
+    })
+    const mine = art.find(a => a.id === 'iron_mine')!
+    const front = art.filter(a => a.order > mine.order)
+    // 与 1440×900 Web 采样一致，每个设计单位 1.5 个屏幕像素，取像素中心。
+    let total = 0, blocked = 0
+    for (let x = Math.floor(mine.left * 1.5) + .5; x < mine.right * 1.5; x++) {
+      for (let y = Math.floor(mine.bottom * 1.5) + .5; y < mine.top * 1.5; y++) {
+        if (!mine.contains(x / 1.5, y / 1.5)) continue
+        total++
+        if (front.some(a => a.contains(x / 1.5, y / 1.5))) blocked++
+      }
+    }
+    assert.ok(total > 0 && blocked * 5 <= total, '铁矿场 zoom=' + zoom + ' 遮挡 ' + blocked + '/' + total)
+  }
+})
+
 function assertNameplateLayout(city: PainterCity & TerrainCity): void {
   const zoom = city.stage.scale.x, stageX = city.stage.position.x, stageY = city.stage.position.y
   const screen = (tile: PainterTile, original = false): ReturnType<typeof own> => {
