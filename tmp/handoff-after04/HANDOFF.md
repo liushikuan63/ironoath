@@ -1,3 +1,9 @@
+[FIRST RED #2844 大地图名牌盖图标 / CURRENT #2844 修正并回归]
+唯一 writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，branch codex/actionable-main-20261205。2026-12-24 15:33:55 UTC 核对原生压缩 2 次，连续失败 0。
+已本地提交 #2843 30d4ff46。#2844 原图复用 #2842。北境关卡右侧被 Lv2 牌盖住的是石料点。当前新号本机 Spring dev探针选中前后各 8 处相交；原地块四种视口 48 帧复放，87 次压图标、51 次图标中心离开地图净区后名牌仍可见。首红 tmp/world-labels-2844-20261224/first-red.json。
+下一步按 B07 和城景规格 §七在 WorldLabels 与 WorldMap 修正，重跑同一批地块、缩放、选中、行军与自有内存新号，另验战报。保留 #2749、C208 和 413 原证。
+只在 D:/tmp/ironoath-release-20261205 本地集成，工具 tools/verify-world-target-runtime.mjs 已按实绘补门，作为本项待提交改动。D:/tmp/iron-oath-run-20261224/map-2844-01 有本机 Spring dev及复放的输入、截图和哈希，9171 至 9174 均已释放。未做真机验证。
+
 [COMPLETED #2843 城内 A16 前后同档经济核对 / CURRENT #2844 战略目标邻牌遮挡]
 唯一 writer 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b，branch codex/actionable-main-20261205。2026-12-24T15:05:43+00:00 核对原生压缩 2 次，连续失败 0。
 #2842 已本地提交 67e25853。#2843 核 41507d17 与 #2841 ad7f9813，三档各 19 对状态、8 对写入、4 对自然计时，核队列、余额与建筑身份。见 tmp/city-economy-2843-20261224/acceptance.json。仅锚点版浏览器 HTTP/WS 模拟，旧网格二进制缺档，保留 #2749、C208 与 HTTP 413。
