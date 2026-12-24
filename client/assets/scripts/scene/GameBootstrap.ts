@@ -328,6 +328,10 @@ export class GameBootstrap extends Component {
       if (key === 'mail') {
         void this.root?.refresh('mail')
       }
+      // 地图结算发生在预拉之后。再进战报时同批刷新战斗和侦察两个页签。
+      if (key === 'reports') {
+        void this.root?.refresh('reports')
+      }
       // 兵营解锁与带兵上限会被城建、编队改变；训练/治疗到期也由列表读取惰性结算。
       // 每次进入都取权威响应，不能继续复用登录时的兵营等级、容量或训练队列。
       if (key === 'city') { void this.root?.refresh('city') }
@@ -766,8 +770,8 @@ export class GameBootstrap extends Component {
     })
     // 战报列表刻意不挤进首屏那一批：那边已经跑在 2.8 秒 / 3.0 秒的预算上。
     // 登录失败时没有会话身份，尤其 15013 已停在提示页，不能继续发战报请求。
-    // 这一句是小游戏里的唯一预拉路径（PanelNav.onShow 只管邮件）。
-    if (started) {
+    // 深链直达战报时，下方 nav.show 会触发同一读取，避免并发取两次。
+    if (started && this.nav?.current() !== 'reports') {
       void this.root?.refresh('reports')
     }
     // 登录后把**当前那一格**再通知一次。PanelNav 的初始 show 跑在它自己的 onLoad 里，
@@ -1788,7 +1792,11 @@ export class GameBootstrap extends Component {
       social.onChatOpenPeer = peerId => { void this.root?.openConversation(peerId) }
       social.onChatSend = text => { void this.root?.sendChat(text) }
       // 聊天里点开一条「分享了战报」的消息：与战报列表点开同一路（拉详情 → 回放）
-      social.onChatOpenReport = reportId => { void this.root?.openReport(reportId) }
+      social.onChatOpenReport = reportId => {
+        this.nav?.show('reports')
+        reports?.showReplayLoading()
+        void this.root?.openReport(reportId)
+      }
       // 消息行上的动作（举报 / 拉黑）：目标与原因都由编排层决定，场景层只交出发信人与消息 id
       social.onChatAction = (senderId, messageId) => {
         void this.root?.openChatActions(senderId, messageId)
@@ -1948,7 +1956,9 @@ export class GameBootstrap extends Component {
       // 让它响到崩溃上报里去，而不是让玩家点开一场看到一屏不动的画
       out.reportReplay = resp => reports.showReplay(resp.reportId, resp.result,
         playbackOptionsOf(resp.playback))
+      out.reportReplayFailed = () => reports.showReplayFailed()
       reports.onReplayRequested = reportId => { void this.root?.openReport(reportId) }
+      reports.onReplayDismissed = () => { this.root?.dismissReport() }
       reports.onShareRequested = reportId => { this.root?.requestShare(reportId) }
       out.shareChannelChoice = (options, onPick) => reports.showSharePicker(options, onPick)
       out.reportShared = (text, warning) => reports.showShareOutcome(text, warning)

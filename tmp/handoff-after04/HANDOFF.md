@@ -1,3 +1,15 @@
+[COMPLETED #2845 本机 PVE 战报及回放 / NEXT #2846 城内相邻建筑]
+唯一 writer 01a2a906-eea2-7dc1-b1fb-b91ce6426456，pirten/gpt-6.3-astra / ultra，父 6ab2da2488a60fbde257ca3e6797b5662015c986。2026-12-24T20:07:30Z 压缩 7、连续失败 0，长测已收，转入轮转交接。第 1 批仅本地提交，尚未推送。
+#2845 tmp/battle-2845-20261225/acceptance.json SHA 2d3a1bc5d11ceac127e66607ce1eeff00403c009c5b8d1f8550567bb2e2420a8。D:/tmp/iron-oath-run-20261225/battle-2845-02，web-05 主脚本 f7f1715f，check-live08 550 项，build05 和 static07 退出 0。独立 QA 01a2a98f-e8c7-7721-841f-7f61c8427af0 仅写外部目录，沿用 1× 实测首红。QA 复现先选农田、再点兵营被详情建造键截获，下一格先按 D:/tmp/iron-oath-run-20261225/city-2846-first-red-01/first-red.json 固化反例与覆盖边界。保留历史首红及未做项。
+
+[CURRENT #2845 详情与同页刷新并发回归 / 第四次压缩接续准备]
+唯一 writer 01a2a906-eea2-7dc1-b1fb-b91ce6426456，原生 pirten/gpt-6.3-astra / ultra，监督 01a2a3c8-e3d8-7993-8bd7-0ee08d2dec54。2026-12-24 18:52:52 UTC 实测压缩 4 次、连续失败 0 次。旧 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b 只负责独立 QA。开发树 D:/tmp/ironoath-release-20261205，codex/actionable-main-20261205，HEAD 6ab2da2488a60fbde257ca3e6797b5662015c986，13 项候选与双指针未暂存，备份 D:/tmp/iron-oath-run-20261225/battle-2845-02/prep-c4。
+该目录上级记为 B。web-04 main 459efd00，B/green04 471/471。B/check-live06 列表到期日跨界，改用各自 serverNow 后，B/check-live07 同号本机 100× 内存服 20 兵实战，520 项、46 帧、10 次详情，聊天仅来信夹具，两次 5005 负控，9173/9174 已释放。保留 static01、C208、413、#2749、所有未过项。下一步补同页刷新、切侦察取消、过时分享回执，python -B -X utf8 D:/tmp/iron-oath-run-20261225/battle-2845-02/focus.py red-unit05；新构建、实点和整门回归后原子提交。接待验相邻农田与兵营、CITY-ART-01 至 08、经济、微信本地 release、批量实跑。只做本地集成，原生和真机单列。
+
+[CURRENT #2845 战报失败回执、迟到响应与同场缩放]
+唯一 writer 01a2a906-eea2-7dc1-b1fb-b91ce6426456，codex/actionable-main-20261205，当前 HEAD 6ab2da2488a60fbde257ca3e6797b5662015c986。2026-12-24 18:22:57 UTC 实测压缩 3 次，连续失败 0 次。
+本轮 01a2a949-6c23-7f20-9eac-ecf53e085061。旧 01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b 已恢复为独立 QA，原生回读明确冻结其共享源码与台账写入，产物在 D:/tmp/ironoath-qa-01a2a3eb-20261225。保留 C208、413、#2749 和 #2845 首红。13 项未暂存候选及原台账已备份到 D:/tmp/iron-oath-run-20261225/battle-2845-02/before-6ab2da24；static01 类型检查退 2，red-unit03 三红，按同版新目录复验。
+
 [FIRST RED #2845 同号战报与回放 / CURRENT #2845 修正]
 唯一 writer 01a2a906-eea2-7dc1-b1fb-b91ce6426456，codex/actionable-main-20261205，父提交 58704ed7fcbdcabd62dd91d8e5ee9b5a649025c5。2026-12-24 17:25:56 UTC 实测压缩 0 次、连续失败 0 次。
 本机 100× 内存服三新号，实战后同会话打开未拉列表。同号重登见战报，返回再开时 List 和 Playback 同时关闭，返回分享被背景挡，倍速跳过与底栏重叠。见 tmp/battle-2845-20261225/first-red.json，原始 D:/tmp/iron-oath-run-20261225/battle-2845-02，9173/9174 已释放。下一步刷新与复用修正，实选随军武将验技能，随后同版城景及集成。保留旧 #2749、C208、HTTP 413。

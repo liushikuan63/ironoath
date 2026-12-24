@@ -35,10 +35,17 @@ test('列表：胜/败用服务端算好的布尔，标题是「类型 + 对手�
   ]), NOW)
 
   assert.deepEqual(view.rows.map(r => [r.title, r.outcomeText, r.won]),
-    [['打野 叛军斥候', '胜', true], ['集结 铁盟', '败', false]])
-  assert.equal(view.rows[1]?.lossText, '我方 120 · 对方 400')
+    [['打野 叛军斥候', '胜', true], ['集结攻城 铁盟', '败', false]])
+  assert.equal(view.rows[0]?.lossText, '我方 120 · 对方 400')
+  assert.equal(view.rows[1]?.lossText, '攻方 120 · 守方 400')
   assert.equal(view.headerText, '2 场 · 胜 1 · 败 1')
   assert.equal(view.emptyText, '', '有内容时不该再有那句空邮箱似的话')
+})
+
+test('旧战报缺对手名时给玩家可读的回退，玩家对战按攻守列出伤亡', () => {
+  const view = buildReportList(list([brief({ reportId: 'old', battleType: 'PVP_SOLO', opponentName: null })]), NOW)
+  assert.equal(view.rows[0]?.title, '单人攻城 未知对手')
+  assert.equal(view.rows[0]?.lossText, '攻方 120 · 守方 400')
 })
 
 test('空列表有一句话，而且说清"打一仗就会出现在这里"（与"没连上"分得开）', () => {

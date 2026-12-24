@@ -1,0 +1,408 @@
+{
+  "task": "#2845",
+  "scope": "LOCAL_SPRING_DEV_MEMORY_PVE_COCOS_WEB_MOBILE",
+  "parent": "6ab2da2488a60fbde257ca3e6797b5662015c986",
+  "writer": "01a2a906-eea2-7dc1-b1fb-b91ce6426456",
+  "evidenceRoot": "D:/tmp/iron-oath-run-20261225/battle-2845-02",
+  "firstRed": {
+    "file": "first-red.json",
+    "sha256": "d9236515da650f3b319ca473e2f8707e180bfcc586aa2da0d166431cb6004306"
+  },
+  "files": {
+    "web-05/inputs.json": "39d0e3db373b647b93e15cc68d88692438c4d924e03a50bf540e1e03c7ea34dc",
+    "web-05/served.json": "dd5b1423eff61ef61def5bbf0550ad7c19e48a75648873fe94623e43f4782658",
+    "web-05/build.json": "ed66df0d145eeecf0a73b2a0b577aab02df351b212a1ac523c377e030095a757",
+    "gen01/result.json": "a91ef362ebc4ebadad6b8cf68b5e6c91e678bc7b6e48027d5e2f5ddeee9b0b8b",
+    "static01/result.json": "7ce8f5f381db8f09a124c3ad15e953d4d18a384c4b33298dacd74ab7242c1139",
+    "check-live06/probe/summary.json": "7703c8b4c3d83796be9fbe226608bf230683ae4e15c29a61115d50e33a55f8df",
+    "check.mjs": "2414b0f3760f898fcbbf6c4edcf2e696503fdf6e020ddbf990d0446bfe9a5f0c",
+    "check-live08/pinned.json": "d98471bccc0fcc9f5fc2513dd256c0d01415e524239104b694f94b9b968bdcc5",
+    "check-live08/runner-result.actual.json": "b076aec130b9ce3e684b425799dd9ecc296a34c30ddaa86d1bb2d22067d28588",
+    "check-live08/probe/summary.json": "5e0f27ead9791655d296cc581a897decd524cc569eca53dcd34bee55adb5b9b6",
+    "check-live08/probe/steps.json": "deabd54ff8617e9bb8c2fcf5eed027334f4f4f83234d7c4e317eee79343bfa1a",
+    "check-live08/probe/battle-report.actual.json": "d84314a7ac97a9267c8c02431faeeddd0c192b774b821be4e13fd334329bd63c",
+    "check-live08/probe/loss-state.actual.json": "145b2df103fdbf63a0e4350ef64ec715b1322d7214ffb4a474292ffa69f82684",
+    "check-live08/probe/chat-entry.json": "5395dd0a4299f8d672caeb53c1e0874153b851a3c9f63a3f727bff4e5da2301d",
+    "visual-live08/ocr.txt": "f04a3fd31c72a80638818546f28386662b262440e873903054d51d6892990588",
+    "index07/current.log": "42fe3722ace1c98a24c731dcb99bc0f80e5858f61c4244934940efe3454d196e",
+    "index07/prior-view.log": "50f92e4067d82603b6b6d4f8bca50d3adf1255125948548a99f86f8782869e2a",
+    "index07/recovery.log": "42fe3722ace1c98a24c731dcb99bc0f80e5858f61c4244934940efe3454d196e",
+    "track06/production.log": "33d52eb3a1503670d977a9243a7cb6ac88be3735658ff925cbbf8d75a3c0b78e",
+    "track06/missing-share-event.log": "bd2540303c475c7002e5d9091a47f68562667e0bd5121fe1bf6a1c8ec9116738",
+    "track06/production-recovery.log": "33d52eb3a1503670d977a9243a7cb6ac88be3735658ff925cbbf8d75a3c0b78e",
+    "index07/distribution.log": "50017909af8e4dcda1a89d4c6e87e23dd9a44216c709644bf5e0cda5f291e8e1",
+    "index07/proof.json": "4edbcce10801a522d7427c0495aef4b0d1ebb2af6a87e4ed8ee9f5b52d57cb58",
+    "build05/gate.log": "4812b9fae7f956b69b951dd43c4b17622161f5efe3aac6e8d0241a85ef15d08d",
+    "build05/result.json": "98def52754338d8f2e7f2cae3d7dc49a304ae8b2bb86894ee8103448779ee837",
+    "static05/gate.log": "c289d627d4cbf4a0442845fcb3256dedd6ca4f5bd80a3e23a5fb1dd38e392b24",
+    "static05/result.json": "89b09d8c72f41f6c1b96becb8e4cc1f30b9627603f97a67c2e10358a487a5d41",
+    "static06/gate.log": "c3ba72c4539d9ffe690634bb16f16571e2c43fc54f27db9ccaa6360dae92a97d",
+    "static06/result.json": "1f76b80a2bcac4a4e7b196ba86cd156ae3bc33fffc47effaf5bcf24d92d1d8d6",
+    "static07/gate.log": "7a7d278822bd864ca39eb192278734bfea66227344c32a8aa7e4ea25051b3bb1",
+    "static07/result.json": "60e4ce6f6744b98634dd72f0c13872db968dc8cf7a4329d267b7eccff47f503d",
+    "build05/xml-sha.json": "bb0870e6d2433cf09374804854148ec246f523b97acee78a17ba001691928660",
+    "track06/proof.json": "24811595768c8d9cadef88bd836eaa6f27ccd1d81d473d69a04830c812757124",
+    "receipt-2845-01/scoped.json": "353dab44097bd31407cc39a0fd1673e4c82bce9c20bc43eeb11433a563a98eff"
+  },
+  "tracked": {
+    "client/assets/scripts/scene/GameBootstrap.ts": "8ee0935b152f5523bc3adf709186a05b9d7750dcc8ec7aea406d3fc07124fc2a",
+    "client/assets/scripts/scene/BattleReportPanelView.ts": "49b68065b2fe8174215974b68ef38b7806242d8ed7e57534a0eedc745f5e81eb",
+    "client/assets/scripts/scene/BattlePlaybackView.ts": "9330bd7c3f142e79d5f72c697076a9b59580c909d1a75ce6f29ae42663ffc0ba",
+    "client/assets/scripts/game/battle/BattlePlayback.ts": "55cc6250bf510d7b19479aeea61c006f6c960f3454474fc6c96426ebe6431025",
+    "client/assets/scripts/game/battle/BattleReportPanel.ts": "7422d35ef5d8aaff904f80614f4512b4903a897a4ec88aaaf200a1b3add5c262",
+    "client/assets/scripts/game/session/AppRoot.ts": "5cdd5f5c3d4a08aa3faa945cd86a065051837a84bd5cc8947d7d03dcf59db598",
+    "client/tests/BattlePlaybackViewSpeed.test.ts": "3be49fcaf5529aebdadd8f713dcbf10de6a02b5df7fa340b5d28b9a7d55cf41c",
+    "client/tests/GameBootstrapNavRefresh.test.ts": "ca87166160242c9fc82d600ff347cd6b2dcadec9e30b416a98caf4a18fabcce5",
+    "client/tests/BattleReportPanel.test.ts": "d4f11fb8ad24e82aec86182ceb168505ad69a437712e5b1e13a37adf92947a75",
+    "client/tests/AppRoot.test.ts": "6d37b15b7a0681595dfc0b5c36341d19980096eb0a15a5af937a82c064cd1c68",
+    "contract/proto/battle.schema.json": "64329a3b732a3cdd4ea2306ab1a99fb4278e48d57cdadf6bcbe0f0cf6912a29c",
+    "client/assets/scripts/net/generated/BattleProtocol.ts": "d1a18c0146b883e37bf56cb0f8f408335cb5184defbd2025cebce44e13a3d29b",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/RoundView.java": "4a4d1cc37a0c849ab00b20f2af5bdd4be1fb68d5bba104307d0f2dab127b8395"
+  },
+  "webMobile": {
+    "parent": "6ab2da2488a60fbde257ca3e6797b5662015c986",
+    "startUtc": "2026-12-24T19:00:01.526+00:00",
+    "finishedUtc": "2026-12-24T19:00:24.200+00:00",
+    "exit": 0,
+    "rawCocos": 36,
+    "missing": 0,
+    "inputs": "39d0e3db373b647b93e15cc68d88692438c4d924e03a50bf540e1e03c7ea34dc",
+    "cocos": "e2fd1301c4b210221e85c27155b6fd0eceea08267eda2f714c817bc165385603",
+    "wrapper": "1a0f18542361b92488c8fffef86865cddd13a672a20e594679f32e2050cf3132",
+    "served": "dd5b1423eff61ef61def5bbf0550ad7c19e48a75648873fe94623e43f4782658",
+    "main": "f7f1715fea1c3b9e983202dad0a42603c76adb443d865d7a403b97090c5ccf96",
+    "changed": [
+      "assets/main/index.js"
+    ],
+    "count": 340
+  },
+  "regressions": {
+    "gen01": 0,
+    "static01": 2,
+    "check-live06": "FAIL fixture-5005-late-list, expiry near day boundary",
+    "focus": {
+      "red-unit05": {
+        "tests": 473,
+        "pass": 469,
+        "fail": 4,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "sha256": "dcc90dcbb0b5e5661af609b5278fd7c0dba7a7c99acf2abb8463249d46ab7dcb",
+        "tsc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "green05": {
+        "tests": 474,
+        "pass": 474,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "sha256": "689bce2d25580e5d6cf83465703dd6c5f0e60636e1b16bab0acec6406ecc15a8",
+        "tsc": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "local": {
+    "jarSha256": "bea8ea293158f04d25a5a53bcb90a178d5498f2e6f80b097f6a2db4deb6cf359",
+    "configCount": 48,
+    "started": "2026-12-24T19:01:42.581+00:00",
+    "finished": "2026-12-24T19:02:28.240+00:00",
+    "speed": 100.008,
+    "cityLevel": 16,
+    "fixtures": [
+      "new local account, hero grant by mail",
+      "two 5005 detail responses",
+      "synthetic incoming chat (WORLD and SQUAD)"
+    ],
+    "trained": 20,
+    "marchHeroes": 1,
+    "remaining": 18,
+    "winner": "ATTACKER",
+    "attackerDead": 2,
+    "defenderDead": 11,
+    "phases": {
+      "opening": 1,
+      "round": 8,
+      "skill": 4,
+      "settlement": 1
+    },
+    "roundMs": 600,
+    "speeds": "1,2"
+  },
+  "webProbe": {
+    "exit": 0,
+    "checksPassed": 550,
+    "clicks": 77,
+    "replayAndListFrames": 52,
+    "pngIncludingSetup": 55,
+    "detailReadsCompared": 12,
+    "ignoredClockFields": [
+      "serverNow",
+      "result.serverNow"
+    ],
+    "attackerDeadPlusOneRejected": 9,
+    "writeAttemptsDuringReplay": 0,
+    "consoleWarnings": {
+      "WebGL_ReadPixels": 4,
+      "expected_missing_report": 1
+    },
+    "inputDrift": false,
+    "portsReleased": true,
+    "coverage": [
+      "list after battle",
+      "reopen after back",
+      "switch speed",
+      "skip",
+      "skill",
+      "all round details",
+      "resize and return",
+      "delayed list and failed detail",
+      "retry and stale error",
+      "same-tab selection while loading",
+      "switch to scout while loading",
+      "chat to report",
+      "same-account relogin"
+    ]
+  },
+  "snapshotsSha256": [
+    "6380a05d79588d6b872468eaf7899ada10b53c6e13838226e123e3c7d295e4ac",
+    "4b40350bafdeae5e764d78e632925f61ed5380be0b6689e765a5e96f455947bc",
+    "99a27c9f8a4a22ff44d739bfb44938a9636fa0c0684f9c0a3f44c215889c03ea",
+    "347cbfaa2861440cc0f2a490af297bc90b3e56e600e8bebdf37332a37994def0",
+    "7113e1ce5eae3813e0d23d312b90114cdd20d756b99873785681cd336ae3b730",
+    "733f9aad336a300e771ac07fca1a4af62540eaba4da92cec44f925c64e174b60",
+    "3cd635fe6162029a6f32e68055c410da288c836cd60646312fb311eea879af99",
+    "f120ccc67a37fffc2d594e8fa697748bc9b083e592eda23f6e06e9dd7f47bf77",
+    "8ded383f457f27343e6ab3450b9bd8149bcac518d3c20b8e2e63aa0ea53232aa",
+    "db647bccc93a895a36b8efe8cef3cb9bbcf8d89261130438cc717a9bf47c8ace",
+    "d6cb637472d919d0c7bdba1806ca5c4b1cf1a4ca1088e035f0137cf4d687e363",
+    "0ee7c6df6006e59896b8a20175e7299a75f40a51b1a38fabbf57d99f1bfe71d3"
+  ],
+  "screenshots": {
+    "green-list.png": {
+      "sha256": "4d0ae1389934887386d79d29a8fafac57e192294bc6ca38e6aba74b18599eedc",
+      "viewport": {
+        "width": 960,
+        "height": 600
+      }
+    },
+    "green-skill.png": {
+      "sha256": "611f78b74b0816a58482addc8e24d0295fa4e5b5704152f8e01b73907c76833f",
+      "viewport": {
+        "width": 960,
+        "height": 600
+      }
+    },
+    "green-short-detail.png": {
+      "sha256": "796cb5d1148cd83b00595a8cc05c4579dff2a59be39887369ae7d5bfc23780f7",
+      "viewport": {
+        "width": 960,
+        "height": 360
+      }
+    },
+    "green-end.png": {
+      "sha256": "f7166c601039c909496dfaf05893a4ba76b6bd42f820186623966734c3605c27",
+      "viewport": {
+        "width": 960,
+        "height": 600
+      }
+    },
+    "green-again.png": {
+      "sha256": "931f6ca80a0739181542ff47e8c8dae05e9f719fffec005cbdb2c6cd9c8f038d",
+      "viewport": {
+        "width": 960,
+        "height": 600
+      }
+    },
+    "green-nav-same-replay.png": {
+      "sha256": "2275bf291cafd9d7228b5c27f53d20e30611f01925a7f6152a383daeacc8a188",
+      "viewport": {
+        "width": 960,
+        "height": 600
+      }
+    },
+    "green-nav-scout-after.png": {
+      "sha256": "b22ec6b0896948904e279f56c76e567e2250bf43cad9b610dcaf33826dda9d6c",
+      "viewport": {
+        "width": 960,
+        "height": 600
+      }
+    },
+    "green-fixture-5005-error.png": {
+      "sha256": "1633a2d78500b75c023d63a6354826077884d04b40a786f26effd631966e4c9a",
+      "viewport": {
+        "width": 960,
+        "height": 600
+      }
+    }
+  },
+  "review": "Cocos node bounds and visible text checked with Windows OCR on captured PNGs. Direct visual inspection of all frames unavailable.",
+  "limits": [
+    "No outgoing chat or real share. Stale share acknowledgement tested with unit fixtures.",
+    "PVP labels and loss perspectives tested in client tests. Local end-to-end combat was PVE.",
+    "Does not establish WeChat native, real device, production, B09 or strict G01 targets."
+  ],
+  "dispatch": {
+    "static05": "dismissReport classified as a button. onDisable, scout and back share the same pending reply invalidation. The real shareReport entry is still required.",
+    "fixture": "Removed this.track(TRACK_EVENTS.reportShare, { reportId, channel }) in a private copy.",
+    "gatePath": "scripts/check-track-coverage.sh",
+    "current": "c0e0d94ab6c0005f56b79f80a70fc40e959a931495fb9283d4fb5db954edc4b3",
+    "previous": "4c371b08da362c2daa38b8b053db12713638ded102b9540a87c3575b54a57b5e",
+    "appRoot": "5cdd5f5c3d4a08aa3faa945cd86a065051837a84bd5cc8947d7d03dcf59db598",
+    "missingShareFixture": "02a9426189fadfbe7c8a0089dc87f696fe50b5d107684866bbdd9d694e28ce29",
+    "results": [
+      {
+        "name": "production",
+        "exit": 0,
+        "log": "33d52eb3a1503670d977a9243a7cb6ac88be3735658ff925cbbf8d75a3c0b78e"
+      },
+      {
+        "name": "missing-share-event",
+        "exit": 1,
+        "log": "bd2540303c475c7002e5d9091a47f68562667e0bd5121fe1bf6a1c8ec9116738"
+      },
+      {
+        "name": "production-recovery",
+        "exit": 0,
+        "log": "33d52eb3a1503670d977a9243a7cb6ac88be3735658ff925cbbf8d75a3c0b78e"
+      }
+    ]
+  },
+  "childIndex": {
+    "static06": "BattlePlaybackView replaced its only children[0] access with named Caption lookup. Baselines tightened from 31 to 30 and from 1 to 0 respectively. Restoring the old view in a private copy was rejected.",
+    "gatePath": "scripts/check-view-child-index.sh",
+    "current": "058330444298d551683e16ad69729df6ff16460813fc5b2a9c58dfdabfe88d76",
+    "previous": "61627d7ef26d3c9ebec1aa3fbcbcccc4d896fe84d6c5ec1330a2fe781f4f63b5",
+    "priorView": "f241ab9d0d6f3cdfeaac83cdb4fd8dc2c214f610e6eeb4173231e46e5608fa74",
+    "distribution": "50017909af8e4dcda1a89d4c6e87e23dd9a44216c709644bf5e0cda5f291e8e1",
+    "results": [
+      {
+        "name": "current",
+        "exit": 0,
+        "log": "42fe3722ace1c98a24c731dcb99bc0f80e5858f61c4244934940efe3454d196e"
+      },
+      {
+        "name": "prior-view",
+        "exit": 1,
+        "log": "50f92e4067d82603b6b6d4f8bca50d3adf1255125948548a99f86f8782869e2a"
+      },
+      {
+        "name": "recovery",
+        "exit": 0,
+        "log": "42fe3722ace1c98a24c731dcb99bc0f80e5858f61c4244934940efe3454d196e"
+      }
+    ]
+  },
+  "gates": {
+    "build05": {
+      "start": "2026-12-24T19:04:18.054+00:00",
+      "web": "dd5b1423eff61ef61def5bbf0550ad7c19e48a75648873fe94623e43f4782658",
+      "node": "v20.13.0",
+      "script": "scripts/build.sh",
+      "exit": 0,
+      "finish": "2026-12-24T19:33:18.514+00:00",
+      "log": "4812b9fae7f956b69b951dd43c4b17622161f5efe3aac6e8d0241a85ef15d08d",
+      "clientCounts": [
+        "# tests 1969",
+        "# pass 1969",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "suites": 427,
+      "junit": {
+        "tests": 4312,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "stable": true,
+      "G01ObservationOnly": {
+        "tests": "129",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "time": "1205.095"
+      }
+    },
+    "static05": {
+      "start": "2026-12-24T19:33:33.623+00:00",
+      "web": "dd5b1423eff61ef61def5bbf0550ad7c19e48a75648873fe94623e43f4782658",
+      "node": "v20.13.0",
+      "script": "scripts/check.sh",
+      "exit": 1,
+      "finish": "2026-12-24T19:35:15.301+00:00",
+      "log": "c289d627d4cbf4a0442845fcb3256dedd6ca4f5bd80a3e23a5fb1dd38e392b24",
+      "clientCounts": [],
+      "stable": true
+    },
+    "static06": {
+      "start": "2026-12-24T19:59:43.162+00:00",
+      "web": "dd5b1423eff61ef61def5bbf0550ad7c19e48a75648873fe94623e43f4782658",
+      "node": "v20.13.0",
+      "script": "scripts/check.sh",
+      "exit": 1,
+      "finish": "2026-12-24T20:04:15.645+00:00",
+      "log": "c3ba72c4539d9ffe690634bb16f16571e2c43fc54f27db9ccaa6360dae92a97d",
+      "clientCounts": [
+        "# tests 10",
+        "# pass 10",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# tests 1969",
+        "# pass 1969",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# tests 6",
+        "# pass 6",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "stable": true
+    },
+    "static07": {
+      "start": "2026-12-24T20:07:33.662+00:00",
+      "web": "dd5b1423eff61ef61def5bbf0550ad7c19e48a75648873fe94623e43f4782658",
+      "node": "v20.13.0",
+      "script": "scripts/check.sh",
+      "exit": 0,
+      "finish": "2026-12-24T20:12:47.432+00:00",
+      "log": "7a7d278822bd864ca39eb192278734bfea66227344c32a8aa7e4ea25051b3bb1",
+      "clientCounts": [
+        "# tests 10",
+        "# pass 10",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# tests 1969",
+        "# pass 1969",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# tests 6",
+        "# pass 6",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# tests 606",
+        "# pass 606",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "stable": true
+    }
+  }
+}

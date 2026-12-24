@@ -479,6 +479,7 @@ export interface PanelTargets {
   rallies?(data: RallyPanelData): void
   /** 一场的完整战果 + 回放参数。回放怎么演由 {@code playbackOptionsOf} 装配，本类不算。 */
   reportReplay?(resp: BattleReportResp): void
+  reportReplayFailed?(): void
   /**
    * 一键领取的回执单独递一次：它要落在「刚才那一下」的结果行上，
    * 而不是等下一次列表拉取（列表拉回来的是"领完之后"的样子，玩家看不到自己领到了什么）。
@@ -606,6 +607,9 @@ export class AppRoot {
   private monthlyResp: CardStatusResp | null = null
   private monthlyBusy = false
   private shopEpoch = 0
+  /** 同页重选会刷新列表，只有切换或退出回放才作废详情及其分享提示。 */
+  private reportListEpoch = 0
+  private reportDetailEpoch = 0
   /** 外观：最近一次框列表与上一次操作的结果。拥有/佩戴两位都取自响应，本地不改。 */
   private frameResp: AvatarFrameListResp | null = null
   private frameNotice: string | null = null
@@ -1237,9 +1241,12 @@ export class AppRoot {
       case 'reports': {
         // 战报与敌情同一次刷新一起拉（B26 S19）：它们是同一块面板的两个页签，
         // 分两次进就会让玩家切页签时看到「读取中」
+        const epoch = ++this.reportListEpoch
         const [battles, scouts] = await Promise.all([this.api.battleReports(), this.api.scoutReports()])
-        this.deliver('reports', battles, r => this.targets.reports?.(r, this.timeSync.serverNow()))
-        this.deliver('reports', scouts, r => this.targets.scoutIntel?.(r, this.timeSync.serverNow()))
+        if (epoch !== this.reportListEpoch) return
+        // 列表的到期时间与该快照的服务端时刻配对，避免平滑对时的偏差跨过整天边界。
+        this.deliver('reports', battles, r => this.targets.reports?.(r, r.serverNow))
+        this.deliver('reports', scouts, r => this.targets.scoutIntel?.(r, r.serverNow))
         return
       }
       case 'shop': {
@@ -2307,8 +2314,15 @@ export class AppRoot {
    * 成功后也不重拉列表 —— 列表刚刚拉过，而重拉会把玩家正看着的那一屏换掉。
    */
   async openReport(reportId: string): Promise<void> {
-    this.deliver('reports', await this.api.battleReport(reportId),
-      r => this.targets.reportReplay?.(r))
+    const epoch = ++this.reportDetailEpoch
+    const response = await this.api.battleReport(reportId)
+    if (epoch !== this.reportDetailEpoch) return
+    if (response.kind !== 'ok') this.targets.reportReplayFailed?.()
+    this.deliver('reports', response, r => this.targets.reportReplay?.(r))
+  }
+
+  dismissReport(): void {
+    this.reportDetailEpoch++
   }
 
   readMail(mailId: string): Promise<void> {
@@ -4926,8 +4940,10 @@ export class AppRoot {
    * 客户端这边不做任何奖励或解锁。
    */
   async shareReport(reportId: string, channel: ShareChannel): Promise<void> {
+    const epoch = this.reportDetailEpoch
     this.track(TRACK_EVENTS.reportShare, { reportId, channel })
     const outcome = await this.api.reportShare({ reportId, channel })
+    if (epoch !== this.reportDetailEpoch) return
     if (outcome.kind !== 'ok') {
       this.say('reports', outcome)
       this.targets.reportShared?.(AppRoot.reason(outcome), true)

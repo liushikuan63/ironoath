@@ -19,7 +19,7 @@
  * 与「当时看到的」一致（B05 验收 9）。
  */
 
-import type { BattleResultView, RoundView } from '../../net/generated/BattleProtocol'
+import type { BattleResultView, RoundView, SkillTriggerView } from '../../net/generated/BattleProtocol'
 
 /** 播放倍速。取值来自 global.BATTLE_PLAYBACK_SPEEDS（"1,2"）。 */
 export type PlaybackSpeed = 1 | 2
@@ -40,6 +40,8 @@ export interface PlaybackStep {
   readonly durationMs: number
   /** round 步骤带上快照本身，播放方不必再回查 */
   readonly snapshot?: RoundView
+  /** 直接携带这一条触发，避免从已推进的播放游标倒推同回合序号。 */
+  readonly trigger?: SkillTriggerView
 }
 
 export interface PlaybackOptions {
@@ -79,6 +81,7 @@ export class BattlePlayback {
       // 这时候继续播会让玩家看到一个「打到第 5 回合就赢了」的错误结论
       throw new Error(`战报不完整：totalRounds=${result.totalRounds} 但只有 ${result.rounds.length} 个快照`)
     }
+    this.speed = options.speeds.includes(1) ? 1 : options.speeds[0]!
     this.result = result
     this.options = options
   }
@@ -151,10 +154,7 @@ export class BattlePlayback {
       // 技能单独成步并排在回合步骤之前：技能是这一回合的「因」，
       // 损失是「果」，先播因再播果玩家才看得懂为什么这一回合掉了这么多兵
       for (const skill of round.skills) {
-        steps.push({ kind: 'skill', round: round.round, durationMs: scale(this.options.skillMs) })
-        // skill 变量只用于计数，但保留遍历而不是用 round.skills.length，
-        // 是为了将来能在步骤里带上具体是哪条技能（当前协议已经带了 skillId）
-        void skill
+        steps.push({ kind: 'skill', round: round.round, durationMs: scale(this.options.skillMs), trigger: skill })
       }
       steps.push({ kind: 'round', round: round.round, durationMs: scale(this.options.roundMs), snapshot: round })
     }

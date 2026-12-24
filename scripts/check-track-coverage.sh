@@ -43,6 +43,7 @@ const SKIP = new Set([
   "afterForeground", // 平台前台回调（wx.onShow），不是按钮
   "showGiftPopup", // 读一次"弹不弹"；真正的展示由 pay_popup_show 记
   "openReport", // 打开回放是读操作，战报的埋点在列表那一侧
+  "dismissReport", // 返回列表、切侦察和面板停用共用，仅作废迟到的回执。实际分享由 shareReport 记录。
   "openChat",
   "selectChatChannel",
   "openConversation",

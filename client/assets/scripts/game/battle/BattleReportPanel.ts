@@ -41,8 +41,8 @@ const DAY = 24 * HOUR
 
 const TYPE_LABEL: Record<string, string> = {
   PVE: '打野',
-  PVP_SOLO: '野战',
-  PVP_RALLY: '集结',
+  PVP_SOLO: '单人攻城',
+  PVP_RALLY: '集结攻城',
   SIEGE: '攻城',
 }
 
@@ -54,10 +54,13 @@ const TYPE_LABEL: Record<string, string> = {
 export function buildReportList(resp: BattleReportListResp, now: number): ReportListView {
   const rows = resp.reports.map(r => ({
     reportId: r.reportId,
-    title: `${TYPE_LABEL[r.battleType] ?? r.battleType} ${r.opponentName}`,
+    title: `${TYPE_LABEL[r.battleType] ?? '战斗'} ${r.opponentName?.trim() || '未知对手'}`,
     outcomeText: r.won ? '胜' : '败',
     won: r.won,
-    lossText: `我方 ${r.attackerLoss} · 对方 ${r.defenderLoss}`,
+    // PVP 的简报只给攻守损失，守方也会收到同一场的战报。
+    lossText: r.battleType === 'PVE'
+      ? `我方 ${r.attackerLoss} · 对方 ${r.defenderLoss}`
+      : `攻方 ${r.attackerLoss} · 守方 ${r.defenderLoss}`,
     roundsText: `${r.totalRounds} 回合`,
     expiresIn: expiresInText(r.expiresAt - now),
   } satisfies ReportRow))

@@ -9,7 +9,7 @@
  * 挂成同级会让玩家在同一格里看到两层背景；挂进来之后「列表 ← → 回放」是同一个面板内的两步，
  * 也就是 B12 §3「列表分页，详情可重放」的形状。
  *
- * <p><b>必须在 Cocos 编辑器里补的部分</b>：长列表 ScrollView（超一屏目前截断并写明）、正式美术。
+ * <p>长列表按可见高度分页，回放期间继续接收列表，返回时显示最新一页。
  */
 
 import { _decorator, Color, Component, EventTouch, Graphics, Label, Node, Size, UITransform, Vec3, view } from 'cc'
@@ -26,6 +26,7 @@ import { ChoiceOverlay } from './ChoiceOverlay'
 import type { ShareChannelChoice } from '../game/session/Choices'
 import { NodePool } from './NodePool'
 import { applySystemUiFont, capWidth } from './UiFont'
+import { viewportSafeInsets } from './ViewportSafeArea'
 
 const { ccclass } = _decorator
 
@@ -89,6 +90,10 @@ export class BattleReportPanelView extends Component {
   private listNode: Node | null = null
   private playbackNode: Node | null = null
   private playback: BattlePlaybackView | null = null
+  private viewWidth = 0
+  private viewHeight = 0
+  private top = 0
+  private navTop = 0
   /** 回放中…占位：详情请求在路上时先说一声，免得玩家以为点下去没反应 */
   private statusLabel: Label | null = null
   /** 正在看的那一场。分享要的正是它 —— 回放视图自己不认识战报 id（它只画战果）。 */
@@ -100,14 +105,16 @@ export class BattleReportPanelView extends Component {
 
   /** 玩家要点开哪一场（外层去拉详情，参数在详情响应里）。 */
   onReplayRequested: ((reportId: string) => void) | null = null
+  onReplayDismissed: (() => void) | null = null
   /** 玩家点了回放里的「分享」：外层去问目标频道再发请求。 */
   onShareRequested: ((reportId: string) => void) | null = null
 
   override onLoad(): void {
-    const size = view.getVisibleSize()
-    this.buildBackground(size.width, size.height)
-    this.rowPool = new NodePool(this.node, () => this.createRow(), MAX_VISIBLE_ROWS)
-    this.buildHeader(size.height)
+    this.buildBackground()
+    const list = this.buildHeader()
+    // 行与翻页键一起隐藏，避免回放时触摸穿透到上一屏的战报。
+    this.rowPool = new NodePool(list, () => this.createRow(), MAX_VISIBLE_ROWS)
+    this.layout()
     if (this.pendingList !== null) {
       const pending = this.pendingList
       this.pendingList = null
@@ -120,6 +127,7 @@ export class BattleReportPanelView extends Component {
     this.rowPool = null
     this.drawnRows.length = 0
     this.onReplayRequested = null
+    this.onReplayDismissed = null
     this.sharePicker?.hide()
     this.sharePicker = null
     this.onShareRequested = null
@@ -159,7 +167,7 @@ export class BattleReportPanelView extends Component {
       this.pendingNow = now
       return
     }
-    this.showList()
+    // 从聊天点开战报时列表和详情并发到达。列表只更新内容，保留回放或详情的加载、失败提示。
     this.list = buildReportList(resp, now)
     // 故意不归零页号：看完一场回放回来会重新 attach，归零等于把玩家弹回第一页。
     // 列表变短时 render() 里的 clampPage 夹回最后一页（#450 关卡同一口径）。
@@ -174,6 +182,7 @@ export class BattleReportPanelView extends Component {
 
   /** 切页签。侦察情报那页的行不可点：没有回放可看。 */
   private pickIntel(intel: 'BATTLE' | 'SCOUT'): void {
+    if (this.intel === 'BATTLE' && intel === 'SCOUT') this.showList()
     this.intel = intel
     // 换页签归零：战报与敌情是两块数据集，行数不同，留着上一页会停在错位的位置上
     //（与 `attach` 相反：那里只 clamp，因为领完/看完重新 attach 不该把玩家弹回第一页）
@@ -213,6 +222,7 @@ export class BattleReportPanelView extends Component {
    * 它 onLoad 会建整屏背景与节点，没放过战报就不该有这些开销。
    */
   showReplay(reportId: string, result: BattleResultView, options: PlaybackOptions): void {
+    if (!this.node.activeInHierarchy || this.statusLabel === null) return
     this.currentReportId = reportId
     if (this.playback === null) {
       const host = new Node('Playback')
@@ -220,85 +230,136 @@ export class BattleReportPanelView extends Component {
       this.node.addChild(host)
       host.addComponent(UITransform).setContentSize(new Size(view.getVisibleSize().width,
         view.getVisibleSize().height))
-      // 面板的节点树里各子节点是未激活状态，回放要自己显示出来才跑 onLoad
-      host.active = true
+      // 背景和列表之上、返回/分享及提示之下。隐藏的按钮仍会命中触摸。
+      host.setSiblingIndex(this.node.children.indexOf(this.statusLabel.node))
       this.playbackNode = host
       this.playback = host.addComponent(BattlePlaybackView)
     }
+    if (this.playbackNode !== null) this.playbackNode.active = true
     if (this.listNode !== null) {
       this.listNode.active = false
     }
     if (this.backLabel !== null) {
+      this.backLabel.node.active = true
       this.backLabel.string = '← 返回战报'
     }
     if (this.shareLabel !== null) {
       // 分享按钮只在回放里出现：列表页分享"哪一场"还不明确
+      this.shareLabel.node.active = true
       this.shareLabel.string = '分享'
     }
-    if (this.statusLabel !== null) {
-      this.statusLabel.string = ''
-    }
+    this.statusLabel.string = ''
+    this.positionStatus()
     this.playback.attach(result, options)
   }
 
   /** 详情请求还在路上：先给一句话，别让玩家对着列表以为刚才没点上。 */
   showReplayLoading(): void {
+    // 也可从聊天里的分享进入，此时上次停留的页签可能是侦察情报。
+    if (this.intel !== 'BATTLE') this.pickIntel('BATTLE')
     if (this.statusLabel !== null) {
+      this.statusLabel.color = COLOR_TEXT_DIM
       this.statusLabel.string = '正在取这场战报的回放数据…'
+    }
+  }
+
+  showReplayFailed(): void {
+    if (this.node.activeInHierarchy && this.statusLabel !== null) {
+      this.statusLabel.string = '战报已失效或读取失败，请重试'
+      this.statusLabel.color = COLOR_WARNING
     }
   }
 
   // ---------- 搭建 ----------
 
-  private buildBackground(width: number, height: number): void {
+  private buildBackground(): void {
     const node = new Node('Background')
     node.layer = this.node.layer
     this.node.addChild(node)
-    node.addComponent(UITransform).setContentSize(new Size(width, height))
-    const graphics = node.addComponent(Graphics)
-    graphics.fillColor = COLOR_BACKGROUND
-    graphics.rect(-width / 2, -height / 2, width, height)
-    graphics.fill()
+    node.addComponent(UITransform)
+    node.addComponent(Graphics)
   }
 
-  private buildHeader(height: number): void {
+  override update(): void {
+    this.layout()
+  }
+
+  private layout(): void {
+    const { width, height } = view.getVisibleSize()
+    const safe = viewportSafeInsets(width, height)
+    const top = height / 2 - safe.top - PADDING
+    const navTop = -height / 2 + safe.bottom + BOTTOM_RESERVED
+    if (width === this.viewWidth && height === this.viewHeight && top === this.top && navTop === this.navTop) return
+    this.viewWidth = width
+    this.viewHeight = height
+    this.top = top
+    this.navTop = navTop
+    const background = this.node.getChildByName('Background')
+    background?.getComponent(UITransform)?.setContentSize(width, height)
+    const graphics = background?.getComponent(Graphics)
+    if (graphics) {
+      graphics.clear()
+      graphics.fillColor = COLOR_BACKGROUND
+      graphics.rect(-width / 2, -height / 2, width, height)
+      graphics.fill()
+    }
+    this.headerLabel?.node.setPosition(new Vec3(0, top - 12))
+    this.battleTabLabel?.node.setPosition(new Vec3(-70, top - 48))
+    this.scoutTabLabel?.node.setPosition(new Vec3(70, top - 48))
+    this.backLabel?.node.setPosition(new Vec3(-PANEL_WIDTH / 2 + 56, top - 20))
+    this.shareLabel?.node.setPosition(new Vec3(PANEL_WIDTH / 2 - 56, top - 20))
+    this.positionStatus()
+    this.render()
+  }
+
+  private positionStatus(): void {
+    // 列表页提示与页签同行，避免压住末行或翻页键。回放时给分享结果留出右下角。
+    const y = this.currentReportId === null ? this.top - 46 : this.navTop + 28
+    this.statusLabel?.node.setPosition(new Vec3(312, y))
+  }
+
+  private buildHeader(): Node {
     const list = new Node('List')
     list.layer = this.node.layer
     this.node.addChild(list)
     this.listNode = list
 
-    this.headerLabel = this.addLabel(list, 'Header', 0, height / 2 - PADDING - 20, COLOR_COPPER_GOLD, 22)
-    this.battleTabLabel = this.addLabel(list, 'TabBattle', -70, height / 2 - PADDING - 48, COLOR_COPPER_GOLD, 15)
+    this.headerLabel = this.addLabel(list, 'Header', 0, 0, COLOR_COPPER_GOLD, 22)
+    this.headerLabel.lineHeight = 28
+    this.battleTabLabel = this.addLabel(list, 'TabBattle', 0, 0, COLOR_COPPER_GOLD, 15)
+    this.battleTabLabel.lineHeight = 21
     this.battleTabLabel.string = '战报'
     this.battleTabLabel.node.on('touch-start', (_event: EventTouch) => this.pickIntel('BATTLE'), this)
-    this.scoutTabLabel = this.addLabel(list, 'TabScout', 70, height / 2 - PADDING - 48, COLOR_TEXT_DIM, 15)
+    this.scoutTabLabel = this.addLabel(list, 'TabScout', 0, 0, COLOR_TEXT_DIM, 15)
+    this.scoutTabLabel.lineHeight = 21
     this.scoutTabLabel.string = '侦察情报'
     this.scoutTabLabel.node.on('touch-start', (_event: EventTouch) => this.pickIntel('SCOUT'), this)
     this.emptyLabel = this.addLabel(list, 'Empty', 0, 40, COLOR_TEXT_DIM, 17)
-    this.overflowLabel = this.addLabel(list, 'Overflow', 0,
-      -height / 2 + PADDING + 18, COLOR_TEXT_DIM, 14)
+    this.overflowLabel = this.addLabel(list, 'Overflow', 0, 0, COLOR_TEXT_DIM, 14)
     // 两颗翻页键与那句页码同一行、摆在两端。挂在 List 上而不是 this.node 上：
     // 回放那一屏靠 List.active 关掉，键跟着一起消失才不会浮在回放上。
     this.prevPageButton = this.buildPagerButton(list, 'PrevPageButton', -PANEL_WIDTH / 2 + 46)
     this.nextPageButton = this.buildPagerButton(list, 'NextPageButton', PANEL_WIDTH / 2 - 46)
     this.statusLabel = this.addLabel(this.node, 'Status', 0, 0, COLOR_TEXT_DIM, 16)
-    this.backLabel = this.addLabel(this.node, 'Back', -PANEL_WIDTH / 2 + 56,
-      height / 2 - PADDING - 20, COLOR_TEXT, 16)
+    capWidth(this.statusLabel, 272)
+    this.backLabel = this.addLabel(this.node, 'Back', 0, 0, COLOR_TEXT, 16)
     this.backLabel.string = ''
     const back = this.backLabel.node
+    back.active = false
     back.on('touch-start', (_event: EventTouch) => this.showList())
 
     // 「分享」摆在右上角（返回在左上角）：回放里唯一会写数据的动作，位置要稳定
-    this.shareLabel = this.addLabel(this.node, 'Share', PANEL_WIDTH / 2 - 56,
-      height / 2 - PADDING - 20, COLOR_COPPER_GOLD, 16)
+    this.shareLabel = this.addLabel(this.node, 'Share', 0, 0, COLOR_COPPER_GOLD, 16)
     this.shareLabel.string = ''
     const share = this.shareLabel.node
+    share.active = false
     share.on('touch-start', (_event: EventTouch) => {
       const reportId = this.currentReportId
       if (reportId !== null) {
         this.onShareRequested?.(reportId)
       }
     })
+    return list
   }
 
   /**
@@ -344,7 +405,13 @@ export class BattleReportPanelView extends Component {
     this.render()
   }
 
+  override onDisable(): void {
+    this.showList()
+  }
+
   private showList(): void {
+    this.onReplayDismissed?.()
+    this.sharePicker?.hide()
     if (this.listNode !== null) {
       this.listNode.active = true
     }
@@ -352,16 +419,17 @@ export class BattleReportPanelView extends Component {
       this.playbackNode.active = false
     }
     if (this.backLabel !== null) {
-      this.backLabel.string = ''
+      this.backLabel.node.active = false
     }
     if (this.shareLabel !== null) {
-      this.shareLabel.string = ''
+      this.shareLabel.node.active = false
     }
     if (this.statusLabel !== null) {
       this.statusLabel.string = ''
       this.statusLabel.color = COLOR_TEXT_DIM
     }
     this.currentReportId = null
+    this.positionStatus()
   }
 
   /** 左对齐标签：锚点挪到左中，宽度交给 `UiFont.capWidth`（盒高它钉 27，正好是"一行不被压小"的下限） */
@@ -434,7 +502,6 @@ export class BattleReportPanelView extends Component {
     if (this.scoutTabLabel !== null) {
       this.scoutTabLabel.color = scoutMode ? COLOR_COPPER_GOLD : COLOR_TEXT_DIM
     }
-    const height = view.getVisibleSize().height
     const source = scoutMode ? this.scouts : list
     if (source === null) {
       return
@@ -448,12 +515,11 @@ export class BattleReportPanelView extends Component {
 
     pool.releaseAll(this.drawnRows)
     this.drawnRows.length = 0
-    const topY = height / 2 - PADDING - HEADER_HEIGHT - ROW_HEIGHT / 2
+    const topY = this.top - HEADER_HEIGHT - ROW_HEIGHT / 2
     // 行数按实测可视高度算，不写死（与 MailPanelView #394 同一处修法）：写死 8 行时第 6~8 行
     // 连同"另有 N 场未显示"一起落到导航条底下 —— 量具现在看得见这一条了（#390 升成判据）。
-    const navTop = -height / 2 + BOTTOM_RESERVED
     const capacity = Math.max(1,
-      Math.floor((topY + ROW_HEIGHT / 2 - navTop) / (ROW_HEIGHT + ROW_GAP)))
+      Math.floor((topY + ROW_HEIGHT / 2 - this.navTop) / (ROW_HEIGHT + ROW_GAP)))
     // 共几页、夹到哪一页、切哪一段用同一个 perPage（`PanelPaging` 那条原话）：从前这里
     // slice(0, maxRows) 一刀切，剩下的写成「另有 N 场未显示」就没有然后了 —— 那是 #307
     // 说的"功能看不见换了件衣服"。

@@ -2006,6 +2006,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
     activityClaimed: () => attached.push('activityClaimed'),
     reports: () => attached.push('reports'),
     reportReplay: () => attached.push('reportReplay'),
+    reportReplayFailed: () => attached.push('reportReplayFailed'),
     mailClaimed: () => attached.push('mailClaimed'),
     home: () => attached.push('home'),
     guide: () => attached.push('guide'),
@@ -2573,6 +2574,18 @@ test('战报列表：refresh 只发一次 GET，回执落到面板（GameApi 那
   assert.equal(h.errors.length, 0)
 })
 
+test('战报与敌情各按对应列表回包的服务端时刻计算剩余时间', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  const timestamps: number[] = []
+  h.http.overrides.set('/battle/reports', { reports: [], serverNow: SERVER_NOW + 42000 })
+  h.http.overrides.set('/world/reports', { reports: [], serverNow: SERVER_NOW + 43000 })
+  h.targets.reports = (_list, now) => timestamps.push(now)
+  h.targets.scoutIntel = (_list, now) => timestamps.push(now)
+  await h.root.refresh('reports')
+  assert.deepEqual(timestamps, [SERVER_NOW + 42000, SERVER_NOW + 43000])
+})
+
 test('点开一场：只拉详情，不重拉列表（列表刚拉过，重拉会把玩家正看着的那一屏换掉）', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')
@@ -2587,13 +2600,89 @@ test('点开一场：只拉详情，不重拉列表（列表刚拉过，重拉�
   assert.deepEqual(h.attached, ['reportReplay'], '详情落到回放，而不是又落一次列表')
 })
 
+test('战报重进使旧列表和旧详情失效，当前列表晚于聊天详情仍可返回', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.attached.length = 0
+  const releaseList = h.http.hold('/battle/reports')
+  const previousList = h.root.refresh('reports')
+  const releaseDetail = h.http.hold('/battle/report')
+  const previousDetail = h.root.openReport('old')
+  h.root.dismissReport()
+  const releaseCurrent = h.http.hold('/world/reports')
+  const currentList = h.root.refresh('reports')
+  await h.root.openReport('r-1')
+  assert.deepEqual(h.attached, ['reportReplay'])
+  releaseDetail()
+  releaseList()
+  await Promise.all([previousList, previousDetail])
+  assert.deepEqual(h.attached, ['reportReplay'])
+  releaseCurrent()
+  await currentList
+  assert.deepEqual(h.attached, ['reportReplay', 'reports'])
+})
+
+test('同页重选战报刷新列表，正在加载的详情仍然打开', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.attached.length = 0
+  const release = h.http.hold('/battle/report')
+  const detail = h.root.openReport('r-1')
+  await h.root.refresh('reports')
+  release()
+  await detail
+  assert.deepEqual(h.attached, ['reports', 'reportReplay'])
+})
+
+test('切换到另一场后，上一场迟到的分享回执不覆盖当前提示', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  await h.root.openReport('r-1')
+  const release = h.http.hold('/battle/share')
+  const share = h.root.shareReport('r-1', 'ALLIANCE')
+  await h.root.openReport('r-2')
+  release()
+  await share
+  assert.equal(h.http.countOf('/battle/share'), 1)
+  assert.deepEqual(h.lastShareOutcome, ['', false])
+})
+
+test('重新进入战报后先前点过的详情晚到，保留新列表', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.attached.length = 0
+  const release = h.http.hold('/battle/report')
+  const previous = h.root.openReport('old')
+  h.root.dismissReport()
+  await h.root.refresh('reports')
+  release()
+  await previous
+  assert.deepEqual(h.attached, ['reports'])
+})
+
+test('切到侦察情报时关闭战报，迟到的失败提示不出现在侦察页', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.attached.length = 0
+  const release = h.http.hold('/battle/report')
+  const detail = h.root.openReport('old')
+  h.root.dismissReport()
+  h.http.failPaths.add('/battle/report')
+  release()
+  await detail
+  assert.deepEqual(h.attached, [])
+  assert.equal(h.errors.some(([panel]) => panel === 'reports'), false)
+})
+
 test('详情拉不到：走所有面板同一个收口点（给玩家一句话 + 一条 panel_load_failed）', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')
   h.events.length = 0
   h.http.bizFailNext = { code: 11003, msg: '战报已过期', detail: null }
 
+  h.attached.length = 0
   await h.root.openReport('r-gone')
+  assert.deepEqual(h.attached, ['reportReplayFailed'])
 
   assert.equal(h.errors.some(e => e[0] === 'reports'), true)
   const failed = h.events.find(e => e.name === 'panel_load_failed')

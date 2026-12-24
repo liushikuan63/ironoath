@@ -76,13 +76,15 @@ export interface SkillTriggerView {
  */
 export interface RoundView {
   round: number
-  /** 回合开始时攻方的兵力构成 */
+  /** 本回合损失与治疗结算后，攻方各兵种剩余数量 */
   attackerUnits: UnitStack[]
+  /** 本回合损失与治疗结算后，守方各兵种剩余数量 */
   defenderUnits: UnitStack[]
   attackerLoss: number
   defenderLoss: number
-  /** 攻方总攻击（已含全部乘区），供战报展开「这一回合为什么打这么多」 */
+  /** 攻方总攻击（定点，已含全部乘区），供战报展开「这一回合为什么打这么多」 */
   attackerAttack: number
+  /** 守方总防御（定点） */
   defenderDefense: number
   /** 减员系数（定点）。B05 §1.4 的核心中间量，公示它才能让战报可解释 */
   attritionFixed: number

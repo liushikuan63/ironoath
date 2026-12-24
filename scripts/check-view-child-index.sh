@@ -26,12 +26,13 @@ VIEW_DIR="${VIEW_DIR:-client/assets/scripts/scene}"
 # 存量基线（2026-09-22 清点）。**只减不增**；减少时把新数字填回来，别让这份账失效。
 # 09-22 当天第一次降账：BagPanelView 4 → 3（接「全开」时把那一处改成按名字取），总数 43 → 42。
 # 2026-10-14 UI02：QuestPanelView八处改为具名读取，实查39→31，禁止重新引入。
-BASELINE_TOTAL=31
+# 2026-12-25 #2845：战报飘字改按 Caption 取节点，BattlePlaybackView 1 → 0。
+BASELINE_TOTAL=30
 # 单文件基线：新增文件必须从 0 开始（不出现在这张表里就只允许 0 处）
 declare -A BASELINE=(
   [ArmyPanelView.ts]=4
   [BagPanelView.ts]=3
-  [BattlePlaybackView.ts]=1
+  [BattlePlaybackView.ts]=0
   [GachaDisclosureView.ts]=2
   [MailPanelView.ts]=4
   [QuestPanelView.ts]=0

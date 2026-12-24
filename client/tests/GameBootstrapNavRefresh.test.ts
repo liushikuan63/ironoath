@@ -70,6 +70,16 @@ test('返回内城重新读取权威城市及资源教学，避免复用升级�
   assert.deepEqual(nav.calls, [['refresh', 'city']])
 })
 
+test('打完从地图打开战报、从城内再进，均读取当次列表，离开地图解绑一次', () => {
+  const nav = navigation('world')
+  nav.show('reports')
+  nav.show('city')
+  nav.show('reports')
+  assert.deepEqual(nav.calls, [
+    ['refresh', 'reports'], ['leaveWorld'], ['refresh', 'city'], ['refresh', 'reports'],
+  ])
+})
+
 test('离开地图进入任务时仍执行既有地图解绑', () => {
   const nav = navigation('world')
   nav.show('quest')

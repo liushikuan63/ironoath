@@ -19,6 +19,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
+import { resourceName } from '../assets/scripts/game/ui/ResourceNames'
 import { BattlePlayback, parseSpeeds } from '../assets/scripts/game/battle/BattlePlayback'
 import type { PlaybackOptions } from '../assets/scripts/game/battle/BattlePlayback'
 import type { BattleResultView } from '../assets/scripts/net/generated/BattleProtocol'
@@ -67,8 +68,8 @@ class Component { node = new Node('playback') }
 class Color { constructor(..._values: number[]) {} }
 class NodePool {
   constructor(_parent: Node, _factory: () => Node, _size = 0) {}
-  get(): Node { return new Node('Floater') }
-  put(_node: Node): void {}
+  acquire(): Node { return new Node('Floater') }
+  release(_node: Node): void {}
   destroy(): void {}
 }
 
@@ -88,6 +89,8 @@ function exportsFor(name: string, bindings: Record<string, unknown>): Record<str
     view: { getVisibleSize: () => ({ width: 960, height: 640 }) },
     sys: { isBrowser: false },
     NodePool,
+    resourceName,
+    viewportSafeInsets: () => ({ top: 0, left: 0, bottom: 0, right: 0 }),
     BattlePlayback,
     // parseSpeeds 一并注入：还原旧实现时场景类会 import 它 ——
     // 少了这个绑定，负控会以「parseSpeeds is not defined」这种 ReferenceError 变红，
@@ -104,14 +107,15 @@ interface Harness {
   node: Node
   onLoad(): void
   attach(result: BattleResultView, options: PlaybackOptions): void
+  update(seconds: number): void
   cycleSpeed(): void
   skipToEnd(): void
   /** 私有字段，仅测试用：拿真实播放实例来观测界面请求了哪个倍速。 */
   playback: BattlePlayback | null
 }
 
-function setup(): Harness {
-  const out = exportsFor('BattlePlaybackView', {})
+function setup(size = { width: 960, height: 640 }): Harness {
+  const out = exportsFor('BattlePlaybackView', { view: { getVisibleSize: () => size } })
   const view = new (out.BattlePlaybackView as new () => Harness)()
   view.onLoad()
   return view
@@ -226,4 +230,125 @@ test('倍速按钮真的绑着切档动作（声明了回调就要有人触发�
   assert.ok(button!.hasEventListener('touch-start'), '倍速按钮必须绑着 touch-start')
   button!.emit('touch-start')
   assert.equal(speedLabelText(view), '2x', '真的点一下就该切档 —— 声明了回调却没人触发它就是画了按钮点不动')
+})
+
+function caption(view: Harness, name: string): string {
+  return find(view.node, name)?.getComponent<Label>(Label)?.string ?? ''
+}
+
+test('进入技能步即展示当前触发，连续两条不跳首条，空名不泄露技能 ID', () => {
+  const view = setup()
+  const result = battleResult()
+  const trigger = {
+    phase: 'ROUND_START' as const, skillId: 'skill_private', skillName: '破阵',
+    side: 'ATTACKER', heroId: null, valueFixed: 0,
+  }
+  result.rounds[0]!.skills = [trigger, { ...trigger, skillName: null, valueFixed: null }]
+  view.attach(result, options([1, 2]))
+  view.update(0.5)
+  assert.match(caption(view, 'Skill'), /攻方.*破阵 0/)
+  view.update(0.4)
+  assert.match(caption(view, 'Skill'), /未知技能/)
+  assert.doesNotMatch(caption(view, 'Skill'), /skill_private/)
+  view.update(0.4)
+  assert.equal(caption(view, 'Round'), '第 1 回合')
+  assert.equal(caption(view, 'Skill'), '')
+  view.update(0.6)
+  assert.match(caption(view, 'Settlement'), /存活.*90.*72/)
+})
+
+test('跳过直接落到双方幸存数，掠夺用下发名称，重播复原开场', () => {
+  const view = setup()
+  const result = battleResult()
+  result.loot = [{ resourceType: 'WOOD', amount: 12 }]
+  view.attach(result, options([1, 2]))
+  view.skipToEnd()
+  assert.equal(caption(view, 'attacker_INFANTRY_label'), '步兵 ×90')
+  assert.equal(caption(view, 'defender_CAVALRY_label'), '骑兵 ×72')
+  assert.match(caption(view, 'Settlement'), /木材 12/)
+  assert.doesNotMatch(caption(view, 'Settlement'), /WOOD/)
+  view.attach(result, options([1, 2]))
+  assert.equal(caption(view, 'attacker_INFANTRY_label'), '步兵')
+  assert.equal(find(view.node, 'Settlement')?.active, false)
+})
+
+test('倍速切换保留当前步已播放比例，按钮避开常驻底栏', () => {
+  const view = setup()
+  view.attach(battleResult(), options([1, 2]))
+  view.update(0.3)
+  view.cycleSpeed()
+  view.update(0.101)
+  assert.equal(caption(view, 'Round'), '第 1 回合')
+  for (const name of ['SpeedButton', 'SkipButton']) {
+    const button = find(view.node, name)!
+    const box = button.getComponent<UITransform>(UITransform)!
+    assert.ok(button.position.y - box.height / 2 >= -640 / 2 + 68)
+  }
+})
+
+test('屏上三排使用每回合结算后的快照，首回合之前隐藏战损后的数字', () => {
+  const view = setup()
+  const result = battleResult()
+  const first = result.rounds[0]!
+  first.attackerUnits = [{ unitType: 'INFANTRY', count: 90 }]
+  first.defenderUnits = [{ unitType: 'CAVALRY', count: 72 }]
+  first.attackerAttack = 1792000
+  first.defenderDefense = 7440000
+  view.attach(result, options([2]))
+  assert.equal(speedLabelText(view), '2x')
+  assert.equal(caption(view, 'attacker_INFANTRY_label'), '步兵')
+  for (const side of ['attacker', 'defender']) {
+    const positions = ['INFANTRY', 'CAVALRY', 'ARCHER', 'SIEGE'].map(type =>
+      find(view.node, side + '_' + type + '_label')!.position)
+    const [front, middle, archer, siege] = positions
+    assert.ok(front!.y > middle!.y && middle!.y > archer!.y)
+    assert.equal(archer!.y, siege!.y)
+    assert.notEqual(archer!.x, siege!.x)
+  }
+  view.update(0.25)
+  assert.equal(caption(view, 'attacker_INFANTRY_label'), '步兵 ×90')
+  assert.match(caption(view, 'Attrition'), /总攻 179[.]2.*总防 744/)
+  view.skipToEnd()
+  find(view.node, 'RoundDetailButton')!.emit('touch-start')
+  assert.match(caption(view, 'Settlement'), /回合末兵力/)
+  assert.match(caption(view, 'Settlement'), /总攻 179[.]2.*总防 744/)
+})
+
+test('技能已下架时服务端以 ID 回填名称，播放与明细都显示兜底文案', () => {
+  const view = setup()
+  const result = battleResult()
+  result.rounds[0]!.skills = [{
+    phase: 'ROUND_START', skillId: 'skill_private', skillName: 'skill_private',
+    side: 'ATTACKER', heroId: null, valueFixed: null,
+  }]
+  view.attach(result, options([1, 2]))
+  view.update(0.5)
+  assert.match(caption(view, 'Skill'), /未知技能/)
+  view.skipToEnd()
+  find(view.node, 'RoundDetailButton')!.emit('touch-start')
+  assert.match(caption(view, 'Settlement'), /未知技能/)
+  assert.doesNotMatch(caption(view, 'Settlement'), /skill_private/)
+})
+
+test('同一回放随窗口缩放重排，保留倍速、回合明细和可点按钮', () => {
+  const size = { width: 960, height: 600 }
+  const view = setup(size)
+  view.attach(battleResult(), options([1, 2]))
+  view.cycleSpeed()
+  size.height = 360
+  view.update(0)
+  assert.equal(speedLabelText(view), '2x')
+  const skip = find(view.node, 'SkipButton')!
+  assert.ok(skip.position.y - 22 >= -180 + 68)
+  assert.ok(find(view.node, 'Title')!.position.y < 180)
+  skip.emit('touch-start')
+  const toggle = find(view.node, 'RoundDetailButton')!
+  toggle.emit('touch-start')
+  const detail = caption(view, 'Settlement')
+  assert.match(detail, /回合末兵力/)
+  size.height = 600
+  view.update(0)
+  assert.equal(toggle.position.y, -300 + 96)
+  assert.equal(caption(view, 'Settlement'), detail)
+  assert.equal(find(view.node, 'RoundDetailButton'), toggle)
 })
