@@ -18,12 +18,13 @@
  * ⑤ 发完会重拉 `/tech/list`（队列那一行是服务端算的，不重拉就停在"没在研究"的旧世界上）。
  *
  * <p><b>夹具边界</b>：`/tech/list` 与 `/tech/research` 是读口/写口夹具（dev 新号没有学院等级，
- * 真数据到不了"可研究"那一行）；**入口与渲染走的是生产代码**。资源与金币是真后端读的。
+ * 真数据到不了"可研究"那一行）；**入口与渲染走生产代码**。研究、城内资源与取消建造等写入用下方 route 夹具。
  */
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright'
 import { startPreviewServer } from './lib/preview-server.mjs'
+import { clickNodeViaCocos } from './lib/cocos-click.mjs'
 import { hideGuideOverlay } from './lib/guide-overlay.mjs'
 
 // 必须显式给后端：静默回落到 http://localhost:8080 等于"打到另一台机器上读数"，
@@ -33,7 +34,7 @@ const BACKEND = process.env.BACKEND_ORIGIN ?? (() => {
   process.exit(2)
 })()
 const PORT = Number(process.env.TECH_PORT ?? 8189)
-const OUT = path.resolve(process.cwd(), 'client/build/tech-verify')
+const OUT = path.resolve(process.cwd(), process.env.TECH_OUT ?? 'client/build/tech-verify')
 mkdirSync(OUT, { recursive: true })
 
 let pass = 0
@@ -273,14 +274,14 @@ for (let i = 0; i < 40; i += 1) {
 check('内城有那颗「学院 · 研究」且看得见', read?.entryActive, true)
 check('研究页此刻还没打开（不是一开始就盖在内城上）', read?.pageActive, false)
 
-await page.evaluate(`(() => {
-  const game = window.cc.director.getScene().getChildByName('Canvas')?.getChildByName('Game')
-  let hit = null
-  const walk = (n) => { if (n.name === 'TechOpenButton') hit = n; for (const c of n.children) walk(c) }
-  walk(game)
-  if (hit !== null) hit.emit(hit.hasEventListener('touch-end') ? 'touch-end' : 'touch-start')
-  return hit !== null
-})()`)
+// 生产按钮会读取触点并检查拖动。引擎命中自检通过后，再由浏览器派发完整按下/抬起。
+async function click(opts) {
+  const result = await clickNodeViaCocos(page, opts)
+  if (!result.clicked) throw new Error('未命中 ' + JSON.stringify(opts) + '：' + result.reason)
+  console.log('[tech][click]', result.node, result.x, result.y)
+  return true
+}
+await click({ name: 'TechOpenButton', within: 'city' })
 await page.waitForTimeout(1_200)
 read = await page.evaluate(READ)
 checkTrue('按那颗键真的把研究页显示出来了', read?.pageActive === true)
@@ -344,14 +345,7 @@ check('打开研究页拉了一次列表', techPulls, 1)
 await page.screenshot({ path: path.join(OUT, 'tech-page-opened.png') })
 console.log(`  截图：${path.join(OUT, 'tech-page-opened.png')}`)
 
-const tapped = await page.evaluate(`(() => {
-  const game = window.cc.director.getScene().getChildByName('Canvas')?.getChildByName('Game')
-  let hit = null
-  const walk = (n) => { if (n.name === 'research-tech_agri_wood' && n.active) hit = n; for (const c of n.children) walk(c) }
-  walk(game)
-  if (hit !== null) hit.emit(hit.hasEventListener('touch-end') ? 'touch-end' : 'touch-start')
-  return hit !== null
-})()`)
+const tapped = await click({ name: 'research-tech_agri_wood', within: 'techPanel' })
 checkTrue('按得到可研究那一行的「研究」', tapped)
 await page.waitForTimeout(1_500)
 check('恰好发出一条 POST /tech/research', RESEARCH_CALLS.length, 1)
@@ -369,15 +363,7 @@ await page.screenshot({ path: path.join(OUT, 'tech-research-sent.png') })
 console.log(`  截图：${path.join(OUT, 'tech-research-sent.png')}`)
 
 // ---------- 「加速」：先问用哪一张，建造令不许出现在候选里 ----------
-const speedTapped = await page.evaluate(`(() => {
-  const game = window.cc.director.getScene().getChildByName('Canvas')?.getChildByName('Game')
-  let hit = null
-  const walk = (n) => { if (n.name === 'SpeedUpResearchButton' && n.active) hit = n; for (const c of n.children) if (c.active) walk(c) }
-  walk(game)
-  if (hit === null) return false
-  hit.emit(hit.hasEventListener('touch-end') ? 'touch-end' : 'touch-start')
-  return true
-})()`)
+const speedTapped = await click({ name: 'SpeedUpResearchButton', within: 'techPanel' })
 checkTrue('队列那一行旁边有颗「加速」且按得到', speedTapped)
 await page.waitForTimeout(800)
 const picker = await page.evaluate(`(() => {
@@ -404,18 +390,19 @@ checkTrue('给两个档位：用 1 张与全用（用超了服务端会退剩下
 check('问用哪一张之前不吃道具', SPEEDUP_CALLS.length, 0)
 // 按**明写着"用 1 张"的那一档**：按文字找容易撞名（「研究令」与「研究令 全用」都含同一个前缀），
 // 所以按说明行定位，并把命中的说明行回读进断言里
-const tappedTier = await page.evaluate(`(() => {
-  const game = window.cc.director.getScene().getChildByName('Canvas')?.getChildByName('Game')
-  let hit = null
-  const walk = (n) => {
-    if (n.name.startsWith('Choice-') && n.active
-      && (n.children || []).some((k) => (k.getComponent('cc.Label')?.string ?? '') === '用 1 张 · 持有 2 张')) hit = n
-    for (const c of n.children) if (c.active) walk(c)
+const tierId = await page.evaluate(() => {
+  const game = window.cc.director.getScene().getChildByName('Canvas').getChildByName('Game')
+  const matches = []
+  const walk = n => {
+    if (!n.activeInHierarchy) return
+    if (n.name.startsWith('Choice-') && n.children.some(k => k.activeInHierarchy
+      && k.getComponent('cc.Label')?.string === '用 1 张 · 持有 2 张')) matches.push(n.uuid)
+    for (const child of n.children) walk(child)
   }
-  walk(game)
-  if (hit !== null) hit.emit(hit.hasEventListener('touch-end') ? 'touch-end' : 'touch-start')
-  return hit !== null
-})()`)
+  walk(game.getChildByName('techPanel'))
+  return matches.length === 1 ? matches[0] : null
+})
+const tappedTier = tierId !== null && await click({ uuid: tierId, within: 'techPanel' })
 checkTrue('按得到「用 1 张」那一档', tappedTier)
 await page.waitForTimeout(1_500)
 check('恰好发出一条 POST /tech/speedUp', SPEEDUP_CALLS.length, 1)
@@ -430,15 +417,7 @@ await page.screenshot({ path: path.join(OUT, 'tech-speeded-up.png') })
 console.log(`  截图：${path.join(OUT, 'tech-speeded-up.png')}`)
 
 // ---------- 队列那一行的「取消研究」：现在能进来了，就得能反悔 ----------
-const cancelTapped = await page.evaluate(`(() => {
-  const game = window.cc.director.getScene().getChildByName('Canvas')?.getChildByName('Game')
-  let hit = null
-  const walk = (n) => { if (n.name === 'CancelResearchButton' && n.active) hit = n; for (const c of n.children) if (c.active) walk(c) }
-  walk(game)
-  if (hit === null) return false
-  hit.emit(hit.hasEventListener('touch-end') ? 'touch-end' : 'touch-start')
-  return true
-})()`)
+const cancelTapped = await click({ name: 'CancelResearchButton', within: 'techPanel' })
 checkTrue('在研那一行旁边有颗「取消研究」且按得到', cancelTapped)
 await page.waitForTimeout(1_500)
 check('恰好发出一条 POST /tech/cancel', CANCEL_CALLS.length, 1)
@@ -458,14 +437,7 @@ console.log(`  截图：${path.join(OUT, 'tech-cancelled.png')}`)
 // ---------- 内城那格「取消建造」：/city/cancel 此前是零调用点，建造只能开始不能反悔 ----------
 // 先把研究页关掉：它盖在内城上面，不关的话这一步的截图拍到的是上一页，
 // 读数虽然是对的（按节点名直接读内城子树）但**目视**就成了自欺
-await page.evaluate(`(() => {
-  const game = window.cc.director.getScene().getChildByName('Canvas')?.getChildByName('Game')
-  let hit = null
-  const walk = (n) => { if (n.name === 'close') hit = n; for (const c of n.children) walk(c) }
-  walk(game?.getChildByName('techPanel') ?? game)
-  if (hit !== null) hit.emit(hit.hasEventListener('touch-end') ? 'touch-end' : 'touch-start')
-  return hit !== null
-})()`)
+await click({ name: 'close', within: 'techPanel' })
 await page.waitForTimeout(600)
 checkTrue('研究页关得掉（那颗「关闭」按得到）', await page.evaluate(`(() => {
   const game = window.cc.director.getScene().getChildByName('Canvas')?.getChildByName('Game')
@@ -537,30 +509,18 @@ check('队列那一行不被两颗常驻键压住',
 // 却 `active=false`，于是「点不到那颗取消键 / POST /city/cancel 实发 0 条 /
 // buildingId 是 undefined / 资源不退」这 10 项全崩 —— 它们不是十条独立问题，
 // 是同一个「没选中」的下游。
-// 目标格子 `b_academy` 在夹具里是 gridX=3, gridY=3（:182），而线性索引按
-// `CityPanel.ts:171  index = gridY * CITY_GRID_WIDTH + gridX`（CITY_GRID_WIDTH=6，:57）
-// 算出来是 21，tile 的节点名是 `Grid-<index>`（CityPanelView.ts:805），
-// 选中动作绑在 tile 的 touch-start 上（:1226）。
-// ⚠️ 先打读数再跑判据：读不到 row 就不往下走，别再"读代码猜"。
-const SELECT_TILE = `(() => {
-  const game = window.cc.director.getScene().getChildByName('Canvas')?.getChildByName('Game')
-  const panel = game?.getChildByName('city')
-  let tile = null
-  const walk = (n) => { if (n.name === 'Grid-21') tile = n; for (const c of n.children) walk(c) }
-  if (panel) walk(panel)
-  if (tile === null) return { ok: false, why: 'Grid-21 节点不存在' }
-  // 走产品自己的入口：tile 的 touch-start 会做 selectedId = row.id 与 renderSelection(row)
-  // （CityPanelView.ts:1226-1230）。这里 emit 而不是直接改 selectedId ——
-  // 直接改 private 字段会测出一条生产走不到的路径。
-  tile.emit('touch-start', { touch: { getID: () => 0, getUILocation: () => ({ x: 0, y: 0 }) } })
-  return { ok: true, hasTile: true }
-})()`
-const selRead = await page.evaluate(SELECT_TILE)
-console.log('[tech][select] 选中动作已下发 ' + JSON.stringify(selRead))
+// 铭牌位于单独的后绘层。按本次夹具行定位，回读生产选择状态和可见详情，避免只点到相邻格。
+const caption = await page.evaluate(() => {
+  const view = window.cc.director.getScene().getComponentInChildren('CityPanelView')
+  const row = view.panel.rows.find(row => row.id === 'b_academy')
+  const tile = row && view.gridTiles.find(t => t.plate.gridX === row.gridX && t.plate.gridY === row.gridY)
+  return tile?.labelAnchor?.activeInHierarchy && tile.nameLabel?.string.includes('学院') ? tile.labelAnchor.uuid : null
+})
+if (!caption) throw new Error('未找到在建学院的可见铭牌')
+await click({ uuid: caption, within: 'CityNameplates' })
 await page.waitForTimeout(500)
-// ⚠️ 读数只做诊断输出，**不作判据**：`selectedId`/`selectedRow` 是 private，
-//    组件挂在哪个节点上没查证过，拿它当判据就是"读代码猜"（今天已经错过 9 次）。
-//    判据用下面那条**零假设**的：详情条文案不再是「点击建筑查看详情」。
+check('铭牌实点选中在建的学院', await page.evaluate(() =>
+  window.cc.director.getScene().getComponentInChildren('CityPanelView').selectedId), 'b_academy')
 const rowRead = await page.evaluate(`(() => {
   const game = window.cc.director.getScene().getChildByName('Canvas')?.getChildByName('Game')
   const panel = game?.getChildByName('city')
@@ -654,16 +614,7 @@ check('装得下时不许多出"另有 N 项资源未显示"那句', cityBar?.ov
 // 下一枪（取消建造）会重拉 /city/list —— 这一相服务端只给两种资源，
 // 面板要是只写不清，尾部那四颗就会留着上一帧的 8000/2400/5200/3100。
 CITY_STATE.shrunk = true
-const cancelBuildTapped = await page.evaluate(`(() => {
-  const game = window.cc.director.getScene().getChildByName('Canvas')?.getChildByName('Game')
-  const panel = game?.getChildByName('city')
-  let hit = null
-  const walk = (n) => { if (n.name === 'DetailCancelButton' && n.active) hit = n; for (const c of n.children) if (c.active) walk(c) }
-  walk(panel)
-  if (hit === null) return false
-  hit.emit(hit.hasEventListener('touch-end') ? 'touch-end' : 'touch-start')
-  return true
-})()`)
+const cancelBuildTapped = await click({ name: 'DetailCancelButton', within: 'SelectionBar' })
 checkTrue('按得到那颗「取消」', cancelBuildTapped)
 await page.waitForTimeout(1_500)
 check('恰好发出一条 POST /city/cancel', CANCEL_BUILD_CALLS.length, 1)
