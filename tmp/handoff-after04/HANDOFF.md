@@ -1,4 +1,45 @@
-[CURRENT] #2846 d2 本机误点已修复，综合验收 FAIL_PARTIAL
+[CURRENT] #2846 本机聚焦验收通过，原批首红保留，归档待核
+唯一 writer 01a2af7e-d31f-7180-9f8b-847195d7d907，本轮 01a2af7e-d3c3-7fb1-8e37-b620d6ebf328，auto/gpt-6.3-astra / ultra。2026-12-25T23:45:20+00:00 压缩 0、连续失败 0，主子合计 56。
+## 目标与验收
+限 D:/tmp/ironoath-release-20261205，codex/actionable-main-20261205，父 7b8cbd92a5dd7466ad309f03694966ed28a9a7c4。本地第 1 批，未推。
+## 已完成改动
+三页、CityPanelViewBuildEntry.test.ts、tools/verify-supplement-receipts.py、两表、双指针及 tmp/city-2846-20261225/strict-local.json。备份与逐项回执 client/temp/qa-2846-01a2af7e。
+## 验证结果
+Web af6ca2b3。东侧 479 (806,302) 命中 Grid-28，南学院 540 和 600 原楼脚均命中 Grid-9，三处实绘铭牌可点。三页 10 个文字盒补到 27，聚焦 9 过。国战 46+32=78，榜 1 / 13030。武将 362 项，去两段轮询后 326 项同序。归档复判 2 过，负控分别拒 14 和 1139 个。历史 102 项保留外层 100 过 2 红，合并归档复判后 102 项有通过依据，6 项仍含跳过或缺口。东侧旧相位 (806,309) 失败，实绘 (759,298) 通过。分母外 label-fit 原 47 过 1 红，另六项及微信原生、真机未验。
+## 下一步
+原 01a2af35-9355-7781-aceb-43c88510d603 交权后新增自动轮 01a2af81-bb14-76e0-a146-41cc2effe0ed，原回执校验报 predecessor turn or latest user instruction changed。仅原轮结束且更新回执与最新消息核实后归档原 ID。
+## 约束与排雷
+仅本机开发 QA，禁生产、真实玩家、外发、推送及重放通过或已启动批次。client/temp/qa-2846-01a2af35/resume-01a2af74/desktop-handoff.json。验收端口已释放。
+
+[HISTORY] #2846 严格节点和文字盒已补验，待补国战和武将外层
+唯一 writer 01a2af7e-d31f-7180-9f8b-847195d7d907，本轮 01a2af7e-d3c3-7fb1-8e37-b620d6ebf328，auto/gpt-6.3-astra / ultra。2026-12-25T23:33:31+00:00 压缩 0、连续失败 0，主子合计 46。
+## 目标与验收
+限 D:/tmp/ironoath-release-20261205，codex/actionable-main-20261205，基线 7b8cbd92a5dd7466ad309f03694966ed28a9a7c4，#2846 只补失败和缺项，保留原红。第 1 批只提交本地。禁止生产、真实玩家、外发、推送、重复已过或在途批次。
+## 已完成改动
+CityPanelView、BagPanelView、QuestPanelView、CityPanelViewBuildEntry.test.ts 和双指针归本轮。旧文件备份和回执 client/temp/qa-2846-01a2af7e。原 01a2af35 已登记交权，原回执在 client/temp/qa-2846-01a2af35/resume-01a2af74/desktop-handoff.json，后续原目标自动轮 01a2af81-bb14-76e0-a146-41cc2effe0ed 在途，最新用户未改变。
+## 验证结果
+red 3 红，green 4 过 263 筛除。Web af6ca2b3，strict-01 南学院 540、600 原楼脚及牌心通过。东侧 479 原点通过，额外旧画面坐标点牌失败，east-02 当前牌心通过。label-01 普通内存端三页 9 过，原 47 过 1 红保留。端口释放。
+## 下一步
+读取 D:/tmp/iron-oath-run-20261225/final-runtime-01/supplement.py 第 294–338 行和原交接第 4 节，完成本树外层验收入口、负控和原材料校验。复核截图、台账、receipt、本地提交。
+## 约束与排雷
+原轮结束后核新消息和回执，仅归档 01a2af35-9355-7781-aceb-43c88510d603。已登记唯一 writer，微信原生、真机未验。保留原验收边界。
+
+[HISTORY] #2846 剩余首红修复，FAIL_PARTIAL，原生接手已核
+唯一 writer 01a2af7e-d31f-7180-9f8b-847195d7d907，本轮 01a2af7e-d3c3-7fb1-8e37-b620d6ebf328，auto/gpt-6.3-astra / ultra。2026-12-25T23:19:31+00:00 压缩 0、连续失败 0。原 01a2af35-9355-7781-aceb-43c88510d603 已交出工程写入权。
+## 目标与验收
+推进 Iron Oath #2846 剩余本机验收问题。只写 D:/tmp/ironoath-release-20261205 的 codex/actionable-main-20261205，基线 7b8cbd92a5dd7466ad309f03694966ed28a9a7c4，保持唯一 writer、auto/gpt-6.3-astra / ultra。定位并修复国战与武将外层验收失败、东侧 479 及南学院楼脚严格命中差异，核查同轮其他未解决的本机首红。复用历史回执，不重跑已通过或已启动批次；只做失败/缺项聚焦复验及全项证据核对，不放宽判据或抹去原红。将精确结果和未验边界写入台账、receipt，按项目要求仅本地提交。限本机开发 QA，禁生产、玩家数据、外发与推送，未全绿不得称整体完成。 原目标 active，原生接手方须核对原目标并继承。仅允许一个登记 writer。
+## 已完成改动
+本树 HEAD 7b8cbd92a5dd7466ad309f03694966ed28a9a7c4，原 10 文件本地提交，tracked clean、299 既有未跟踪项。此轮仅两份交接指针待并入下一次本地提交。前 writer 01a2adf1 于第二轮已主动确认只读，仍需核对原生状态防止抢写。
+## 验证结果
+沿用 tmp/city-2846-20261225/d2-local-followup.json、client/temp/qa-2846-01a2af35/combined-ledger.json。候选 web d05d10e7，西侧 390、设置 3 档 6 点已过，聊天分页 41、聊天主链 29、国家集结 40、引导 315 已过。98 复用加 4 补验，102 项 100 外层退 0、2 退 1、0 中断；309 散列校验过。无在途 QA，21960 至 21965 已释放。微信原生、真机未验。
+## 下一步
+1. 只读核对 git rev-parse HEAD、队列、候选回执及原生身份，逐项读取 D:/tmp/iron-oath-run-20261225/final-runtime-01/supplement.py 第 317 至 338 行。原件只读。国战硬编码 0 → 93、13104 与实测 46+32=78、13030；武将 364 与实测 362（少两次轮询）。复用 client/temp/qa-2846-01a2adf1/war-recheck.py 和归档 resume-01a2aad1/heroes_count/verify.py 的原判据，用本树可复用验收入口修复外层并验证负控和原始材料。
+2. client/assets/scripts/scene/CityPanelView.ts:3689 结合本树 client/temp/qa-2846-01a2af35/focus.mjs 和归档 resume-01a2aaa8/academy/audit.json，解决东侧 479 (806,302) 命中 LabelAnchor-28 而非 Grid-28、南学院 540 和 600 楼脚四舍五入落铭牌。严格保留原坐标、节点及牌面点击，先 RED 后 GREEN。再核分母外 resume-01a2aad1/outside_set/audit.json 的 label-fit 47 过 1 红与字形实测。
+3. 仅修复失败和补缺项，保留已通过/已启动批次、旧回执与原红。写台账、receipt、验收和剩余边界，原子本地提交。
+## 约束与排雷
+原轮 01a2af74-ac95-73a1-9662-478a1cb7e94b，最后用户 01a2af74-acc0-7981-8d5e-bf25f15e27a8。禁止修改 D:/Java/GitHub/ironoath 或外部归档。使用 python -B -X utf8 C:/Users/Admin/Documents/Codex/2026-12-24/goal/work/inspect-ironoath-threads.py。原线程已交出写入权。client/temp/qa-2846-01a2af35/resume-01a2af74/desktop-handoff.json 已验证，原线程失活后按项目规范归档，避免重复派发。
+
+[HISTORY] #2846 d2 本机误点已修复，综合验收 FAIL_PARTIAL
 唯一 writer 01a2af35-9355-7781-aceb-43c88510d603，原生轮次 01a2af60-9924-7f00-a035-510798860d1c，auto/gpt-6.3-astra / ultra。2026-12-25T23:04:24+00:00 只读探针，压缩 0、连续失败 0。
 ## 目标与验收
 限 D:/tmp/ironoath-release-20261205，codex/actionable-main-20261205，父 caf0ce8c16192f1ce19d8ba5243868ecb43df0b2，d2a04e175 增量候选 Web d05d10e7。本地第 1 批，未推。

@@ -2044,7 +2044,7 @@ function fifteenBuildings(): CityListResp {
 }
 
 // 覆盖最矮屏、手机折算高度、字号与资源栏换档两侧，以及原来 640 以上的放大跳变。
-const overviewHeights = [360, 361, 390, 443.6018957345971, 444, 462, 463, 480, 483, 484, 512, 539, 540, 600, 640, 641]
+const overviewHeights = [360, 361, 390, 443.6018957345971, 444, 462, 463, 479, 480, 483, 484, 512, 539, 540, 600, 640, 641]
 
 for (const [side, farmX, barracksX, barracksY] of [['西', 1, 2, 5], ['东', 3, 4, 4]] as const) {
   for (const height of overviewHeights) {
@@ -2062,6 +2062,7 @@ for (const [side, farmX, barracksX, barracksY] of [['西', 1, 2, 5], ['东', 3, 
       const background = city.selectionBar.getChildByName('SelectionBarBackground')!
       const pickBase = (tile: PainterTile, type: string) => {
         const point = tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3())
+        assertRoundedFootClear(tile, height)
         for (const node of [background, build, city.card.getChildByName('TechOpenButton')!]) {
           if (!node.activeInHierarchy) continue
           const box = worldBounds(node)
@@ -2986,6 +2987,28 @@ function fullCityCamera(height: number, cells: readonly string[]): PainterCity &
 
 function southCamera(height: number): PainterCity & TerrainCity {
   return fullCityCamera(height, southCells)
+}
+
+// 直接 emit 到 Grid 会绕过铭牌拦截。先按浏览器的屏幕坐标取整，再检查真正的触摸盒。
+function assertRoundedFootClear(tile: PainterTile, height: number): void {
+  const foot = tile.node.getComponent(UITransform)!.convertToWorldSpaceAR(new Vec3())
+  const x = Math.round(480 + foot.x) - 480
+  const y = height / 2 - Math.round(height / 2 - foot.y)
+  const hit = worldBounds(tile.labelAnchor)
+  assert.ok(tile.labelAnchor.activeInHierarchy)
+  assert.deepEqual(hit, worldBounds(tile.nameplate))
+  assert.ok(x < hit.left || x > hit.right || y < hit.bottom || y > hit.top,
+    tile.nameLabel.string + ' 铭牌截获取整楼脚 ' + JSON.stringify({ x, y, hit }))
+}
+
+for (const height of [540, 600]) {
+  test('#2846 学院楼脚取整后与同楼铭牌分开 ' + height, () => {
+    const city = southCamera(height)
+    const academy = city.gridTiles.find(tile => tile.nameLabel.string === '学院')!
+    assertRoundedFootClear(academy, height)
+    academy.labelAnchor.emit('touch-start')
+    assert.equal(city.selectedId, 'fixture_academy')
+  })
 }
 
 function checkCameraCaption(city: PainterCity & TerrainCity, name: string): void {

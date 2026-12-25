@@ -2797,7 +2797,7 @@ export class CityPanelView extends Component {
     if (kind === 'build') {
       caption.lineHeight = caption.fontSize + 6
       caption.enableWrapText = false
-      caption.node.getComponent(UITransform)!.setContentSize(new Size(width - 16, height - 8))
+      capWidth(caption, width - 16)
     }
     button.active = false
     this.actionButtons.set(button, kind)
@@ -3612,8 +3612,10 @@ export class CityPanelView extends Component {
     for (let y = -96; y <= 96; y += 8) {
       for (let x = -96; x <= 96; x += 8) offsets.push({ x, y })
     }
-    // 牌顶距楼脚约 4.17，窄支路允许在这一段净空内微调。
-    for (let x = -30; x <= 30; x += 2) offsets.push({ x, y: 4 })
+    // 牌顶距楼脚约 4.17 个舞台单位。最小倍率下也须留出屏幕坐标取整的半像素。
+    const footGap = -(NAMEPLATE_Y + NAMEPLATE_HEIGHT / 2) * NAMEPLATE_BASE_SCALE
+    const footLift = Math.floor(footGap - 0.5 / CITY_ZOOM_MIN)
+    for (let x = -30; x <= 30; x += 2) offsets.push({ x, y: footLift })
     offsets.sort((a, b) => a.x * a.x + a.y * a.y - b.x * b.x - b.y * b.y
       || Math.abs(a.x) - Math.abs(b.x) || b.y - a.y || a.x - b.x)
     const isMain = (tile: GridTileRefs): boolean => Math.abs(tile.plate.x - mainX) < 1e-7
@@ -3702,7 +3704,7 @@ export class CityPanelView extends Component {
         const clipped = area + 1e-7 < originalViewportArea || (!expanded && box.bottom < navTop)
         const obstructsRoad = this.referenceStage && coversReferenceRoad(x, plaqueY, plaqueWidth, plaqueHeight, sceneScale)
         const centered = Math.abs(offset.x) < width * NAMEPLATE_BASE_SCALE / 3
-        const byFoot = offset.y >= footLimit && offset.y <= 4
+        const byFoot = offset.y >= footLimit && offset.y <= footLift
         const byRoof = offset.y >= roofOffset - 1e-7 && offset.y <= roofOffset + 16
         // 伐木场优先紧贴屋顶，跨过山路才能上移时，先在楼脚找净空。
         const closeRoof = centered && tile.icon.active && byRoof

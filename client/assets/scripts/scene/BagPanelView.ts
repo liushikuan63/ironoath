@@ -25,7 +25,7 @@ import { itemArtKeyForConfig } from '../game/art/ArtFamilies'
 import { resourceName } from '../game/ui/ResourceNames'
 import { ChoiceOverlay } from './ChoiceOverlay'
 import { NodePool } from './NodePool'
-import { applySystemUiFont, capWidth } from './UiFont'
+import { applySystemUiFont, capWidth, oneLineFloorHeight } from './UiFont'
 
 const { ccclass } = _decorator
 
@@ -311,19 +311,18 @@ export class BagPanelView extends Component {
     const top = height / 2 - PADDING
     this.headerLabel = this.addLabel(this.node, 'Header', 0, top - 20, COLOR_COPPER_GOLD, 22)
     // 说明行的载体：C 档浮动提示条（比主面板暖一档的铁面 + 细铜边），替掉原先"字直接浮在面板上"。
-    // 挂在说明行之前 ⇒ 文字在条子之上；26 高对 border 4 顶底 = 0.15 ≤ §二 的 0.6，不吃内容。
+    // 先画底板，文字和底板共用单行盒高，带页码时只按宽度缩字。
+    const hintHeight = oneLineFloorHeight()
     const hint = new Node('WarningPlate')
     hint.layer = this.node.layer
     this.node.addChild(hint)
-    hint.addComponent(UITransform).setContentSize(new Size(420, 26))
+    hint.addComponent(UITransform).setContentSize(new Size(420, hintHeight))
     hint.setPosition(new Vec3(0, top - 48, 0))
-    applySlicedSprite(hint, 'ui.plate.tooltip', 420, 26)
+    applySlicedSprite(hint, 'ui.plate.tooltip', 420, hintHeight)
     this.warningLabel = this.addLabel(this.node, 'Warning', 0, top - 48, COLOR_WARNING, 15)
-    // 满仓说明和带页码的回执共用底板。显式行高让固定26高的单行槽位按真实文字限宽。
-    this.warningLabel.node.getComponent(UITransform)?.setContentSize(new Size(408, 26))
+    capWidth(this.warningLabel, 408)
     this.warningLabel.lineHeight = 21
     this.warningLabel.enableWrapText = false
-    this.warningLabel.overflow = Label.Overflow.SHRINK
     // 两颗翻页键与那句页码同一行、摆在行区下方那一格，y 由 render() 跟着最后一行走
     this.prevPageButton = this.buildPagerButton('PrevPageButton', -PANEL_WIDTH / 2 + 46)
     this.nextPageButton = this.buildPagerButton('NextPageButton', PANEL_WIDTH / 2 - 46)

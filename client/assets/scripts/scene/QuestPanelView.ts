@@ -29,7 +29,7 @@ import type { ActivityListView, ActivityRow } from '../game/activity/ActivityPan
 import { NodePool } from './NodePool'
 import { applyAnyIconSprite, applySlicedSprite, ensureFamily } from './ArtCatalog'
 import { activityIconKey, heroPortraitKey, PANEL_IRON_INSET } from '../game/art/ArtFamilies'
-import { applySystemUiFont } from './UiFont'
+import { applySystemUiFont, capWidth } from './UiFont'
 import { applyDialogButton, applyPanelSurface, createDialogScroll, dialogContentRect, paintCompactDialogFrame } from './DialogStyle'
 import { dialogLayout } from '../game/ui/DialogLayout'
 import { TEXT_PRIMARY, TEXT_SECONDARY, TEXT_ACCENT, TEXT_SELECTED } from '../game/ui/UiTokens'
@@ -436,10 +436,10 @@ export class QuestPanelView extends Component {
     graphics.roundRect(-PANEL_WIDTH / 2, -ROW_HEIGHT / 2, PANEL_WIDTH, ROW_HEIGHT, 6)
     graphics.fill()
 
-    const title = this.addLabel(node, 'Title', -PANEL_WIDTH / 2 + PADDING + ROW_ICON_COLUMN, 12, COLOR_TEXT, 19)
-    title.node.getComponent(UITransform)?.setContentSize(PANEL_WIDTH - 280, 22)
+    // 与活动行对齐，为 27 高的标题盒和下方两行详情留出间距。
+    const title = this.addLabel(node, 'Title', -PANEL_WIDTH / 2 + PADDING + ROW_ICON_COLUMN, 15, COLOR_TEXT, 19)
+    capWidth(title, PANEL_WIDTH - 280)
     title.lineHeight = 22
-    title.overflow = Label.Overflow.SHRINK
     title.enableWrapText = false
     title.horizontalAlign = Label.HorizontalAlign.LEFT
     title.node.getComponent(UITransform)?.setAnchorPoint(0, 0.5)
@@ -452,9 +452,8 @@ export class QuestPanelView extends Component {
     detail.horizontalAlign = Label.HorizontalAlign.LEFT
     detail.node.getComponent(UITransform)?.setAnchorPoint(0, 0.5)
     const status = this.addLabel(node, 'Status', PANEL_WIDTH / 2 - 160, 0, COLOR_TEXT, 15)
-    status.node.getComponent(UITransform)?.setContentSize(96, 24)
+    capWidth(status, 96)
     status.lineHeight = 20
-    status.overflow = Label.Overflow.SHRINK
     status.enableWrapText = false
     status.horizontalAlign = Label.HorizontalAlign.RIGHT
 
@@ -760,11 +759,9 @@ export class QuestPanelView extends Component {
     graphics.roundRect(-PANEL_WIDTH / 2, -ROW_HEIGHT / 2, PANEL_WIDTH, ROW_HEIGHT, 6)
     graphics.fill()
 
-    const title = this.addLabel(node, 'Title', -PANEL_WIDTH / 2 + PADDING + ROW_ICON_COLUMN, 12, COLOR_TEXT, 19)
-    title.node.setPosition(new Vec3(-PANEL_WIDTH / 2 + PADDING + ROW_ICON_COLUMN, 15, 0))
-    title.node.getComponent(UITransform)!.setContentSize(PANEL_WIDTH - 280, 22)
+    const title = this.addLabel(node, 'Title', -PANEL_WIDTH / 2 + PADDING + ROW_ICON_COLUMN, 15, COLOR_TEXT, 19)
+    capWidth(title, PANEL_WIDTH - 280)
     title.lineHeight = 22
-    title.overflow = Label.Overflow.SHRINK
     title.enableWrapText = false
     title.horizontalAlign = Label.HorizontalAlign.LEFT
     // 锚点必须挪到左中：addLabel 给的默认锚点是中心，文本框会以 x 为中轴向两边长，
@@ -779,10 +776,8 @@ export class QuestPanelView extends Component {
     detail.horizontalAlign = Label.HorizontalAlign.LEFT
     detail.node.getComponent(UITransform)?.setAnchorPoint(0, 0.5)
     const status = this.addLabel(node, 'Status', PANEL_WIDTH / 2 - 160, 0, COLOR_TEXT, 15)
-    status.node.getComponent(UITransform)?.setContentSize(96, 24)
-    status.node.getComponent(UITransform)!.setContentSize(96, 24)
+    capWidth(status, 96)
     status.lineHeight = 20
-    status.overflow = Label.Overflow.SHRINK
     status.enableWrapText = false
     status.horizontalAlign = Label.HorizontalAlign.RIGHT
 
