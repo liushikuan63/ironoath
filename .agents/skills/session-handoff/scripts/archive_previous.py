@@ -10,7 +10,7 @@ import subprocess
 import sys
 from uuid import UUID
 
-from window_status import window_status
+from window_status import in_workspace, window_status
 
 
 def thread(db, thread_id):
@@ -44,7 +44,7 @@ def finish(db, home, workspace, receipt_path, apply):
     if current["archived"] or previous["model_provider"] != current["model_provider"]:
         raise ValueError("successor unavailable or provider changed")
     for row in (previous, current):
-        if not Path(row["cwd"]).resolve().is_relative_to(workspace):
+        if not in_workspace(row["cwd"], workspace):
             raise ValueError("different project")
     linked = db.execute("SELECT instr(first_user_message, ?) FROM threads WHERE id = ?", (old, new))
     if not linked.fetchone()[0]:

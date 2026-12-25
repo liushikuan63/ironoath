@@ -137,6 +137,16 @@ def child_rounds(codex_dir, thread_id):
     return len(responses) + legacy_rounds, incomplete
 
 
+def in_workspace(cwd, workspace):
+    directory = Path(cwd).resolve()
+    if directory.is_relative_to(workspace):
+        return True
+    # Desktop can store an extended Windows path in SQLite and a drive path in the rollout.
+    return os.name == "nt" and any(
+        parent.exists() and workspace.samefile(parent) for parent in (directory, *directory.parents)
+    )
+
+
 def window_status(path, thread_id, workspace, codex_dir=None):
     rounds = tools = items = compactions = 0
     thread_rounds = thread_tools = 0
@@ -146,7 +156,7 @@ def window_status(path, thread_id, workspace, codex_dir=None):
     meta = first["payload"]
     if first["type"] != "session_meta" or meta["id"] != thread_id:
         raise ValueError("thread mismatch")
-    if not Path(meta["cwd"]).resolve().is_relative_to(workspace):
+    if not in_workspace(meta["cwd"], workspace):
         raise ValueError("workspace mismatch")
     model = effort = turn_id = last_user_id = None
     turn_finished = False

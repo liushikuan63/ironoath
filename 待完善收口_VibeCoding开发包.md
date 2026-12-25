@@ -1852,6 +1852,7 @@ B13 验收 8「国家集结 50 人门槛」进不去。
 | 开源发布 2026-10-09 | 本批 MIT 开源提交 | MIT 标准文本、许可证链接及第三方范围核对 | README.md、LICENSE 与 art-src 许可文件 | 本轮仅许可和文档变更，未跑构建或运行时探针 |
 | 工作区 2026-12-25 · 原会话自动接续 | 本笔 AGENTS.md §九、session-handoff 技能、Codex 项目配置及 Magpie 项目插件 | 180000 tokens 或 78 次请求或 80 个输出项触发保护。本机同一轮压缩后取回两次工具结果。桌面引擎与 Magpie 隔离回环 160、124 次工具分别跨 2、3 次压缩，计数 15 项与插件 32 项通过 | 本机 ironoath-autoresume-01a2ad05 下 live-continuation.json 与 runtime-check.json，iron-thread-01a2ad05-native-test 下 long-v2 两份报告 | Pirten 由回环模拟。上游实际会话计数重置未验证，硬拒绝后仅转换错误码仍中断 |
 | 工作区 2026-12-26 · 自动换聊与归档 | 本笔修订 AGENTS.md §九和 session-handoff，移除上笔项目压缩配置和附加插件。主线程 78 轮或 Pirten 与含它的自动组主子合计约 60 次交接，接手核验后归档 | 旧聊天首拒前 87 条原生用量记录，主 33 子 54，合计 60 比首拒早 131 秒。计数及并发 50 项、归档保护模拟 23 项和桌面回执验证器 10 项通过。技能根目录、子目录和外部对照通过。本机已撤项目插件，Bili 实查 13 个活跃块及折叠后续执行 | 本机 ironoath-autoresume-01a2ad05 下 counter-9s8ijya5、window-concurrent-vrfd73pv、tree-gi8_2kgs、tree-jq2buis1、archive-guard-5j3746f9、workspace-ttamncks，桌面接手见本任务队列 | Pirten 不支持原生摘要，压缩无法保证消除 100 次拒绝，主子计数为估计值。此提交时实机新聊天首轮与旧 ID 归档待读回 |
+| 工作区 2026-12-26 · 桌面接手与 Windows 路径 | 原生 ironoath 首轮沿用飓星 Astra Ultra；归档前 in_workspace 兼容扩展盘符和普通路径，对照工作区目录身份 | 同一目录两种前缀原判 different project，Windows 根目录首红由 blocked 转 ready，子目录和异项目对照、归档保护合计 25 项及计数 50 项通过。新聊天读取交接、Git、窗口与压缩计数均 exit 0，界面及原生验证器已核实。独立 CLI 临时归档两种格式通过 | 本机 ironoath-autoresume-01a2ad05 下 archive-guard-tw77k3g6 和 desktop-handoff.json，真实交接 ID 见本任务队列 | 当前旧轮结束后由新聊天核对归档；独立 CLI 重复归档退出 1，须先读状态。桌面最小化时依赖可用后台入口 |
 
 ### 2026-10-04 · #753 收尾 + 新机器上从零补环境（本轮）
 
