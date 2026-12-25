@@ -1,4 +1,4 @@
 interface:
   display_name: "铁誓会话自动接续"
-  short_description: "长任务接近轮次或上下文阈值时保存进度，压缩后在原会话接着执行"
-  default_prompt: "用 $session-handoff 核对当前任务的进度和写入归属，在本会话继续执行下一步并验证结果。"
+  short_description: "长任务自动保存进度，到换聊点开启新会话，核验接手后归档原会话"
+  default_prompt: "用 $session-handoff 核对当前任务的进度和写入归属，自动执行下一步，到换聊点新建聊天并在接手成功后归档原聊天。"
