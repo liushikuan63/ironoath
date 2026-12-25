@@ -2072,10 +2072,12 @@ for (const [side, farmX, barracksX, barracksY] of [['西', 1, 2, 5], ['东', 3, 
         assert.equal(city.selectedId, 'fixture_' + type)
         assert.equal(city.buildMode, false)
       }
-      if (height === 360) {
+      if (height === 360 || height === 390) {
+        const overview = city.zoom
         city.card.getChildByName('ZoomInButton')!.emit('touch-start')
+        assert.ok(city.zoom > overview)
         city.card.getChildByName('ZoomOutButton')!.emit('touch-start')
-        assert.equal(city.zoom, 0.6)
+        assert.ok(Math.abs(city.zoom - overview) < 1e-6)
       }
       for (const tile of [farm, barracks, farm]) {
         assert.ok(tile.labelAnchor.activeInHierarchy, tile.nameLabel.string + ' 换选前铭牌被隐藏')

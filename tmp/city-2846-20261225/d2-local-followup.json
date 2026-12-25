@@ -1,0 +1,398 @@
+{
+  "task": "#2846",
+  "status": "FAIL_PARTIAL",
+  "branch": "codex/actionable-main-20261205",
+  "parent": "caf0ce8c16192f1ce19d8ba5243868ecb43df0b2",
+  "writer": "01a2af35-9355-7781-aceb-43c88510d603",
+  "turn": "01a2af60-9924-7f00-a035-510798860d1c",
+  "model": "auto/gpt-6.3-astra",
+  "effort": "ultra",
+  "checkedUtc": "2026-12-25T23:04:24+00:00",
+  "scope": "仅 release checkout 本机 QA。原 d2 固定回执保留，四个失败或中断项使用修复候选。分母为历史 102 项，未全量重放。",
+  "baseline": {
+    "head": "d2a04e175650e1acbc23db80aa4fcea20525a999",
+    "receipt": "tmp/city-2846-20261225/d2-acceptance.json",
+    "receiptSha256": "7131d030d1ec15bfcfb83e06f4c729458410ae0db3f18094a848f384507ea6e1",
+    "ledger": "client/temp/qa-2846-01a2adf1/ledger.json",
+    "ledgerSha256": "b6b1c5af8629262163b75e9c9c7517c8fb2db2dc84ab247eef13d0c9794835fe",
+    "raw": {
+      "0": 96,
+      "1": 4,
+      "interrupted": 2
+    },
+    "web": "5a412d42dbf90d523be79182a79a944a2c69538b28b25d1d84cdc24954942c89",
+    "filesRehashed": 309,
+    "receiptAndVisualHashes": [
+      30,
+      30
+    ],
+    "records": 102,
+    "excluded": [
+      "verify-label-fit-runtime.mjs",
+      "verify-devtools-runtime.mjs",
+      "verify-autotrain-batches-runtime.mjs",
+      "verify-loss-refill-runtime.mjs",
+      "verify-player-auto-refill-runtime.mjs",
+      "verify-player-auto-refill-ordinary-runtime.mjs",
+      "verify-repeat-march-runtime.mjs"
+    ]
+  },
+  "candidate": {
+    "web": "d05d10e772856dab7f5522e41fd482ecaa2db8d640135bc6750c8113ccb0fe3e",
+    "served": "112ee48d27f8f773d39602635a46d9ea96d0e10d597baacc409b73173d81236e",
+    "files": 340,
+    "sourceFiles": 636,
+    "buildInputs": "23bd4791855e508e1a9f8ea672b2d4705ad53df2cc883bcbbed54db317ef6cdf",
+    "drift": [],
+    "sources": {
+      "client/assets/scripts/scene/CityPanelView.ts": "96b7b328bb1ebb1ab165c3740e813bc670346abfbfc8eeaaa264c6ca5b1d07b7",
+      "client/assets/scripts/scene/SettingsPanelView.ts": "54ff1ba85953cd445358453ae945ed242d748720f319d78f01dbdcb8160285ac",
+      "client/tests/CityPanelViewBuildEntry.test.ts": "b71718acac9cdb66561a85815cfe8a6e71c438c987500690808325b063f89849",
+      "tools/verify-chat-paging.mjs": "68c5058733f5e3e63b1a153b8b410271eae63b5b8b0196676f274d453cf33fc7",
+      "tools/verify-chat-runtime.mjs": "cef3d5f859fbe80ff8d6f15d422934e360885b75d9ed656e74e876566072ce88"
+    },
+    "jar": "bea8ea293158f04d25a5a53bcb90a178d5498f2e6f80b097f6a2db4deb6cf359",
+    "configs": 48,
+    "creator": "3.8.7",
+    "creatorExit": 36,
+    "buildExit": 0,
+    "missing": 0,
+    "headlessTsc": 0,
+    "node": "20.13.0",
+    "red": "西侧 390 按钮放大再缩小，兵营 换选后铭牌被隐藏",
+    "redExit": 1,
+    "greenExit": 0,
+    "focusedPass": 4,
+    "filtered": 256
+  },
+  "browser": {
+    "fixture": "本机 Chromium，Cocos Web release，拦截 HTTP 和 WS，真实鼠标按下抬起。",
+    "firstHarnessError": "focus-01 ENOENT browser.mjs，脚本散列清单沿用旧名，启动时终止，未执行用例。",
+    "exit": 1,
+    "results": {
+      "candidate-west-390-back": {
+        "report": "fecf6a5c42db7829226bbc712708dcc1fa6e3e21917cbbdda5a5b1e1df4602c6",
+        "taps": [
+          {
+            "type": "farm",
+            "x": 312,
+            "y": 188,
+            "expected": "LabelAnchor-25",
+            "target": "LabelAnchor-25",
+            "hit": true,
+            "selected": true,
+            "visible": true,
+            "ok": true
+          },
+          {
+            "type": "barracks",
+            "x": 298,
+            "y": 226,
+            "expected": "LabelAnchor-32",
+            "target": "LabelAnchor-32",
+            "hit": true,
+            "selected": true,
+            "visible": true,
+            "ok": true
+          }
+        ],
+        "navGapCssPx": null,
+        "warnings": 14,
+        "errors": 0,
+        "cityWrites": 0,
+        "frames": 5
+      },
+      "960x360": {
+        "report": "08f43a6e3e10d076d8f52cd0891b6948700024eac4082b3d399a6f8720888204",
+        "taps": [
+          {
+            "name": "row-privacy",
+            "x": 295,
+            "y": 252,
+            "ok": true,
+            "up": "privacy hint"
+          },
+          {
+            "name": "row-credits",
+            "x": 665,
+            "y": 252,
+            "ok": true,
+            "up": "credits overlay"
+          }
+        ],
+        "navGapCssPx": 22,
+        "warnings": 0,
+        "errors": 0,
+        "cityWrites": 0,
+        "frames": 3
+      },
+      "900x360": {
+        "report": "e6680d1c352886c7a69e07e2fb6c0962584b5bb08862f7d7a1ef82f890088583",
+        "taps": [
+          {
+            "name": "row-privacy",
+            "x": 276.5625,
+            "y": 247.5,
+            "ok": true,
+            "up": "privacy hint"
+          },
+          {
+            "name": "row-credits",
+            "x": 623.4375,
+            "y": 247.5,
+            "ok": true,
+            "up": "credits overlay"
+          }
+        ],
+        "navGapCssPx": 31.875,
+        "warnings": 0,
+        "errors": 0,
+        "cityWrites": 0,
+        "frames": 3
+      },
+      "960x540": {
+        "report": "a498f1f2fd496f2c45c7e1bf1f8946935e42066fcaca596a61a57f1b0493fc7c",
+        "taps": [
+          {
+            "name": "row-privacy",
+            "x": 480,
+            "y": 358,
+            "ok": true,
+            "up": "privacy hint"
+          },
+          {
+            "name": "row-credits",
+            "x": 480,
+            "y": 413.99999999999994,
+            "ok": true,
+            "up": "credits overlay"
+          }
+        ],
+        "navGapCssPx": 46,
+        "warnings": 0,
+        "errors": 0,
+        "cityWrites": 0,
+        "frames": 3
+      },
+      "candidate-east-479-base": {
+        "report": "30a9a83787503fb39492d77784c8b2f5330536bb3d7d7eb5ee60ffd8969798bc",
+        "taps": [
+          {
+            "type": "farm",
+            "x": 779,
+            "y": 271,
+            "expected": "Grid-27",
+            "target": "Grid-27",
+            "hit": true,
+            "selected": true,
+            "visible": true,
+            "ok": true
+          },
+          {
+            "type": "barracks",
+            "x": 806,
+            "y": 302,
+            "expected": "Grid-28",
+            "target": "LabelAnchor-28",
+            "hit": false,
+            "selected": true,
+            "visible": true,
+            "ok": false
+          }
+        ],
+        "navGapCssPx": null,
+        "warnings": 10,
+        "errors": 0,
+        "cityWrites": 0,
+        "frames": 3
+      }
+    },
+    "review": "回缩、选农田与换选兵营实图及详情文字已核。设置三档各两次实点，隐私显示浏览器提示，署名显示许可弹层。960×360 连点时可同时看见隐私提示与署名弹层。城景有未提供数据的夹具警告和 WebGL 读回性能警告，未见页面或控制台错误。",
+    "firstRed": "旧西侧 (298,262) 被 SelectionBarBackground 遮挡。旧设置 (295,316)、(665,316) 按下即切到武将、地图。新坐标按实时控件中心测量。"
+  },
+  "runtime": {
+    "selected": 102,
+    "terminal": 102,
+    "carriedFromD2": 98,
+    "candidateCount": 4,
+    "candidateExit": 0,
+    "candidateStatuses": {
+      "PASS": 4
+    },
+    "retests": {
+      "chat-paging": {
+        "original": 1,
+        "exit": 0,
+        "profile": "normal",
+        "status": "PASS",
+        "path": "client/temp/qa-2846-01a2af35/gaps-01/01-chat-paging",
+        "result": "894900fa8e41ff48299d23694ab9908d1ff0ccd8bb3328aedeb1fb7799ff4256",
+        "log": "0dbcb45e63ddd0edb10c8b30d85325a7884b6dd43c96220c0b66801bf23eee92",
+        "previewSamples": 166,
+        "artifacts": 4,
+        "errors": [],
+        "passLines": 41,
+        "failureLines": [],
+        "passedChecks": 41
+      },
+      "chat-runtime": {
+        "original": 1,
+        "exit": 0,
+        "profile": "normal",
+        "status": "PASS",
+        "path": "client/temp/qa-2846-01a2af35/gaps-01/02-chat-runtime",
+        "result": "1899ce4a577857585a625b1fe20450ada3bddc39197cae41bb4c64ca353b91c8",
+        "log": "b3aaf0e8c70b3045070532f9e60d391cef7e97e001b774e0f5722f3cd7b8b575",
+        "previewSamples": 101,
+        "artifacts": 1,
+        "errors": [],
+        "passLines": 29,
+        "failureLines": [],
+        "passedChecks": 29,
+        "screenshot": "2d29851bf57097ecd2e946e7d8d037e4b12566acccc521f1a5cddbc4a6430333"
+      },
+      "nation-rally-runtime": {
+        "original": null,
+        "exit": 0,
+        "profile": "boost",
+        "status": "PASS",
+        "path": "client/temp/qa-2846-01a2af35/gaps-01/03-nation-rally-runtime",
+        "result": "85643c51ee45d541742a2740027a54fa54aeff0680c886d529e25e83c50cab34",
+        "log": "296e4b0611d8291499e955485ae27314c7498dc5b9223c252eafd51f01ef05a6",
+        "previewSamples": 108,
+        "artifacts": 4,
+        "errors": [],
+        "passLines": 40,
+        "failureLines": [],
+        "passedChecks": 40
+      },
+      "guide-player-runtime": {
+        "original": null,
+        "exit": 0,
+        "profile": "normal",
+        "status": "PASS",
+        "path": "client/temp/qa-2846-01a2af35/gaps-01/04-guide-player-runtime",
+        "result": "839a559afb526d8bfdd2e8721d71a0447a9ef48c0dbdd0bd74d1021c21fd6f4c",
+        "log": "295d526bd0c3da1c97562459d06195aab6677c0974bade2bd69ff454a05f3581",
+        "previewSamples": 640,
+        "artifacts": 72,
+        "errors": [],
+        "passLines": 315,
+        "failureLines": [],
+        "passedChecks": 315
+      }
+    },
+    "outerExit": {
+      "0": 100,
+      "1": 2
+    },
+    "outerNonzero": [
+      "manual-heroes-runtime",
+      "war-real-battle"
+    ],
+    "offlineOnly": {
+      "war-real-battle": {
+        "probeExit": 0,
+        "verification": "PASS_OFFLINE_RECHECK",
+        "originalExit": 1,
+        "cause": "48 条通过，两笔击杀 46 加 32 共 78，外层固定 93 和榜分 13104，实测榜分 13030。"
+      },
+      "manual-heroes-runtime": {
+        "probeExit": 0,
+        "verification": "PASS_OFFLINE_RECHECK",
+        "originalExit": 1,
+        "cause": "实际 362 条，外层固定 364，轮询少 2 次。"
+      }
+    },
+    "ports": [
+      21960,
+      21961,
+      21962,
+      21963,
+      21964,
+      21965
+    ],
+    "portsFree": true,
+    "inputsRechecked": true,
+    "speeds": {
+      "boost": 0.999,
+      "normal": 1.001
+    },
+    "historicalGaps": {
+      "city-zoom-runtime": [
+        "log-skip"
+      ],
+      "equip-runtime": [
+        "log-skip"
+      ],
+      "gacha-history": [
+        "log-skip",
+        "draw-omitted"
+      ],
+      "mail-read-runtime": [
+        "log-skip"
+      ],
+      "nation-live": [
+        "no-ui"
+      ],
+      "nation-policy-ui": [
+        "log-skip",
+        "vote-omitted"
+      ]
+    },
+    "scope": "聊天分页前场本机后端，游标场路由夹具。聊天以假战报验证跳转。普通服与国家集结 dev 服均为独占回环内存服，时钟 1×，集结授官前后、发起、列表、拒绝与取消 40 条通过。退出码含夹具及覆盖不全项。",
+    "review": "已查看集结列表中目标 (400,400)、已加入 1/2、取消按钮。引导主城 2 级提示继续操作，3 级短屏可见第 3 步及跳过入口。",
+    "assertionsPassed": 425
+  },
+  "limits": [
+    "东侧 479 的 (806,302) 仍命中同楼 LabelAnchor-28，期望 Grid-28，实际已选兵营。南学院同楼节点差异沿用旧回执。",
+    "国战 48 与武将 362 仅离线复核通过，原外层各退 1。原始 d2 统计和分母外 label-fit 首红单列。",
+    "旧版静态、JUnit、微信包、性能等按原回执保留。候选未重放已通过批次，微信原生及真机未验。"
+  ],
+  "evidenceRoot": "client/temp/qa-2846-01a2af35",
+  "evidence": {
+    "owner.json": "eaa3200ee40d3c3dbdbe8cdb1eccad617b87465fdaec02e8bcf8c7342efe8b36",
+    "candidate/build.json": "7363be16900b2b4b24e09fa4c681ddbc819f027467afa45c28c088d8f2fb0949",
+    "candidate/sources.json": "23bd4791855e508e1a9f8ea672b2d4705ad53df2cc883bcbbed54db317ef6cdf",
+    "candidate/served.json": "112ee48d27f8f773d39602635a46d9ea96d0e10d597baacc409b73173d81236e",
+    "typecheck.json": "4944ef8eab5476909d948e872c73e334ab3bbb67d2dcf9b589527dee34d25866",
+    "red/test.json": "d516bdd7608d9136c698982993e9d22adea0ab9f76dff5d33f7d3f1a7293fb8a",
+    "green/test.json": "9dfa882f03dcd7dafb06097a579336bc7b60511dab5540c3c3b921271bfc77ee",
+    "focus-01.json": "2942ff73f795b0eec57d5a4f8516216bebadd6db2c61f9e59a301ee0c9ce7faa",
+    "focus-02.json": "15144397802a64afd19beb143942f9ca628b91f9a4bb27438d564a0a11f8f3d2",
+    "focus-02/session.json": "babd9505ba03c7db192c2e1f2d944a8f94f29e29c8f2a1e592939cd7f0e64074",
+    "gaps-01/receipt.json": "5189a0d11795912d4be73a18fa01a1366a2d4f1276fe248a00eb6ab79fd021ac",
+    "gaps-01/plan.json": "f4ec67e4c30b1c21bce1e7f2d19afad888615d0de7ff76eb1b83f1d05b77e23f",
+    "gaps-01/inputs.json": "c349acbdf0708a6a493e429c184d4e79040692d42ab6382fc3e20e82d1491c24",
+    "reuse-audit.json": "441adc6816d8a8274cd4aaa4975cf8cda591fff0c664f0b2af2426f82ac57a7b",
+    "combined-ledger.json": "da648711e83f10569e2d6d5ff0250f9bfca88c8016e5898107ee0ab410e64801",
+    "compaction.json": "e2e9ca430647c0259b994c88b2d93fc498c306cd9a54a4f349e3ac012d3617cf",
+    "window.json": "5dca99dfa32cce4c665c38d3be49d5bcb4a6ea0c68fce3758909b702f69f7f22",
+    "gaps.py": "ba37114ec8afee19d43522ca4879cd3455d57ebc6b8802e7fce8630be2d69b20",
+    "focus.mjs": "b1e53576cb5aa7990449d57e1cdeaf20d8985ce5b7d27f2414d4005a31f41135",
+    "fixture.mjs": "8fbcb10718a72dfaddfe68e217598d848e24718f9722b2618234c51a420cb8f5",
+    "geometry.mjs": "9b3bdd8596b86ccf37d8d04ff94535b107dbc32a60773654982d64b4cf9d378e",
+    "aim.mjs": "377c89f8e561ca4a23bcd59dd877f87771d0b79efee2fa3d3065f6fc1f9466a4",
+    "green/test.log": "df3ad9cafb5f1750a176eaee5e4b175a997a46b1f7a05fed74d48f111b67f880",
+    "red/test.log": "8f1fb6e0dff0e0a1261d0913084567438534beb64f8b0f1f0bb1e5c4a4d8430a",
+    "check-paging.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "check-chat.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "check-table.log": "62095600cb8a9baaa1a8128746ec3030702f7e325dc68d2db5afe69d9d5dab10",
+    "check-append.log": "b70bdaeb278095186bfa97d127973a1f93906b43a8bf665c3144979a5df39966",
+    "check-diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "postChecks": {
+    "check-checklist-append-only.sh": {
+      "exit": 0,
+      "nonemptyLinesPreserved": 6091
+    },
+    "check-checklist-table.sh": {
+      "exit": 0,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "node --check (both chat probes)": 0,
+    "git diff --check": 0
+  }
+}

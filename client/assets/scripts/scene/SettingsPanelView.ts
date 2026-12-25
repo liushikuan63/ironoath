@@ -18,7 +18,7 @@ import type { NoticeView } from '../game/notice/NoticePanel'
 import type { PrivacyPlan } from '../game/privacy/PrivacyConsent'
 import type { AppVersionResp } from '../net/generated/OpsProtocol'
 import { applySystemUiFont, oneLineFloorHeight } from './UiFont'
-import { applyDialogButton, applyPanelSurface, createDialogScroll } from './DialogStyle'
+import { applyDialogButton, applyPanelSurface, createDialogScroll, dialogContentRect } from './DialogStyle'
 
 const { ccclass } = _decorator
 
@@ -35,7 +35,7 @@ const PADDING = 20
 @ccclass('SettingsPanelView')
 export class SettingsPanelView extends Component {
   private readonly rows: Node[] = []
-  private viewportKey = ''
+  private viewport: ReturnType<typeof dialogContentRect> | null = null
 
   /**
    * 当前显示的是设置还是公告。
@@ -96,36 +96,46 @@ export class SettingsPanelView extends Component {
 
   override update(): void {
     if (this.lastRender === null) return
-    const size = ccView.getVisibleSize()
-    if (`${size.width}:${size.height}` !== this.viewportKey) this.redraw()
+    const area = dialogContentRect(this.node)
+    const last = this.viewport
+    if (!last || area.x !== last.x || area.y !== last.y || area.width !== last.width || area.height !== last.height) {
+      this.redraw()
+    }
   }
 
   /** 按当前模式重画。 */
   private redraw(): void {
-    const visible = ccView.getVisibleSize()
-    this.viewportKey = `${visible.width}:${visible.height}`
-    this.node.setScale(new Vec3(1, 1, 1))
+    const area = dialogContentRect(this.node)
+    this.viewport = area
     this.clearRows()
     if (this.mode === 'notices') {
+      this.node.setPosition(new Vec3(0, 0, 0))
+      this.node.setScale(new Vec3(1, 1, 1))
       this.drawNotices()
       return
     }
     const last = this.lastRender
     const view = buildSettingsView(last?.resp ?? null, last?.clientVersion ?? '',
       last?.privacy, last?.audioMuted ?? false, this.noticeView)
-    const compact = visible.height < 520
-    const width = compact ? Math.min(760, visible.width - 48) : PANEL_WIDTH
-    const height = compact ? Math.min(PANEL_HEIGHT, visible.height - 120) : PANEL_HEIGHT
+    // 底栏在按下时先切页，整行触摸框都必须留在导航内容区内。
+    const compact = area.height < 460
+    const width = compact ? Math.min(760, area.width - 48) : PANEL_WIDTH
+    const height = compact ? Math.max(284, Math.min(PANEL_HEIGHT, area.height - 16)) : PANEL_HEIGHT
+    const scale = Math.min(1, Math.max(1, area.height - 16) / height)
+    this.node.setPosition(new Vec3(area.x + area.width / 2, area.y + area.height / 2, 0))
+    this.node.setScale(new Vec3(scale, scale, 1))
     this.drawBackground(width, height)
     this.drawTitle('设置', height / 2 - PADDING, width)
 
     const rowHeight = compact ? 68 : ROW_HEIGHT
+    // 首行中心距顶 104，末行下半高 30，面板底部留 10。
+    const rowStep = compact ? Math.min(rowHeight + 8, (height - 144) / 2) : rowHeight
     const rowWidth = compact ? (width - PADDING * 3) / 2 : width - PADDING * 2
     view.rows.forEach((row, index) => {
       const column = compact ? index % 2 : 0
       const line = compact ? Math.floor(index / 2) : index
       const x = compact ? (column === 0 ? -(rowWidth + PADDING) / 2 : (rowWidth + PADDING) / 2) : 0
-      const y = height / 2 - 104 - line * (compact ? rowHeight + 8 : rowHeight)
+      const y = height / 2 - 104 - line * rowStep
       const shownRow = row.key === 'notice' && this.noticePending
         ? { ...row, subtitle: '正在获取公告…' } : row
       this.drawActionRow(shownRow, x, y, rowWidth, rowHeight - 8)

@@ -1515,6 +1515,13 @@ export class CityPanelView extends Component {
   }
 
   private zoomTo(target: number): void {
+    const overview = this.defaultCameraZoom()
+    // 连续总览倍率经加减一步后有浮点尾差。空闲时缩回总览，下一次选楼仍需抬升前排铭牌。
+    if (this.referenceStage && !this.selectedId && !this.buildMode && this.zoom > overview
+        && Math.abs(target - overview) < 1e-6) {
+      this.viewAdjusted = false
+      target = overview
+    }
     this.zoom = Math.min(CITY_ZOOM_MAX, Math.max(CITY_ZOOM_MIN, target))
     // 缩小同时收回焦点，避免舞台已贴边而focus还在旧范围，吞掉下一次小拖。
     // 最小总览把地形余量用于上移舞台，让最外围基座落在固定资源板与底栏之间。
