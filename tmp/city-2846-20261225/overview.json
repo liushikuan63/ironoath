@@ -1,0 +1,83 @@
+{
+  "parent": "ed96d27d9d0d58ee1cbc41b35ae34b4cd966382c",
+  "writer": "01a2aa2d-689b-7ee2-a0e9-f647ef8e7779",
+  "checked": "2026-12-25T00:02:14Z 压缩 2、连续失败 0",
+  "external": "D:/tmp/iron-oath-run-20261225",
+  "sources": {
+    "client/assets/scripts/scene/CityPanelView.ts": "d22c3111b84829cd1977a9fad17daf1d065ec73f68280560f61d1ea4ff7347ef",
+    "client/tests/CityPanelViewBuildEntry.test.ts": "e37c5d311aac0a071fa35df4a070717b57d87f2ff4fbf85c983f17726c628add"
+  },
+  "baseline": {
+    "screenshots": 75,
+    "clicks": 61,
+    "visibleBases": 33,
+    "visiblePlates": 19,
+    "hiddenPlateNegative": 9
+  },
+  "regression": {
+    "heights": [
+      360,
+      361,
+      390,
+      443.6018957345971,
+      444,
+      462,
+      463,
+      480,
+      483,
+      484,
+      512,
+      539,
+      540,
+      600,
+      640,
+      641
+    ],
+    "red": 9,
+    "green": 32,
+    "controls": 25,
+    "fullCity": {
+      "total": 450,
+      "diff": 0,
+      "gateDiff": 0,
+      "manualDiff": 0,
+      "tallDiff": 0,
+      "selectedLoss": 0,
+      "newlyBlocked": 0,
+      "blockedBefore": 0,
+      "blockedAfter": 0,
+      "lost": 0,
+      "added": 0
+    }
+  },
+  "focus": {
+    "passed": 299,
+    "failed": 0,
+    "skipped": 0,
+    "tsc": 0,
+    "exit": 0,
+    "previous": "CRLF copy broke four multiline mutation anchors. Retested LF inputs."
+  },
+  "files": {
+    "adjacent-01a2aa2d/evidence.json": "1bd25b3a03c6dc58fcceb86e99c6e1adbc25e08c0250d5166120ae8914f3cd21",
+    "visible-01a2aa2d/evidence.json": "6da107e4bb57594e7ce6387107ac0e9a6f2dd71f0c696ce714dce6b73237c10c",
+    "adjacent-01a2aa2d/adjacent.patch": "365ed6974dd2e76611c99ec679903ec12636066e15ec2155a3530cbb03bd4059",
+    "city-2846-01/resume-01a2aa2d/candidate-02.json": "4337a168cf2260083a165e1aea128194b630a03377c7aad99288332ed0330372",
+    "city-2846-01/resume-01a2aa2d/focus-02.log": "1ae2f6c7a27852b1fba87fd2cac9af27165e0e3276dcece9bbaf77ed1241c35f",
+    "city-2846-01/resume-01a2aa2d/candidate-03.json": "f5f67ecd685d26d2c38dce8153fb17399231964db0f6355496cf10cba556e0c4",
+    "city-2846-01/adjacent-focus-03/focus.log": "49168c1818d057407d0a6c5bac5632d6737042c45f979978c3424b70e0c79f5d",
+    "city-2846-01/adjacent-focus-03/tsc.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "city-2846-01/resume-01a2aa2d/focus-03.log": "f5fbb89c3e76291fc88706ef231d908f8b1f2746f5464e934dd2df619c31ff0a",
+    "city-2846-01/resume-01a2aa2d/city-end.json": "ae6024957ecad858494929d268a6e6d5295784a453575c8c3e63bd0db6110da0",
+    "city-2846-gates/final-city-delta-01/final-city-01/run-20261224-230019-617910Z/layout.json": "f221238a08e3e209b066980acff9c987da5ecf5bb9a06771963dba184f94da33",
+    "corners-01a2aa2d/run-01/acceptance.json": "1ee900358f060e96443e203c71f351c756e703eddcd4d3bfa073e2b774909e4a",
+    "zoom-01a2aa2d/run-01/zoom-audit.json": "a2a93affed0e8995392b0c9f8e5eb5a4111c94dc9f5a096842d60d2a9c19cb73",
+    "final-runtime-01/city-2846-02/receipt.json": "a23034f96bc7b9f546256f5adb5be28c3f585406eeef70d65f22e2844e7a915f"
+  },
+  "pending": [
+    "candidate Web and legal 1x",
+    "CITY-ART-01..08",
+    "WeChat local release",
+    "integration"
+  ]
+}

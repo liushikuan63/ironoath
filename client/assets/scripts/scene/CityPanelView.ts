@@ -1564,8 +1564,8 @@ export class CityPanelView extends Component {
         const top = this.selectionBar.position.y + ACTION_HEIGHT / 2
         const caption = projectNameplateBounds(tile.plate.x, tile.plate.y, this.zoom, x, 0)
         let captionY = top + 12 - caption.bottom
-        // 总览中前排相邻楼脚和本楼共用一条视线，展开详情时一并留出换选空间。
-        if (!this.viewAdjusted && this.zoom === CITY_ZOOM_MIN && !tile.gate) {
+        // 总览镜头随屏高连续缩放，展开详情时给相邻前排楼牌一并留出换选空间。
+        if (!this.viewAdjusted && !tile.gate) {
           for (const other of this.gridTiles) {
             if (!other.nameplate.active || other.gate || other.plate.y >= tile.plate.y) continue
             if (tile.plate.y - other.plate.y > tile.plate.height + other.plate.height

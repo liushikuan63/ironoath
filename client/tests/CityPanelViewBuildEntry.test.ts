@@ -2043,8 +2043,11 @@ function fifteenBuildings(): CityListResp {
   })) }
 }
 
+// 覆盖最矮屏、手机折算高度、字号与资源栏换档两侧，以及原来 640 以上的放大跳变。
+const overviewHeights = [360, 361, 390, 443.6018957345971, 444, 462, 463, 480, 483, 484, 512, 539, 540, 600, 640, 641]
+
 for (const [side, farmX, barracksX, barracksY] of [['西', 1, 2, 5], ['东', 3, 4, 4]] as const) {
-  for (const height of [360, 540, 600]) {
+  for (const height of overviewHeights) {
     test('#2846 ' + side + '侧相邻农田和兵营在总览与详情间可以直接换选 ' + height, () => {
       const city = setupPainter(height, undefined, { left: 0, right: 0, top: 0, bottom: 0 }, true,
         { getVisibleSize: () => ({ width: 960, height }) }, true, true, true) as PainterCity & TerrainCity
@@ -2306,8 +2309,6 @@ test('A16 外围城郭沿北坡和东西林缘布置，墙柱竖直且不占地�
 const northCells = ['33','20','40','21','01','02','41','22','42','23','03','43','04','24','00']
 const mixedCells = ['33','30','50','05','44','45','25','11','31','32','12','13','43','24','10']
 const southCells = ['33','35','15','34','54','53','14','13','52','12','32','51','31','11','55']
-// 覆盖最矮屏、手机折算高度、字号与资源栏换档两侧，以及原来 640 以上的放大跳变。
-const overviewHeights = [360, 361, 390, 443.6018957345971, 444, 462, 463, 480, 483, 484, 512, 539, 540, 600, 640, 641]
 for (const height of overviewHeights) for (const { layout, cells, targets } of [
   { layout: '北侧', cells: northCells,
     targets: ['马厩', '铁矿场', '采石场', '学院', '校场'] },

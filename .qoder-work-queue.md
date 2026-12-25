@@ -1,3 +1,8 @@
+[CURRENT #2846 连续总览高度换选]
+唯一 writer 01a2aa2d-689b-7ee2-a0e9-f647ef8e7779，原生轮次 01a2aa2d-691d-74e2-8d11-335d29c5696b，pirten/gpt-6.3-astra / ultra，2026-12-25T00:02:14Z 压缩 2、连续失败 0。codex/actionable-main-20261205，父 ed96d27d9d0d58ee1cbc41b35ae34b4cd966382c，第 1 批已提交未推，限本地。备份 D:/tmp/iron-oath-run-20261225/city-2846-01/resume-01a2aa2d/pre-integrate。
+原批锁定 D:/tmp/ironoath-release-20261205 和 Web 3cfa5256，在 D:/tmp/io2846-01a2aa2d 同一 writer 隔离检出修复。旧版 9 景点中详情背景，LF 版三文件 299/299，证据 tmp/city-2846-20261225/overview.json。原城景余 13 项通过，CityStage 复测 15 景，保留首红。
+核原批终态、退出及端口释放后仅快进相同父提交。重新绑定 Web、1× 60 景、CITY-ART-01 至 08、经济、微信本地 release 与综合验收。保留学院原节点两红、聊天、性能、C208、413 和 #2749 未验项。
+
 [CURRENT #2846 城景复测与综合验收]
 唯一 writer 01a2aa2d-689b-7ee2-a0e9-f647ef8e7779，原生轮次 01a2aa2d-691d-74e2-8d11-335d29c5696b，pirten/gpt-6.3-astra / ultra，2026-12-24T22:33:58Z 压缩 0、连续失败 0。codex/actionable-main-20261205，基线 8b68a3dce67633fa1763feffdca7478098a103ea，D:/tmp/ironoath-release-20261205。
 前 writer 01a2a9ea-fc06-7e31-8d1b-c5646acd2f69 HTTP 400 终止，5 子任务完成，旧 Job 退出与端口释放已核，监督仅巡检。桌面接管记录、两表及队列备份见 D:/tmp/iron-oath-run-20261225/city-2846-01/resume-01a2aa2d/takeover.json。限本地，写本树城景回归和验收资料、两表、队列及交接，自有运行目录和回环内存后端，契约无变化。第 1 批已提交未推。
