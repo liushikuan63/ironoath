@@ -36,6 +36,8 @@ vibe_images/
 .classpath
 
 # 日志与本地配置
+/HANDOFF.md
+/HANDOFF.*.md
 *.log
 logs/
 server/game-web/src/main/resources/application-local.yml

@@ -1,0 +1,11 @@
+{
+  "name": "ironoath-session-handoff",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "magpie": {
+    "name": "ironoath-session-handoff",
+    "hooks": "./workspace.hooks.mjs",
+    "middleware": "./checkpoint.middleware.mjs"
+  }
+}

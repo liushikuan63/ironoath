@@ -1850,6 +1850,7 @@ B13 验收 8「国家集结 50 人门槛」进不去。
 | **V17-C 协议** | `d12ad21` + `bc14237` | `npm run gen` 退 0（Java 395 → 407 个文件、TS 同步）；`mvn test` 退 0；`check.sh` 退 0（双端契约一致性 OK，客户端 1006/1006） | 协议 def 22 → 32（国策 11 个）；`NationProtocol.ts` | 只声明不实现：`NationPolicyRoundView` 的每个字段都要有生产方（D/E/F 三格），在那之前它们全是零消费者 |
 | **V17 国策** | 本次提交（纯文档） | `check.sh` **退 0**；`mvn -f server/pom.xml test` 退 0 | `B13S4_国策规格草案.md`（8 节：现状核对 / 10 条已定口径 / 11 条裁决 / 4 条 buff 候选表 / 乘区纪律 / 落地清单 / 验收映射 / 台账口径） | 契约、领域、端点、客户端一行都没有，这是刻意的 |
 | 开源发布 2026-10-09 | 本批 MIT 开源提交 | MIT 标准文本、许可证链接及第三方范围核对 | README.md、LICENSE 与 art-src 许可文件 | 本轮仅许可和文档变更，未跑构建或运行时探针 |
+| 工作区 2026-12-25 · 原会话自动接续 | 本笔 AGENTS.md §九、session-handoff 技能、Codex 项目配置及 Magpie 项目插件 | 180000 tokens 或 78 次请求或 80 个输出项触发保护。本机同一轮压缩后取回两次工具结果。桌面引擎与 Magpie 隔离回环 160、124 次工具分别跨 2、3 次压缩，计数 15 项与插件 32 项通过 | 本机 ironoath-autoresume-01a2ad05 下 live-continuation.json 与 runtime-check.json，iron-thread-01a2ad05-native-test 下 long-v2 两份报告 | Pirten 由回环模拟。上游实际会话计数重置未验证，硬拒绝后仅转换错误码仍中断 |
 
 ### 2026-10-04 · #753 收尾 + 新机器上从零补环境（本轮）
 
