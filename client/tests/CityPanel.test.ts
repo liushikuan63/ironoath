@@ -31,6 +31,7 @@ function building(overrides: Partial<BuildingView> = {}): BuildingView {
     gridY: 2,
     status: 'IDLE',
     finishAt: null,
+    lastFinishedAt: null,
     remainingSeconds: null,
     progress: 10000,
     // 非升级中：与协议一致，两个推进字段都是 0（回退到 progress 快照）

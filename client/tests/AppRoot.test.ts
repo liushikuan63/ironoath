@@ -6077,6 +6077,34 @@ function offlineLogin(h: Harness, playerId: string, previousLoginAt: number | nu
   return h.root.start('dev-' + playerId, playerId)
 }
 
+test('B25 建筑跨到期重登显示一次，旧列表和下一次登录不重报', async t => {
+  // 与 harness 的请求时钟对齐，TimeSync 会叠加服务端偏移。
+  t.mock.method(Date, 'now', () => 1_000)
+  const h = harness()
+  const finish = SERVER_NOW - 1_800_000
+  const old = { id: 'wood', configId: 'lumber_camp', name: '伐木场', level: 1, gridX: 1, gridY: 1,
+    status: 'IDLE', finishAt: null, remainingSeconds: null, progress: 0, startedAt: 0, totalSeconds: 0, helpCount: 0 }
+  const settled = { ...old, lastFinishedAt: finish }
+  const login = async (building: typeof old, previousLoginAt = SERVER_NOW - 3_600_000) => {
+    h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as Record<string, unknown>,
+      offlineReport: { previousLoginAt, minIdleMinutes: 10, minItems: 1 } })
+    h.http.overrides.set('/city/list', { ...ROUTES['/city/list'] as Record<string, unknown>,
+      resources: {}, buildings: [building] })
+    h.http.overrides.set('/battle/reports', { reports: [], serverNow: SERVER_NOW })
+    h.http.overrides.set('/social/summary', { ...ROUTES['/social/summary'] as Record<string, unknown>, events: [] })
+    assert.equal(await h.root.start('device-b25', '君'), true)
+    assert.equal(h.timeSync.serverNow(), SERVER_NOW)
+  }
+  await login(old)
+  assert.equal(h.attached.includes('offlineReport'), false)
+  await login(settled)
+  assert.deepEqual(h.lastOfflineReport?.items.map(i => i.key), ['buildings'])
+  await login(settled)
+  await login(settled, finish)
+  assert.equal(h.attached.filter(key => key === 'offlineReport').length, 1)
+  assert.equal(h.events.filter(e => e.name === 'offline_report').length, 1)
+})
+
 test('B25 汇总按玩家隔离，同一玩家重看同一批仍只弹一次', async t => {
   t.mock.method(Date, 'now', () => 1_000)
   const h = harness()
@@ -6148,7 +6176,7 @@ test('「自上次登录以来」：过了门槛且真有明细 ⇒ 弹一屏，
     ...(ROUTES['/player/init'] as Record<string, unknown>),
     offlineReport: { previousLoginAt: now - hour, minIdleMinutes: 10, minItems: 1 },
   })
-  // 一处"到点待收割"的建筑 + 一封窗口内的战报 + 一条窗口内的社交动态
+  // 一处旧响应中已到点的建筑 + 一封窗口内的战报 + 一条窗口内的社交动态
   h.http.overrides.set('/city/list', {
     ...(ROUTES['/city/list'] as Record<string, unknown>),
     buildings: [{ id: 'b1', configId: 'lumber_camp', level: 8, gridX: 1, gridY: 1,
@@ -6174,7 +6202,7 @@ test('「自上次登录以来」：过了门槛且真有明细 ⇒ 弹一屏，
   assert.notEqual(h.lastOfflineReport, null, '过门槛且有明细 ⇒ 该弹')
   const items = h.lastOfflineReport?.items ?? []
   const keys = items.map(i => i.key)
-  assert.ok(keys.includes('buildings'), '到点待收割的建筑要列')
+  assert.ok(keys.includes('buildings'), '旧响应中已到点的建筑要列')
   assert.ok(keys.some(k => k.startsWith('battles:')), '窗口内的战报要列')
   assert.ok(keys.some(k => k.startsWith('social:')), '窗口内的社交动态要列')
   assert.ok(keys.includes('resources'), '资源那一行也要有（文案里带"约"）')

@@ -35,15 +35,35 @@ function sources(overrides: Partial<OfflineSources> = {}): OfflineSources {
   }
 }
 
+test('B25 建筑跨到期只计上次登录后至当前的完成，暂停的预计时间无效', () => {
+  const from = NOW_MS - 3 * HOUR
+  const idle = { id: 'b1', configId: 'lumber_camp', name: '伐木场', level: 2, gridX: 1, gridY: 1,
+    status: 'IDLE' as const, finishAt: null, lastFinishedAt: NOW_MS, remainingSeconds: null,
+    progress: 0, startedAt: 0, totalSeconds: 0, helpCount: 0 }
+  const pending = { ...idle, status: 'UPGRADING' as const, lastFinishedAt: null, finishAt: NOW_MS }
+  const batch = (...buildings: OfflineSources['buildings']) => buildOfflineItems(sources({ resources: {}, buildings }))
+  assert.deepEqual(batch({ ...idle, lastFinishedAt: from }, { ...idle, lastFinishedAt: NOW_MS + 1 },
+    { ...pending, finishAt: from }, { ...pending, finishAt: NOW_MS + 1 }, { ...pending, status: 'PAUSED' }), [])
+  assert.deepEqual(batch(idle)[0]?.sourceIds, ['b1:' + NOW_MS])
+  assert.equal(fingerprintOf(batch(pending)), fingerprintOf(batch(idle)))
+  assert.notEqual(fingerprintOf(batch(idle)), fingerprintOf(batch({ ...idle, lastFinishedAt: from + 1 })))
+  const restarted = { ...pending, lastFinishedAt: from + 1, finishAt: NOW_MS + 1 }
+  assert.deepEqual(batch(restarted)[0]?.sourceIds, ['b1:' + (from + 1)])
+  const paused = { ...restarted, status: 'PAUSED' as const, finishAt: NOW_MS - 1 }
+  assert.deepEqual(batch(paused)[0]?.sourceIds, ['b1:' + (from + 1)])
+  assert.deepEqual(batch({ ...idle, id: 'b2' }, paused)[0]?.sourceIds, ['b1:' + (from + 1), 'b2:' + NOW_MS])
+  assert.deepEqual(batch({ ...restarted, finishAt: NOW_MS })[0]?.sourceIds, ['b1:' + NOW_MS])
+})
+
 test('验收 6：事件类条目逐条对得上面板里那一笔（条数、胜负、跳转目标）', () => {
   const items = buildOfflineItems(sources({
     buildings: [
       { id: 'b1', configId: 'lumber_camp', name: '伐木场', level: 8, gridX: 1, gridY: 1, status: 'UPGRADING',
         finishAt: NOW_MS - 60_000, remainingSeconds: 0, progress: 10000,
-        startedAt: NOW_MS - HOUR, totalSeconds: 3600, helpCount: 0 },
+        startedAt: NOW_MS - HOUR, totalSeconds: 3600, helpCount: 0, lastFinishedAt: null },
       { id: 'b2', configId: 'barracks', name: '兵营', level: 3, gridX: 2, gridY: 2, status: 'IDLE',
         finishAt: null, remainingSeconds: null, progress: 0,
-        startedAt: 0, totalSeconds: 0, helpCount: 0 },
+        startedAt: 0, totalSeconds: 0, helpCount: 0, lastFinishedAt: null },
     ],
     reports: [
       // 窗口内的两封
@@ -68,7 +88,7 @@ test('验收 6：事件类条目逐条对得上面板里那一笔（条数、胜
 
   const byKey = new Map(items.map((i) => [i.key, i]))
   const buildings = items.find((i) => i.key === 'buildings')
-  assert.equal(buildings?.text, '1 座建筑已升级完成', '只数"到点待收割"的那几座（IDLE 的不是）')
+  assert.equal(buildings?.text, '1 座建筑已升级完成', '只数窗口内到点或已结算的建筑')
   assert.equal(buildings?.jump, 'city')
   const battles = items.find((i) => i.key.startsWith('battles:'))
   assert.equal(battles?.text, '2 场战斗', '只数窗口内的战报，窗口之前那封不算')

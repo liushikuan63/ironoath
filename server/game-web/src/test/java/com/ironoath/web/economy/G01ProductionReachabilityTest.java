@@ -2452,12 +2452,12 @@ class G01ProductionReachabilityTest {
                 "iron_mine", "warehouse", "hospital", "stable", "archery_range", "academy")) {
             buildings.add(new BuildingView("fixture-" + id, id, id, mainLevel, 0, 0,
                     com.ironoath.web.dto.generated.BuildingStatus.IDLE,
-                    null, null, 0L, 0L, 0L, 0));
+                    null, null, null, 0L, 0L, 0L, 0));
         }
         if (workshopLevel > 0) {
             buildings.add(new BuildingView("fixture-siege", "siege_workshop", "攻城工坊",
                     workshopLevel, 0, 0, com.ironoath.web.dto.generated.BuildingStatus.IDLE,
-                    null, null, 0L, 0L, 0L, 0));
+                    null, null, null, 0L, 0L, 0L, 0));
         }
         CityListResp view = org.mockito.Mockito.mock(CityListResp.class);
         org.mockito.Mockito.when(view.buildings()).thenReturn(buildings);
@@ -2556,7 +2556,7 @@ class G01ProductionReachabilityTest {
         fixture.putBalance("IRON", 209L);
         assertThat(fixture.scenario.canBuildWithTreatmentReserve(fixture.account, "barracks", null)).isTrue();
         BuildingView existing = new BuildingView("fixture-barracks", "barracks", "兵营", 2, 0, 0,
-                com.ironoath.web.dto.generated.BuildingStatus.IDLE, null, null, 0L, 0L, 0L, 0);
+                com.ironoath.web.dto.generated.BuildingStatus.IDLE, null, null, null, 0L, 0L, 0L, 0);
         fixture.putBalance("IRON", 252L);
         assertThat(fixture.scenario.canBuildWithTreatmentReserve(fixture.account, "barracks", existing)).isFalse();
         fixture.putBalance("IRON", 253L);

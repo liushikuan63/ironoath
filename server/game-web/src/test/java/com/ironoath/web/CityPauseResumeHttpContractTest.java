@@ -128,6 +128,40 @@ class CityPauseResumeHttpContractTest {
         assertThat(building(resumed, buildingId).finishAt()).isEqualTo(resume.result().data().finishAt());
     }
 
+    @Test
+    void loginAcrossUpgradeExposesScheduledCompletionAfterLazySettlement() throws Exception {
+        String device = "device-" + UUID.randomUUID();
+        var first = playerInitService.init(new PlayerInitReq(requestId(), device, "跨到期", FIXED_NOW, ""));
+        String playerId = first.playerId();
+        ControlledClock.NOW.addAndGet(1_000L);
+        var upgrade = postJson(playerId, "/city/upgrade", new CityUpgradeReq(requestId(), "lumber_camp", 1, 1),
+                CityUpgradeResp.class).result();
+        assertThat(upgrade.code()).isZero();
+        String id = upgrade.data().buildingId();
+        long finish = upgrade.data().finishAt();
+        ControlledClock.NOW.set(finish - 1);
+        BuildingState pending = building(readback(playerId), id);
+        assertThat(pending.status()).isEqualTo("UPGRADING");
+        assertThat(pending.finishAt()).isEqualTo(finish);
+
+        ControlledClock.NOW.set(FIXED_NOW + 601_000L);
+        var login = playerInitService.init(new PlayerInitReq(requestId(), device, "跨到期", ControlledClock.NOW.get(), ""));
+        assertThat(login.playerId()).isEqualTo(playerId);
+        assertThat(login.offlineReport().previousLoginAt()).isEqualTo(FIXED_NOW);
+        Readback settled = readback(playerId);
+        assertThat(settled.queue().used()).isZero();
+        BuildingState done = building(settled, id);
+        assertThat(done.status()).isEqualTo("IDLE");
+        assertThat(done.level()).isEqualTo(pending.level() + 1);
+        assertThat(done.finishAt()).isNull();
+        assertThat(done.lastFinishedAt()).isEqualTo(finish);
+
+        ControlledClock.NOW.addAndGet(601_000L);
+        var next = playerInitService.init(new PlayerInitReq(requestId(), device, "跨到期", ControlledClock.NOW.get(), ""));
+        assertThat(next.offlineReport().previousLoginAt()).isEqualTo(FIXED_NOW + 601_000L);
+        assertThat(building(readback(playerId), id).lastFinishedAt()).isEqualTo(finish);
+    }
+
     private String newPlayer() {
         return playerInitService.init(new PlayerInitReq(requestId(), "device-" + UUID.randomUUID(),
                 "暂停恢复HTTP合同测试", FIXED_NOW, "")).playerId();
@@ -175,7 +209,8 @@ class CityPauseResumeHttpContractTest {
                 .sorted(Comparator.comparing(BuildingState::id)).toList();
         List<BuildingState> storedBuildings = city.buildings().stream()
                 .map(building -> new BuildingState(building.instanceId(), building.configId(), building.gridX(),
-                        building.gridY(), building.level(), building.status().name(), building.upgradeFinishAt()))
+                        building.gridY(), building.level(), building.status().name(), building.upgradeFinishAt(),
+                        building.lastFinishedAt() == 0 ? null : building.lastFinishedAt()))
                 .sorted(Comparator.comparing(BuildingState::id)).toList();
         var queues = result.data().queues();
         QueueSnapshot queue = new QueueSnapshot(queues.used(), queues.available(), queues.max());
@@ -188,7 +223,7 @@ class CityPauseResumeHttpContractTest {
 
     private static BuildingState buildingState(BuildingView building) {
         return new BuildingState(building.id(), building.configId(), building.gridX(), building.gridY(),
-                building.level(), building.status().toString(), building.finishAt());
+                building.level(), building.status().toString(), building.finishAt(), building.lastFinishedAt());
     }
 
     private static BuildingState building(Readback readback, String buildingId) {
@@ -210,7 +245,7 @@ class CityPauseResumeHttpContractTest {
     private record RawReadback(String path, int httpStatus, String responseJson) { }
     private record Exchange<T>(Object request, String responseJson, Result<T> result) { }
     private record BuildingState(String id, String configId, int gridX, int gridY,
-                                 int level, String status, Long finishAt) { }
+                                 int level, String status, Long finishAt, Long lastFinishedAt) { }
     private record QueueSnapshot(int used, int available, int max) { }
     private record Readback(String responseJson, Map<String, Long> apiResources,
                             Map<String, Long> storedResources, List<BuildingState> apiBuildings,

@@ -172,7 +172,16 @@
             "null"
           ],
           "format": "int64",
-          "description": "升级完成时刻；非升级中为 null"
+          "description": "当前升级预计完成时刻（毫秒）。暂停时保留原值，恢复时顺延，空闲时为 null。"
+        },
+        "lastFinishedAt": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int64",
+          "minimum": 0,
+          "description": "最近一次实际升级完成时刻（毫秒）。惰性结算沿用到点时刻，尚无记录为 null，旧响应可缺省。"
         },
         "remainingSeconds": {
           "type": "integer",

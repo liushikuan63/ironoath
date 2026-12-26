@@ -1370,7 +1370,8 @@ public class CityAppService {
         BuildingCfg cfg = configs.get(BuildingCfg.class, b.configId());
         return new BuildingView(b.instanceId(), b.configId(), cfg.name(), b.level(), b.gridX(), b.gridY(),
                 com.ironoath.web.dto.generated.BuildingStatus.valueOf(b.status().name()),
-                b.upgradeFinishAt(), b.remainingSeconds(now), b.progressFixed(now),
+                b.upgradeFinishAt(), b.lastFinishedAt() == 0 ? null : b.lastFinishedAt(),
+                b.remainingSeconds(now), b.progressFixed(now),
                 b.upgradeStartedAt(), b.upgradeTotalSeconds(), b.helpCount());
     }
 

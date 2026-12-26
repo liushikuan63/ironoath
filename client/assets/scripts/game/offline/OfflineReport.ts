@@ -12,8 +12,8 @@
  * 每条资源 `perHour × 窗口小时`，文案里明写「约」，且**不与任何面板数字做等式**。
  * 事件类条目（建筑到点 / 战斗 / 社交）相反 —— 它们逐条可点进去看到那一笔，是严格对得上的。
  *
- * <p><b>三条事件来源都是玩家能点进去的那一页</b>：建筑取 `/city/list` 里"到点待收割"的那批
- * （升级完成在面板上就是那个亮着的收割键）、战斗取战报列表里 `createdAt` 落在窗口内的那几封、
+ * <p><b>三条事件来源都是玩家能点进去的那一页</b>：建筑取 `/city/list` 里窗口内完成的那批、
+ * 战斗取战报列表里 `createdAt` 落在窗口内的那几封、
  * 社交取 `/social/summary.events` 里 `occurredAt` 落在窗口内且没过期的条。
  * 每一条都带 `jump`，客户端据此"点条目跳到对应面板"（验收 6 的可见即可核对）。
  */
@@ -46,7 +46,7 @@ export interface OfflineSources {
   readonly serverNow: number
   /** `/city/list` 的结算快照 */
   readonly resources: Record<string, ResourceStateView>
-  /** `/city/list` 的建筑（找"到点待收割"的那批） */
+  /** `/city/list` 的建筑（含最近一次完成时刻） */
   readonly buildings: readonly BuildingView[]
   /** `/battle/reports` 的列表（按时间倒序） */
   readonly reports: readonly BattleReportBrief[]
@@ -90,15 +90,22 @@ export function buildOfflineItems(src: OfflineSources): OfflineItem[] {
     })
   }
 
-  // ② 建筑到点：升级完成但还没收割的那些 —— 面板上就是那个亮着的收割键
-  const ready = src.buildings.filter((b) => b.status === 'UPGRADING'
-    && b.finishAt !== null && b.finishAt <= src.serverNow)
+  // ② 列表惰性结算会清掉 finishAt。旧快照仍在升级时，只认已到点的计时，暂停不推进。
+  // 同一座建筑按最近一次完成计数，结算前后沿用相同的明细指纹。
+  const ready: string[] = []
+  for (const building of src.buildings) {
+    const due = building.status === 'UPGRADING' && building.finishAt != null && building.finishAt <= src.serverNow
+    const finishedAt = due ? building.finishAt : building.lastFinishedAt
+    if (finishedAt != null && finishedAt > from && finishedAt <= src.serverNow) {
+      ready.push(building.id + ':' + finishedAt)
+    }
+  }
   if (ready.length > 0) {
     items.push({
       key: 'buildings',
-      sourceIds: ready.map(b => b.id + ':' + b.finishAt).sort(),
+      sourceIds: ready.sort(),
       text: `${ready.length} 座建筑已升级完成`,
-      detail: '回城里收割一下就能拿到产出',
+      detail: '回城查看建筑等级',
       jump: 'city',
     })
   }

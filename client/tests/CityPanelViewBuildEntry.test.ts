@@ -213,7 +213,7 @@ function exportsFor(file: string, values: Record<string, unknown>, transformSour
 }
 function response(): CityListResp {
   return { buildings: [{ id: 'bld_main_city', configId: 'main_city', name: '主城', level: 3, gridX: 3, gridY: 3, status: 'IDLE',
-    finishAt: null, remainingSeconds: null, progress: 0, startedAt: 0, totalSeconds: 0, helpCount: 0 }],
+    finishAt: null, lastFinishedAt: null, remainingSeconds: null, progress: 0, startedAt: 0, totalSeconds: 0, helpCount: 0 }],
     buildOptions: [{ configId: 'barracks', name: '兵营', type: 'MILITARY', requireMainLevel: 2, requireBuilding: null, requireBuildingName: null }],
     queues: { used: 0, available: 2, max: 3 }, resources: {} as CityListResp['resources'],
     // 网格边长由服务端下发（city_rule.city_rule_grid_size）⇒ 夹具必须带它。

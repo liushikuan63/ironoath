@@ -13,7 +13,8 @@ public record BuildingView(
         int gridX,
         int gridY,
         BuildingStatus status,
-        Long finishAt,   // 升级完成时刻；非升级中为 null
+        Long finishAt,   // 当前升级预计完成时刻（毫秒）。暂停时保留原值，恢复时顺延，空闲时为 null。
+        Long lastFinishedAt,   // 最近一次实际升级完成时刻（毫秒）。惰性结算沿用到点时刻，尚无记录为 null，旧响应可缺省。
         Long remainingSeconds,   // 剩余秒数，服务端算好后下发，客户端不得自行推算负数
         long progress,   // 进度（定点 0~10000），响应时刻的快照。客户端用 startedAt/totalSeconds 在本地把它推进起来（见下），本字段同时作为 totalSeconds=0 时的回退值
         long startedAt,   // 升级开始时刻（服务端时间戳）；非升级中为 0。与 totalSeconds 一起让客户端能在本地复刻服务端的进度公式 —— 否则进度是响应快照、倒计时在本地走，两者会越差越远

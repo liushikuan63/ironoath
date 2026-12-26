@@ -19,6 +19,10 @@ import com.ironoath.core.player.PlayerResourceState;
 import com.ironoath.core.player.PlayerSave;
 import com.ironoath.web.config.ClockSource;
 import com.ironoath.web.controller.CityController;
+import com.ironoath.web.dto.generated.CityCancelReq;
+import com.ironoath.web.dto.generated.CityCollectReq;
+import com.ironoath.web.dto.generated.CityPauseReq;
+import com.ironoath.web.dto.generated.CityResumeReq;
 import com.ironoath.web.dto.generated.CityUpgradeReq;
 import com.ironoath.web.dto.generated.PlayerInitReq;
 import org.junit.jupiter.api.BeforeEach;
@@ -115,6 +119,105 @@ class CityReloginCityStateHttpContractTest {
         assertThat(after.apiQueue()).isEqualTo(before.apiQueue());
         assertThat(after.storedResources()).isEqualTo(before.storedResources());
         assertThat(after.storedCity()).isEqualTo(before.storedCity());
+    }
+
+    @Test
+    void oneHarvestReturnsTheSameCompletionTimeAsTheNextCityList() throws Exception {
+        String device = "collect-" + UUID.randomUUID();
+        String pid = loginAt(device, FIXED_NOW).path("playerId").asText();
+        JsonNode job = postData("/city/upgrade", new CityUpgradeReq(requestId(), "lumber_camp", 1, 1), pid);
+        String id = job.path("buildingId").asText();
+        long due = job.path("finishAt").asLong();
+        assertThat(due).isGreaterThan(FIXED_NOW);
+        ControlledClock.NOW.set(due + 60_000);
+        JsonNode first = postData("/city/collect",
+                new CityCollectReq(requestId(), id), pid);
+        assertThat(first.path("collected").size()).isEqualTo(1);
+        JsonNode row = first.path("collected").path(0);
+        assertThat(row.path("id").asText()).isEqualTo(id);
+        assertThat(row.path("lastFinishedAt").asLong()).isEqualTo(due);
+        assertThat(row.path("status").asText()).isEqualTo("IDLE");
+        assertThat(row.path("finishAt").isNull()).isTrue();
+        assertThat(buildingView(pid, id)).isEqualTo(row);
+        JsonNode again = postData("/city/collect",
+                new CityCollectReq(requestId(), id), pid);
+        assertThat(again.path("collected").isArray()).isTrue();
+        assertThat(again.path("collected").size()).isZero();
+        assertThat(buildingView(pid, id)).isEqualTo(row);
+    }
+
+    @Test
+    void completedAtSurvivesPauseAndAnotherUpgrade() throws Exception {
+        String device = "paused-" + UUID.randomUUID();
+        JsonNode fresh = loginAt(device, FIXED_NOW);
+        String pid = fresh.path("playerId").asText();
+        long window = fresh.path("offlineReport").path("minIdleMinutes").asLong() * 60_000L;
+        JsonNode job = postData("/city/upgrade", new CityUpgradeReq(requestId(), "main_city", null, null), pid);
+        String id = job.path("buildingId").asText();
+        long due = job.path("finishAt").asLong();
+        assertThat(due).isBetween(FIXED_NOW + 2, FIXED_NOW + window - 1);
+        ControlledClock.NOW.set(due - 1);
+        JsonNode paused = postData("/city/pause", new CityPauseReq(requestId(), id), pid);
+        assertThat(paused.path("status").asText()).isEqualTo("PAUSED");
+        long firstBack = FIXED_NOW + window;
+        JsonNode login = loginAt(device, firstBack);
+        assertThat(login.path("playerId").asText()).isEqualTo(pid);
+        JsonNode frozen = buildingView(pid, id);
+        assertThat(frozen.path("status").asText()).isEqualTo("PAUSED");
+        assertThat(frozen.path("finishAt").asLong()).isEqualTo(due);
+        assertThat(frozen.path("lastFinishedAt").isNull()).isTrue();
+        JsonNode resume = postData("/city/resume", new CityResumeReq(requestId(), id), pid);
+        long shifted = resume.path("finishAt").asLong();
+        assertThat(shifted).isEqualTo(firstBack + 1);
+        assertThat(buildingView(pid, id).path("lastFinishedAt").isNull()).isTrue();
+        JsonNode settledLogin = loginAt(device, firstBack + window);
+        assertThat(settledLogin.path("offlineReport").path("previousLoginAt").asLong()).isEqualTo(firstBack);
+        JsonNode completed = buildingView(pid, id);
+        assertThat(completed.path("status").asText()).isEqualTo("IDLE");
+        assertThat(completed.path("finishAt").isNull()).isTrue();
+        assertThat(completed.path("lastFinishedAt").asLong()).isEqualTo(shifted);
+        assertThat(completed.path("level").asInt()).isEqualTo(job.path("level").asInt());
+        assertThat(cities.findByPlayerId(pid).orElseThrow().building(id).lastFinishedAt()).isEqualTo(shifted);
+        assertThat(buildingView(pid, id)).isEqualTo(completed);
+        JsonNode second = postData("/city/upgrade", new CityUpgradeReq(requestId(), "main_city", null, null), pid);
+        JsonNode active = buildingView(pid, id);
+        assertThat(active.path("lastFinishedAt").asLong()).isEqualTo(shifted);
+        assertThat(active.path("finishAt").asLong()).isEqualTo(second.path("finishAt").asLong());
+        assertThat(active.path("status").asText()).isEqualTo("UPGRADING");
+        postData("/city/cancel", new CityCancelReq(requestId(), id), pid);
+        JsonNode cancelled = buildingView(pid, id);
+        assertThat(cancelled.path("lastFinishedAt").asLong()).isEqualTo(shifted);
+        assertThat(cancelled.path("finishAt").isNull()).isTrue();
+        assertThat(cancelled.path("level").asInt()).isEqualTo(completed.path("level").asInt());
+        JsonNode nextJob = postData("/city/upgrade", new CityUpgradeReq(requestId(), "main_city", null, null), pid);
+        long nextDue = nextJob.path("finishAt").asLong();
+        ControlledClock.NOW.set(nextDue);
+        JsonNode next = buildingView(pid, id);
+        assertThat(next.path("lastFinishedAt").asLong()).isEqualTo(nextDue);
+        assertThat(next.path("level").asInt()).isEqualTo(completed.path("level").asInt() + 1);
+        assertThat(buildingView(pid, id)).isEqualTo(next);
+    }
+
+    private JsonNode loginAt(String device, long now) throws Exception {
+        ControlledClock.NOW.set(now);
+        return postData(LOGIN_URL, new PlayerInitReq(requestId(), device, "城建跨窗", now, ""), null);
+    }
+
+    private JsonNode postData(String path, Object request, String pid) throws Exception {
+        JsonNode envelope = JsonUtils.readTree(postJson(path, request, pid));
+        assertThat(envelope.path("code").asInt(-1)).as(path).isZero();
+        return envelope.path("data");
+    }
+
+    private JsonNode buildingView(String pid, String id) throws Exception {
+        JsonNode envelope = JsonUtils.readTree(getCityList(pid));
+        assertThat(envelope.path("code").asInt(-1)).isZero();
+        for (JsonNode row : envelope.path("data").path("buildings")) {
+            if (id.equals(row.path("id").asText())) {
+                return row;
+            }
+        }
+        throw new AssertionError("missing building " + id);
     }
 
     private StateReadback readback(String playerId) throws Exception {
