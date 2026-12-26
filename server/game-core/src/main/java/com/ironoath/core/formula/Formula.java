@@ -5,8 +5,8 @@ import com.ironoath.common.config.CurveSource;
 import com.ironoath.common.config.CurveUnit;
 import com.ironoath.common.num.FixedPoint;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 
 /**
  * 职责：成长曲线求值 —— 全项目唯一的曲线计算入口（C00 公理三：所有曲线走 Formula）。
@@ -25,9 +25,8 @@ import java.util.Map;
  * <p>全程定点 long 运算，无 double（铁律 5）。分数指数走 {@code FixedPoint.pow}
  * 的 BigDecimal exp/ln 级数，跨平台逐位一致。
  *
- * <p>线程模型：结果缓存是惰性的 HashMap，<b>非线程安全</b>。每个使用方持有独立实例，
- * 或由上层做一次性预热后只读共享。这是刻意的取舍 —— 加锁会让战斗内每次曲线求值都付同步成本，
- * 而 Formula 实例的创建成本近乎为零。
+ * <p>服务端跨玩家共享实例。每次求值只读取一次曲线参数，缓存表绑定这份不可变快照。
+ * 热更后即使 ID 与基数相同，也不能把不同参数的计算结果写入同一张表。
  */
 public final class Formula {
 
@@ -37,17 +36,22 @@ public final class Formula {
      * <p>这是基础设施容量参数而非游戏数值（不受铁律 1 约束）：超过该等级的求值仍然正确，
      * 只是不进缓存。取值 200 的依据是：全项目最高等级现读表为建筑 40 级（building.maxLevel）、
      * 武将 100 级（hero.maxLevel）、科技 40 级（tech.maxLevel），
-     * 200 留足余量且单条曲线的缓存开销仅 200×8B = 1.6KB。
+     * 200 留足余量，实际使用的等级才保存计算结果。
      */
     static final int MAX_CACHED_LEVEL = 200;
 
     private final CurveSource curves;
 
-    /** 缓存键 = curveId + '@' + baseFixed，值 = 按等级 1..n 索引的结果数组（下标 0 空置）。 */
-    private final Map<String, long[]> cache = new HashMap<>();
+    private record CacheKey(String curveId, long baseFixed) {}
 
-    /** 「尚未计算」的哨兵值。用 Long.MIN_VALUE 而非 0：衰减型曲线（ratio &lt; 1）高等级的真实结果可能就是 0。 */
-    private static final long NOT_COMPUTED = Long.MIN_VALUE;
+    /** 每个 ID 和基数只保留一张表。null 表示未计算，衰减到 0 也是有效结果。 */
+    private record LevelTable(CurveParams params, AtomicReferenceArray<Long> values) {
+        LevelTable(CurveParams params) {
+            this(params, new AtomicReferenceArray<>(MAX_CACHED_LEVEL + 1));
+        }
+    }
+
+    private final ConcurrentHashMap<CacheKey, LevelTable> cache = new ConcurrentHashMap<>();
 
     public Formula(CurveSource curves) {
         if (curves == null) {
@@ -123,7 +127,7 @@ public final class Formula {
         return curves.curve(curveId);
     }
 
-    /** 清空缓存。配置热更换掉 CurveSource 后必须调用，否则会读到旧曲线的结果。 */
+    /** 主动释放缓存。热更的正确性由每次求值的参数匹配保证。 */
     public void invalidateCache() {
         cache.clear();
     }
@@ -142,16 +146,19 @@ public final class Formula {
         if (level > MAX_CACHED_LEVEL) {
             return computeRaw(params, baseFixed, level);
         }
-        String key = params.id() + "@" + baseFixed;
-        long[] table = cache.computeIfAbsent(key, k -> {
-            long[] fresh = new long[MAX_CACHED_LEVEL + 1];
-            java.util.Arrays.fill(fresh, NOT_COMPUTED);
-            return fresh;
-        });
-        if (table[level] == NOT_COMPUTED) {
-            table[level] = computeRaw(params, baseFixed, level);
+        var key = new CacheKey(params.id(), baseFixed);
+        LevelTable table = cache.get(key);
+        if (table == null || !table.params().equals(params)) {
+            table = cache.compute(key, (k, current) -> current != null && current.params().equals(params)
+                    ? current : new LevelTable(params));
         }
-        return table[level];
+        // 在途请求始终使用局部表。并发首次计算同一格的结果相同，计算过程无需持有 Map 锁。
+        Long value = table.values().get(level);
+        if (value == null) {
+            value = computeRaw(params, baseFixed, level);
+            table.values().set(level, value);
+        }
+        return value;
     }
 
     private long computeRaw(CurveParams params, long baseFixed, int level) {

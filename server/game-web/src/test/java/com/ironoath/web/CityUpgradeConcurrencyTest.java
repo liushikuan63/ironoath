@@ -4,8 +4,10 @@ import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
 import com.ironoath.common.json.JsonUtils;
 import com.ironoath.config.ConfigRegistry;
+import com.ironoath.config.cfg.BuildingCfg;
 import com.ironoath.core.city.CityRepository;
 import com.ironoath.core.city.CityState;
+import com.ironoath.core.formula.Formula;
 import com.ironoath.core.player.PlayerRepository;
 import com.ironoath.core.player.PlayerResourceState;
 import com.ironoath.web.dto.generated.CityUpgradeReq;
@@ -26,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -61,6 +64,9 @@ class CityUpgradeConcurrencyTest {
     @Autowired
     private ConfigRegistry configs;
 
+    @Autowired
+    private Formula formula;
+
     @BeforeEach
     void resetStores() {
         ((InMemoryPlayerStore) players).clear();
@@ -75,6 +81,47 @@ class CityUpgradeConcurrencyTest {
 
     private CityUpgradeReq req(String configId, int gridX, int gridY) {
         return new CityUpgradeReq("req-" + UUID.randomUUID(), configId, gridX, gridY);
+    }
+
+    @Test
+    @DisplayName("不同玩家在冷缓存同时首升，各自只扣一次石料、占用一个队列")
+    void parallelFirstUpgradesAcrossPlayers() throws Exception {
+        int workers = 12;
+        long stoneCost = configs.get(BuildingCfg.class, "lumber_camp").costBaseStone();
+        assertThat(stoneCost).isPositive();
+        var start = new CyclicBarrier(workers);
+        var tasks = new ArrayList<Callable<Void>>();
+        for (int i = 0; i < workers; i++) {
+            String playerId = newPlayer();
+            long before = stoneOf(playerId);
+            CityUpgradeReq request = req("lumber_camp", 1, 1);
+            tasks.add(() -> {
+                start.await(10, TimeUnit.SECONDS);
+                CityUpgradeResp first = cityAppService.upgrade(playerId, request);
+                assertThat(first.level()).isOne();
+                assertThat(stoneOf(playerId)).isEqualTo(before - stoneCost);
+                assertThatThrownBy(() -> cityAppService.upgrade(playerId, request))
+                        .isInstanceOf(BizException.class)
+                        .extracting(e -> ((BizException) e).errorCode())
+                        .isEqualTo(ErrorCode.REQUEST_DUPLICATED);
+                assertThat(stoneOf(playerId)).isEqualTo(before - stoneCost);
+                CityState city = cities.findByPlayerId(playerId).orElseThrow();
+                assertThat(city.usedQueues()).isOne();
+                assertThat(city.buildings()).hasSize(2);
+                assertThat(city.buildings()).extracting(b -> b.instanceId()).containsOnlyOnce(first.buildingId());
+                return null;
+            });
+        }
+        formula.invalidateCache();
+        var pool = Executors.newFixedThreadPool(workers);
+        try {
+            for (var task : pool.invokeAll(tasks, 30, TimeUnit.SECONDS)) {
+                task.get();
+            }
+            assertThat(formula.cacheSize()).isPositive();
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     @Test
@@ -138,7 +185,7 @@ class CityUpgradeConcurrencyTest {
         CityUpgradeReq r = req("lumber_camp", 1, 1);
 
         CityUpgradeResp first = cityAppService.upgrade(playerId, r);
-        long woodAfterFirst = woodOf(playerId);
+        long stoneAfterFirst = stoneOf(playerId);
 
         // 同 requestId 重放：必须被幂等键挡住，而不是再扣一次
         assertThatThrownBy(() -> cityAppService.upgrade(playerId, r))
@@ -146,7 +193,7 @@ class CityUpgradeConcurrencyTest {
                 .extracting(e -> ((BizException) e).errorCode())
                 .isEqualTo(ErrorCode.REQUEST_DUPLICATED);
 
-        assertThat(woodOf(playerId)).as("重放不得再扣资源").isEqualTo(woodAfterFirst);
+        assertThat(stoneOf(playerId)).as("重放不得再扣资源").isEqualTo(stoneAfterFirst);
         assertThat(cities.findByPlayerId(playerId).orElseThrow().usedQueues()).isEqualTo(1);
         assertThat(first.level()).isEqualTo(1);
     }
@@ -156,14 +203,14 @@ class CityUpgradeConcurrencyTest {
     void secondUpgradeIsRejectedByStatusCheck() {
         String playerId = newPlayer();
         cityAppService.upgrade(playerId, req("lumber_camp", 1, 1));
-        long woodAfterFirst = woodOf(playerId);
+        long stoneAfterFirst = stoneOf(playerId);
 
         assertThatThrownBy(() -> cityAppService.upgrade(playerId, req("lumber_camp", 1, 1)))
                 .isInstanceOf(BizException.class)
                 .extracting(e -> ((BizException) e).errorCode())
                 .isEqualTo(ErrorCode.CITY_UPGRADING);
 
-        assertThat(woodOf(playerId)).isEqualTo(woodAfterFirst);
+        assertThat(stoneOf(playerId)).isEqualTo(stoneAfterFirst);
     }
 
     @Test
@@ -282,8 +329,8 @@ class CityUpgradeConcurrencyTest {
         assertThat(cities.findByPlayerId(playerId).orElseThrow().usedQueues()).isEqualTo(2);
     }
 
-    private long woodOf(String playerId) {
-        return players.findByPlayerId(playerId).orElseThrow().resource("WOOD").current();
+    private long stoneOf(String playerId) {
+        return players.findByPlayerId(playerId).orElseThrow().resource("STONE").current();
     }
 
     /** 供排查：把城建存档打成 JSON。 */

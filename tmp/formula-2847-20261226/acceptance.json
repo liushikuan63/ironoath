@@ -1,0 +1,285 @@
+{
+  "base": "29755a73fa45dd973808d26c80317ef457dce8a6",
+  "scope": "Windows local JDK 17, Maven offline build from release tracked server + contract/config, Spring dev memory JVM lock, generated local accounts only",
+  "sources": {
+    "server/game-core/src/main/java/com/ironoath/core/formula/Formula.java": "738fe18e6343e44724fb2a9cd7760899dfb266d10ab973b07280dfc4c61ce894",
+    "server/game-core/src/test/java/com/ironoath/core/formula/FormulaTest.java": "37c5dbf28b941cee063fbcd6d46d12f7898f5c604ef4c5826d5530fd09477276",
+    "server/game-web/src/test/java/com/ironoath/web/CityUpgradeConcurrencyTest.java": "f4cd704a205c31c93a945e962d607f3fee9891932a36c7b458525e63b5a3448a"
+  },
+  "before": {
+    "inputSha256": "444c94e27af14fa455632a554be1859c283b0f96c6a6a0d19c757318084e72d2",
+    "test": [
+      "mvn.cmd",
+      "-o",
+      "-B",
+      "-ntp",
+      "-f",
+      "server/pom.xml",
+      "-pl",
+      "game-web",
+      "-am",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dtest=FormulaTest#concurrentFirstUseAcrossBases+reloadSameIdAndBase+delayedOldReadCannotPolluteNewCurve",
+      "test"
+    ],
+    "exit": 1,
+    "errors": [
+      "[ERROR] Tests run: 3, Failures: 2, Errors: 1, Skipped: 0, Time elapsed: 0.099 s <<< FAILURE! -- in com.ironoath.core.formula.FormulaTest",
+      "[ERROR] com.ironoath.core.formula.FormulaTest.concurrentFirstUseAcrossBases -- Time elapsed: 0.065 s <<< ERROR!",
+      "java.util.concurrent.ExecutionException: java.util.ConcurrentModificationException",
+      "Caused by: java.util.ConcurrentModificationException",
+      "[ERROR] com.ironoath.core.formula.FormulaTest.reloadSameIdAndBase -- Time elapsed: 0.004 s <<< FAILURE!",
+      "expected: 150000L",
+      " but was: 122000L",
+      "[ERROR] com.ironoath.core.formula.FormulaTest.delayedOldReadCannotPolluteNewCurve -- Time elapsed: 0.009 s <<< FAILURE!",
+      "expected: 35L",
+      " but was: 60L"
+    ],
+    "cityTest": [
+      "mvn.cmd",
+      "-o",
+      "-B",
+      "-ntp",
+      "-f",
+      "server/pom.xml",
+      "-pl",
+      "game-web",
+      "-am",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dtest=CityUpgradeConcurrencyTest#parallelFirstUpgradesAcrossPlayers",
+      "test"
+    ],
+    "cityExit": 0,
+    "citySummary": "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.55 s -- in com.ironoath.web.CityUpgradeConcurrencyTest"
+  },
+  "after": {
+    "inputSha256": "a113edf6990d7f31e3a3a9471ab5e55c9731a1f7d5fa59d923dfd1d8e712c49f",
+    "inputFiles": 1575,
+    "test": [
+      "mvn.cmd",
+      "-o",
+      "-B",
+      "-ntp",
+      "-f",
+      "server/pom.xml",
+      "-pl",
+      "game-web",
+      "-am",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dtest=FormulaTest,CityUpgradeConcurrencyTest,ConfigRegistryReloadTest,ConfigRegistrySnapshotTest",
+      "package"
+    ],
+    "exit": 0,
+    "summary": [
+      "[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.732 s -- in com.ironoath.config.ConfigRegistryReloadTest",
+      "[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.808 s -- in com.ironoath.config.ConfigRegistrySnapshotTest",
+      "[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.134 s -- in com.ironoath.core.formula.FormulaTest",
+      "[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.751 s -- in com.ironoath.web.CityUpgradeConcurrencyTest"
+    ]
+  },
+  "runtimePrerequisiteFailure": {
+    "phase": "http01",
+    "exit": 1,
+    "message": "backend not ready",
+    "reason": "org.springframework logging WARN suppressed the assigned port. Enabled embedded.tomcat INFO in the local harness. No requests sent.",
+    "stopped": true
+  },
+  "http": {
+    "phase": "http02",
+    "exit": 0,
+    "method": "12 parallel POST /city/upgrade on fresh accounts, replay identical IDs and reread GET /city/list. On 3 more fresh accounts bracket main city 2 to 3 duration by serverNow before and after, dev GOLD to finish level 2. POST /ops/config/reload only on owned memory server. In an isolated copy change only BUILDING_TIME.ratio 1.18 to 1.5 then restore.",
+    "config": {
+      "activity.json": "ba9b6bd489a1acdf5c612c8b475b9b3c26bfeb086b93fa425dbe0c969b7d82e3",
+      "alliance_config.json": "2f5fddefdc4d507b36aefdc3322de589ee869c5211af4109de97cecd29882a4e",
+      "alliance_tech.json": "e025ce7e9cd78cc0d0b0003e2d758e81114cdf6e0eadeefcce1ce5eec31e9e63",
+      "avatar_frame.json": "4bfe3b015cb3c8eae9d2fa96a4b0c126b6e2644a9aff4ce6a0f096946757d147",
+      "battle_pass.json": "cd6e6b89dd03aa4bb425da6ced186228ddd037f8d0f1d9cbe24d1a81af6f523a",
+      "battle_pass_season.json": "007609bd2950ba7a99c34fa77818f492a07cd499b259e712f051820e9c747f06",
+      "bot_archetype.json": "8703582a339aa2892b26e93c86c2b3ee9effaf8471287b459817af65b5f2b6b4",
+      "bot_chat.json": "888bdfb812cb66b331233953b5bcf017c22c7ad56b8b4e4c4f6bcd7457968ff2",
+      "bot_name.json": "1212b792259405bd80a6eee7cf85a6b171a5a71c7225ba7f1b2d36d6fa349bdc",
+      "bot_schedule.json": "10ceb64f8980ec75fe5ca937d2bc1121285aa5ec9ffa926cc6506db3494d8b93",
+      "building.json": "bf8cacb673b2afd944d83493100a0bd7854460b163ac9fc70e89370b032b8c26",
+      "chapter.json": "23128170a04267253dd6b6143d0a023210d5a14b6716df7e093aec1ce1f5d247",
+      "chest.json": "e02b21948d9e9d3fcef4897f429f55b4fdb4da2e16431d14200ac530f079315a",
+      "chest_drop.json": "c4784697d2bd89cbcbef10b3d1c94822ed5dd3e253b365905deab3b0a8850898",
+      "city_rule.json": "d64f1100e74b8e637a015f277cf4ef811650b3dcf60a0deab18c972582148913",
+      "curve.json": "58c4f2ec06be88a3b42c3285c6861f9ee063f3a1fc2e385f842e232c1a5394a9",
+      "equip.json": "f56293f2d38d15781684d2749119952ec47ae8dcdbdfa859afcc5f13a8f884b8",
+      "equip_set.json": "273477ab6b73a27863e107c3eef576dbe1d2b8f4c4154f9c075302908488104c",
+      "gacha.json": "32a06c4dd3f575e3e9788fe22424d51a4fa3e416642c7259c54b3aa76839e0c5",
+      "gift.json": "0b0c837bd89f86831d637a87918bd2cbdecc1e4cf476040ea82606ae193aae83",
+      "global.json": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+      "guide.json": "581afdf53d2ce14a7415af985ee18fd3576f423f9fc8022d3b174816eb34c93a",
+      "hero.json": "f4f81b03c82c64997c3c5227c46f16117da9839eb33bf61f317c5b3ad7ea3681",
+      "hero_rarity.json": "96ec87e4f4d357b1d0de188847cd4be717ebeda33ab9f763f536ede96f90cfaf",
+      "holiday.json": "5f27947a91d4d047a19c8dff7a9ea8718f30ce768e744b57a0b131b06e56c60e",
+      "item.json": "71c1d3f4ddd751d01168d786c4aead6608fa366c322677b61dadb10108674547",
+      "level_reward.json": "91d85f63cd7fd2817dd256e7016836f424db119268b1acb8c355514403ec9a4a",
+      "mapmonster.json": "1d2c05956ed8017c4ef655b294a47b43d5e1a6e36a082d7e7e1f05c4385855c8",
+      "match_rule.json": "8974c120f635ca54926aeaaa29c0f18a064a135caf023a0de0becb0fa103ebba",
+      "nation_config.json": "b2cd45d8f175bc0aecd6b1d35c13918fad2123e4a9a88e15545925c9fe9e66ef",
+      "nation_policy.json": "2f645f3fdbe069d4ad0a2aab392cd6224f2789791df173b2e2242794845eb6f2",
+      "nation_tech.json": "0fe6703eccf9453e6a0a527991625457e6f47d67c58c7aa0eb0b965ad856387c",
+      "notice.json": "26a666899743369b39c1ea9ac056c9c3a08513fd473eb6de4a52ee7e63b1798d",
+      "pay_product.json": "6c3db5c45725465d6d0150cfaa1663f51685cb285f7d37118e2a16074e298484",
+      "product_reward.json": "8b05535d1d7e47db49f42e16fb7b2be8679e134101c72f605d1cd3d3453f9631",
+      "quest.json": "c5d20b321c837a8c78bd2a4cfab55f2e585fd8e25c289cd8b505737c84e0aea1",
+      "resource.json": "9be55be278a76b49b9b8837ac2e1ccbc0fb592d3e535ae003b86592c0bdddfee",
+      "role_permission.json": "002e966bef3dd4e94d1c54c19809dbb4ca8d4b44885c2782ab50f389b37cd058",
+      "season.json": "ef809e0dafdc581b4b75f195fdbcca748c2c440314b05f0ba28c085424a4583f",
+      "shop.json": "3bc888700814ca898d29c985318a2051b50141a5ae22982e01f27b3ed345b488",
+      "sign_in_reward.json": "b5665099893a7be4de8c9f49f540e3b36d03adc791409a2a35881d4ef1fbd4f2",
+      "skill.json": "0ba038128b0f47869f5e24820d293a12cc665513c26b4bdd276154dd8c09f970",
+      "squad_config.json": "113f190f66feccd70b8482b38830b09df03e93cdaf26379d81ae3235980b02ca",
+      "stage.json": "18cf38418e6da0a78a16fb942d6e17ecf0e327d6e71a4cd00287bea535cba523",
+      "tech.json": "2551f5c4d5806312c85b3f9ce0606a926255c8c37ec78f179a2dbb2675f5bbd2",
+      "unit.json": "cfebbb2b66b2568b8a6c823f93ee1e55876d4def54465f1823abcb3f2e5581bc",
+      "unit_counter.json": "8135986c5f9e76db205425599c731570794f3f287c5a7738fe0fd52f91082032",
+      "world_target.json": "f2eb3c7791d5c7e7997fe8a362c77e97e7d417578b8b775ae3f65239a2133508"
+    },
+    "jar": "b4e1b312f70d3e284ff8409198eb2cf3d84cc0b7df40cc5a81fa854d85492272",
+    "profile": "dev",
+    "storage": "memory",
+    "lock": "jvm",
+    "speed": 1,
+    "first": [
+      {
+        "http": 200,
+        "code": 0,
+        "spent": 400,
+        "replay": 1002,
+        "running": 1
+      },
+      {
+        "http": 200,
+        "code": 0,
+        "spent": 400,
+        "replay": 1002,
+        "running": 1
+      },
+      {
+        "http": 200,
+        "code": 0,
+        "spent": 400,
+        "replay": 1002,
+        "running": 1
+      },
+      {
+        "http": 200,
+        "code": 0,
+        "spent": 400,
+        "replay": 1002,
+        "running": 1
+      },
+      {
+        "http": 200,
+        "code": 0,
+        "spent": 400,
+        "replay": 1002,
+        "running": 1
+      },
+      {
+        "http": 200,
+        "code": 0,
+        "spent": 400,
+        "replay": 1002,
+        "running": 1
+      },
+      {
+        "http": 200,
+        "code": 0,
+        "spent": 400,
+        "replay": 1002,
+        "running": 1
+      },
+      {
+        "http": 200,
+        "code": 0,
+        "spent": 400,
+        "replay": 1002,
+        "running": 1
+      },
+      {
+        "http": 200,
+        "code": 0,
+        "spent": 400,
+        "replay": 1002,
+        "running": 1
+      },
+      {
+        "http": 200,
+        "code": 0,
+        "spent": 400,
+        "replay": 1002,
+        "running": 1
+      },
+      {
+        "http": 200,
+        "code": 0,
+        "spent": 400,
+        "replay": 1002,
+        "running": 1
+      },
+      {
+        "http": 200,
+        "code": 0,
+        "spent": 400,
+        "replay": 1002,
+        "running": 1
+      }
+    ],
+    "hot": [
+      {
+        "targetLevel": 3,
+        "expectedSeconds": 35,
+        "bracketMs": [
+          34970,
+          35017
+        ]
+      },
+      {
+        "targetLevel": 3,
+        "expectedSeconds": 45,
+        "bracketMs": [
+          44978,
+          45003
+        ]
+      },
+      {
+        "targetLevel": 3,
+        "expectedSeconds": 35,
+        "bracketMs": [
+          34984,
+          35027
+        ]
+      }
+    ],
+    "owner": "qa-formula-01a2afae",
+    "pid": 41652,
+    "origin": "http://127.0.0.1:54570",
+    "reload": {
+      "version": "activity@3,alliance_config@3,alliance_tech@2,avatar_frame@1,battle_pass@1,battle_pass_season@1,bot_archetype@4,bot_chat@3,bot_name@2,bot_schedule@3,building@4,chapter@4,chest@1,chest_drop@1,city_rule@3,curve@2,equip@1,equip_set@1,gacha@4,gift@1,global@48,guide@4,hero@1,hero_rarity@1,holiday@1,item@7,level_reward@1,mapmonster@2,match_rule@2,nation_config@2,nation_policy@1,nation_tech@1,notice@1,pay_product@4,product_reward@3,quest@8,resource@4,role_permission@3,season@1,shop@1,sign_in_reward@1,skill@1,squad_config@3,stage@2,tech@2,unit@2,unit_counter@2,world_target@2",
+      "changed": [
+        "curve"
+      ]
+    },
+    "restore": {
+      "version": "activity@3,alliance_config@3,alliance_tech@2,avatar_frame@1,battle_pass@1,battle_pass_season@1,bot_archetype@4,bot_chat@3,bot_name@2,bot_schedule@3,building@4,chapter@4,chest@1,chest_drop@1,city_rule@3,curve@2,equip@1,equip_set@1,gacha@4,gift@1,global@48,guide@4,hero@1,hero_rarity@1,holiday@1,item@7,level_reward@1,mapmonster@2,match_rule@2,nation_config@2,nation_policy@1,nation_tech@1,notice@1,pay_product@4,product_reward@3,quest@8,resource@4,role_permission@3,season@1,shop@1,sign_in_reward@1,skill@1,squad_config@3,stage@2,tech@2,unit@2,unit_counter@2,world_target@2",
+      "changed": [
+        "curve"
+      ]
+    },
+    "result": "PASS",
+    "stopped": true,
+    "cmeCount": 0,
+    "configRestored": true
+  },
+  "evidence": "client/temp/qa-formula-01a2afae",
+  "notRun": [
+    "full suites",
+    "external services",
+    "WeChat devices",
+    "production"
+  ]
+}
