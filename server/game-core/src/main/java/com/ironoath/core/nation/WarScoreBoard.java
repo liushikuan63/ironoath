@@ -361,7 +361,8 @@ public final class WarScoreBoard {
         if (capitalHolder == null) {
             return;
         }
-        long minutes = Math.max(0L, (now - capitalHeldSince) / 60_000L);
+        long endAt = Math.addExact(siegeClockStartedAt(), rules.durationMillis());
+        long minutes = Math.max(0L, (Math.min(now, endAt) - capitalHeldSince) / 60_000L);
         if (minutes > 0) {
             scores.get(capitalHolder)[0] += minutes * rules.occupyScorePerMinute();
         }
