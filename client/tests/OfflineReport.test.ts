@@ -156,6 +156,22 @@ test('验收 7：同一批明细不重复展示；但新出现的那条要能通
   assert.equal(afterBattle.show, true, '新出现的那一条要能说 —— 否则玩家会漏掉真正的变化')
 })
 
+test('B25 只按有效事件身份和资源窗口识别批次，屏蔽过期动态与钟差', () => {
+  const batch = (eventId: string, expiredId: string, previousLoginAt: number, serverNow = NOW_MS) => {
+    const event = { eventId, type: 'MEMBER_ATTACKED' as const, title: '城池受击', body: null,
+      coord: null, relatedId: null, occurredAt: NOW_MS - HOUR, expired: false }
+    return fingerprintOf(buildOfflineItems(sources({
+      serverNow, offlineReport: { previousLoginAt, minIdleMinutes: 10, minItems: 1 },
+      events: [event, { ...event, eventId: expiredId, expired: true }],
+    })))
+  }
+  const previous = NOW_MS - 3 * HOUR
+  const first = batch('e1', 'old', previous)
+  assert.equal(first, batch('e1', 'another-old', previous, NOW_MS + 120_000))
+  assert.notEqual(first, batch('e2', 'old', previous))
+  assert.notEqual(first, batch('e1', 'old', NOW_MS - 2 * HOUR))
+})
+
 test('验收 7：没有伪称"离线时长"——标题口径是"自上次登录以来"', () => {
   const items: readonly OfflineItem[] = buildOfflineItems(sources())
   const res = items.find((i) => i.key === 'resources')

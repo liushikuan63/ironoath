@@ -6058,6 +6058,85 @@ test('自动续训：被拒时把服务端的理由原样说出去，不静默',
   assert.deepEqual(h.errors.at(-1), ['army', '一次最多自动排 5 批，请求了 6 批'])
 })
 
+function offlineLogin(h: Harness, playerId: string, previousLoginAt: number | null,
+                      reportIds: readonly string[], woodPerHour = 0): Promise<boolean> {
+  h.http.overrides.set('/player/init', {
+    ...ROUTES['/player/init'] as Record<string, unknown>, playerId, isNewPlayer: previousLoginAt === null,
+    offlineReport: { previousLoginAt, minIdleMinutes: 10, minItems: 1 },
+  })
+  h.http.overrides.set('/city/list', {
+    ...ROUTES['/city/list'] as Record<string, unknown>,
+    resources: { WOOD: { current: 5000, cap: 20000, protectedAmount: 0, perHour: woodPerHour,
+      lastSettle: SERVER_NOW } },
+  })
+  h.http.overrides.set('/social/summary', { ...ROUTES['/social/summary'] as Record<string, unknown>, events: [] })
+  const reports = ROUTES['/battle/reports'] as { reports: Record<string, unknown>[] }
+  h.http.overrides.set('/battle/reports', {
+    reports: reportIds.map(reportId => ({ ...reports.reports[0], reportId })), serverNow: SERVER_NOW,
+  })
+  return h.root.start('dev-' + playerId, playerId)
+}
+
+test('B25 汇总按玩家隔离，同一玩家重看同一批仍只弹一次', async t => {
+  t.mock.method(Date, 'now', () => 1_000)
+  const h = harness()
+  const previous = SERVER_NOW - 3_600_000
+  for (const [owner, expected] of [['A', 1], ['A', 1], ['B', 2], ['A', 2]] as const) {
+    assert.equal(await offlineLogin(h, owner, previous, ['shared-report']), true)
+    assert.equal(h.root.playerId, owner)
+    assert.equal(h.attached.filter(key => key === 'offlineReport').length, expected)
+  }
+  assert.equal(h.events.filter(e => e.name === 'offline_report').length, 2)
+})
+
+test('B25 汇总按战报身份去重，乱序不重弹，胜负数相同的新战报也展示', async t => {
+  t.mock.method(Date, 'now', () => 1_000)
+  const h = harness()
+  const previous = SERVER_NOW - 3_600_000
+  await offlineLogin(h, 'A', previous, ['r1', 'r2'])
+  await offlineLogin(h, 'A', previous, ['r2', 'r1'])
+  assert.equal(h.attached.filter(key => key === 'offlineReport').length, 1)
+  await offlineLogin(h, 'A', previous, ['r2', 'r3'])
+  assert.equal(h.attached.filter(key => key === 'offlineReport').length, 2)
+  assert.equal(h.events.filter(e => e.name === 'offline_report').length, 2)
+})
+
+test('B25 换号读城失败时只报本号战斗，不能混入上个玩家的资源', async t => {
+  t.mock.method(Date, 'now', () => 1_000)
+  const h = harness()
+  assert.equal(await offlineLogin(h, 'A', null, [], 731), true)
+  assert.ok(h.attached.includes('city'))
+  h.http.failPaths.add('/city/list')
+  assert.equal(await offlineLogin(h, 'B', SERVER_NOW - 3_600_000, ['r-b']), true)
+  assert.deepEqual(h.errors, [['city', '服务繁忙']])
+  assert.deepEqual(h.lastOfflineReport?.items.map(item => item.key), ['battles:1:1'])
+  assert.deepEqual(h.events.filter(e => e.name === 'offline_report').map(e => e.params), [{ items: '1' }])
+})
+
+for (const path of ['/battle/reports', '/city/list', '/city/harvest-learning']) {
+  test('B25 旧登录晚到不再组装汇总、提示失败或触发新请求 ' + path, async t => {
+    t.mock.method(Date, 'now', () => 1_000)
+    const h = harness({ resourceTeaching: true })
+    h.http.overrides.set('/city/harvest-learning', { unlocked: false })
+    const release = h.http.hold(path)
+    const previous = SERVER_NOW - 3_600_000
+    const obsolete = offlineLogin(h, 'A', previous, ['r-a'], 731)
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf(path), 1)
+    const newPlayer = path === '/battle/reports'
+    assert.equal(await offlineLogin(h, 'B', newPlayer ? null : previous, [], 432), true)
+    const before = h.http.calls.length
+    release()
+    const result = await obsolete
+    assert.equal(h.root.playerId, 'B')
+    assert.equal(h.attached.filter(key => key === 'offlineReport').length, newPlayer ? 0 : 1)
+    assert.equal(h.events.filter(e => e.name === 'offline_report').length, newPlayer ? 0 : 1)
+    assert.equal(h.http.calls.length, before)
+    assert.deepEqual(h.errors, [])
+    assert.equal(result, false)
+  })
+}
+
 test('「自上次登录以来」：过了门槛且真有明细 ⇒ 弹一屏，条目与来源对得上', async () => {
   const h = harness()
   const hour = 3_600_000

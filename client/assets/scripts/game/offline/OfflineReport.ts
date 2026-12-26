@@ -27,9 +27,10 @@ import type { SocialEventView } from '../../net/generated/SocialProtocol'
 /** 汇总条目能跳去的那几页。刻意只列本模块会用到的那三个，取值与 `PanelNav` 的 key 一致。 */
 export type OfflineJump = 'city' | 'reports' | 'social'
 
-/** 一条汇总。`key` 是稳定身份（同一批明细的指纹由它拼出来，用来"同一批不重复弹"）。 */
+/** 一条汇总。key 标记显示类别，sourceIds 区分同类、同数量的不同批明细。 */
 export interface OfflineItem {
   readonly key: string
+  readonly sourceIds?: readonly string[]
   /** 一句话（标题），玩家读的就是它 */
   readonly text: string
   /** 明细（第二条信息，可为空） */
@@ -82,6 +83,7 @@ export function buildOfflineItems(src: OfflineSources): OfflineItem[] {
   if (produced.length > 0) {
     items.push({
       key: 'resources',
+      sourceIds: [String(from)],
       text: `资源产出（约 ${formatHours(hours)}）`,
       detail: produced.join('、'),
       jump: 'city',
@@ -94,6 +96,7 @@ export function buildOfflineItems(src: OfflineSources): OfflineItem[] {
   if (ready.length > 0) {
     items.push({
       key: 'buildings',
+      sourceIds: ready.map(b => b.id + ':' + b.finishAt).sort(),
       text: `${ready.length} 座建筑已升级完成`,
       detail: '回城里收割一下就能拿到产出',
       jump: 'city',
@@ -106,6 +109,7 @@ export function buildOfflineItems(src: OfflineSources): OfflineItem[] {
     const won = battles.filter((r) => r.won).length
     items.push({
       key: `battles:${battles.length}:${won}`,
+      sourceIds: battles.map(b => b.reportId).sort(),
       text: `${battles.length} 场战斗`,
       detail: `胜 ${won} · 败 ${battles.length - won}`,
       jump: 'reports',
@@ -117,6 +121,7 @@ export function buildOfflineItems(src: OfflineSources): OfflineItem[] {
   if (social.length > 0) {
     items.push({
       key: `social:${social.length}`,
+      sourceIds: social.map(e => e.eventId).sort(),
       text: `${social.length} 条社交动态`,
       detail: social[0]?.title ?? null,
       jump: 'social',
@@ -138,9 +143,9 @@ export function formatHours(hours: number): string {
   return `${Math.floor(minutes / 60)} 小时${minutes % 60 === 0 ? '' : ` ${minutes % 60} 分钟`}`
 }
 
-/** 这一批明细的指纹：同一批（键集合相同）就不该再弹第二次。 */
+/** 明细先按来源 ID 排序。接口返回顺序和资源估算的时钟偏移不产生新批次。 */
 export function fingerprintOf(items: readonly OfflineItem[]): string {
-  return items.map((i) => i.key).join('|')
+  return JSON.stringify(items.map(item => [item.key, item.sourceIds]))
 }
 
 /** 判定结果。`reason` 在 `show=false` 时说清为什么（纯逻辑用例与排障都用它，不必猜）。 */

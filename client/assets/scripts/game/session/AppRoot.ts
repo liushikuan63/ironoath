@@ -643,10 +643,8 @@ export class AppRoot {
   /** 等级奖励（收口清单 #829）：**已领/待领/未达三位全部取自服务端，本地一位都不改**。 */
   private levelRewardResp: LevelRewardListResp | null = null
   private levelRewardNotice: string | null = null
-  /** 服务端给的边界与阈值（init 响应里那一块）；登录失败时为 null。 */
-  private offlineConfig: OfflineReportView | null = null
-  /** 已经给玩家看过的那一批明细的指纹：同一批不再弹（明细变了 = 指纹变了，会再弹一次）。 */
-  private offlineShownFingerprint: string | null = null
+  /** 每个玩家只保留最近展示的一批。切回原账号时也能识别重复明细。 */
+  private readonly offlineShown = new Map<string, string>()
   /**
    * 客户端记住的「上一次成功训练」，自动续训要续的就是这一批（B25-S2d）。
    * 只在内存里：换设备后没有它，玩家重新训一批即可 —— 与「上一次出征」同一条口径（裁决②(a)）。
@@ -939,6 +937,7 @@ export class AppRoot {
    */
   async start(deviceId: string, nickName: string, wxCode: string | null = null): Promise<boolean> {
     this.refillSession++
+    this.cityResp = null
     this.visitingEvent = null
     this.cancelSocialVisit()
     this.worldRead++
@@ -994,7 +993,7 @@ export class AppRoot {
     })
     // 边界与阈值随登录一起下发（B25-S3）：previousLoginAt 是"自上次登录以来"的起点，
     // 而 profile.lastLoginAt 此刻已被推进成现在 —— 两者差一个"永远是 0 秒"的 bug
-    this.offlineConfig = outcome.data.offlineReport ?? null
+    const offlineConfig = outcome.data.offlineReport ?? null
     // 队列参数与离线汇总同源同刻：都在 init 这一次响应里，且都必须早于任何一次提示
     this.targets.hintTuning?.(outcome.data.toast ?? null)
     // 资源中文名同理：**在 init 这一次响应里一次给全**（服务端读 resource 表递过来），
@@ -1012,8 +1011,9 @@ export class AppRoot {
       'world', 'quest', 'reddot')
     // 首屏拉齐之后再弹「自上次登录以来」（B25-S3）：它要读城市/社交那两份已到的数据，
     // 早于首屏弹会少条目 —— 而少条目正是这个功能最容易骗人的地方
-    await this.deliverOfflineReport()
-    return true
+    if (loginSession !== this.refillSession) return false
+    await this.deliverOfflineReport(loginSession, outcome.data.playerId, offlineConfig)
+    return loginSession === this.refillSession
   }
 
   /**
@@ -1026,8 +1026,8 @@ export class AppRoot {
    * 几分钟内切号重连的人不该为一份不会弹的汇总多打一次接口。拉不到就不列那一条
    * （留痕但不上报错），因为把登录后的第一屏变成错误弹窗，比少说一场仗糟得多。
    */
-  private async deliverOfflineReport(): Promise<void> {
-    const boundary = this.offlineConfig
+  private async deliverOfflineReport(loginSession: number, playerId: string,
+                                     boundary: OfflineReportView | null): Promise<void> {
     if (boundary === null || boundary.previousLoginAt === null) {
       return   // 新号（或老服务端）：没有「上一次」可言，这一屏没有起点
     }
@@ -1037,6 +1037,7 @@ export class AppRoot {
     }
     let reports: readonly BattleReportBrief[] = []
     const outcome = await this.api.battleReports()
+    if (loginSession !== this.refillSession) return
     if (outcome.kind === 'ok') {
       reports = outcome.data.reports
     } else {
@@ -1051,12 +1052,12 @@ export class AppRoot {
       reports,
       events: this.unreadEvents,
     })
-    const gate = offlineReportGate(boundary, items, serverNow, this.offlineShownFingerprint)
-    if (!gate.show) {
+    const gate = offlineReportGate(boundary, items, serverNow, this.offlineShown.get(playerId) ?? null)
+    if (!gate.show || gate.fingerprint === null) {
       console.log(`[offline] 这一屏不弹：${gate.reason ?? ''}`)
       return
     }
-    this.offlineShownFingerprint = gate.fingerprint
+    this.offlineShown.set(playerId, gate.fingerprint)
     this.track(TRACK_EVENTS.offlineReport, { items: trackParam(items.length) })
     this.targets.offlineReport?.({ items })
   }
@@ -1112,14 +1113,22 @@ export class AppRoot {
     if (!current()) return
     const offsetMs = this.timeSync.offsetMs()
     switch (key) {
-      case 'city':
-        this.deliver('city', await this.api.cityList(), r => {
+      case 'city': {
+        const session = this.refillSession
+        const isCurrent = () => current() && session === this.refillSession
+        const city = await this.api.cityList()
+        if (!isCurrent()) return
+        this.deliver('city', city, r => {
           this.cityResp = r
           this.targets.city?.(r, offsetMs)
         })
-        if (this.targets.cityHarvestLearning !== undefined)
-          this.deliver('city', await this.api.cityHarvestLearning(), r => this.targets.cityHarvestLearning?.(r))
+        if (this.targets.cityHarvestLearning !== undefined && isCurrent()) {
+          const learning = await this.api.cityHarvestLearning()
+          if (!isCurrent()) return
+          this.deliver('city', learning, r => this.targets.cityHarvestLearning?.(r))
+        }
         return
+      }
       case 'army': {
         const outcome = await this.api.armyList()
         if (!current()) return
