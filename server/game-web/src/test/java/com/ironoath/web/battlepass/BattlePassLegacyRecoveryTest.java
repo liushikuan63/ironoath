@@ -7,6 +7,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.*;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import com.ironoath.common.time.TimeService;
 import com.ironoath.config.ConfigRegistry;
@@ -24,7 +25,7 @@ import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 
-/** Existing FREE-track recovery requirement; no real payment or player storage. */
+/** Recovery with synthetic battle pass progress and in-memory storage. */
 @SpringBootTest @ActiveProfiles("test") @DirtiesContext(classMode=DirtiesContext.ClassMode.AFTER_CLASS)
 class BattlePassLegacyRecoveryTest {
     static class Interrupted extends Error { Interrupted(){super("synthetic cut after committed tier mark");} }
@@ -110,6 +111,67 @@ class BattlePassLegacyRecoveryTest {
         rebuilt().sweepSeasonToMail(season);rebuilt().sweepSeasonToMail(season);
         assertThat(mails.listOf(uid,T)).containsExactly(first);assertThat(progress.load(season,uid).pendingPlans()).isEmpty();
     }
+    @ParameterizedTest
+    @EnumSource(BattlePassTrack.class)
+    void statusRecoversInterruptedSeasonMailAfterRollover(BattlePassTrack track) {
+        String uid = player();
+        String old = "sweep-old-" + id();
+        String next = "sweep-next-" + id();
+        var row = rules.tiers().get(0);
+        boolean paid = track == BattlePassTrack.PAID;
+        progress.update(old, uid, p -> (paid ? p.withPaidUnlocked() : p).withPoints(row.requiredPoints()));
+        var armed = new AtomicBoolean(true);
+        doAnswer(call -> {
+            var after = (BattlePassStore.Progress) call.callRealMethod();
+            if (after.claimed((int) row.tier(), track) && armed.compareAndSet(true, false)) {
+                throw new Interrupted();
+            }
+            return after;
+        }).when(progress).update(eq(old), eq(uid), any());
+
+        assertThatThrownBy(() -> service.sweepSeasonToMail(old)).isInstanceOf(Interrupted.class);
+        var pending = progress.load(old, uid).pendingPlans();
+        assertThat(pending).hasSize(1);
+        var plan = pending.values().iterator().next();
+        assertThat(plan.kind()).isEqualTo(BattlePassDeliveryPlan.Kind.SEASON_MAIL);
+        assertThat(plan.track()).isEqualTo(track);
+        var alreadySent = mails.listOf(uid, T);
+        assertThat(alreadySent).hasSize(paid ? 1 : 0);
+
+        // 换季后首次查询恢复旧计划。新配置同时改变两条线的附件与邮件保留期。
+        long later = T + 1_000L;
+        doReturn(later).when(time).serverNow();
+        doReturn(1L).when(configs).longParam("MAIL_RETENTION_DAYS");
+        doReturn(new BattlePassRules.SeasonWindow(next, 0L)).when(rules).windowAt(anyLong());
+        useRow(new com.ironoath.config.cfg.BattlePassCfg(row.id(), row.tier(), row.requiredPoints(),
+                row.freeRewardType(), row.freeRewardId(), row.freeRewardCount() + 1,
+                row.paidRewardType(), row.paidRewardId(), row.paidRewardCount() + 1));
+        var status = rebuilt().status(uid);
+        assertThat(status.seasonId()).isEqualTo(next);
+        assertThat(status.points()).isZero();
+        assertThat(status.paidUnlocked()).isFalse();
+        assertThat(status.tiers().get(0).freeClaimed()).isFalse();
+        assertThat(status.tiers().get(0).paidClaimed()).isFalse();
+
+        var delivered = mails.listOf(uid, later);
+        assertThat(delivered).hasSize(alreadySent.size() + 1).containsAll(alreadySent);
+        var recovered = delivered.stream().filter(mail -> !alreadySent.contains(mail)).findFirst().orElseThrow();
+        assertThat(recovered.sourceRef()).isEqualTo("battlePassRecovery:" + old + ":" + track.name());
+        assertThat(recovered.createdAt()).isEqualTo(later);
+        assertThat(recovered.expireAt() - later).isEqualTo(plan.expireAt() - plan.createdAt());
+        assertThat(recovered.rewards()).singleElement().satisfies(line -> {
+            assertThat(line.id()).isEqualTo(paid ? row.paidRewardId() : row.freeRewardId());
+            assertThat(line.count()).isEqualTo(paid ? row.paidRewardCount() : row.freeRewardCount());
+        });
+        var previous = progress.load(old, uid);
+        assertThat(previous.pendingPlans()).isEmpty();
+        assertThat(previous.claimed((int) row.tier(), track)).isTrue();
+        assertThat(previous.tierMailWindows().get(plan.key()).createdAt()).isEqualTo(later);
+        rebuilt().status(uid);
+        assertThat(rebuilt().sweepSeasonToMail(old)).isZero();
+        assertThat(mails.listOf(uid, later)).containsExactlyInAnyOrderElementsOf(delivered);
+    }
+
     @Test void originalSeasonPendingSurvivesSeasonAndRewardChange(){
         String uid=player();var row=rules.tiers().get(0);String old=rules.seasonId();progress.update(old,uid,p->p.withPoints(row.requiredPoints()));cutAfterMark(old,uid,(int)row.tier());
         assertThatThrownBy(()->service.claim(uid,new BattlePassClaimReq(id(),row.tier(),BattlePassTrack.FREE))).isInstanceOf(Interrupted.class);

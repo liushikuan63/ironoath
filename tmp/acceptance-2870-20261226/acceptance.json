@@ -1,0 +1,68 @@
+{
+  "origin": "client/temp/qa-season-01a2b003/rollover",
+  "owner": "01a2b003-ed8b-7e33-b4aa-a3c894260214",
+  "baseline": "fbc897820632f9a5754a3757613bc3ef0fe5bb8b",
+  "scope": "isolated JDK 17 JUnit Platform memory profile",
+  "testInputs": "7e5a881c36164f1541e212f3f5f35719050dadabb2b423ff2513bc6a3a3d2dd0",
+  "deltaSha256": "145110e28c2a5fb77c0ae40dfac71f0e799ba25400bdc0f16fc32059b26e3264",
+  "patch": "fe3c853964eabd81148b2a519a683f3253f52b78522cc33fba5666b94a71de91",
+  "originalAndApplied": {
+    "server/game-web/src/test/java/com/ironoath/web/battlepass/BattlePassLegacyRecoveryTest.java": {
+      "old": "7ef9ac4771356d34a879cf8f421f35578a490db618288bf8ddbe778828f717d1",
+      "new": "5fcd2243887e5df02a4fe6b7df2415d8b443d6fc077bee9f5b99a4b5d1ca4021"
+    }
+  },
+  "reverseCheck": 0,
+  "forwardCheck": 0,
+  "red": [],
+  "green": {
+    "resultSha256": "e817bc7249491776cd804147ed4830cbc708d9fbaa3b2163c6b46706002c9ec3",
+    "logSha256": "a0b9d2e61db4d2ed8d1c40cc02d7605098173d3047140ef2c0d061855faec82a",
+    "exit": 0,
+    "totals": {
+      "found": 2,
+      "started": 2,
+      "passed": 2,
+      "failed": 0,
+      "aborted": 0,
+      "skipped": 0,
+      "containerFailed": 0
+    },
+    "command": [
+      "D:\\Java\\jdk\\microsoft-jdk-17\\bin\\java.exe",
+      "-XX:-UsePerfData",
+      "-Djava.io.tmpdir=D:\\tmp\\ironoath-release-20261205\\client\\temp\\qa-season-01a2b003\\rollover\\passRollover",
+      "-Dfile.encoding=UTF-8",
+      "-ea",
+      "-Dserver.address=127.0.0.1",
+      "-Dserver.port=0",
+      "-Dironoath.storage=memory",
+      "-Dlogging.level.com.ironoath=WARN",
+      "-cp",
+      "<classpath.txt>",
+      "RolloverCheck",
+      "battlepass.BattlePassLegacyRecoveryTest#statusRecoversInterruptedSeasonMailAfterRollover(com.ironoath.web.dto.generated.BattlePassTrack)"
+    ]
+  },
+  "jointCompile": {
+    "sha256": "b88d09e45c5eb7ed7701c28089403d3240774b1b66bd4f361cb3082b063a4883",
+    "head": "4960b90e68de55d6e9fc9f8f25f465b9280e78fe",
+    "patchFiles": 5,
+    "sourceFiles": 6,
+    "compiledClasses": 10,
+    "exit": 0
+  },
+  "cases": [
+    "RESULT SUCCESSFUL [engine:junit-jupiter]/[class:com.ironoath.web.battlepass.BattlePassLegacyRecoveryTest]/[test-template:statusRecoversInterruptedSeasonMailAfterRollover(com.ironoath.web.dto.generated.BattlePassTrack)]/[test-template-invocation:#1]",
+    "RESULT SUCCESSFUL [engine:junit-jupiter]/[class:com.ironoath.web.battlepass.BattlePassLegacyRecoveryTest]/[test-template:statusRecoversInterruptedSeasonMailAfterRollover(com.ironoath.web.dto.generated.BattlePassTrack)]/[test-template-invocation:#2]"
+  ],
+  "cell": 2870,
+  "subject": "B24 换季恢复赛末邮件",
+  "parent": "9fe08ab19c170f62d3add8e57b62319e58f1ba65",
+  "integrator": "01a2b1a1-907a-7cb1-91d1-4f9181f6104f",
+  "localOnly": true,
+  "scopeLimit": "合成进度和内存邮件，未验证真实支付、Mongo 或真机。",
+  "verifiedFiles": {
+    "server/game-web/src/test/java/com/ironoath/web/battlepass/BattlePassLegacyRecoveryTest.java": "5fcd2243887e5df02a4fe6b7df2415d8b443d6fc077bee9f5b99a4b5d1ca4021"
+  }
+}
