@@ -14,6 +14,7 @@ import com.ironoath.core.player.PlayerResourceState;
 import com.ironoath.core.player.PlayerRepository;
 import com.ironoath.core.player.PlayerSave;
 import com.ironoath.core.power.PowerBandGuard;
+import com.ironoath.core.power.PowerCalculator;
 import com.ironoath.core.power.TargetSearch;
 import com.ironoath.core.world.Coord;
 import com.ironoath.core.world.WorldRepository;
@@ -26,6 +27,7 @@ import com.ironoath.web.dto.generated.AllianceReviewReq;
 import com.ironoath.web.dto.generated.PlayerInitReq;
 import com.ironoath.web.dto.generated.SearchTargetsReq;
 import com.ironoath.web.power.MatchPool;
+import com.ironoath.web.power.PowerChangedEvent;
 import com.ironoath.web.service.PlayerInitService;
 import com.ironoath.web.service.PowerRefreshService;
 import com.ironoath.web.service.PowerService;
@@ -121,7 +123,7 @@ class PowerBandEndpointTest {
         ((InMemoryGachaStateStore) gachaStates).clear();
         ((InMemoryGachaLogStore) gachaLogs).clear();
         socialStore.clear();
-        // 匹配池是进程内缓存，跨用例残留会让「守方战力读存档」这条路径被悄悄替换成读缓存
+        // 每个用例独立控制进程内的战力事件。
         matchPool.clear();
     }
 
@@ -262,6 +264,35 @@ class PowerBandEndpointTest {
     }
 
     // ---------- 搜索候选池 ----------
+
+    @Test
+    @DisplayName("匹配池滞后时，按批量存档排除已升到 2.1 倍的目标，保留已回到区间的目标")
+    void searchUsesStoredPowerWhenMatchPoolIsStale() throws Exception {
+        String self = newPlayerAt(256, 256);
+        giveTroops(self, 1000L);
+        liftProtection(self);
+        long power = powerRefreshService.refresh(self).matchPower();
+        long aboveBand = scale(power, "2.1");
+        String stronger = newPlayerAt(261, 256, "已超出区间", 1.0d, true);
+        String peer = newPlayerAt(262, 256, "已回到区间", 1.0d, true);
+
+        // 另一实例写入存档后，本进程仍持有上一条战力事件。
+        cachePower(stronger, power);
+        cachePower(peer, aboveBand);
+        setMatchPower(stronger, aboveBand);
+        setMatchPower(peer, power);
+        assertThat(matchPool.matchPowerOr(stronger, -1L)).isEqualTo(power);
+        assertThat(matchPool.matchPowerOr(peer, -1L)).isEqualTo(aboveBand);
+
+        JsonNode targets = post200(SEARCH_URL, self, new SearchTargetsReq(48, 50)).get("targets");
+        assertThat(names(targets)).containsExactly("已回到区间");
+        assertThat(targets.get(0).get("matchPower").asLong()).isEqualTo(power);
+    }
+
+    private void cachePower(String id, long power) {
+        var breakdown = new PowerCalculator.PowerBreakdown(power, 0L, 0L, 0L, 0L);
+        matchPool.onPowerChanged(new PowerChangedEvent(id, power, power, power, breakdown, false, 1L));
+    }
 
     @Test
     @DisplayName("搜索候选池排除：超出圈层、护盾中、半径外、以及自己")

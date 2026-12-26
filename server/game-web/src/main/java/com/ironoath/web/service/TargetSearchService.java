@@ -49,9 +49,8 @@ import java.util.Map;
  *   <li>候选有上千个，逐个重算等于一次搜索打出几千次存储读。存档里的战力由
  *       {@code PowerRefreshInterceptor} 在每次写操作后刷新，因此它是新鲜的。</li>
  * </ul>
- * 刻意<b>不读 {@link MatchPool} 的缓存值</b>：池是进程内的，多实例部署时会滞后，
- * 而滞后的后果是「本该能搜到的人搜不到」—— 玩家会把它理解成圈层坏了，
- * 这比多读一次存档严重得多。池的用途是排行榜与联盟列表（B08 §1 的另外两个订阅方）。
+ * 批量读已经取得候选战力。{@link MatchPool} 只用于记录本进程的池大小，
+ * 其他实例的战力事件不会更新本地缓存。
  *
  * <p><b>响应里没有精确距离、没有精确资源量、没有 isBot</b>（验收 12、B07 禁止项、B11 合规）。
  * 距离与富度在 {@link TargetSearch} 里就已经被压成三档，本类拿到的就是档位 ——
@@ -185,9 +184,7 @@ public class TargetSearchService {
             if (coord == null) {
                 return;
             }
-            // 存档里的战力由 PowerRefreshInterceptor 在每次写操作后刷新，所以是新鲜的。
-            // 池里没有这个玩家（例如从未发生过写操作）时，回落到存档值 —— 两者本就同源
-            long matchPower = matchPool.matchPowerOr(candidateId, save.power().matchPower());
+            long matchPower = save.power().matchPower();
             String allianceId = alliances.containsKey(candidateId) ? alliances.get(candidateId).id() : null;
             candidates.add(candidateOf(save, coord, matchPower, protectionRules, now, allianceId));
             names.put(candidateId, save.nickName());
