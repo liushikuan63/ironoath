@@ -1,0 +1,288 @@
+{
+  "issue": 2857,
+  "parent": "115af5c3bd0e7b00cff0d7ad5f713469b62a04d8",
+  "owner": "01a2b072-2e8e-7063-b9e8-0f6f456adf6b",
+  "qa": "client/temp/qa-01a2b072",
+  "builds": {
+    "diag-compile": {
+      "parent": "115af5c3bd0e7b00cff0d7ad5f713469b62a04d8",
+      "cmd": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "tools/balance-sim",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "test-compile"
+      ],
+      "inputs": "23b22dfc16b56b4b3a2dbb0177d1e7467d67d94536c32975e4d07e73bc46632a",
+      "files": 1575,
+      "exit": 0,
+      "logSha": "7c60da52319cba4764582dade7c3e01cbdd1c5d770ba847921277e08fb96d1ca",
+      "sweeperPid": 59936,
+      "tests": {},
+      "drift": [],
+      "xmlSha256": {}
+    },
+    "red": {
+      "parent": "115af5c3bd0e7b00cff0d7ad5f713469b62a04d8",
+      "cmd": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "tools/balance-sim",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=F2pStagesProvenanceTest#attackerTierDoesNotReplaceTheStagesT2Defenders,F2pStagesAdmissionTest#rejectedInfantrySkipsDefenderTierResolution",
+        "test"
+      ],
+      "inputs": "a5a2059bca554b24809445e53aa78d5cc38804da70db28c8ebdf6b7655796633",
+      "files": 1575,
+      "exit": 1,
+      "logSha": "7d731bb1814e878d6bebbbab86fa87deab0e6b9ab54f5ead79b0ab296f7c810c",
+      "sweeperPid": 60136,
+      "tests": {
+        "F2pStagesAdmissionTest": {
+          "tests": 1,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "F2pStagesProvenanceTest": {
+          "tests": 8,
+          "errors": 0,
+          "failures": 4,
+          "skipped": 0
+        }
+      },
+      "drift": [],
+      "xmlSha256": {
+        "F2pStagesAdmissionTest": "e558bdf7bef13dfd3bab6cd0a1c046f20b24bf9cc5359bdd28ad0243b0593185",
+        "F2pStagesProvenanceTest": "0d78bf41bfbd0c6a618e67336eb145edde8c166cfc516ec560d8a2bd686b3e4a"
+      }
+    },
+    "green": {
+      "parent": "115af5c3bd0e7b00cff0d7ad5f713469b62a04d8",
+      "cmd": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "tools/balance-sim",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=com.ironoath.battle.sim.*Test",
+        "test"
+      ],
+      "inputs": "7d11054fae82d3403351971649af55e488b5d311278f9081db6726072583a65e",
+      "files": 1575,
+      "exit": 0,
+      "logSha": "0add639b26109de168f68727c6ae5ada4d1dc39829d09fb2cdb3220993fe5ac9",
+      "sweeperPid": 22080,
+      "tests": {
+        "BalanceMatrixTest": {
+          "tests": 5,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "F2pStagesAdmissionTest": {
+          "tests": 5,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "F2pStagesBossTest": {
+          "tests": 4,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "F2pStagesProvenanceTest": {
+          "tests": 12,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "GoldEconomyTest": {
+          "tests": 25,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "SettleBenchTest": {
+          "tests": 2,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        }
+      },
+      "drift": [],
+      "xmlSha256": {
+        "BalanceMatrixTest": "3b33eb46d919975962c01ffe617cea7a54608154193977a51f3df34e323658e7",
+        "F2pStagesAdmissionTest": "6431fe98a866ed5bf75da52e37fbaf5182b6734c60f98dafe64d527f22e792c6",
+        "F2pStagesBossTest": "a48f902a62c20d52826cb79b4fa6e1b26d664bf5fde4265ac00a034f84a46e0d",
+        "F2pStagesProvenanceTest": "6862f3946ec5ddd34bc4962d1241dc09378102c346af8df0ec960206ccd02b95",
+        "GoldEconomyTest": "eeb4d574817e8485df6e57817d70c4580b8f7c0914d04553a3fb19a2bf58ef39",
+        "SettleBenchTest": "fc945c803105fb3f234d43ec019a48e620afc55dbdce10d5e8b400316335b2e3"
+      }
+    },
+    "usage": {
+      "parent": "115af5c3bd0e7b00cff0d7ad5f713469b62a04d8",
+      "cmd": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "tools/balance-sim",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=F2pStagesProvenanceTest#actualUsageDoesNotPretendExplicitTroopsCameFromASevenDayModel",
+        "test"
+      ],
+      "inputs": "1c5f4e4d926c810d4a6584aab0bf662d0501453ecbbefd4e7d85e9e499295349",
+      "files": 1575,
+      "exit": 0,
+      "logSha": "aa266037098dbce67d858d55d41b39951aeeba9490eda26d377480e857b3b060",
+      "sweeperPid": 20612,
+      "tests": {
+        "F2pStagesProvenanceTest": {
+          "tests": 1,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        }
+      },
+      "drift": [],
+      "xmlSha256": {
+        "F2pStagesProvenanceTest": "a8e39311e7ee9af2ce1e3361a23ebbffe809f3132344d588f73f7fa7b0249d96"
+      }
+    }
+  },
+  "redCases": "stage_03_01 T1 x100 / T3 x95 and stage_03_10 T1 x320 / T3 x300. Both T1 rows expected 0.0% got 100.0%, both T3 rows reversed. Same-tier controls and refused T99 passed.",
+  "tierProbe": {
+    "sourceSha256": "980cc4172a509f5231782af05371c088d1fdec72f10202c6f05fe312bc03f783",
+    "method": "Seed 20261001 plus zero-based row index. Sweep infantry count upward until first win with shared vs stage configurations. Defense from first RoundSnapshot, fixed point.",
+    "rows": [
+      "stage_03_01 atkT1 defT1 firstWin=99 attack=7920000 defense=13640000 triggers=0",
+      "stage_03_01 atkT1 defT2 firstWin=112 attack=8960000 defense=15560000 triggers=0",
+      "stage_03_01 atkT2 defT2 firstWin=100 attack=9000000 defense=15560000 triggers=0",
+      "stage_03_01 atkT3 defT3 firstWin=100 attack=10000000 defense=17216000 triggers=0",
+      "stage_03_01 atkT3 defT2 firstWin=91 attack=9100000 defense=15560000 triggers=0",
+      "stage_03_10 atkT1 defT1 firstWin=313 attack=25037496 defense=52000000 triggers=8",
+      "stage_03_10 atkT1 defT2 firstWin=349 attack=27917208 defense=58400000 triggers=8",
+      "stage_03_10 atkT2 defT2 firstWin=314 attack=28257174 defense=58400000 triggers=8",
+      "stage_03_10 atkT3 defT3 firstWin=314 attack=31396860 defense=65200000 triggers=8",
+      "stage_03_10 atkT3 defT2 firstWin=284 attack=28397160 defense=58400000 triggers=8"
+    ]
+  },
+  "mainCli": [
+    {
+      "args": [
+        "com.ironoath.battle.sim.BalanceCli",
+        "--f2p-stages",
+        "--runs=2",
+        "--seed=20261001",
+        "--tier=1",
+        "--troops=100"
+      ],
+      "exit": 0,
+      "simulated": 28,
+      "refused": [
+        "stage_03_03",
+        "stage_03_07"
+      ],
+      "rows": [
+        "stage_03_01   96      6         0.0%",
+        "stage_03_10   267     8         0.0%",
+        "机制 stage_03_10：COUNTER_STRIKE，实际触发 6 次"
+      ],
+      "logSha": "394fb9162ef177bbdfde296726ff93f4a06c89903cfe5d4cc4086c5c99ee8156"
+    },
+    {
+      "args": [
+        "com.ironoath.battle.sim.BalanceCli",
+        "--f2p-stages",
+        "--runs=2",
+        "--seed=20261001",
+        "--tier=2",
+        "--troops=314"
+      ],
+      "exit": 0,
+      "simulated": 28,
+      "refused": [
+        "stage_03_03",
+        "stage_03_07"
+      ],
+      "rows": [
+        "stage_03_01   96      6         100.0%",
+        "stage_03_10   267     8         100.0%",
+        "机制 stage_03_10：COUNTER_STRIKE，实际触发 16 次"
+      ],
+      "logSha": "3107640bb0828830ad062e68a4fb6fbd0b1cea982856ea2644f3ea7c9f5fe944"
+    },
+    {
+      "args": [
+        "com.ironoath.battle.sim.BalanceCli",
+        "--f2p-stages",
+        "--runs=2",
+        "--seed=20261001",
+        "--tier=3",
+        "--troops=300"
+      ],
+      "exit": 0,
+      "simulated": 28,
+      "refused": [
+        "stage_03_03",
+        "stage_03_07"
+      ],
+      "rows": [
+        "stage_03_01   96      6         100.0%",
+        "stage_03_10   267     8         100.0%",
+        "机制 stage_03_10：COUNTER_STRIKE，实际触发 16 次"
+      ],
+      "logSha": "fa664899240e6875af925d5f83b138233fa907f2836da07efb5435e3f1cd84d1"
+    }
+  ],
+  "usageDelta": [
+    "server/tools/balance-sim/src/main/java/com/ironoath/battle/sim/BalanceCli.java",
+    "server/tools/balance-sim/src/test/java/com/ironoath/battle/sim/F2pStagesProvenanceTest.java"
+  ],
+  "finalHashes": {
+    "server/tools/balance-sim/src/main/java/com/ironoath/battle/sim/BalanceCli.java": "0c060be4c0677a8a4b045f120f0e49e13f63b357eca55726e051c7adefffe2ef",
+    "server/tools/balance-sim/src/test/java/com/ironoath/battle/sim/F2pStagesProvenanceTest.java": "6dce58d14899c71ce3b1bd37b9bac38e18719d17881547b6b8a074d3c843141b",
+    "server/tools/balance-sim/src/test/java/com/ironoath/battle/sim/F2pStagesAdmissionTest.java": "65ea38d2154565f1c166af1db21384d91be8e116d59f8965ddad2ad100472986"
+  },
+  "gates": {
+    "check-balance-sim-usage.sh": [
+      {
+        "exit": 1,
+        "missing": [
+          "--terrain",
+          "--cases"
+        ]
+      },
+      {
+        "exit": 0,
+        "covered": "43/43"
+      }
+    ],
+    "check-balance-sim-config-sync.sh": 0,
+    "check-balance-sim-tech-sync.sh": 0
+  },
+  "scope": "Offline Java 17 diagnostic. Six suites, 53 tests on green. Only usage text and assertions changed afterward, 1 selected usage test passed. No B09-4 rerun. See tmp/b09-2854-20261226/acceptance.json for failed 7-day target."
+}

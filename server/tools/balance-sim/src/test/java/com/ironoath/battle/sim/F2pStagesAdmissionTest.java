@@ -2,6 +2,7 @@ package com.ironoath.battle.sim;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
@@ -33,6 +34,20 @@ class F2pStagesAdmissionTest {
         assertThatCode(()->output[0]=capture(registry)).as("legal attacker cannot erase the whole defending army").doesNotThrowAnyException();
         assertThat(line(output[0],"stage_03_09")).endsWith("0.0%").doesNotContain("100.0%");
     }
+    @Test
+    void rejectedInfantrySkipsDefenderTierResolution(@TempDir Path temp) throws Exception {
+        ConfigRegistry configs = fixture(temp, "stage_03_03", row -> row.put("enemyTier", 99));
+        assertThat(line(capture(configs), "stage_03_03")).contains("准入不满足").doesNotContain("%");
+    }
+
+    @Test
+    void admittedInfantryMustResolveTheConfiguredEnemyTier(@TempDir Path temp) throws Exception {
+        ConfigRegistry configs = fixture(temp, "stage_03_01", row -> row.put("enemyTier", 99));
+        assertThatThrownBy(() -> capture(configs))
+                .hasRootCauseInstanceOf(IllegalStateException.class)
+                .hasStackTraceContaining("T99");
+    }
+
     private static ConfigRegistry fixture(Path temp,String id,java.util.function.Consumer<ObjectNode> edit) throws Exception {
         try(var files=Files.list(configDirectory())){
             for(Path f:files.filter(p->p.getFileName().toString().endsWith(".json")).toList())Files.copy(f,temp.resolve(f.getFileName()));

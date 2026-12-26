@@ -210,11 +210,11 @@ public final class BalanceCli {
             System.err.println("    --f2p-days=N          展示天数标签（--f2p-stages 用，不计算当日军队）");
             System.err.println();
             System.err.println("【战斗矩阵 / 曲线】");
-            System.err.println("  --single --atk=步,骑,弓,器 --def=步,骑,弓,器 --seed=N");
+            System.err.println("  --single --atk=步,骑,弓,器 --def=步,骑,弓,器 --seed=N --terrain=PLAIN");
             System.err.println("  --matrix --runs=1000 --tier=1 --size=1000");
             System.err.println("  --rally  --runs=400 --comp=步,骑,弓,器 --size=1000 --bonus=0,500,1000,1500");
             System.err.println("  --wall   --runs=400 --comp=步,骑,弓,器 --size=1000");
-            System.err.println("  --settle-bench --samples=200 --warmup=30 --comp=25000,25000,25000,25000");
+            System.err.println("  --settle-bench --samples=200 --warmup=30 --seed-base=1 --comp=25000,25000,25000,25000");
             System.err.println("    --type=NAME            战斗类型（PVP_SOLO 等，取 BattleType 枚举名，默认 PVP_SOLO）");
             System.err.println("    --troops=N            诊断用显式纯步兵数量；省略时沿用 #564 历史固定参考 6833");
             System.err.println("                            不代表当前七天画像；未自动运行七天资源/军队模型。");
@@ -225,8 +225,8 @@ public final class BalanceCli {
             System.err.println("【其它】");
             System.err.println("  --gold-economy                         按当前配置打印五类条件金币情景（胜利/领取为条件假设）");
             System.err.println("  --gold-scenario=PATH                   重放 JSON 金币事件账本，输出分类净额与每日末余额");
-            System.err.println("  --f2p-stages --terrain=... --cases=...   历史简化诊断（不构成 B09-4 验收）");
-            System.err.println("  --determinism --runs=N --seed-base=N       同输入同输出的确定性自检");
+            System.err.println("  --f2p-stages --tier=1 --runs=40         历史简化诊断（--tier 仅指定攻方，守方取关卡 enemyTier，不构成 B09-4 验收）");
+            System.err.println("  --determinism --cases=5 --seed=20261001   同输入同输出的确定性自检");
             System.err.println("  --config=PATH                            指定配置目录（默认 contract/config）");
             System.err.println();
             System.err.println("退出码：0 正常；1 判定存在违规（矩阵 / 集结曲线 / 判定不通过）；2 用法错误。");
@@ -1660,10 +1660,10 @@ public final class BalanceCli {
      * 原B09验收4旁的历史简化战斗诊断；本模式本身不证明当前七天画像或前三章全三星。
      * 默认6833沿用#564历史固定参考，调用方可用--troops显式提供纯步兵数量。
      * --f2p-days仅作展示标签：这里没有运行f2p7d，也不从当前资源结余换算军队。
-     * 已共享玩家准入；剩余画像/阶级/三星局限必须随输出公开，不能把诊断完成当验收通过。
+     * 准入通过后按关卡 enemyTier 装配守方；--tier 只指定攻方。
      */
     private static boolean printF2pStages(ConfigRegistry configs, BattleParamsResolver resolver,
-                                           BattleRules rules, Map<UnitType, UnitStats> stats,
+                                           BattleRules rules, Map<UnitType, UnitStats> attackerStats,
                                            Map<String, String> options, int tier) {
         int days = Integer.parseInt(options.getOrDefault("f2p-days", "7"));
         int runs = Integer.parseInt(options.getOrDefault("runs", "40"));
@@ -1712,20 +1712,21 @@ public final class BalanceCli {
                 continue;
             }
             ArmySide attacker = resolver.bareArmy("攻方", playerUnits, Long.MAX_VALUE / 4);
+            // 准入只约束攻方。守军的四兵种与兵阶均来自当前关卡，与 --tier 无关。
+            Map<UnitType, UnitStats> defenderStats = resolver.unitStats(Math.toIntExact(row.enemyTier()));
+            Map<UnitType, Long> enemy = new EnumMap<>(UnitType.class);
+            enemy.put(UnitType.INFANTRY, row.enemyInfantry());
+            enemy.put(UnitType.CAVALRY, row.enemyCavalry());
+            enemy.put(UnitType.ARCHER, row.enemyArcher());
+            enemy.put(UnitType.SIEGE, row.enemySiege());
+            ArmySide defender = resolver.bareArmy("守方", enemy, Long.MAX_VALUE / 4);
             var mechanic = resolver.bossMechanic(row.bossMechanic());
             long observedBossTriggers = 0;
             int wins = 0;
             for (int i = 0; i < runs; i++) {
-                // Player entry restrictions must never delete any configured defending units.
-                Map<UnitType, Long> enemy = new EnumMap<>(UnitType.class);
-                enemy.put(UnitType.INFANTRY, row.enemyInfantry());
-                enemy.put(UnitType.CAVALRY, row.enemyCavalry());
-                enemy.put(UnitType.ARCHER, row.enemyArcher());
-                enemy.put(UnitType.SIEGE, row.enemySiege());
-                ArmySide defender = resolver.bareArmy("守方", enemy, Long.MAX_VALUE / 4);
                 BattleResult r = BattleSimulator.simulate(new BattleInput(attacker, defender,
                         TerrainType.PLAIN, seed + i * 7919L + s, BattleType.PVE,
-                        BattleModifier.none(), BattleModifier.none(), stats,
+                        BattleModifier.none(), BattleModifier.none(), attackerStats, defenderStats,
                         rules, DefenderStore.none(), mechanic));
                 observedBossTriggers += r.rounds().stream().flatMap(round -> round.skills().stream())
                         .filter(trigger -> com.ironoath.battle.BossMechanic.TRIGGER_SOURCE.equals(trigger.heroId())).count();
@@ -1739,7 +1740,7 @@ public final class BalanceCli {
         }
         System.out.println();
         System.out.println("边界：准入复用生产规则，非法显式编队未模拟，守方四兵种完整保留；"
-                + "BOSS 按原 global 参数装配；敌方阶级、医院/武将/科技画像和三星仍未验证。"
+                + "--tier 仅指定攻方，守方取关卡 enemyTier，BOSS 按原 global 参数装配；医院/武将/科技画像和三星仍未验证。"
                 + "不可解释为真实关卡胜率或 B09-4 验收通过。");
         System.out.printf("诊断状态（不判验收）：%s",
                 worstTotal > 0 ? "旧装配报告最大守方 " + worstTotal + " 人；不构成全三星结论。" : "");

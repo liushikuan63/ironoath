@@ -557,7 +557,9 @@ mvn -f server/pom.xml -pl game-web -am -Dtest=B09TechEarnedTreatmentIronCavalryL
 
 线上 BattleRulesAssembler 与离线 BattleParamsResolver 都调用 `BossMechanic.from(Type, GlobalParamSource)`；原有 GlobalParamSource 足够，无须扩展 BattleParams 构造器或复制一份CLI参数映射。REINFORCEMENT 读间隔/援军比例，SHIELD_PHASE 读阈值/防御增益，COUNTER_STRIKE 读反射比例；NONE 无参数读取。缺参/非法值保持现有失败方向，不降级为 NONE。参数值与机制规则均未调整。
 
-验证入口：BossMechanicAssemblyTest（字段映射/按类型读取/原记录冻结）、BattleRulesAssemblerBossTest（真实生产适配及私有registry热更）、F2pStagesBossTest（实际回合触发、非法编队不执行、工具真实热更），连同既有 BossMechanicTest 对照战和原Stage/CLI回归。global热更测试使用 ConfigRegistry.reload 与 com.ironoath.config.model.GlobalCfg；不写真实配置文件。完整七天画像、敌方阶级及累计三星依旧分开验收。
+验证入口：BossMechanicAssemblyTest（字段映射/按类型读取/原记录冻结）、BattleRulesAssemblerBossTest（真实生产适配及私有registry热更）、F2pStagesBossTest（实际回合触发、非法编队不执行、工具真实热更），连同既有 BossMechanicTest 对照战和原Stage/CLI回归。global热更测试使用 ConfigRegistry.reload 与 com.ironoath.config.model.GlobalCfg；不写真实配置文件。完整七天画像与累计三星由生产专项验收。
+
+关卡诊断 `--f2p-stages --tier=1 --troops=100 --runs=1 --seed=20261001` 用攻方 T1。通过兵种准入后，按该行 `enemyTier` 单独解析守方四兵种，和 BOSS 一起传入 BattleInput。缺阶时报错，禁止回退到攻方属性。F2pStagesAdmissionTest 覆盖准入先后顺序，F2pStagesProvenanceTest 对照 T1、T2、T3 在普通关和 BOSS 关的胜负边界。
 
 ## 攻击套装输入与旧战斗快照
 
