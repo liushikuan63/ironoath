@@ -182,6 +182,183 @@ class SeasonSettlementTest {
     }
 
     @Test
+    void firstSettlementUsesReloadedRewardRulesAndRetryKeepsOriginalReceipts() {
+        String leader = player("调整前榜首");
+        String second = player("调整前次席");
+        long start = timeService.serverNow() - 43 * DAY;
+        ConfigRegistry registry = ConfigRegistry.loadFromDirectory(locateConfigDir());
+        registry.reload("global", GlobalCfg.class, withSeasonStart(start, 1));
+        var service = new SeasonSettlementService(registry, timeService, new SeasonRulesAssembler(registry),
+                players, rewardService, ledger, boards, idempotency, bots, battlePass, playerLock);
+        service.report(leader, "调整前榜首", 2_000L);
+        service.report(second, "调整前次席", 1_000L);
+        assertThat(service.liveRank(second)).isEqualTo(2);
+
+        registry.reload("global", GlobalCfg.class, withSeasonStart(start, 2));
+        var receipt = service.settle(new SeasonSettleReq(req("reloaded"), 1));
+        var earned = ledger.find(SEASON_ID, second);
+        assertThat(earned.seasonCoin()).isEqualTo(registry.longParam("SEASON_COIN_PER_RANK"));
+        assertThat(earned.gold()).isPositive();
+        long paid = goldOf(second);
+
+        registry.reload("global", GlobalCfg.class, withSeasonStart(start, 1));
+        var retry = service.settle(new SeasonSettleReq(req("preserve"), 1));
+        assertThat(retry.settledPlayers()).isZero();
+        assertThat(retry.distributedGold()).isZero();
+        assertThat(retry.snapshotAt()).isEqualTo(receipt.snapshotAt());
+        assertThat(ledger.find(SEASON_ID, second)).isEqualTo(earned);
+        assertThat(goldOf(second)).isEqualTo(paid);
+    }
+
+    @Test
+    void conflictUsesWinningOrderAndIncludesPlayersAddedBeforeTheWinningSnapshot() {
+        String first = player("先报次席");
+        String winner = player("拍榜前到场");
+        var backing = boards;
+        var writer = serviceAtDayWithTopN(43, 1);
+        boards = Mockito.mock(SeasonBoardStore.class, AdditionalAnswers.delegatesTo(backing));
+        Mockito.doAnswer(call -> {
+            SeasonSettlement.Snapshot proposal = call.getArgument(1);
+            assertThat(proposal.entries()).extracting(SeasonSettlement.Entry::id).containsExactly(first);
+            writer.report(winner, "拍榜前到场", 5_000L);
+            var winning = new SeasonSettlement.Snapshot(proposal.board(), proposal.snapshotAt() - 1,
+                    backing.board(SEASON_ID, proposal.board()));
+            assertThat(backing.saveSnapshotIfAbsent(SEASON_ID, winning)).isTrue();
+            return false;
+        }).when(boards).saveSnapshotIfAbsent(Mockito.eq(SEASON_ID), Mockito.any());
+        var reader = serviceAtDayWithTopN(43, 1);
+        reader.report(first, "先报次席", 1_000L);
+        long before = goldOf(winner);
+        var receipt = reader.settle(new SeasonSettleReq(req("winner"), 1));
+        assertThat(receipt.settledPlayers()).isEqualTo(2);
+        assertThat(receipt.snapshotAt()).isEqualTo(backing.snapshot(SEASON_ID, SeasonSettlement.Board.POWER).snapshotAt());
+        assertThat(ledger.find(SEASON_ID, winner).rank()).isEqualTo(1);
+        assertThat(ledger.find(SEASON_ID, first).rank()).isEqualTo(2);
+        assertThat(goldOf(winner)).isGreaterThan(before).isEqualTo(before + receipt.distributedGold());
+    }
+
+    @Test
+    void liveRankAndSettlementDropNewlyRegisteredBotsEvenAfterWarmup() {
+        String formerLeader = player("历史条目");
+        String human = player("真实榜首");
+        var service = serviceAtDayWithTopN(43, 1);
+        service.report(formerLeader, "历史条目", 5_000L);
+        service.report(human, "真实榜首", 1_000L);
+        assertThat(service.liveRank(human)).isEqualTo(2);
+        bots.register(botProfile(formerLeader));
+        assertThat(service.liveRank(human)).isEqualTo(1);
+        assertThat(service.liveRank(formerLeader)).isZero();
+        var receipt = service.settle(new SeasonSettleReq(req("human"), 1));
+        assertThat(receipt.settledPlayers()).isEqualTo(1);
+        assertThat(ledger.find(SEASON_ID, formerLeader)).isNull();
+        assertThat(ledger.find(SEASON_ID, human).rank()).isEqualTo(1);
+    }
+
+    @Test
+    void liveRankReflectsOtherInstancesAndIgnoresHistoricalBots() {
+        String first = player("先报战力");
+        String rival = player("后报战力");
+        var reader = serviceAtDay(43);
+        var writer = serviceAtDay(43);
+        reader.report(first, "先报战力", 1_000L);
+        assertThat(reader.liveRank(first)).isEqualTo(1);
+
+        String bot = "bot-before-write-filter";
+        bots.register(botProfile(bot));
+        boards.report(SEASON_ID, SeasonSettlement.Board.POWER, new SeasonSettlement.Entry(bot, "旧榜", 9_000L));
+        writer.report(rival, "后报战力", 2_000L);
+        assertThat(reader.liveRank(rival)).isEqualTo(1);
+        assertThat(reader.liveRank(first)).isEqualTo(2);
+        assertThat(reader.liveRank(bot)).isZero();
+        writer.report(rival, "后报战力", 800L);
+        assertThat(reader.liveRank(first)).isEqualTo(1);
+        assertThat(reader.liveRank(rival)).isEqualTo(2);
+    }
+
+    @Test
+    void firstSettlementIncludesCompletedReportsFromOtherInstances() {
+        String first = player("先入榜");
+        String winner = player("后来居上");
+        var reader = serviceAtDayWithTopN(43, 1);
+        var writer = serviceAtDayWithTopN(43, 1);
+        reader.report(first, "先入榜", 1_000L);
+        assertThat(reader.liveRank(first)).isEqualTo(1);
+        writer.report(winner, "后来居上", 2_000L);
+        long beforeFirst = goldOf(first);
+        long beforeWinner = goldOf(winner);
+        var firstRun = reader.settle(new SeasonSettleReq(req("other-instance"), 1));
+        var retry = writer.settle(new SeasonSettleReq(req("other-instance-retry"), 1));
+
+        var frozen = boards.snapshot(SEASON_ID, SeasonSettlement.Board.POWER);
+        assertThat(frozen.entries()).extracting(SeasonSettlement.Entry::id).containsExactly(winner, first);
+        assertThat(firstRun.settledPlayers()).isEqualTo(2);
+        assertThat(retry.settledPlayers()).isZero();
+        assertThat(retry.snapshotAt()).isEqualTo(firstRun.snapshotAt());
+        assertThat(ledger.find(SEASON_ID, first).rank()).isEqualTo(2);
+        assertThat(ledger.find(SEASON_ID, winner).rank()).isEqualTo(1);
+        assertThat(firstRun.distributedGold()).isPositive();
+        assertThat(goldOf(first)).isEqualTo(beforeFirst);
+        assertThat(goldOf(winner)).isEqualTo(beforeWinner + firstRun.distributedGold());
+    }
+
+    @Test
+    void settlementRetryRecordsOtherInstancesLateEntriesWithoutChangingAwards() {
+        String leader = player("快照榜首");
+        String late = player("拍照才来");
+        var settler = serviceAtDay(43);
+        settler.report(leader, "快照榜首", 1_000L);
+        var first = settler.settle(new SeasonSettleReq(req("frozen"), null));
+        var frozen = boards.snapshot(SEASON_ID, SeasonSettlement.Board.POWER);
+        long paid = goldOf(leader);
+        long beforeLate = goldOf(late);
+
+        var writer = serviceAtDay(43);
+        writer.report(late, "拍照才来", 9_000L);
+        var retry = settler.settle(new SeasonSettleReq(req("late"), null));
+        assertThat(retry.settledPlayers()).isEqualTo(1);
+        assertThat(retry.snapshotAt()).isEqualTo(first.snapshotAt());
+        assertThat(boards.snapshot(SEASON_ID, SeasonSettlement.Board.POWER)).isEqualTo(frozen);
+        assertThat(ledger.find(SEASON_ID, leader).rank()).isEqualTo(1);
+        assertThat(ledger.find(SEASON_ID, late).rank()).isZero();
+        assertThat(retry.distributedGold()).isZero();
+        assertThat(goldOf(leader)).isEqualTo(paid);
+        assertThat(goldOf(late)).isEqualTo(beforeLate);
+    }
+
+    @Test
+    void warmEmptyInstanceCannotFreezeAnEmptyBoard() {
+        String leader = player("首次上报");
+        var reader = serviceAtDay(43);
+        assertThat(reader.liveRank(leader)).isZero();
+        var writer = serviceAtDay(43);
+        writer.report(leader, "首次上报", 3_000L);
+        long before = goldOf(leader);
+        var initial = reader.settle(new SeasonSettleReq(req("initially-empty"), 1));
+        var retry = writer.settle(new SeasonSettleReq(req("empty-retry"), 1));
+        assertThat(ledger.find(SEASON_ID, leader).rank()).isEqualTo(1);
+        assertThat(initial.settledPlayers()).isEqualTo(1);
+        assertThat(retry.settledPlayers()).isZero();
+        assertThat(goldOf(leader)).isGreaterThan(before);
+    }
+
+    @Test
+    void rerankingBeforeTheFirstSnapshotCanChangeTheRewardRecipient() {
+        String former = player("原先第一");
+        String winner = player("新的第一");
+        var settler = serviceAtDayWithTopN(43, 1);
+        settler.report(former, "原先第一", 1_000L);
+        settler.report(winner, "新的第一", 800L);
+        assertThat(settler.liveRank(former)).isEqualTo(1);
+        serviceAtDayWithTopN(43, 1).report(winner, "新的第一", 2_000L);
+        long before = goldOf(winner);
+        var receipt = settler.settle(new SeasonSettleReq(req("promotion"), 1));
+        assertThat(goldOf(winner)).isGreaterThan(before);
+        assertThat(goldOf(winner)).isEqualTo(before + receipt.distributedGold());
+        assertThat(ledger.find(SEASON_ID, former).seasonCoin()).isZero();
+        assertThat(ledger.find(SEASON_ID, winner).rank()).isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("重启后在冷榜上结算：名次必须据落库的榜算（否则算错的名次会被账本永久固化）")
     void coldBoardSettleAfterRestartStillAwardsTheRightRanks() {
         String leader = player("榜首");

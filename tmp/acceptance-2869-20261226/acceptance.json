@@ -1,0 +1,114 @@
+{
+  "origin": "client/temp/qa-season-01a2b003/rollover",
+  "owner": "01a2b003-ed8b-7e33-b4aa-a3c894260214",
+  "baseline": "fbc897820632f9a5754a3757613bc3ef0fe5bb8b",
+  "scope": "isolated JDK 17 JUnit Platform memory profile",
+  "testInputs": "7e5a881c36164f1541e212f3f5f35719050dadabb2b423ff2513bc6a3a3d2dd0",
+  "deltaSha256": "145110e28c2a5fb77c0ae40dfac71f0e799ba25400bdc0f16fc32059b26e3264",
+  "patch": "eb0276906ef45a2c489e41f5d41647bbf09ebc400935a1f15066270450769558",
+  "originalAndApplied": {
+    "server/game-web/src/main/java/com/ironoath/web/season/SeasonSettlementService.java": {
+      "old": "292744adcf5e744bf407e1121ee1acf615aaf02b46d9397593b4cd32cfdd2635",
+      "new": "14e7ded11a89a274135bebfc7da9677eccc8fed27e205247d444b07e94ce6c82"
+    },
+    "server/game-web/src/test/java/com/ironoath/web/SeasonSettlementTest.java": {
+      "old": "66a10001df9ae1c322f93e36f2f85df830b19f5e0e80eeeb2feb8a2815335bb3",
+      "new": "e11c6d0a622989e2cebd721155a3229d222f6288ee05a09ba9bfee5d1c897666"
+    }
+  },
+  "reverseCheck": 0,
+  "forwardCheck": 0,
+  "red": [
+    {
+      "name": "cacheRed",
+      "base": "ba2be0ce0ff7b8bdc11153b1ea544b228c9343d3",
+      "resultSHA256": "8f76c40baa0777c57cf5f9c4132618be3d4ee9553cb648e5079801d8cf899ed0",
+      "logSHA256": "46aec1d867d867a0b444b7058a8bf187418340bdb89c51f4c0f45b464f742b8d",
+      "totals": {
+        "found": 5,
+        "started": 5,
+        "passed": 0,
+        "failed": 5,
+        "aborted": 0,
+        "skipped": 0,
+        "containerFailed": 0
+      },
+      "exit": 1,
+      "failed": [
+        "liveRankReflectsOtherInstancesAndIgnoresHistoricalBots",
+        "firstSettlementIncludesCompletedReportsFromOtherInstances",
+        "settlementRetryRecordsOtherInstancesLateEntriesWithoutChangingAwards",
+        "warmEmptyInstanceCannotFreezeAnEmptyBoard",
+        "rerankingBeforeTheFirstSnapshotCanChangeTheRewardRecipient"
+      ]
+    },
+    {
+      "name": "seasonRulesRed",
+      "base": "fbc897820632f9a5754a3757613bc3ef0fe5bb8b",
+      "resultSHA256": "bf438c90de74e8c8d88402e32e005cd4ef29819a0f0e6dd483bea8611f6fa157",
+      "logSHA256": "e0283329651a22c31da52e2d45f15ddec1cdd7eea5404582b05400b964094892",
+      "totals": {
+        "found": 3,
+        "started": 3,
+        "passed": 1,
+        "failed": 2,
+        "aborted": 0,
+        "skipped": 0,
+        "containerFailed": 0
+      },
+      "exit": 1,
+      "failed": [
+        "firstSettlementUsesReloadedRewardRulesAndRetryKeepsOriginalReceipts",
+        "liveRankAndSettlementDropNewlyRegisteredBotsEvenAfterWarmup"
+      ]
+    }
+  ],
+  "green": {
+    "resultSha256": "4944675e98ec887f19aed45203a3080ec87cd6ab3a3d9b1063b173191cbd86ad",
+    "logSha256": "71531ec62568b4f6b66d871170bf3ec22b7ab622d0f996ccd8f5dd743c37e94f",
+    "exit": 0,
+    "totals": {
+      "found": 46,
+      "started": 46,
+      "passed": 46,
+      "failed": 0,
+      "aborted": 0,
+      "skipped": 0,
+      "containerFailed": 0
+    },
+    "command": [
+      "D:\\Java\\jdk\\microsoft-jdk-17\\bin\\java.exe",
+      "-XX:-UsePerfData",
+      "-Djava.io.tmpdir=D:\\tmp\\ironoath-release-20261205\\client\\temp\\qa-season-01a2b003\\rollover\\seasonFresh",
+      "-Dfile.encoding=UTF-8",
+      "-ea",
+      "-Dserver.address=127.0.0.1",
+      "-Dserver.port=0",
+      "-Dironoath.storage=memory",
+      "-Dlogging.level.com.ironoath=WARN",
+      "-cp",
+      "<classpath.txt>",
+      "RolloverCheck",
+      "SeasonSettlementTest",
+      "SeasonStatusTest"
+    ]
+  },
+  "jointCompile": {
+    "sha256": "b88d09e45c5eb7ed7701c28089403d3240774b1b66bd4f361cb3082b063a4883",
+    "head": "4960b90e68de55d6e9fc9f8f25f465b9280e78fe",
+    "patchFiles": 5,
+    "sourceFiles": 6,
+    "compiledClasses": 10,
+    "exit": 0
+  },
+  "cell": 2869,
+  "subject": "B14 赛季榜与拍榜竞争",
+  "parent": "a204f897bac5ae9f5883f7e61ef70476ecb1b853",
+  "integrator": "01a2b1a1-907a-7cb1-91d1-4f9181f6104f",
+  "localOnly": true,
+  "scopeLimit": "复用隔离内存实例回执。真实多进程、Mongo、全榜性能未验，荣耀回退待裁决。",
+  "verifiedFiles": {
+    "server/game-web/src/main/java/com/ironoath/web/season/SeasonSettlementService.java": "14e7ded11a89a274135bebfc7da9677eccc8fed27e205247d444b07e94ce6c82",
+    "server/game-web/src/test/java/com/ironoath/web/SeasonSettlementTest.java": "e11c6d0a622989e2cebd721155a3229d222f6288ee05a09ba9bfee5d1c897666"
+  }
+}
