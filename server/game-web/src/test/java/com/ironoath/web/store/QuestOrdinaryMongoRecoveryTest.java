@@ -44,6 +44,7 @@ import com.ironoath.web.store.mongo.MongoHeroStore;
 import com.ironoath.web.store.mongo.MongoInventoryStore;
 import com.ironoath.web.store.mongo.MongoMailStore;
 import com.ironoath.web.store.mongo.MongoPlayerStore;
+import com.ironoath.web.store.mongo.MongoGachaStateStore;
 import com.ironoath.web.store.mongo.MongoQuestProgressStore;
 import com.ironoath.web.store.mongo.QuestProgressDocument;
 import org.bson.Document;
@@ -97,7 +98,8 @@ class QuestOrdinaryMongoRecoveryTest {
                 (uid, items, ctx, cause) -> { throw new AssertionError("ordinary replay must not enter generic compensation", cause); }, extras, now::get);
         var pass = new BattlePassService(points, rules, reward, names, locks, time, configs, mailbox);
         return new Backend(players, heroes, inventory, quests, points, mail,
-                new QuestAppService(configs, assembler, quests, time, reward, pass, idempotency, players, social, locks, names), pass);
+                new QuestAppService(configs, assembler, quests, time, reward, pass, idempotency, players, social, locks, names,
+                        new MongoGachaStateStore(db.template())), pass);
     }
     private String seeded(Backend b, AtomicLong now) {
         String uid = init.init(new PlayerInitReq(id(), "dev-" + id(), "随机库任务恢复夹具", systemTime.serverNow(), "")).playerId();
@@ -125,6 +127,37 @@ class QuestOrdinaryMongoRecoveryTest {
         assertThat(third.pass.status(uid).points()).isEqualTo(25);
         assertThat(third.quests.load(uid).orElseThrow().pendingClaims()).isEmpty();
     }
+    @Test void depletedNewbiePoolRepairsOnlyTheUnlockedQuestAcrossMongoReconstruction() {
+        var now = new AtomicLong(systemTime.serverNow());
+        var old = fresh(now);
+        String uid = seeded(old, now);
+        var state = old.quests.load(uid).orElseThrow();
+        var progress = QuestProgress.restore(uid, state.entries(), state.dayKey(), state.weekKey());
+        progress.claim(MAIN);
+        for (String id : java.util.List.of("quest_main_02", "quest_main_03", "quest_main_04")) {
+            var row = progress.entry(id);
+            progress.onEvent(row.goalType().accumulates()
+                    ? GameEvent.progress(uid, row.goalType(), row.goalTarget(), row.goalValue(), now.get())
+                    : GameEvent.state(uid, row.goalType(), row.goalTarget(), row.goalValue(), now.get()));
+            progress.claim(id);
+        }
+        String fifth = "quest_main_05";
+        assertThat(progress.unlocked(fifth)).isTrue();
+        assertThat(progress.entry(fifth).current()).isZero();
+        old.quests.save(uid, new QuestProgressStore.State(uid, progress.entries(), state.dayKey(), state.weekKey()));
+        new MongoGachaStateStore(db.template()).save(new com.ironoath.core.gacha.GachaState(
+                uid, progress.entry(fifth).goalTarget(), 0, 0, 0, 1));
+
+        assertThat(fresh(now).service.entryOf(uid, fifth).orElseThrow().complete()).isTrue();
+        var repaired = fresh(now);
+        assertThat(repaired.quests.load(uid).orElseThrow().entries()).filteredOn(e -> e.questId().equals(fifth))
+                .singleElement().satisfies(e -> assertThat(e.current()).isEqualTo(1L));
+        repaired.service.claim(uid, new QuestClaimReq(id(), fifth, null));
+        var again = fresh(now);
+        assertThat(again.service.entryOf(uid, fifth).orElseThrow().claimed()).isTrue();
+        assertThat(again.inventory.findByPlayerId(uid).orElseThrow().countOf("item_mat_hero_frag_n")).isEqualTo(1L);
+    }
+
     @Test void acceptedPlanSurvivesMongoStoresAndServiceReconstruction() {
         var now = new AtomicLong(systemTime.serverNow()); var before = fresh(now); String uid = seeded(before, now);
         var armed = new AtomicBoolean(true);

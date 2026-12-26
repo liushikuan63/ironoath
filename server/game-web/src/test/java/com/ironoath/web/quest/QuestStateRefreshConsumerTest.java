@@ -63,7 +63,8 @@ class QuestStateRefreshConsumerTest {
         when(social.allianceOf(UID)).thenReturn(Optional.of(mock(Alliance.class)));
         when(social.squadOf(UID)).thenReturn(Optional.of(mock(Squad.class)));
         service = new QuestAppService(configs, assembler, store, time, rewards,
-                mock(BattlePassService.class), idempotency, players, social, locks, mock(RewardNames.class));
+                mock(BattlePassService.class), idempotency, players, social, locks, mock(RewardNames.class),
+                mock(com.ironoath.core.gacha.GachaStateRepository.class));
     }
 
     private QuestRulesAssembler.QuestDef def(String id, GoalType goal, String target, String pre) {

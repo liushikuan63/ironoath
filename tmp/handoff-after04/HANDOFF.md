@@ -1,18 +1,18 @@
-[CURRENT] 铁誓全项目 #2858 B16 埋点门已验，接 B20 早抽锁定
-唯一 writer 01a2b072-2e8e-7063-b9e8-0f6f456adf6b，本轮 01a2b072-2f31-73a0-b54b-d09baed3d633，auto/gpt-6.3-astra / ultra。2026-12-26T12:13:21+08:00 原生压缩 0、连续失败 0，主 37、主子合计 43。本地第 1 批未推，HEAD 3f9cc18b326b26f7be180657feccf4830b442bbc。
+[CURRENT] 铁誓全项目 #2859 B20 首抽已修，接 B16 端点差集
+唯一 writer 01a2b09b-c126-7641-82ef-8e9eb2eacd10，本轮 01a2b09b-c1de-7312-ae9e-975b861e5b1a，auto/gpt-6.3-astra / ultra。2026-12-26T12:58:24+08:00 原生压缩 0、连续失败 0，主 29、主子合计 36。本地第 1 批未推，本格基线 c94f5c53fe27d8250bd6e445ec446044e766839c。
 ## 目标与验收
 持续推进 Iron Oath 整个项目所有当前可继续推进的部分。以 D:/tmp/ironoath-release-20261205 的 codex/actionable-main-20261205（起点 29755a73fa45dd973808d26c80317ef457dce8a6）为唯一可写树，核实唯一 writer 和原生接续，沿用 auto/gpt-6.3-astra / ultra。以现有队列、收口清单、VibeCoding 开发包、验收矩阵、上线检查清单、代码及真实回执交叉核对全项目尚可做的开发、修复、集成和本机 QA，按依赖持续实做，补齐可验证缺口、回归和分格本地提交与台账；跟踪每项终态、精确证据和阻塞，直至全部可执行工作完成，不将一个子项视为整个目标。复用已有证据，不重跑已通过或已启动批次，聚焦失败与缺项，不降低判据。限本地开发/QA，禁生产、外发、推送、真实玩家数据及越权外部操作；待裁决不代定，保留未验、跳过、必要授权及环境依赖，不虚报全绿。
 ## 已完成改动
-#2858 B16 见 tmp/track-2858-20261226/acceptance.json。#2857 B09 CLI 3f9cc18b 见 tmp/b09-cli-2857-20261226/acceptance.json。#2856 Web 见 tmp/social-2856-20261226/acceptance.json。#2854 七日两组最高 13/30，仍红。无在途 QA。
+#2859 B20 见 tmp/quest-2859-20261226/acceptance.json，#2858 B16 c94f5c53、#2857 B09 3f9cc18b。#2854 七日两组最高 13/30，仍红。无在途 QA。
 ## 验证结果
-B16 94 动作过，删 drawGacha 单红。AppRoot 373 过，5 项 ENOENT 同源补场景后仅补 5 项，均过。字典 building_upgrade_finish、pay_success、battle_lost 另核。B09 CLI 9 跑 4 败转 53 过，帮助 43/43，补测 1 过。#2856 本机双浏览器夹具 10 帧 19–68ms。
+首红 3/1，6 类 89 过，随机 Mongo 6 过。前置用事件夹具，未验普通完整 01→08。
 ## 下一步
-1. B20 主线优先验证新手早抽硬卡。读 server/game-web 的 QuestEndpointTest、QuestAppService、GachaAppService 及 game-core 的 QuestProgress:196、QuestSystemTest:153，先比对下述原始线索与现有证据。复制 client/temp/qa-01a2b072/make.py 到自有 QA 并改 writer、-pl game-web 和 XML 目录，隔离跑真实早抽/正常晚抽、重登、重复领取，保留锁定不累计。随后 B16 端点和 B09 合法减损。
+1. B16 核脚本两处漏计，按 d2 原日志离线复算，随后 B09 合法减损。候选 client/temp/qa-season-01a2b003/rollover/ 见 HANDOFF.01a2b003-ed8b-7e33-b4aa-a3c894260214.md。先核 acceptance.json 与 B14-B24.patch（a6be1291），再核 rank-acceptance.json 与 B23.patch（40a4730d）。基线 ba2be0ce，在 c94f5c53 两份联合 git apply --check --whitespace=error 过。核源后分格集成，复用原批。glory-base.json、glory-edgeFinal.json 三季归档后荣耀回退待裁决。
 2. B10 服务端把 ATTACK_PUSH_DEADLINE_MS 时延预算兼作截止，支援时长待裁决。多端 3 秒、探针批次未验。B08 目标搜索全图和同盟过滤核 #442。B09 开放合法减损调度。 其余缺相 nation-live UI、nation-policy-ui 提速投票、equip 实装 4 处、city-zoom 双塔和遮挡负控、mail-read 30 日到期；分母外 REPEAT 5 份先交叉查旧证据与输入，缺失才用 scripts/tools/run-{loss-refill,autotrain-batches,repeat-march}.py 独占目录补，devtools-runtime 须 native boot_check。核查 TargetSearchService 全量读取。以上为线索，各自验明再改。
 3. 全量对照现行任务卡、代码与提交，追完可执行项，延续总目标并核对其他未处理领域。每格记录退码、计数、首红、跳过、运行归属和未验，不重放已通过或在途批次，未确认证据不勾完成。当前目录 D:/Java/GitHub/ironoath 仅只读，显式 workdir 指向 release。 补查 B10 受击推送 3 秒、B16 响应覆盖差集。仅为核查线索。 其余待核包括 B20 主线领取 08 的普通新号完整链、B13 集结满员与战事终局、B14 非最低段跨季读回、B23 捐献不增榜与三榜非空、B25 离线事件对账。先查后续证据。B16 旧资料 140/148 跨批次，d2 为 32/148，留意国家投票等八个缺项。
-后续补证按现有顺序逐项实核，勿重放 #2854 或其它已跑/在途批次。原 01a2af35 只读线索待核。B20 疑似新手池上限 1 硬卡。两组各 6/6 活跃档领 03 前已抽，标准 casual-pve 事件 166 抽、1344 领 03，末次 04 未领、05 锁 0。查 QuestProgress:196 和 GachaAppService:132,250,332 lifetimeDraws。先测早抽再领 04 时 05 的进度、重登与重复领，对照晚抽，保留 QuestSystemTest:153 普通锁定不累计。#1166/1177/1179 普通 1× 07→08 对照验收矩阵:432 和 B20:169，补普通链 JUnit。B16 核 scripts/lib/endpoint-paths.js:57 与 tools/report-endpoint-probe-coverage.mjs:42 的单引号假设，GameApi:872 双引号 /pay/order、:1405 模板 /quest/list，d2 06-perf-runtime payloadByPath 离线复核 32/148→33/150，/quest/list 18 次最大 6217B，保留旧回执与门禁夹具。B09 按档同关核已通重打 339/318 次、加星 13/9、无增星阵亡 922/906，第三章 21+29 胜无无损，跨会话兵数不增 91+115 场加星 0 阵亡 230+338，同会话少兵仍 4+3 次加星，独立策略留证。
+B16 scripts/lib/endpoint-paths.js 双引号 /pay/order、模板 /quest/list。tools/report-endpoint-probe-coverage.mjs 按 client/temp/qa-2846-01a2adf1/new-extra/06-perf-runtime/probe.log 的 payloadByPath 交集复算。B20 #1166/1177/1179 普通 1× 07→08 原生台账已核，验收矩阵:432 和 B20:169 仍需普通 01→08 完整 JUnit。B09 按档同关核已通重打 339/318 次、加星 13/9、无增星阵亡 922/906，第三章 21+29 胜无无损，跨会话兵数不增 91+115 场加星 0 阵亡 230+338，同会话少兵仍 4+3 次加星，独立策略留证。勿重放 #2854。B16 埋点字典 building_upgrade_finish、pay_success、battle_lost 另核。 B09 另核反击 BOSS，global.json:1186 与 BattleSimulator.java:169,176–189 对照，固定 T1 步兵 2000 对 100、K7、ROUND_START DAMAGE 1.80，拟扣 134–139 实扣 100，15% 应反弹 15。另验未打满、无机制及治疗，#2854 事件 15833 无超扣。G01ProductionReachabilityTest:4362,4767 原七档保留，另核 hero_sr_02 及实际持有 hero_r_02 的独立减损策略。B20 核 huntOnce:5569，挂机组领 03 后无攻击，400 只可见野怪无 1 级，需实杀后领 04→05。
 ## 约束与排雷
-唯一写树 D:/tmp/ironoath-release-20261205，仅本地，禁外发、推送、生产和玩家数据。原 01a2b03d-7afa-7a80-b7ca-f1b3379548bc 已交权，client/temp/qa-social-01a2b03d/resume-01a2b03d/desktop-handoff.json 已验，原轮随后变化，归档守卫 predecessor turn or latest user instruction changed，保留原聊天。其他旧回执失效。
+唯一写树 D:/tmp/ironoath-release-20261205，仅本地，禁外发、推送、生产和玩家数据。原 01a2b072 的 client/temp/qa-01a2b072/resume-01a2b072/desktop-handoff.json 已验，随后原轮变化，归档守卫 predecessor turn or latest user instruction changed，保留。其他旧回执失效。
 
 [HISTORY] #2846 本机聚焦验收通过，原批首红保留，归档待核
 唯一 writer 01a2af7e-d31f-7180-9f8b-847195d7d907，本轮 01a2af7e-d3c3-7fb1-8e37-b620d6ebf328，auto/gpt-6.3-astra / ultra。2026-12-25T23:45:20+00:00 压缩 0、连续失败 0，主子合计 56。

@@ -18,8 +18,10 @@ import com.ironoath.common.time.TimeService;
 import com.ironoath.common.time.WeekKey;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.ConfigException;
+import com.ironoath.config.cfg.GachaCfg;
 import com.ironoath.config.cfg.HeroCfg;
 import com.ironoath.config.cfg.SkillCfg;
+import com.ironoath.core.gacha.GachaStateRepository;
 import com.ironoath.core.idempotency.IdempotencyStore;
 import com.ironoath.core.lock.PlayerLock;
 import com.ironoath.core.player.PlayerRepository;
@@ -89,6 +91,7 @@ public class QuestAppService {
     private final IdempotencyStore idempotency;
     private final PlayerRepository players;
     private final SocialStore socialStore;
+    private final GachaStateRepository gachaStates;
     private final PlayerLock playerLock;
     private final RewardNames names;
     private final QuestClaimRecovery ordinaryClaims;
@@ -98,7 +101,7 @@ public class QuestAppService {
                            RewardService rewardService, BattlePassService battlePass,
                            IdempotencyStore idempotency,
                            PlayerRepository players, SocialStore socialStore,
-                           PlayerLock playerLock, RewardNames names) {
+                           PlayerLock playerLock, RewardNames names, GachaStateRepository gachaStates) {
         this.configs = configs;
         this.assembler = assembler;
         this.store = store;
@@ -110,6 +113,7 @@ public class QuestAppService {
         this.socialStore = socialStore;
         this.playerLock = playerLock;
         this.names = names;
+        this.gachaStates = gachaStates;
         this.ordinaryClaims = new QuestClaimRecovery(configs, store, rewardService, battlePass);
     }
 
@@ -227,6 +231,8 @@ public class QuestAppService {
                             ? entry.claimed() ? "该成就奖励已经领取，请刷新查看。"
                             : "该成就尚未满足领取条件：" + entry.current() + "/" + entry.goalValue() : e.getMessage());
                 }
+                // 领取前置与解锁首抽同一次存盘，回执的可领数也要包含刚解锁的任务。
+                restoreNewbieDraw(progress, questId);
                 if (!permanent) {
                     var ordinaryRewards = new ArrayList<>(assembler.rewardsByQuest().getOrDefault(questId, List.of()));
                     ordinaryRewards.addAll(choices);
@@ -328,6 +334,9 @@ public class QuestAppService {
         QuestProgressStore.State stored = store.load(playerId).orElse(null);
         QuestProgress progress = reconcile(playerId, defs, stored, day, week);
         boolean dirty = progress.rollover(day, week) > 0;
+        if (restoreNewbieDraw(progress, null)) {
+            dirty = true;
+        }
         if (refreshStateTargets(progress, now) > 0) {
             dirty = true;
         }
@@ -335,6 +344,27 @@ public class QuestAppService {
             store.saveProjection(playerId, stateOf(progress));
         }
         return progress;
+    }
+
+    /**
+     * 前置刚领取时只检查其直接后继。旧档也可能已领前置却错过唯一一次抽卡事件，
+     * 在读账本时按同号同池的永久计数补回资格。锁定、已完成和可重复抽的池均不查存储。
+     */
+    private boolean restoreNewbieDraw(QuestProgress progress, String justClaimed) {
+        boolean changed = false;
+        for (var entry : progress.entries()) {
+            if (entry.goalType() != GoalType.GACHA_PULL || entry.type() != QuestProgress.QuestType.MAIN
+                    || entry.goalTarget() == null || entry.goalValue() != 1L || entry.claimed() || entry.complete()
+                    || !progress.unlocked(entry.questId())
+                    || (justClaimed != null && !justClaimed.equals(entry.preQuestId()))) {
+                continue;
+            }
+            GachaCfg pool = configs.get(GachaCfg.class, entry.goalTarget());
+            if (pool.poolType() != GachaCfg.PoolType.NEWBIE || pool.lifetimeLimit() != 1L) continue;
+            var state = gachaStates.find(progress.playerId(), pool.id());
+            if (state.isPresent() && progress.restoreFirstDraw(entry.questId(), state.get())) changed = true;
+        }
+        return changed;
     }
 
     /**

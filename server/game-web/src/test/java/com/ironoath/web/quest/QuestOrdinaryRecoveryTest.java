@@ -72,6 +72,7 @@ class QuestOrdinaryRecoveryTest {
     @Autowired SocialStore social;
     @Autowired PlayerLock locks;
     @Autowired RewardNames names;
+    @Autowired com.ironoath.core.gacha.GachaStateRepository gachaStates;
     @Autowired PlayerInitService init;
     @Autowired QuestAppService quests;
 
@@ -100,7 +101,7 @@ class QuestOrdinaryRecoveryTest {
     private String id() { return UUID.randomUUID().toString(); }
     private QuestAppService rebuilt() {
         return new QuestAppService(configs, assembler, store, time, rewards, battlePass,
-                idempotency, players, social, locks, names);
+                idempotency, players, social, locks, names, gachaStates);
     }
     private String qualified() {
         String uid = init.init(new PlayerInitReq(id(), "dev-" + id(), "任务恢复夹具", time.serverNow(), "")).playerId();

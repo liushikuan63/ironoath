@@ -39,6 +39,7 @@ import com.ironoath.web.dto.generated.QuestType;
 import com.ironoath.core.quest.QuestProgress;
 import com.ironoath.core.player.PlayerRepository;
 import com.ironoath.core.player.PlayerSave;
+import com.ironoath.web.dto.generated.GachaDrawReq;
 import com.ironoath.web.dto.generated.PlayerInitReq;
 import com.ironoath.web.dto.generated.QuestClaimReq;
 import com.ironoath.web.dto.generated.QuestClaimResp;
@@ -81,6 +82,7 @@ class QuestEndpointTest {
 
     @Autowired private MockMvc mockMvc;
     @Autowired private QuestAppService quests;
+    @Autowired private com.ironoath.web.quest.QuestEvents events;
     @Autowired private QuestProgressStore questStore;
     @Autowired private SocialStore socialStore;
     @Autowired private PlayerInitService playerInitService;
@@ -311,6 +313,104 @@ class QuestEndpointTest {
         assertThat(daily.current()).as("每日任务跨天清零").isZero();
         assertThat(daily.claimed()).as("领取状态也要清 —— 不清的话今天就不能再领了").isFalse();
         assertThat(daily.complete()).isFalse();
+    }
+
+    @Test
+    @DisplayName("新号早抽只消耗一次机会，锁定期零进度，领04即解锁05，重登和重领均不重复结算")
+    void earlyNewbieDrawSurvivesUnlockAndRelogin() {
+        String device = "dev-" + UUID.randomUUID();
+        String playerId = login(device);
+        drawNewbie(playerId);
+        QuestView locked = byId(quests.list(playerId), "quest_main_05");
+        assertThat(locked.locked()).isTrue();
+        assertThat(locked.current()).isZero();
+        assertThatThrownBy(() -> drawNewbie(playerId)).isInstanceOf(BizException.class)
+                .extracting(e -> ((BizException) e).code()).isEqualTo(ErrorCode.RATE_LIMITED.code());
+
+        QuestClaimResp fourth = claimThroughFourth(playerId);
+        QuestView unlocked = byId(quests.list(playerId), "quest_main_05");
+        assertThat(unlocked.locked()).isFalse();
+        assertThat(unlocked.current()).as("新手池已耗尽，无法再抽来补事件").isEqualTo(1L);
+        assertThat(unlocked.claimable()).isTrue();
+        assertThat(fourth.claimableCount()).isEqualTo(quests.claimableCount(playerId));
+        assertThat(login(device)).isEqualTo(playerId);
+        assertThat(byId(quests.list(playerId), "quest_main_05")).isEqualTo(unlocked);
+        claimFifthOnce(playerId);
+        assertThat(login(device)).isEqualTo(playerId);
+        assertThat(byId(quests.list(playerId), "quest_main_05").claimed()).isTrue();
+    }
+
+    @Test
+    @DisplayName("旧档04已领但05仍为零，重登后直接领取也能恢复，只认本人的新手池")
+    void exhaustedNewbiePoolRepairsOldSaveOnDirectClaim() {
+        String device = "dev-" + UUID.randomUUID();
+        String playerId = login(device);
+        claimThroughFourth(playerId);
+        var beforeDraw = questStore.load(playerId).orElseThrow();
+        drawNewbie(playerId);
+        // 模拟旧服已扣完池次数、任务仍是零的持久化组合，不回退抽卡仓储。
+        questStore.save(playerId, beforeDraw);
+        String other = newPlayer();
+        claimThroughFourth(other);
+        assertThat(byId(quests.list(other), "quest_main_05").current()).isZero();
+        assertThat(login(device)).isEqualTo(playerId);
+        claimFifthOnce(playerId);
+    }
+
+    @Test
+    @DisplayName("正常晚抽仍由新手池事件完成，解锁和其他池的抽取不代做05")
+    void lateNewbieDrawStillNeedsTheRightPool() {
+        String playerId = newPlayer();
+        fundGold(playerId, 1500L);
+        gachaAppService.draw(playerId, new GachaDrawReq(newId(), "gacha_pool_standard", 1));
+        claimThroughFourth(playerId);
+        QuestView pending = byId(quests.list(playerId), "quest_main_05");
+        assertThat(pending.locked()).isFalse();
+        assertThat(pending.current()).isZero();
+        assertThatThrownBy(() -> quests.claim(playerId, new QuestClaimReq(newId(), "quest_main_05", null)))
+                .isInstanceOf(BizException.class).extracting(e -> ((BizException) e).code())
+                .isEqualTo(ErrorCode.QUEST_NOT_COMPLETE.code());
+        drawNewbie(playerId);
+        assertThat(questStore.load(playerId).orElseThrow().entries()).filteredOn(e -> e.questId().equals("quest_main_05"))
+                .singleElement().satisfies(e -> assertThat(e.current()).isEqualTo(1L));
+        claimFifthOnce(playerId);
+    }
+
+    private String login(String device) {
+        return playerInitService.init(new PlayerInitReq(newId(), device, "任务测试", 1_700_000_000_000L, "")).playerId();
+    }
+
+    private void drawNewbie(String playerId) {
+        gachaAppService.draw(playerId, new GachaDrawReq(newId(), "gacha_pool_newbie", 1));
+    }
+
+    // 只模拟前置业务事件。抽卡、任务解锁、奖励及同设备重登均走生产服务。
+    private QuestClaimResp claimThroughFourth(String playerId) {
+        long now = timeService.serverNow();
+        events.progress(playerId, GoalType.UPGRADE_BUILDING, "main_city", 2L, now);
+        quests.claim(playerId, new QuestClaimReq(newId(), "quest_main_01", "hero_sr_02"));
+        quests.claim(playerId, new QuestClaimReq(newId(), "quest_main_02", null));
+        events.progress(playerId, GoalType.TRAIN_UNIT, "unit_infantry_t1", 20L, now);
+        quests.claim(playerId, new QuestClaimReq(newId(), "quest_main_03", null));
+        events.progress(playerId, GoalType.KILL_MONSTER, "mapmonster_lv01", 1L, now);
+        return quests.claim(playerId, new QuestClaimReq(newId(), "quest_main_04", null));
+    }
+
+    private void claimFifthOnce(String playerId) {
+        QuestClaimReq claim = new QuestClaimReq(newId(), "quest_main_05", null);
+        long fragments = countOf(playerId, "item_mat_hero_frag_n");
+        quests.claim(playerId, claim);
+        long points = battlePass.status(playerId).points();
+        assertThatThrownBy(() -> quests.claim(playerId, claim)).isInstanceOf(BizException.class)
+                .extracting(e -> ((BizException) e).code()).isEqualTo(ErrorCode.REQUEST_DUPLICATED.code());
+        assertThatThrownBy(() -> quests.claim(playerId, new QuestClaimReq(newId(), "quest_main_05", null)))
+                .isInstanceOf(BizException.class).extracting(e -> ((BizException) e).code())
+                .isEqualTo(ErrorCode.QUEST_ALREADY_CLAIMED.code());
+        assertThat(battlePass.status(playerId).points()).isEqualTo(points);
+        assertThat(countOf(playerId, "item_mat_hero_frag_n")).isEqualTo(fragments + 1L);
+        assertThat(byId(quests.list(playerId), "quest_main_06").locked()).isFalse();
+        assertThat(gachaAppService.pools(playerId).pools()).filteredOn(p -> p.poolId().equals("gacha_pool_newbie"))
+                .singleElement().satisfies(p -> assertThat(p.lifetimeDraws()).isEqualTo(1L));
     }
 
     @Test
@@ -697,9 +797,7 @@ class QuestEndpointTest {
     }
 
     private String newPlayer() {
-        String playerId = playerInitService.init(new PlayerInitReq(
-                newId(), "dev-" + UUID.randomUUID(), "任务测试", 1_700_000_000_000L, "")).playerId();
-        return playerId;
+        return login("dev-" + UUID.randomUUID());
     }
 
     private static String newId() {

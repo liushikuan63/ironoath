@@ -238,6 +238,19 @@ public final class QuestProgress {
         claimedById.put(questId, Boolean.TRUE);
     }
 
+    /** 只修复已解锁的一次性首抽主线。重放 GACHA_PULL 会误加给日常或不限池任务。 */
+    public boolean restoreFirstDraw(String questId, com.ironoath.core.gacha.GachaState state) {
+        Entry entry = require(questId);
+        if (entry.type() != QuestType.MAIN || entry.goalType() != GoalType.GACHA_PULL
+                || entry.goalValue() != 1L || !unlocked(entry) || entry.claimed() || entry.complete()
+                || !playerId.equals(state.playerId()) || !state.poolId().equals(entry.goalTarget())
+                || state.lifetimeDraws() < 1L) {
+            return false;
+        }
+        entries.put(questId, withCurrent(entry, 1L, entry.factIds(), entry.firstVictoryAt()));
+        return true;
+    }
+
     /** 可信钱包已接受的永久金币收据只修投影，不再推进事实或发奖。 */
     public boolean restoreClaimedFromGoldReceipt(String questId, long goal, long gold) {
         return restoreClaimedFromGoldReceipt(questId, goal, gold, null);
