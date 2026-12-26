@@ -1,13 +1,13 @@
-[CURRENT] 铁誓全项目 #2863 时间轴与战令已集成，接 B23 榜单
-唯一 writer 01a2b12b-6c4d-7c92-909a-cf1f75a68e09，本轮 01a2b12b-6d06-78f1-a7d2-78f30c7a2a5d，auto/gpt-6.3-astra / ultra。2026-12-26T15:45:15+08:00 原生压缩 0、连续失败 0，主 37、主子合计 42。codex/actionable-main-20261205 本地第 1 批未推，#2863 父 9bf72bc00321cf4b22c5cd2e04f78b14e8e9f707。
+[CURRENT] 铁誓全项目 #2864 五榜及快照已集成，接 B20 实杀与同号普通链
+唯一 writer 01a2b12b-6c4d-7c92-909a-cf1f75a68e09，本轮 01a2b12b-6d06-78f1-a7d2-78f30c7a2a5d，auto/gpt-6.3-astra / ultra。2026-12-26T15:48:54+08:00 原生压缩 0、连续失败 0，主 40、主子合计 45。codex/actionable-main-20261205 本地第 1 批未推，#2864 父 9803fac741e3caf3c895f2460dee913f3c2cf35c。
 ## 目标与验收
 持续推进 Iron Oath 整个项目所有当前可继续推进的部分。以 D:/tmp/ironoath-release-20261205 的 codex/actionable-main-20261205（起点 29755a73fa45dd973808d26c80317ef457dce8a6）为唯一可写树，核实唯一 writer 和原生接续，沿用 auto/gpt-6.3-astra / ultra。以现有队列、收口清单、VibeCoding 开发包、验收矩阵、上线检查清单、代码及真实回执交叉核对全项目尚可做的开发、修复、集成和本机 QA，按依赖持续实做，补齐可验证缺口、回归和分格本地提交与台账；跟踪每项终态、精确证据和阻塞，直至全部可执行工作完成，不将一个子项视为整个目标。复用已有证据，不重跑已通过或已启动批次，聚焦失败与缺项，不降低判据。限本地开发/QA，禁生产、外发、推送、真实玩家数据及越权外部操作；待裁决不代定，保留未验、跳过、必要授权及环境依赖，不虚报全绿。
 ## 已完成改动
-B14/B24 #2863 见 tmp/season-2863-20261226/acceptance.json。10 路径已匹配，85 项分次去重。B09 #2862 见 tmp/b09-2862-20261226/acceptance.json，严格失败 17/30。无在途 QA。
+B23 #2864 见 tmp/season-2864-20261226/acceptance.json。B14/B24 #2863 见 tmp/season-2863-20261226/acceptance.json。B09 #2862 七档治疗阵 17/30 严格失败，见 tmp/b09-2862-20261226/acceptance.json。无在途 QA。
 ## 验证结果
-B14/B24 首红 7，扩大 82 过 1 败，修后补 1+2，零跳过。原日志 SHA、全部失败 ID 后续成功、225+227 日历、应用与反向校验通过。荣耀退档在原基线和候选均出现，保留用户裁决。
+两份补丁 10+2 路径原件、应用字节、反向检查、日志 SHA 全部匹配，原批 85 分次和 44 单批零跳过。组合在 00:00 和 04:00 跨界实时/快照取值和并发胜方均过。荣耀回退待裁决。#2859 已补早抽，普通 01→08 尚缺连续 JUnit。
 ## 下一步
-1. 集成 client/temp/qa-season-01a2b003/rollover/B23.patch，核对 rank-acceptance.json、rank-combined.json 与现有 2 路径 SHA。原 44 项复用。随后补 B20 同号普通链，核第 13 行。
+1. B20 读 QuestEndpointTest:379、G01ProductionReachabilityTest 的 huntOnce、processDue、claimEarnedRewards 和 quest.json:83。建真实普通测试新号，不注入事件或资产，从可见怪择合法目标，派兵胜利战报与 04 进度相符，连领至 08 并查 09。再逐条核下方线索与全队列，复用已跑回执。
 2. B10 服务端把 ATTACK_PUSH_DEADLINE_MS 时延预算兼作截止，支援时长待裁决。多端 3 秒、探针批次未验。B08 目标搜索全图和同盟过滤核 #442。B09 开放合法减损调度。 其余缺相 nation-live UI、nation-policy-ui 提速投票、equip 实装 4 处、city-zoom 双塔和遮挡负控、mail-read 30 日到期；分母外 REPEAT 5 份先交叉查旧证据与输入，缺失才用 scripts/tools/run-{loss-refill,autotrain-batches,repeat-march}.py 独占目录补，devtools-runtime 须 native boot_check。核查 TargetSearchService 全量读取。以上为线索，各自验明再改。
 3. 全量对照现行任务卡、代码与提交，追完可执行项，延续总目标并核对其他未处理领域。每格记录退码、计数、首红、跳过、运行归属和未验，不重放已通过或在途批次，未确认证据不勾完成。当前目录 D:/Java/GitHub/ironoath 仅只读，显式 workdir 指向 release。 补查 B10 受击推送 3 秒、B16 响应覆盖差集。仅为核查线索。 其余待核包括 B20 主线领取 08 的普通新号完整链、B13 集结满员与战事终局、B14 非最低段跨季读回、B23 捐献不增榜与三榜非空、B25 离线事件对账。先查后续证据。B16 旧资料 140/148 跨批次，d2 为 32/148，留意国家投票等八个缺项。
 B20 #1166/1177/1179 普通 1× 07→08 原生台账已核，验收矩阵:432 和 B20:169 仍需普通 01→08 完整 JUnit。B09 按档同关核已通重打 339/318 次、加星 13/9、无增星阵亡 922/906，第三章 21+29 胜无无损，跨会话兵数不增 91+115 场加星 0 阵亡 230+338，同会话少兵仍 4+3 次加星，独立策略留证。勿重放 #2854。B16 埋点字典 building_upgrade_finish、pay_success、battle_lost 另核。 B20 核 huntOnce:5569，挂机组领 03 后无攻击，400 只可见野怪无 1 级，需实杀后领 04→05。 01a2af35 只读补充，均待查重验证：d1d25bf3 赛季补丁 10+2 文件，原日志 85/44。B05/B13 城战和拦采 PlayerCityBattleService:277,293,459,469、MonsterBattleService:321–325,358,411 与 ArmyState:491 核满院及余一床，比较 Stage 净床位，核溢出死亡、击杀、疲劳。B25 AppRoot:1015,1039,1054 换号缓存、旧请求与失败，OfflineReport:92 对 CityAppService:726 真实到期升级重登。#2842 已有 50 人正例，另核第 51 人 10052 和名额兵力守恒。

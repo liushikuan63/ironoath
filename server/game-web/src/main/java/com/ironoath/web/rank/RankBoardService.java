@@ -393,9 +393,26 @@ public class RankBoardService {
      * 于是验收 6 的体积预算不会因为客户端乱填而失效。
      */
     public RankListResp list(String playerId, RankType type, int page, int size) {
-        captureTodayIfAbsent(type);
-        List<SeasonSettlement.Entry> rows = rankedEntries(type);
+        return readPage(playerId, type, page, size, false);
+    }
+
+    // 季号在零点切换，业务日期在凌晨四点切换。一次读取必须用同一时刻确定两者。
+    private RankListResp readPage(String playerId, RankType type, int page, int size, boolean locatePlayer) {
+        long now = time.serverNow();
+        String seasonId = seasonIdOrNull(now);
+        String day = DayKey.of(now);
+        List<SeasonSettlement.Entry> rows = rankedEntries(seasonId, type);
+        if (seasonId != null) {
+            SeasonSettlement.Board board = boardOf(type);
+            if (boards.daily(seasonId, board, day) == null) {
+                boards.saveDailyIfAbsent(seasonId, board, day, new SeasonSettlement.Snapshot(board, now, rows));
+            }
+        }
+        MyRow mine = myRowOf(playerId, type, rows);
         int pageSize = effectivePageSize(size);
+        if (locatePlayer && mine.rank() != null) {
+            page = (mine.rank() - 1) / pageSize + 1;
+        }
         int totalPages = Math.max(1, (rows.size() + pageSize - 1) / pageSize);
         int safePage = Math.min(Math.max(1, page), totalPages);
         int from = (safePage - 1) * pageSize;
@@ -406,11 +423,8 @@ public class RankBoardService {
         for (int i = from; i < to; i++) {
             entries.add(toView(i + 1, rows.get(i), type, briefs));
         }
-        MyRow mine = myRowOf(playerId, type, rows);
-        // dayKey 与 `captureTodayIfAbsent` 用的是**同一个源**（todayKey() → DayKey.of(serverNow)）：
-        // 客户端拿着它去查 /rank/snapshot，就不必自己算一个日期（那会造出第二条日切轴）。
         return new RankListResp(type, entries, mine.rank(), mine.value(),
-                safePage, pageSize, to < rows.size(), todayKey());
+                safePage, pageSize, to < rows.size(), day);
     }
 
     /**
@@ -418,13 +432,7 @@ public class RankBoardService {
      * 而只回一个数字的话，那一行还得客户端自己拼一份（本仓库禁止客户端拼榜）。
      */
     public RankListResp me(String playerId, RankType type) {
-        List<SeasonSettlement.Entry> rows = rankedEntries(type);
-        MyRow mine = myRowOf(playerId, type, rows);
-        if (mine.rank() == null) {
-            return list(playerId, type, 1, 0);
-        }
-        int pageSize = effectivePageSize(0);
-        return list(playerId, type, (mine.rank() - 1) / pageSize + 1, 0);
+        return readPage(playerId, type, 1, 0, true);
     }
 
     /**
@@ -438,16 +446,20 @@ public class RankBoardService {
      *               （与 {@link #list} 同一条惰性先例）
      */
     public RankSnapshotResp snapshot(String playerId, RankType type, String dayKey) {
-        String seasonId = seasonIdOrNull();
+        long now = time.serverNow();
+        String seasonId = seasonIdOrNull(now);
         if (seasonId == null) {
             throw snapshotMissing("本赛季还没开始，暂时没有快照", dayKey);
         }
         String day = requireDayKey(dayKey);
         SeasonSettlement.Board board = boardOf(type);
-        if (day.equals(todayKey())) {
-            captureTodayIfAbsent(type);
-        }
         SeasonSettlement.Snapshot taken = boards.daily(seasonId, board, day);
+        if (taken == null && day.equals(DayKey.of(now))) {
+            var candidate = new SeasonSettlement.Snapshot(board, now, rankedEntries(seasonId, type));
+            // 并发首次查询只有一份能写入，失败一方必须读回获胜者的分数和时间。
+            taken = boards.saveDailyIfAbsent(seasonId, board, day, candidate)
+                    ? candidate : boards.daily(seasonId, board, day);
+        }
         if (taken == null) {
             throw snapshotMissing(detailForMissingDay(seasonId, board, day), day);
         }
@@ -490,32 +502,6 @@ public class RankBoardService {
     }
 
     /**
-     * 惰性补拍今天的快照（B23 §一 2 的拍摄时机）。<b>不跑定时器</b>（B14 禁止项）：
-     * 判"该榜今天还没拍过就补一份"，与战报过期清理、邮件过期同一形状。
-     *
-     * <p><b>拍的是读侧同一份内容</b>：Bot 已被摘掉（读侧兜底那一段），组织榜是当时的投影。
-     * 若拍的是"库里的原始行"，玩家会看到"榜上没有某个名字，但快照里有" —— 而快照是给申诉用的，
-     * 它必须与玩家当时看到的一致。
-     *
-     * <p><b>先查再写不是竞态</b>：查只是省下一次全榜写；两个并发读即使都走到写，落库的也只有一份
-     * （{@code saveDailyIfAbsent} 按 _id 撞号判断），所以"同一天只拍一份"不依赖这段查询。
-     */
-    private void captureTodayIfAbsent(RankType type) {
-        String seasonId = seasonIdOrNull();
-        if (seasonId == null) {
-            return;
-        }
-        SeasonSettlement.Board board = boardOf(type);
-        String day = todayKey();
-        if (boards.daily(seasonId, board, day) != null) {
-            return;
-        }
-        List<SeasonSettlement.Entry> rows = rankedEntries(type);
-        boards.saveDailyIfAbsent(seasonId, board, day,
-                new SeasonSettlement.Snapshot(board, time.serverNow(), rows));
-    }
-
-    /**
      * 实际生效的每页条数：0（或不传）用上限，其余**夹**在 [1, 上限] 之内。
      *
      * <p>客户端要几条是**显示需要**（一屏能画几行），上限是**体积预算**（验收 6）——
@@ -552,10 +538,6 @@ public class RankBoardService {
             throw new BizException(ErrorCode.PARAM_INVALID,
                     "不认识的榜类型：" + raw + "（可选 " + TYPE_OPTIONS + "）");
         }
-    }
-
-    private String todayKey() {
-        return DayKey.of(time.serverNow());
     }
 
     /**
@@ -630,8 +612,7 @@ public class RankBoardService {
      * <p>顺序由存储层保证（分数降序、同分按 id 升序 —— 与赛季榜同一条排序口径），
      * 投影出来的组织榜在这里再排一次同样的规则，两处不能各排一套。
      */
-    private List<SeasonSettlement.Entry> rankedEntries(RankType type) {
-        String seasonId = seasonIdOrNull();
+    private List<SeasonSettlement.Entry> rankedEntries(String seasonId, RankType type) {
         if (seasonId == null) {
             return List.of();
         }
@@ -689,7 +670,7 @@ public class RankBoardService {
         Map<String, Long> scoreByPlayer = new LinkedHashMap<>();
         Map<String, String> nameByPlayer = new LinkedHashMap<>();
         for (RankType memberBoard : MEMBER_BOARDS) {
-            for (SeasonSettlement.Entry row : rankedEntries(memberBoard)) {
+            for (SeasonSettlement.Entry row : rankedEntries(seasonId, memberBoard)) {
                 scoreByPlayer.merge(row.id(), row.score(), Long::sum);
                 nameByPlayer.putIfAbsent(row.id(), row.name());
             }

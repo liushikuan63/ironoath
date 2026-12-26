@@ -1,0 +1,99 @@
+{
+  "owner": "01a2b12b-6c4d-7c92-909a-cf1f75a68e09",
+  "baseline": "ba2be0ce0ff7b8bdc11153b1ea544b228c9343d3",
+  "raw": "client/temp/qa-season-01a2b003/rollover/rank-acceptance.json",
+  "receiptSHA256": "1aef4b6112e3ce6de61e63529eeaa70c174afeb49574df693453e7dfbe2608c8",
+  "patch": "B23.patch",
+  "patchSHA256": "40a4730d8f303f5fd5251a86d117a5555917669b09e3270b82398758c5c9a2be",
+  "source": {
+    "server/game-web/src/main/java/com/ironoath/web/rank/RankBoardService.java": {
+      "old": "e5026878dfca9657d89a22602ee7c5157788015118f4802faf45a712e21e8d27",
+      "new": "1837802e62e8d0b8c5fb44398f45a503e1165f829bcbf6022b025cbf4811d864"
+    },
+    "server/game-web/src/test/java/com/ironoath/web/RankEndpointTest.java": {
+      "old": "8434aac5b068e30dada5cf84da2d537647969f835f07ce92dbecd09793e475c9",
+      "new": "a4530a4706439c38f986c3e35ba86ab5db87b0397a6589d4d553db08f5ef9e3f"
+    }
+  },
+  "scope": "Java 17, JUnit Platform 1.10.2, Spring test profile, in-memory stores with MockMvc; javac overlays on webSeasonMailGreen",
+  "runs": {
+    "rankRed": {
+      "exit": 1,
+      "totals": {
+        "found": 5,
+        "started": 5,
+        "passed": 0,
+        "failed": 5,
+        "aborted": 0,
+        "skipped": 0,
+        "containerFailed": 0
+      },
+      "input": "c1639ac2c112ce3db3cbcfbb034d9f509fb60a7db6869fce4f3e853ea6a4148e",
+      "resultSHA256": "c81ca7857ef5ed1e152b0845e2f9270bda25c574acbce6e315603d0c70366a46",
+      "logSHA256": "4dd3d43fec45a03c490d74bad66e40a50cffe0d70b8832a40b5175d6917c09df"
+    },
+    "rankFull": {
+      "exit": 0,
+      "totals": {
+        "found": 44,
+        "started": 44,
+        "passed": 44,
+        "failed": 0,
+        "aborted": 0,
+        "skipped": 0,
+        "containerFailed": 0
+      },
+      "input": "847b1e0f98998bca5bd5fe05556cc63709f7031ce9e223479df2d994cddccf6d",
+      "resultSHA256": "630507779b009baa742f2dba3718d98fb0f702c351242701e89500f601a855c6",
+      "logSHA256": "727ad4af3ae8bbf7fa603c43612687e22c6ab055222876dc87f8bfd5b52f8745"
+    }
+  },
+  "uniqueSuccess": {
+    "com.ironoath.web.RankEndpointTest": 26,
+    "com.ironoath.web.RankOrgBoardQueryCountTest": 2,
+    "com.ironoath.web.rank.RankBoardProjectionReadTest": 16
+  },
+  "distinctPassed": 44,
+  "distinctRedThenGreen": 5,
+  "skipped": 0,
+  "notVerified": "No broad re-run, real process or device verification for integrated revision.",
+  "combined": {
+    "rankInput": "847b1e0f98998bca5bd5fe05556cc63709f7031ce9e223479df2d994cddccf6d",
+    "rankClassHashes": {
+      "RankBoardService$MyRow.class": "d3d2ed25301c7fe4551d6e1549a4829f5434c86166037b77291a2829aa0f643b",
+      "RankBoardService.class": "c7e071a66ce08bbb0e26fafcfae17e4eb5a101206c76576242a23b1c35593e0a"
+    },
+    "mode": "combined",
+    "exit": 0,
+    "script": "rank.groovy",
+    "scriptSHA256": "e4ef24fdb824c68b75fa6a5684b60df74255bd00830ff023e1abc68b8f945556",
+    "base": "ba2be0ce0ff7b8bdc11153b1ea544b228c9343d3",
+    "input": "edccd523a7abc741ceef3b8c02f7ac26189b33cb2b1de8876ab8ff5059e04e37",
+    "classpathSHA256": "5683fa5c3e2a9047ac18eb6e9023a533febe5c4dc3f3696e0144d3d081fb173d",
+    "log": "rank-combined.log",
+    "logSHA256": "de83b274558864708fd740343c5e0e02e9633afd3c08fd34962df3c38f5c76e9",
+    "observations": [
+      "QA date boundaries [season,businessDay,live,daily]=[[season_01, 20251122, 101, 101], [season_02, 20251122, 202, 202], [season_02, 20251122, 303, 202], [season_02, 20251123, 303, 303]]",
+      "QA overlapping day: previous=101 current=202 default lookup=202, no season selector on snapshot and opsSnapshot",
+      "QA two callers, one successful insert, two identical results RankSnapshotResp[type=POWER, dayKey=20251123, snapshotAt=1763841600111, myRank=1, myValue=111]",
+      "QA absent historical day rejects on both paths, no retroactive capture"
+    ]
+  },
+  "red": [
+    "previous score 10 returned 30",
+    "my page old score 77 became null",
+    "expected 20250905 returned 20250906",
+    "missing daily snapshot for 20251018",
+    "alliance total required 300, observed 140"
+  ],
+  "donation": "MockMvc + seeded singleton SeasonBoardStore. Before and after each tier 0 and 2 donation: fund and contribution both increase, totals match social/summary, all 5 ranks=1, POWER=9000 KILL=120 WAR=500 ALLIANCE=NATION=9620. WAR+50 control raises organization totals to 9670. No new game rules.",
+  "limits": "Overlapping business days select the active season. No historical season selector.",
+  "integratedAgainst": "9803fac741e3caf3c895f2460dee913f3c2cf35c",
+  "verifiedLocalPaths": 2,
+  "verified": [
+    "original base blob, parent HEAD, file before apply and prepared final bytes",
+    "run logs and case identities, all failures matched to successful case IDs, zero skips",
+    "git apply --check --whitespace=error and reverse --check",
+    "git diff --check"
+  ]
+}
