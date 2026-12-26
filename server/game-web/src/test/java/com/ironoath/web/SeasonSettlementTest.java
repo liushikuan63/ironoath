@@ -603,6 +603,8 @@ class SeasonSettlementTest {
         assertThat(mail.listOf(id, timeService.serverNow())).filteredOn(m -> m.sourceRef().equals("season:" + SEASON_ID))
                 .singleElement().satisfies(m -> {
                     assertThat(m.mailId()).isEqualTo(receipt.overflowMailId());
+                    assertThat(m.text()).contains("来源：赛季奖励")
+                            .doesNotContain("签到", "月卡", "season:", record.goldClaimKey(), SEASON_ID);
                     assertThat(m.rewards()).singleElement().satisfies(line -> {
                         assertThat(line.id()).isEqualTo("GOLD");
                         assertThat(line.count()).isEqualTo(record.gold() - 10);

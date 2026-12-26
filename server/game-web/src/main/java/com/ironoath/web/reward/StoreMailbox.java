@@ -177,11 +177,19 @@ public final class StoreMailbox implements RewardPorts.Mailbox {
         boolean ordinaryMail="mail".equals(ctx.source());
         text.append("来源：").append(ctx.durablePaid()?"付费权益奖励":ctx.durableBattlePass()?"战令奖励":(ctx.durableMailResources() || ctx.durableMailAttachments()) ? "邮件附件奖励" : ctx.durableQuest() || "quest_item".equals(ctx.source()) ? "任务奖励" : battle ? "战斗掠夺奖励" : ordinaryMail || mailAttachment && (ctx.durableGold() || ctx.durableItems() || ctx.durableQuest() || (ctx.durableBattlePass() || ctx.durablePaid()) || (ctx.durableMailResources() || ctx.durableMailAttachments())) ? "邮件附件奖励"
                 : ctx.durableItems() ? ("free_item".equals(ctx.source())?"活动材料奖励":"月卡材料奖励") : ctx.durableGold()
-                ? ("paid_gold".equals(ctx.source()) ? "月卡金币奖励" : "签到与成长奖励") : ctx.source());
+                ? goldSource(ctx.source()) : ctx.source());
         if (!battle && !ordinaryMail && !ctx.durableGold() && !ctx.durableItems() && !ctx.durableQuest() && !(ctx.durableBattlePass() || ctx.durablePaid()) && !(ctx.durableMailResources() || ctx.durableMailAttachments()) && !ctx.sourceRef().isBlank()) {
             text.append('（').append(ctx.sourceRef()).append('）');
         }
         return text.toString().stripTrailing();
+    }
+
+    private static String goldSource(String source) {
+        return switch (source) {
+            case "season" -> "赛季奖励";
+            case "paid_gold" -> "月卡金币奖励";
+            default -> "签到与成长奖励";
+        };
     }
 
     private static long questMailTime(RewardContext ctx, String prefix) {
