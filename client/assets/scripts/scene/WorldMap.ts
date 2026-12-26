@@ -365,14 +365,15 @@ export class WorldMap extends Component {
    * 否则上一次的半格余量会让「跳到 (100,100)」实际停在 (100.4, 99.7)。
    * 越界坐标由模型自己夹到世界边界，本方法不做判定（铁律 2）。
    */
-  focusCoord(x: number, y: number): void {
+  focusCoord(x: number, y: number): boolean {
     const model = worldModel()
     if (model === null) {
-      return
+      return false
     }
     this.panAccumX = 0
     this.panAccumY = 0
     model.setCenter({ x, y })
+    return model.center().x === x && model.center().y === y
   }
 
   /**

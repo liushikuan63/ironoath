@@ -119,6 +119,8 @@ export const TRACK_EVENTS = {
   memberKick: 'member_kick',
   /** 社交事件标记已读（红点与离线补偿同一本账）。 */
   eventsAck: 'social_events_ack',
+  /** 支援访问意图和定位前撤销。已读由 eventsAck 单独记录。 */
+  socialAttackVisit: 'social_attack_visit',
   /** 发起一次目标搜索。 */
   targetsSearch: 'targets_search',
   /** 捐献联盟。 */

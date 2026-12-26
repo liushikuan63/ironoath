@@ -3307,6 +3307,124 @@ test('浏览器路径：没有 wxCode 时不带该值，登录链路与旧行为
 
 // ---------- 聊天（B22 §一 1） ----------
 
+function memberAttack(eventId: string) {
+  return {
+    eventId, type: 'MEMBER_ATTACKED', title: '盟友正在被攻击', body: '点击跳转支援',
+    coord: { x: 15, y: 17 }, relatedId: 'P2', occurredAt: SERVER_NOW, expired: false,
+  }
+}
+
+test('B10 在线受击经真实推送入口只提醒一次，刷新事件与红点，退订和无效载荷不弹', async () => {
+  const h = harness()
+  const notices: string[] = []
+  h.targets.memberAttack = event => {
+    if (event) notices.push(event.eventId)
+  }
+  assert.equal(await h.root.start('dev-1', '君'), true)
+  const socket = h.sockets[0]
+  assert.ok(socket)
+  socket.simulateOpen()
+  const summary = h.http.countOf('/social/summary')
+  const reddots = h.http.countOf('/social/reddot')
+  const off = h.root.bindPush()
+  const push = (data: unknown) => socket.simulateMessage({ type: 'MEMBER_ATTACKED', serverNow: SERVER_NOW, data })
+  const event = memberAttack('atk1')
+  h.http.overrides.set('/social/summary', summaryWithEvents([event]))
+  try {
+    push({})
+    push({ ...event, eventId: 'bad', coord: { x: 4 } })
+    push({ ...event, eventId: 'late', expired: true })
+    push({ ...event, eventId: 'wrong', type: 'PRIVATE_MESSAGE' })
+    push(event)
+    push(event)
+    assert.deepEqual(notices, ['atk1'])
+    await settle()
+    push(event)
+    await settle()
+    assert.equal(h.http.countOf('/social/summary'), summary + 1)
+    assert.equal(h.http.countOf('/social/reddot'), reddots + 1)
+    assert.equal(h.http.countOf('/social/ackEvents'), 0)
+  } finally {
+    off()
+  }
+  push(memberAttack('after-off'))
+  assert.deepEqual(notices, ['atk1'])
+})
+
+async function attackHarness() {
+  const h = harness()
+  const steps: string[] = []
+  const event = memberAttack('atk1')
+  h.http.overrides.set('/social/summary', summaryWithEvents([event, privateEvent('chat', 'P2', SERVER_NOW)]))
+  assert.equal(await h.root.start('dev-1', '君'), true)
+  h.targets.showAttackMap = () => { steps.push('world'); return true }
+  h.targets.home = (x, y) => steps.push('home ' + x + ',' + y)
+  h.targets.focusAttack = (x, y) => { steps.push('attack ' + x + ',' + y); return true }
+  return { ...h, steps, event }
+}
+
+test('B10 事件页点击取最新坐标，进场后保留家坐标并定位到零轴，成功才消账', async () => {
+  const h = await attackHarness()
+  h.http.overrides.set('/social/summary', summaryWithEvents([{ ...h.event, coord: { x: 0, y: 26 } }]))
+  const before = h.http.countOf('/world/marches')
+  const release = h.http.hold('/world/marches')
+  const visit = h.root.openSocialEvent('atk1')
+  await h.root.openSocialEvent('atk1')
+  await settle()
+  assert.deepEqual(h.steps, ['world'])
+  assert.equal(h.http.countOf('/social/ackEvents'), 0)
+  release()
+  await visit
+  assert.equal(h.http.countOf('/world/marches'), before + 1)
+  assert.deepEqual(h.steps, ['world', 'home 48,48', 'attack 0,26'])
+  assert.deepEqual(h.events.filter(e => e.name === 'social_attack_visit').map(e => e.params), [{ kind: 'open' }])
+  const writes = h.http.calls.filter(c => c.path === '/social/ackEvents')
+  assert.equal(writes.length, 1)
+  assert.deepEqual((writes[0]?.body as { eventIds: string[] }).eventIds, ['atk1'])
+})
+
+test('B10 已过期、已移除、坐标缺失或查询失败均不跳转，不误消账', async () => {
+  for (const state of ['expired', 'removed', 'missing', 'network']) {
+    const h = await attackHarness()
+    const event = { ...h.event, expired: state === 'expired', coord: state === 'missing' ? null : h.event.coord }
+    h.http.overrides.set('/social/summary', summaryWithEvents(state === 'removed' ? [] : [event]))
+    if (state === 'network') h.http.failPaths.add('/social/summary')
+    await h.root.openSocialEvent('atk1')
+    assert.deepEqual(h.steps, [], state)
+    assert.equal(h.http.countOf('/social/ackEvents'), 0, state)
+  }
+})
+
+test('B10 点击后换页、离开地图、重登、地图请求失败或未能定位，保留未读', async () => {
+  for (const state of ['switch', 'leave', 'login', 'failed', 'no-map']) {
+    const h = await attackHarness()
+    const release = h.http.hold(state === 'switch' ? '/social/summary' : '/world/marches')
+    if (state === 'failed') h.http.failPaths.add('/world/marches')
+    if (state === 'no-map') h.targets.focusAttack = () => false
+    const visit = h.root.openSocialEvent('atk1')
+    await settle()
+    if (state === 'switch') h.root.cancelSocialVisit()
+    if (state === 'leave') h.root.leaveWorld()
+    const login = state === 'login' ? h.root.start('dev-2', '新君') : undefined
+    release()
+    await Promise.all([visit, login])
+    if (state === 'switch') {
+      assert.deepEqual(h.steps, [])
+      assert.deepEqual(h.events.filter(e => e.name === 'social_attack_visit').map(e => e.params.kind),
+        ['open', 'cancel'])
+    }
+    assert.equal(h.steps.some(s => s.startsWith('attack')), false, state)
+    assert.equal(h.http.countOf('/social/ackEvents'), 0, state)
+  }
+})
+
+test('B10 其他社交事件沿用已读路径', async () => {
+  const h = await attackHarness()
+  await h.root.openSocialEvent('chat')
+  assert.deepEqual(h.steps, [])
+  assert.equal(h.http.countOf('/social/ackEvents'), 1)
+})
+
 /** 私信事件。字段与 `/social/summary` 和推送两路一致（形状由 SocialPushShapeTest 钉住）。 */
 function privateEvent(eventId: string, peerId: string, occurredAt: number): Record<string, unknown> {
   return {

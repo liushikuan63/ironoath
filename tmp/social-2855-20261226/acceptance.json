@@ -1,0 +1,152 @@
+{
+  "task": "#2855 B10 member attacked",
+  "writer": "01a2b028-81de-7f50-9cca-9916701b082b",
+  "scope": "Local Node 20 TypeScript tests with simulated socket and HTTP. Real Cocos Web build. No live player or multi-device evidence.",
+  "red": {
+    "phase": "attackRedPaths",
+    "args": [
+      [
+        "D:/Java/nodejs/node20.13.0/node.exe",
+        "node_modules/typescript/bin/tsc",
+        "-p",
+        "tsconfig.test.json",
+        "--outDir",
+        "D:\\tmp\\ironoath-release-20261205\\client\\build-test-2855-01a2b028-attackRedPaths"
+      ],
+      [
+        "D:/Java/nodejs/node20.13.0/node.exe",
+        "--test",
+        "--test-reporter=spec",
+        "--import",
+        "file:///D:/tmp/ironoath-release-20261205/client/build-test-2855-01a2b028-attackRedPaths/tests/_resourceNamesSetup.js",
+        "D:\\tmp\\ironoath-release-20261205\\client\\build-test-2855-01a2b028-attackRedPaths\\tests\\AppRoot.test.js"
+      ]
+    ],
+    "sources": {
+      "client\\tests\\AppRoot.test.ts": "73c6fc938c6a6e0fcce0fad1eff8884fe21d3b07d9db89bba9e502099ae61cf3",
+      "client\\assets\\scripts\\game\\session\\AppRoot.ts": "f1cab13c7ec8f9ca9655f4c6121038988dbb860ed5d1272a8442dad6a4a203fa",
+      "client\\assets\\scripts\\scene\\GameBootstrap.ts": "c7b688e45154ba6ecd862c44aa4bcb3be19cf65eee94acce63111d85cbd949b2",
+      "client\\assets\\scripts\\scene\\WorldMap.ts": "a6ae7443a994c13e0c3f8e2c942d6259098909831e6824f100021e0eac398e10"
+    },
+    "compile": 0,
+    "test": 1,
+    "logs": {
+      "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "test.log": "11fbb35086b253aa77ff19921a31e91fcc140cc80bb3c5792957b5ce225532c4"
+    },
+    "path": "client/temp/qa-b09-01a2b028/attackRedPaths",
+    "counts": {
+      "tests": 374,
+      "pass": 373,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "redDetail": "Expected [atk1], received []. Prior private output directory caused five unrelated NationPanelView.ts ENOENT failures in attackRed. Corrected root in attackRedPaths.",
+  "green": {
+    "phase": "trackGreen",
+    "args": [
+      [
+        "D:/Java/nodejs/node20.13.0/node.exe",
+        "node_modules/typescript/bin/tsc",
+        "-p",
+        "tsconfig.test.json",
+        "--outDir",
+        "D:\\tmp\\ironoath-release-20261205\\client\\build-test-2855-01a2b028-trackGreen"
+      ],
+      [
+        "D:/Java/nodejs/node20.13.0/node.exe",
+        "--test",
+        "--test-reporter=spec",
+        "--import",
+        "file:///D:/tmp/ironoath-release-20261205/client/build-test-2855-01a2b028-trackGreen/tests/_resourceNamesSetup.js",
+        "D:\\tmp\\ironoath-release-20261205\\client\\build-test-2855-01a2b028-trackGreen\\tests\\AppRoot.test.js",
+        "D:\\tmp\\ironoath-release-20261205\\client\\build-test-2855-01a2b028-trackGreen\\tests\\WorldViewModel.test.js",
+        "D:\\tmp\\ironoath-release-20261205\\client\\build-test-2855-01a2b028-trackGreen\\tests\\WorldSceneLayout.test.js",
+        "D:\\tmp\\ironoath-release-20261205\\client\\build-test-2855-01a2b028-trackGreen\\tests\\WorldZoom.test.js",
+        "D:\\tmp\\ironoath-release-20261205\\client\\build-test-2855-01a2b028-trackGreen\\tests\\WorldLabels.test.js",
+        "D:\\tmp\\ironoath-release-20261205\\client\\build-test-2855-01a2b028-trackGreen\\tests\\WorldClient.test.js",
+        "D:\\tmp\\ironoath-release-20261205\\client\\build-test-2855-01a2b028-trackGreen\\tests\\SocialPanel.test.js",
+        "D:\\tmp\\ironoath-release-20261205\\client\\build-test-2855-01a2b028-trackGreen\\tests\\SocialExit.test.js",
+        "D:\\tmp\\ironoath-release-20261205\\client\\build-test-2855-01a2b028-trackGreen\\tests\\SocialCreate.test.js",
+        "D:\\tmp\\ironoath-release-20261205\\client\\build-test-2855-01a2b028-trackGreen\\tests\\NetModule.test.js",
+        "D:\\tmp\\ironoath-release-20261205\\client\\build-test-2855-01a2b028-trackGreen\\tests\\GameApi.test.js",
+        "D:\\tmp\\ironoath-release-20261205\\client\\build-test-2855-01a2b028-trackGreen\\tests\\ChatPanel.test.js"
+      ]
+    ],
+    "sources": {
+      "client\\tests\\AppRoot.test.ts": "36a3c60dc6a02d99962663a8c61f3c48883f8682410c6071059128f21be0e137",
+      "client\\assets\\scripts\\game\\session\\AppRoot.ts": "0dc21cd3493a62f5b63b2a8a3dd6120be153f1a83ef657027d5e5f14479e8812",
+      "client\\assets\\scripts\\scene\\GameBootstrap.ts": "b19e18d2e0793487073c0b62fda975586d634a3b8c936b8f6f9b3d81a4386668",
+      "client\\assets\\scripts\\scene\\WorldMap.ts": "407cd532534bdc0c875a3878ee51322f90352f88dc97197a7969a37b0fa8c939",
+      "client\\assets\\scripts\\game\\track\\TrackEvents.ts": "52ab79eddd33d19fabf1771e1063a4118bd4778b49aaa98e70cd615cc3c94103"
+    },
+    "compile": 0,
+    "test": 0,
+    "logs": {
+      "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "test.log": "9cbb5fc117e07b8bfb1a40a6d195e5b77b7854d6ee117980a561d57c4b83953f"
+    },
+    "path": "client/temp/qa-b09-01a2b028/trackGreen",
+    "counts": {
+      "tests": 602,
+      "pass": 602,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "trackGate": {
+    "baseline": {
+      "exit": 1,
+      "path": "client/temp/qa-b09-01a2b028/pre2855/baseline.log",
+      "sha256": "683c94b0263335d9094d358c683f9414b7999482b2dff387c6253681fdd70c69",
+      "error": "[check-track-coverage] 失败：1 个面板动作没有埋点：closeGachaHistory"
+    },
+    "candidate": {
+      "exit": 1,
+      "path": "client/temp/qa-b09-01a2b028/pre2855/candidate.log",
+      "sha256": "4772dc80bb05d8363fc403b61bbb9bfdd5c09c1183ff1f514887f1a0888ddf60",
+      "error": "[check-track-coverage] 失败：1 个面板动作没有埋点：closeGachaHistory"
+    }
+  },
+  "trackFirstRed": [
+    "cancelSocialVisit",
+    "openSocialEvent",
+    "closeGachaHistory"
+  ],
+  "build": {
+    "parent": "6eac1cf7e9da7c09e660e8646d4f63582be50d8c",
+    "exit": 0,
+    "cmd": [
+      "C:/Program Files/Git/bin/bash.exe",
+      "scripts/build-webmobile.sh"
+    ],
+    "served": "00ec3138db4219d19a46e8a57d13d6dbb40b64597badd1d19db18914707b461c",
+    "files": 340,
+    "main": "d5e7d8873f810984a875ea76abea06de93107d81909ce59609120429c5b4052c",
+    "inputs": "c126f538d72ef22c6432d3eeb0fb38feb28fdd23bb37caa7dc0ba19995015166",
+    "changed": [
+      "client/assets/scripts/game/session/AppRoot.ts",
+      "client/assets/scripts/game/track/TrackEvents.ts",
+      "client/assets/scripts/scene/GameBootstrap.ts",
+      "client/assets/scripts/scene/WorldMap.ts"
+    ],
+    "drift": []
+  },
+  "rawBuild": [
+    "[build-webmobile] debug: false / showFPS: false / startScene: bdd25b4c-ff73-4d64-953d-e6119fc37fd8",
+    "[build-webmobile] CocosCreator 退出码=36（36 = SIGTERM 收尾，判据在下面）",
+    "[build-webmobile] 产物就绪：client/build/web-mobile（missing or invalid = 0，profiler 浮层已关）"
+  ],
+  "web": "client/temp/qa-b09-01a2b028/attackWebTrack",
+  "pending": [
+    "Web runtime clicks, focus, home, negative cases and screenshots",
+    "Multi-client push latency and live batch probes",
+    "Independent expiry policy for support",
+    "closeGachaHistory tracking gap on baseline"
+  ]
+}

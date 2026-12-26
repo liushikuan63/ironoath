@@ -216,6 +216,7 @@ export class GameBootstrap extends Component {
   private unsubscribeNetworkEvents: (() => void) | null = null
   /** 推送订阅的退订句柄。`gameBus` 是模块级单例，不退订会让重登的第二个根也被调一次。 */
   private unsubscribePush: (() => void) | null = null
+  private openingAttackMap = false
   private booting = false
   private destroyed = false
   private trackClient: TrackClient | null = null
@@ -322,8 +323,10 @@ export class GameBootstrap extends Component {
     this.nav.onShow = key => {
       // 离开地图会解绑 requester；每次回到地图都经权威行军列表重新初始化。
       // 只在登录时预取一次，第二次进场便会留在 worldReady=false。
-      if (key === 'world') {
-        void this.root?.refresh('world')
+      // 支援入口自己等待进场完成再定位。普通换页会撤销还在取摘要的跳转。
+      if (!this.openingAttackMap) {
+        this.root?.cancelSocialVisit()
+        if (key === 'world') void this.root?.refresh('world')
       }
       if (key === 'mail') {
         void this.root?.refresh('mail')
@@ -1829,8 +1832,7 @@ export class GameBootstrap extends Component {
             void this.root?.kick(id, from)
             return
           case 'event':
-            // 事件行当前只完成已读；坐标跳转还需要事件视图把数值坐标交给世界地图。
-            void this.root?.ackEvents([id])
+            void this.root?.openSocialEvent(id)
             return
           case 'none':
           case 'helpAll':
@@ -2000,6 +2002,29 @@ export class GameBootstrap extends Component {
     if (world !== null) {
       // 「回城」按钮此前是个空函数，就是因为没人把家坐标交给它（WorldMap 里那条 TODO）
       out.home = (x, y) => world.focusHome(x, y)
+      let attack: ChoiceOverlay | null = null
+      out.memberAttack = event => {
+        if (this.destroyed) return
+        if (!event) {
+          attack?.hide()
+          return
+        }
+        attack ??= new ChoiceOverlay(this.node, '成员受击', 520)
+        attack.show([{ id: event.eventId, label: event.title, detail: '前往支援' }], id => {
+          void this.root?.openSocialEvent(id)
+        })
+      }
+      out.showAttackMap = () => {
+        if (this.destroyed || !this.nav) return false
+        this.openingAttackMap = true
+        try {
+          this.nav.show('world')
+          return this.nav.current() === 'world'
+        } finally {
+          this.openingAttackMap = false
+        }
+      }
+      out.focusAttack = (x, y) => !this.destroyed && this.nav?.current() === 'world' && world.focusCoord(x, y)
       // 放大到城市档只切内城面板；不要再加载不存在的 MainCity.scene。
       world.onEnterCity = () => this.nav?.show('city')
       // 空态的「再次出征」：够不够、发不发由编排层判（表现层不碰这些）

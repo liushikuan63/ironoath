@@ -501,6 +501,9 @@ export interface PanelTargets {
   loginBlocked?(message: string): void
   /** 家坐标（登录、进世界、迁城之后）。场景用它接「回城」按钮。 */
   home?(x: number, y: number): void
+  memberAttack?(event: SocialEventView | null): void
+  showAttackMap?(): boolean
+  focusAttack?(x: number, y: number): boolean
   /** 加速道具目标选择器。回调由场景层在选择后触发一次。 */
   speedupTargetChoice?(options: readonly SpeedupChoice[], onPick: (targetId: string) => void): void
   /** 军队那一行的「队列」菜单（B26 S15）：选项与"点了做什么"都由编排层给，面板只画与回抛 */
@@ -872,6 +875,11 @@ export class AppRoot {
    * 分开存两份就会出现"推送加过、离线又加一遍"的重复计数。
    */
   private unreadEvents: SocialEventView[] = []
+  private attackNotice: SocialEventView | null = null
+  private socialVisit = 0
+  private visitingEvent: string | null = null
+  private worldRead = 0
+  private socialRead = 0
   /** 上一次聊天失败的可读原因（限流/没资格）。成功一次或切频道后清空 */
   private chatNotice: string | null = null
   /** 成功发送的计数：面板靠它决定"这一次该把输入框清空了"（失败时不清，玩家要能重试） */
@@ -931,6 +939,13 @@ export class AppRoot {
    */
   async start(deviceId: string, nickName: string, wxCode: string | null = null): Promise<boolean> {
     this.refillSession++
+    this.visitingEvent = null
+    this.cancelSocialVisit()
+    this.worldRead++
+    this.socialRead++
+    this.unreadEvents = []
+    this.lastSocialSummary = null
+    this.clearAttackNotice()
     this.techPageVersion++
     this.techPageOpen = false
     this.techReadVersion++
@@ -1078,7 +1093,8 @@ export class AppRoot {
 
   /** 逐个面板拉取。单个失败只让那个面板显示原因，不牵连其它面板。 */
   async refresh(...keys: PanelKey[]): Promise<void> {
-    if (keys.includes('world')) {
+    const worldRead = keys.includes('world') ? ++this.worldRead : null
+    if (worldRead !== null) {
       // 回城和战损会改变可出征数量；地图入口不能继续拿上一次练兵时的快照编成。
       // 先失效旧快照，读取失败时仍由既有编成守卫阻止使用旧兵力；首屏并发预拉不走这里。
       this.armyResp = null
@@ -1087,6 +1103,7 @@ export class AppRoot {
       }
     }
     for (const key of keys) {
+      if (key === 'world' && worldRead !== this.worldRead) continue
       await this.refreshOne(key)
     }
   }
@@ -1103,12 +1120,15 @@ export class AppRoot {
         if (this.targets.cityHarvestLearning !== undefined)
           this.deliver('city', await this.api.cityHarvestLearning(), r => this.targets.cityHarvestLearning?.(r))
         return
-      case 'army':
-        this.deliver('army', await this.api.armyList(), r => {
+      case 'army': {
+        const outcome = await this.api.armyList()
+        if (!current()) return
+        this.deliver('army', outcome, r => {
           this.armyResp = r
           this.targets.army?.(r, offsetMs, this.lastTrain)
         })
         return
+      }
       case 'hero': {
         const owner = this.playerId
         const session = this.refillSession
@@ -1153,6 +1173,10 @@ export class AppRoot {
         })
         return
       case 'social': {
+        // 受击与已读都刷新同一份摘要。旧响应不得恢复已读事件或盖掉新提醒。
+        const read = ++this.socialRead
+        const callerCurrent = current
+        current = () => read === this.socialRead && callerCurrent()
         const summary = await this.api.socialSummary()
         if (!current()) return
         if (summary.kind !== 'ok') {
@@ -1317,8 +1341,7 @@ export class AppRoot {
         })
         return
       case 'world':
-        this.deliver('world', await this.api.enterWorld(),
-          r => this.targets.home?.(r.home.x, r.home.y))
+        await this.loadWorld(current)
     }
   }
 
@@ -1533,6 +1556,8 @@ export class AppRoot {
    * 并让下次进场重新初始化世界。放在编排层而不是视图里，是因为它改的是会话级状态。
    */
   leaveWorld(): void {
+    this.worldRead++
+    this.cancelSocialVisit()
     // 埋点是门禁要求的（`check-track-coverage`：每个面板动作都要有上报点），
     // 也确实有读法：它是"世界地图这一屏的会话有多长"的唯一信号（与 march_send 分开，别让它冲淡出征率）
     this.track(TRACK_EVENTS.worldLeave)
@@ -2741,6 +2766,78 @@ export class AppRoot {
       ['social'])
   }
 
+  /** 只让本次进场更新镜头。后到的预拉不能覆盖支援地点。 */
+  private async loadWorld(current: () => boolean): Promise<boolean> {
+    const read = this.worldRead
+    const result = await this.api.enterWorld()
+    if (read !== this.worldRead || !current()) return false
+    this.deliver('world', result, r => this.targets.home?.(r.home.x, r.home.y))
+    return result.kind === 'ok'
+  }
+
+  cancelSocialVisit(): void {
+    if (this.visitingEvent !== null) {
+      this.track(TRACK_EVENTS.socialAttackVisit, { kind: 'cancel' })
+    }
+    this.socialVisit++
+    this.visitingEvent = null
+  }
+
+  private clearAttackNotice(): void {
+    if (!this.attackNotice) return
+    this.attackNotice = null
+    this.targets.memberAttack?.(null)
+  }
+
+  /** 推送和事件页共用入口。支援过期由点击时的服务端判定。 */
+  async openSocialEvent(eventId: string): Promise<void> {
+    if (this.refillLoginPending || this.visitingEvent === eventId) return
+    const cached = this.attackNotice?.eventId === eventId ? this.attackNotice
+      : this.unreadEvents.find(event => event.eventId === eventId)
+    if (!cached || cached.expired) return
+    if (cached.type !== 'MEMBER_ATTACKED') return this.ackEvents([eventId])
+
+    if (this.visitingEvent !== null) this.cancelSocialVisit()
+    this.track(TRACK_EVENTS.socialAttackVisit, { kind: 'open' })
+    const visit = ++this.socialVisit
+    this.visitingEvent = eventId
+    const current = () => visit === this.socialVisit
+    try {
+      const result = await this.api.socialSummary()
+      if (!current()) return
+      if (result.kind !== 'ok') {
+        this.say('social', result)
+        this.targets.hint?.('暂时无法确认支援地点，请稍后重试')
+        return
+      }
+      const event = result.data.events.find(item => item.eventId === eventId)
+      if (this.attackNotice?.eventId === eventId) this.clearAttackNotice()
+      if (!isActiveAttack(event)) {
+        this.visitingEvent = null
+        this.targets.hint?.('该支援地点已失效')
+        await this.refresh('social', 'reddot')
+        return
+      }
+      if (!this.targets.showAttackMap?.()) return
+      // 和普通地图入口一样先补兵力，再由行军列表建立地图并记住真正的回城位置。
+      const read = ++this.worldRead
+      const inMap = () => current() && read === this.worldRead
+      this.armyResp = null
+      await this.refreshOne('army', inMap)
+      if (!inMap()) return
+      if (!await this.loadWorld(inMap)) {
+        if (inMap()) this.targets.hint?.('地图加载失败，请稍后重试')
+        return
+      }
+      if (inMap() && this.targets.focusAttack?.(event.coord.x, event.coord.y)) {
+        this.visitingEvent = null
+        await this.ackEvents([eventId])
+      }
+    } finally {
+      if (current()) this.visitingEvent = null
+    }
+  }
+
   /** 事件已读（红点与离线补偿都挂在这本账上）。 */
   ackEvents(eventIds: readonly string[]): Promise<void> {
     this.track(TRACK_EVENTS.eventsAck, { kind: 'ack', count: trackParam(eventIds.length) })
@@ -2841,10 +2938,17 @@ export class AppRoot {
    */
   bindPush(): () => void {
     const offPush = gameBus.on('serverPush', (push) => {
-      if (push.type !== 'PRIVATE_MESSAGE') {
-        return
+      if (push.type === 'PRIVATE_MESSAGE') {
+        this.absorbPrivateEvent(push.data)
+      } else if (push.type === 'MEMBER_ATTACKED' && isActiveAttack(push.data)) {
+        const event = push.data
+        if (this.refillLoginPending || this.attackNotice?.eventId === event.eventId
+            || this.unreadEvents.some(item => item.eventId === event.eventId)) return
+        this.attackNotice = event
+        this.unreadEvents = [...this.unreadEvents, event]
+        this.targets.memberAttack?.(event)
+        void this.refresh('social', 'reddot')
       }
-      this.absorbPrivateEvent(push.data)
     })
     const offReconnected = gameBus.on('netReconnected', () => {
       // 断线期间的推送全丢了，B01 要求走 HTTP 补拉。不补拉的话未读账会一直缺一块，
@@ -2854,6 +2958,8 @@ export class AppRoot {
     return () => {
       offPush()
       offReconnected()
+      this.cancelSocialVisit()
+      this.clearAttackNotice()
     }
   }
 
@@ -5754,4 +5860,14 @@ function asPrivateMessageEvent(payload: unknown): SocialEventView | null {
     return null
   }
   return payload as SocialEventView
+}
+
+/** 显式校验推送和摘要里的数值坐标，坐标轴上的 0 也是有效地点。 */
+function isActiveAttack(value: unknown): value is SocialEventView & { coord: { x: number, y: number } } {
+  if (!value || typeof value !== 'object') return false
+  const event = value as Partial<SocialEventView>
+  return event.type === 'MEMBER_ATTACKED' && event.expired === false
+    && typeof event.eventId === 'string' && event.eventId.length > 0
+    && typeof event.title === 'string' && Number.isFinite(event.occurredAt)
+    && Number.isSafeInteger(event.coord?.x) && Number.isSafeInteger(event.coord?.y)
 }

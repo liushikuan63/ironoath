@@ -1,17 +1,17 @@
-[CURRENT] 铁誓全项目 #2854 七日两组同源仍红，接 B10 受击提醒与跳转
-唯一 writer 01a2b028-81de-7f50-9cca-9916701b082b，本轮 01a2b028-8268-72c1-8fbb-69afba4aa03b，auto/gpt-6.3-astra / ultra。2026-12-26T10:29:05+08:00 原生压缩 0、连续失败 0，主 18、主子合计 24。本地第 1 批已交部分未推。
+[CURRENT] 铁誓全项目 #2855 B10 已实现并构建，接实际 Web 点击
+唯一 writer 01a2b028-81de-7f50-9cca-9916701b082b，本轮 01a2b028-8268-72c1-8fbb-69afba4aa03b，auto/gpt-6.3-astra / ultra。2026-12-26T10:43:08+08:00 原生压缩 0、连续失败 0，主 45、主子合计 52。本地第 1 批已交部分未推。
 ## 目标与验收
 持续推进 Iron Oath 整个项目所有当前可继续推进的部分。以 D:/tmp/ironoath-release-20261205 的 codex/actionable-main-20261205（起点 29755a73fa45dd973808d26c80317ef457dce8a6）为唯一可写树，核实唯一 writer 和原生接续，沿用 auto/gpt-6.3-astra / ultra。以现有队列、收口清单、VibeCoding 开发包、验收矩阵、上线检查清单、代码及真实回执交叉核对全项目尚可做的开发、修复、集成和本机 QA，按依赖持续实做，补齐可验证缺口、回归和分格本地提交与台账；跟踪每项终态、精确证据和阻塞，直至全部可执行工作完成，不将一个子项视为整个目标。复用已有证据，不重跑已通过或已启动批次，聚焦失败与缺项，不降低判据。限本地开发/QA，禁生产、外发、推送、真实玩家数据及越权外部操作；待裁决不代定，保留未验、跳过、必要授权及环境依赖，不虚报全绿。
 ## 已完成改动
-#2854 tmp/b09-2854-20261226/acceptance.json，标准组复用、无工坊组补验，各 1 败，最高均 13/30，第七档最后一关平。703/723 场有阵亡的胜局未溢出，后续核合法减损与出兵调度。无在途 QA。 #2853 溢出邮件来源 1 红 1 绿，见 tmp/season-2853-20261226/acceptance.json。#2852 b92f31e5 守军独立属性 3 红修后 100 过，B09 标准七日最高 13/30 仍红。#2851 bc1baf88 115 过。#2850 623a8719a。无在途 QA。
+#2855 见 tmp/social-2855-20261226/acceptance.json，受击通知 1 红，修正后 602 过，Cocos raw 36 包装 0、340 文件，main d5e7d8873f810984a875ea76abea06de93107d81909ce59609120429c5b4052c。无在途 QA。埋点门基线与本版仅 closeGachaHistory 失败，后续单独核。 #2854 tmp/b09-2854-20261226/acceptance.json，两组最高 13/30，703/723 有阵亡的胜局未溢出，继续核减损调度。
 ## 验证结果
 tmp/stage-2852-20261226/acceptance.json 与 client/temp/qa-season-01a2b017/b09TierNew/experiment/。旧 953 场筛 180，163 偏离，修后 489 场筛出 97 均符合关卡。#2851 收据防重、快照写前写后、重建、并发、Mongo 见 tmp/season-2851-20261226/acceptance.json，#2853 仅补来源。
 ## 下一步
-1. B10 先补客户端 MEMBER_ATTACKED 的实载荷推送和前往回归。读 AppRoot.bindPush、GameBootstrap.ts:1831、WorldMap.focusHome/Coord，刷新权威事件并防止导航被异步回城覆盖。独立支援窗口待裁决，勿改数值。B08 目标搜索全图和同盟过滤再核 #442。
-2. 其余缺相 nation-live UI、nation-policy-ui 提速投票、equip 实装 4 处、city-zoom 双塔和遮挡负控、mail-read 30 日到期；分母外 REPEAT 5 份先交叉查旧证据与输入，缺失才用 scripts/tools/run-{loss-refill,autotrain-batches,repeat-march}.py 独占目录补，devtools-runtime 须 native boot_check。核查 TargetSearchService 全量读取。以上为线索，各自验明再改。
+1. 接 B10 Web 实际点击。复用 client/temp/qa-b09-01a2b028/attackWebTrack/client/build/web-mobile 和同级上游 build.json、sources.json、served.json，验证哈希后补浏览器真实推送入口、前往定位、回城、过期、错误及截图。再按交接核 B09 CLI。 原 attackWeb 为埋点前旧构建。
+2. B09 补证，BalanceCli.java:148–149,1726–1729 的 --f2p-stages 仍共享 --tier，核准入后 resolver.unitStats(Math.toIntExact(row.enemyTier())) 接 12 参 BattleInput 保留 BOSS，核 F2pStagesAdmissionTest/BossTest/ProvenanceTest、独立兵阶反证、CLI:1743、B09 卡和 DEVELOPMENT。原 root 提供线索 T1 可模拟 28 关中 8 关受影响，T2 为 20，T3–5 各 28，stage_03_01 裸防 13640000 应 15560000，stage_03_10 为 52000000 应 58400000。#2854 两组首轮筛样 97/97、92/92 据补证，勿重跑。 B10 服务端把 ATTACK_PUSH_DEADLINE_MS 时延预算兼作截止，支援时长待裁决。多端 3 秒、探针批次未验。B08 目标搜索全图和同盟过滤核 #442。B09 开放合法减损调度。 其余缺相 nation-live UI、nation-policy-ui 提速投票、equip 实装 4 处、city-zoom 双塔和遮挡负控、mail-read 30 日到期；分母外 REPEAT 5 份先交叉查旧证据与输入，缺失才用 scripts/tools/run-{loss-refill,autotrain-batches,repeat-march}.py 独占目录补，devtools-runtime 须 native boot_check。核查 TargetSearchService 全量读取。以上为线索，各自验明再改。
 3. 全量对照现行任务卡、代码与提交，追完可执行项，延续总目标并核对其他未处理领域。每格记录退码、计数、首红、跳过、运行归属和未验，不重放已通过或在途批次，未确认证据不勾完成。当前目录 D:/Java/GitHub/ironoath 仅只读，显式 workdir 指向 release。 补查 B10 受击推送 3 秒、B16 响应覆盖差集。仅为核查线索。 其余待核包括 B20 主线领取 08 的普通新号完整链、B13 集结满员与战事终局、B14 非最低段跨季读回、B23 捐献不增榜与三榜非空、B25 离线事件对账。先查后续证据。B16 旧资料 140/148 跨批次，d2 为 32/148，留意国家投票等八个缺项。
 ## 约束与排雷
-限定 D:/tmp/ironoath-release-20261205，codex/actionable-main-20261205，本机开发 QA，禁止生产、玩家数据、外发和推送。D:/Java/GitHub/ironoath 只读。原 01a2b017 已交出写权，本轮接手通过桌面验真。回执 client/temp/qa-season-01a2b017/resume-01a2b017/desktop-handoff.json。原线程已转至 01a2b02a-3ce1-7f70-9343-21ea1a70fa60，归档检查 predecessor turn or latest user instruction changed，旧回执失效。其余旧线程同样保留。
+唯一写树 D:/tmp/ironoath-release-20261205。仅本地，禁外发、推送、生产和玩家数据。原 01a2b017 已交权，回执 client/temp/qa-season-01a2b017/resume-01a2b017/desktop-handoff.json。原轮已变，归档检查 predecessor turn or latest user instruction changed，保留。其他旧回执均失效。 原 root 停止工程写入，保留接手续验。新回执约定 client/temp/qa-b09-01a2b028/resume-01a2b028/desktop-handoff.json。
 
 [HISTORY] #2846 本机聚焦验收通过，原批首红保留，归档待核
 唯一 writer 01a2af7e-d31f-7180-9f8b-847195d7d907，本轮 01a2af7e-d3c3-7fb1-8e37-b620d6ebf328，auto/gpt-6.3-astra / ultra。2026-12-25T23:45:20+00:00 压缩 0、连续失败 0，主子合计 56。
