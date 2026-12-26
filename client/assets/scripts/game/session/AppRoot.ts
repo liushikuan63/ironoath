@@ -432,6 +432,7 @@ export interface PanelTargets {
    * 与 `gachaDisclosure` 分开两个口：一个是事前告知，一个是事后可查，合成一个会让两种失败分不开。
    */
   gachaHistory?(view: GachaHistoryView): void
+  gachaHistoryClosed?(): void
   /**
    * 任务面板（B12 §1）。**行里带 {@code heroChoices}**：首日那条主线送将任务是三选一，
    * 界面必须先让玩家选一个再领（服务端刻意不替玩家默认挑）。
@@ -806,6 +807,7 @@ export class AppRoot {
   private noticeEpoch = 0
   private gachaHistory: GachaHistoryView | null = null
   private gachaHistoryPage = 0
+  private gachaHistoryEpoch = 0
 
   // ---------- 国家状态（V13-S1 · B13） ----------
 
@@ -935,6 +937,7 @@ export class AppRoot {
     this.techResp = null
     this.techNotice = null
     this.targets.techReset?.()
+    this.closeGachaHistory()
     this.api.beginSession()
     this.invalidateNationReads()
     const loginSession = this.refillSession
@@ -3817,14 +3820,25 @@ export class AppRoot {
    * 翻页只重画不重拉 —— 服务端给的是完整窗口（最近 50 条），翻页是本地切段。
    */
   async openGachaHistory(): Promise<void> {
-    this.gachaHistoryPage = 0
+    const epoch = ++this.gachaHistoryEpoch
     const outcome = await this.api.gachaHistory()
+    // 关闭、离开招募或重开后，旧请求的成功和错误都不能再操作当前页面。
+    if (epoch !== this.gachaHistoryEpoch) return
     if (outcome.kind !== 'ok') {
       this.rejectNeeds('gacha', AppRoot.reason(outcome))
       return
     }
+    this.gachaHistoryPage = 0
     this.gachaHistoryResp = outcome.data
     this.deliverGachaHistory()
+  }
+
+  closeGachaHistory(): void {
+    this.gachaHistoryEpoch++
+    this.gachaHistoryResp = null
+    this.gachaHistory = null
+    this.gachaHistoryPage = 0
+    this.targets.gachaHistoryClosed?.()
   }
 
   /** 翻页：只重画不重拉。页码越界由数据层夹回，这里不做第二遍判定。 */

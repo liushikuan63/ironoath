@@ -1,14 +1,14 @@
-[CURRENT] 全项目推进中，#2847 Formula 已验，下一格抽取记录与实点探针
-唯一 writer 01a2afae-2518-7e20-9369-b7bf3f0dae29，本轮 01a2afae-25ca-7d02-b220-2435231b70e1，auto/gpt-6.3-astra / ultra。2026-12-26 00:26:21 UTC 压缩 0、连续失败 0，主子累计 32。原 01a2af35-9355-7781-aceb-43c88510d603 已交权。
+[CURRENT] 全项目接续中，#2847、#2848 已验，下一格世界落城与迁城双索引
+唯一 writer 01a2afae-2518-7e20-9369-b7bf3f0dae29，本轮 01a2afae-25ca-7d02-b220-2435231b70e1，auto/gpt-6.3-astra / ultra。2026-12-26 00:42:46 UTC 压缩 0、连续失败 0，主子累计 47。
 ## 目标与验收
 持续推进 Iron Oath 整个项目所有当前可继续推进的部分。以 D:/tmp/ironoath-release-20261205 的 codex/actionable-main-20261205（起点 29755a73fa45dd973808d26c80317ef457dce8a6）为唯一可写树，核实唯一 writer 和原生接续，沿用 auto/gpt-6.3-astra / ultra。以现有队列、收口清单、VibeCoding 开发包、验收矩阵、上线检查清单、代码及真实回执交叉核对全项目尚可做的开发、修复、集成和本机 QA，按依赖持续实做，补齐可验证缺口、回归和分格本地提交与台账；跟踪每项终态、精确证据和阻塞，直至全部可执行工作完成，不将一个子项视为整个目标。复用已有证据，不重跑已通过或已启动批次，聚焦失败与缺项，不降低判据。限本地开发/QA，禁生产、外发、推送、真实玩家数据及越权外部操作；待裁决不代定，保留未验、跳过、必要授权及环境依赖，不虚报全绿。
 ## 已完成改动
-#2847 冷缓存共享、参数快照与跨玩家扣费。旧 Formula 3 红，旧跨玩家集成 1 过，现 36 过无跳过。JAR b4e1b312 同服 12 号首升及重放、主城 35→45→35 秒通过。详见 tmp/formula-2847-20261226/acceptance.json。 仅交接两指针继承原 root 改动。无线下任务进程在途。
+本地第 1 批未推。#2847 dc7a299cc，#2848 同本次提交。406 过零跳过，Web 9434d84f 实点两读一抽，遮罩零写，拦截读取负控退 1。证据 tmp/gacha-2848-20261226/acceptance.json。自有服务已停。
 ## 验证结果
-旧实测两名新号 HTTP 500，重现 ConcurrentModificationException，热更新值误读 122000 及在途旧查询误取 60。初次启动日志隐藏端口，第二次独占服务通过后退出，48 表复原。#2846 复用 tmp/city-2846-20261225/strict-local.json，保留原 100 过 2 红与 6 缺相。
+Formula 36 过，12 号并发及 35→45→35 秒见 tmp/formula-2847-20261226/acceptance.json。#2848 证据 client/temp/qa-gacha-01a2afae/，Web 9434d84f，JAR b4e1b312，仅普通 dev 本机内存。#2846 见 tmp/city-2846-20261225/strict-local.json。
 ## 下一步
-1. rg -n 'openGachaHistory|gachaHistoryPage|turnGachaHistoryPage' client/assets/scripts/game/session/AppRoot.ts。先复现迟到回执，再验证关闭、切页与遮罩实点。
-2. 查 AppRoot.ts:3819、GameBootstrap.ts:1547 历史 A/B 乱序、关闭或离开后迟到成功/失败；tools/verify-gacha-history.mjs 在遮罩上 emit 穿透和静默跳过，实点遮罩零写、关闭抽一次和重读。其余缺相 nation-live UI、nation-policy-ui 提速投票、equip 实装 4 处、city-zoom 双塔和遮挡负控、mail-read 30 日到期；分母外 REPEAT 5 份先交叉查旧证据与输入，缺失才用 scripts/tools/run-{loss-refill,autotrain-batches,repeat-march}.py 独占目录补，devtools-runtime 须 native boot_check。排查 InMemoryWorldStore 双索引竞态、TargetSearchService 全量读取。以上为线索，各自验明再改。
+1. rg -n 'cityByPlayer|playerByCity|placeCity|moveCity' server/game-web/src/main/java/com/ironoath/web/store/memory/InMemoryWorldStore.java。核对生产调用、Mongo 等价约束及测试，同玩家并发落不同格与迁城后反向索引须唯一，验证后修复。
+2. 其余缺相 nation-live UI、nation-policy-ui 提速投票、equip 实装 4 处、city-zoom 双塔和遮挡负控、mail-read 30 日到期；分母外 REPEAT 5 份先交叉查旧证据与输入，缺失才用 scripts/tools/run-{loss-refill,autotrain-batches,repeat-march}.py 独占目录补，devtools-runtime 须 native boot_check。排查 InMemoryWorldStore 双索引竞态、TargetSearchService 全量读取。以上为线索，各自验明再改。
 3. 全量对照现行任务卡、代码与提交，追完可执行项，延续总目标并核对其他未处理领域。每格记录退码、计数、首红、跳过、运行归属和未验，不重放已通过或在途批次，未确认证据不勾完成。当前目录 D:/Java/GitHub/ironoath 仅只读，显式 workdir 指向 release。 补查 B10 受击推送 3 秒、B16 响应覆盖差集和 B14 SeasonSettlementService 占账后发奖异常恢复。仅为核查线索。
 ## 约束与排雷
 原轮 01a2afa0-b666-74d0-b73c-4d8d9dec7b19，最后用户 01a2afa0-b6c6-7af0-b41a-6a67c2f84316。原线程已交出写入权。原生验证回执 client/temp/qa-2846-01a2af35/resume-01a2afa0/desktop-handoff.json 已验证，原线程失活后按项目规范归档，避免重复派发。先推进工程，原轮仍在途时保留状态。 全项目目标持续。仅 release 本地开发 QA，首批本地提交未推。原轮 01a2afa0 已结束，新增自动轮 01a2afb6-a9c3-7ba1-995b-de29a1016f99 在途，最新用户 ID 相同，原回执报 predecessor turn or latest user instruction changed。归档待核。

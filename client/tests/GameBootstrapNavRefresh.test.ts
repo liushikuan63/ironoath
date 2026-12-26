@@ -37,6 +37,7 @@ function navigation(previous = 'city', appRoot?: AppRoot): {
     refresh,
     leaveWorld: () => calls.push(['leaveWorld']),
     openGacha: () => calls.push(['openGacha']),
+    closeGachaHistory: () => calls.push(['closeGachaHistory']),
     loadSocialGates: () => calls.push(['loadSocialGates']),
     loadSocialDiscovery: () => calls.push(['loadSocialDiscovery']),
     reloadRankTab: () => calls.push(['reloadRankTab']),
@@ -47,6 +48,14 @@ function navigation(previous = 'city', appRoot?: AppRoot): {
   }).call(host)`, { previous, host: { root, guide: { repaint: () => undefined } } }) as (key: string) => void
   return { show, calls, settled: async () => { await Promise.all(flights) } }
 }
+
+test('离开招募才关闭抽取记录，同页刷新保留记录', () => {
+  const nav = navigation('gacha')
+  nav.show('gacha')
+  nav.show('mail')
+  nav.show('city')
+  assert.deepEqual(nav.calls.filter(([method]) => method === 'closeGachaHistory'), [['closeGachaHistory']])
+})
 
 test('升级收割后打开任务页，同时重拉任务进度与活动窗口', () => {
   const nav = navigation()

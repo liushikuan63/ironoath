@@ -46,6 +46,7 @@ import type { ExpPickView } from '../assets/scripts/game/hero/ExpPick'
 import type { AwakenPickView } from '../assets/scripts/game/hero/AwakenPick'
 import type { HeroComposeView } from '../assets/scripts/game/hero/HeroCompose'
 import type { GachaPanelView } from '../assets/scripts/game/gacha/GachaPanel'
+import type { GachaHistoryView } from '../assets/scripts/game/gacha/GachaHistory'
 import type { LineupEditView } from '../assets/scripts/game/hero/LineupEdit'
 import type { PermissionState } from '../assets/scripts/game/social/PermissionGates'
 import type { CreateEntry, CreateForm, CreateScope } from '../assets/scripts/game/social/SocialCreate'
@@ -1665,6 +1666,7 @@ interface Harness {
   readonly lastComposePick: { readonly view: HeroComposeView, readonly purse: readonly string[] } | null
   /** 最近一次推给抽卡面板的整块视图。 */
   readonly lastGacha: GachaPanelView | null
+  readonly historyViews: GachaHistoryView[]
   /** 最近一次推给编队编辑弹层的整块视图。 */
   readonly lastLineupEdit: LineupEditView | null
   /** 最近一次推给面板层的社交权限状态（两个 scope 合并后的那一份）。 */
@@ -1830,6 +1832,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
   let lastSkillPick: { view: SkillPickView, heroName: string } | null = null
   let lastComposePick: { view: HeroComposeView, purse: readonly string[] } | null = null
   let lastGacha: GachaPanelView | null = null
+  const historyViews: GachaHistoryView[] = []
   let lastLineupEdit: LineupEditView | null = null
   let lastPermissions: PermissionState | null = null
   let lastCreateEntries: Record<CreateScope, CreateEntry> | null = null
@@ -1950,6 +1953,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
     gacha: (view) => {
       lastGacha = view
     },
+    gachaHistory: view => { historyViews.push(view) },
     lineupEdit: (view) => {
       lastLineupEdit = view
     },
@@ -2118,6 +2122,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
     get lastComposePick() {
       return lastComposePick
     },
+    historyViews,
     get lastGacha() {
       return lastGacha
     },
@@ -4332,6 +4337,70 @@ test('合成弹层：一档都没凑够时确认是空操作（不发注定被�
   await h.root.confirmComposePick()
   assert.equal(h.http.countOf('/hero/compose'), before,
     '碎片为 0 还发请求，等于把玩家送去挨一条拒绝')
+})
+
+const historyPath = '/gacha/history'
+const historyFixture = (count: number) => ({
+  records: Array.from({ length: count }, (_, i) => ({
+    time: SERVER_NOW - i, poolId: 'gacha_pool_standard', heroId: 'hero_1', isPity: false,
+  })),
+  retentionDays: 90, serverNow: SERVER_NOW,
+})
+
+for (const failed of [false, true]) {
+  test('抽取记录：较早的请求迟到' + (failed ? '失败不报错' : '成功不覆盖第二页'), async () => {
+    const h = harness()
+    await h.root.start('dev-1', '君')
+    h.http.queueResponses(historyPath, historyFixture(1), historyFixture(12))
+    const release = h.http.hold(historyPath)
+    const old = h.root.openGachaHistory()
+    await h.root.openGachaHistory()
+    h.root.turnGachaHistoryPage(1)
+    if (failed) h.http.failPaths.add(historyPath)
+    release()
+    await old
+    assert.deepEqual(h.historyViews.map(v => [v.total, v.page]), [[12, 0], [12, 1]])
+    assert.deepEqual(h.errors.filter(([key]) => key === 'gacha'), [])
+    assert.equal(h.http.countOf(historyPath), 2)
+  })
+}
+
+for (const failed of [false, true]) {
+  test('抽取记录：关闭后迟到' + (failed ? '失败不打扰当前页面' : '成功不再弹出'), async () => {
+    const h = harness()
+    await h.root.start('dev-1', '君')
+    h.http.overrides.set(historyPath, historyFixture(12))
+    await h.root.openGachaHistory()
+    const release = h.http.hold(historyPath)
+    const pending = h.root.openGachaHistory()
+    h.root.closeGachaHistory()
+    h.root.turnGachaHistoryPage(1)
+    if (failed) h.http.failPaths.add(historyPath)
+    release()
+    await pending
+    assert.deepEqual(h.historyViews.map(v => v.page), [0])
+    assert.deepEqual(h.errors.filter(([key]) => key === 'gacha'), [])
+    h.http.failPaths.delete(historyPath)
+    h.http.overrides.set(historyPath, historyFixture(1))
+    await h.root.openGachaHistory()
+    assert.deepEqual(h.historyViews.map(v => [v.total, v.page]), [[12, 0], [1, 0]])
+    assert.equal(h.http.countOf(historyPath), 3)
+  })
+}
+
+test('抽取记录：切换账号后旧记录不会重现，当前读取失败仍有反馈', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.http.overrides.set(historyPath, historyFixture(1))
+  const release = h.http.hold(historyPath)
+  const pending = h.root.openGachaHistory()
+  await h.root.start('dev-2', '新君')
+  release()
+  await pending
+  assert.deepEqual(h.historyViews, [])
+  h.http.failPaths.add(historyPath)
+  await h.root.openGachaHistory()
+  assert.equal(h.errors.at(-1)?.[0], 'gacha')
 })
 
 /** 两个池：新手池已抽满（限 1），标准池单抽够、十抽不够。余额 5000 金币。 */

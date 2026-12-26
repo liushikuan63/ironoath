@@ -390,6 +390,9 @@ export class GameBootstrap extends Component {
       if (previousKey === 'world' && key !== 'world') {
         this.root?.leaveWorld()
       }
+      if (previousKey === 'gacha' && key !== 'gacha') {
+        this.root?.closeGachaHistory()
+      }
       previousKey = key
     }
     void this.boot()
@@ -493,6 +496,7 @@ export class GameBootstrap extends Component {
 
   override onDestroy(): void {
     this.destroyed = true
+    this.root?.closeGachaHistory()
     this.root?.destroyTechScene()
     this.autoRefill?.destroy()
     this.autoRefill = null
@@ -1542,13 +1546,15 @@ export class GameBootstrap extends Component {
       gachaDisclosure.onClose = () => gachaDisclosure.node.active = false
     }
     if (gachaHistory !== null) {
-      // 打开由编排层发起（`AppRoot.openGachaHistory`，入口在招募面板那颗「抽取记录」）；
-      // 这里只把"画"与三声"喊"接上 —— 翻页要重发请求，所以页码状态住在编排层
+      // 翻页只切换已收到的记录。关闭必须通知编排层，使途中的读取一起失效。
       out.gachaHistory = history => {
         gachaHistory.node.active = true
         gachaHistory.attach(history)
       }
-      gachaHistory.onClose = () => gachaHistory.node.active = false
+      out.gachaHistoryClosed = () => {
+        if (!this.destroyed) gachaHistory.node.active = false
+      }
+      gachaHistory.onClose = () => this.root?.closeGachaHistory()
       gachaHistory.onPrev = () => { void this.root?.turnGachaHistoryPage(-1) }
       gachaHistory.onNext = () => { void this.root?.turnGachaHistoryPage(1) }
     }
