@@ -1,0 +1,102 @@
+{
+  "issue": "#2865 B20-6",
+  "parent": "fbc897820632f9a5754a3757613bc3ef0fe5bb8b",
+  "scope": "游戏服务 JUnit，test profile 内存仓储、隔离世界，共用 G01 权威时钟。新号无事件注入，无资产预置，无加速档。",
+  "test": "server/game-web/src/test/java/com/ironoath/web/economy/OrdinaryMainQuestTest.java",
+  "method": "claimThroughFirstResearch",
+  "runs": [
+    {
+      "local": "client/temp/qa-01a2b15b/b20-first",
+      "testSha256": "2a6c3c92875c375b7d8656b903b8ef6854584fec39723887a7b38b27e13c78f1",
+      "xmlSha256": "31a3bbebb4926f18bbb4bcadf2668cf441b0ad2b60ab34855b61fe243f2114cd",
+      "parent": "fbc897820632f9a5754a3757613bc3ef0fe5bb8b",
+      "cmd": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=OrdinaryMainQuestTest",
+        "test"
+      ],
+      "inputs": "292bb09b0495344ec65921d49f39b4cf15c7900b3db3dd8d8bcc150d9191e7cb",
+      "files": 1577,
+      "exit": 1,
+      "logSha": "adc0d58d7466ef556d1cd934e958332081444cba47f2ba9292535f6b7817c1df",
+      "tests": {
+        "OrdinaryMainQuestTest": {
+          "tests": 1,
+          "errors": 1,
+          "failures": 0,
+          "skipped": 0
+        }
+      },
+      "drift": []
+    },
+    {
+      "local": "client/temp/qa-01a2b15b/b20-lineup",
+      "testSha256": "0a0a9e3bdfbc9caf24271b27d199450cd636bf7c4a9e8875956cc7fe0d97f792",
+      "xmlSha256": "33824264a65c30a4d68c86961473e41081579d123fc043611812cc1a33c31252",
+      "parent": "fbc897820632f9a5754a3757613bc3ef0fe5bb8b",
+      "cmd": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=OrdinaryMainQuestTest",
+        "test"
+      ],
+      "inputs": "663a9fbb9224136da9aca0d24de20ed8a48ac2eb485b1673830f782e76dc21f7",
+      "files": 1577,
+      "exit": 0,
+      "logSha": "6843826ab3583010cb34e6839d98ed43045de47eee86efb5dbc487668a1af380",
+      "tests": {
+        "OrdinaryMainQuestTest": {
+          "tests": 1,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        }
+      },
+      "drift": []
+    }
+  ],
+  "first": "测试路线缺编队。领 01、02 后训练 20 人，上阵统帅为 0，返回超出带兵上限。在训练前用 setLineup 上阵 01 奖励并读回带兵上限。",
+  "evidence": {
+    "uid": "P6990658998814b3d8b74dfb34fe72dbd",
+    "hero": "hero_sr_02",
+    "training": "20 unit_infantry_t1, 1200 s",
+    "scout": [
+      272,
+      272
+    ],
+    "attack": [
+      269,
+      272
+    ],
+    "march": "march_290d443331af454f",
+    "report": "battle_9c232887cbaf4b6c",
+    "enemy": "mapmonster_lv01",
+    "winner": "ATTACKER",
+    "rounds": 8,
+    "returned": 20,
+    "quest04": "抵达前 1 ms 无战报且进度 0，到达胜利战报 1 份且进度 1，返程后仍各 1。",
+    "quest05": "领 04 后新手池单抽",
+    "quest06": "普通时产至木材满仓，主城 6 后创建小队",
+    "quest07": "领 06 后兵营从 1 升到 6，逐级进度 1 至 5",
+    "quest08": "学院 1，tech_agri_wood，13 秒。到期前 1 ms 进度 0，到期等级 1，领取 08。",
+    "relogin": "同设备初始化返回同一 UID，01 至 08 全部已领，09 已解锁未领取。"
+  },
+  "exclusions": "不计入完整端侧操作、真实等待时长、新构建小程序、进程重启、Mongo 重建及整套回归。旧分段见 #1166、#1177、#1179，早抽与旧档另见 #2859。"
+}
