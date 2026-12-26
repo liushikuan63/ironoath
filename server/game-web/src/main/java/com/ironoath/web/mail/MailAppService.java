@@ -359,7 +359,7 @@ public class MailAppService {
         }
         String who = playerId == null ? "" : playerId.trim();
         int capped = Math.max(1, Math.min(limit, OPS_MAIL_LIST_MAX));
-        long since = now - window;
+        long since = now - window * 1000L;
         List<MailRecord> records = store.recent(who, since, now, capped);
         List<com.ironoath.web.dto.generated.OpsMailRow> rows = new ArrayList<>(records.size());
         for (MailRecord record : records) {

@@ -327,6 +327,24 @@ class MailEndpointTest {
     }
 
     @Test
+    @DisplayName("读回补发按秒换算创建时间窗口，默认窗口能查到昨天的邮件")
+    void opsRecentUsesSecondsForCreationWindow() {
+        String playerId = newPlayer();
+        long now = time.serverNow();
+        long day = 86_400_000L;
+        store.save(mailAt(playerId, "昨天", now - day, now + day));
+        store.save(mailAt(playerId, "半小时前", now - 1_800_000L, now + day));
+        store.save(mailAt(playerId, "已过期", now - 60_000L, now - 1L));
+
+        var hour = mails.recentForOps(playerId, 3_600L, 20);
+        assertThat(hour.total()).isEqualTo(1);
+        assertThat(hour.rows()).extracting(row -> row.title()).containsExactly("半小时前");
+        var full = mails.recentForOps(playerId, null, 20);
+        assertThat(full.total()).isEqualTo(2);
+        assertThat(full.rows()).extracting(row -> row.title()).containsExactly("半小时前", "昨天");
+    }
+
+    @Test
     @DisplayName("读回补发：窗口被夹到保留期以内并回显夹后的值；total 不受 limit 影响")
     void opsRecentEchoesFilterAndClampsWindow() {
         String playerId = newPlayer();
