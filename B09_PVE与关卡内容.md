@@ -147,6 +147,8 @@ public record StaminaResp(long current, long cap, long recoverPerMin, long nextP
 
 2026-12-26 #2854 复核。标准组与无攻城工坊组合候选使用同一套守军兵阶修正后的代码及配置。第七天的七档三星关数分别为 0、7、9、13、9、10、13 和 0、6、9、13、11、10、10，均未达标。组合候选同时调整治疗、训练和骑兵预留等决策，只有第七档排除工坊。两组各关缺星与战损见[七日逐档与战损](tmp/b09-2854-20261226/acceptance.json)。
 
+2026-12-26 #2862 [七档治疗阵](tmp/b09-2862-20261226/acceptance.json)。独立入口为 `-Dtest=B09HealingLineupSevenDayReachabilityIT#recordsReachabilityThroughProductionServicesWithoutGrantingFixtureAssets`。仅在领奖候选含沈砚秋时优先选她。按实有武将优先安排沈砚秋、秦小满，再按原战力及同分顺序补位。七档在第七天累计三星 0、6、9、17、12、12、12 关。小队活跃档通关 29 关，103 场均带两名治疗武将，12 关缺无损，其中 7 关同时缺限时。实际战报与编队一致。与 #2854 的反击实现和种子有差异，无法从这两轮推算治疗的独立增益。
+
 普通G01观测在第7日记录同一结果后继续180日。普通 `mvn test` 和 `mvn verify` 的当前默认发现范围不包含该IT，验收4必须实际执行 [开发说明](DEVELOPMENT.md#g01-observation-and-b09-seven-day) 的B09专项命令，并检查本次目标XML的tests大于0、skipped为0、唯一实验testcase及源码和配置关联。G01通过、诊断退出0或未执行专项都不关闭验收4。
 
 ### 2026-10-26现行量具边界（原验收4目标不变）

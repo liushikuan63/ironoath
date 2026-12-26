@@ -80,6 +80,7 @@ import com.ironoath.web.dto.generated.ChallengeStageReq;
 import com.ironoath.web.dto.generated.StageEntry;
 import com.ironoath.web.dto.generated.StageUnit;
 import com.ironoath.web.dto.generated.CityUpgradeReq;
+import com.ironoath.web.dto.generated.HeroChoice;
 import com.ironoath.web.dto.generated.HeroRarity;
 import com.ironoath.web.dto.generated.HeroGrowResp;
 import com.ironoath.web.dto.generated.HeroEquipReq;
@@ -322,7 +323,12 @@ class G01ProductionReachabilityTest {
         return 180;
     }
 
+    boolean usesHealingLineup() {
+        return false;
+    }
+
     private String policyVariant() {
+        if (usesHealingLineup()) return "healing-lineup-seven-day-v1";
         if (usesMatureCapacity()) return "mature-production-capacity-180-day-v1";
         if (usesNoSiegeConstruction()) return "tech-earned-treatment-iron-reserve-cavalry-lookahead4-no-siege-seven-day-v1";
         if (usesCavalryLookahead()) return "tech-earned-treatment-iron-reserve-cavalry-lookahead4-seven-day-v1";
@@ -577,6 +583,33 @@ class G01ProductionReachabilityTest {
 
         assertThat(selectLineupHeroes(List.of(first, first, heroFixture("hero-b", 100))))
                 .containsExactly("hero-a", "hero-b");
+    }
+
+    @Test
+    @DisplayName("B09 独立治疗阵仅选可领的治疗 SR，已拥有的双治疗按唯一槽位优先上阵")
+    void fixtureHealingLineupUsesOnlyOfferedAndOwnedHeroes() {
+        G01ProductionReachabilityTest control = new B09SevenDayReachabilityIT();
+        G01ProductionReachabilityTest candidate = new B09HealingLineupSevenDayReachabilityIT();
+        control.configs = configs;
+        candidate.configs = configs;
+        assertThat(candidate.requiresSevenDayStageGoal()).isTrue();
+        assertThat(candidate.observationDays()).isEqualTo(7);
+        assertThat(candidate.policyVariant()).isEqualTo("healing-lineup-seven-day-v1");
+        assertThat(control.policyVariant()).isEqualTo("original-seven-strategy-control");
+        List<String> offered = List.of("hero_sr_01", "hero_sr_02", "hero_sr_03");
+        assertThat(control.selectQuestHero(offered)).isEqualTo("hero_sr_01");
+        assertThat(candidate.selectQuestHero(List.of())).isNull();
+        assertThat(candidate.selectQuestHero(List.of("hero_sr_03", "hero_sr_01"))).isEqualTo("hero_sr_03");
+        assertThat(candidate.selectQuestHero(offered)).isEqualTo("hero_sr_02");
+
+        HeroView healer = heroFixture("hero_sr_02", 50);
+        List<HeroView> owned = List.of(heroFixture("hero_ssr_02", 150), heroFixture("hero_ssr_01", 150),
+                heroFixture("hero_sr_03", 130), healer, healer, heroFixture("hero_r_02", 60));
+        assertThat(control.selectLineupHeroes(owned)).containsExactly("hero_ssr_01", "hero_ssr_02", "hero_sr_03");
+        assertThat(candidate.selectLineupHeroes(owned)).containsExactly("hero_sr_02", "hero_r_02", "hero_ssr_01");
+        assertThat(candidate.selectLineupHeroes(owned.subList(0, 4)))
+                .containsExactly("hero_sr_02", "hero_ssr_01", "hero_ssr_02");
+        assertThat(candidate.selectLineupHeroes(owned.subList(0, 3))).isEqualTo(control.selectLineupHeroes(owned));
     }
 
     @Test
@@ -4352,6 +4385,11 @@ class G01ProductionReachabilityTest {
         }
     }
 
+    private String selectQuestHero(List<String> offered) {
+        if (usesHealingLineup() && offered.contains("hero_sr_02")) return "hero_sr_02";
+        return offered.isEmpty() ? null : offered.get(0);
+    }
+
     private void claimEarnedRewards(Account account) {
         // A bounded fixed point follows real prerequisite unlocks without assuming every configured goal is attainable.
         for (int pass = 0; pass < 8; pass++) {
@@ -4359,9 +4397,16 @@ class G01ProductionReachabilityTest {
             var questRows = audit(account, "quest:list", () -> quests.list(account.uid)).quests();
             for (var row : questRows) {
                 if (row.claimable()) {
-                    String choice = row.heroChoices().isEmpty() ? null : row.heroChoices().get(0).heroId();
+                    List<String> offered = row.heroChoices().stream().map(HeroChoice::heroId).toList();
+                    String choice = selectQuestHero(offered);
                     audit(account, "quest:" + row.type() + ":" + row.questId(),
                             () -> quests.claim(account.uid, new QuestClaimReq(rid(), row.questId(), choice)));
+                    if (usesHealingLineup() && choice != null) {
+                        assertThat(offered).contains(choice);
+                        assertThat(heroes.list(account.uid).heroes()).extracting(HeroView::heroId).contains(choice);
+                        event("quest-hero-choice", fields("strategy", account.strategy.name(), "questId", row.questId(),
+                                "offered", offered, "chosen", choice));
+                    }
                     if (row.goalType().name().equals("EXPLORE_CHUNK")) {
                         account.explorationClaims++;
                         event("exploration-reward", fields("strategy", account.strategy.name(),
@@ -4766,8 +4811,16 @@ class G01ProductionReachabilityTest {
     }
 
     private List<String> selectLineupHeroes(List<HeroView> owned) {
-        return owned.stream()
-                .sorted(Comparator.comparingLong(HeroView::power).reversed().thenComparing(HeroView::heroId))
+        Comparator<HeroView> order = Comparator.comparingLong(HeroView::power).reversed().thenComparing(HeroView::heroId);
+        if (usesHealingLineup()) {
+            // Rank only the owned roster. Missing healers leave their slots to the original power order.
+            order = Comparator.comparingInt((HeroView hero) -> switch (hero.heroId()) {
+                case "hero_sr_02" -> 0;
+                case "hero_r_02" -> 1;
+                default -> 2;
+            }).thenComparing(order);
+        }
+        return owned.stream().sorted(order)
                 .map(HeroView::heroId).distinct().limit(configs.longParam("LINEUP_HERO_COUNT")).toList();
     }
 
