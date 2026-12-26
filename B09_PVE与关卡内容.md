@@ -143,7 +143,9 @@ public record StaminaResp(long current, long cap, long recoverPerMin, long nextP
 
 ### 验收4的七日生产实验入口
 
-`B09SevenDayReachabilityIT` 复用 `G01ProductionReachabilityTest` 的六档普通免费策略、真实生产关卡调用、配置费用、战损与守恒校验。严格开关由子类覆盖方法固定为true，第7日完整记录前三章30关逐关状态和目标结果后立即硬断言。失败保持Maven非零和JUnit失败，后续第30、90、180日未执行。第7日达标后继续共享180日回归。
+`B09SevenDayReachabilityIT` 复用 `G01ProductionReachabilityTest` 的七档普通免费策略、真实生产关卡调用、配置费用、战损与守恒校验。严格开关由子类覆盖方法固定为true，第7日完整记录前三章30关逐关状态和目标结果后立即硬断言。失败保持Maven非零和JUnit失败，后续第30、90、180日未执行。第7日达标后继续共享180日回归。
+
+2026-12-26 #2854 复核。标准组与无攻城工坊组合候选使用同一套守军兵阶修正后的代码及配置。第七天的七档三星关数分别为 0、7、9、13、9、10、13 和 0、6、9、13、11、10、10，均未达标。组合候选同时调整治疗、训练和骑兵预留等决策，只有第七档排除工坊。两组各关缺星与战损见[七日逐档与战损](tmp/b09-2854-20261226/acceptance.json)。
 
 普通G01观测在第7日记录同一结果后继续180日。普通 `mvn test` 和 `mvn verify` 的当前默认发现范围不包含该IT，验收4必须实际执行 [开发说明](DEVELOPMENT.md#g01-observation-and-b09-seven-day) 的B09专项命令，并检查本次目标XML的tests大于0、skipped为0、唯一实验testcase及源码和配置关联。G01通过、诊断退出0或未执行专项都不关闭验收4。
 

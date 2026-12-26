@@ -1,0 +1,713 @@
+{
+  "task": "#2854 B09-4",
+  "writer": "01a2b028-81de-7f50-9cca-9916701b082b",
+  "scope": "Isolated Spring production service experiment. No live deployment or player data.",
+  "sourceCommit": "b92f31e588b2e6f834516319f36a0479dede3e16",
+  "candidate": "03cc5ee0859271f3c155d7a8bbe69f1dd49d4c3471725e8d63ee94995bce993c",
+  "sourceFiles": 1575,
+  "provenance": "Reused #2852 standard. From #2853 worktree took StoreMailbox.java and SeasonSettlementTest.java from #2852 in private QA copy. Verified identical sorted path and SHA256 input digest before running the missing variant only. Variant combines earned tech, treatment, training, cavalry and no siege workshop policies. No single-factor effect inferred.",
+  "reusedStandard": {
+    "raw": "client/temp/qa-season-01a2b017/b09TierNew",
+    "sha256": {
+      "result.json": "3b51e40e030a5e2d5d507625c271c21edefb0f33a14105dce06cb50508d485b8",
+      "maven.log": "9aac8d365845e047849f49fd2e3f9aaf9a92c7f73e3e19e5714ba9628bb770a4",
+      "TEST-com.ironoath.web.economy.B09SevenDayReachabilityIT.xml": "c93c5a33c043afd2ad3b092b676c184af7832a132e0c25048096d5a3f9b6200f",
+      "experiment/summary.json": "629cf5ab1661495f46a84812c82175b0bcd1e22444a19e149d75f6fc2ca345b1",
+      "experiment/timeline.jsonl": "f3fd89ae6127b814590344d668de43f40500ba5602fc8a6f97c90fbcefc76cbd",
+      "B09SevenDayReachabilityIT.java": "9d1b4fa15d3c60d89b5ec1870d039916edfa2f5cc56a5a951cae00e6747874dc",
+      "BattleSimulator.java": "41dd45547181d342a24c04db1f9ea5c3c4e65135edc68588c5daec6647713fd6",
+      "G01ProductionReachabilityTest.java": "d01e3779c8d2f7784b1bc5624bbb5770a53a4db0623aefa8d6f488fe2cbe5eff"
+    },
+    "args": [
+      "mvn.cmd",
+      "-o",
+      "-B",
+      "-ntp",
+      "-f",
+      "server/pom.xml",
+      "-pl",
+      "game-web",
+      "-am",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dtest=B09SevenDayReachabilityIT#recordsReachabilityThroughProductionServicesWithoutGrantingFixtureAssets",
+      "-Dironoath.g01.revision=bc1baf8892f11cb33138d828b8c8eb672770464a+sha256:03cc5ee0859271f3c155d7a8bbe69f1dd49d4c3471725e8d63ee94995bce993c",
+      "-Dironoath.g01.evidenceDir=D:/tmp/ironoath-release-20261205/client/temp/qa-season-01a2b017/b09TierNew/experiment",
+      "test"
+    ],
+    "revision": "bc1baf8892f11cb33138d828b8c8eb672770464a+sha256:03cc5ee0859271f3c155d7a8bbe69f1dd49d4c3471725e8d63ee94995bce993c",
+    "configFingerprint": "activity@3,alliance_config@3,alliance_tech@2,avatar_frame@1,battle_pass@1,battle_pass_season@1,bot_archetype@4,bot_chat@3,bot_name@2,bot_schedule@3,building@4,chapter@4,chest@1,chest_drop@1,city_rule@3,curve@2,equip@1,equip_set@1,gacha@4,gift@1,global@48,guide@4,hero@1,hero_rarity@1,holiday@1,item@7,level_reward@1,mapmonster@2,match_rule@2,nation_config@2,nation_policy@1,nation_tech@1,notice@1,pay_product@4,product_reward@3,quest@8,resource@4,role_permission@3,season@1,shop@1,sign_in_reward@1,skill@1,squad_config@3,stage@2,tech@2,unit@2,unit_counter@2,world_target@2",
+    "strict": true,
+    "runId": "371ae955-18e1-4118-99b5-7f98acfd7b5d",
+    "policy": "original-seven-strategy-control",
+    "maven": 1,
+    "sweeper": 0,
+    "counts": {
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "failure": "[B09-4 requires a declared ordinary F2P strategy with all thirty stages cumulatively three-starred by day seven] \nExpecting actual not to be empty",
+    "events": 15174,
+    "day7": false,
+    "strategies": {
+      "new-login": {
+        "sequence": 15167,
+        "cleared": 0,
+        "threeStars": 0,
+        "stars0to3": [
+          30,
+          0,
+          0,
+          0
+        ],
+        "missing": {
+          "locked": [
+            "01_01",
+            "01_02",
+            "01_03",
+            "01_04",
+            "01_05",
+            "01_06",
+            "01_07",
+            "01_08",
+            "01_09",
+            "01_10",
+            "02_01",
+            "02_02",
+            "02_03",
+            "02_04",
+            "02_05",
+            "02_06",
+            "02_07",
+            "02_08",
+            "02_09",
+            "02_10",
+            "03_01",
+            "03_02",
+            "03_03",
+            "03_04",
+            "03_05",
+            "03_06",
+            "03_07",
+            "03_08",
+            "03_09",
+            "03_10"
+          ]
+        }
+      },
+      "casual-pve": {
+        "sequence": 15168,
+        "cleared": 15,
+        "threeStars": 7,
+        "stars0to3": [
+          15,
+          7,
+          1,
+          7
+        ],
+        "missing": {
+          "deathsAndOvertime": [
+            "01_08",
+            "01_09",
+            "02_01",
+            "02_02",
+            "02_03",
+            "02_04",
+            "02_05"
+          ],
+          "deathsOnly": [
+            "01_10"
+          ],
+          "attemptedUncleared": [
+            "02_06"
+          ],
+          "locked": [
+            "02_07",
+            "02_08",
+            "02_09",
+            "02_10",
+            "03_01",
+            "03_02",
+            "03_03",
+            "03_04",
+            "03_05",
+            "03_06",
+            "03_07",
+            "03_08",
+            "03_09",
+            "03_10"
+          ]
+        }
+      },
+      "daily-active": {
+        "sequence": 15169,
+        "cleared": 22,
+        "threeStars": 9,
+        "stars0to3": [
+          8,
+          5,
+          8,
+          9
+        ],
+        "missing": {
+          "deathsOnly": [
+            "01_10",
+            "02_01",
+            "02_02",
+            "02_03",
+            "02_04",
+            "02_05",
+            "02_09",
+            "02_10"
+          ],
+          "deathsAndOvertime": [
+            "02_06",
+            "02_07",
+            "02_08",
+            "03_01",
+            "03_02"
+          ],
+          "attemptedUncleared": [
+            "03_03"
+          ],
+          "locked": [
+            "03_04",
+            "03_05",
+            "03_06",
+            "03_07",
+            "03_08",
+            "03_09",
+            "03_10"
+          ]
+        }
+      },
+      "squad-active": {
+        "sequence": 15170,
+        "cleared": 26,
+        "threeStars": 13,
+        "stars0to3": [
+          4,
+          5,
+          8,
+          13
+        ],
+        "missing": {
+          "deathsOnly": [
+            "02_04",
+            "02_05",
+            "02_06",
+            "02_07",
+            "02_08",
+            "02_10",
+            "03_01",
+            "03_02"
+          ],
+          "deathsAndOvertime": [
+            "02_09",
+            "03_03",
+            "03_04",
+            "03_05",
+            "03_06"
+          ],
+          "attemptedUncleared": [
+            "03_07"
+          ],
+          "locked": [
+            "03_08",
+            "03_09",
+            "03_10"
+          ]
+        }
+      },
+      "mature-target": {
+        "sequence": 15171,
+        "cleared": 26,
+        "threeStars": 9,
+        "stars0to3": [
+          4,
+          4,
+          13,
+          9
+        ],
+        "missing": {
+          "deathsOnly": [
+            "01_10",
+            "02_01",
+            "02_02",
+            "02_03",
+            "02_04",
+            "02_05",
+            "02_06",
+            "02_07",
+            "02_08",
+            "02_09",
+            "02_10",
+            "03_01",
+            "03_02"
+          ],
+          "deathsAndOvertime": [
+            "03_03",
+            "03_04",
+            "03_05",
+            "03_06"
+          ],
+          "attemptedUncleared": [
+            "03_07"
+          ],
+          "locked": [
+            "03_08",
+            "03_09",
+            "03_10"
+          ]
+        }
+      },
+      "mature-earned-growth": {
+        "sequence": 15172,
+        "cleared": 22,
+        "threeStars": 10,
+        "stars0to3": [
+          8,
+          0,
+          12,
+          10
+        ],
+        "missing": {
+          "deathsOnly": [
+            "01_10",
+            "02_02",
+            "02_03",
+            "02_04",
+            "02_05",
+            "02_06",
+            "02_07",
+            "02_08",
+            "02_09",
+            "02_10",
+            "03_01",
+            "03_02"
+          ],
+          "attemptedUncleared": [
+            "03_03"
+          ],
+          "locked": [
+            "03_04",
+            "03_05",
+            "03_06",
+            "03_07",
+            "03_08",
+            "03_09",
+            "03_10"
+          ]
+        }
+      },
+      "squad-tech-priority": {
+        "sequence": 15173,
+        "cleared": 22,
+        "threeStars": 13,
+        "stars0to3": [
+          8,
+          3,
+          6,
+          13
+        ],
+        "missing": {
+          "deathsOnly": [
+            "02_04",
+            "02_05",
+            "02_06",
+            "02_07",
+            "02_08",
+            "02_10"
+          ],
+          "deathsAndOvertime": [
+            "02_09",
+            "03_01",
+            "03_02"
+          ],
+          "attemptedUncleared": [
+            "03_03"
+          ],
+          "locked": [
+            "03_04",
+            "03_05",
+            "03_06",
+            "03_07",
+            "03_08",
+            "03_09",
+            "03_10"
+          ]
+        }
+      }
+    },
+    "battles": {
+      "challenges": 489,
+      "wins": 423,
+      "winsWithDeaths": 362,
+      "winsWithDeathsWithoutOverflow": 356
+    },
+    "squadTechStage0310": []
+  },
+  "noSiegeCandidate": {
+    "raw": "client/temp/qa-b09-01a2b028/b09TierNoSiege",
+    "sha256": {
+      "result.json": "d86e5474974e51105d2a4180992e2ed0a7aee92b1c1e3cffafa3246a2932357f",
+      "maven.log": "dbfb3c58374c9333c66db9f6882071ce12e180969e0443509e9e9b4fd8669e61",
+      "TEST-com.ironoath.web.economy.B09TechEarnedTreatmentIronCavalryLookaheadNoSiegeSevenDayReachabilityIT.xml": "672295e4799df858b4bc27c5c5b73cb85241451e2ee0ffa6793486d326749579",
+      "experiment/summary.json": "f32f42abab09b21a414753e79a2aebf82f3c2902ef01109316b10f14f2017ad3",
+      "experiment/timeline.jsonl": "cba92436bdd76b7a4122e9dde0e7e3c786b7563b4bfeae673a8db2947cb83e6b",
+      "B09TechEarnedTreatmentIronCavalryLookaheadNoSiegeSevenDayReachabilityIT.java": "94bbbd349db19adf2f047eb563023084b585a24c1518c34838f2258c07299961",
+      "BattleSimulator.java": "41dd45547181d342a24c04db1f9ea5c3c4e65135edc68588c5daec6647713fd6",
+      "G01ProductionReachabilityTest.java": "d01e3779c8d2f7784b1bc5624bbb5770a53a4db0623aefa8d6f488fe2cbe5eff"
+    },
+    "args": [
+      "mvn.cmd",
+      "-o",
+      "-B",
+      "-ntp",
+      "-f",
+      "server/pom.xml",
+      "-pl",
+      "game-web",
+      "-am",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dtest=B09TechEarnedTreatmentIronCavalryLookaheadNoSiegeSevenDayReachabilityIT#recordsReachabilityThroughProductionServicesWithoutGrantingFixtureAssets",
+      "-Dironoath.g01.revision=b92f31e588b2e6f834516319f36a0479dede3e16+sha256:03cc5ee0859271f3c155d7a8bbe69f1dd49d4c3471725e8d63ee94995bce993c",
+      "-Dironoath.g01.evidenceDir=D:/tmp/ironoath-release-20261205/client/temp/qa-b09-01a2b028/b09TierNoSiege/experiment",
+      "test"
+    ],
+    "revision": "b92f31e588b2e6f834516319f36a0479dede3e16+sha256:03cc5ee0859271f3c155d7a8bbe69f1dd49d4c3471725e8d63ee94995bce993c",
+    "configFingerprint": "activity@3,alliance_config@3,alliance_tech@2,avatar_frame@1,battle_pass@1,battle_pass_season@1,bot_archetype@4,bot_chat@3,bot_name@2,bot_schedule@3,building@4,chapter@4,chest@1,chest_drop@1,city_rule@3,curve@2,equip@1,equip_set@1,gacha@4,gift@1,global@48,guide@4,hero@1,hero_rarity@1,holiday@1,item@7,level_reward@1,mapmonster@2,match_rule@2,nation_config@2,nation_policy@1,nation_tech@1,notice@1,pay_product@4,product_reward@3,quest@8,resource@4,role_permission@3,season@1,shop@1,sign_in_reward@1,skill@1,squad_config@3,stage@2,tech@2,unit@2,unit_counter@2,world_target@2",
+    "strict": true,
+    "runId": "b5fccc8f-ccb6-40b6-97bc-e3170771abba",
+    "policy": "tech-earned-treatment-iron-reserve-cavalry-lookahead4-no-siege-seven-day-v1",
+    "maven": 1,
+    "sweeper": 0,
+    "counts": {
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "failure": "[B09-4 requires a declared ordinary F2P strategy with all thirty stages cumulatively three-starred by day seven] \nExpecting actual not to be empty",
+    "events": 16058,
+    "day7": false,
+    "strategies": {
+      "new-login": {
+        "sequence": 16051,
+        "cleared": 0,
+        "threeStars": 0,
+        "stars0to3": [
+          30,
+          0,
+          0,
+          0
+        ],
+        "missing": {
+          "locked": [
+            "01_01",
+            "01_02",
+            "01_03",
+            "01_04",
+            "01_05",
+            "01_06",
+            "01_07",
+            "01_08",
+            "01_09",
+            "01_10",
+            "02_01",
+            "02_02",
+            "02_03",
+            "02_04",
+            "02_05",
+            "02_06",
+            "02_07",
+            "02_08",
+            "02_09",
+            "02_10",
+            "03_01",
+            "03_02",
+            "03_03",
+            "03_04",
+            "03_05",
+            "03_06",
+            "03_07",
+            "03_08",
+            "03_09",
+            "03_10"
+          ]
+        }
+      },
+      "casual-pve": {
+        "sequence": 16052,
+        "cleared": 16,
+        "threeStars": 6,
+        "stars0to3": [
+          14,
+          9,
+          1,
+          6
+        ],
+        "missing": {
+          "deathsAndOvertime": [
+            "01_07",
+            "01_08",
+            "01_09",
+            "02_01",
+            "02_02",
+            "02_03",
+            "02_04",
+            "02_05",
+            "02_06"
+          ],
+          "deathsOnly": [
+            "01_10"
+          ],
+          "attemptedUncleared": [
+            "02_07"
+          ],
+          "locked": [
+            "02_08",
+            "02_09",
+            "02_10",
+            "03_01",
+            "03_02",
+            "03_03",
+            "03_04",
+            "03_05",
+            "03_06",
+            "03_07",
+            "03_08",
+            "03_09",
+            "03_10"
+          ]
+        }
+      },
+      "daily-active": {
+        "sequence": 16053,
+        "cleared": 22,
+        "threeStars": 9,
+        "stars0to3": [
+          8,
+          8,
+          5,
+          9
+        ],
+        "missing": {
+          "deathsOnly": [
+            "01_10",
+            "02_01",
+            "02_02",
+            "02_03",
+            "02_10"
+          ],
+          "deathsAndOvertime": [
+            "02_04",
+            "02_05",
+            "02_06",
+            "02_07",
+            "02_08",
+            "02_09",
+            "03_01",
+            "03_02"
+          ],
+          "attemptedUncleared": [
+            "03_03"
+          ],
+          "locked": [
+            "03_04",
+            "03_05",
+            "03_06",
+            "03_07",
+            "03_08",
+            "03_09",
+            "03_10"
+          ]
+        }
+      },
+      "squad-active": {
+        "sequence": 16054,
+        "cleared": 26,
+        "threeStars": 13,
+        "stars0to3": [
+          4,
+          4,
+          9,
+          13
+        ],
+        "missing": {
+          "deathsOnly": [
+            "02_04",
+            "02_05",
+            "02_06",
+            "02_07",
+            "02_08",
+            "02_09",
+            "02_10",
+            "03_01",
+            "03_02"
+          ],
+          "deathsAndOvertime": [
+            "03_03",
+            "03_04",
+            "03_05",
+            "03_06"
+          ],
+          "attemptedUncleared": [
+            "03_07"
+          ],
+          "locked": [
+            "03_08",
+            "03_09",
+            "03_10"
+          ]
+        }
+      },
+      "mature-target": {
+        "sequence": 16055,
+        "cleared": 26,
+        "threeStars": 11,
+        "stars0to3": [
+          4,
+          4,
+          11,
+          11
+        ],
+        "missing": {
+          "deathsOnly": [
+            "01_10",
+            "02_03",
+            "02_04",
+            "02_05",
+            "02_06",
+            "02_07",
+            "02_08",
+            "02_09",
+            "02_10",
+            "03_01",
+            "03_02"
+          ],
+          "deathsAndOvertime": [
+            "03_03",
+            "03_04",
+            "03_05",
+            "03_06"
+          ],
+          "attemptedUncleared": [
+            "03_07"
+          ],
+          "locked": [
+            "03_08",
+            "03_09",
+            "03_10"
+          ]
+        }
+      },
+      "mature-earned-growth": {
+        "sequence": 16056,
+        "cleared": 22,
+        "threeStars": 10,
+        "stars0to3": [
+          8,
+          0,
+          12,
+          10
+        ],
+        "missing": {
+          "deathsOnly": [
+            "02_01",
+            "02_02",
+            "02_03",
+            "02_04",
+            "02_05",
+            "02_06",
+            "02_07",
+            "02_08",
+            "02_09",
+            "02_10",
+            "03_01",
+            "03_02"
+          ],
+          "attemptedUncleared": [
+            "03_03"
+          ],
+          "locked": [
+            "03_04",
+            "03_05",
+            "03_06",
+            "03_07",
+            "03_08",
+            "03_09",
+            "03_10"
+          ]
+        }
+      },
+      "squad-tech-priority": {
+        "sequence": 16057,
+        "cleared": 29,
+        "threeStars": 10,
+        "stars0to3": [
+          1,
+          8,
+          11,
+          10
+        ],
+        "missing": {
+          "deathsOnly": [
+            "02_01",
+            "02_02",
+            "02_03",
+            "02_04",
+            "02_05",
+            "02_06",
+            "02_07",
+            "02_08",
+            "02_09",
+            "02_10",
+            "03_01"
+          ],
+          "deathsAndOvertime": [
+            "03_02",
+            "03_03",
+            "03_04",
+            "03_05",
+            "03_06",
+            "03_07",
+            "03_08",
+            "03_09"
+          ],
+          "attemptedUncleared": [
+            "03_10"
+          ]
+        }
+      }
+    },
+    "battles": {
+      "challenges": 477,
+      "wins": 420,
+      "winsWithDeaths": 361,
+      "winsWithDeathsWithoutOverflow": 347
+    },
+    "squadTechStage0310": [
+      {
+        "sequence": 15833,
+        "day": 7,
+        "attacker": 184,
+        "defender": 267,
+        "winner": "DRAW",
+        "rounds": 8,
+        "dead": 18,
+        "overflow": 0
+      }
+    ]
+  },
+  "prior": [
+    "tmp/heal-2850-20261226/acceptance.json",
+    "tmp/stage-2852-20261226/acceptance.json"
+  ],
+  "open": [
+    "B09-4 ordinary day-seven 30 cumulative three-star stages",
+    "Additional legal strategy and formation checks remain open. No balance changes.",
+    "No longer-horizon pass, CLI, device, live backend or payment evidence from this run."
+  ]
+}
