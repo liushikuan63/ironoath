@@ -91,6 +91,55 @@ class HealEnablesNoLossTest {
         assertThat(result.winner()).isEqualTo(Winner.ATTACKER);
     }
 
+    @Test
+    @DisplayName("四兵种损失 15/9/3/1 的 28% 应返 8 人，攻城器只能接 1 人")
+    void healingPreservesTheRemainderWhenTheLastTypeIsFull() {
+        assertHealedAfterWipe(units(15, 9, 3, 1), "0.28", units(4, 2, 1, 1));
+    }
+
+    @Test
+    @DisplayName("余数超过末两种的容量时继续向前分配，每种最多恢复出征数")
+    void healingCanSpillAcrossMultipleTypes() {
+        assertHealedAfterWipe(units(1, 1, 1, 1), "0.75", units(0, 1, 1, 1));
+    }
+
+    @Test
+    @DisplayName("末种装得下全部余数时保留原战报分配，即使弓兵的小数部分更大")
+    void healingKeepsTheExistingSplitWhenTheRemainderFits() {
+        assertHealedAfterWipe(units(15, 9, 3, 2), "0.28", units(4, 2, 0, 2));
+    }
+
+    private static void assertHealedAfterWipe(Map<UnitType, Long> initial, String ratio,
+                                             Map<UnitType, Long> expected) {
+        // 压倒性守军加必发伤害让整队在治疗前耗尽。单回合可同时核对战报和最终伤亡。
+        HeroSnapshot striker = new HeroSnapshot("striker", 0, 0L, 0L, List.of(
+                new SkillSnapshot("strike", SkillPhase.ON_HIT, FixedPoint.ONE,
+                        SkillEffect.DAMAGE, FixedPoint.ONE, 1)));
+        ArmySide defender = new ArmySide("def", List.of(striker), units(10000, 0, 0, 0),
+                TechBonus.none(), 0L, FormationType.STANDARD, 10000L);
+        HeroSnapshot healer = new HeroSnapshot("healer", 0, 0L, 0L, List.of(
+                new SkillSnapshot("heal", SkillPhase.EVERY_ROUND, FixedPoint.ONE,
+                        SkillEffect.HEAL, FixedPoint.parse(ratio), 1)));
+        ArmySide attacker = new ArmySide("atk", List.of(healer), initial,
+                TechBonus.none(), 0L, FormationType.STANDARD, 100L);
+        BattleInput battle = new BattleInput(attacker, defender, TerrainType.PLAIN, 20260907L,
+                BattleType.PVE, BattleModifier.none(), BattleModifier.none(), t1Stats(), rules(1), null);
+        BattleResult result = BattleSimulator.simulate(battle);
+        long total = initial.values().stream().mapToLong(Long::longValue).sum();
+        long healed = FixedPoint.round(FixedPoint.mul(FixedPoint.of(total), FixedPoint.parse(ratio)));
+        RoundSnapshot round = result.rounds().get(0);
+        assertThat(total - round.atkLoss()).as("实际返还人数").isEqualTo(healed);
+        assertThat(round.atkUnits()).isEqualTo(expected);
+        assertThat(result.atkSurvivors()).isEqualTo(expected);
+        assertThat(result.atkDead() + result.atkWounded()).isEqualTo(total - healed);
+        assertThat(BattleSimulator.simulate(battle)).isEqualTo(result);
+    }
+
+    private static Map<UnitType, Long> units(long infantry, long cavalry, long archer, long siege) {
+        return Map.of(UnitType.INFANTRY, infantry, UnitType.CAVALRY, cavalry,
+                UnitType.ARCHER, archer, UnitType.SIEGE, siege);
+    }
+
     // ---------- 夹具 ----------
 
     private static BattleInput input(ArmySide attacker, ArmySide defender,
@@ -98,7 +147,7 @@ class HealEnablesNoLossTest {
         ArmySide atk = new ArmySide(attacker.sideId(), attackerHeroes, attacker.units(),
                 TechBonus.none(), 0L, FormationType.STANDARD, attacker.hospitalCapacity());
         return new BattleInput(atk, defender, TerrainType.PLAIN, seed, BattleType.PVE,
-                BattleModifier.none(), BattleModifier.none(), t1Stats(), rules(), null);
+                BattleModifier.none(), BattleModifier.none(), t1Stats(), rules(8), null);
     }
 
     private static Map<UnitType, Set<UnitType>> counterMatrix() {
@@ -110,9 +159,9 @@ class HealEnablesNoLossTest {
         return m;
     }
 
-    private static BattleRules rules() {
+    private static BattleRules rules(int maxRounds) {
         return new BattleRules(
-                8,
+                maxRounds,
                 FixedPoint.parse("7.0"),
                 FixedPoint.parse("0.20"),
                 FixedPoint.parse("0.95"),

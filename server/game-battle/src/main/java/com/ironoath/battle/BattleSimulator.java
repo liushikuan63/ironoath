@@ -981,21 +981,21 @@ public final class BattleSimulator {
             if (amount <= 0L) {
                 return healed;
             }
-            List<UnitType> lostTypes = new ArrayList<>();
+            long remaining = amount;
+            long laterCapacity = totalLost;
             for (UnitType type : UnitType.values()) {
-                if (cumulativeLoss.get(type) > 0L) {
-                    lostTypes.add(type);
-                }
-            }
-            long allocated = 0L;
-            for (int i = 0; i < lostTypes.size(); i++) {
-                UnitType type = lostTypes.get(i);
                 long cap = cumulativeLoss.get(type);
-                // 最后一个兵种吃掉余数，保证分配总量精确等于 amount
-                long share = (i == lostTypes.size() - 1) ? amount - allocated : amount * cap / totalLost;
-                share = Math.max(0L, Math.min(share, cap));
+                if (cap == 0L) {
+                    continue;
+                }
+                laterCapacity -= cap;
+                // 沿用按比例向下取整、末种接余数的战报顺序。仅提前接下后续兵种装不下的部分。
+                // remaining <= cap + laterCapacity，故该下界和比例份额都不会超过本兵种损失。
+                long proportional = BigInteger.valueOf(amount).multiply(BigInteger.valueOf(cap))
+                        .divide(BigInteger.valueOf(totalLost)).longValueExact();
+                long share = Math.max(proportional, remaining - laterCapacity);
                 healed.put(type, share);
-                allocated += share;
+                remaining -= share;
             }
             for (UnitType type : UnitType.values()) {
                 long h = healed.get(type);
