@@ -1,0 +1,1399 @@
+{
+  "parent": "a14edda18d3b0f6f649755bd6891bd83a2e1844d",
+  "writer": "01a2b276-2cd3-7262-af70-90cafaa617aa",
+  "origin": "client/temp/qa-01a2b09b/b16-live/acceptance.json",
+  "originSha256": "77858c3f0ae4650f41fd1040dcc1680d6a4bf52031073f5202853596f9d485d8",
+  "verified": "01a2b243/b16_receipt Node 20.13.0 verify.mjs exit 0, 35894 bytes identical. Current four input SHAs and bindings 150 checked. No batch replay.",
+  "receipt": {
+    "scope": "Local dev memory HTTP plus archived path-only evidence. Cross-version diagnostic only.",
+    "owner": "01a2b09b-c126-7641-82ef-8e9eb2eacd10",
+    "script": "8c89b0246c796927a238a3c27883697342d5161b95c6338b0b07a3ba4f8e26b1",
+    "node": "v20.13.0",
+    "baseline": {
+      "verifiedInputs": 51,
+      "bindings": 150,
+      "files": {
+        "complete": 29,
+        "partial": 3
+      },
+      "batches": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        2,
+        2
+      ],
+      "complete": {
+        "all": 2076,
+        "ok": 1970,
+        "rejected": 106,
+        "max": 19682,
+        "first": "/mail/list 19682B",
+        "covered": 117,
+        "failures": []
+      },
+      "partial": {
+        "all": 234,
+        "ok": 234,
+        "rejected": 0,
+        "max": 18057,
+        "first": "/stage/list 18057B",
+        "covered": 53,
+        "failures": []
+      },
+      "diagnostic": {
+        "all": 2310,
+        "ok": 2204,
+        "rejected": 106,
+        "max": 19682,
+        "first": "/mail/list 19682B",
+        "covered": 141,
+        "failures": []
+      },
+      "oldPerfImported": 386,
+      "oldPerfMax": 19682,
+      "d2Max": 20071,
+      "completePlusBrowserGap": [
+        "/army/autoTrain",
+        "/army/treat",
+        "/army/treatSpeedUp",
+        "/battle/report",
+        "/battle/share",
+        "/battlePass/claim",
+        "/equip/forge",
+        "/gacha/probability",
+        "/hero/awaken",
+        "/hero/compose",
+        "/hero/equip",
+        "/hero/skillUp",
+        "/item/use",
+        "/nation/policy/vote",
+        "/nation/war/declare",
+        "/nation/war/goal/claim",
+        "/ops/crash",
+        "/player/frame",
+        "/rally/alliance",
+        "/rally/join",
+        "/rally/quit",
+        "/stage/challenge",
+        "/stage/sweep",
+        "/stamina/buy",
+        "/tech/cancel",
+        "/tech/research",
+        "/tech/speedUp",
+        "/world/collectGather",
+        "/world/scout",
+        "/world/searchTargets"
+      ],
+      "onlyJsonlGap": [
+        "/army/treat",
+        "/army/treatSpeedUp",
+        "/battlePass/claim",
+        "/nation/policy/vote",
+        "/nation/war/declare",
+        "/nation/war/goal/claim",
+        "/shop/list",
+        "/stage/sweep",
+        "/tech/speedUp"
+      ],
+      "oldPerfAdds": [
+        "/shop/list"
+      ],
+      "d2Adds": [],
+      "crossBatch": 142,
+      "miss": [
+        "/army/treat",
+        "/army/treatSpeedUp",
+        "/battlePass/claim",
+        "/nation/policy/vote",
+        "/nation/war/declare",
+        "/nation/war/goal/claim",
+        "/stage/sweep",
+        "/tech/speedUp"
+      ],
+      "methods": {
+        "/pay/order": {
+          "POST": {
+            "n": 2,
+            "ok": 2,
+            "codes": [
+              0
+            ],
+            "max": 345
+          },
+          "GET": {
+            "n": 6,
+            "ok": 6,
+            "codes": [
+              0
+            ],
+            "max": 286
+          }
+        },
+        "/quest/list": {
+          "GET": {
+            "n": 34,
+            "ok": 34,
+            "codes": [
+              0
+            ],
+            "max": 6229
+          }
+        },
+        "/nation/policy/vote": {
+          "POST": {
+            "n": 2,
+            "ok": 0,
+            "codes": [
+              13016,
+              13015
+            ],
+            "max": 206
+          }
+        },
+        "/stage/sweep": {
+          "POST": {
+            "n": 3,
+            "ok": 0,
+            "codes": [
+              1006,
+              1001
+            ],
+            "max": 199
+          }
+        }
+      },
+      "source": "D:/Java/GitHub/ironoath/.tmp-logs/claude-20261129/response-metrics-aggregate-16.actual.json",
+      "sha": "17f2f225e8b7683b9dfadd523d121b85be4b6f0d1157cb31429828adfe7e1ff4",
+      "d2": "client/temp/qa-2846-01a2adf1/new-extra/06-perf-runtime/probe.log",
+      "d2Sha": "dd688f905b69e9864d4e45732eaf824c5e43a256c209eb53f0f1311a700bc496"
+    },
+    "before": {
+      "head": "bc1c2062902e10b3d9962190a7d830a4bc000524",
+      "inputs": 1575,
+      "classes": 1589,
+      "deps": 62,
+      "sourceDigest": "2af76f59863e22084ab2eff3c4fb76bdeb3e489e794392c5fb41ca6d006793bf",
+      "hash": "13e7c4790dd192c3927f86fbbe830c00a6bff3b777d3272bf36f109bad9dd5cc",
+      "builds": {
+        "client\\temp\\qa-01a2b09b\\mongo": "e568fd685fb82f59a8963337ceb3d2b4d2dfc29529db13cbfc7edf8b185c132a",
+        "client\\temp\\qa-01a2b0d5\\counter-green": "4b6cbcec8f68339358f6ea426720835fdb67df6a843987f587b0cbc0bbb4ec6d",
+        "client\\temp\\qa-social-01a2b03d\\package": "69f96a03d368b28f57ec1d8aa3a1f5113f80361a46e752b086ea9e0463f4feae"
+      },
+      "metrics": {
+        "tools/lib/response-body-metrics.mjs": "7d2764978575a5a1a0649846d6b7bd42765be467faf4851a9182d66cc90d64a2",
+        "tools/lib/response-body-metrics-preload.mjs": "31d8352f716e4ae63fc39cb4bb5055999a0759e17b599d242a39f0c05639591a",
+        "scripts/lib/endpoint-paths.js": "9f84b9f9dad2e92bf3100043316af6bc5887d56b0df867d6faae6e1eef9c5d83",
+        "client/assets/scripts/game/session/GameApi.ts": "044d29bc1c102d596b0f0e39dac816017d518bb714197f95c2039d20964cb89c"
+      }
+    },
+    "after": {
+      "head": "fbc897820632f9a5754a3757613bc3ef0fe5bb8b",
+      "inputs": 1576,
+      "classes": 1591,
+      "deps": 62,
+      "sourceDigest": "7e5a881c36164f1541e212f3f5f35719050dadabb2b423ff2513bc6a3a3d2dd0",
+      "hash": "8817fba0b79603e55c7283caf74d3df45252ee7566c6c881ba313258f313671e",
+      "builds": {
+        "client\\temp\\qa-01a2b12b\\combined-test-compile": "8ddb823c271aa7828174d04fbe151be6a156a6d8f5aef9fb6b9646ab4d6a8e0e"
+      },
+      "metrics": {
+        "tools/lib/response-body-metrics.mjs": "7d2764978575a5a1a0649846d6b7bd42765be467faf4851a9182d66cc90d64a2",
+        "tools/lib/response-body-metrics-preload.mjs": "31d8352f716e4ae63fc39cb4bb5055999a0759e17b599d242a39f0c05639591a",
+        "scripts/lib/endpoint-paths.js": "9f84b9f9dad2e92bf3100043316af6bc5887d56b0df867d6faae6e1eef9c5d83",
+        "client/assets/scripts/game/session/GameApi.ts": "044d29bc1c102d596b0f0e39dac816017d518bb714197f95c2039d20964cb89c"
+      }
+    },
+    "runs": {
+      "nation3": {
+        "include": false,
+        "head": "bc1c2062902e10b3d9962190a7d830a4bc000524",
+        "runSha": "fa63b6c6bd232fdb7fbaf1741b71a245436ebd62de6fe086c29ee91d125856c0",
+        "start": "2026-12-26T15:14:30.577419+08:00",
+        "finish": "2026-12-26T15:15:13.264735+08:00",
+        "port": 65279,
+        "pid": 32984,
+        "time": {
+          "speed": 2400,
+          "measured": 2396.4723174914257
+        },
+        "cityLevel": 16,
+        "startAmount": 2000000,
+        "loopbackPidVerified": true,
+        "probeExit": 1,
+        "backendAfterOwnerTerminate": 1,
+        "portClosed": true,
+        "frozenMatch": true,
+        "files": {
+          "boot.log": "7c1b74769eef0c29d36b96fcadd9b27556b2f4dc9fbfba73f27cef27a6793681",
+          "nation3-1.mjs": "4ee6bd52370b8ba78a51f917ab0c2d741546f0c90b498f831c491e8b3022a355",
+          "probe.log": "891f0c47d4906300c2d712008105b0ba544d5167f94d753b77a879008050a7a6",
+          "replies.jsonl": "26871428061e05ca655fae927c4664caf7edb0ef126dda943a31e62fd1b1f287",
+          "requests.jsonl": "fff897606d4044249e637893346d00646cf6f300e6959974b0621a0820b500e1",
+          "samples.jsonl": "ed35322776d423c2585e8f1f43e9656a415db9e26b3943074b8a55c360363857"
+        },
+        "pass": [],
+        "errors": [
+          {
+            "idx": 1,
+            "count": 22,
+            "message": "The expression evaluated to a falsy value:\n\n  assert(round.myVotes.includes(prop.proposalId))\n"
+          }
+        ],
+        "matchedTriples": 22,
+        "stats": {
+          "all": 22,
+          "ok": 22,
+          "rejected": 0,
+          "max": 2808,
+          "first": "/nation/policy/vote 2808B",
+          "covered": 7,
+          "failures": []
+        },
+        "refusals": [],
+        "positive": [
+          {
+            "line": 13,
+            "who": "A",
+            "route": "/nation/war/declare",
+            "method": "POST",
+            "status": 200,
+            "code": 0,
+            "bytes": 892,
+            "success": true
+          },
+          {
+            "line": 21,
+            "who": "A",
+            "route": "/nation/policy/vote",
+            "method": "POST",
+            "status": 200,
+            "code": 0,
+            "bytes": 2808,
+            "success": true
+          }
+        ]
+      },
+      "nation4": {
+        "include": true,
+        "head": "bc1c2062902e10b3d9962190a7d830a4bc000524",
+        "runSha": "77c04ea5bb0201f820adc8483dfd347ff31a3bd4da5a9600ad0514583bb0a237",
+        "start": "2026-12-26T15:17:27.406018+08:00",
+        "finish": "2026-12-26T15:18:10.029919+08:00",
+        "port": 55728,
+        "pid": 33860,
+        "time": {
+          "speed": 2400,
+          "measured": 2403.5242290748897
+        },
+        "cityLevel": 16,
+        "startAmount": 2000000,
+        "loopbackPidVerified": true,
+        "probeExit": 0,
+        "backendAfterOwnerTerminate": 1,
+        "portClosed": true,
+        "frozenMatch": true,
+        "files": {
+          "boot.log": "04bdcb5913145720f3e3526928e1b1220f71cab4f255b0c0d1b2c168e01733f0",
+          "nation4-1.mjs": "db48be2426b89e410911df7dde9d3b04399a4e461b9eb2ccb3ef83143610f2fc",
+          "probe.log": "51b0b5ae2c47f77a1931d9465cefe5d76ede84cde3829ff03e583ff8242a145a",
+          "replies.jsonl": "45f5cf167a3b12842577f629aae77215510f444f83a0c839cdc323e4f0377911",
+          "requests.jsonl": "372db9a8bb440782a19bad83debb72328773f0e56175f7d5fdfc942d29211d7c",
+          "samples.jsonl": "c5725dd56c513766250dab5d7e785cb46e22970fa09c401eef276e20d3cb85d7"
+        },
+        "pass": [
+          1
+        ],
+        "errors": [],
+        "matchedTriples": 15,
+        "stats": {
+          "all": 15,
+          "ok": 15,
+          "rejected": 0,
+          "max": 2808,
+          "first": "/nation/policy/vote 2808B",
+          "covered": 5,
+          "failures": []
+        },
+        "refusals": [],
+        "positive": [
+          {
+            "line": 14,
+            "who": "A",
+            "route": "/nation/policy/vote",
+            "method": "POST",
+            "status": 200,
+            "code": 0,
+            "bytes": 2808,
+            "success": true
+          }
+        ]
+      },
+      "eco": {
+        "include": true,
+        "head": "bc1c2062902e10b3d9962190a7d830a4bc000524",
+        "runSha": "e9eadcdbb098c2bb70ef7cb8d9815a7981bc2f79aa535edef473baaafde2556d",
+        "start": "2026-12-26T15:17:27.409150+08:00",
+        "finish": "2026-12-26T15:44:12.670911+08:00",
+        "port": 55727,
+        "pid": 54408,
+        "time": {
+          "speed": 1,
+          "measured": 0.9995042141794744
+        },
+        "cityLevel": 16,
+        "startAmount": 2000000,
+        "loopbackPidVerified": true,
+        "probeExit": 0,
+        "backendAfterOwnerTerminate": 1,
+        "portClosed": true,
+        "frozenMatch": true,
+        "files": {
+          "boot.log": "d8415dc20197ef134b169a726be92d47d3ec0e33c0d0b20d3dd3ee5103d99971",
+          "eco-1.mjs": "a8bbb5d8ba092043f980f7ef53ee2931a30e83a3f0edd90c0b2eceaf7883a041",
+          "eco-2.mjs": "2d5cdae76c75e2e7dada86acfbdca83b679ef66dac4a32ff7d0ec5884d6f3695",
+          "eco-3.mjs": "1b45d5d9266343e520403a1540ec0d08c9d91b6e2ce68c10e40456723cda5266",
+          "eco-4.mjs": "6a05dcd59d565b3034fd885466921b22d91dc1286fb4205c7cbe757abcb25b50",
+          "eco-5.mjs": "8e6306abc11cc4e4c4557312d6ff66090abbcf4c34ee2a414ffd6da3f9a7bcf8",
+          "eco-6.mjs": "31ac0f3cbfe05c3f9b3c699d6c55170887d52c6d7a1541446f7b1b5c06c2e55d",
+          "eco-7.mjs": "7174327710cee9e29a439b4ac3ff337a3e9d3eb3eab5aa19b5ecda19510a5caa",
+          "eco-8.mjs": "1b624de9d910c0f9faf1b69ed3a389dc101f025c772e7f8896995c47087cc985",
+          "probe.log": "cfe80647028491137eee7bd9943fee30d117e40fc9fb20276d57eab6405684ec",
+          "replies.jsonl": "318dc820da888ffeae611ff0a48fa1ea1183c127b0b29769ad7d9b4a5a465d0f",
+          "requests.jsonl": "d3c426d3fc3fa4f925b77262650b4d7c97156dc24fb38d4df2e77a40c79a2691",
+          "samples.jsonl": "23f890811c30ee4d9931a7c3880473b36123e7f5f8781b86e45ad740a85af393"
+        },
+        "pass": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          8
+        ],
+        "errors": [
+          {
+            "idx": 1,
+            "count": 7,
+            "message": "The expression evaluated to a falsy value:\n\n  assert(q.claimable && !q.claimed && !q.locked)\n"
+          },
+          {
+            "idx": 7,
+            "count": 171,
+            "message": "Cannot destructure property 'gridX' of '(current ?? empty)' as it is undefined."
+          }
+        ],
+        "matchedTriples": 195,
+        "stats": {
+          "all": 195,
+          "ok": 193,
+          "rejected": 2,
+          "max": 20314,
+          "first": "/stage/list 20314B",
+          "covered": 31,
+          "failures": []
+        },
+        "refusals": [
+          {
+            "line": 120,
+            "who": "C",
+            "route": "/battlePass/claim",
+            "method": "POST",
+            "status": 200,
+            "code": 17001,
+            "bytes": 254,
+            "success": false
+          },
+          {
+            "line": 189,
+            "who": "C",
+            "route": "/battlePass/claim",
+            "method": "POST",
+            "status": 200,
+            "code": 17003,
+            "bytes": 233,
+            "success": false
+          }
+        ],
+        "positive": [
+          {
+            "line": 49,
+            "who": "C",
+            "route": "/tech/speedUp",
+            "method": "POST",
+            "status": 200,
+            "code": 0,
+            "bytes": 217,
+            "success": true
+          },
+          {
+            "line": 95,
+            "who": "C",
+            "route": "/stage/sweep",
+            "method": "POST",
+            "status": 200,
+            "code": 0,
+            "bytes": 625,
+            "success": true
+          },
+          {
+            "line": 106,
+            "who": "C",
+            "route": "/army/treat",
+            "method": "POST",
+            "status": 200,
+            "code": 0,
+            "bytes": 330,
+            "success": true
+          },
+          {
+            "line": 108,
+            "who": "C",
+            "route": "/army/treatSpeedUp",
+            "method": "POST",
+            "status": 200,
+            "code": 0,
+            "bytes": 273,
+            "success": true
+          },
+          {
+            "line": 184,
+            "who": "C",
+            "route": "/battlePass/claim",
+            "method": "POST",
+            "status": 200,
+            "code": 0,
+            "bytes": 5924,
+            "success": true
+          }
+        ]
+      },
+      "candidate/war": {
+        "include": true,
+        "head": "fbc897820632f9a5754a3757613bc3ef0fe5bb8b",
+        "runSha": "1f82944c590316d30e372485a8cff66cddb49d1fae53818087a1324aa0fb4cef",
+        "start": "2026-12-26T16:04:23.857800+08:00",
+        "finish": "2026-12-26T16:36:06.788686+08:00",
+        "port": 62159,
+        "pid": 57644,
+        "time": {
+          "speed": 1,
+          "measured": 1.0018975332068312
+        },
+        "cityLevel": 16,
+        "startAmount": 2000000,
+        "loopbackPidVerified": true,
+        "probeExit": 0,
+        "backendAfterOwnerTerminate": 1,
+        "portClosed": true,
+        "frozenMatch": true,
+        "files": {
+          "boot.log": "804f861c4189a607ca9d3361c92cecb6888244e485fc87c88cc18e1658f1aea8",
+          "probe.log": "015de0cdb80f9b6357b84a7f8f39e36f03c107b160e6601e9c556a89ae53bd95",
+          "replies.jsonl": "3fc19db3339e215bc89fc9c6882940901549294ad76f25ad87a9bc95ed8dc6c8",
+          "requests.jsonl": "89904ad7893da9b273a4acce197bcd2061c20ec9dc2f66a30aa51da935df31c2",
+          "samples.jsonl": "4e7f370d53540967c4eeca68f17c43ef3bce9fcd0322e2787915373bd8bc2356",
+          "war-1.mjs": "58b24f1efaa7c692480218a2fa0c2a50f6278139fbda28bc08e3b13cb27b5f1e",
+          "war-2.mjs": "88d76bef43be11c26246a701d83e8fc4d3639925413f3999c34f3c43228096fa",
+          "war-3.mjs": "a1828a1f5a41f4c99828fd8d558a34069b5fed16d10b4380e140210587985df2",
+          "war-4.mjs": "e524c38dec7242a37ea07e56e25a63365c14b56fa53ca2daf01972a71ba68fd4",
+          "war-5.mjs": "e21db91ae1050980725af5e8fa222b15ce4fff3fc8f5a6029cdf47da9693b4c9",
+          "war-6.mjs": "e39b249df06e1be5d5e294d0f55fd5d4aaf58c1d5e97d481c3f8cb2ac74e3e3a"
+        },
+        "pass": [
+          1,
+          2,
+          4,
+          5,
+          6
+        ],
+        "errors": [
+          {
+            "idx": 3,
+            "count": 2455,
+            "message": "reserved local budget reaches account guard before actual kill threshold"
+          }
+        ],
+        "matchedTriples": 5325,
+        "stats": {
+          "all": 5325,
+          "ok": 5319,
+          "rejected": 6,
+          "max": 6737,
+          "first": "/army/list 6737B",
+          "covered": 17,
+          "failures": []
+        },
+        "refusals": [
+          {
+            "line": 25,
+            "who": "A",
+            "route": "/nation/war/goal/claim",
+            "method": "POST",
+            "status": 200,
+            "code": 13024,
+            "bytes": 264,
+            "success": false
+          },
+          {
+            "line": 2458,
+            "who": "A",
+            "route": "/nation/war/goal/claim",
+            "method": "POST",
+            "status": 200,
+            "code": 13024,
+            "bytes": 268,
+            "success": false
+          },
+          {
+            "line": 5280,
+            "who": "D001",
+            "route": "/nation/war/goal/claim",
+            "method": "POST",
+            "status": 200,
+            "code": 13000,
+            "bytes": 290,
+            "success": false
+          },
+          {
+            "line": 5293,
+            "who": "A",
+            "route": "/nation/war/goal/claim",
+            "method": "POST",
+            "status": 200,
+            "code": 13025,
+            "bytes": 248,
+            "success": false
+          },
+          {
+            "line": 5306,
+            "who": "C",
+            "route": "/nation/war/goal/claim",
+            "method": "POST",
+            "status": 200,
+            "code": 13025,
+            "bytes": 248,
+            "success": false
+          },
+          {
+            "line": 5319,
+            "who": "B",
+            "route": "/nation/war/goal/claim",
+            "method": "POST",
+            "status": 200,
+            "code": 13025,
+            "bytes": 248,
+            "success": false
+          }
+        ],
+        "positive": [
+          {
+            "line": 20,
+            "who": "A",
+            "route": "/nation/war/declare",
+            "method": "POST",
+            "status": 200,
+            "code": 0,
+            "bytes": 892,
+            "success": true
+          },
+          {
+            "line": 5287,
+            "who": "A",
+            "route": "/nation/war/goal/claim",
+            "method": "POST",
+            "status": 200,
+            "code": 0,
+            "bytes": 171,
+            "success": true
+          },
+          {
+            "line": 5300,
+            "who": "C",
+            "route": "/nation/war/goal/claim",
+            "method": "POST",
+            "status": 200,
+            "code": 0,
+            "bytes": 171,
+            "success": true
+          },
+          {
+            "line": 5313,
+            "who": "B",
+            "route": "/nation/war/goal/claim",
+            "method": "POST",
+            "status": 200,
+            "code": 0,
+            "bytes": 171,
+            "success": true
+          }
+        ]
+      }
+    },
+    "firstReds": {
+      "nation": {
+        "sha": "0c8bd337a22101884d19bb4576128aba9af8f7487828f904d7128a1626d04e80",
+        "files": {
+          "boot.log": "f1ea4257f0b049f81f071bb18288fd3491bbba53a1d24239a4eabdf7331cd8b2"
+        },
+        "start": "2026-12-26T15:08:20.965291+08:00",
+        "finish": "2026-12-26T15:09:21.164037+08:00",
+        "pid": 39660,
+        "portClosed": null,
+        "probeExit": null,
+        "backendAfterOwnerTerminate": 1,
+        "records": 0,
+        "reason": "missing Tomcat startup port in filtered log"
+      },
+      "nation2": {
+        "sha": "b630d2bfe65649a991d5ba15da2cc07a0b6b8da968109d3aa7a7c3d406d77656",
+        "files": {
+          "boot.log": "2914aca07693c1c811885a8529510edc06592c2d6adeba4cea0466f9a167c081",
+          "probe.log": "04e584b5e04f5b096d6cbf673a9a1fdd76558b019f5e6a1f887a8f4c5a8432c0",
+          "samples.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "start": "2026-12-26T15:11:11.830287+08:00",
+        "finish": "2026-12-26T15:11:18.187299+08:00",
+        "pid": 63740,
+        "portClosed": true,
+        "probeExit": 1,
+        "backendAfterOwnerTerminate": 1,
+        "records": 0,
+        "reason": "client syntax before HTTP"
+      }
+    },
+    "local": {
+      "all": 5535,
+      "ok": 5527,
+      "rejected": 8,
+      "max": 20314,
+      "first": "/stage/list 20314B",
+      "covered": 40,
+      "failures": []
+    },
+    "evidence": {
+      "researchSpeed": [
+        {
+          "level": 6,
+          "queuedSec": 45,
+          "reduced": 45,
+          "remaining": 0,
+          "finished": true,
+          "levelBefore": 5,
+          "before": 1,
+          "after": 0,
+          "queueEmpty": true
+        }
+      ],
+      "trained": [
+        {
+          "ordered": 240,
+          "maxItems": 4,
+          "count": 240,
+          "training": 0,
+          "wounded": 0
+        }
+      ],
+      "campaign": [
+        {
+          "stage": "stage_01_01",
+          "stars": 3,
+          "lost": 1,
+          "after": {
+            "count": 239,
+            "wounded": 1,
+            "seconds": 6,
+            "cap": 200
+          },
+          "charged": 1
+        },
+        {
+          "stage": "stage_01_02",
+          "stars": 3,
+          "lost": 1,
+          "after": {
+            "count": 238,
+            "wounded": 2,
+            "seconds": 6,
+            "cap": 200
+          },
+          "charged": 1
+        },
+        {
+          "stage": "stage_01_03",
+          "stars": 3,
+          "lost": 1,
+          "after": {
+            "count": 237,
+            "wounded": 3,
+            "seconds": 6,
+            "cap": 200
+          },
+          "charged": 1
+        },
+        {
+          "stage": "stage_01_04",
+          "stars": 3,
+          "lost": 1,
+          "after": {
+            "count": 236,
+            "wounded": 4,
+            "seconds": 6,
+            "cap": 200
+          },
+          "charged": 1
+        },
+        {
+          "stage": "stage_01_05",
+          "stars": 3,
+          "lost": 1,
+          "after": {
+            "count": 235,
+            "wounded": 5,
+            "seconds": 6,
+            "cap": 200
+          },
+          "charged": 1
+        }
+      ],
+      "sweep": [
+        {
+          "stageId": "stage_01_01",
+          "stars": 3,
+          "executed": 1,
+          "charged": 1,
+          "staminaCost": 1,
+          "report": true,
+          "sweeps": 1,
+          "from": {
+            "count": 235,
+            "wounded": 5,
+            "seconds": 6,
+            "cap": 200
+          },
+          "to": {
+            "count": 234,
+            "wounded": 6,
+            "seconds": 6,
+            "cap": 200
+          }
+        }
+      ],
+      "treatment": [
+        {
+          "input": {
+            "count": 234,
+            "wounded": 6,
+            "seconds": 6,
+            "cap": 200
+          },
+          "guard": 30,
+          "totalSec": 36,
+          "remaining": 35,
+          "afterSpeed": 0,
+          "stock": [
+            1,
+            0
+          ],
+          "returned": 6,
+          "output": {
+            "count": 240,
+            "wounded": 0,
+            "seconds": 6,
+            "cap": 200
+          }
+        }
+      ],
+      "points": [
+        {
+          "questId": "quest_daily_02",
+          "points": 20
+        },
+        {
+          "questId": "quest_weekly_02",
+          "points": 80
+        },
+        {
+          "questId": "quest_daily_03",
+          "points": 100
+        },
+        {
+          "questId": "quest_side_02",
+          "points": 115
+        }
+      ],
+      "bp-before": [
+        {
+          "points": 80,
+          "required": 150,
+          "paid": false,
+          "claimed": false
+        }
+      ],
+      "sprint": [
+        {
+          "before": 9,
+          "state": "CLAIMABLE",
+          "progress": 10,
+          "goal": 10,
+          "claimed": false
+        }
+      ],
+      "sprint-claimed": [
+        {
+          "points": 155,
+          "required": 150,
+          "paid": false,
+          "claimed": false
+        }
+      ],
+      "bp-paid-out": [
+        {
+          "reward": "item_res_wood_10k",
+          "count": 1,
+          "stock": [
+            0,
+            1
+          ],
+          "read": {
+            "points": 155,
+            "required": 150,
+            "paid": false,
+            "claimed": true
+          }
+        }
+      ],
+      "verified": [
+        {
+          "relogin": true,
+          "duplicate": 17003,
+          "stockStable": true,
+          "mateFinished": true
+        }
+      ]
+    },
+    "war": {
+      "warStart": [
+        {
+          "sides": 2,
+          "others": 1,
+          "phase": "PREPARATION",
+          "code": 13024,
+          "threshold": 50000,
+          "reward": 500,
+          "balance": 999500
+        }
+      ],
+      "resume": [
+        {
+          "kills": 23426,
+          "accounts": 28,
+          "reports": 607,
+          "code": 13024,
+          "before": 999500
+        }
+      ],
+      "server-goal": [
+        {
+          "kills": 50006,
+          "threshold": 50000,
+          "phase": "PREPARATION",
+          "accounts": 61,
+          "reports": 1308,
+          "scores": [
+            0,
+            0
+          ]
+        }
+      ],
+      "noNation": [
+        {
+          "who": "D001",
+          "actualKills": 918,
+          "code": 13000,
+          "old": 1000000,
+          "stayed": 1000000,
+          "claimed": false
+        }
+      ],
+      "reward": [
+        {
+          "who": "A",
+          "participant": true,
+          "before": 999500,
+          "gold": 500,
+          "paid": 1000000,
+          "relogin": true,
+          "afterLogin": 1000000,
+          "duplicate": 13025,
+          "afterDuplicate": 1000000,
+          "claimed": true
+        },
+        {
+          "who": "C",
+          "participant": false,
+          "before": 999500,
+          "gold": 500,
+          "paid": 1000000,
+          "relogin": true,
+          "afterLogin": 1000000,
+          "duplicate": 13025,
+          "afterDuplicate": 1000000,
+          "claimed": true
+        },
+        {
+          "who": "B",
+          "participant": true,
+          "before": 999500,
+          "gold": 500,
+          "paid": 1000000,
+          "relogin": true,
+          "afterLogin": 1000000,
+          "duplicate": 13025,
+          "afterDuplicate": 1000000,
+          "claimed": true
+        }
+      ],
+      "reconciled": [
+        {
+          "contributions": 50006,
+          "reports": 1308,
+          "wins": 1286,
+          "accounts": 61,
+          "threshold": 50000
+        }
+      ],
+      "last": [
+        {
+          "who": "D061",
+          "stage": "stage_01_07",
+          "report": "b50660586de6330bef931b80a649164921bb13bfa02208f602dfeba36a10b252",
+          "won": true,
+          "charged": 1,
+          "loss": 2,
+          "alive": 292,
+          "expected": 20,
+          "survivors": 0,
+          "dead": 20,
+          "wounded": 0,
+          "kills": 49984,
+          "reached": false
+        },
+        {
+          "who": "D061",
+          "stage": "stage_01_08",
+          "report": "6b31d27b5ae7b179c314f15b950d541acd610817d5c01d6d823220d5486a1dc0",
+          "won": true,
+          "charged": 1,
+          "loss": 2,
+          "alive": 290,
+          "expected": 22,
+          "survivors": 0,
+          "dead": 22,
+          "wounded": 0,
+          "kills": 50006,
+          "reached": true
+        }
+      ],
+      "uniqueReports": 1308,
+      "impliedReinforcementWaves": [
+        1,
+        4,
+        8,
+        26,
+        21
+      ],
+      "reinforcementsByConservation": 1092,
+      "initialBySize": {
+        "230": 10,
+        "240": 12,
+        "300": 39
+      },
+      "uniqueAccountStage": 1308,
+      "wins": 1286,
+      "nonWins": 22
+    },
+    "vote": [
+      {
+        "phase": "VOTING",
+        "yes": 1,
+        "no": 0,
+        "voterMatch": true,
+        "myVotes": 1
+      },
+      {
+        "phase": "VOTING",
+        "yes": 1,
+        "no": 0,
+        "voterMatch": true,
+        "myVotes": 1
+      }
+    ],
+    "fullJobsJsonl": {
+      "all": 7611,
+      "ok": 7497,
+      "rejected": 114,
+      "max": 20314,
+      "first": "/stage/list 20314B",
+      "covered": 130,
+      "failures": []
+    },
+    "browserIncrement": [
+      "/player/frames"
+    ],
+    "fullJobsPlusPerfPaths": 131,
+    "strictGap": [
+      "/army/autoTrain",
+      "/battle/share",
+      "/equip/forge",
+      "/gacha/probability",
+      "/hero/awaken",
+      "/hero/compose",
+      "/hero/equip",
+      "/hero/skillUp",
+      "/item/use",
+      "/ops/crash",
+      "/player/frame",
+      "/rally/alliance",
+      "/rally/join",
+      "/rally/quit",
+      "/stamina/buy",
+      "/tech/cancel",
+      "/world/collectGather",
+      "/world/scout",
+      "/world/searchTargets"
+    ],
+    "partialJobs": [
+      {
+        "name": "response-metrics-remaining-light-01",
+        "exit": 2,
+        "incomplete": true,
+        "rows": 79,
+        "verifiedAssertions": 50,
+        "notVerified": [
+          "tech-direct-research",
+          "tech-real-item-speedUp",
+          "tech-other-project-cancel"
+        ],
+        "betweenStages": [
+          {
+            "line": 18,
+            "route": "/hero/list",
+            "bytes": 2084
+          },
+          {
+            "line": 30,
+            "route": "/hero/list",
+            "bytes": 2502
+          }
+        ],
+        "finalSnapshotVerified": true,
+        "terminalStatesVerified": null,
+        "source": "D:\\Java\\GitHub\\ironoath\\.tmp-logs\\claude-20261129\\response-metrics-remaining-light-01\\response-body-metrics.jsonl",
+        "sha": "22de0e7c96f8c83f8bc793f1f0f3bd3933581cdb2a0039f72e2a04f3f70d3139",
+        "resultSha": "a5725797384f45ec6091ed17098117ca9412b598d65986dc19a93c9dd369f889"
+      },
+      {
+        "name": "response-metrics-progression-01",
+        "exit": 2,
+        "incomplete": true,
+        "rows": 58,
+        "verifiedAssertions": 27,
+        "notVerified": [
+          "research-owned-item-speed-up",
+          "actual-three-star-single-sweep",
+          "earned-points-first-free-battle-pass"
+        ],
+        "betweenStages": [],
+        "finalSnapshotVerified": true,
+        "terminalStatesVerified": null,
+        "source": "D:\\Java\\GitHub\\ironoath\\.tmp-logs\\claude-20261129\\response-metrics-progression-01\\response-body-metrics.jsonl",
+        "sha": "da351d81597a43acb439c34adefadbc8ded60127e0489a7a32d5a8541f978472",
+        "resultSha": "44497412c41d7dbb475e45ffc5557bbaea372a65edee7c7ee8c669324ca510f8"
+      },
+      {
+        "name": "response-metrics-army-world-rally-01",
+        "exit": 2,
+        "incomplete": true,
+        "rows": 97,
+        "verifiedAssertions": 31,
+        "notVerified": [
+          "optional-original-lightweight-real-treatment"
+        ],
+        "betweenStages": [],
+        "finalSnapshotVerified": null,
+        "terminalStatesVerified": false,
+        "source": "D:\\Java\\GitHub\\ironoath\\.tmp-logs\\claude-20261129\\response-metrics-army-world-rally-01\\response-body-metrics.jsonl",
+        "sha": "efef44c8baf709fbf68f258b39438c0f6172e607cf6539ab458f90c72b049d50",
+        "resultSha": "4d8ff096009a5f9121d29d462d49fd259ca42f4d4c81494c4460d474ac502846"
+      }
+    ],
+    "partialRoutes": [
+      {
+        "job": "response-metrics-remaining-light-01",
+        "stage": "autoTrain-disabled",
+        "assertions": 2,
+        "line": 4,
+        "route": "/army/autoTrain",
+        "method": "POST",
+        "status": 200,
+        "code": 0,
+        "bytes": 271,
+        "success": true
+      },
+      {
+        "job": "response-metrics-remaining-light-01",
+        "stage": "frame-unequip",
+        "assertions": 2,
+        "line": 7,
+        "route": "/player/frame",
+        "method": "POST",
+        "status": 200,
+        "code": 0,
+        "bytes": 417,
+        "success": true
+      },
+      {
+        "job": "response-metrics-remaining-light-01",
+        "stage": "gacha-probability",
+        "assertions": 1,
+        "line": 9,
+        "route": "/gacha/probability",
+        "method": "GET",
+        "status": 200,
+        "code": 0,
+        "bytes": 2090,
+        "success": true
+      },
+      {
+        "job": "response-metrics-remaining-light-01",
+        "stage": "owned-crash-log",
+        "assertions": 1,
+        "line": 10,
+        "route": "/ops/crash",
+        "method": "POST",
+        "status": 200,
+        "code": 0,
+        "bytes": 150,
+        "success": true
+      },
+      {
+        "job": "response-metrics-remaining-light-01",
+        "stage": "world-target-search",
+        "assertions": 1,
+        "line": 11,
+        "route": "/world/searchTargets",
+        "method": "POST",
+        "status": 200,
+        "code": 0,
+        "bytes": 273,
+        "success": true
+      },
+      {
+        "job": "response-metrics-remaining-light-01",
+        "stage": "hero-compose-N",
+        "assertions": 7,
+        "line": 27,
+        "route": "/hero/compose",
+        "method": "POST",
+        "status": 200,
+        "code": 0,
+        "bytes": 682,
+        "success": true
+      },
+      {
+        "job": "response-metrics-remaining-light-01",
+        "stage": "hero-unequip",
+        "assertions": 2,
+        "line": 31,
+        "route": "/hero/equip",
+        "method": "POST",
+        "status": 200,
+        "code": 0,
+        "bytes": 645,
+        "success": true
+      },
+      {
+        "job": "response-metrics-remaining-light-01",
+        "stage": "hero-main-skill",
+        "assertions": 6,
+        "line": 40,
+        "route": "/hero/skillUp",
+        "method": "POST",
+        "status": 200,
+        "code": 0,
+        "bytes": 692,
+        "success": true
+      },
+      {
+        "job": "response-metrics-remaining-light-01",
+        "stage": "hero-awaken-real-R-or-SSR",
+        "assertions": 6,
+        "line": 50,
+        "route": "/hero/awaken",
+        "method": "POST",
+        "status": 200,
+        "code": 0,
+        "bytes": 686,
+        "success": true
+      },
+      {
+        "job": "response-metrics-remaining-light-01",
+        "stage": "real-iron-sword-forge",
+        "assertions": 7,
+        "line": 63,
+        "route": "/equip/forge",
+        "method": "POST",
+        "status": 200,
+        "code": 0,
+        "bytes": 444,
+        "success": true
+      },
+      {
+        "job": "response-metrics-remaining-light-01",
+        "stage": "owned-resource-item-use",
+        "assertions": 8,
+        "line": 75,
+        "route": "/item/use",
+        "method": "POST",
+        "status": 200,
+        "code": 0,
+        "bytes": 303,
+        "success": true
+      },
+      {
+        "job": "response-metrics-progression-01",
+        "stage": "research-cancel",
+        "assertions": 1,
+        "line": 11,
+        "route": "/tech/cancel",
+        "method": "POST",
+        "status": 200,
+        "code": 0,
+        "bytes": 231,
+        "success": true
+      },
+      {
+        "job": "response-metrics-progression-01",
+        "stage": "isolated-self-squad-report-share",
+        "assertions": 3,
+        "line": 43,
+        "route": "/battle/share",
+        "method": "POST",
+        "status": 200,
+        "code": 0,
+        "bytes": 250,
+        "success": true
+      },
+      {
+        "job": "response-metrics-progression-01",
+        "stage": "one-real-below-cap-stamina-purchase",
+        "assertions": 2,
+        "line": 48,
+        "route": "/stamina/buy",
+        "method": "POST",
+        "status": 200,
+        "code": 0,
+        "bytes": 310,
+        "success": true
+      },
+      {
+        "job": "response-metrics-army-world-rally-01",
+        "stage": "alliance-create-join-quit-and-terminal-refunds",
+        "assertions": 7,
+        "line": 61,
+        "route": "/rally/alliance",
+        "method": "POST",
+        "status": 200,
+        "code": 0,
+        "bytes": 642,
+        "success": true
+      },
+      {
+        "job": "response-metrics-army-world-rally-01",
+        "stage": "alliance-create-join-quit-and-terminal-refunds",
+        "assertions": 7,
+        "line": 64,
+        "route": "/rally/join",
+        "method": "POST",
+        "status": 200,
+        "code": 0,
+        "bytes": 678,
+        "success": true
+      },
+      {
+        "job": "response-metrics-army-world-rally-01",
+        "stage": "alliance-create-join-quit-and-terminal-refunds",
+        "assertions": 7,
+        "line": 66,
+        "route": "/rally/quit",
+        "method": "POST",
+        "status": 200,
+        "code": 0,
+        "bytes": 642,
+        "success": true
+      },
+      {
+        "job": "response-metrics-army-world-rally-01",
+        "stage": "alliance-create-join-quit-and-terminal-refunds",
+        "assertions": 7,
+        "line": 68,
+        "route": "/rally/quit",
+        "method": "POST",
+        "status": 200,
+        "code": 0,
+        "bytes": 642,
+        "success": true
+      },
+      {
+        "job": "response-metrics-army-world-rally-01",
+        "stage": "scout-real-visible-target-and-return",
+        "assertions": 2,
+        "line": 79,
+        "route": "/world/scout",
+        "method": "POST",
+        "status": 200,
+        "code": 0,
+        "bytes": 653,
+        "success": true
+      },
+      {
+        "job": "response-metrics-army-world-rally-01",
+        "stage": "actual-GATHERING-collect-and-return",
+        "assertions": 4,
+        "line": 91,
+        "route": "/world/collectGather",
+        "method": "POST",
+        "status": 200,
+        "code": 0,
+        "bytes": 699,
+        "success": true
+      }
+    ],
+    "diagnosticJsonl": {
+      "all": 7845,
+      "ok": 7731,
+      "rejected": 114,
+      "max": 20314,
+      "first": "/stage/list 20314B",
+      "covered": 150,
+      "failures": []
+    },
+    "diagnosticPerfOnly": [],
+    "diagnosticPaths": 150,
+    "budget": 20480,
+    "combinedWereAllBatchesComplete": false,
+    "sameBuildAcceptance": false,
+    "production": false,
+    "ordinarySpeedOnly": false
+  }
+}
