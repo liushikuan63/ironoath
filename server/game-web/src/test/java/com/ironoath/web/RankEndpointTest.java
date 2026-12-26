@@ -89,6 +89,7 @@ class RankEndpointTest {
     /** 运维令牌的测试值（与其它 ops 只读端点同一条：测试 profile 里配的就是它）。 */
     private static final String OPS_TOKEN = "test-ops-token";
 
+    @Autowired private com.ironoath.core.lock.PlayerLock playerLock;
     @Autowired private MockMvc mockMvc;
     @Autowired private PlayerInitService playerInitService;
     @Autowired private PlayerRepository players;
@@ -120,7 +121,7 @@ class RankEndpointTest {
                 anchored, assembler, timeService);
         settlements = new SeasonSettlementService(anchored, timeService, assembler, players,
                 rewardService, new com.ironoath.web.store.memory.InMemorySeasonLedger(), boards,
-                new com.ironoath.web.store.memory.InMemoryIdempotencyStore(), bots, battlePass);
+                new com.ironoath.web.store.memory.InMemoryIdempotencyStore(), bots, battlePass, playerLock);
         seasonId = assembler.timelineRules().seasonId();
         assertThat(seasonId).as("夹具前提：锚点生效后时间轴给出赛季 id").isNotBlank();
     }

@@ -1,0 +1,150 @@
+{
+  "task": "#2851",
+  "writer": "01a2b017-ed60-7f32-8083-64f49a643356",
+  "scope": "Spring test in memory, local isolated Mongo ledger and wallet repositories. No deployed service or client.",
+  "firstRed": {
+    "path": "tmp/season-2851-20261226/first-red.json",
+    "sha256": "c79a61edba029d5e9ac2faf204057b8418ba660bc7e9fd12d4be5353cc0aa8df",
+    "counts": {
+      "tests": 4,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "sources": {
+    "server/game-core/src/main/java/com/ironoath/core/reward/RewardContext.java": "130eed346ff03a60f684671ae81892601909225447db1e27d0070be25f834455",
+    "server/game-core/src/main/java/com/ironoath/core/season/SeasonSettlement.java": "48a1d7ff13f9cf5e13dfe32a32134bafc870fe978eb3a4c5104392f8d9daf763",
+    "server/game-web/src/main/java/com/ironoath/web/season/SeasonLedgerStore.java": "0e9f6d6a99594eaeb419122d1e7846ffc6c0f3a231724233acb320d78f764f54",
+    "server/game-web/src/main/java/com/ironoath/web/season/SeasonSettlementService.java": "c57c70d08272b95365e5b54238d922c90c4008b79192481d55b336782878c564",
+    "server/game-web/src/test/java/com/ironoath/web/RankEndpointTest.java": "8434aac5b068e30dada5cf84da2d537647969f835f07ce92dbecd09793e475c9",
+    "server/game-web/src/test/java/com/ironoath/web/SeasonSettlementTest.java": "5418203cec473b9d3ff4c3f3aef2789aaeb0701a85ea885760f89c4ecb26fc71",
+    "server/game-web/src/test/java/com/ironoath/web/SeasonStatusTest.java": "d2835b46efb409007178f2154f786b929489649ec5cb67482002992580ed07f1",
+    "server/game-web/src/test/java/com/ironoath/web/store/SeasonLedgerStoreEquivalenceTest.java": "9332d435965baaaa658c4c9af676cfbb39b9e74b0b49557ea24d88dd4837f2f6"
+  },
+  "scriptSha": "aa7718fef92801b75611f6b08d88b425ae379cb08f67d9b8d6d71b65195c2fd6",
+  "seasonCases": [
+    "settleUsesTheFrozenSnapshot",
+    "settleUsesTheFrozenSnapshotNotTheLiveBoard",
+    "repeatedSettlePaysOnce",
+    "sameRequestIdIsRejected",
+    "restartsAfterRecordingBeforeGrant",
+    "settleBeforeTheSettlePhaseIsRejected",
+    "retriesTheWholePageAfterRecordingBeforeGrant",
+    "coldBoardSettleAfterRestartStillAwardsTheRightRanks",
+    "settleIsReplayableAcrossRestart",
+    "retriesTheWholePageAfterCredit",
+    "settleAfterARestartDoesNotPayTwice",
+    "settlementWritesGloryCacheAndTheReadPathHealsIt",
+    "historicalLedgerWithoutClaimKeyStillBlocksPayment",
+    "restartsAfterCredit",
+    "restartCompletesPendingOverflowFromFrozenLedgerExactlyOnce",
+    "storedBotEntriesAreDroppedWhenTheBoardIsRestored",
+    "snapshotFailureMustReconcileWithStorageBeforePaying(boolean)[1]",
+    "snapshotFailureMustReconcileWithStorageBeforePaying(boolean)[2]",
+    "concurrentSettlementAcrossInstancesPaysOnlyOnce",
+    "seasonDataStaysOutOfThePlayerSave",
+    "settlePurgesArchivesBeyondRetention",
+    "botsNeverOccupyRewardSlotsOnTheSeasonBoard"
+  ],
+  "green": {
+    "phase": "worldSeason",
+    "base": "f0b9966e0ea58075ea22f003220a144f10561214",
+    "sha256": "6f40383156cdd9dfeeee50ad15886624ae1e71f5129b69bb52d8f350590b1345",
+    "files": 1575,
+    "args": [
+      "mvn.cmd",
+      "-o",
+      "-B",
+      "-ntp",
+      "-f",
+      "server/pom.xml",
+      "-pl",
+      "game-web",
+      "-am",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dtest=SeasonSettlementTest,SeasonLedgerStoreEquivalenceTest,GoldClaimStoreEquivalenceTest,SeasonStatusTest,RankEndpointTest,SeasonSystemTest,RewardGrantorTest",
+      "-Dironoath.test.mongo.uri=mongodb://127.0.0.1:53371/?serverSelectionTimeoutMS=3000",
+      "test"
+    ],
+    "exit": 0,
+    "mongo": {
+      "pid": 36720,
+      "port": "53371",
+      "bind": "127.0.0.1",
+      "db": "client\\temp\\qa-season-01a2b017\\worldSeason\\db",
+      "binary": "f1af8d01d448f3696489f10abd06a676d2bb225c4254646c126e001d79adfa8f",
+      "exit": 0,
+      "shutdown": 0
+    },
+    "sweepExit": 0,
+    "tests": [
+      {
+        "name": "com.ironoath.core.reward.RewardGrantorTest",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ironoath.core.season.SeasonSystemTest",
+        "tests": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ironoath.web.RankEndpointTest",
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ironoath.web.SeasonSettlementTest",
+        "tests": 22,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ironoath.web.SeasonStatusTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ironoath.web.store.GoldClaimStoreEquivalenceTest",
+        "tests": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ironoath.web.store.SeasonLedgerStoreEquivalenceTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "counts": {
+      "tests": 115,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "xml": {
+      "TEST-com.ironoath.core.reward.RewardGrantorTest.xml": "0c33334cea913033e093d806c563bfda748a038bf0a4ed1de70360471f7d2dd0",
+      "TEST-com.ironoath.core.season.SeasonSystemTest.xml": "3c060961d943d68ab799b0b4084739807c61f37cab78427c7bc81160e23839dd",
+      "TEST-com.ironoath.web.RankEndpointTest.xml": "712490cf0d325bdf65ceb2f15435970d841a2d38fb534206650ede4dd3f1d014",
+      "TEST-com.ironoath.web.SeasonSettlementTest.xml": "dd59c8752636ea36731d4fa5cfa02a3dd129f708c9c9d7d8fcdb8b61e753bc03",
+      "TEST-com.ironoath.web.SeasonStatusTest.xml": "57f622e5445ffb9373830c8505eb0551e34cfb19aa0ae5f23e9a7873eb45efcb",
+      "TEST-com.ironoath.web.store.GoldClaimStoreEquivalenceTest.xml": "5d287aaaec67755219ee105e23ef98b3379765bec040683a0473c459edc4f0fb",
+      "TEST-com.ironoath.web.store.SeasonLedgerStoreEquivalenceTest.xml": "403ecf8230390972f3400e1006465ea37b808c9d42cce77931a379fe8847713f"
+    },
+    "path": "client/temp/qa-season-01a2b017/worldSeason",
+    "resultSha256": "18e01a3e8f307a7d46c6eb3952ae53f35d1f3c07de1f9d7e302f51532e069921"
+  }
+}

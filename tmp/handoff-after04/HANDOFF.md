@@ -1,17 +1,17 @@
-[CURRENT] 铁誓全项目 #2851 已取首红，下一步修复 B14 发放中断
-唯一 writer 01a2b003-ed8b-7e33-b4aa-a3c894260214，本轮 01a2b003-ee3c-7e02-834f-bd5450723658，auto/gpt-6.3-astra / ultra。2026-12-26T09:58:25+08:00 原生压缩 0、连续失败 0，主 41、主子合计 47。已停止工程写入。
+[CURRENT] 铁誓全项目 #2851 已过，下一步核 B09 守方兵阶
+唯一 writer 01a2b017-ed60-7f32-8083-64f49a643356，本轮 01a2b017-f01f-74d0-bcb7-dd64a2f3cd28，auto/gpt-6.3-astra / ultra。2026-12-26T10:15:21+08:00 原生压缩 0、连续失败 0，主 29、主子合计 36。本地第 1 批，已交部分未推。
 ## 目标与验收
 持续推进 Iron Oath 整个项目所有当前可继续推进的部分。以 D:/tmp/ironoath-release-20261205 的 codex/actionable-main-20261205（起点 29755a73fa45dd973808d26c80317ef457dce8a6）为唯一可写树，核实唯一 writer 和原生接续，沿用 auto/gpt-6.3-astra / ultra。以现有队列、收口清单、VibeCoding 开发包、验收矩阵、上线检查清单、代码及真实回执交叉核对全项目尚可做的开发、修复、集成和本机 QA，按依赖持续实做，补齐可验证缺口、回归和分格本地提交与台账；跟踪每项终态、精确证据和阻塞，直至全部可执行工作完成，不将一个子项视为整个目标。复用已有证据，不重跑已通过或已启动批次，聚焦失败与缺项，不降低判据。限本地开发/QA，禁生产、外发、推送、真实玩家数据及越权外部操作；待裁决不代定，保留未验、跳过、必要授权及环境依赖，不虚报全绿。
 ## 已完成改动
-本地第 1 批 #2850 已交 623a8719af2885f69396edc6596f90d57028bd40。#2851 B14 新发现，见 tmp/season-2851-20261226/first-red.json，client/temp/qa-season-01a2b003/webSeasonRed/，离线 Spring test 4 跑 3 败 0 错 0 跳，exit 1，sweeper 0。仅 QA 副本替换测试。首人占账后发放前中断原服务和重启均漏 5000，到账后中断原服务缺第二名，重启对照通过。无在途 QA。 复用 client/temp/qa-season-01a2b003/run.py，web 前缀纯 test，world 前缀自建 Mongo，独占 phase。
+#2851 隔离回归已通过，首红 f0b9966e0，修复与验收见 tmp/season-2851-20261226/acceptance.json，本格 git log --grep=2851。#2850 已交 623a8719a。无在途 QA。
 ## 验证结果
-Formula 36 过，12 号并发及 35→45→35 秒见 tmp/formula-2847-20261226/acceptance.json。#2848 证据 client/temp/qa-gacha-01a2afae/，Web 9434d84f，JAR b4e1b312，仅普通 dev 本机内存。#2846 见 tmp/city-2846-20261225/strict-local.json。 #2849 旧内存同号落城 8 次成功，预期 1，两端迁城起点版本实增 9，预期 2。Mongo 重入误判占格，首次访问异常。验收仅本机仓储、服务和 Spring test。 B09 新两组均未命中 #2709 三条历史种子，无逐事件同输入重放结论。七日目标保留红，后续按缺无损与回合星定位。 #2850 详见 tmp/heal-2850-20261226/acceptance.json，68 加 160 过，B09 标准 12、无攻城工坊 13 关三星，两组各 1 败。
+首红 4 跑 3 败，修后 7 类 115 跑 0 败错跳，含 Spring、内存及本机隔离 Mongo 仓储。Maven、清扫、Mongo 停机均退 0。B09 #2850 隔离结果见 tmp/heal-2850-20261226/acceptance.json。旧两组标准 12、无攻城工坊 13 关三星，各 1 败。client/temp/qa-heal-01a2b003 的 b09Standard 和 b09NoSiege/experiment/timeline.jsonl 待交叉核 953 场中首轮无技能无 BOSS 180 场，163 场守方防御偏离关卡阶级，标准事件 3356、3814。无工坊最优另 17 关死亡。
 ## 下一步
-1. git apply --check client/temp/qa-season-01a2b003/test.patch。首红已实证，获写入权后 git apply 同一路径，将 4 个用例集成至 SeasonSettlementTest.java。查 SeasonSettlementService:225、SeasonLedgerStore 两端及 PlayerWallet。保留已到账与历史账，利用持久金币凭据、玩家锁，验证重启、并发与溢出邮件。
+1. 核 B09 StageAppService.execute 第 406–413 行守方属性。保留原红，先验同关换攻方阶级及同攻方换敌阶，核 BOSS。待核 B10 AppRoot.bindPush 丢 MEMBER_ATTACKED、GameBootstrap 前往只 ack、WorldMap.refresh 后 focusHome 覆盖，ATTACK_PUSH_DEADLINE_MS 是时延预算，支援时长另核。目标搜索全图和同盟过滤见 TargetSearchService 116–208，核 B08 与 #442。
 2. 其余缺相 nation-live UI、nation-policy-ui 提速投票、equip 实装 4 处、city-zoom 双塔和遮挡负控、mail-read 30 日到期；分母外 REPEAT 5 份先交叉查旧证据与输入，缺失才用 scripts/tools/run-{loss-refill,autotrain-batches,repeat-march}.py 独占目录补，devtools-runtime 须 native boot_check。核查 TargetSearchService 全量读取。以上为线索，各自验明再改。
 3. 全量对照现行任务卡、代码与提交，追完可执行项，延续总目标并核对其他未处理领域。每格记录退码、计数、首红、跳过、运行归属和未验，不重放已通过或在途批次，未确认证据不勾完成。当前目录 D:/Java/GitHub/ironoath 仅只读，显式 workdir 指向 release。 补查 B10 受击推送 3 秒、B16 响应覆盖差集。仅为核查线索。 其余待核包括 B20 主线领取 08 的普通新号完整链、B13 集结满员与战事终局、B14 非最低段跨季读回、B23 捐献不增榜与三榜非空、B25 离线事件对账。先查后续证据。B16 旧资料 140/148 跨批次，d2 为 32/148，留意国家投票等八个缺项。
 ## 约束与排雷
-限定 D:/tmp/ironoath-release-20261205，codex/actionable-main-20261205，本机开发 QA，禁止生产、玩家数据、外发和推送。当前工作目录 D:/Java/GitHub/ironoath 只读。原 01a2af35-9355-7781-aceb-43c88510d603 已交权，桌面 UI 复核与首轮验真见 client/temp/qa-systems-01a2af35/resume-01a2afb6/desktop-handoff.json。旧轮 01a2afb6-a9c3-7ba1-995b-de29a1016f99 已结束，原目标自动续轮 01a2b008-6a56-7572-81ff-5a020ccb2011 在途，最新用户 01a2afa0-b6c6-7af0-b41a-6a67c2f84316。只读归档检查 predecessor turn or latest user instruction changed，保留原聊天待最新轮终态和有效新回执。 原生后继核验中，旧轮保留交接核验权。回执约定 client/temp/qa-season-01a2b003/resume-01a2b003/desktop-handoff.json。上一线程 01a2af35 旧回执失效，最新轮未结束，归档待核。
+限定 D:/tmp/ironoath-release-20261205，codex/actionable-main-20261205，本机开发 QA，禁止生产、玩家数据、外发和推送。D:/Java/GitHub/ironoath 只读。01a2b003 接手验真见 client/temp/qa-season-01a2b003/resume-01a2b003/desktop-handoff.json。01a2b003、01a2af35 已交权，均有新轮，旧回执失效，归档检查 predecessor turn or latest user instruction changed，保留待有效回执。
 
 [HISTORY] #2846 本机聚焦验收通过，原批首红保留，归档待核
 唯一 writer 01a2af7e-d31f-7180-9f8b-847195d7d907，本轮 01a2af7e-d3c3-7fb1-8e37-b620d6ebf328，auto/gpt-6.3-astra / ultra。2026-12-25T23:45:20+00:00 压缩 0、连续失败 0，主子合计 56。

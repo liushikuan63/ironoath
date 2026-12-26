@@ -5,6 +5,7 @@ import com.ironoath.common.ErrorCode;
 import com.ironoath.common.time.TimeService;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.core.idempotency.IdempotencyStore;
+import com.ironoath.core.lock.PlayerLock;
 import com.ironoath.core.player.PlayerRepository;
 import com.ironoath.core.player.PlayerSave;
 import com.ironoath.core.reward.RewardContext;
@@ -56,10 +57,14 @@ public class SeasonSettlementService {
     private final TimeService timeService;
     private final SeasonRulesAssembler assembler;
     private final PlayerRepository players;
+    private static final long LOCK_TIMEOUT_MS = 3000L;
     private final RewardService rewardService;
+    private final PlayerLock playerLock;
+    // 同一结算器的快照、分页缓存和归档只允许一次结算操作。上报路径不取这把锁。
+    private final Object settlementMutex = new Object();
     private final SeasonLedgerStore ledger;
     /**
-     * 榜与快照的持久化。<b>它与账本一起才构成"可重放"</b>：账本管"这一季这个人付过没有"，
+     * 榜与快照的持久化。<b>它与账本一起才构成"可重放"</b>：账本管名次、应发金额和金币收据键，
      * 它管"结算依据是什么"。少了后者，重启后再点结算会从一张冷榜拍快照，
      * 而快照不可重拍 + 账本记成"已付过" ⇒ 名次算错的那批人永久拿不到（见 {@code SeasonBoardStore}）。
      */
@@ -91,12 +96,14 @@ public class SeasonSettlementService {
                                    RewardService rewardService, SeasonLedgerStore ledger,
                                    SeasonBoardStore boards, IdempotencyStore idempotency,
                                    com.ironoath.web.bot.BotRegistry bots,
-                                   com.ironoath.web.battlepass.BattlePassService battlePass) {
+                                   com.ironoath.web.battlepass.BattlePassService battlePass,
+                                   PlayerLock playerLock) {
         this.configs = configs;
         this.timeService = timeService;
         this.assembler = assembler;
         this.players = players;
         this.rewardService = rewardService;
+        this.playerLock = playerLock;
         this.ledger = ledger;
         this.boards = boards;
         this.idempotency = idempotency;
@@ -160,7 +167,9 @@ public class SeasonSettlementService {
             throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId);
         }
         try {
-            return doSettle(req, now);
+            synchronized (settlementMutex) {
+                return doSettle(req, now);
+            }
         } catch (RuntimeException e) {
             idempotency.release(requestId);
             throw e;
@@ -186,7 +195,15 @@ public class SeasonSettlementService {
         SeasonSettlement.Board board = board();
         if (!settlement.snapshotReady()) {
             SeasonSettlement.Snapshot taken = settlement.takeSnapshot(board, now);
-            if (boards.saveSnapshotIfAbsent(settlement.seasonId(), taken)) {
+            boolean saved;
+            try {
+                saved = boards.saveSnapshotIfAbsent(settlement.seasonId(), taken);
+            } catch (RuntimeException failure) {
+                // 写入结果未知，重试前必须从库里确认快照，不能直接使用进程内副本。
+                reset();
+                throw failure;
+            }
+            if (saved) {
                 LOG.info("赛季快照已拍下并落库 seasonId={} 榜={} 条目={} 时刻={}",
                         settlement.seasonId(), board, taken.entries().size(), now);
             } else {
@@ -225,29 +242,15 @@ public class SeasonSettlementService {
             }
             for (SeasonSettlement.Award award : settlement.settlePage(page,
                     playerId -> tier.place(powerOf(playerId)).tier())) {
-                if (!award.firstTime()) {
-                    continue;   // 进程内幂等快路：不发奖、不记账，也就不计入本次人数
+                // firstTime 只描述金额计算。即使整页已有缓存，也可能还没付完。
+                String seasonId = settlement.seasonId();
+                Payment payment = playerLock.runLocked(award.playerId(), LOCK_TIMEOUT_MS,
+                        () -> pay(seasonId, award));
+                if (payment.newRecord()) {
+                    fresh++;
+                    coinTotal += award.seasonCoin();
                 }
-                // 先记后发：账本才是"这一季这个人已经付过"的持久凭据。
-                // 上面那张进程内的 settled 表重启即空，而运维再点一次结算用的是新 requestId
-                // （requestId 幂等键只挡同一个请求的重放，挡不住换一次请求重跑）——
-                // 少了这一句，"重启 + 再结算"就是给同一批人再发一遍金币，而发出去收不回来。
-                // 失败方向选"记了没发出去"：那笔有补偿队列与客服入口，反过来没有（与支付域同一条取舍）
-                boolean mine = ledger.recordIfAbsent(settlement.seasonId(),
-                        new SeasonLedgerStore.Record(award.playerId(), award.rank(), award.tier(),
-                                award.seasonCoin(), award.gold()));
-                if (!mine) {
-                    LOG.warn("赛季结算跳过：账本里已有这一季这个人的记录 seasonId={} playerId={}"
-                                    + "（重启后重跑结算会走到这里，这正是它该被挡住的证据）",
-                            settlement.seasonId(), award.playerId());
-                    continue;
-                }
-                fresh++;
-                coinTotal += award.seasonCoin();
-                goldTotal += grantGold(award, settlement.seasonId());
-                // 顺手刷一次荣耀缓存。刻意不在这里再算一遍"荣耀怎么来" ——
-                // gloryOf 是唯一写者，读路径走的是同一个方法，两处永远同口径
-                gloryOf(award.playerId());
+                goldTotal += payment.gold();
             }
         }
         List<String> expired = settlement.archive(settlement.seasonId());
@@ -336,23 +339,46 @@ public class SeasonSettlementService {
         return derived;
     }
 
-    /**
-     * 金币走 {@link RewardService} 而不是 wallet：容量上限、保护量、装不下时转邮件补发都在它那里
-     * （B04 禁止项「奖励不得绕过发放器」）。这里刻意<b>不使用</b>返回的补偿 id 去改发奖结论 ——
-     * 补偿本身就是发放器的正常出口，奖励已经算发出了。
-     */
-    private long grantGold(SeasonSettlement.Award award, String seasonId) {
-        if (award.gold() <= 0L) {
-            return 0L;
+    private record Payment(boolean newRecord, long gold) {}
+
+    /** 持有同一玩家锁，避免与其他入口并发改写钱包、收据或荣耀缓存。 */
+    private Payment pay(String seasonId, SeasonSettlement.Award award) {
+        String id = award.playerId();
+        SeasonLedgerStore.Record record = ledger.find(seasonId, id);
+        boolean fresh = false;
+        if (record == null) {
+            String key = award.gold() > 0 ? "season:" + seasonId + ":" + id : null;
+            record = new SeasonLedgerStore.Record(id, award.rank(), award.tier(),
+                    award.seasonCoin(), award.gold(), key);
+            fresh = ledger.recordIfAbsent(seasonId, record);
+            if (!fresh) {
+                record = ledger.find(seasonId, id);
+                if (record == null) {
+                    throw new IllegalStateException("赛季账本冲突后记录不可读：" + seasonId + ":" + id);
+                }
+            }
         }
-        var grant = rewardService.grant(award.playerId(),
-                List.of(new RewardItem(RewardType.RESOURCE, ResourceIds.GOLD, award.gold())),
-                RewardContext.toMail("season", seasonId, seasonId + ":" + award.playerId()));
-        if (grant.hasCompensation()) {
-            LOG.error("【赛季金币入账失败已进补偿队列】playerId={} seasonId={} 数量={} compensationId={}",
-                    award.playerId(), seasonId, award.gold(), grant.compensationId());
+        if (fresh) {
+            gloryOf(id);
         }
-        return award.gold();
+        long gold = 0L;
+        if (record.goldClaimKey() != null) {
+            var receipt = fresh ? null : players.findByPlayerId(id).orElseThrow()
+                    .goldClaims().get(record.goldClaimKey());
+            if (receipt == null || receipt.pendingOverflow()) {
+                if (!fresh) {
+                    gloryOf(id);
+                }
+                rewardService.grant(id,
+                        List.of(new RewardItem(RewardType.RESOURCE, ResourceIds.GOLD, record.gold())),
+                        RewardContext.toMail("season", seasonId, record.goldClaimKey()));
+                // 钱包已受理、只差溢出邮件回执时，不重复统计整笔金币。
+                if (receipt == null) {
+                    gold = record.gold();
+                }
+            }
+        }
+        return new Payment(fresh, gold);
     }
 
     /** 段位要按结算那一刻的战力现算，所以读存档；读不到按 0 战力（青铜）。 */

@@ -13,17 +13,8 @@ import java.util.Set;
  * 职责：赛季账本的存储端口 —— 记录"这一季这个人结算过、拿到了什么"。
  * 依赖：game-core 的 {@link SeasonTier}（纯枚举）。
  *
- * <p><b>它同时是付款闸门，这是它必须持久的唯一充分理由</b>：结算的幂等原本只记在
- * {@code SeasonSettlement} 的进程内 map 里，重启即空；而运维再触发一次结算用的是新的
- * {@code requestId}（幂等键只管"同一个请求重放"，管不了"换一次请求重跑"）。
- * 于是"重启 + 再结算一次"就会<b>给同一批人再发一遍金币</b> —— 发出去的收不回来。
- * 账本里那条记录恰好就是"这一季已经付过"的事实，所以：
- * <ul>
- *   <li>{@link #recordIfAbsent} 必须是<b>原子</b>的（内存用 putIfAbsent、Mongo 靠 {@code _id}
- *       唯一约束），返回 false 表示已经有人记过 —— 调用方据此<b>不再发奖</b>；</li>
- *   <li>记账在发奖<b>之前</b>。失败方向选"记了但没发出去"：那笔可由补偿队列与客服补齐，
- *       而"发了两次"没有任何补偿能追回（与支付域同一条取舍）。</li>
- * </ul>
+ * <p>每季每人只占一次账，冻结名次和金额。新账携带金币收据键，
+ * 中断后沿用原键向发放器补齐。旧账没有收据键，仍按已经发放处理。
  *
  * <p><b>为什么单独一个存储而不往 {@code PlayerSave} 里加字段</b>：B14 §4 的硬约束是
  * 「绝不能让赛季数据混入玩家主存档表，否则几个赛季后主表会膨胀到不可维护」。
@@ -36,16 +27,15 @@ import java.util.Set;
  */
 public interface SeasonLedgerStore {
 
-    /** 一条赛季结算记录。 */
-    record Record(String playerId, int rank, SeasonTier.Tier tier, long seasonCoin, long gold) {
+    /** goldClaimKey 随记录一起原子写入。历史记录缺少这个字段，不能据此推断曾经漏发。 */
+    record Record(String playerId, int rank, SeasonTier.Tier tier, long seasonCoin, long gold,
+                  String goldClaimKey) {
+        public Record(String playerId, int rank, SeasonTier.Tier tier, long seasonCoin, long gold) {
+            this(playerId, rank, tier, seasonCoin, gold, null);
+        }
     }
 
-    /**
-     * 原子地记一条结算记录。
-     *
-     * @return true 表示这条是本次记上的（调用方可以发奖）；false 表示这一季这个人已经有账
-     *         （<b>调用方必须因此跳过发奖</b>，否则重启后重跑结算就是重复发钱）
-     */
+    /** 仅首次占账返回 true。重试必须读取已经冻结的金额和收据键。 */
     boolean recordIfAbsent(String seasonId, Record record);
 
     /** 一条都没有记上时覆盖旧记录。只给测试与人工改账用；结算路径一律走 {@link #recordIfAbsent}。 */

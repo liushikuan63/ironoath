@@ -64,6 +64,7 @@ class SeasonStatusTest {
 
     private static final long DAY = 86_400_000L;
 
+    @Autowired private com.ironoath.core.lock.PlayerLock playerLock;
     @Autowired private TimeService timeService;
     @Autowired private PlayerInitService playerInitService;
     @Autowired private WorldAppService worldAppService;
@@ -326,7 +327,7 @@ class SeasonStatusTest {
                 new com.ironoath.web.store.memory.InMemoryBotProfileStore());
         SeasonSettlementService settlements = new SeasonSettlementService(registry, clock,
                 assembler, players, rewardService, new InMemorySeasonLedger(),
-                new com.ironoath.web.store.memory.InMemorySeasonBoardStore(), idempotency, bots, battlePass);
+                new com.ironoath.web.store.memory.InMemorySeasonBoardStore(), idempotency, bots, battlePass, playerLock);
         return new Wiring(new SeasonAppService(registry, clock, assembler, settlements),
                 settlements);
     }

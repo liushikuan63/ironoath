@@ -57,5 +57,7 @@ public record RewardContext(String source, String sourceRef, String traceId, boo
     public boolean durableMailAttachments() { return "mail_attachment".equals(source); }
     public boolean durableMailResources() { return "mail_resource".equals(source); }
 
-    public boolean durableGold() { return "free_gold".equals(source) || "paid_gold".equals(source); }
+    public boolean durableGold() {
+        return "free_gold".equals(source) || "paid_gold".equals(source) || "season".equals(source);
+    }
 }

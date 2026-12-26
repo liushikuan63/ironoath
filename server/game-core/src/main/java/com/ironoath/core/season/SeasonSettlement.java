@@ -144,7 +144,7 @@ public final class SeasonSettlement {
     // ---------- 实时榜 ----------
 
     /** 更新实时榜的一条（分数只增不减：榜是累计量，掉分意味着数据被回滚了）。 */
-    public void updateLive(Board board, String id, String name, long score) {
+    public synchronized void updateLive(Board board, String id, String name, long score) {
         if (board == null) {
             throw new IllegalArgumentException("board 不得为 null");
         }
@@ -157,12 +157,12 @@ public final class SeasonSettlement {
     }
 
     /** 实时榜（给 UI）。返回的是排好序的副本，改它不会影响内部状态。 */
-    public List<Entry> liveBoard(Board board) {
+    public synchronized List<Entry> liveBoard(Board board) {
         return Collections.unmodifiableList(new ArrayList<>(live.getOrDefault(board, List.of())));
     }
 
     /** 实时榜上的名次（1 起）；不在榜上返回 0。 */
-    public int liveRank(Board board, String id) {
+    public synchronized int liveRank(Board board, String id) {
         List<Entry> entries = live.getOrDefault(board, List.of());
         for (int i = 0; i < entries.size(); i++) {
             if (entries.get(i).id().equals(id)) {
