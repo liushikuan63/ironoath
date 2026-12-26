@@ -1,0 +1,622 @@
+{
+  "issue": 2856,
+  "parent": "ba2be0ce0ff7b8bdc11153b1ea544b228c9343d3",
+  "owner": "01a2b03d-7afa-7a80-b7ca-f1b3379548bc",
+  "qa": "client/temp/qa-social-01a2b03d",
+  "build": {
+    "parent": "6eac1cf7e9da7c09e660e8646d4f63582be50d8c",
+    "exit": 0,
+    "cmd": [
+      "C:/Program Files/Git/bin/bash.exe",
+      "scripts/build-webmobile.sh"
+    ],
+    "served": "00ec3138db4219d19a46e8a57d13d6dbb40b64597badd1d19db18914707b461c",
+    "files": 340,
+    "main": "d5e7d8873f810984a875ea76abea06de93107d81909ce59609120429c5b4052c",
+    "inputs": "c126f538d72ef22c6432d3eeb0fb38feb28fdd23bb37caa7dc0ba19995015166",
+    "changed": [
+      "client/assets/scripts/game/session/AppRoot.ts",
+      "client/assets/scripts/game/track/TrackEvents.ts",
+      "client/assets/scripts/scene/GameBootstrap.ts",
+      "client/assets/scripts/scene/WorldMap.ts"
+    ],
+    "drift": []
+  },
+  "web": "client/temp/qa-b09-01a2b028/attackWebTrack",
+  "verified": {
+    "served": 340,
+    "source": 636,
+    "drift": 0
+  },
+  "server": {
+    "parent": "ba2be0ce0ff7b8bdc11153b1ea544b228c9343d3",
+    "cmd": [
+      "mvn.cmd",
+      "-o",
+      "-B",
+      "-ntp",
+      "-f",
+      "server/pom.xml",
+      "-pl",
+      "game-web",
+      "-am",
+      "-Dmaven.test.skip=true",
+      "package"
+    ],
+    "inputs": "23b22dfc16b56b4b3a2dbb0177d1e7467d67d94536c32975e4d07e73bc46632a",
+    "files": 1575,
+    "exit": 0,
+    "logSha": "6e8a805c4caf5b6c4a519b0c4e78b81de5aad582a96554401ceee0777ca74018",
+    "sweeperPid": 29316,
+    "jar": "0557e6f1dfdc025277a4dab271043d7bfe47cbd7aab905d0f103fbf5c190edbd",
+    "drift": []
+  },
+  "environment": "Windows, Java 17, dev memory, JVM lock, 1x, 127.0.0.1 random port, Node 20.13.0, Playwright 1.63.0, Chromium two independent contexts 1280x720",
+  "commands": [
+    "python -B -X utf8 client/temp/qa-social-01a2b03d/make.py package",
+    "D:/Java/jdk/microsoft-jdk-17/bin/javac.exe -encoding UTF-8 -proc:none -cp 'client/temp/qa-social-01a2b03d/package/BOOT-INF/classes;client/temp/qa-social-01a2b03d/package/BOOT-INF/lib/*' -d client/temp/qa-social-01a2b03d client/temp/qa-social-01a2b03d/AttackFixture.java",
+    "node client/temp/qa-social-01a2b03d/probe.mjs web04 row"
+  ],
+  "scope": "本机夹具经 Spring Application 使用新建内存账号、组盟、守军及已到达的 March，调用 PlayerCityBattleService.resolve。生产推送、绑定、摘要、行军、已读、视口均走真实服务。错误分支单次拦截摘要返回业务码 19001。无出征流程、微信真机或外网时延验收。",
+  "timing": "事发时刻至 Playwright 收帧 10/10 为 19–68 ms，至引擎活动弹窗文字可读 48–155 ms。含失败探针之前成功的收帧观测。",
+  "runs": [
+    {
+      "run": "web01",
+      "exit": 1,
+      "note": "首红。弹窗、回城和过期完整通过。第二战错误提示已显示，截图完成在事发后3197ms，超过本服3000ms，截图后断言仍有效失败。",
+      "report": "client/temp/qa-social-01a2b03d/web01/report.json",
+      "sha256": "091cfc22e738dbb16984ce956f47570d0bb2db340acf0fe34d1b45487c75f8dc",
+      "probeSha": "174fb4bad0493f176ab60005880c79038f9f6e2ba5d3d6f5401a0937bf737278",
+      "fixtureSha": "20c5d9a9c33fd0a06a3089156d21e8705fd5811d8901b9afde819ed5c713e8ba",
+      "failure": "AssertionError [ERR_ASSERTION]: false == true",
+      "clicks": [
+        {
+          "name": "Choice-0",
+          "x": 640,
+          "y": 213.59999999999997,
+          "at": 1798254099678
+        },
+        {
+          "name": "HomeButton",
+          "x": 250.66666666666663,
+          "y": 38.66666666666663,
+          "at": 1798254100351
+        },
+        {
+          "name": "Choice-0",
+          "x": 640,
+          "y": 213.59999999999997,
+          "at": 1798254102345
+        },
+        {
+          "name": "Choice-0",
+          "x": 640,
+          "y": 213.59999999999997,
+          "at": 1798254102835
+        }
+      ],
+      "screens": [
+        {
+          "name": "notice",
+          "peer": 1,
+          "sha": "8ba4091a3cd18b8bcdf02bdb4baee880a0eb485944b979967a3f6f7d5f8b9da0",
+          "map": null,
+          "labels": [
+            "成员受击",
+            "盟友 守城领主 正在被 北方领主 攻击",
+            "前往支援"
+          ]
+        },
+        {
+          "name": "target",
+          "peer": 0,
+          "sha": "3e1ee7a9bad4d9b2361c5517be1e563fc8fb3c064999ea50808ff4a13ccb5bbc",
+          "map": "(134, 310) · 缩放 0",
+          "labels": [
+            "回城"
+          ]
+        },
+        {
+          "name": "home",
+          "peer": 0,
+          "sha": "379980f99bc7130a1b59eb96d38a42134241e2b57548862d73af89402116f10e",
+          "map": "(411, 64) · 缩放 0",
+          "labels": [
+            "回城"
+          ]
+        },
+        {
+          "name": "expired",
+          "peer": 1,
+          "sha": "e4a1db92f2cd40c87df64f5fa171c224f814e35091ba0ffa4a23ec1239376966",
+          "map": null,
+          "labels": [
+            "该支援地点已失效"
+          ]
+        },
+        {
+          "name": "error",
+          "peer": 1,
+          "sha": "ec1c2366ccfb5a730819fe77c18b297751cb227d39e6650534ddbee9f7477238",
+          "map": null,
+          "labels": [
+            "暂时无法确认支援地点，请稍后重试"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "peer": 0,
+          "ms": 56,
+          "shown": 118,
+          "coord": {
+            "x": 134,
+            "y": 310
+          },
+          "occurredAt": 1798254099109
+        },
+        {
+          "peer": 1,
+          "ms": 65,
+          "shown": 153,
+          "coord": {
+            "x": 134,
+            "y": 310
+          },
+          "occurredAt": 1798254099109
+        },
+        {
+          "peer": 0,
+          "ms": 19,
+          "shown": 48,
+          "coord": {
+            "x": 134,
+            "y": 310
+          },
+          "occurredAt": 1798254102633
+        },
+        {
+          "peer": 1,
+          "ms": 33,
+          "shown": 58,
+          "coord": {
+            "x": 134,
+            "y": 310
+          },
+          "occurredAt": 1798254102633
+        }
+      ],
+      "network": [
+        {
+          "peer": 0,
+          "path": "/world/viewport",
+          "at": 1798254099744,
+          "center": [
+            411,
+            64
+          ]
+        },
+        {
+          "peer": 0,
+          "path": "/social/ackEvents",
+          "at": 1798254099929
+        },
+        {
+          "peer": 0,
+          "path": "/world/viewport",
+          "at": 1798254099957,
+          "center": [
+            134,
+            310
+          ]
+        },
+        {
+          "peer": 0,
+          "path": "/world/viewport",
+          "at": 1798254100379,
+          "center": [
+            411,
+            64
+          ]
+        }
+      ],
+      "browser": "153.0.8010.12",
+      "pid": 59024,
+      "backend": "http://127.0.0.1:51726",
+      "exitServer": 0,
+      "consoleAndPageErrors": [],
+      "guideHidden": [
+        false,
+        false
+      ],
+      "mock": [
+        {
+          "peer": 1,
+          "path": "/social/summary",
+          "time": 1798254102836
+        }
+      ]
+    },
+    {
+      "run": "web02",
+      "exit": 1,
+      "note": "错误复查改在截图前，309ms 仍未读。事件量具按文本选中同名入盟按钮，实际只确认入盟事件，等待地图超时。",
+      "report": "client/temp/qa-social-01a2b03d/web02/report.json",
+      "sha256": "59e5c6f5ccb5c259699822f7e906e9000ac3648df2617fa4771ffc6bcb966bc3",
+      "probeSha": "7597a4e81b4ee776bb98ac0745de3bd93c4ea65f1c4a8f08c7d237eaf84dadb6",
+      "fixtureSha": "1b07bddfe0dd9ca09833bfb067df2d83b10edca250dd58f3a145bd466bf73f23",
+      "failure": "page.waitForResponse: Timeout 8000ms exceeded while waiting for event \"response\"",
+      "clicks": [
+        {
+          "name": "ChoiceCancel",
+          "x": 789.3333333333334,
+          "y": 545.3333333333334,
+          "at": 1798254412190
+        },
+        {
+          "name": "Choice-0",
+          "x": 640,
+          "y": 213.59999999999997,
+          "at": 1798254412191
+        },
+        {
+          "name": "Tab_events",
+          "x": 701.3333333333333,
+          "y": 125.33333333333326,
+          "at": 1798254412216
+        },
+        {
+          "name": "ActionButton",
+          "x": 1034.6666666666667,
+          "y": 194.66666666666663,
+          "at": 1798254412407
+        }
+      ],
+      "screens": [
+        {
+          "name": "row",
+          "peer": 0,
+          "sha": "3d0925a45926cdbdb429264fa002870b6a5341403bbd40816e7f6485589adf91",
+          "map": null,
+          "labels": [
+            "过期事件已置灰：三小时前的求援已经支援不上了",
+            "前往",
+            "盟友 守城领主 正在被 北方领主 攻击",
+            "点击跳转支援 · 刚刚 · (264, 144)",
+            "前往"
+          ]
+        },
+        {
+          "name": "error",
+          "peer": 1,
+          "sha": "ec1c2366ccfb5a730819fe77c18b297751cb227d39e6650534ddbee9f7477238",
+          "map": null,
+          "labels": [
+            "暂时无法确认支援地点，请稍后重试"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "peer": 1,
+          "ms": 41,
+          "shown": 91,
+          "coord": {
+            "x": 264,
+            "y": 144
+          },
+          "occurredAt": 1798254411938
+        },
+        {
+          "peer": 0,
+          "ms": 49,
+          "shown": 140,
+          "coord": {
+            "x": 264,
+            "y": 144
+          },
+          "occurredAt": 1798254411938
+        }
+      ],
+      "network": [
+        {
+          "peer": 0,
+          "path": "/social/ackEvents",
+          "at": 1798254412409
+        }
+      ],
+      "browser": "153.0.8010.12",
+      "pid": 56460,
+      "backend": "http://127.0.0.1:53946",
+      "exitServer": 0,
+      "consoleAndPageErrors": [],
+      "guideHidden": [
+        false,
+        false
+      ],
+      "mock": [
+        {
+          "peer": 1,
+          "path": "/social/summary",
+          "time": 1798254412191
+        }
+      ]
+    },
+    {
+      "run": "web03",
+      "exit": 1,
+      "note": "按受击行标题查找按钮，服务端仅确认受击。缩放0不绘制名牌，要求直接看到城名失败，视口已含受击城。",
+      "report": "client/temp/qa-social-01a2b03d/web03/report.json",
+      "sha256": "c15627e2a2b105625dcbd1435be173376eb55cb79bb5e6f627c9e066318999b7",
+      "probeSha": "49c1ac3c13ee52d21617de1b67bce38173847a1b52645f75fb955c2413467fc7",
+      "fixtureSha": "1b07bddfe0dd9ca09833bfb067df2d83b10edca250dd58f3a145bd466bf73f23",
+      "failure": "Error: Missing explored target city on 0",
+      "clicks": [
+        {
+          "name": "ChoiceCancel",
+          "x": 789.3333333333334,
+          "y": 545.3333333333334,
+          "at": 1798254614476
+        },
+        {
+          "name": "Tab_events",
+          "x": 701.3333333333333,
+          "y": 125.33333333333326,
+          "at": 1798254614528
+        },
+        {
+          "name": "ActionButton",
+          "x": 1034.6666666666667,
+          "y": 270.66666666666663,
+          "at": 1798254614869
+        }
+      ],
+      "screens": [
+        {
+          "name": "row",
+          "peer": 0,
+          "sha": "ef431e520af1348802276784c9577b2021e4ced2c7d998951cf818651e6a99b3",
+          "map": null,
+          "labels": [
+            "过期事件已置灰：三小时前的求援已经支援不上了",
+            "前往",
+            "盟友 守城领主 正在被 北方领主 攻击",
+            "点击跳转支援 · 刚刚 · (375, 300)",
+            "前往"
+          ]
+        },
+        {
+          "name": "failure0",
+          "peer": 0,
+          "sha": "6bf3a294ff2484671679e5fbcfb0798bfdbe48519cfaeb897c942d7b54babf24",
+          "map": "(375, 300) · 缩放 0",
+          "labels": [
+            "回城"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "peer": 1,
+          "ms": 39,
+          "shown": 94,
+          "coord": {
+            "x": 375,
+            "y": 300
+          },
+          "occurredAt": 1798254614194
+        },
+        {
+          "peer": 0,
+          "ms": 46,
+          "shown": 155,
+          "coord": {
+            "x": 375,
+            "y": 300
+          },
+          "occurredAt": 1798254614194
+        }
+      ],
+      "network": [
+        {
+          "peer": 0,
+          "path": "/world/viewport",
+          "at": 1798254614990,
+          "center": [
+            177,
+            317
+          ]
+        },
+        {
+          "peer": 0,
+          "path": "/social/ackEvents",
+          "at": 1798254615121
+        },
+        {
+          "peer": 0,
+          "path": "/world/viewport",
+          "at": 1798254615197,
+          "center": [
+            375,
+            300
+          ]
+        }
+      ],
+      "browser": "153.0.8010.12",
+      "pid": 56936,
+      "backend": "http://127.0.0.1:55924",
+      "exitServer": 0,
+      "consoleAndPageErrors": [],
+      "guideHidden": [
+        false,
+        false
+      ],
+      "mock": []
+    },
+    {
+      "run": "web04",
+      "exit": 0,
+      "note": "补未过项。按受击标题选行，实点放大至缩放1，城名、坐标、入盟仍未读、回城均通过。",
+      "report": "client/temp/qa-social-01a2b03d/web04/report.json",
+      "sha256": "9828fbb33e8dad084dc36c9525c551c49c991eb0b4ccef4238df9d9a9e0553e7",
+      "probeSha": "53c1a154345256e5441890e2e471c04d9755e3eb4deb7bf58edee08801b212bf",
+      "fixtureSha": "1b07bddfe0dd9ca09833bfb067df2d83b10edca250dd58f3a145bd466bf73f23",
+      "failure": "",
+      "clicks": [
+        {
+          "name": "ChoiceCancel",
+          "x": 789.3333333333334,
+          "y": 545.3333333333334,
+          "at": 1798254935205
+        },
+        {
+          "name": "Tab_events",
+          "x": 701.3333333333333,
+          "y": 125.33333333333326,
+          "at": 1798254935263
+        },
+        {
+          "name": "ActionButton",
+          "x": 1034.6666666666667,
+          "y": 270.66666666666663,
+          "at": 1798254935564
+        },
+        {
+          "name": "ZoomInButton",
+          "x": 58.66666666666667,
+          "y": 38.66666666666663,
+          "at": 1798254935957
+        },
+        {
+          "name": "HomeButton",
+          "x": 250.66666666666663,
+          "y": 38.66666666666663,
+          "at": 1798254936328
+        }
+      ],
+      "screens": [
+        {
+          "name": "row",
+          "peer": 0,
+          "sha": "aeaf625b5ac80d2b06c248326c41165f9f8fa7391f1c2ca7bc234e2572c40cd5",
+          "map": null,
+          "labels": [
+            "过期事件已置灰：三小时前的求援已经支援不上了",
+            "前往",
+            "盟友 守城领主 正在被 北方领主 攻击",
+            "点击跳转支援 · 刚刚 · (56, 102)",
+            "前往"
+          ]
+        },
+        {
+          "name": "row-target",
+          "peer": 0,
+          "sha": "c9af744587e69f50442b4e2659738108465f2085dc6a34c267742981c9c695b4",
+          "map": "(56, 102) · 缩放 1",
+          "labels": [
+            "回城"
+          ]
+        },
+        {
+          "name": "row-home",
+          "peer": 0,
+          "sha": "1118b8d5b79cc3a1513274be34a8f9f381bf63fecb9b71779b8a21d6714a2f1e",
+          "map": "(143, 299) · 缩放 1",
+          "labels": [
+            "回城"
+          ]
+        }
+      ],
+      "events": [
+        {
+          "peer": 0,
+          "ms": 61,
+          "shown": 109,
+          "coord": {
+            "x": 56,
+            "y": 102
+          },
+          "occurredAt": 1798254934954
+        },
+        {
+          "peer": 1,
+          "ms": 68,
+          "shown": 148,
+          "coord": {
+            "x": 56,
+            "y": 102
+          },
+          "occurredAt": 1798254934954
+        }
+      ],
+      "network": [
+        {
+          "peer": 0,
+          "path": "/world/viewport",
+          "at": 1798254935658,
+          "center": [
+            143,
+            299
+          ]
+        },
+        {
+          "peer": 0,
+          "path": "/social/ackEvents",
+          "at": 1798254935783
+        },
+        {
+          "peer": 0,
+          "path": "/world/viewport",
+          "at": 1798254935811,
+          "center": [
+            56,
+            102
+          ]
+        },
+        {
+          "peer": 0,
+          "path": "/world/viewport",
+          "at": 1798254936000,
+          "center": [
+            56,
+            102
+          ]
+        },
+        {
+          "peer": 0,
+          "path": "/world/viewport",
+          "at": 1798254936348,
+          "center": [
+            143,
+            299
+          ]
+        }
+      ],
+      "browser": "153.0.8010.12",
+      "pid": 49368,
+      "backend": "http://127.0.0.1:59994",
+      "exitServer": 0,
+      "consoleAndPageErrors": [],
+      "guideHidden": [
+        false,
+        false
+      ],
+      "mock": []
+    }
+  ],
+  "visual": [
+    "web01/notice 弹窗成员与支援入口清晰，target 134,310 处未探索为灰雾，home 411,64 恢复地形，expired 可见失效提示，error 提示稍后重试。",
+    "web02/row 两条前往，error 仍在社交。web03/failure0 概览缩放 0 显示城堡，无名牌。",
+    "web04/row 受击在第二行。row-target 56,102 已探索，缩放 1 中心守城领主，row-home 143,299 回到本城。"
+  ],
+  "passed": [
+    "web01 popup, target viewport, one ack, home, expired with zero ack",
+    "web02 summary rejection, no map/ack, unread after 309ms",
+    "web04 correct event row, unrelated join still unread, explored target zoom and home"
+  ],
+  "pending": [
+    "WeChat hardware and distinct networks",
+    "Batch probes",
+    "Separate duration for support requires product ruling"
+  ]
+}
