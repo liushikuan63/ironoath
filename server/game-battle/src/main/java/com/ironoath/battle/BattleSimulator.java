@@ -169,25 +169,19 @@ public final class BattleSimulator {
             lossToDefender += lossOf(defTotal, atkAttrition, atk.pendingExtraDamageRatio());
             lossToAttacker += lossOf(atkTotal, defAttrition, def.pendingExtraDamageRatio());
 
-            // ---- BOSS 反弹：守方本回合所受损失的一部分原样落回攻方 ----
-            // 逼玩家带治疗或减伤武将：反弹量与「你打了多少」成正比，
-            // 所以输出越高反弹越痛，纯堆输出这条路会被机制反噬。
-            // 用守方的实际损失（含技能额外伤害）作为基数，玩家才能从战报里反推出反弹来源
-            if (mechanic.type() == BossMechanic.Type.COUNTER_STRIKE && lossToDefender > 0L) {
+            // ---- 阶段 4：落地损失。双方伤害已按同一快照算完，先结算守方以取得实扣人数 ----
+            long grossDefLoss = sum(def.applyLoss(lossToDefender, rules));
+            // 反弹含技能造成的减员，排除超出守军余量的伤害。回合末治疗仍在双方扣兵之后结算。
+            if (mechanic.type() == BossMechanic.Type.COUNTER_STRIKE && grossDefLoss > 0L) {
                 long reflected = FixedPoint.round(FixedPoint.mul(
-                        FixedPoint.of(lossToDefender), mechanic.ratioFixed()));
+                        FixedPoint.of(grossDefLoss), mechanic.ratioFixed()));
                 if (reflected > 0L) {
                     lossToAttacker += reflected;
                     triggers.add(new SkillTrigger(round, SkillPhase.ON_HIT, BossMechanic.TRIGGER_SOURCE, 0,
                             "boss_counter_strike", SkillEffect.DAMAGE, mechanic.ratioFixed(), reflected));
                 }
             }
-
-            // ---- 阶段 4：落地损失（按前排 0.5 / 中排 0.3 / 后排 0.2 分摊）----
-            Map<UnitType, Long> defLost = def.applyLoss(lossToDefender, rules);
-            Map<UnitType, Long> atkLost = atk.applyLoss(lossToAttacker, rules);
-            long grossDefLoss = sum(defLost);
-            long grossAtkLoss = sum(atkLost);
+            long grossAtkLoss = sum(atk.applyLoss(lossToAttacker, rules));
 
             // ---- 阶段 5：回合结束（ON_DEATH）。有单位阵亡才判定 ----
             if (grossDefLoss > 0L) {

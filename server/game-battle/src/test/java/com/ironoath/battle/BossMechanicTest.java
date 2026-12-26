@@ -99,6 +99,52 @@ class BossMechanicTest {
     }
 
     @Test
+    @DisplayName("反击只计入守军实际扣除的 100 人，技能溢出的伤害不再反弹")
+    void counterStrikeCapsOverkillAtActualLoss() {
+        ArmySide attacker = withSkill(army("atk", 2000L, 0L, 0L, 0L),
+                SkillPhase.ROUND_START, SkillEffect.DAMAGE, "1.80");
+        ArmySide defender = army("def", 100L, 0L, 0L, 0L);
+        RoundSnapshot plain = simulate(attacker, defender, BossMechanic.none()).rounds().get(0);
+        BattleResult battle = simulate(attacker, defender, BossMechanic.counterStrike(FixedPoint.parse("0.15")));
+        RoundSnapshot first = battle.rounds().get(0);
+
+        assertThat(first.defLoss()).isEqualTo(100L);
+        assertThat(first.defUnits()).isEqualTo(plain.defUnits());
+        assertThat(first.skills()).filteredOn(t -> t.skillId().equals("boss_counter_strike"))
+                .extracting(SkillTrigger::appliedFixed).containsExactly(15L);
+        assertThat(first.atkLoss() - plain.atkLoss()).isEqualTo(15L);
+        assertThat(totalOf(battle.atkSurvivors())).isEqualTo(2000L - plain.atkLoss() - 15L);
+    }
+
+    @Test
+    @DisplayName("未打满时反弹按当回合实扣四舍五入，攻方随后可治疗这笔损失")
+    void counterStrikeUsesPartialLossBeforeHealing() {
+        ArmySide attacker = army("atk", 1000L, 0L, 0L, 0L);
+        ArmySide defender = army("def", 0L, 600L, 0L, 0L);
+        BossMechanic counter = BossMechanic.counterStrike(FixedPoint.parse("0.15"));
+        RoundSnapshot plain = simulate(attacker, defender, BossMechanic.none()).rounds().get(0);
+        RoundSnapshot first = simulate(attacker, defender, counter).rounds().get(0);
+        assertThat(first.defLoss()).isEqualTo(plain.defLoss()).isBetween(1L, 599L);
+        long reflected = (first.defLoss() * 15L + 50L) / 100L;
+        assertThat(first.atkLoss() - plain.atkLoss()).isEqualTo(reflected);
+
+        ArmySide healer = withSkill(attacker, SkillPhase.EVERY_ROUND, SkillEffect.HEAL, "1.00");
+        RoundSnapshot healed = simulate(healer, defender, counter).rounds().get(0);
+        assertThat(healed.skills()).filteredOn(t -> t.skillId().equals("boss_counter_strike"))
+                .extracting(SkillTrigger::appliedFixed).containsExactly(reflected);
+        assertThat(healed.atkLoss()).isZero();
+        assertThat(totalOf(healed.atkUnits())).isEqualTo(1000L);
+    }
+
+    private static ArmySide withSkill(ArmySide side, SkillPhase phase, SkillEffect effect, String ratio) {
+        SkillSnapshot skill = new SkillSnapshot("test_skill", phase, FixedPoint.ONE,
+                effect, FixedPoint.parse(ratio), 1);
+        HeroSnapshot hero = new HeroSnapshot("hero", 0, 0L, 0L, List.of(skill));
+        return new ArmySide(side.sideId(), List.of(hero), side.units(), TechBonus.none(), 0L,
+                FormationType.STANDARD, side.hospitalCapacity());
+    }
+
+    @Test
     @DisplayName("无机制时战报里不出现任何 BOSS 触发记录")
     void noMechanicLeavesNoTrace() {
         BattleResult plain = simulate(army("atk", 1000L, 0L, 0L, 0L),

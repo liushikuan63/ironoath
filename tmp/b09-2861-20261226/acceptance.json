@@ -1,0 +1,159 @@
+{
+  "scope": "B09 #2861 本地 JDK 17 Maven 离线 game-battle，普通 PVE 同种子对照",
+  "writer": "01a2b0d5-44d8-7f71-8a69-468102685c29",
+  "branch": "codex/actionable-main-20261205",
+  "parent": "d1d25bf3b548e70dd1f88d2eff64320ab2696bf7",
+  "source": {
+    "server/game-battle/src/main/java/com/ironoath/battle/BattleSimulator.java": "a2572c802478f71490eaf5e71d2df2937758c5bc8a5961a2298dee603fcc605c",
+    "server/game-battle/src/test/java/com/ironoath/battle/BossMechanicTest.java": "f7c4c4c934ccc79fcac90240e4e39479e1a3953007e3005cca3876e93316e2ec",
+    "contract/config/global.json": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+    "server/game-web/src/main/java/com/ironoath/web/service/StageAppService.java": "f75d043b29a214a392fec12cc66a527d60f10a1097543a8aa485ae58f6761f6b",
+    "server/game-web/src/main/java/com/ironoath/web/battle/BattleRulesAssembler.java": "f03ff1dbd88f4678b8e1836933bc195ba5afe23748ba1696733ad61cfa8804ad"
+  },
+  "production": "StageAppService → BattleRulesAssembler.bossMechanic → BossMechanic.from (BOSS_COUNTER_REFLECT_RATIO) → BattleSimulator.simulate",
+  "case": {
+    "name": "counterStrikeCapsOverkillAtActualLoss",
+    "seed": 20260907,
+    "infantry": [
+      2000,
+      100
+    ],
+    "K": 7,
+    "damage": "ROUND_START 1.80",
+    "defenderLoss": 100,
+    "reflectRatio": "0.15",
+    "expected": 15,
+    "redTrigger": 21,
+    "greenTrigger": 15,
+    "extraAttackersLostVsPlain": 15
+  },
+  "controls": [
+    "counterStrikeUsesPartialLossBeforeHealing",
+    "noMechanicLeavesNoTrace",
+    "HealEnablesNoLossTest"
+  ],
+  "reports": {
+    "counter-red": {
+      "parent": "d1d25bf3b548e70dd1f88d2eff64320ab2696bf7",
+      "cmd": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-battle",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=BossMechanicTest,HealEnablesNoLossTest",
+        "test"
+      ],
+      "inputs": "94a96e2fbf538c304e16caa63d981fa0df5df3de50520f0bb044e68dc0e2b347",
+      "files": 1575,
+      "exit": 1,
+      "logSha": "25f5d2924c01387b83e900e885bcd158896e964ce4ad575cfc561b47c017ba7c",
+      "sweeperPid": 61068,
+      "tests": {
+        "BossMechanicTest": {
+          "tests": 7,
+          "errors": 0,
+          "failures": 1,
+          "skipped": 0
+        },
+        "HealEnablesNoLossTest": {
+          "tests": 5,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        }
+      },
+      "drift": [],
+      "path": "client/temp/qa-01a2b0d5/counter-red",
+      "xmlSha256": {
+        "BossMechanicTest": "4263e18f8605291339515400ee6a20f71932a17679f99c740fbf854777025cab",
+        "HealEnablesNoLossTest": "466f5a81b295414ade968706ebedd00d7e1712086c711931da17d1950995eed1"
+      },
+      "simulatorSha256": "41dd45547181d342a24c04db1f9ea5c3c4e65135edc68588c5daec6647713fd6"
+    },
+    "counter-green": {
+      "parent": "d1d25bf3b548e70dd1f88d2eff64320ab2696bf7",
+      "cmd": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-battle",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=com.ironoath.battle.**.*Test",
+        "test"
+      ],
+      "inputs": "2af76f59863e22084ab2eff3c4fb76bdeb3e489e794392c5fb41ca6d006793bf",
+      "files": 1575,
+      "exit": 0,
+      "logSha": "4d2a21b2fa2a12b6cf5a2ec5e8d687781c60178443f2fc293cc8400ed1476a48",
+      "sweeperPid": 56148,
+      "tests": {
+        "BattleModifierTest": {
+          "tests": 5,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "BattleRulesFromTest": {
+          "tests": 5,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "BattleSimulatorTest": {
+          "tests": 25,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "BossMechanicAssemblyTest": {
+          "tests": 8,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "BossMechanicTest": {
+          "tests": 7,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "HealEnablesNoLossTest": {
+          "tests": 5,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "OrgBonusZoneTest": {
+          "tests": 15,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        }
+      },
+      "drift": [],
+      "path": "client/temp/qa-01a2b0d5/counter-green",
+      "xmlSha256": {
+        "BattleModifierTest": "48f9e90c8da60adaee29f57fd1e64e7c82a0aabed3457f30542c923a221ac0b2",
+        "BattleRulesFromTest": "9ea56d8ecf2cb7b90372fadf14261affdc1b735adbb2512720099426fb74ef22",
+        "BattleSimulatorTest": "78c3193f3f6b466c922951848539247da96e7e57501ecfbf9edf89876706ec71",
+        "BossMechanicAssemblyTest": "e9a76d495af2af984d2d26a58b497db33d0bbaa6e7059f8d34e3eacd7d510a66",
+        "BossMechanicTest": "69109623aae7ee67c7451cd8376eb5e7910c12b40508fca2ebcbce0374be4cf6",
+        "HealEnablesNoLossTest": "edee570de5ad7e0a063ef6810153495505edb046f4171fea8fee9250acd6876e",
+        "OrgBonusZoneTest": "ed12c11668511e1e7b75e67b9dbda008015cecd6bdd5fbcdde3efb4de49b2644"
+      },
+      "simulatorSha256": "a2572c802478f71490eaf5e71d2df2937758c5bc8a5961a2298dee603fcc605c"
+    }
+  },
+  "excluded": "七日专项和运行时未在本格执行。#2854 两组最高 13/30，严格目标待独立策略。"
+}
