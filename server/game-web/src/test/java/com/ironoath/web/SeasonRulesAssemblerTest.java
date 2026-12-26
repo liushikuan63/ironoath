@@ -189,6 +189,15 @@ class SeasonRulesAssemblerTest {
                 .isEqualTo(prefixes.get(0));
     }
 
+    @Test
+    void missingRowsHaveNoDisplayNameButCannotSupplyATimeline() {
+        ConfigRegistry empty = org.mockito.Mockito.mock(ConfigRegistry.class);
+        org.mockito.Mockito.when(empty.all(SeasonCfg.class)).thenReturn(List.of());
+        var rules = new SeasonRulesAssembler(empty, clockAt(SEASON_ANCHOR));
+        assertThat(rules.currentPhaseName(SEASON_ANCHOR)).isNull();
+        assertThatThrownBy(rules::timelineRules).isInstanceOf(com.ironoath.config.ConfigException.class);
+    }
+
     /**
      * 第 N 天 ⇒ season_0X（2026-10-03 裁决落地：按天数推进）。
      *

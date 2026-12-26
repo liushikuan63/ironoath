@@ -114,7 +114,10 @@ class BattlePassLegacyRecoveryTest {
         String uid=player();var row=rules.tiers().get(0);String old=rules.seasonId();progress.update(old,uid,p->p.withPoints(row.requiredPoints()));cutAfterMark(old,uid,(int)row.tier());
         assertThatThrownBy(()->service.claim(uid,new BattlePassClaimReq(id(),row.tier(),BattlePassTrack.FREE))).isInstanceOf(Interrupted.class);
         var changed=new com.ironoath.config.cfg.BattlePassCfg(row.id(),row.tier(),row.requiredPoints(),row.freeRewardType(),row.freeRewardId(),777,row.paidRewardType(),row.paidRewardId(),row.paidRewardCount());
-        doReturn("new-"+old).when(rules).seasonId();useRow(changed);
+        String next = "new-" + old;
+        doReturn(next).when(rules).seasonId();
+        doReturn(new BattlePassRules.SeasonWindow(next, 0L)).when(rules).windowAt(anyLong());
+        useRow(changed);
         var status=rebuilt().status(uid);rebuilt().status(uid);
         assertThat(inventories.findByPlayerId(uid).orElseThrow().countOf(row.freeRewardId())).isEqualTo(row.freeRewardCount());
         assertThat(progress.load(old,uid).claimed((int)row.tier(),BattlePassTrack.FREE)).isTrue();assertThat(progress.load(old,uid).pendingPlans()).isEmpty();
@@ -138,8 +141,16 @@ class BattlePassLegacyRecoveryTest {
         mails.markRead(uid,proof.mailId(),T);doReturn(proof.expireAt()+1).when(time).serverNow();mails.purgeExpired(time.serverNow());
         clearInvocations(mails);
         var altered=new com.ironoath.config.cfg.BattlePassCfg(row.id(),row.tier(),999999,row.freeRewardType(),row.freeRewardId(),777,row.paidRewardType(),row.paidRewardId(),row.paidRewardCount());useRow(altered);
-        doReturn(route.equals("late")?"new-season":season).when(rules).seasonId();
-        if(route.equals("direct"))assertThatThrownBy(()->rebuilt().claim(uid,new BattlePassClaimReq(id(),row.tier(),BattlePassTrack.FREE))).isInstanceOf(com.ironoath.common.BizException.class);
+        String activeSeason = route.equals("late") ? "new-season" : season;
+        doReturn(activeSeason).when(rules).seasonId();
+        doReturn(new BattlePassRules.SeasonWindow(activeSeason, 0L)).when(rules).windowAt(anyLong());
+        if (route.equals("direct")) {
+            // 夹具已把门槛提高到 999999，恢复旧收据后，新申请仍先受积分门槛约束。
+            assertThatThrownBy(() -> rebuilt().claim(uid, new BattlePassClaimReq(id(), row.tier(), BattlePassTrack.FREE)))
+                    .isInstanceOf(com.ironoath.common.BizException.class)
+                    .extracting(e -> ((com.ironoath.common.BizException) e).errorCode())
+                    .isEqualTo(com.ironoath.common.ErrorCode.BATTLE_PASS_TIER_LOCKED);
+        }
         else if(route.equals("sweep"))rebuilt().sweepSeasonToMail(season);
         else rebuilt().recoverActivityTierRewards(uid,season,java.util.List.of(altered));
         var book=progress.load(season,uid);assertThat(book.claimed((int)row.tier(),BattlePassTrack.FREE)).isTrue();assertThat(book.pendingPlans()).isEmpty();
@@ -241,7 +252,11 @@ class BattlePassLegacyRecoveryTest {
         var book=progress.load(season,uid);assertThat(book.pendingPlans()).isEmpty();assertThat(book.tierMailWindows().get(plan.key()).createdAt()).isEqualTo(first.createdAt());
     }
     private BattlePassService independentNode(String season,com.ironoath.config.cfg.BattlePassCfg row){
-        var other=mock(BattlePassRules.class);when(other.seasonId()).thenReturn(season);when(other.requireTier(row.tier())).thenReturn(row);when(other.tiers()).thenReturn(java.util.List.of(row));when(other.seasonTotalDays()).thenReturn(45L);
+        var other = mock(BattlePassRules.class);
+        when(other.seasonId()).thenReturn(season);
+        when(other.windowAt(anyLong())).thenReturn(new BattlePassRules.SeasonWindow(season, 0L));
+        when(other.requireTier(row.tier())).thenReturn(row);
+        when(other.tiers()).thenReturn(java.util.List.of(row));
         return new BattlePassService(progress,other,rewards,names,new com.ironoath.web.lock.InJvmPlayerLock(),time,configs,mailbox);
     }
     @Test void directSweepAndLateWithIndependentOwnerLocksAcceptOneQualification() throws Exception {

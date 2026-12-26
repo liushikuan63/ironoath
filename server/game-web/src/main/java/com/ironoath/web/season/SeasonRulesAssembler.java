@@ -2,7 +2,7 @@ package com.ironoath.web.season;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.TreeSet;
+import java.util.TreeMap;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -97,7 +97,7 @@ public class SeasonRulesAssembler {
      *
      * <p><b>为什么要这个重载</b>：赛季号会随天数推进，于是 {@link #timelineRules()} 的读数依赖墙上时钟 ——
      * 而「今天是第 50 天 ⇒ season_02」这类断言只有把 now 钉住才写得出来（时间夹具 discipline）。
-     * 生产走无参版（时间源是 {@link TimeService}），单测走这个。
+     * 已取得请求时刻的调用方传入同一个 now，避免跨日时用下一季的榜结算上一季。
      *
      * <p><b>为什么必须按赛季筛行</b>（2026-10-03 裁决）：season 表现在有 {@code season_01..season_05}
      * 共 25 行，而 {@code SeasonTimeline.Rules} 的构造期校验要求 {@code phaseNo} 从 1 起连续、
@@ -106,33 +106,54 @@ public class SeasonRulesAssembler {
      * 所以要先取出「当前这一季」那 5 行，别的季的行不进这条时间轴。
      */
     public SeasonTimeline.Rules timelineRules(long now) {
-        List<SeasonCfg> allRows = new ArrayList<>(configs.all(SeasonCfg.class));
-        if (allRows.isEmpty()) {
+        return periodAt(now).timeline().rules();
+    }
+
+    /** 同一次查表得到的赛季、赛季起点和目标阶段名。未启用时保留第一季规则，起止时刻为 0。 */
+    public record Period(SeasonTimeline timeline, long startAt, String phaseName) {
+        public long endAt() {
+            return startAt == 0L ? 0L : DayKey.startOfDayPlusDays(startAt, timeline.totalDays());
+        }
+    }
+
+    public Period periodAt(long now) {
+        return periodAt(now, ServerCalendar.seasonStartOrZero(configs));
+    }
+
+    /** 首季保留部署时刻，后续各季从上一季结束的 UTC+8 零点起算。最后一季走完后才进入 REST。 */
+    Period periodAt(long now, long anchor) {
+        var seasons = new TreeMap<String, List<SeasonCfg>>();
+        for (SeasonCfg row : configs.all(SeasonCfg.class)) {
+            seasons.computeIfAbsent(seasonIdOf(row.id()), key -> new ArrayList<>()).add(row);
+        }
+        if (seasons.isEmpty()) {
             throw new com.ironoath.config.ConfigException(
                     "season 表没有任何阶段行：赛季时间轴为空，无法判定当前处于哪个阶段");
         }
-        String currentId = currentSeasonIdOf(allRows, now);
-        List<SeasonCfg> rows = new ArrayList<>();
-        for (SeasonCfg row : allRows) {
-            if (seasonIdOf(row.id()).equals(currentId)) {
-                rows.add(row);
+        long start = anchor;
+        var current = seasons.firstEntry();
+        while (start != 0L && !current.getKey().equals(seasons.lastKey())) {
+            long days = current.getValue().stream().mapToLong(SeasonCfg::durationDays).sum();
+            long end = DayKey.startOfDayPlusDays(start, days);
+            if (now < end) {
+                break;
             }
+            start = end;
+            current = seasons.higherEntry(current.getKey());
         }
+        List<SeasonCfg> rows = current.getValue();
         rows.sort((a, b) -> Long.compare(a.phaseNo(), b.phaseNo()));
-        if (rows.isEmpty()) {
-            // 没有这条守卫的话，症状是下面 rows.get(0) 抛 IndexOutOfBounds（0/0）——
-            // 那句话既不说是哪个赛季号对不上，也不说表里有几个赛季，等于把排查留给下一个人。
-            throw new com.ironoath.config.ConfigException(
-                    "season 表里找不到当前赛季 " + currentId + " 的阶段行：表内共 " + allRows.size()
-                            + " 行、赛季前缀 " + new TreeSet<>(seasonIdsOf(allRows)));
-        }
         List<SeasonTimeline.Stage> stages = new ArrayList<>(rows.size());
         for (var row : rows) {
             stages.add(new SeasonTimeline.Stage((int) row.phaseNo(),
                     SeasonTimeline.Phase.valueOf(row.rulePhase().name()),
                     row.startDayOffset(), row.durationDays()));
         }
-        return new SeasonTimeline.Rules(stages, seasonIdOf(rows.get(0).id()));
+        var timeline = new SeasonTimeline(new SeasonTimeline.Rules(stages, current.getKey()));
+        var stage = start == 0L ? null : timeline.stageAt(SeasonTimeline.dayIndexOf(now, start));
+        // Rules 已校验 phaseNo 从 1 连续递增，REST 没有目标阶段行。
+        String name = stage == null ? null : rows.get(stage.phaseNo() - 1).name();
+        return new Period(timeline, start, name);
     }
 
     /**
@@ -145,92 +166,15 @@ public class SeasonRulesAssembler {
      * 它只能两个里挑一个（挑错就是屏上写着一个不是当前的阶段名）。
      * 而客户端又没有配置表加载器（season 表不进包）⇒ 这个名只能由服务端下发。
      *
-     * @return 阶段名；赛季没启用时为 null（与 {@code phase} 同一条口径，不回空串）
+     * @return 表内的阶段名，未启用或已进入休赛期时返回 null
      */
     public String currentPhaseName(long now) {
-        List<SeasonCfg> allRows = new ArrayList<>(configs.all(SeasonCfg.class));
-        if (allRows.isEmpty()) {
-            return null;
-        }
+        // 名称是可选展示项。空表或未启用时保留原来的空值，规则调用仍须拒绝空表。
         long start = ServerCalendar.seasonStartOrZero(configs);
-        if (start == 0L) {
-            // 赛季没启用：没有阶段名可给（与 phase=null 同一条口径）
+        if (start == 0L || configs.all(SeasonCfg.class).isEmpty()) {
             return null;
         }
-        String currentId = currentSeasonIdOf(allRows, now);
-        // 时间轴按同一条规则装配（与 timelineRules 同一份表筛选），
-        // 拿它定位「当前是第几个目标阶段」——阶段序号与表里的 phaseNo 一一对应。
-        SeasonTimeline timeline = new SeasonTimeline(timelineRules(now));
-        long dayOffset = SeasonTimeline.dayIndexOf(now, start);
-        SeasonTimeline.Stage stage = timeline.stageAt(dayOffset);
-        if (stage == null) {
-            // 赛季结束之后（休赛期）：**表里没有这一行，是刻意的** ——
-            // season 表的 designNote 写着「【休赛期不在表里，这是刻意的】REST 不是赛季内的一段时间，
-            // 而是「赛季结束之后、下一季开始之前」，所以第 45 天之后由时间轴判为休赛，
-            // 而不是塞一行进 45 天轴」⇒ 没有表行就没有表里的名，返回 null 让客户端退回枚举原文。
-            return null;
-        }
-        for (SeasonCfg row : allRows) {
-            if (seasonIdOf(row.id()).equals(currentId) && row.phaseNo() == stage.phaseNo()) {
-                return row.name();
-            }
-        }
-        // 阶段序号对不上表里的行：那是配置事故，不该让客户端显示一个空名或猜一个
-        throw new com.ironoath.config.ConfigException(
-                "season 表里找不到当前阶段 " + stage.phaseNo() + " 的行（赛季 " + currentId + "）");
-    }
-
-    /**
-     * 当前是第几季（返回行 id 前缀，如 {@code season_02}）。
-     *
-     * <p><b>三条口径，每条都有出处</b>：
-     * ① <b>赛季未启用（没配 {@code SEASON_START_AT}）⇒ 恒取第一季</b>。
-     * 沿用 {@link ServerCalendar#seasonStartOrZero} 的既有语义（返回 0 = 未启用）；
-     * 若这里改成「按开服天数硬推」，会出现「开服 0 天就在 season_02」这种没开季的服。
-     * ② <b>启用后按天数推进</b>：{@code 天数 / 单季总天数} 即第几季（0 基）。
-     * ③ <b>天数越过表里最后一季 ⇒ 取最后一季</b>，不报错：表里只写到 season_05，
-     * 而 seasonId 补零到两位（{@code SeasonSettlementService} 注释：字典序 = 时间序），
-     * 越界时取最大前缀是唯一不制造「新 id」的选择 —— 编一个 season_06 会让
-     * {@code purgeArchivedSeasons} 的归档比较拿到一个表里不存在的季号。
-     *
-     * <p><b>「各季等长」是当前表的事实而非假设</b>：#751 裁决「复用 season_01 的目标与奖励」，
-     * 5 季的 {@code durationDays} 完全相同（7/7/14/14/3 = 45 天），所以用第一季的长度算索引是准的。
-     * 若将来各季不等长，本方法要改成「逐季累加到目标天数落在哪一季」—— 届时
-     * {@code SeasonTimeline.Rules} 的无空洞校验会先把它逼出来。
-     */
-    private String currentSeasonIdOf(List<SeasonCfg> allRows, long now) {
-        List<String> ids = new ArrayList<>(new TreeSet<>(seasonIdsOf(allRows)));
-        long start = ServerCalendar.seasonStartOrZero(configs);
-        if (start <= 0L) {
-            return ids.get(0);
-        }
-        long days = Math.max(0L, DayKey.daysBetween(start, now));
-        long seasonLength = seasonLengthDays(allRows, ids.get(0));
-        if (seasonLength <= 0L) {
-            return ids.get(0);
-        }
-        long index = days / seasonLength;
-        return ids.get((int) Math.min(index, ids.size() - 1L));
-    }
-
-    /** 表里出现过��赛季 id（去重、字典序升序）。季号补零两位 ⇒ 字典序 = 时间序。 */
-    private static List<String> seasonIdsOf(List<SeasonCfg> rows) {
-        List<String> ids = new ArrayList<>();
-        for (SeasonCfg row : rows) {
-            ids.add(seasonIdOf(row.id()));
-        }
-        return ids;
-    }
-
-    /** 某一季的总天数（各阶段 {@code durationDays} 之和）。 */
-    private static long seasonLengthDays(List<SeasonCfg> rows, String seasonId) {
-        long total = 0L;
-        for (SeasonCfg row : rows) {
-            if (seasonIdOf(row.id()).equals(seasonId)) {
-                total += row.durationDays();
-            }
-        }
-        return total;
+        return periodAt(now, start).phaseName();
     }
 
     /** {@code season_01_phase_3} ⇒ {@code season_01}。为什么不再加一个全局参数见类注释。 */

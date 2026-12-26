@@ -19,7 +19,6 @@ import com.ironoath.web.dto.generated.BattlePassTierView;
 import com.ironoath.web.dto.generated.BattlePassTrack;
 import com.ironoath.web.reward.RewardNames;
 import com.ironoath.web.reward.StoreMailbox;
-import com.ironoath.web.service.ServerCalendar;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -79,9 +78,11 @@ public class BattlePassService {
 
     /** 本赛季战令全貌（20 档 + 三个结论位）。 */
     public BattlePassStatusResp status(String playerId) {
-        return playerLock.runLocked(playerId,LOCK_TIMEOUT_MS,()->{
-            String seasonId=rules.seasonId();delivery.recoverAll(playerId,seasonId);
-            return statusOf(seasonId,store.load(seasonId,playerId),timeService.serverNow());
+        return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
+            long now = timeService.serverNow();
+            var window = rules.windowAt(now);
+            delivery.recoverAll(playerId, window.seasonId());
+            return statusOf(window, store.load(window.seasonId(), playerId), now);
         });
     }
 
@@ -156,10 +157,15 @@ public class BattlePassService {
     /** 领一档的某一条线。 */
     public BattlePassClaimResp claim(String playerId,BattlePassClaimReq req) {
         if(req==null||req.track()==null||req.tier()==0L)throw new BizException(ErrorCode.PARAM_INVALID,"tier 与 track 都不得为空");
-        var row=rules.requireTier(req.tier());var track=req.track();String seasonId=rules.seasonId();
-        return playerLock.runLocked(playerId,LOCK_TIMEOUT_MS,()->{
-            delivery.recoverAll(playerId,seasonId);delivery.reconcileLegacy(playerId,seasonId,List.of(row));
-            var tier=delivery.freeze(row,track,true);long now=timeService.serverNow();
+        var row = rules.requireTier(req.tier());
+        var track = req.track();
+        long now = timeService.serverNow();
+        var window = rules.windowAt(now);
+        String seasonId = window.seasonId();
+        return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
+            delivery.recoverAll(playerId, seasonId);
+            delivery.reconcileLegacy(playerId, seasonId, List.of(row));
+            var tier = delivery.freeze(row, track, true);
             var plan=BattlePassClaimRecovery.plan(seasonId,track,BattlePassDeliveryPlan.Kind.DIRECT,List.of(tier),now,delivery.expireAt(now),"");
             var accepted=store.update(seasonId,playerId,p->{
                 if(p.pendingPlans().containsKey(plan.key()))return p;
@@ -171,7 +177,8 @@ public class BattlePassService {
             var actual=accepted.pendingPlans().get(plan.key());delivery.recoverSeason(playerId,seasonId);
             var promised=actual.tiers().get(0);
             var view=new com.ironoath.web.dto.generated.BattlePassRewardView(com.ironoath.web.dto.generated.BattlePassRewardType.valueOf(promised.reward().type().name()),promised.reward().id(),promised.name(),promised.reward().count());
-            return new BattlePassClaimResp(track,req.tier(),view,statusOf(seasonId,store.load(seasonId,playerId),now));
+            return new BattlePassClaimResp(track, req.tier(), view,
+                    statusOf(window, store.load(seasonId, playerId), now));
         });
     }
 
@@ -234,7 +241,8 @@ public class BattlePassService {
         }
     }
 
-    private BattlePassStatusResp statusOf(String seasonId, BattlePassStore.Progress progress, long now) {
+    private BattlePassStatusResp statusOf(BattlePassRules.SeasonWindow window,
+                                          BattlePassStore.Progress progress, long now) {
         List<BattlePassTierView> tiers = new ArrayList<>();
         for (BattlePassCfg row : rules.tiers()) {
             tiers.add(new BattlePassTierView(row.tier(), row.requiredPoints(),
@@ -243,10 +251,8 @@ public class BattlePassService {
                     progress.claimed((int) row.tier(), BattlePassTrack.PAID),
                     rewardViewOf(row, BattlePassTrack.FREE), rewardViewOf(row, BattlePassTrack.PAID)));
         }
-        long start = ServerCalendar.seasonStartOrZero(configs);
-        long seasonEndAt = start == 0L ? 0L : start + rules.seasonTotalDays() * 86_400_000L;
-        return new BattlePassStatusResp(battlePassName(), seasonId, progress.points(), progress.paidUnlocked(),
-                seasonEndAt, tiers, now);
+        return new BattlePassStatusResp(battlePassName(), window.seasonId(), progress.points(),
+                progress.paidUnlocked(), window.endAt(), tiers, now);
     }
 
     private BattlePassRewardView rewardViewOf(BattlePassCfg row, BattlePassTrack track) {

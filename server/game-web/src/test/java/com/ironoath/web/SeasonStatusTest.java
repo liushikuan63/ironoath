@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -28,6 +29,10 @@ import com.ironoath.core.player.PlayerRepository;
 import com.ironoath.core.reward.RewardService;
 import com.ironoath.core.world.Coord;
 import com.ironoath.core.world.WorldRepository;
+import com.ironoath.web.battlepass.BattlePassRules;
+import com.ironoath.web.battlepass.BattlePassService;
+import com.ironoath.web.dto.generated.BattlePassClaimReq;
+import com.ironoath.web.dto.generated.BattlePassTrack;
 import com.ironoath.web.dto.generated.PlayerInitReq;
 import com.ironoath.web.dto.generated.SeasonPhase;
 import com.ironoath.web.dto.generated.SeasonStatusResp;
@@ -36,8 +41,10 @@ import com.ironoath.web.service.PlayerInitService;
 import com.ironoath.web.service.PowerRefreshService;
 import com.ironoath.web.service.PowerService;
 import com.ironoath.web.service.WorldAppService;
+import com.ironoath.web.season.CapitalWarWindow;
 import com.ironoath.web.season.SeasonAppService;
 import com.ironoath.web.season.SeasonLedgerStore;
+import com.ironoath.web.store.memory.InMemoryBattlePassStore;
 import com.ironoath.web.store.memory.InMemorySeasonLedger;
 import com.ironoath.web.season.SeasonRulesAssembler;
 import com.ironoath.web.season.SeasonSettlementService;
@@ -170,9 +177,98 @@ class SeasonStatusTest {
     }
 
     @Test
-    @DisplayName("第 45 天之后是休赛期：又回到禁战，且这条分支不是死代码")
+    void nextSeasonRestartsTheClockAndReopensPvpAndCapitalWar() {
+        long start = 1_760_000_000_000L;  // 首季开服时刻落在 UTC+8 自然日中间
+        AtomicLong now = new AtomicLong(start);
+        TimeService clock = new TimeService(now::get);
+        ConfigRegistry registry = ConfigRegistry.loadFromDirectory(locateConfigDir());
+        registry.reload("global", GlobalCfg.class, withSeasonStart(start));
+        SeasonAppService seasons = wiringOn(registry, clock).status();
+        CapitalWarWindow wars = new CapitalWarWindow(registry, new SeasonRulesAssembler(registry, clock));
+        for (int season = 1; season <= 5; season++) {
+            long boundary = DayKey.startOfDayPlusDays(start, 45L * (season - 1));
+            now.set(season == 1 ? start : boundary);
+            SeasonStatusResp first = seasons.status(null);
+            assertThat(first.seasonId()).isEqualTo("season_0" + season);
+            assertThat(first.seasonStartAt()).isEqualTo(now.get());
+            assertThat(first.dayIndex()).isZero();
+            assertThat(first.phase()).isEqualTo(SeasonPhase.PREPARE);
+            assertThat(first.phaseName()).isEqualTo("开垦期");
+            assertThat(first.readOnly()).isFalse();
+            assertThat(first.phaseEndAt()).isEqualTo(DayKey.startOfDayPlusDays(boundary, 7));
+            assertThatThrownBy(() -> seasons.requirePvpAllowed(first.phaseEndAt() - 1L))
+                    .isInstanceOf(BizException.class).hasMessageContaining("第 7 天");
+            seasons.requirePvpAllowed(first.phaseEndAt());
+            long capital = DayKey.startOfDayPlusDays(boundary, 28);
+            long settle = DayKey.startOfDayPlusDays(boundary, 42);
+            assertThat(wars.openAt(capital - 1L)).isFalse();
+            assertThat(wars.currentEndAt(capital)).isEqualTo(settle);
+            assertThat(wars.currentEndAt(settle - 1L)).isEqualTo(settle);
+            assertThat(wars.openAt(settle)).isFalse();
+            now.set(DayKey.startOfDayPlusDays(boundary, 45) - 1L);
+            SeasonStatusResp last = seasons.status(null);
+            assertThat(last.seasonId()).isEqualTo(first.seasonId());
+            assertThat(last.dayIndex()).isEqualTo(44);
+            assertThat(last.phase()).isEqualTo(SeasonPhase.SETTLE);
+            assertThat(last.phaseEndAt()).isEqualTo(now.get() + 1);
+        }
+    }
+
+    @Test
+    void rankAndStatusUseTheSameInstantAtRollover() {
+        long start = 1_760_000_000_000L;
+        long boundary = DayKey.startOfDayPlusDays(start, 45);
+        AtomicLong now = new AtomicLong(start);
+        Wiring wiring = wiringAnchoredAt(start, new TimeService(now::getAndIncrement));
+        String leader = newPlayer("跨季榜首");
+        wiring.settlements().report(leader, "跨季榜首", 10_000L);
+        now.set(boundary - 1);
+        SeasonStatusResp last = wiring.status().status(leader);
+        assertThat(last.serverNow()).isEqualTo(boundary - 1);
+        assertThat(last.seasonId()).isEqualTo("season_01");
+        assertThat(last.myRank()).isEqualTo(1);
+        now.set(boundary);
+        assertThat(wiring.status().status(leader).myRank()).isZero();
+    }
+
+    @Test
+    void battlePassClaimAndStatusShareTheSeasonBoundary(
+            @Autowired com.ironoath.web.reward.RewardNames names,
+            @Autowired com.ironoath.web.reward.StoreMailbox mailbox) {
+        long start = 1_760_000_000_000L;
+        long boundary = DayKey.startOfDayPlusDays(start, 45);
+        AtomicLong now = new AtomicLong(start);
+        TimeService clock = new TimeService(now::getAndIncrement);
+        ConfigRegistry registry = ConfigRegistry.loadFromDirectory(locateConfigDir());
+        registry.reload("global", GlobalCfg.class, withSeasonStart(start));
+        var rules = new BattlePassRules(registry, new SeasonRulesAssembler(registry, clock));
+        var progress = new InMemoryBattlePassStore();
+        var pass = new BattlePassService(progress, rules, rewardService, names, playerLock, clock, registry, mailbox);
+        String playerId = newPlayer("跨季战令");
+        var tier = rules.tiers().get(0);
+        pass.addPoints(playerId, tier.requiredPoints(), "test");
+        now.set(boundary - 1);
+        var claimed = pass.claim(playerId, new BattlePassClaimReq("claim-" + playerId, tier.tier(), BattlePassTrack.FREE));
+        assertThat(claimed.status().seasonId()).isEqualTo("season_01");
+        assertThat(claimed.status().serverNow()).isEqualTo(boundary - 1);
+        assertThat(claimed.status().seasonEndAt()).isEqualTo(boundary);
+        assertThat(claimed.status().tiers().get(0).freeClaimed()).isTrue();
+        now.set(boundary);
+        var next = pass.status(playerId);
+        assertThat(next.seasonId()).isEqualTo("season_02");
+        assertThat(next.serverNow()).isEqualTo(boundary);
+        assertThat(next.seasonEndAt()).isEqualTo(DayKey.startOfDayPlusDays(start, 90));
+        assertThat(next.points()).isZero();
+        assertThat(next.tiers().get(0).freeClaimed()).isFalse();
+    }
+
+    @Test
+    @DisplayName("最后一季结束后进入休赛期，倒计时仍指向最后一季终点")
     void afterTheSeasonEndsPvpIsLockedAgain() {
-        SeasonStatusResp rest = statusAtDay(46);
+        long afterLast = 4L * 45 + 46;
+        SeasonStatusResp rest = statusAtDay(afterLast);
+        assertThat(rest.seasonId()).isEqualTo("season_05");
+        assertThat(rest.phaseName()).isNull();
 
         assertThat(rest.phase()).as("越界即休赛，不需要往表里补第六行").isEqualTo(SeasonPhase.REST);
         assertThat(rest.readOnly()).isTrue();
@@ -181,7 +277,7 @@ class SeasonStatusTest {
         assertThat(rest.phaseEndAt()).as("休赛期的倒计时指向赛季终点")
                 .isEqualTo(DayKey.startOfDayPlusDays(rest.seasonStartAt(), 45));
 
-        assertThatThrownBy(() -> seasonAtDay(46).requirePvpAllowed(timeService.serverNow()))
+        assertThatThrownBy(() -> seasonAtDay(afterLast).requirePvpAllowed(timeService.serverNow()))
                 .isInstanceOf(BizException.class)
                 .hasMessageContaining("休赛期")
                 .hasMessageContaining("等待下一赛季开启");
@@ -320,7 +416,7 @@ class SeasonStatusTest {
     }
 
     private Wiring wiringOn(ConfigRegistry registry, com.ironoath.common.time.TimeService clock) {
-        SeasonRulesAssembler assembler = new SeasonRulesAssembler(registry);
+        SeasonRulesAssembler assembler = new SeasonRulesAssembler(registry, clock);
         // 红线判定（Bot 不进榜）需要一份注册表；本类不注册任何 Bot，它只是一个必填依赖
         com.ironoath.web.bot.BotRegistry bots = new com.ironoath.web.bot.BotRegistry(
                 new com.ironoath.web.bot.BotRulesAssembler(registry),

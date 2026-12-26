@@ -12,6 +12,7 @@ import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -29,6 +30,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
+import com.ironoath.common.time.DayKey;
 import com.ironoath.common.time.TimeService;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.model.GlobalCfg;
@@ -643,6 +645,96 @@ class SeasonSettlementTest {
         assertThat(snapshot.rankOf(early)).isEqualTo(committed ? 1 : 2);
         assertThat(ledger.find(SEASON_ID, early).rank()).isEqualTo(snapshot.rankOf(early));
         assertThat(ledger.find(SEASON_ID, late).rank()).isEqualTo(committed ? 0 : 1);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void earlySettleCannotFreezeNextSeasonOrExcludeItsEventualLeader(boolean reportFirst) {
+        String first = player("上季领主");
+        String leader = player("次季领主");
+        var previous = serviceAtDay(42);
+        previous.report(first, "上季领主", 24_000L);
+        var firstReceipt = previous.settle(new SeasonSettleReq(req("previous"), null));
+        assertThat(firstReceipt.seasonId()).isEqualTo(SEASON_ID);
+        assertThat(firstReceipt.settledPlayers()).isEqualTo(1);
+        long afterFirst = goldOf(first);
+        long beforeLeader = goldOf(leader);
+        var early = serviceAtDay(45);
+        if (reportFirst) {
+            early.report(first, "上季领主", 24_000L);
+        }
+        var request = new SeasonSettleReq(req("next"), null);
+        assertThatThrownBy(() -> early.settle(request))
+                .isInstanceOf(BizException.class)
+                .extracting(e -> ((BizException) e).errorCode()).isEqualTo(ErrorCode.PARAM_INVALID);
+        assertThat(boards.snapshot("season_02", SeasonSettlement.Board.POWER)).isNull();
+        assertThat(ledger.seasonRecords("season_02")).isEmpty();
+        assertThat(goldOf(first)).isEqualTo(afterFirst);
+
+        early.report(first, "上季领主", 24_000L);
+        early.report(leader, "次季领主", 68_000L);
+        var receipt = serviceAtDay(87).settle(request);
+        assertThat(receipt.seasonId()).isEqualTo("season_02");
+        assertThat(receipt.settledPlayers()).isEqualTo(2);
+        var winner = ledger.find("season_02", leader);
+        assertThat(winner.rank()).isEqualTo(1);
+        assertThat(winner.seasonCoin()).isPositive();
+        assertThat(winner.gold()).isPositive();
+        assertThat(ledger.find("season_02", first).rank()).isEqualTo(2);
+        assertThat(goldOf(leader)).isEqualTo(beforeLeader + winner.gold());
+        assertThat(serviceAtDay(89).settle(new SeasonSettleReq(req("again"), null)).settledPlayers()).isZero();
+        assertThat(goldOf(leader)).isEqualTo(beforeLeader + winner.gold());
+    }
+
+    @Test
+    void lastMillisecondSettlesOnlyTheSeasonThatAcceptedTheRequest() {
+        String leader = player("末刻榜首");
+        long start = 1_760_000_000_000L;
+        long boundary = DayKey.startOfDayPlusDays(start, 45);
+        AtomicLong now = new AtomicLong(boundary - 2);
+        TimeService clock = new TimeService(now::getAndIncrement);
+        ConfigRegistry registry = ConfigRegistry.loadFromDirectory(locateConfigDir());
+        registry.reload("global", GlobalCfg.class, withSeasonStart(start, null));
+        var service = new SeasonSettlementService(registry, clock, new SeasonRulesAssembler(registry, clock),
+                players, rewardService, ledger, boards, idempotency, bots, battlePass, playerLock);
+        long before = goldOf(leader);
+        service.report(leader, "末刻榜首", 24_000L);
+        now.set(boundary - 1);
+        var receipt = service.settle(new SeasonSettleReq(req("edge"), null));
+        assertThat(receipt.seasonId()).isEqualTo(SEASON_ID);
+        assertThat(receipt.snapshotAt()).isEqualTo(boundary - 1);
+        assertThat(receipt.settledPlayers()).isEqualTo(1);
+        assertThat(goldOf(leader)).isGreaterThan(before);
+        assertThat(boards.snapshot("season_02", SeasonSettlement.Board.POWER)).isNull();
+    }
+
+    @Test
+    void snapshotConflictAtMidnightReloadsTheWinningSnapshotFromTheOriginalSeason() {
+        long start = 1_760_000_000_000L;
+        long boundary = DayKey.startOfDayPlusDays(start, 45);
+        AtomicLong now = new AtomicLong(boundary - 1);
+        TimeService clock = new TimeService(now::get);
+        ConfigRegistry registry = ConfigRegistry.loadFromDirectory(locateConfigDir());
+        registry.reload("global", GlobalCfg.class, withSeasonStart(start, null));
+        var backing = boards;
+        var conflict = Mockito.mock(SeasonBoardStore.class, AdditionalAnswers.delegatesTo(backing));
+        Mockito.doAnswer(call -> {
+            SeasonSettlement.Snapshot proposal = call.getArgument(1);
+            var winner = new SeasonSettlement.Snapshot(proposal.board(), boundary - 2, proposal.entries());
+            assertThat(backing.saveSnapshotIfAbsent(SEASON_ID, winner)).isTrue();
+            now.set(boundary);
+            return false;
+        }).when(conflict).saveSnapshotIfAbsent(Mockito.eq(SEASON_ID), Mockito.any());
+        var service = new SeasonSettlementService(registry, clock, new SeasonRulesAssembler(registry, clock),
+                players, rewardService, ledger, conflict, idempotency, bots, battlePass, playerLock);
+        String playerId = player("争榜领主");
+        service.report(playerId, "争榜领主", 24_000L);
+        var receipt = service.settle(new SeasonSettleReq(req("snapshot-midnight"), null));
+        assertThat(receipt.seasonId()).isEqualTo(SEASON_ID);
+        assertThat(receipt.snapshotAt()).isEqualTo(boundary - 2);
+        assertThat(ledger.find(SEASON_ID, playerId).rank()).isEqualTo(1);
+        assertThat(ledger.seasonRecords("season_02")).isEmpty();
+        assertThat(backing.snapshot("season_02", SeasonSettlement.Board.POWER)).isNull();
     }
 
     // ---------- 夹具 ----------

@@ -43,7 +43,7 @@ import java.util.List;
  *
  * <p><b>Bot 不进这张榜</b>（B11 §七 / B13 §四 / B16 上线清单 §七 2）：
  * 榜是名次的唯一来源 —— 快照、{@code myRank}、发奖全从它派生，所以合规排除落在
- * <b>上榜入口</b>（{@link #report}）与 <b>恢复榜</b>（{@link #settlement()}）两处：
+ * <b>上榜入口</b>（{@link #report}）与 <b>恢复榜</b>（{@link #settlement(SeasonTimeline.Rules)}）两处：
  * 前者保证新写入里没有 Bot，后者保证存储里若有历史 Bot 也不会被重新装回名次。
  * 到结算那一刻再筛是错的：那时 Bot 已经占着名次（真人被挤到第 4），
  * 而"摘掉"的本意是连坑位一起让出来 —— 也让展示名次与发奖名次永远只有一个口径。
@@ -128,7 +128,7 @@ public class SeasonSettlementService {
         if (bots.humanOnly(playerId, "赛季榜奖励坑位") == null) {
             return;
         }
-        SeasonSettlement settlement = settlement();
+        SeasonSettlement settlement = settlement(assembler.timelineRules(timeService.serverNow()));
         SeasonSettlement.Board board = board();
         // 先落库再改内存：落库失败会抛（调用方在玩家锁里，写请求整体失败），
         // 而"内存里更新了、库里没有"会在重启后变成一条凭空消失的上报 ——
@@ -148,7 +148,11 @@ public class SeasonSettlementService {
         if (ServerCalendar.seasonStartOrZero(configs) == 0L) {
             return 0;
         }
-        return settlement().liveRank(board(), playerId);
+        return liveRank(playerId, assembler.timelineRules(timeService.serverNow()));
+    }
+
+    int liveRank(String playerId, SeasonTimeline.Rules timeline) {
+        return settlement(timeline).liveRank(board(), playerId);
     }
 
     /**
@@ -182,7 +186,10 @@ public class SeasonSettlementService {
             throw new BizException(ErrorCode.PARAM_INVALID,
                     "未配置 SEASON_START_AT，赛季未启用，没有可结算的赛季");
         }
-        SeasonTimeline timeline = new SeasonTimeline(assembler.timelineRules());
+        // 阶段守卫、快照和账本必须共用受理请求时的赛季，不能在锁内重读时钟跨到下一季。
+        var period = assembler.periodAt(now, seasonStart);
+        SeasonTimeline timeline = period.timeline();
+        seasonStart = period.startAt();
         SeasonTimeline.Phase phase = timeline.phaseAtTime(now, seasonStart);
         if (phase != SeasonTimeline.Phase.SETTLE && phase != SeasonTimeline.Phase.REST) {
             // 提前结算会把人按还没打完的榜发奖，而发出去的奖励收不回来；到点没结算则是漏发
@@ -191,7 +198,7 @@ public class SeasonSettlementService {
                             + (SeasonTimeline.dayIndexOf(now, seasonStart) + 1) + " 天 / 共 "
                             + timeline.rules().totalDays() + " 天）");
         }
-        SeasonSettlement settlement = settlement();
+        SeasonSettlement settlement = settlement(timeline.rules());
         SeasonSettlement.Board board = board();
         if (!settlement.snapshotReady()) {
             SeasonSettlement.Snapshot taken = settlement.takeSnapshot(board, now);
@@ -213,7 +220,7 @@ public class SeasonSettlementService {
                 LOG.warn("本赛季快照已被另一个实例拍下，本实例改用库里的那一份 seasonId={} 榜={}",
                         settlement.seasonId(), board);
                 reset();
-                settlement = settlement();
+                settlement = settlement(timeline.rules());
             }
         }
         SeasonSettlement.Snapshot frozen = settlement.snapshot(board);
@@ -409,8 +416,7 @@ public class SeasonSettlementService {
      * 不恢复的话，重启（或换季）之后榜是空的、快照是"没拍过"——
      * 后者会让结算重拍一张快照，而快照存在的意义就是"有一刻被冻住了"。
      */
-    private SeasonSettlement settlement() {
-        SeasonTimeline.Rules timeline = assembler.timelineRules();
+    private SeasonSettlement settlement(SeasonTimeline.Rules timeline) {
         SeasonSettlement existing = current;
         if (existing != null && existing.seasonId().equals(timeline.seasonId())) {
             return existing;

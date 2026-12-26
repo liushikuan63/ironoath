@@ -1,0 +1,218 @@
+{
+  "owner": "01a2b12b-6c4d-7c92-909a-cf1f75a68e09",
+  "baseline": "ba2be0ce0ff7b8bdc11153b1ea544b228c9343d3",
+  "raw": "client/temp/qa-season-01a2b003/rollover/acceptance.json",
+  "receiptSHA256": "e020dc20803de11b7811058d59385628839740a91db5242f211eacaeeaf5e352",
+  "patch": "B14-B24.patch",
+  "patchSHA256": "a6be12917c865201246a1b9fb1dbc601a087a823c5172e935cae8f3968d4f9b0",
+  "source": {
+    "server/game-web/src/main/java/com/ironoath/web/battlepass/BattlePassRules.java": {
+      "old": "4cce3b30a0aa2fdeb85543b3042c68a6365bd130574738a9194af3f4045847cc",
+      "new": "586342d0973ee840810c829b654eb341b83d44a3e8cf0ee3fcb5a8564231edd6"
+    },
+    "server/game-web/src/main/java/com/ironoath/web/battlepass/BattlePassService.java": {
+      "old": "12e6262c277774b6174507d4927f3eb0b7cbfd6f914dd955120b061d2cda4f7a",
+      "new": "cec29d0e4400cdef582316a2a5f87585cefdbafa66de779612738793255c59ca"
+    },
+    "server/game-web/src/main/java/com/ironoath/web/season/CapitalWarWindow.java": {
+      "old": "98683e5dfe34224b3839a55221397f4f743397e31fd276f6c3a7174561db4d7d",
+      "new": "9c61f860f6fa17ee032236d53626fb59921ba2a49e5370c6ee24662be934f829"
+    },
+    "server/game-web/src/main/java/com/ironoath/web/season/SeasonAppService.java": {
+      "old": "16b2370cd2714ef10503f2cde8ed5cfc03e65bfa15ae0ca2459296cbeada7111",
+      "new": "6e292736a47f82af95240868bdf65b9968eb065a557309d7108a185fb3719483"
+    },
+    "server/game-web/src/main/java/com/ironoath/web/season/SeasonRulesAssembler.java": {
+      "old": "c595eac93d5da912f05f7a897448b3b24c77d01d82bb7b2d46481ff22609baf3",
+      "new": "82c284e387a91493b62f115ec2c7bebf4a41ddc47ca29bae36317884eb9da3ad"
+    },
+    "server/game-web/src/main/java/com/ironoath/web/season/SeasonSettlementService.java": {
+      "old": "c57c70d08272b95365e5b54238d922c90c4008b79192481d55b336782878c564",
+      "new": "292744adcf5e744bf407e1121ee1acf615aaf02b46d9397593b4cd32cfdd2635"
+    },
+    "server/game-web/src/test/java/com/ironoath/web/SeasonRulesAssemblerTest.java": {
+      "old": "35a0c49d97f0124b184c073a0fbaafa56a53e1a1cf2faaab7f6847fd7899d36a",
+      "new": "eb820f02ff4dcb1edf98cd26e4773763159be6577539080feb61bbb3092602c1"
+    },
+    "server/game-web/src/test/java/com/ironoath/web/SeasonSettlementTest.java": {
+      "old": "fc793806e67ce87bc3f0e0ebfb54010064b642eac1a6ac7b0ca04b6c205861f2",
+      "new": "66a10001df9ae1c322f93e36f2f85df830b19f5e0e80eeeb2feb8a2815335bb3"
+    },
+    "server/game-web/src/test/java/com/ironoath/web/SeasonStatusTest.java": {
+      "old": "d2835b46efb409007178f2154f786b929489649ec5cb67482002992580ed07f1",
+      "new": "074d20389ed0a4ac06e9041ce5111cb1f6d948d60b0f4a3d378a0fd3334e6b32"
+    },
+    "server/game-web/src/test/java/com/ironoath/web/battlepass/BattlePassLegacyRecoveryTest.java": {
+      "old": "2f59a327ce0e11aa3f52bbfbdb491ca7b15ce679553b1365d36c9fc7abc73080",
+      "new": "7ef9ac4771356d34a879cf8f421f35578a490db618288bf8ddbe778828f717d1"
+    }
+  },
+  "scope": "Local javac 17, JUnit Platform 1.10.2, test profile, isolated in-memory players and board. Compiled overlays against webSeasonMailGreen classpath, separate QA runs.",
+  "runs": {
+    "red1": {
+      "exit": 1,
+      "totals": {
+        "found": 7,
+        "started": 7,
+        "passed": 0,
+        "failed": 7,
+        "aborted": 0,
+        "skipped": 0,
+        "containerFailed": 0
+      },
+      "input": "b5e8a60519e60d108b816687201ac59028f45cfb470a6c299f4da9bdc7c5e82e",
+      "resultSHA256": "f9d8a4601eb216f2d20cd8d3ecb081e209b11ec70c08d08f1d76645e91ae3f8d",
+      "logSHA256": "c793395ca18ac670b32cfeded80fee546a0dbbef73f9928ca10bf4ed122fc527"
+    },
+    "broad1": {
+      "exit": 1,
+      "totals": {
+        "found": 83,
+        "started": 83,
+        "passed": 82,
+        "failed": 1,
+        "aborted": 0,
+        "skipped": 0,
+        "containerFailed": 0
+      },
+      "input": "33df20e00fba748d4cf16eed3b47b6ece8087722ab425a7e4d155e0691efebe3",
+      "resultSHA256": "25ad23fc5ecb39f469742a3b8a10429ad4bad0bbdcad47c8fb4c00971f1e2f86",
+      "logSHA256": "437dbcf8f19dbfd75cf8aea26deabe42ff872e52d224f2a07ec392e37804e524"
+    },
+    "direct2": {
+      "exit": 1,
+      "totals": {
+        "found": 1,
+        "started": 1,
+        "passed": 0,
+        "failed": 1,
+        "aborted": 0,
+        "skipped": 0,
+        "containerFailed": 0
+      },
+      "input": "f00d80a80c5386c3f08ff242486c5d075ed56037f96755e9cfb4846a42acca25",
+      "resultSHA256": "6481f69435a60d5bd7bde41d0ed1a1848b898244da7f34ef4fb030bb3571157a",
+      "logSHA256": "0dbb8957be1f984e10ecc68e6b5c646c56fa624b9f2a9c74e317f6e2faa84368"
+    },
+    "direct3": {
+      "exit": 0,
+      "totals": {
+        "found": 1,
+        "started": 1,
+        "passed": 1,
+        "failed": 0,
+        "aborted": 0,
+        "skipped": 0,
+        "containerFailed": 0
+      },
+      "input": "7bf5dfe82ab3cb8f539fc30e9133826b34c8926a77478de4dcff7775435a99bb",
+      "resultSHA256": "d5965fe5fdf5b214669ecd77df9bdd6d034ad5e2497e39ea5fe561f8ecaada6b",
+      "logSHA256": "4998886b2a3fe1e15a4bd87514c9137244bd60fe5c80fc0035f2bdc9b8313c44"
+    },
+    "collisionRed": {
+      "exit": 1,
+      "totals": {
+        "found": 1,
+        "started": 1,
+        "passed": 0,
+        "failed": 1,
+        "aborted": 0,
+        "skipped": 0,
+        "containerFailed": 0
+      },
+      "input": "2e13f29db3eea2e78ca31f7dc97bcd04b6b3e14181427665372d78026e731413",
+      "resultSHA256": "7186e61c9d87e9cf501106de1f2380bd29b7fc6b043485a84e30f3c996c7afb6",
+      "logSHA256": "56561a2e652046882c94aa63343cf7163f5f292b8e3e9e52c1f6ec564b7d384d"
+    },
+    "nameRed": {
+      "exit": 1,
+      "totals": {
+        "found": 1,
+        "started": 1,
+        "passed": 0,
+        "failed": 1,
+        "aborted": 0,
+        "skipped": 0,
+        "containerFailed": 0
+      },
+      "input": "c2a4027824d8ae952a4f01a70942276e6c8307015e2da7a32a2780d2e00e4abf",
+      "resultSHA256": "5991e3bc5efa91ce839de636b5a989ee2e4d349102a66e85f72b4e67cbeb4487",
+      "logSHA256": "38047ad6a334f6155c9fc5e87118312ec31d18feb339ccdd731ad405c36c5ac3"
+    },
+    "edgeFinal": {
+      "exit": 0,
+      "totals": {
+        "found": 2,
+        "started": 2,
+        "passed": 2,
+        "failed": 0,
+        "aborted": 0,
+        "skipped": 0,
+        "containerFailed": 0
+      },
+      "input": "edccd523a7abc741ceef3b8c02f7ac26189b33cb2b1de8876ab8ff5059e04e37",
+      "resultSHA256": "15e02cbea23db594ad9edb442ea50c3db4f7a59eb90cbe9823187f007a622724",
+      "logSHA256": "a5c7102050561459d3966c142ae998deefe05cb481e752b89aff363d66391bfe"
+    }
+  },
+  "uniqueSuccess": {
+    "com.ironoath.web.BattlePassEndpointTest": 7,
+    "com.ironoath.web.BattlePassSweepTest": 3,
+    "com.ironoath.web.SeasonRulesAssemblerTest": 13,
+    "com.ironoath.web.SeasonSettlementTest": 26,
+    "com.ironoath.web.SeasonStatusTest": 12,
+    "com.ironoath.web.battlepass.BattlePassLegacyRecoveryTest": 22,
+    "com.ironoath.web.season.CapitalWarWindowTest": 2
+  },
+  "distinctPassed": 85,
+  "distinctRedThenGreen": 10,
+  "skipped": 0,
+  "notVerified": "No broad re-run, real process or device verification for integrated revision.",
+  "calendar": {
+    "exit": 0,
+    "script": "25aa9873b32b4bed786bae850941c01d6c344f7d3d197cd17ef04393f5583a3c",
+    "log": "fe739f7e5910e62bc1798d82199bdd55cdb847dc1eb29970147677e2c0165183",
+    "results": [
+      "QA configured days=225 timestamps=450 pvp=350 capital=140 final=1779379200000 post=REST",
+      "QA hotReloadSecondSeason47 days=227 timestamps=454 pvp=350 capital=140 final=1779552000000 post=REST",
+      "QA restored day91=season_03"
+    ]
+  },
+  "glory-base": {
+    "logSHA256": "4dbf88823e09b87ae1d5b951c0d005ff8a87434ab5bad9e4d942f293dbf0914e",
+    "observations": [
+      "QA isolated domain only Placement[tier=GOLD, progressInTier=4000, nextThreshold=36000] -> Placement[tier=SILVER, progressInTier=2000, nextThreshold=13000]",
+      "QA S1 retained=[season_01] A.beforeStatus=[1, GOLD] A.status=[1, GOLD, [season_01]] B.beforeStatus=[1, PLATINUM] B.status=[1, PLATINUM, [season_01]] D.late=[0, BRONZE, []] gold=[4950, 5000]",
+      "QA D46 keys=[seasonId, phase, phaseName, seasonStartAt, dayIndex, totalDays, phaseEndAt, allowsPvp, allowsCapitalWar, readOnly, glory, myRank, serverNow] gloryFields=[gloryLevel, highestTier, badges] highest=GOLD currentRank=0",
+      "QA S2 retained=[season_01, season_02] A.beforeStatus=[2, GOLD] A.status=[2, GOLD, [season_01, season_02]] B.beforeStatus=[1, PLATINUM] B.status=[1, PLATINUM, [season_01]] D.late=[0, BRONZE, []] gold=[9950, 5000]",
+      "QA S3 retained=[season_01, season_02, season_03] A.beforeStatus=[3, GOLD] A.status=[3, GOLD, [season_01, season_02, season_03]] B.beforeStatus=[1, PLATINUM] B.status=[1, PLATINUM, [season_01]] D.late=[0, BRONZE, []] gold=[14950, 5000]",
+      "QA S4 retained=[season_02, season_03, season_04] A.beforeStatus=[4, GOLD] A.status=[3, SILVER, [season_02, season_03, season_04]] B.beforeStatus=[1, PLATINUM] B.status=[0, BRONZE, []] D.late=[1, BRONZE, [season_04]] gold=[19950, 5000]",
+      "QA S5 retained=[season_03, season_04, season_05] A.beforeStatus=[4, SILVER] A.status=[3, SILVER, [season_03, season_04, season_05]] B.beforeStatus=[0, BRONZE] B.status=[0, BRONZE, []] D.late=[2, BRONZE, [season_04, season_05]] gold=[24950, 5000]",
+      "QA observed loss of historical display after fourth settlement. In-memory service, controller status and JSON, no HTTP, ledger/badge counts rendered by SeasonPanel."
+    ]
+  },
+  "glory-edgeFinal": {
+    "logSHA256": "10cae34f4c30abf4a9a529a1c5a880dac0b0250538887f73236833ff5b59e88a",
+    "observations": [
+      "QA isolated domain only Placement[tier=GOLD, progressInTier=4000, nextThreshold=36000] -> Placement[tier=SILVER, progressInTier=2000, nextThreshold=13000]",
+      "QA S1 retained=[season_01] A.beforeStatus=[1, GOLD] A.status=[1, GOLD, [season_01]] B.beforeStatus=[1, PLATINUM] B.status=[1, PLATINUM, [season_01]] D.late=[0, BRONZE, []] gold=[4950, 5000]",
+      "QA D46 keys=[seasonId, phase, phaseName, seasonStartAt, dayIndex, totalDays, phaseEndAt, allowsPvp, allowsCapitalWar, readOnly, glory, myRank, serverNow] gloryFields=[gloryLevel, highestTier, badges] highest=GOLD currentRank=0",
+      "QA S2 retained=[season_01, season_02] A.beforeStatus=[2, GOLD] A.status=[2, GOLD, [season_01, season_02]] B.beforeStatus=[1, PLATINUM] B.status=[1, PLATINUM, [season_01]] D.late=[0, BRONZE, []] gold=[9950, 5000]",
+      "QA S3 retained=[season_01, season_02, season_03] A.beforeStatus=[3, GOLD] A.status=[3, GOLD, [season_01, season_02, season_03]] B.beforeStatus=[1, PLATINUM] B.status=[1, PLATINUM, [season_01]] D.late=[0, BRONZE, []] gold=[14950, 5000]",
+      "QA S4 retained=[season_02, season_03, season_04] A.beforeStatus=[4, GOLD] A.status=[3, SILVER, [season_02, season_03, season_04]] B.beforeStatus=[1, PLATINUM] B.status=[0, BRONZE, []] D.late=[1, BRONZE, [season_04]] gold=[19950, 5000]",
+      "QA S5 retained=[season_03, season_04, season_05] A.beforeStatus=[4, SILVER] A.status=[3, SILVER, [season_03, season_04, season_05]] B.beforeStatus=[0, BRONZE] B.status=[0, BRONZE, []] D.late=[2, BRONZE, [season_04, season_05]] gold=[24950, 5000]",
+      "QA observed loss of historical display after fourth settlement. In-memory service, controller status and JSON, no HTTP, ledger/badge counts rendered by SeasonPanel."
+    ]
+  },
+  "reuse": "broad1 82 passed, only failed direct test rerun. direct2 rejected an incorrect extra expected code. direct3 verified TIER_LOCKED on raised threshold plus original stored receipt, reward and inventory. edgeFinal two new tests. Total 85 distinct cases aggregated across separate runs, no single 85-case run.",
+  "methodCheck": "javap -p -s -c compared both changed classes. Only SeasonRulesAssembler constant pool indices normalized. WarSeasonPoints raw methods equal, javap -l all 32 source line entries shifted by +5. currentPhaseName(long) covered by edgeFinal and calendar.",
+  "limits": "Season ledger retention, demotion rules and pre-start response contract pending review. Existing snapshots and prior claims not repaired.",
+  "integratedAgainst": "9bf72bc00321cf4b22c5cd2e04f78b14e8e9f707",
+  "verifiedLocalPaths": 10,
+  "verified": [
+    "original base blob, parent HEAD, file before apply and prepared final bytes",
+    "run logs and case identities, all failures matched to successful case IDs, zero skips",
+    "git apply --check --whitespace=error and reverse --check",
+    "git diff --check"
+  ]
+}

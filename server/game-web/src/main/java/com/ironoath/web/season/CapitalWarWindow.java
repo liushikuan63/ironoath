@@ -47,10 +47,11 @@ public final class CapitalWarWindow {
         if (now < seasonStart) {
             return -1L;
         }
-        SeasonTimeline timeline = new SeasonTimeline(assembler.timelineRules(now));
-        if (!timeline.allowsCapitalWar(now, seasonStart)) {
+        var period = assembler.periodAt(now, seasonStart);
+        SeasonTimeline timeline = period.timeline();
+        if (!timeline.allowsCapitalWar(now, period.startAt())) {
             return -1L;
         }
-        return timeline.phaseEndAt(now, seasonStart);
+        return timeline.phaseEndAt(now, period.startAt());
     }
 }

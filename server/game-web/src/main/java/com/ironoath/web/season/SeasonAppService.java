@@ -49,9 +49,10 @@ public class SeasonAppService {
      */
     public SeasonStatusResp status(String playerId) {
         long now = timeService.serverNow();
-        SeasonTimeline timeline = timeline();
-        long totalDays = timeline.rules().totalDays();
-        long start = ServerCalendar.seasonStartOrZero(configs);
+        var period = assembler.periodAt(now, ServerCalendar.seasonStartOrZero(configs));
+        SeasonTimeline timeline = period.timeline();
+        long totalDays = timeline.totalDays();
+        long start = period.startAt();
         if (start == 0L) {
             // 赛季没启用就没有荣耀可展示：glory 与 myRank 同一条口径，回 null 而不是回一个全零对象
             return new SeasonStatusResp("", null, null, null, null, totalDays, null,
@@ -63,13 +64,13 @@ public class SeasonAppService {
                 // 当前**目标阶段**的中文名：客户端没有配置表加载器 ⇒ 拿不到 season 表；
                 // 而规则阶段（EXPAND）对应**两个**目标阶段（立盟期 / 争锋期），
                 // 客户端自己翻只能翻错一个 ⇒ 这个名只能由服务端给。
-                assembler.currentPhaseName(now),
+                period.phaseName(),
                 start,
                 (int) SeasonTimeline.dayIndexOf(now, start), totalDays,
                 timeline.phaseEndAt(now, start),
                 phase.allowsPvp(), phase.allowsCapitalWar(), phase.readOnly(),
                 identified ? gloryView(playerId) : null,
-                identified ? settlements.liveRank(playerId) : null, now);
+                identified ? settlements.liveRank(playerId, timeline.rules()) : null, now);
     }
 
     /**
@@ -99,12 +100,13 @@ public class SeasonAppService {
         if (start == 0L) {
             return;
         }
-        SeasonTimeline timeline = timeline();
-        SeasonTimeline.Phase phase = timeline.phaseAtTime(now, start);
+        var period = assembler.periodAt(now, start);
+        SeasonTimeline timeline = period.timeline();
+        SeasonTimeline.Phase phase = timeline.phaseAtTime(now, period.startAt());
         if (phase.allowsPvp()) {
             return;
         }
-        throw new BizException(ErrorCode.SEASON_PVP_LOCKED, message(timeline, phase, start, now));
+        throw new BizException(ErrorCode.SEASON_PVP_LOCKED, message(timeline, phase, period.startAt(), now));
     }
 
     /**
@@ -130,15 +132,5 @@ public class SeasonAppService {
         long day = SeasonTimeline.dayIndexOf(now, seasonStart) + 1;
         return "当前处于赛季备战期，禁止玩家间攻击（现在是赛季第 " + day + " 天，" + when
                 + "）。打野不受限制";
-    }
-
-    /**
-     * 每次都重新装配，不缓存。
-     *
-     * <p>与其余装配器同一条理由：配置支持热更，而时间轴恰恰是「赛季中途发现禁战期太长要缩短」
-     * 那一类会被改的东西。缓存的表现是改了表却没生效，而这件事没有任何报错。
-     */
-    private SeasonTimeline timeline() {
-        return new SeasonTimeline(assembler.timelineRules());
     }
 }
