@@ -145,16 +145,17 @@ public final class MongoMailStore implements MailStore {
         }
         long modified = mongo.updateFirst(Query.query(Criteria.where("_id").is(mailId)
                         .and(MailDocument.FIELD_PLAYER_ID).is(playerId)
+                        .and(MailDocument.FIELD_MAIL_EXPIRE_AT).gt(nowMillis)
                         .and(MailDocument.FIELD_READ_AT).is(null)),
                 new Update().set(MailDocument.FIELD_READ_AT, nowMillis),
                 MailDocument.COLLECTION).getModifiedCount();
         if (modified == 1L) {
             return true;
         }
-        // 没改动 ≠ 没命中：已读过的那一封再标一次端口承诺返回 true。
-        // 过期判据在这里刻意不查 —— 过期的一封会在下一次读取/清理时消失，
-        // 而"给一封已经不在列表里的邮件标了已读"没有任何下游后果
-        return findById(playerId, mailId).isPresent();
+        // 仅未过期的已读邮件允许幂等重试，原季送达回执在到期清理后仍可能留存。
+        return findById(playerId, mailId)
+                .filter(mail -> mail.readAt() != null && mail.expireAt() > nowMillis)
+                .isPresent();
     }
 
     @Override

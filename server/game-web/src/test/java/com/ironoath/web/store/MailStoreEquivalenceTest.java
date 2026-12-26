@@ -114,6 +114,30 @@ class MailStoreEquivalenceTest {
     }
 
     @Test
+    @DisplayName("到期未清理的邮件拒绝首次标读，保留未读时间为空")
+    void expiredUnreadMailRejectsFirstReadBeforePurge() {
+        for (MailStore store : bothStores()) {
+            store.save(mailAt("unread", "P-1", T0 - DAY, T0));
+            assertThat(store.markRead("P-1", "unread", T0)).as(label(store)).isFalse();
+            assertThat(store.findById("P-1", "unread").orElseThrow().readAt()).isNull();
+        }
+    }
+
+    @Test
+    @DisplayName("已读的原季补发回执到期保留，重复标读仍按到期拒绝")
+    void expiredRecoveryReceiptRejectsRepeatedReadAfterPurge() {
+        for (MailStore store : bothStores()) {
+            store.save(new MailRecord("receipt", "P-1", "BATTLE_PASS", "原季补发", "正文",
+                    List.of(gold(1L)), "battlePassRecovery:season-a", T0 - DAY, T0, null, null));
+            assertThat(store.markRead("P-1", "receipt", T0 - 1L)).as(label(store)).isTrue();
+            assertThat(store.purgeExpired(T0)).isZero();
+            assertThat(store.listOf("P-1", T0)).isEmpty();
+            assertThat(store.markRead("P-1", "receipt", T0 + 1L)).as(label(store)).isFalse();
+            assertThat(store.findById("P-1", "receipt").orElseThrow().readAt()).isEqualTo(T0 - 1L);
+        }
+    }
+
+    @Test
     @DisplayName("排序与清理两侧逐键一致：createdAt 倒序、同刻按 mailId、边界含整点")
     void orderingAndPurgeMatchOnBothStores() {
         for (MailStore store : bothStores()) {
