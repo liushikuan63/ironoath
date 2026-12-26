@@ -1,13 +1,13 @@
-[CURRENT] 铁誓全项目 #2857 B09 CLI 已验，接 B16 埋点门
-唯一 writer 01a2b072-2e8e-7063-b9e8-0f6f456adf6b，本轮 01a2b072-2f31-73a0-b54b-d09baed3d633，auto/gpt-6.3-astra / ultra。2026-12-26T12:01:19+08:00 原生压缩 0、连续失败 0，主 26、主子合计 32。本地第 1 批未推，HEAD 115af5c3bd0e7b00cff0d7ad5f713469b62a04d8。
+[CURRENT] 铁誓全项目 #2858 B16 埋点门已验，接 B20 早抽锁定
+唯一 writer 01a2b072-2e8e-7063-b9e8-0f6f456adf6b，本轮 01a2b072-2f31-73a0-b54b-d09baed3d633，auto/gpt-6.3-astra / ultra。2026-12-26T12:13:21+08:00 原生压缩 0、连续失败 0，主 37、主子合计 43。本地第 1 批未推，HEAD 3f9cc18b326b26f7be180657feccf4830b442bbc。
 ## 目标与验收
 持续推进 Iron Oath 整个项目所有当前可继续推进的部分。以 D:/tmp/ironoath-release-20261205 的 codex/actionable-main-20261205（起点 29755a73fa45dd973808d26c80317ef457dce8a6）为唯一可写树，核实唯一 writer 和原生接续，沿用 auto/gpt-6.3-astra / ultra。以现有队列、收口清单、VibeCoding 开发包、验收矩阵、上线检查清单、代码及真实回执交叉核对全项目尚可做的开发、修复、集成和本机 QA，按依赖持续实做，补齐可验证缺口、回归和分格本地提交与台账；跟踪每项终态、精确证据和阻塞，直至全部可执行工作完成，不将一个子项视为整个目标。复用已有证据，不重跑已通过或已启动批次，聚焦失败与缺项，不降低判据。限本地开发/QA，禁生产、外发、推送、真实玩家数据及越权外部操作；待裁决不代定，保留未验、跳过、必要授权及环境依赖，不虚报全绿。
 ## 已完成改动
-#2857 B09 CLI 见 tmp/b09-cli-2857-20261226/acceptance.json，#2856 Web 见 tmp/social-2856-20261226/acceptance.json，#2854 七日两组 13/30 仍红。无在途 QA。
+#2858 B16 见 tmp/track-2858-20261226/acceptance.json。#2857 B09 CLI 3f9cc18b 见 tmp/b09-cli-2857-20261226/acceptance.json。#2856 Web 见 tmp/social-2856-20261226/acceptance.json。#2854 七日两组最高 13/30，仍红。无在途 QA。
 ## 验证结果
-B09 CLI 9 跑 4 败转 53 过，三组真实进程各 28 模拟 2 拒绝。帮助 43/43，补测 1 过。#2856 本机双浏览器夹具 5 战 10 帧 19–68ms，未验微信真机，支援时长待裁决。
+B16 94 动作过，删 drawGacha 单红。AppRoot 373 过，5 项 ENOENT 同源补场景后仅补 5 项，均过。字典 building_upgrade_finish、pay_success、battle_lost 另核。B09 CLI 9 跑 4 败转 53 过，帮助 43/43，补测 1 过。#2856 本机双浏览器夹具 10 帧 19–68ms。
 ## 下一步
-1. 接 B16 埋点门。#2855 回执已留基线与候选同一首红。closeGachaHistory 仅清理，和 closeTech 同口径。按数据看板需求:214 保留 drawGacha 唯一上报。补 AppRoot.test.ts:4494 迟到成功失败时关闭零增量，实跑门和去掉 drawGacha 埋点负控，核验收矩阵:315。再核 B20 首抽锁和 B16 端点覆盖，见交接。
+1. B20 主线优先验证新手早抽硬卡。读 server/game-web 的 QuestEndpointTest、QuestAppService、GachaAppService 及 game-core 的 QuestProgress:196、QuestSystemTest:153，先比对下述原始线索与现有证据。复制 client/temp/qa-01a2b072/make.py 到自有 QA 并改 writer、-pl game-web 和 XML 目录，隔离跑真实早抽/正常晚抽、重登、重复领取，保留锁定不累计。随后 B16 端点和 B09 合法减损。
 2. B10 服务端把 ATTACK_PUSH_DEADLINE_MS 时延预算兼作截止，支援时长待裁决。多端 3 秒、探针批次未验。B08 目标搜索全图和同盟过滤核 #442。B09 开放合法减损调度。 其余缺相 nation-live UI、nation-policy-ui 提速投票、equip 实装 4 处、city-zoom 双塔和遮挡负控、mail-read 30 日到期；分母外 REPEAT 5 份先交叉查旧证据与输入，缺失才用 scripts/tools/run-{loss-refill,autotrain-batches,repeat-march}.py 独占目录补，devtools-runtime 须 native boot_check。核查 TargetSearchService 全量读取。以上为线索，各自验明再改。
 3. 全量对照现行任务卡、代码与提交，追完可执行项，延续总目标并核对其他未处理领域。每格记录退码、计数、首红、跳过、运行归属和未验，不重放已通过或在途批次，未确认证据不勾完成。当前目录 D:/Java/GitHub/ironoath 仅只读，显式 workdir 指向 release。 补查 B10 受击推送 3 秒、B16 响应覆盖差集。仅为核查线索。 其余待核包括 B20 主线领取 08 的普通新号完整链、B13 集结满员与战事终局、B14 非最低段跨季读回、B23 捐献不增榜与三榜非空、B25 离线事件对账。先查后续证据。B16 旧资料 140/148 跨批次，d2 为 32/148，留意国家投票等八个缺项。
 后续补证按现有顺序逐项实核，勿重放 #2854 或其它已跑/在途批次。原 01a2af35 只读线索待核。B20 疑似新手池上限 1 硬卡。两组各 6/6 活跃档领 03 前已抽，标准 casual-pve 事件 166 抽、1344 领 03，末次 04 未领、05 锁 0。查 QuestProgress:196 和 GachaAppService:132,250,332 lifetimeDraws。先测早抽再领 04 时 05 的进度、重登与重复领，对照晚抽，保留 QuestSystemTest:153 普通锁定不累计。#1166/1177/1179 普通 1× 07→08 对照验收矩阵:432 和 B20:169，补普通链 JUnit。B16 核 scripts/lib/endpoint-paths.js:57 与 tools/report-endpoint-probe-coverage.mjs:42 的单引号假设，GameApi:872 双引号 /pay/order、:1405 模板 /quest/list，d2 06-perf-runtime payloadByPath 离线复核 32/148→33/150，/quest/list 18 次最大 6217B，保留旧回执与门禁夹具。B09 按档同关核已通重打 339/318 次、加星 13/9、无增星阵亡 922/906，第三章 21+29 胜无无损，跨会话兵数不增 91+115 场加星 0 阵亡 230+338，同会话少兵仍 4+3 次加星，独立策略留证。

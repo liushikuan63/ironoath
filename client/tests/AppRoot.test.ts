@@ -4491,11 +4491,15 @@ for (const failed of [false, true]) {
     await h.root.openGachaHistory()
     const release = h.http.hold(historyPath)
     const pending = h.root.openGachaHistory()
+    const eventsBeforeClose = h.events.length
+    const drawsBeforeClose = h.http.countOf('/gacha/draw')
     h.root.closeGachaHistory()
     h.root.turnGachaHistoryPage(1)
     if (failed) h.http.failPaths.add(historyPath)
     release()
     await pending
+    assert.equal(h.events.length, eventsBeforeClose, '关闭记录与迟到响应都不产生埋点')
+    assert.equal(h.http.countOf('/gacha/draw'), drawsBeforeClose, '关闭记录不能触发抽卡')
     assert.deepEqual(h.historyViews.map(v => v.page), [0])
     assert.deepEqual(h.errors.filter(([key]) => key === 'gacha'), [])
     h.http.failPaths.delete(historyPath)
