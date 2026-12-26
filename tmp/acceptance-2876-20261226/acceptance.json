@@ -1,0 +1,136 @@
+{
+  "parent": "cf37871ca26df5a2ebe4db1b66b131b8aa1b904b",
+  "writer": "01a2b276-2cd3-7262-af70-90cafaa617aa",
+  "firstRed": {
+    "parent": "cf37871ca26df5a2ebe4db1b66b131b8aa1b904b",
+    "cmd": [
+      "mvn.cmd",
+      "-o",
+      "-B",
+      "-ntp",
+      "-f",
+      "server/pom.xml",
+      "-pl",
+      "game-web",
+      "-am",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dtest=HeroBattleMapperTest#attributesMapToTheRightMultiplierZones+deputyUsesOnlyOwnSkillAndLevelAfterEmptySlots,RallyDepartureTest#rallyHeroSnapshotUsesMemberGrowthAndKeepsGlobalSlots",
+      "test"
+    ],
+    "inputs": "832875f95c0d2828fa0f944345374cdd98ffe0fefb7a3dd091d4be279be38f7c",
+    "files": 1578,
+    "exit": 1,
+    "logSha": "4ea1c999f66d9bb2075fc01c579e55a89313bafda651381b958b040e0cc0faa6",
+    "sweeperPid": 64868,
+    "tests": {
+      "HeroBattleMapperTest": {
+        "tests": 2,
+        "errors": 0,
+        "failures": 2,
+        "skipped": 0
+      },
+      "RallyDepartureTest": {
+        "tests": 1,
+        "errors": 0,
+        "failures": 1,
+        "skipped": 0
+      }
+    },
+    "drift": [],
+    "path": "client/temp/qa-01a2b276/skill-red/build.json",
+    "xml": {
+      "TEST-com.ironoath.web.HeroBattleMapperTest.xml": "a983e9e45c5a709da868fa5396d00dad1859418bb36fa29089c1744bf0165267",
+      "TEST-com.ironoath.web.RallyDepartureTest.xml": "f13c23d4bdf690784813e9ec895cc7d8b8e95f4a93c29b19904161b51cb77378"
+    },
+    "summary": {
+      "tests": 3,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "green": {
+    "parent": "cf37871ca26df5a2ebe4db1b66b131b8aa1b904b",
+    "cmd": [
+      "mvn.cmd",
+      "-o",
+      "-B",
+      "-ntp",
+      "-f",
+      "server/pom.xml",
+      "-pl",
+      "game-web",
+      "-am",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dtest=HeroBattleMapperTest,RallyDepartureTest,CapturedBattlePreparationTest,StageEquipSetProductionTest,MonsterEquipSetAttackReachabilityTest,StageEndpointTest",
+      "test"
+    ],
+    "inputs": "dbbf08b8e6ea8c1c2f08c16637a56f0aba4f0b5b0dfa99ab9dca6ec49b2c2ad9",
+    "files": 1578,
+    "exit": 0,
+    "logSha": "5008ba69d44739e22fb500a6d03fe87a75200cfe41b855151eba8e0f2854a424",
+    "sweeperPid": 57936,
+    "tests": {
+      "CapturedBattlePreparationTest": {
+        "tests": 26,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "MonsterEquipSetAttackReachabilityTest": {
+        "tests": 2,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "StageEquipSetProductionTest": {
+        "tests": 11,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "HeroBattleMapperTest": {
+        "tests": 6,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "RallyDepartureTest": {
+        "tests": 25,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "StageEndpointTest": {
+        "tests": 34,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "drift": [],
+    "path": "client/temp/qa-01a2b276/skill-green/build.json",
+    "xml": {
+      "TEST-com.ironoath.web.battle.CapturedBattlePreparationTest.xml": "77d56ec056e953c1bc245ca333ab46c60ded14517ee5e8f42a6308c2cb41eb8a",
+      "TEST-com.ironoath.web.battle.MonsterEquipSetAttackReachabilityTest.xml": "bb8fcd9d07e9c25c9ac144029c9eeb18dbbc1a8662a077fdd4d88c64bc0bdecc",
+      "TEST-com.ironoath.web.battle.StageEquipSetProductionTest.xml": "aebd4d8a8221eabef6709495d8ed7f29b1839d507ba2bc7dee06d2c3083d293f",
+      "TEST-com.ironoath.web.HeroBattleMapperTest.xml": "ecfb593ef7358c9d47bdfaa245c70801eddff7e1ad88ea0ff6b2008c01c0685c",
+      "TEST-com.ironoath.web.RallyDepartureTest.xml": "73950be79f03bcd077b35cb148c39c4ebc7b47a42f74bbbe76222aa9f08572c9",
+      "TEST-com.ironoath.web.StageEndpointTest.xml": "a387b2698d56ccb88efcb12b17d91b5e71529f95f7951b761b832d869762e129"
+    },
+    "summary": {
+      "tests": 104,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "java": "Microsoft JDK17",
+  "runner": "e6d5bc895a424a37eecff8b71d3ec04b3126efdfe0aaa22a8c6f5234533a4445",
+  "scope": "Maven offline isolated JUnit, test profile. No seven-day run.",
+  "sources": {
+    "server/game-web/src/main/java/com/ironoath/web/battle/HeroBattleMapper.java": "fb4fc62ec39aadea96a6f1a0945cb76288195eff1872101f3d32c8008b74f288",
+    "server/game-web/src/test/java/com/ironoath/web/HeroBattleMapperTest.java": "bfe355f878749e986c7600a7474f17b1c847747f89afb447c6b719509f967d95",
+    "server/game-web/src/test/java/com/ironoath/web/RallyDepartureTest.java": "d4f574b5263bf278d6abc6e5191be1cf930c7f3787c6f919fbb1b663ffeb60b1"
+  }
+}

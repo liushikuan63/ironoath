@@ -77,7 +77,8 @@ class HeroBattleMapperTest {
         assertThat(snapshot.defBonusFixed())
                 .as("统率进防御乘区")
                 .isEqualTo(HeroCalculator.attrToBonus(attrs.command(), heroStats.rules()));
-        assertThat(snapshot.skills()).as("主将两个技能都要进战斗").hasSize(2);
+        assertThat(snapshot.skills()).extracting(SkillSnapshot::skillId)
+                .containsExactly(heroStats.heroCfg(HERO).mainSkill());
     }
 
     @Test
@@ -138,6 +139,23 @@ class HeroBattleMapperTest {
 
         assertThat(mapper.snapshots(PLAYER, List.of(), roster)).isEmpty();
         assertThat(mapper.snapshots(PLAYER, null, roster)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("主将空缺不提升后排站位，副技按自身等级缩放")
+    void deputyUsesOnlyOwnSkillAndLevelAfterEmptySlots() {
+        HeroRoster roster = rosterWith(HERO, 1, 1, 0, 1, 2);
+        var snapshots = mapper.teamSnapshot(PLAYER, Arrays.asList(null, "", HERO), roster).heroes();
+        var sub = configs.get(SkillCfg.class, heroStats.heroCfg(HERO).subSkill());
+        assertThat(snapshots).hasSize(1);
+        assertThat(snapshots.get(0).slot()).isEqualTo(2);
+        assertThat(snapshots.get(0).skills()).singleElement().satisfies(skill -> {
+            assertThat(skill.skillId()).isEqualTo(sub.id());
+            long factor = FixedPoint.add(FixedPoint.ONE, configs.fixedParam("SKILL_LEVEL_VALUE_STEP"));
+            assertThat(skill.valueFixed()).isEqualTo(FixedPoint.mul(sub.value(), factor));
+            assertThat(skill.chanceFixed()).isEqualTo(sub.chance());
+            assertThat(skill.durationRounds()).isEqualTo((int) sub.durationRounds());
+        });
     }
 
     @Test

@@ -104,9 +104,8 @@ public class HeroBattleMapper {
         List<HeroSnapshot> out = new ArrayList<>();
         for (var slot : selected) {
             var roster = heroes.findByPlayerId(slot.playerId()).orElseGet(HeroRoster::new);
-            var own = snapshots(slot.playerId(), List.of(slot.heroId()), roster).get(0);
-            out.add(new HeroSnapshot(own.heroId(), slot.playerId(), out.size(), own.heroBonusFixed(),
-                    own.defBonusFixed(), own.skills()));
+            // 站位由出发时选中的整个队列决定，养成和装备仍取自报名成员。
+            out.add(snapshot(slot.playerId(), out.size(), roster.hero(slot.heroId()), equipLedgers.of(slot.playerId())));
         }
         return List.copyOf(out);
     }
@@ -165,18 +164,24 @@ public class HeroBattleMapper {
             if (heroId == null || heroId.isBlank()) {
                 continue;   // 副将位可以为空（B06 的 Lineup 允许 null 占位）
             }
-            HeroInstance instance = roster.hero(heroId);
-            HeroAttrs attrs = heroStats.finalAttrs(equips, instance);
-            HeroCfg cfg = heroStats.heroCfg(heroId);
-            List<SkillSnapshot> skills = new ArrayList<>(2);
-            addSkill(skills, cfg.mainSkill(), instance.mainSkillLevel(), heroId);
-            addSkill(skills, cfg.subSkill(), instance.subSkillLevel(), heroId);
-            out.add(new HeroSnapshot(heroId, playerId, slot,
-                    HeroCalculator.attrToBonus(attrs.might(), heroStats.rules()),
-                    HeroCalculator.attrToBonus(attrs.command(), heroStats.rules()),
-                    skills));
+            out.add(snapshot(playerId, slot, roster.hero(heroId), equips));
         }
         return out;
+    }
+
+    private HeroSnapshot snapshot(String playerId, int slot, HeroInstance instance, EquipLedger equips) {
+        String heroId = instance.heroId();
+        HeroAttrs attrs = heroStats.finalAttrs(equips, instance);
+        HeroCfg cfg = heroStats.heroCfg(heroId);
+        List<SkillSnapshot> skills = new ArrayList<>(1);
+        if (slot == 0) {
+            addSkill(skills, cfg.mainSkill(), instance.mainSkillLevel(), heroId);
+        } else {
+            addSkill(skills, cfg.subSkill(), instance.subSkillLevel(), heroId);
+        }
+        return new HeroSnapshot(heroId, playerId, slot,
+                HeroCalculator.attrToBonus(attrs.might(), heroStats.rules()),
+                HeroCalculator.attrToBonus(attrs.command(), heroStats.rules()), skills);
     }
 
     /**
