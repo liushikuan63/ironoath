@@ -185,3 +185,7 @@ public record StaminaResp(long current, long cap, long recoverPerMin, long nextP
 StageAppService.execute 传给战斗内核的攻方医院空间使用总床位扣除现有伤兵后的非负值，与ArmyState.admitWounded的实际入院条件一致。满院与容量降至零时的新伤兵溢出计入永久阵亡及战报死亡，不能获得本次无损星。已有累计星级继续按历史条件OR保留，每次连续扫荡重新读取当前剩余床位。
 
 四条关联回归覆盖满院真实challenge、最后空床与历史累计、连续sweep及容量为零但已有伤兵。修复前StageEndpointTest 30条3失败、0错误跳过，修复后30全过。证据在 D:/tmp/ironoath-noloss-evidence-20261206/red-01 与 green-01。RED实际Maven进程exit1，因env.sh启用errexit使包装脚本未继续收集，随后已保留exit和JUnit原报告。B09七日真实账号前三章30关累计三星仍另行验收。
+
+### #2867 B09 关卡历史新纪录
+
+胜利后只在累计星级增加或最少回合刷新时标记 newBest，本场 starsEarned 独立。#2862 原 477 场中平纪录 72、慢 103 误报，补星漏报 2。原 3 红转端点 34 过，零跳过。核对补丁、两份源码和日志 SHA 及正反向应用。 复用同源隔离 JUnit。七日最高 17/30 仍未达标，未重放 477 场或验证真机动效。 [本地回执](tmp/acceptance-2867-20261226/acceptance.json)

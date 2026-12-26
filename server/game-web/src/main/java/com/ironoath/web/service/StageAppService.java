@@ -233,13 +233,16 @@ public class StageAppService {
                 : 0L;
         applyLosses(playerId, attempt, now);
 
-        boolean clearedBefore = progress.cleared(stage.id());
+        StageProgress.Record previous = progress.of(stage.id());
         int earned = progress.recordResult(stage.id(), attempt.won(), attempt.noLoss(),
                 attempt.withinRounds(), attempt.result().totalRounds(), now);
         StageProgress.Record record = progress.of(stage.id());
         // 章节宝箱只在「本关首次通关」时可能触发，扫荡永远不触发（见 grantStageRewards）
-        boolean firstClear = attempt.won() && !clearedBefore;
-        boolean newBest = attempt.won() && record.stars() == earned && earned > 0;
+        boolean firstClear = attempt.won() && !previous.cleared();
+        // 星级按条件跨次累计，最少回合独立更新。比较前后存档，避免平纪录误报和分次补星漏报。
+        boolean faster = record.bestRounds() > 0
+                && (previous.bestRounds() == 0 || record.bestRounds() < previous.bestRounds());
+        boolean newBest = attempt.won() && (record.stars() > previous.stars() || faster);
         saveProgress(playerId, progress);
         if (!attempt.won()) {
             // 卡关=关卡挑战失败（gift.json 口径；打野失败不在三类里）。这条路径手里没有 PlayerSave

@@ -400,6 +400,7 @@ class StageEndpointTest {
                         List.of(new StageUnit(UNIT, 1L)), List.of()));
         assertThat(lost.stars().cleared()).as("重试必须真的输，不能再跑一场胜利").isFalse();
         assertThat(lost.starsEarned()).isZero();
+        assertThat(lost.newBest()).isFalse();
         assertThat(lost.stars().noLoss()).isFalse();
         assertThat(lost.stars().withinRounds()).isFalse();
         assertHistoryConditions(lost.progress(), true, true, true);
@@ -453,6 +454,67 @@ class StageEndpointTest {
         assertHistoryConditions(accumulated.progress(), true, true, true);
         assertThat(accumulated.progress().bestRounds()).isEqualTo(limit);
         assertThat(accumulated.progress().clearedAt()).isEqualTo(firstClear);
+    }
+
+    @Test
+    void newBestRequiresImprovementOverThePreviousRecord() {
+        String playerId = newPlayer();
+        giveTroops(playerId, Map.of(UNIT, 2 * SENT));
+        giveHospital(playerId, 5);
+        JsonNode first = postData("/stage/challenge", playerId,
+                new ChallengeStageReq(newRequestId(), STAGE_1, List.of(new StageUnit(UNIT, SENT)), List.of()));
+        assertThat(first.path("starsEarned").asInt()).isEqualTo(3);
+        assertThat(first.path("newBest").asBoolean()).isTrue();
+        JsonNode repeat = postData("/stage/challenge", playerId,
+                new ChallengeStageReq(newRequestId(), STAGE_1, List.of(new StageUnit(UNIT, SENT)), List.of()));
+        assertThat(repeat.path("starsEarned").asInt()).isEqualTo(3);
+        assertThat(repeat.path("progress")).isEqualTo(first.path("progress"));
+        assertThat(repeat.path("newBest").asBoolean(true)).isFalse();
+    }
+
+    @Test
+    void newBestCountsComplementaryStarsAcrossVictories() {
+        String playerId = newPlayer();
+        giveTroops(playerId, Map.of(UNIT, SENT));
+        giveHospital(playerId, 5);
+        long capacity = armyAppService.hospitalCapacity(playerId, cities.findByPlayerId(playerId).orElseThrow());
+        occupyHospitalBeds(playerId, capacity, capacity);
+        stageAppService.list(playerId);
+        var history = progressRepo.findByPlayerId(playerId).orElseThrow();
+        long firstClear = 1_700_000_000_000L;
+        int slow = (int) stageOf(STAGE_1).roundLimit() + 1;
+        assertThat(history.recordResult(STAGE_1, true, true, false, slow, firstClear)).isEqualTo(2);
+        progressRepo.save(playerId, history, history.version());
+
+        var result = stageAppService.challenge(playerId,
+                new ChallengeStageReq(newRequestId(), STAGE_1, List.of(new StageUnit(UNIT, SENT)), List.of()));
+        assertThat(result.starsEarned()).isEqualTo(2);
+        assertThat(result.stars().noLoss()).isFalse();
+        assertThat(result.stars().withinRounds()).isTrue();
+        assertThat(result.progress().stars()).isEqualTo(3);
+        assertThat(result.progress().clearedAt()).isEqualTo(firstClear);
+        assertThat(result.newBest()).isTrue();
+    }
+
+    @Test
+    void newBestCountsFasterWinEvenWhenThisAttemptEarnsFewerStars() {
+        String playerId = newPlayer();
+        giveTroops(playerId, Map.of(UNIT, SENT));
+        giveHospital(playerId, 5);
+        long capacity = armyAppService.hospitalCapacity(playerId, cities.findByPlayerId(playerId).orElseThrow());
+        occupyHospitalBeds(playerId, capacity, capacity);
+        stageAppService.list(playerId);
+        var history = progressRepo.findByPlayerId(playerId).orElseThrow();
+        int limit = (int) stageOf(STAGE_1).roundLimit();
+        assertThat(history.recordResult(STAGE_1, true, true, true, limit, 1_700_000_000_000L)).isEqualTo(3);
+        progressRepo.save(playerId, history, history.version());
+
+        var result = stageAppService.challenge(playerId,
+                new ChallengeStageReq(newRequestId(), STAGE_1, List.of(new StageUnit(UNIT, SENT)), List.of()));
+        assertThat(result.starsEarned()).isEqualTo(2);
+        assertThat(result.progress().stars()).isEqualTo(3);
+        assertThat(result.progress().bestRounds()).isPositive().isLessThan(limit);
+        assertThat(result.newBest()).isTrue();
     }
 
     @Test
