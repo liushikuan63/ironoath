@@ -319,10 +319,12 @@ public class MonsterBattleService {
         }
         CityState city = cities.findByPlayerId(playerId).orElse(null);
         long hospitalCapacity = city == null ? 0L : armyAppService.hospitalCapacity(playerId, city);
+        var storedArmy = armies.findByPlayerId(playerId);
+        ArmyState army = storedArmy.orElseGet(ArmyState::new);
         BattleArmyFactory.Folded attackerFold = armyFactory.fold(march.units());
         ArmySide attacker = armyFactory.toSide(playerId, attackerFold, heroTeam.heroes(),
                 0L, heroTeam.equipSetAtkBonusFixed(),
-                techBonuses.forPlayer(playerId), hospitalCapacity);
+                techBonuses.forPlayer(playerId), army.availableHospitalBeds(hospitalCapacity));
         ArmySide defender = armyFactory.toSide(monster.id(),
                 armyFactory.fold(monsterArmy(monster)), List.of(), 0L,
                 // 野怪没有联盟，也就没有科技：显式传 none 而不是留空，
@@ -354,17 +356,14 @@ public class MonsterBattleService {
             }
         });
 
-        // 六、伤兵当场进医院，超容量的部分死亡
-        long overflowDead = 0L;
+        // 六、内核已把超出空床的伤兵计入死亡。按同一份军队档收治，回执沿用内核溢出数。
+        long overflowDead = result.atkOverflowDead();
         if (!woundedByUnitId.isEmpty()) {
-            ArmyState army = armies.findByPlayerId(playerId).orElseGet(ArmyState::new);
-            long armyVersion = armies.versionOf(playerId);
-            boolean created = armies.findByPlayerId(playerId).isEmpty();
-            if (created) {
+            if (storedArmy.isEmpty()) {
                 armies.insertIfAbsent(playerId, army);
-                armyVersion = armies.versionOf(playerId);
             }
-            overflowDead = army.admitWounded(woundedByUnitId, hospitalCapacity);
+            long armyVersion = armies.versionOf(playerId);
+            army.admitWounded(woundedByUnitId, hospitalCapacity);
             armies.save(playerId, army, armyVersion);
         }
 

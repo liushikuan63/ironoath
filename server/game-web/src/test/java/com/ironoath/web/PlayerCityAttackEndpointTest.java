@@ -85,6 +85,8 @@ class PlayerCityAttackEndpointTest {
     @Autowired private CityRepository cities;
     @Autowired private com.ironoath.core.bag.InventoryRepository inventories;
     @Autowired private ArmyRepository armies;
+    @Autowired private com.ironoath.web.service.ArmyAppService armyAppService;
+    @Autowired private com.ironoath.web.battle.BattleRulesAssembler battleRules;
     @Autowired private com.ironoath.core.hero.HeroRepository heroes;
     @Autowired private WorldRepository world;
     @Autowired private MarchRepository marches;
@@ -121,6 +123,8 @@ class PlayerCityAttackEndpointTest {
         ((com.ironoath.web.limit.InMemoryDailyCounter) dailyCounter).clear();
         battleReports.clear();
         wars.clear();
+        social.clear();
+        nations.clear();
     }
 
     // ---------- 完整结算 ----------
@@ -286,6 +290,36 @@ class PlayerCityAttackEndpointTest {
         assertThat(march.totalUnits()).as("攻方也必须有战损，且不是全灭").isPositive();
         assertThat(totalTroops(f.attacker)).as("攻方在外的兵还没归队，所以城内兵力此时为 0")
                 .isZero();
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(longs = {0, 1})
+    @DisplayName("满院与余一床攻城：双方战报、国战击杀和参战疲劳按实收结算")
+    void occupiedHospitalCity(long vacant) {
+        Fixture f = readyPair(1_800L, 1_000L);
+        enrollAttackerIntoWar(f.attacker, timeService.serverNow());
+        String id = sendAttack(f.attacker, f.defenderCoord, Map.of("unit_infantry_t1", 1_700L));
+        var attack = BattleHospitalFixture.prepare(f.attacker, vacant, cities, armies, armyAppService);
+        var defense = BattleHospitalFixture.prepare(f.defender, 1 - vacant, cities, armies, armyAppService);
+        arriveAndProcess(id);
+
+        long attackLoss = 1_700L - marches.findById(id).orElseThrow().totalUnits();
+        long defenseLoss = 1_000L - totalTroops(f.defender);
+        assertThat(totalTroops(f.attacker)).isEqualTo(100L);
+        attack.checkAdmission(armies);
+        defense.checkAdmission(armies);
+        for (String owner : List.of(f.attacker, f.defender)) {
+            var type = com.ironoath.battle.BattleType.PVP_SOLO;
+            attack.checkReport(battleReportService, owner, true, attackLoss, type, battleRules);
+            defense.checkReport(battleReportService, owner, false, defenseLoss, type, battleRules);
+        }
+        var war = wars.findLatest().orElseThrow();
+        assertThat(war.killsBy(f.attacker)).isEqualTo(defenseLoss - defense.vacant());
+        assertThat(war.killsBy(f.defender)).isEqualTo(attackLoss - attack.vacant());
+        assertThat(war.totalKills()).isEqualTo(attackLoss + defenseLoss - 1L);
+        assertThat(war.fatigueOf(f.attacker)).isEqualTo(warRules.rules().fatiguePerMarch()
+                + attack.vacant() * warRules.rules().fatiguePerWounded());
+        assertThat(war.fatigueOf(f.defender)).isZero();
     }
 
     @org.junit.jupiter.params.ParameterizedTest

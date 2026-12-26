@@ -275,10 +275,11 @@ public class PlayerCityBattleService {
         var attackerTeam = heroMapper.teamSnapshotForMarch(march);
         CityState attackerCity = cities.findByPlayerId(attackerId).orElse(null);
         long attackerHospital = attackerCity == null ? 0L : armyAppService.hospitalCapacity(attackerId, attackerCity);
+        ArmyState attackerArmy = armies.findByPlayerId(attackerId).orElseGet(ArmyState::new);
         BattleArmyFactory.Folded attackerFold = armyFactory.fold(march.units());
         ArmySide attacker = armyFactory.toSide(attackerId, attackerFold, attackerTeam.heroes(), 0L,
                 attackerTeam.equipSetAtkBonusFixed(),
-                techBonuses.forPlayer(attackerId), attackerHospital,
+                techBonuses.forPlayer(attackerId), attackerArmy.availableHospitalBeds(attackerHospital),
                 // **两份组织加成相加，不是二选一**（国策 + 集结，见 OrgBonus.plus 的注释）：
                 // 只装一份的话，「既当国策又集结」的进攻方会安静地丢掉其中一样 ——
                 // 那是一条两条单测各自都过的缺陷。
@@ -294,7 +295,7 @@ public class PlayerCityBattleService {
         BattleArmyFactory.Folded defenderFold = armyFactory.fold(defenderTroops);
         ArmySide defender = armyFactory.toSide(defenderId, defenderFold, defenderTeam.heroes(), 0L,
                 defenderTeam.equipSetAtkBonusFixed(),
-                techBonuses.forPlayer(defenderId), defenderHospital,
+                techBonuses.forPlayer(defenderId), defenderArmy.availableHospitalBeds(defenderHospital),
                 // **两份组织加成相加**（国策 + 城墙，见 wallBonus 的注释）：两个机制落在
                 // OrgBonus 的不同字段上，二者同时生效时是各自乘进结算，不是二选一。
                 policyBonuses.combatBonusFor(defenderId).plus(wallBonus(defenderCity)));
@@ -328,8 +329,7 @@ public class PlayerCityBattleService {
         // 新建一个 ArmyState 来装合并后的兵力，绝不在加载出来的存档对象上改 ——
         // 「先改自己再拷贝入参」这个别名坑本项目已经踩过三次（ArmyState / HeroRoster / FogOfWar）
         ArmyState attackingForce = new ArmyState();
-        armies.findByPlayerId(attackerId).orElseGet(ArmyState::new).troops()
-                .forEach(attackingForce::add);
+        attackerArmy.troops().forEach(attackingForce::add);
         march.units().forEach(attackingForce::add);
         long attackerMatch = powerService.matchPowerOf(attackerId, attackingForce, attackerRoster);
         long defenderMatch = powerService.matchPowerOf(defenderId, defenderArmy, defenderRoster);
@@ -460,7 +460,7 @@ public class PlayerCityBattleService {
         BattleArmyFactory.Folded attackerFold = armyFactory.fold(attacker.units());
         ArmySide attackerSide = armyFactory.toSide(attackerId, attackerFold, attackerTeam.heroes(), 0L,
                 attackerTeam.equipSetAtkBonusFixed(),
-                techBonuses.forPlayer(attackerId), attackerHospital,
+                techBonuses.forPlayer(attackerId), availableBeds(attackerId, attackerHospital),
                 policyBonuses.combatBonusFor(attackerId).plus(rallyBonus(attacker)));
 
         HeroRoster gathererRoster = heroes.findByPlayerId(gathererId).orElseGet(HeroRoster::new);
@@ -470,7 +470,7 @@ public class PlayerCityBattleService {
         BattleArmyFactory.Folded gathererFold = armyFactory.fold(gatherer.units());
         ArmySide gathererSide = armyFactory.toSide(gathererId, gathererFold, gathererTeam.heroes(), 0L,
                 gathererTeam.equipSetAtkBonusFixed(),
-                techBonuses.forPlayer(gathererId), gathererHospital,
+                techBonuses.forPlayer(gathererId), availableBeds(gathererId, gathererHospital),
                 policyBonuses.combatBonusFor(gathererId));
 
         // ---------- 二、跑内核（在途负载不进内核，所以守方仓库是空的） ----------
@@ -660,6 +660,12 @@ public class PlayerCityBattleService {
      */
     private OrgBonus rallyBonus(March march) {
         return armyFactory.rallyBonus(march);
+    }
+
+    /** 拦采时双方兵力都来自行军，医院占用则分别取各自城内军队档。 */
+    private long availableBeds(String playerId, long capacity) {
+        if (capacity == 0L) return 0L;
+        return armies.findByPlayerId(playerId).map(army -> army.availableHospitalBeds(capacity)).orElse(capacity);
     }
 
     /** 攻方战损：损失从行军里扣，伤兵进攻方自己的医院，超容量的部分死亡。 */

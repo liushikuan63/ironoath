@@ -85,8 +85,11 @@ class MonsterHuntEndpointTest {
 
     @Autowired private PlayerRepository players;
     @Autowired private CityRepository cities;
+    @Autowired private com.ironoath.web.service.CityAppService cityAppService;
     @Autowired private com.ironoath.core.bag.InventoryRepository inventories;
     @Autowired private ArmyRepository armies;
+    @Autowired private com.ironoath.web.service.ArmyAppService armyAppService;
+    @Autowired private com.ironoath.web.battle.BattleRulesAssembler battleRules;
     @Autowired private com.ironoath.core.hero.HeroRepository heroes;
     @Autowired private WorldRepository world;
     @Autowired private MarchRepository marches;
@@ -153,6 +156,45 @@ class MonsterHuntEndpointTest {
         assertThat(after).as("打完的队伍应当返程而不是留在野怪面前").isNotNull();
         assertThat(after.status()).isEqualTo(March.Status.RETURNING);
         assertThat(after.totalUnits()).as("压倒性兵力下应当有幸存者").isPositive();
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(longs = {0, 1})
+    @DisplayName("满院与余一床打野：到达结算后的实损、入院与战报一致")
+    void occupiedHospitalHunt(long vacant) {
+        Hunter hunter = readyHunter(401, 270);
+        giveTroops(hunter.playerId, Map.of(hunter.unitId, 8L));
+        String id = sendAttack(hunter);
+        cityAppService.list(hunter.playerId);
+        var hospital = BattleHospitalFixture.prepare(hunter.playerId, vacant, cities, armies, armyAppService);
+        arriveAndProcess(id);
+
+        assertThat(marches.findById(id)).as("全军覆没后行军已清理").isEmpty();
+        assertThat(armies.findByPlayerId(hunter.playerId).orElseThrow().totalTroops()).isZero();
+        hospital.checkAdmission(armies);
+        hospital.checkReport(battleReportService, hunter.playerId, true, 8L,
+                com.ironoath.battle.BattleType.PVE, battleRules);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(longs = {0, 1})
+    @DisplayName("野怪战斗回执按兵阶分摊最终死亡和伤兵，溢出已包含在死亡内")
+    void occupiedHospitalOutcome(long vacant) {
+        Hunter hunter = readyHunter(401, 270);
+        giveTroops(hunter.playerId, Map.of("unit_infantry_t1", 4L, "unit_infantry_t2", 4L));
+        String id = sendAttack(hunter);
+        cityAppService.list(hunter.playerId);
+        var hospital = BattleHospitalFixture.prepare(hunter.playerId, vacant, cities, armies, armyAppService);
+        var march = marches.findById(id).orElseThrow();
+        var outcome = monsters.resolve(march, System.currentTimeMillis(), Map.of(hunter.playerId, 8L));
+
+        hospital.checkAdmission(armies);
+        assertThat(outcome.overflowDead()).isPositive().isEqualTo(outcome.result().atkOverflowDead());
+        assertThat(outcome.woundedByUnitId().values().stream().mapToLong(Long::longValue).sum()).isEqualTo(vacant);
+        assertThat(outcome.deadByUnitId().values().stream().mapToLong(Long::longValue).sum())
+                .isEqualTo(outcome.result().atkDead());
+        outcome.lossesByUnitId().forEach((unit, count) -> assertThat(count).isEqualTo(
+                outcome.deadByUnitId().getOrDefault(unit, 0L) + outcome.woundedByUnitId().getOrDefault(unit, 0L)));
     }
 
     @Test

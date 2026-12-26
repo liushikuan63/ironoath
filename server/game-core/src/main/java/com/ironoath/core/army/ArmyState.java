@@ -222,6 +222,11 @@ public final class ArmyState {
         return sum;
     }
 
+    /** 战斗内核只接收空床数。实际收治仍传医院总容量，避免重复扣除原有伤兵。 */
+    public long availableHospitalBeds(long hospitalCapacity) {
+        return Math.max(0L, hospitalCapacity - totalWounded());
+    }
+
     public Map<String, TrainingTask> queue() {
         return Collections.unmodifiableMap(queue);
     }
@@ -488,7 +493,7 @@ public final class ArmyState {
         if (hospitalCapacity < 0L) {
             throw new IllegalArgumentException("医院容量不得为负：" + hospitalCapacity);
         }
-        long room = hospitalCapacity - totalWounded();
+        long room = availableHospitalBeds(hospitalCapacity);
         long overflowDead = 0L;
         // 按传入顺序收容：顺序即战斗结算的兵种顺序，
         // 用 LinkedHashMap 而不是 HashMap 才能让「谁被挤死了」可复现
