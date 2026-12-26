@@ -1,5 +1,5 @@
 // 职责：把「服务端有哪些端点」「客户端绑了哪些路径」这两份清单的解析收在一处。
-// 依赖：node 的 fs/path，无第三方库。
+// 依赖：Node 的 fs/path 和根项目锁定的 TypeScript 解析器。
 //
 // 为什么要抽出来：解析规则此前只有 `check-endpoint-paths.js` 一份，而运行期量具也要问同一件事
 // （"客户端一共会打多少条接口，这次实测覆盖了几条"）。复制一份解析 = 两个地方各自演化，
@@ -55,9 +55,23 @@ function serverPaths (serverRoot = SERVER_ROOT) {
 /** 客户端绑定的全部路径（玩家点得到的那一些）。
  *  ⚠️ 可选参数：换一个 GameApi 文件（零污染自测用；不传时行为与改动前完全一致）。 */
 function clientBoundPaths (clientApi = CLIENT_API) {
-  const api = fs.readFileSync(clientApi, 'utf8')
+  const ts = require('typescript')
+  const api = ts.createSourceFile(clientApi, fs.readFileSync(clientApi, 'utf8'), ts.ScriptTarget.Latest, true)
+  if (api.parseDiagnostics.length) throw new Error('无法解析客户端路径：' + clientApi)
   const found = new Set()
-  for (const m of api.matchAll(/'\/[A-Za-z0-9_/-]*'/g)) found.add(m[0].slice(1, -1))
+  function visit (node) {
+    // 查询参数可以动态拼接。路径本身带变量时，静态前缀不能算作一个独立端点。
+    if (ts.isStringLiteralLike(node) || ts.isTemplateExpression(node)) {
+      const template = ts.isTemplateExpression(node)
+      const literal = template ? node.head.text : node.text
+      const query = literal.indexOf('?')
+      const joined = ts.isBinaryExpression(node.parent) && node.parent.operatorToken.kind === ts.SyntaxKind.PlusToken
+      const route = query < 0 ? literal : literal.slice(0, query)
+      if ((query >= 0 || (!template && !joined)) && /^[/][A-Za-z0-9_/-]*$/.test(route)) found.add(route)
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(api)
   return Array.from(found).sort()
 }
 

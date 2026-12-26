@@ -32,6 +32,7 @@ bash scripts/check-no-scattered-reddot.sh
 bash scripts/check-no-payment-bypass.sh
 bash scripts/check-package-size.sh
 bash scripts/check-track-coverage.sh
+node --test scripts/test-endpoint-paths.mjs
 bash scripts/check-endpoint-paths.sh
 bash scripts/check-permission-bits.sh
 bash scripts/check-config-refs.sh

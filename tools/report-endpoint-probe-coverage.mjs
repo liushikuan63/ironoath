@@ -34,24 +34,25 @@ try {
   process.exit(0);
 }
 
-// 给了 perf 日志就再报「本次量到 / 未量」两个集合。
-// 注意 JSON 形状：`coverage.measuredPaths` 是**条数**（34），`coverage.neverMeasured` 才是清单。
-let measuredCount = null;
-let neverMeasured = null;
-if (process.env.PERF_LOG && fs.existsSync(process.env.PERF_LOG)) {
-  const log = fs.readFileSync(process.env.PERF_LOG, 'utf8');
-  const start = log.lastIndexOf('\n{\n');
-  if (start >= 0) {
-    try {
-      const json = JSON.parse(log.slice(start + 1));
-      const coverage = json.coverage ?? {};
-      if (Array.isArray(coverage.measuredPaths)) measuredCount = coverage.measuredPaths.length;
-      else if (typeof coverage.measuredPaths === 'number') measuredCount = coverage.measuredPaths;
-      neverMeasured = Array.isArray(coverage.neverMeasured) ? coverage.neverMeasured : null;
-    } catch (error) {
-      console.log(`[probe-coverage] 提示：perf 日志里的 JSON 解析失败（${process.env.PERF_LOG} 第 ${start} 字节起：${String(error.message).slice(0, 80)}），本次只给静态覆盖面`);
-    }
+// 原批绑定表可能已变化。只用成功样本与当前路径取交集，排除后台专用路径和拒绝响应。
+function readCoverage(log) {
+  const text = log.trim();
+  const start = text.startsWith('{') ? 0 : text.lastIndexOf('\n{') + 1;
+  const json = JSON.parse(text.slice(start));
+  const coverage = json.coverage ?? {};
+  if (Array.isArray(json.payloadByPath) && json.responseSampling) {
+    const measured = new Set(json.payloadByPath
+      .filter(row => row.responses > 0 && row.maxBytes > 0)
+      .map(row => row.path));
+    const missing = bound.filter(route => !measured.has(route));
+    const undriven = missing.filter(route => result.undriven.includes(route));
+    return ` 本次量到=${bound.length - missing.length} 未量=${missing.length}（其中无驱动=${undriven.length}）`;
   }
+  // 早期日志没有成功样本明细，保留当时统计，避免用今天的绑定数倒推历史覆盖率。
+  const count = Array.isArray(coverage.measuredPaths) ? coverage.measuredPaths.length : coverage.measuredPaths;
+  const missing = coverage.unmeasured ?? coverage.neverMeasured;
+  if (!Number.isInteger(count) || count < 0 || !Array.isArray(missing)) throw new Error('缺少覆盖统计');
+  return ` 原批量到=${count} 未量=${missing.length}`;
 }
 
 console.log('# 客户端绑定路径的探针覆盖面');
@@ -66,9 +67,12 @@ console.log(`## 没有任何探针驱动（${result.undriven.length} 条）`);
 for (const routePath of [...result.undriven].sort((a, b) => a.localeCompare(b))) console.log(`- ${routePath}`);
 
 let tail = `[probe-coverage] 绑定=${bound.length} 有探针驱动=${result.driven.length} 无探针驱动=${result.undriven.length}`;
-if (measuredCount !== null && neverMeasured) {
-  const undrivenNever = neverMeasured.filter((routePath) => result.undriven.includes(routePath));
-  tail += ` 本次量到=${measuredCount} 未量=${neverMeasured.length}（其中无驱动=${undrivenNever.length}）`;
+if (process.env.PERF_LOG) {
+  try {
+    tail += readCoverage(fs.readFileSync(process.env.PERF_LOG, 'utf8'));
+  } catch (error) {
+    console.log(`[probe-coverage] perf 日志读取失败，仅报告静态覆盖面：${error.message.slice(0, 100)}`);
+  }
 }
 console.log('');
 console.log(tail);
