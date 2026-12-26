@@ -24,6 +24,7 @@ import com.ironoath.web.dto.generated.SearchTargetsResp;
 import com.ironoath.web.dto.generated.TargetBrief;
 import com.ironoath.web.power.MatchPool;
 import com.ironoath.web.reward.ServerSeedSource;
+import com.ironoath.web.social.SocialStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -70,12 +71,14 @@ public class TargetSearchService {
     private final MatchPool matchPool;
     private final ServerSeedSource seeds;
     private final TimeService timeService;
+    private final SocialStore social;
 
     public TargetSearchService(ConfigRegistry configs, WorldRepository world,
                                PlayerRepository players, PowerService powerService,
                                PowerRefreshService powerRefreshService,
                                WorldAppService worldAppService, MatchPool matchPool,
-                               ServerSeedSource seeds, TimeService timeService) {
+                               ServerSeedSource seeds, TimeService timeService,
+                               SocialStore social) {
         this.configs = configs;
         this.world = world;
         this.players = players;
@@ -85,6 +88,7 @@ public class TargetSearchService {
         this.matchPool = matchPool;
         this.seeds = seeds;
         this.timeService = timeService;
+        this.social = social;
     }
 
     /**
@@ -118,8 +122,9 @@ public class TargetSearchService {
         PlayerSave self = players.findByPlayerId(playerId)
                 .orElseThrow(() -> new BizException(ErrorCode.PLAYER_NOT_FOUND,
                         "存档不存在：" + playerId));
+        String selfAllianceId = social.allianceOf(playerId).map(com.ironoath.core.social.Alliance::id).orElse(null);
         TargetSearch.Candidate selfCandidate = candidateOf(
-                self, selfCoord, selfPower.matchPower(), protectionRules, now);
+                self, selfCoord, selfPower.matchPower(), protectionRules, now, selfAllianceId);
 
         Pool pool = candidatePool(selfCoord, radius, protectionRules, now);
         List<TargetSearch.Scored> scored = TargetSearch.search(selfCandidate, pool.candidates(),
@@ -172,6 +177,7 @@ public class TargetSearchService {
             return new Pool(List.of(), Map.of());
         }
         Map<String, PlayerSave> saves = players.findByPlayerIds(nearby);
+        Map<String, com.ironoath.core.social.Alliance> alliances = social.alliancesOf(saves.keySet());
         List<TargetSearch.Candidate> candidates = new ArrayList<>(saves.size());
         Map<String, String> names = new java.util.LinkedHashMap<>(saves.size());
         saves.forEach((candidateId, save) -> {
@@ -182,7 +188,8 @@ public class TargetSearchService {
             // 存档里的战力由 PowerRefreshInterceptor 在每次写操作后刷新，所以是新鲜的。
             // 池里没有这个玩家（例如从未发生过写操作）时，回落到存档值 —— 两者本就同源
             long matchPower = matchPool.matchPowerOr(candidateId, save.power().matchPower());
-            candidates.add(candidateOf(save, coord, matchPower, protectionRules, now));
+            String allianceId = alliances.containsKey(candidateId) ? alliances.get(candidateId).id() : null;
+            candidates.add(candidateOf(save, coord, matchPower, protectionRules, now, allianceId));
             names.put(candidateId, save.nickName());
         });
         return new Pool(List.copyOf(candidates), names);
@@ -190,7 +197,8 @@ public class TargetSearchService {
 
     /** 把一份存档转成搜索用的候选。所有过滤都在 game-core 里做，这里只负责取数。 */
     private TargetSearch.Candidate candidateOf(PlayerSave save, Coord coord, long matchPower,
-                                               Protection.Rules protectionRules, long now) {
+                                               Protection.Rules protectionRules, long now,
+                                               String allianceId) {
         Protection.Status status = Protection.statusOf(now, save.cityLevel(),
                 save.protectUntil(), save.pvp().victimShieldUntil(),
                 save.pvp().peaceUntil(), protectionRules);
@@ -200,10 +208,9 @@ public class TargetSearchService {
                 powerService.tyrannyRules());
         return new TargetSearch.Candidate(save.playerId(), coord, matchPower,
                 status.isProtected(),
-                // 联盟数据在 B10 才落到存档上。传 null 而不是空串：
-                // TargetSearch 的「非同盟」过滤只在两边都非 null 时生效，
-                // 空串会让所有无联盟玩家被判成「同盟」，于是谁都搜不到谁
-                null,
+                // null 表示无联盟。TargetSearch 只排除两边都属于同一联盟的候选，
+                // 因此无联盟玩家仍可互相搜到。
+                allianceId,
                 save.lastLoginAt(),
                 resourceFill(save),
                 tyranny);

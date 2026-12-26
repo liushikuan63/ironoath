@@ -1,0 +1,125 @@
+{
+  "original": {
+    "record": "B08_TARGET_SEARCH_ALLIANCE_ISOLATED",
+    "generatedAt": "2026-12-26T15:21:04.4849823+08:00",
+    "worktree": "D:/tmp/ironoath-b08-qa-20261226",
+    "baseCommit": "bc1c2062902e10b3d9962190a7d830a4bc000524",
+    "releaseTree": "D:/tmp/ironoath-release-20261205",
+    "releaseSourceChanged": false,
+    "scope": "B08 /world/searchTargets 同盟过滤。隔离 MockMvc 实测。全图查询、攻击、侦查、集结、真实 Mongo 运行未由本候选验收。",
+    "sources": {
+      "server/game-web/src/main/java/com/ironoath/web/service/TargetSearchService.java": "7d0017333aaadd34c0abd225f7136f4856648965f05afe852e5f1083171378af",
+      "server/game-web/src/test/java/com/ironoath/web/PowerBandEndpointTest.java": "8f33710df266cc4754dca3cec94681352d2803a97e1ac46e4ee1e17af1e0b93f"
+    },
+    "red": {
+      "command": "mvn -o -B -ntp -f server/pom.xml -pl game-web -am -Dtest=PowerBandEndpointTest -Dsurefire.failIfNoSpecifiedTests=false test",
+      "exit": 1,
+      "evidence": "556:[ERROR] Tests run: 11, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 9.705 s <<< FAILURE! -- in com.ironoath.web.PowerBandEndpointTest\r\n557:[ERROR] com.ironoath.web.PowerBandEndpointTest.searchExcludesSameAllianceMember -- Time elapsed: 0.075 s <<< FAILURE!\r\n567:\tat com.ironoath.web.PowerBandEndpointTest.searchExcludesSameAllianceMember(PowerBandEndpointTest.java:336)\r\n575:[ERROR] Failures: \r\n576:[ERROR]   PowerBandEndpointTest.searchExcludesSameAllianceMember:336 \r\n585:[ERROR] Tests run: 11, Failures: 1, Errors: 0, Skipped: 0\r\n597:[INFO] BUILD FAILURE",
+      "testsRun": 11,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log": "red.log",
+      "sha256": "4f3456403a043b03ac5a71e9e3ede590ddc44330566d578962f04e1405f6d08f",
+      "sources": {
+        "server/game-web/src/main/java/com/ironoath/web/service/TargetSearchService.java": "cf5874f3eb02ea91fd5f11f183ca221240a3a48918833293e8cecda82ec7b415",
+        "server/game-web/src/test/java/com/ironoath/web/PowerBandEndpointTest.java": "8f33710df266cc4754dca3cec94681352d2803a97e1ac46e4ee1e17af1e0b93f"
+      }
+    },
+    "green": {
+      "command": "mvn -o -B -ntp -f server/pom.xml -pl game-web -am -Dtest=PowerBandEndpointTest -Dsurefire.failIfNoSpecifiedTests=false test",
+      "exit": 0,
+      "testsRun": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "evidence": "408:[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.202 s -- in com.ironoath.web.PowerBandEndpointTest\r\n412:[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0\r\n424:[INFO] BUILD SUCCESS",
+      "log": "green.log",
+      "sha256": "ba42875441c0eb908c5d7e84e90c9ca70a77cf440d0fa42ce50c6960f1488f1f",
+      "surefire": {
+        "sha256": "b3fd9d981ead24e4c9660cf60d068c3a17c6d5f82f6892811c6ff6e2700db156",
+        "testcases": [
+          "powerDetailPanelExplainsPeakMemoryAfterDisarming",
+          "serverRejectsOutOfBandAttackWithoutAnyClientSideCheck",
+          "searchExcludesSameAllianceMember",
+          "searchResponseCarriesNoExactDistance",
+          "powerDetailPanelIsSelfExplaining",
+          "bandBoundariesHoldOverHttp",
+          "powerChangeIsPublishedAndMatchPoolSubscribes",
+          "inBandTargetPassesTheGuardAndTheMarchDeparts",
+          "disarmingDoesNotLowerMatchPowerBelowPeakMemory",
+          "nullRadiusSearchesAtTheDefaultRatherThanAtOneTile",
+          "searchExcludesOutOfBandShieldedFarawayAndSelf"
+        ],
+        "javaVersion": "17.0.12"
+      }
+    },
+    "diffCheck": {
+      "command": "git diff --check",
+      "exit": 0
+    },
+    "status": "READY_FOR_INTEGRATION",
+    "integrationRequired": "复核发布树源码与配置后，由队列登记的唯一 writer 分格集成、落台账并提交。以本目录 B08.patch 为准。",
+    "patch": {
+      "path": "B08.patch",
+      "sha256": "ae3d476e36a164d32fcbe9c4b17c29adcba07853165794b6ee2ea9425ce114c9",
+      "originalSha256": {
+        "server/game-web/src/main/java/com/ironoath/web/service/TargetSearchService.java": "cf5874f3eb02ea91fd5f11f183ca221240a3a48918833293e8cecda82ec7b415",
+        "server/game-web/src/test/java/com/ironoath/web/PowerBandEndpointTest.java": "79ad8b9d8c75d24dea25d33354a91dd6fdbce77170d49fbe68ecd44a7b2e0831"
+      },
+      "applyCheckHead": "9bf72bc00321cf4b22c5cd2e04f78b14e8e9f707",
+      "gitApplyCheckWhitespaceError": 0,
+      "reverseCheckAgainstTestedSource": 0
+    },
+    "thread": "01a2afd4-a6f4-77c2-ac68-005178e31f7f",
+    "recordedAt": "2026-12-26T15:36:04.320332+08:00",
+    "integration": "PENDING"
+  },
+  "origin": "client/temp/qa-world-01a2afd4/b08",
+  "originalReceiptSha256": "ef93387b39ebe59173e19475ae3ae90b7b290a6a5f8243f6e210dd2d9c920a3c",
+  "sameBytesBeforeCleanup": true,
+  "forwardAndReverseCheck": 0,
+  "delta": {
+    "parent": "f44160fb286fb00538817df2149089d247c04616",
+    "cmd": [
+      "mvn.cmd",
+      "-o",
+      "-B",
+      "-ntp",
+      "-f",
+      "server/pom.xml",
+      "-pl",
+      "game-web",
+      "-am",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dtest=PowerBandEndpointTest#searchExcludesSameAllianceMember",
+      "test"
+    ],
+    "inputs": "fea490fc96151e40d20a5a7294bfb16ce1a12ec274daa35cfc1500354cd9c1d9",
+    "files": 1578,
+    "exit": 0,
+    "logSha": "5fee5df562e5277be0ed527970974b752eb869ce6280afac23b73a9b8a881596",
+    "sweeperPid": 46720,
+    "tests": {
+      "PowerBandEndpointTest": {
+        "tests": 1,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "drift": []
+  },
+  "deltaDirectory": "client/temp/qa-01a2b1a1/search-delta",
+  "deltaReason": "仅测试去掉未使用的 SocialAppService，直接用 SocialStore.clear 清场。生产源和原始候选逐字节一致。",
+  "cell": 2868,
+  "subject": "B08 搜索排除同盟",
+  "parent": "f44160fb286fb00538817df2149089d247c04616",
+  "integrator": "01a2b1a1-907a-7cb1-91d1-4f9181f6104f",
+  "localOnly": true,
+  "scopeLimit": "全图坐标扫描、直接攻击同盟与途中免战规则另核，未验 Mongo 和真机。",
+  "verifiedFiles": {
+    "server/game-web/src/main/java/com/ironoath/web/service/TargetSearchService.java": "7d0017333aaadd34c0abd225f7136f4856648965f05afe852e5f1083171378af",
+    "server/game-web/src/test/java/com/ironoath/web/PowerBandEndpointTest.java": "6a6e6a2c054104ffed6a095b4f4d6177ed6c6f3e10e064c6e19b8d5f7b5c2e76"
+  }
+}

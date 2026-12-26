@@ -1,5 +1,5 @@
-[CURRENT] 铁誓全项目 #2867 B09 关卡历史新纪录，继续全队列
-唯一 writer 01a2b1a1-907a-7cb1-91d1-4f9181f6104f，本轮 01a2b1a1-9136-7ae2-af47-da7a857a5dba，auto/gpt-6.3-astra / ultra。2026-12-26T18:18:28+08:00 原生压缩 0、连续失败 0，主 35、主子合计 41。本地第 1 批未推。
+[CURRENT] 铁誓全项目 #2868 B08 搜索排除同盟，继续全队列
+唯一 writer 01a2b1a1-907a-7cb1-91d1-4f9181f6104f，本轮 01a2b1a1-9136-7ae2-af47-da7a857a5dba，auto/gpt-6.3-astra / ultra。2026-12-26T18:22:34+08:00 原生压缩 0、连续失败 0，主 38、主子合计 44。本地第 1 批未推。
 ## 目标与验收
 持续推进 Iron Oath 整个项目所有当前可继续推进的部分。以 D:/tmp/ironoath-release-20261205 的 codex/actionable-main-20261205（起点 29755a73fa45dd973808d26c80317ef457dce8a6）为唯一可写树，核实唯一 writer 和原生接续，沿用 auto/gpt-6.3-astra / ultra。以现有队列、收口清单、VibeCoding 开发包、验收矩阵、上线检查清单、代码及真实回执交叉核对全项目尚可做的开发、修复、集成和本机 QA，按依赖持续实做，补齐可验证缺口、回归和分格本地提交与台账；跟踪每项终态、精确证据和阻塞，直至全部可执行工作完成，不将一个子项视为整个目标。复用已有证据，不重跑已通过或已启动批次，聚焦失败与缺项，不降低判据。限本地开发/QA，禁生产、外发、推送、真实玩家数据及越权外部操作；待裁决不代定，保留未验、跳过、必要授权及环境依赖，不虚报全绿。
 ## 已完成改动
@@ -9,7 +9,8 @@ B20 #2865 [同号 01→08](tmp/quest-2865-20261226/acceptance.json)。首跑上�
 ## 下一步
 #2866 [B05/B13 满院与余一床战损](tmp/acceptance-2866-20261226/acceptance.json)。城战、拦采双方和野怪按各自空床计算，实收入院传总容量，溢出已含在死亡内。首红实收 0/1 时拦采报 200，野怪报 6。修后六类 111 过，失败、错误、跳过均 0，含双方战报、对方击杀、参战疲劳、留守兵与分阶回执。 内存服务验证，客户端实屏、Mongo 和跨实例并发未验。
 #2867 [B09 关卡历史新纪录](tmp/acceptance-2867-20261226/acceptance.json)。胜利后只在累计星级增加或最少回合刷新时标记 newBest，本场 starsEarned 独立。#2862 原 477 场中平纪录 72、慢 103 误报，补星漏报 2。原 3 红转端点 34 过，零跳过。核对补丁、两份源码和日志 SHA 及正反向应用。 复用同源隔离 JUnit。七日最高 17/30 仍未达标，未重放 477 场或验证真机动效。
-1. 合入 B08 原测搜索补丁，接 B14 seasonFresh、B24 passRollover、B25 及全队列。
+#2868 [B08 搜索排除同盟](tmp/acceptance-2868-20261226/acceptance.json)。请求者和半径内候选均传联盟身份，候选批量取盟，排序截断前排除同盟。原 MockMvc 建盟审批 11 跑 1 红，修后 11 过。清理测试中未用注入，改用 SocialStore.clear 后仅复验同盟用例 1 过，零跳过。 全图坐标扫描、直接攻击同盟与途中免战规则另核，未验 Mongo 和真机。
+1. 集成 B14 seasonFresh、B24 passRollover，随后 B25 和全队列。
 续交 01a2b003 三份本地候选待按格验收。client/temp/qa-season-01a2b003/rollover/ 下 delta-acceptance.json（145110e28c2a）、joint2865/result.json（b88d09e45c5e），#2865 五文件正反向、六源联合编译。stageGreen/candidate.patch（B09 newBest，3 红后 34 过，477 场误报 175 漏 2，七日 17/30 仍红）、seasonFresh/candidate.patch（B14 多实例旧榜、热更、拍榜竞争，5+2 红后 46 过，荣耀回退待裁决）、passRollover/candidate.patch（B24 仅测试，邮件计划中断换季后 status 恢复双轨各 1 过，passRollover/result.json）。均报零跳，复核同源证据，勿重放通过或在途批。
 B25 首红 01a2b12b-B25，4960b90e6，C:/Users/Admin/.codex/sessions/2026/12/26/rollout-2026-12-26T15-05-42-01a2b12b-6c4d-7c92-909a-cf1f75a68e09.jsonl:1081。Node 20.13.0 + TS 5.4.5 内存加载 60 源，AppRoot.test.ts harness 真实 start、仿传输与服务时钟，13 判据 6 不符退 1。同号同批只弹一次，换号换窗同胜数仍 1 应 2。B 城市读失败沿用 A 木材 +200，空列表则不弹。扣住 A /battle/reports 后 B 无边界仍拼 B 社交误弹并埋点。扣 A /city/list 切 B 后 B 战报读取 1→2，过期 start 两例均返回 true。核 AppRoot.ts:941,981,1011,1039,1054,1117、OfflineReport.ts:142。跨到期静态缺口 CityAppService:726 转 IDLE、BuildingInstance:229 lastFinishedAt 快照保留但 BuildingView 未发，OfflineReport.ts:92 只认到期 UPGRADING。补同号换号迟到跨到期，§6 估算待裁决，§7 四闸保留。未跑全套或真机。
 原 01a2b15b-5424-7690-a81e-a5d87ce4fc4c 已交权，回执 client/temp/qa-01a2b15b/resume-01a2b15b/desktop-handoff.json 已验，原轮 waiting_for_predecessor 后转 01a2b1c3-a195-7e71-a3c6-3c0511ce5114，归档守卫 predecessor turn or latest user instruction changed，保留。
