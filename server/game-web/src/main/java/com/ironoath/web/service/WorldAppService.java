@@ -177,7 +177,14 @@ public class WorldAppService {
             if (!candidate.withinWorld(rules.worldSize()) || targets.reserved(candidate)) {
                 continue;
             }
-            if (world.placeCity(playerId, candidate)) {
+            boolean placed;
+            try {
+                placed = world.placeCity(playerId, candidate);
+            } catch (WorldRepository.CityAlreadyPlacedException concurrentPlacement) {
+                // 同号的另一次首次访问已经落位，由成功者负责点亮迷雾。
+                return world.cityOf(playerId).orElseThrow(() -> concurrentPlacement);
+            }
+            if (placed) {
                 // 自家城周围必须一开始就是亮的：新号落地看到一片全黑会以为游戏坏了，
                 // 而 B00 的五分钟体验要求开局就顺
                 ensureHomeExplored(playerId);

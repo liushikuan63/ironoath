@@ -4,10 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -19,6 +21,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import com.ironoath.core.march.MarchRepository;
 import com.ironoath.core.scout.ScoutReport;
@@ -100,6 +104,72 @@ class WorldStoreEquivalenceTest {
                     .hasMessageContaining("已落位");
             assertThat(store.cityAt(first)).as("%s 原来的绑定不许被动过", label).contains("P-ghost");
             assertThat(store.cityAt(Coord.of(64, 64))).as("%s 更不许凭空多出一格", label).isEmpty();
+        }
+    }
+
+    @ParameterizedTest(name = "mongo={0}, 已有城={1}")
+    @CsvSource({"false, false", "false, true", "true, false", "true, true"})
+    @DisplayName("一人并发落位或迁城后只占一格，离开的每个块都刷新")
+    void concurrentCityUpdatesKeepOneHome(boolean mongo, boolean moving) throws Exception {
+        WorldRepository store = mongo ? newMongoStore() : new InMemoryWorldStore(marches(), CHUNK);
+        int racers = 8;
+        ExecutorService pool = Executors.newFixedThreadPool(racers);
+        try {
+            int attempts = mongo ? 8 : 64;
+            for (int row = 0; row < attempts; row++) {
+                String player = "concurrent-" + row;
+                Coord origin = Coord.of(0, row);
+                long before = store.chunkVersion(origin.chunkKey(CHUNK));
+                if (moving) {
+                    assertThat(store.placeCity(player, origin)).isTrue();
+                }
+                var start = new CyclicBarrier(racers);
+                Map<Coord, Long> versions = new LinkedHashMap<>();
+                List<Future<Boolean>> writes = new ArrayList<>();
+                for (int column = 1; column <= racers; column++) {
+                    Coord target = Coord.of(column * CHUNK, row);
+                    versions.put(target, store.chunkVersion(target.chunkKey(CHUNK)));
+                    writes.add(pool.submit(() -> {
+                        start.await(10, TimeUnit.SECONDS);
+                        if (moving) {
+                            return store.moveCity(player, target);
+                        }
+                        try {
+                            assertThat(store.placeCity(player, target)).as("目标格原本空闲").isTrue();
+                            return true;
+                        } catch (IllegalStateException duplicate) {
+                            assertThat(duplicate).hasMessageContaining("已落位");
+                            return false;
+                        }
+                    }));
+                }
+                int changes = 0;
+                for (var write : writes) {
+                    if (write.get(15, TimeUnit.SECONDS)) {
+                        changes++;
+                    }
+                }
+                assertThat(changes).as("成功写入数").isEqualTo(moving ? racers : 1);
+                Coord home = store.cityOf(player).orElseThrow();
+                assertThat(versions).containsKey(home);
+                assertThat(store.cityAt(origin)).isEmpty();
+                assertThat(store.chunkVersion(origin.chunkKey(CHUNK)) - before).isEqualTo(moving ? 2L : 0L);
+                for (var entry : versions.entrySet()) {
+                    Coord cell = entry.getKey();
+                    long bumps = store.chunkVersion(cell.chunkKey(CHUNK)) - entry.getValue();
+                    if (cell.equals(home)) {
+                        assertThat(store.cityAt(cell)).contains(player);
+                        assertThat(bumps).isOne();
+                    } else {
+                        assertThat(store.cityAt(cell)).as("已释放 %s", cell).isEmpty();
+                        assertThat(bumps).as("%s 版本增量", cell).isEqualTo(moving ? 2L : 0L);
+                        assertThat(store.placeCity("reuse-" + cell.storageKey(), cell)).isTrue();
+                    }
+                }
+            }
+        } finally {
+            pool.shutdownNow();
+            assertThat(pool.awaitTermination(15, TimeUnit.SECONDS)).isTrue();
         }
     }
 

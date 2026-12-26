@@ -24,6 +24,13 @@ public interface WorldRepository {
 
     // ---------- 玩家城位置 ----------
 
+    /** 重复落位和目标格被其他人占用有不同的处理方式。 */
+    final class CityAlreadyPlacedException extends IllegalStateException {
+        public CityAlreadyPlacedException(String playerId) {
+            super("玩家已落位，不能重复 placeCity：playerId=" + playerId + "。要换位置请用 moveCity");
+        }
+    }
+
     /** 某玩家的世界坐标；未落位返回 empty。 */
     Optional<Coord> cityOf(String playerId);
 
@@ -34,7 +41,7 @@ public interface WorldRepository {
      * 给玩家落位。
      *
      * @return true 表示落位成功；false 表示该坐标已被占用（调用方应向外螺旋找空位）
-     * @throws IllegalStateException 该玩家已经落位。重复落位会在坐标索引里留下第二座指向
+     * @throws CityAlreadyPlacedException 该玩家已经落位。重复落位会在坐标索引里留下第二座指向
      *         同一个人的格，旧的那座就变成"点进去找不到人"的幽灵城；换位置请走 {@link #moveCity}。
      *         （内存版原先不报这个错，是静默造幽灵城的那一侧，2026-09-10 与 Mongo 版对齐）
      */

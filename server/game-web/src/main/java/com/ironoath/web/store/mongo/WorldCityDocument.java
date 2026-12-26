@@ -13,8 +13,7 @@ import org.springframework.data.annotation.Id;
  * 没有需要记得解绑的第二份索引。
  *
  * <p>两个唯一约束各挡一件事：{@code _id} 挡"同一座城落两次"，{@code coordKey} 挡
- * "两家人的城叠在同一格"（内存实现靠两次 {@code putIfAbsent} 达到同样的效果，
- * 但那两步之间存在与 {@code WorldRepository#moveCity} 交错的可能）。
+ * "两家人的城叠在同一格"（内存实现在同一把锁内更新双向索引）。
  */
 public record WorldCityDocument(
         @Id String playerId,
