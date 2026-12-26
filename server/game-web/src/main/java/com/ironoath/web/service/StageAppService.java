@@ -403,13 +403,15 @@ public class StageAppService {
                 heroTeam.heroes(), 0L, heroTeam.equipSetAtkBonusFixed(),
                 techBonuses.forPlayer(playerId, knownSave == null ? null : knownSave.tech()),
                 availableHospitalCapacity);
-        var defender = armyFactory.toSide(stage.id(), armyFactory.fold(enemyArmy(stage)),
+        // 守军阶级取关卡配置。共用攻方属性会让同一关的防御随玩家换兵而变化。
+        BattleArmyFactory.Folded defenderFold = armyFactory.fold(enemyArmy(stage));
+        var defender = armyFactory.toSide(stage.id(), defenderFold,
                 List.of(), 0L, com.ironoath.battle.TechBonus.none(), 0L);
 
         BattleResult result = BattleSimulator.simulate(new BattleInput(
                 attacker, defender, TerrainType.PLAIN, seed, BattleType.PVE,
                 BattleModifier.none(), BattleModifier.none(),
-                attackerFold.stats(), rulesAssembler.rules(), null,
+                attackerFold.stats(), defenderFold.stats(), rulesAssembler.rules(), null,
                 rulesAssembler.bossMechanic(stage.bossMechanic())));
 
         boolean won = result.winner() == Winner.ATTACKER;

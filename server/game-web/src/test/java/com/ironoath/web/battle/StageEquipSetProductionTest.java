@@ -139,6 +139,54 @@ class StageEquipSetProductionTest {
                 .isEqualTo(active.service().execute(stage, PLAYER, TROOPS, List.of(), SEED, 100L, null));
     }
 
+    @Test
+    void changingOnlyAttackerTierMustNotChangeStageDefense() {
+        var fixture = fixture(ConfigRegistry.loadFromDirectory(Path.of("contract/config")), roster(0));
+        var stage = fixture.configs().get(StageCfg.class, "stage_01_02");
+        var low = fight(fixture, stage, TROOPS).rounds().get(0);
+        var high = fight(fixture, stage, Map.of("unit_infantry_t4", 1000L)).rounds().get(0);
+        assertThat(high.atkAttack()).isGreaterThan(low.atkAttack());
+        assertThat(high.defDefense()).isEqualTo(low.defDefense());
+        assertThat(high.defAttack()).isEqualTo(low.defAttack());
+    }
+
+    @Test
+    void changingOnlyEnemyTierMustChangeStageDefense() {
+        var fixture = fixture(ConfigRegistry.loadFromDirectory(Path.of("contract/config")), roster(0));
+        var stage = fixture.configs().get(StageCfg.class, "stage_01_02");
+        var stronger = new StageCfg(stage.id(), stage.chapterId(), stage.stageNo(), stage.name(),
+                stage.enemyTier() + 1, stage.enemyInfantry(), stage.enemyCavalry(), stage.enemyArcher(),
+                stage.enemySiege(), stage.staminaCost(), stage.checkpoint(), stage.bossMechanic(),
+                stage.roundLimit(), stage.unitRestriction(), stage.rewardGold());
+        var first = fight(fixture, stage, TROOPS).rounds().get(0);
+        var next = fight(fixture, stronger, TROOPS).rounds().get(0);
+        assertThat(next.atkAttack()).isEqualTo(first.atkAttack());
+        assertThat(next.defDefense()).isGreaterThan(first.defDefense());
+        assertThat(next.defAttack()).isGreaterThan(first.defAttack());
+    }
+
+    @Test
+    void chapterBossUsesItsOwnStatsAndMechanic() {
+        var fixture = fixture(ConfigRegistry.loadFromDirectory(Path.of("contract/config")), roster(0));
+        var stage = fixture.configs().get(StageCfg.class, "stage_03_10");
+        var attack = fixture.factory().fold(TROOPS);
+        var defense = fixture.factory().fold(enemyArmy(stage));
+        var attacker = fixture.factory().toSide(PLAYER, attack, List.of(), 0L, TechBonus.none(), 0L);
+        var defender = fixture.factory().toSide(stage.id(), defense, List.of(), 0L, TechBonus.none(), 0L);
+        var expected = BattleSimulator.simulate(new BattleInput(attacker, defender,
+                TerrainType.PLAIN, SEED, BattleType.PVE, BattleModifier.none(), BattleModifier.none(),
+                attack.stats(), defense.stats(), fixture.rules().rules(), null,
+                fixture.rules().bossMechanic(stage.bossMechanic())));
+        assertThat(expected.rounds()).anyMatch(round -> !round.skills().isEmpty());
+        var actual = fight(fixture, stage, TROOPS);
+        assertThat(actual.rounds().get(0).defDefense()).isEqualTo(expected.rounds().get(0).defDefense());
+        assertThat(actual).isEqualTo(expected);
+    }
+
+    private static BattleResult fight(Fixture fixture, StageCfg stage, Map<String, Long> troops) {
+        return fixture.service().execute(stage, PLAYER, troops, List.of(), SEED, 100L, null).result();
+    }
+
     private static void assertInvalidHeroes(Fixture fixture, List<String> selected, String message) {
         StageCfg stage = fixture.configs().get(StageCfg.class, "stage_01_01");
         assertThatThrownBy(() -> fixture.service().execute(stage, PLAYER, TROOPS, selected, SEED, 100L, null))
