@@ -14,6 +14,7 @@ import com.ironoath.core.hero.HeroCalculator;
 import com.ironoath.core.hero.HeroInstance;
 import com.ironoath.core.hero.HeroRoster;
 import com.ironoath.core.hero.HeroRepository;
+import com.ironoath.core.hero.HeroRules;
 import com.ironoath.core.hero.Lineup;
 import com.ironoath.core.social.Rally;
 import com.ironoath.core.march.March;
@@ -102,11 +103,14 @@ public class HeroBattleMapper {
             throw new IllegalStateException("合并行军武将名单与持久集结不一致");
         }
         List<HeroSnapshot> out = new ArrayList<>();
+        HeroRules rules = heroStats.rules();
         for (var slot : selected) {
             var roster = heroes.findByPlayerId(slot.playerId()).orElseGet(HeroRoster::new);
             // 站位由出发时选中的整个队列决定，养成和装备仍取自报名成员。
-            out.add(snapshot(slot.playerId(), out.size(), roster.hero(slot.heroId()), equipLedgers.of(slot.playerId())));
+            out.add(snapshot(slot.playerId(), out.size(), roster.hero(slot.heroId()),
+                    equipLedgers.of(slot.playerId()), rules));
         }
+        // 集结跨成员缘分的贡献归属待裁决，保留各成员独立的属性权重。
         return List.copyOf(out);
     }
 
@@ -159,17 +163,46 @@ public class HeroBattleMapper {
         if (heroIds == null) {
             return out;
         }
+        HeroRules rules = heroStats.rules();
         for (int slot = 0; slot < heroIds.size(); slot++) {
             String heroId = heroIds.get(slot);
             if (heroId == null || heroId.isBlank()) {
                 continue;   // 副将位可以为空（B06 的 Lineup 允许 null 占位）
             }
-            out.add(snapshot(playerId, slot, roster.hero(heroId), equips));
+            out.add(snapshot(playerId, slot, roster.hero(heroId), equips, rules));
+        }
+        if (!out.isEmpty()) {
+            applyTeamBonuses(out, roster, rules);
         }
         return out;
     }
 
-    private HeroSnapshot snapshot(String playerId, int slot, HeroInstance instance, EquipLedger equips) {
+    /** 同一玩家的快照由内核相加。缘分只记一次，攻防各自按武将乘区封顶，套装独立。 */
+    private void applyTeamBonuses(List<HeroSnapshot> heroes, HeroRoster roster, HeroRules rules) {
+        long bond = 0L;
+        if (heroes.size() > 1) {
+            List<String> members = heroes.stream().map(HeroSnapshot::heroId).toList();
+            Lineup lineup = new Lineup(0, members.get(0), members.subList(1, members.size()));
+            bond = HeroCalculator.bondBonus(roster.activeBonds(lineup, heroStats.bondLookup()), rules);
+        }
+        long attackLeft = rules.zoneCapFixed();
+        long defenseLeft = rules.zoneCapFixed();
+        for (int i = 0; i < heroes.size(); i++) {
+            HeroSnapshot hero = heroes.get(i);
+            long extra = i == 0 ? bond : 0L;
+            long attack = Math.min(attackLeft, Math.addExact(hero.heroBonusFixed(), extra));
+            long defense = Math.min(defenseLeft, Math.addExact(hero.defBonusFixed(), extra));
+            if (attack != hero.heroBonusFixed() || defense != hero.defBonusFixed()) {
+                heroes.set(i, new HeroSnapshot(hero.heroId(), hero.playerId(), hero.slot(),
+                        attack, defense, hero.skills()));
+            }
+            attackLeft -= attack;
+            defenseLeft -= defense;
+        }
+    }
+
+    private HeroSnapshot snapshot(String playerId, int slot, HeroInstance instance, EquipLedger equips,
+                                  HeroRules rules) {
         String heroId = instance.heroId();
         HeroAttrs attrs = heroStats.finalAttrs(equips, instance);
         HeroCfg cfg = heroStats.heroCfg(heroId);
@@ -180,8 +213,8 @@ public class HeroBattleMapper {
             addSkill(skills, cfg.subSkill(), instance.subSkillLevel(), heroId);
         }
         return new HeroSnapshot(heroId, playerId, slot,
-                HeroCalculator.attrToBonus(attrs.might(), heroStats.rules()),
-                HeroCalculator.attrToBonus(attrs.command(), heroStats.rules()), skills);
+                HeroCalculator.slotBonus(attrs.might(), slot != 0, rules),
+                HeroCalculator.slotBonus(attrs.command(), slot != 0, rules), skills);
     }
 
     /**

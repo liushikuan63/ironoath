@@ -1,0 +1,157 @@
+{
+  "parent": "ed67e2185f597d18dad2722031a110c49021c08d",
+  "writer": "01a2b276-2cd3-7262-af70-90cafaa617aa",
+  "firstRed": {
+    "parent": "ed67e2185f597d18dad2722031a110c49021c08d",
+    "cmd": [
+      "mvn.cmd",
+      "-o",
+      "-B",
+      "-ntp",
+      "-f",
+      "server/pom.xml",
+      "-pl",
+      "game-web",
+      "-am",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dtest=HeroBattleMapperTest#deputyAloneUsesConfiguredRatioForBothZones+battleUsesBondsOfSelectedHeroesOnly+battleCapsBothZonesIndependentlyOfSkillSelection",
+      "test"
+    ],
+    "inputs": "b8cfaeab69feebf0b33c6d300ba3b4db333243e0047c086bc126343f9fc9c5b9",
+    "files": 1578,
+    "exit": 1,
+    "logSha": "5742cc399b41f6f9a9b838039b35261a5738f481747016dc71fcb1aca9f0fa84",
+    "sweeperPid": 37664,
+    "tests": {
+      "HeroBattleMapperTest": {
+        "tests": 3,
+        "errors": 0,
+        "failures": 3,
+        "skipped": 0
+      }
+    },
+    "drift": [],
+    "path": "client/temp/qa-01a2b276/zone-red/build.json",
+    "xml": {
+      "TEST-com.ironoath.web.HeroBattleMapperTest.xml": "3edf01f5fc2785b4c79c3d480e46dbd9e8d5b9b79dbc420fcbcd23677ddd2422"
+    },
+    "summary": {
+      "tests": 3,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "green": {
+    "parent": "ed67e2185f597d18dad2722031a110c49021c08d",
+    "cmd": [
+      "mvn.cmd",
+      "-o",
+      "-B",
+      "-ntp",
+      "-f",
+      "server/pom.xml",
+      "-pl",
+      "game-web",
+      "-am",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dtest=HeroSystemTest,HeroBattleMapperTest,HeroGachaEndpointTest,RallyDepartureTest,CapturedBattlePreparationTest,StageEquipSetProductionTest,MonsterEquipSetAttackReachabilityTest,PlayerCityEquipSetAttackReachabilityTest,EquipSetBattleKernelZoneTest,StageEndpointTest",
+      "test"
+    ],
+    "inputs": "a6b288b659e7c26b27990ea493bfe17b10f287ec1e995e6e55f0437f51a7b1d2",
+    "files": 1578,
+    "exit": 0,
+    "logSha": "c0b2d7d1442c79dce5c0f5129cd9f67786d0023abf6e84b56cb37496f5eadf85",
+    "sweeperPid": 67368,
+    "tests": {
+      "HeroSystemTest": {
+        "tests": 22,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "CapturedBattlePreparationTest": {
+        "tests": 26,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "EquipSetBattleKernelZoneTest": {
+        "tests": 3,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "MonsterEquipSetAttackReachabilityTest": {
+        "tests": 2,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "PlayerCityEquipSetAttackReachabilityTest": {
+        "tests": 8,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "StageEquipSetProductionTest": {
+        "tests": 11,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "HeroBattleMapperTest": {
+        "tests": 9,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "HeroGachaEndpointTest": {
+        "tests": 36,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "RallyDepartureTest": {
+        "tests": 25,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      },
+      "StageEndpointTest": {
+        "tests": 34,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "drift": [],
+    "path": "client/temp/qa-01a2b276/zone-green/build.json",
+    "xml": {
+      "TEST-com.ironoath.core.hero.HeroSystemTest.xml": "a101782f87adf960ddf6e2d79e958a04f42abd0762b7d3d85bd32532558c47d4",
+      "TEST-com.ironoath.web.battle.CapturedBattlePreparationTest.xml": "3b8fbab148321cde83ab2cd58b738a126b87c824d851ed5e4520e6b46b2b3985",
+      "TEST-com.ironoath.web.battle.EquipSetBattleKernelZoneTest.xml": "ce2594c74dfeeacdcd5eeb101b25b725332e97dda85836a09e8ff96329afc5fe",
+      "TEST-com.ironoath.web.battle.MonsterEquipSetAttackReachabilityTest.xml": "1bfb0dd3801b01259cf78d97353166260d823cb294d250c7f8662cab570360e5",
+      "TEST-com.ironoath.web.battle.PlayerCityEquipSetAttackReachabilityTest.xml": "e010aee0d0f8e8a1f4d76592a99c1d6469ff2c4e0007b03a35c723e0e2ff76f0",
+      "TEST-com.ironoath.web.battle.StageEquipSetProductionTest.xml": "1810a6fc21bb76dfb791faf0d89ab9ee59cee6b5f60339925448a63ecfbbe104",
+      "TEST-com.ironoath.web.HeroBattleMapperTest.xml": "a433a4fe1fbe4d269b816246d172af273b9d4666c7397d1ee50c5cceee9b5c9f",
+      "TEST-com.ironoath.web.HeroGachaEndpointTest.xml": "d16802a653efcb1e2d82ca44102bf9904863c4ed31fdb472bd213d6e38d7e805",
+      "TEST-com.ironoath.web.RallyDepartureTest.xml": "e7401bd39b7a22806b248628980af88e667ad5c18bc137501a38beef079b8f10",
+      "TEST-com.ironoath.web.StageEndpointTest.xml": "066af57fc65ff21bc0642b06daaefe3aa3fc46940551d1e1933f34c04a256262"
+    },
+    "summary": {
+      "tests": 176,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "java": "Microsoft JDK17",
+  "runner": "e6d5bc895a424a37eecff8b71d3ec04b3126efdfe0aaa22a8c6f5234533a4445",
+  "scope": "Maven offline isolated JUnit, test profile. No seven-day run.",
+  "sources": {
+    "server/game-web/src/main/java/com/ironoath/web/battle/HeroBattleMapper.java": "0bc8b762e41eceacc290911ba231115452094c3df21f51296326cbdb33dd5c97",
+    "server/game-web/src/test/java/com/ironoath/web/HeroBattleMapperTest.java": "8b2781844c2316ed8774acb61b0146c70950f137dcfac3e63310777f42ae6259",
+    "server/game-core/src/main/java/com/ironoath/core/hero/HeroCalculator.java": "d3da86f55b7eceefc29f6230832f6ccec4e89af770634b60a33df98902a20988"
+  }
+}
