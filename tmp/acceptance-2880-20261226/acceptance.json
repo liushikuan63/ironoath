@@ -1,0 +1,449 @@
+{
+  "parent": "94a1386cf9f4d1e5c88f59ee271ddb24b2fba4f0",
+  "writer": "01a2b2b9-245f-7da2-8135-0451c15635d5",
+  "sourceQA": "client/temp/qa-world-01a2afd4/b08/radius/delivery",
+  "candidateBase": "6c64f652a42ae5f3b6740b17f00ac050bb873c5f",
+  "qaThread": "01a2afd4-a6f4-77c2-ac68-005178e31f7f",
+  "delivery": {
+    "01-stored-power.patch": "a3e70b587d6a3a17b5967e471c871774c815462933f23b36499d85844d4c7b87",
+    "02-radius.patch": "50d2cc4974dacb4fd694ee4c128eaf0878ae91cce7a4869d2984dade1426d291",
+    "acceptance.json": "6fc291a60f9c095bdd9983eef4ce1c8f7890575e592421fa485124ac3ff36934",
+    "cache-sample.json": "dee10e97038fdc8915fb7d40d8c9d2912270bad45e2e53beb5f10a967e57dab2",
+    "replay.json": "af5784e3a78d753eafa559e98e5afa4208bcf053c7908ffad39b54c59ee96ecd"
+  },
+  "hashChecks": {
+    "artifacts": 138,
+    "logs": 25,
+    "sampling": 11,
+    "originalAndAfterFiles": 10
+  },
+  "appliedPatch": {
+    "file": "delivery/02-radius.patch",
+    "sha256": "50d2cc4974dacb4fd694ee4c128eaf0878ae91cce7a4869d2984dade1426d291",
+    "bytes": 22389,
+    "paths": [
+      "server/game-web/src/main/java/com/ironoath/web/service/TargetSearchService.java",
+      "server/game-web/src/test/java/com/ironoath/web/PowerBandEndpointTest.java",
+      "server/game-core/src/main/java/com/ironoath/core/world/WorldRepository.java",
+      "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemoryWorldStore.java",
+      "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoWorldStore.java",
+      "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoIndexes.java",
+      "server/game-web/src/test/java/com/ironoath/web/store/WorldCityIdentityTest.java",
+      "server/game-web/src/test/java/com/ironoath/web/store/mongo/WorldCityIdentityQueryTest.java"
+    ]
+  },
+  "sourceBefore": {
+    "server/game-web/src/main/java/com/ironoath/web/service/TargetSearchService.java": "9cf293bfe3314ab91b3ce52f24ce8c9033108e716a0bb7ca2ff5b180afb45a42",
+    "server/game-web/src/test/java/com/ironoath/web/PowerBandEndpointTest.java": "05934f4c43b7d2046f3f21bfcc1f74913ed00b9608ada202ed761a680adc8dee",
+    "server/game-core/src/main/java/com/ironoath/core/world/WorldRepository.java": "47ab38a5675257837abc32db56a8c5603f75d27b6f4bd11ea07d9bb7de17512c",
+    "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemoryWorldStore.java": "c4fed33af1bb75552bbb3585f3b4762ef3c6c0f791e20bd470552711a47f0247",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoWorldStore.java": "f799c0f14aaecf0642b3067e8cfcd1c8048f32df39e209d317af4e66e72fcb7a",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoIndexes.java": "4143b5ebc7f14b691f10d4a3d613a02eae6f9f2da5da240ea7719f5ae381d80a",
+    "server/game-web/src/test/java/com/ironoath/web/store/WorldCityIdentityTest.java": "75290c6ade252f9fb35dfa8d7cb2af0fc8f4e82adfd011e5f1972c0f805e0363",
+    "server/game-web/src/test/java/com/ironoath/web/store/mongo/WorldCityIdentityQueryTest.java": "91065d0a4af20db398d4e1a770a42fd599c719557c44cca7defaabf7449e21b0"
+  },
+  "sourceAfter": {
+    "server/game-web/src/main/java/com/ironoath/web/service/TargetSearchService.java": "b33f671832aad3a6de6b655e2a299c0a5523794d75600691759e9a7d90bc3e34",
+    "server/game-web/src/test/java/com/ironoath/web/PowerBandEndpointTest.java": "ac431370ed252080f9d085975d2e8a1a064a0a60eb40307eb7ee4c205c2a4bd6",
+    "server/game-core/src/main/java/com/ironoath/core/world/WorldRepository.java": "4218f8de298db44a6265d7e18f3724b8e060547d6ce281f0ef749207f12cd781",
+    "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemoryWorldStore.java": "d552b87c013f65fbb83e95acdff735ad7632646ece191f2a5bc12b707838b3aa",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoWorldStore.java": "7e1d3d822606846269a7177513131b1bf117e342d238d34d70edddeffe3d18ca",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoIndexes.java": "048237ca354e9d4ba4b9f2cd1d606780fc301836a0cdbb3939a1aa9c7ec2aff2",
+    "server/game-web/src/test/java/com/ironoath/web/store/WorldCityIdentityTest.java": "3731d8f06eccab1218a31d938e11bb6d5526217d46d72bae93fa88919ed03035",
+    "server/game-web/src/test/java/com/ironoath/web/store/mongo/WorldCityIdentityQueryTest.java": "b86fcb100e564fa0fc9c69253078a50a2bb6103fa5d9f4c05843bba1935790a0"
+  },
+  "checks": [
+    "git apply --check --whitespace=error",
+    "git apply --reverse --check",
+    "SHA256 versus replay.json"
+  ],
+  "deltaFromCandidateBase": [
+    "server/game-core/src/main/java/com/ironoath/core/hero/HeroCalculator.java",
+    "server/game-core/src/main/java/com/ironoath/core/nation/WarScoreBoard.java",
+    "server/game-core/src/test/java/com/ironoath/core/nation/NationSystemTest.java",
+    "server/game-web/src/main/java/com/ironoath/web/battle/HeroBattleMapper.java",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/BuildingView.java",
+    "server/game-web/src/main/java/com/ironoath/web/mail/MailAppService.java",
+    "server/game-web/src/main/java/com/ironoath/web/power/MatchPool.java",
+    "server/game-web/src/main/java/com/ironoath/web/service/CityAppService.java",
+    "server/game-web/src/main/java/com/ironoath/web/service/PowerRefreshService.java",
+    "server/game-web/src/main/java/com/ironoath/web/service/TargetSearchService.java",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoMailStore.java",
+    "server/game-web/src/test/java/com/ironoath/web/CityPauseResumeHttpContractTest.java",
+    "server/game-web/src/test/java/com/ironoath/web/CityReloginCityStateHttpContractTest.java",
+    "server/game-web/src/test/java/com/ironoath/web/HeroBattleMapperTest.java",
+    "server/game-web/src/test/java/com/ironoath/web/MailEndpointTest.java",
+    "server/game-web/src/test/java/com/ironoath/web/PowerBandEndpointTest.java",
+    "server/game-web/src/test/java/com/ironoath/web/RallyDepartureTest.java",
+    "server/game-web/src/test/java/com/ironoath/web/economy/G01ProductionReachabilityTest.java",
+    "server/game-web/src/test/java/com/ironoath/web/store/MailStoreEquivalenceTest.java"
+  ],
+  "reusedRuns": {
+    "spatial-red": {
+      "exit": 1,
+      "log": "spatial-red.log",
+      "logSHA256": "9edd2636ec20a1c83afbb79bb1d671b32f5c5cc6e45c38c0501f124c70ddb0c1",
+      "commandFile": "spatial-red-junit.args",
+      "timestamp": "2026-12-26T11:48:38.970724+00:00",
+      "result": "spatial-red-result.json",
+      "counts": {
+        "found": 1,
+        "success": 0,
+        "failed": 1,
+        "aborted": 0,
+        "skipped": 0
+      },
+      "methods": [
+        "searchAvoidsWorldScanAndSeesMovedCities"
+      ]
+    },
+    "case-red": {
+      "exit": 1,
+      "log": "case-red.log",
+      "logSHA256": "7afd858a1888fe718b8f5fa3ec61d77eec4b970e9cb13d519de680b7a0563ef1",
+      "commandFile": "case-red-junit.args",
+      "timestamp": "2026-12-26T12:04:59.469794+00:00",
+      "result": "case-red-result.json",
+      "counts": {
+        "found": 1,
+        "success": 0,
+        "failed": 1,
+        "aborted": 0,
+        "skipped": 0
+      },
+      "methods": [
+        "uppercaseCityIdIsDistinctFromAnObjectIdOutsideTheRange"
+      ]
+    },
+    "spatial-green": {
+      "exit": 0,
+      "log": "spatial-green.log",
+      "logSHA256": "f1a4a166119618119084f5fa18cedd4eef1e840ff9f7ef6fea736007d0771e49",
+      "commandFile": "spatial-green-junit.args",
+      "timestamp": "2026-12-26T11:52:11.269326+00:00",
+      "result": "spatial-green-result.json",
+      "counts": {
+        "found": 2,
+        "success": 2,
+        "failed": 0,
+        "aborted": 0,
+        "skipped": 0
+      },
+      "methods": [
+        "searchAvoidsWorldScanAndSeesMovedCities",
+        "cityRadiusQueriesOnlyPositionsInTheBoundingBox"
+      ]
+    },
+    "review-green": {
+      "exit": 0,
+      "log": "review-green.log",
+      "logSHA256": "b6293dec7c9a6e5c71bf7ff9f8791ce1375f3779fd789cacea2b47bedc0c8c37",
+      "commandFile": "review-green-junit.args",
+      "timestamp": "2026-12-26T12:08:32.012410+00:00",
+      "result": "review-green-result.json",
+      "counts": {
+        "found": 2,
+        "success": 2,
+        "failed": 0,
+        "aborted": 0,
+        "skipped": 0
+      },
+      "methods": [
+        "searchUsesStoredPowerWhenMatchPoolIsStale",
+        "radiusSnapshotSeesOnePositionDuringConcurrentMoves"
+      ]
+    },
+    "mreview-contract": {
+      "exit": 0,
+      "log": "mreview-contract.log",
+      "logSHA256": "e2306fd7a9f1cee0f439f6b71dba071621674c0aed204d221dca81015ca85986",
+      "commandFile": "mreview-contract-actual.args",
+      "timestamp": "2026-12-26T12:08:34.528035+00:00",
+      "result": "mreview-contract-result.json",
+      "counts": {
+        "found": 2,
+        "success": 2,
+        "failed": 0,
+        "aborted": 0,
+        "skipped": 0
+      },
+      "methods": [
+        "uppercaseCityIdIsDistinctFromAnObjectIdOutsideTheRange",
+        "cityRadiusDeduplicatesLegacyIdsBeforeApplyingBounds"
+      ]
+    },
+    "verified1-contract": {
+      "exit": 0,
+      "log": "verified1-contract.log",
+      "logSHA256": "5f9286b06f18472f99edf51272392a7a04d39511894a647516eac1a371202e94",
+      "commandFile": "verified1-contract-actual.args",
+      "timestamp": "2026-12-26T12:00:01.382566+00:00",
+      "result": "verified1-contract-result.json",
+      "counts": {
+        "found": 2,
+        "success": 2,
+        "failed": 0,
+        "aborted": 0,
+        "skipped": 0
+      },
+      "methods": [
+        "cityRadiusReturnsImmutableDiamondsAcrossMovesAndClear",
+        "cityRadiusDeduplicatesLegacyIdsBeforeApplyingBounds"
+      ]
+    }
+  },
+  "details": "目标搜索先取曼哈顿闭区间内全部城市，再批量读档、查盟、排序和截断。内存按 x 范围取反向索引，Mongo 取覆盖投影再精筛。全图扫描和大写 ID 误回退各 1 红，半径相关 6 个不同用例分批通过，零跳过。两格联合候选缓存错位 20000 条，半径 48 和 128 同段 372/400、970/1000，越圈 0。",
+  "limits": [
+    "复用 JDK17 与本机 Mongo 7.0.43 合成数据。普通 ID 的 16490 城解释计划取自大写修正前，中心半径 48 检查 683 键、0 文档，精筛 321 城。同值字符串与 ObjectId 冲突保留旧全读。并发迁城仅内存，容量、跨进程与真机未验。",
+    "MockMvc regression uses Spring test profile and memory storage",
+    "JUnit delta runs use local JUnit Platform, not a full module verification",
+    "Index explain compares synthetic query plans. No production data, capacity test, live client or global release gate.",
+    "Snapshot ordering is deterministic for fixed seed. The endpoint issues fresh seeds.",
+    "Mixed String/ObjectId shadows can require the historic full read; other 24-character canonical hex IDs use one extra batch check.",
+    "No multi-process Mongo traffic claims. Concurrent radius read/move pressure is in-memory only."
+  ],
+  "combinedHashes": {
+    "server/game-web/src/main/java/com/ironoath/web/service/TargetSearchService.java": "b33f671832aad3a6de6b655e2a299c0a5523794d75600691759e9a7d90bc3e34",
+    "server/game-web/src/test/java/com/ironoath/web/PowerBandEndpointTest.java": "ac431370ed252080f9d085975d2e8a1a064a0a60eb40307eb7ee4c205c2a4bd6",
+    "server/game-web/src/main/java/com/ironoath/web/power/MatchPool.java": "50eb8b06f44e43d093361aaf425a40f62d0898c91314073d4cbd47cf68fabe5a",
+    "server/game-web/src/main/java/com/ironoath/web/service/PowerRefreshService.java": "ab7ad28b6ebb52875ee1502612f9b480f886a17a1fcdeccc042dfa1151bfdf8c",
+    "server/game-core/src/main/java/com/ironoath/core/world/WorldRepository.java": "4218f8de298db44a6265d7e18f3724b8e060547d6ce281f0ef749207f12cd781",
+    "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemoryWorldStore.java": "d552b87c013f65fbb83e95acdff735ad7632646ece191f2a5bc12b707838b3aa",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoWorldStore.java": "7e1d3d822606846269a7177513131b1bf117e342d238d34d70edddeffe3d18ca",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoIndexes.java": "048237ca354e9d4ba4b9f2cd1d606780fc301836a0cdbb3939a1aa9c7ec2aff2",
+    "server/game-web/src/test/java/com/ironoath/web/store/WorldCityIdentityTest.java": "3731d8f06eccab1218a31d938e11bb6d5526217d46d72bae93fa88919ed03035",
+    "server/game-web/src/test/java/com/ironoath/web/store/mongo/WorldCityIdentityQueryTest.java": "b86fcb100e564fa0fc9c69253078a50a2bb6103fa5d9f4c05843bba1935790a0"
+  },
+  "passedOnCandidates": [
+    "cityRadiusDeduplicatesLegacyIdsBeforeApplyingBounds",
+    "cityRadiusQueriesOnlyPositionsInTheBoundingBox",
+    "cityRadiusReturnsImmutableDiamondsAcrossMovesAndClear",
+    "radiusSnapshotSeesOnePositionDuringConcurrentMoves",
+    "searchAvoidsWorldScanAndSeesMovedCities",
+    "searchUsesStoredPowerWhenMatchPoolIsStale",
+    "uppercaseCityIdIsDistinctFromAnObjectIdOutsideTheRange"
+  ],
+  "mongo": {
+    "version": "7.0.43",
+    "syntheticCities": 16490,
+    "baselineDocsRead": 16490,
+    "unindexedBoxDocsRead": 16490,
+    "coveredReadControls": 17,
+    "centerCases": [
+      {
+        "phase": "covered",
+        "radius": 1,
+        "nReturned": 4,
+        "exact": 3,
+        "totalDocsExamined": 0,
+        "totalKeysExamined": 7
+      },
+      {
+        "phase": "covered",
+        "radius": 48,
+        "nReturned": 634,
+        "exact": 321,
+        "totalDocsExamined": 0,
+        "totalKeysExamined": 683
+      },
+      {
+        "phase": "covered",
+        "radius": 128,
+        "nReturned": 4243,
+        "exact": 2127,
+        "totalDocsExamined": 0,
+        "totalKeysExamined": 4378
+      },
+      {
+        "phase": "afterMoveOut",
+        "radius": 48,
+        "nReturned": 633,
+        "exact": 320,
+        "totalDocsExamined": 0,
+        "totalKeysExamined": 682
+      },
+      {
+        "phase": "afterMoveBack",
+        "radius": 48,
+        "nReturned": 634,
+        "exact": 321,
+        "totalDocsExamined": 0,
+        "totalKeysExamined": 683
+      }
+    ],
+    "coverageInput": "combined/changes.json before uppercase-only false fallback fix, normal non-hex IDs",
+    "finalIntegration": {
+      "fixture": "TargetSearchService + MongoWorldStore, MongoPlayerStore, MongoSocialStore",
+      "mocked": [
+        "homeOf",
+        "self power refresh"
+      ],
+      "fixedSeed": 99,
+      "players": 7,
+      "cases": [
+        {
+          "tag": "tieAndBand",
+          "limit": 50,
+          "result": [
+            "Aa",
+            "BB"
+          ],
+          "playerBatch": [
+            "Aa",
+            "ally",
+            "strong",
+            "BB",
+            "qa_self"
+          ],
+          "socialBatch": [
+            "Aa",
+            "BB",
+            "ally",
+            "qa_self",
+            "strong"
+          ]
+        },
+        {
+          "tag": "tieAtLimit",
+          "limit": 1,
+          "result": [
+            "Aa"
+          ],
+          "playerBatch": [
+            "Aa",
+            "ally",
+            "strong",
+            "BB",
+            "qa_self"
+          ],
+          "socialBatch": [
+            "Aa",
+            "BB",
+            "ally",
+            "qa_self",
+            "strong"
+          ]
+        },
+        {
+          "tag": "peerChanged",
+          "limit": 1,
+          "result": [
+            "BB"
+          ],
+          "playerBatch": [
+            "qa_self",
+            "ally",
+            "BB",
+            "strong"
+          ],
+          "socialBatch": [
+            "BB",
+            "ally",
+            "qa_self",
+            "strong"
+          ]
+        },
+        {
+          "tag": "swapped",
+          "limit": 1,
+          "result": [
+            "Aa"
+          ],
+          "playerBatch": [
+            "BB",
+            "ally",
+            "strong",
+            "Aa",
+            "qa_self"
+          ],
+          "socialBatch": [
+            "Aa",
+            "BB",
+            "ally",
+            "qa_self",
+            "strong"
+          ]
+        },
+        {
+          "tag": "nearer",
+          "limit": 50,
+          "result": [
+            "corner",
+            "Aa",
+            "BB"
+          ],
+          "playerBatch": [
+            "BB",
+            "strong",
+            "Aa",
+            "qa_self",
+            "corner",
+            "ally"
+          ],
+          "socialBatch": [
+            "Aa",
+            "BB",
+            "ally",
+            "corner",
+            "qa_self",
+            "strong"
+          ]
+        }
+      ]
+    },
+    "ownedContainersAbsent": [
+      "case-red-container.json",
+      "joint1-container.json",
+      "mongo1-container.json",
+      "mreview-container.json",
+      "verified1-container.json"
+    ]
+  },
+  "sample": {
+    "sourceQA": "delivery/acceptance.json",
+    "acceptanceSha256": "6fc291a60f9c095bdd9983eef4ce1c8f7890575e592421fa485124ac3ff36934",
+    "candidateSha256": "734bfbf9f81909880daedef4a4430cdf7378ff4cda7b69187a8a7ebb7aa3de40",
+    "basis": "Final reviewed/ candidate, 20 synthetic maps and 1,000 opponents on each. Store-eligible opponents have stale matchPower 21000; out-of-band opponents have stale matchPower 10000. Self refresh and home mocked. Seeds 99 through 118.",
+    "cacheMismatchCount": 20000,
+    "matchesEarlierAggregateRows": 40,
+    "seed99MaxRadiusOrderedIdsMatched": 50,
+    "earlierExactIDsAvailable": "only the first radius-128 ordering, remaining comparisons use metrics",
+    "assertions": "each of 1400 entries has requested-radius membership, unique identity per request and exact stored power and ratio",
+    "stats": {
+      "48": {
+        "inRadius": 5628,
+        "inBand": 3114,
+        "returned": 400,
+        "peers": 372,
+        "outOfBand": 0,
+        "ratio21000Returned": 0,
+        "minPeersPerRound": 17,
+        "fraction": 0.93
+      },
+      "128": {
+        "inRadius": 20000,
+        "inBand": 11099,
+        "returned": 1000,
+        "peers": 970,
+        "outOfBand": 0,
+        "ratio21000Returned": 0,
+        "minPeersPerRound": 46,
+        "fraction": 0.97
+      }
+    },
+    "time": "2026-12-26T12:37:16.822487+00:00",
+    "hashes": {
+      "ConflictingPoolSample.java": "f9d9edb6c9ad6645630310286de5d7c459b3c9f8f42b185fd6d3858977a37f8c",
+      "conflict_sample.py": "e1ddecc48d355f741ac1ed180c451ca227af2ee0330da2a198f222df5ab0b602",
+      "sample1-result.json": "aee768b1073e071d9937b1aea2a955e67172d13f5865f7c093ade942ec69f834",
+      "review-green-metadata.json": "146a9fa834b98cedf68e4a0071fd1b3171ee935f518f58c0fe56a5937492bde7",
+      "review-stale-sample-actual.args": "4b6e816f53da24e6269b013e9fe7bc39fa0427b1a941db1b887dd4883cae9c5e",
+      "review-stale-sample-compile.args": "db188c29ec921e0e8eab0157ecf05074dd32ebbced544144173121c2257e9775",
+      "review-stale-sample-compile.json": "0c24b6ae8f9aad19ae989bea69cd1e6690a1e261583a4848fcf8d964421f6f5f",
+      "review-stale-sample-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "review-stale-sample-result.json": "63606cfee9de41925277ffb9c5c2e726fdbd401347184534e027f2db6ef713aa",
+      "review-stale-sample.json": "77423e0144f6b5abb11d4dc060c7b7ebe81227f8199296c64e66292a1c8647c6",
+      "review-stale-sample.log": "2e36113cc2e9ce3281e5d83752fe3417867f2d07e6ac7b237951e6f376bb6456"
+    }
+  }
+}

@@ -7,6 +7,8 @@ import com.ironoath.core.world.Coord;
 import com.ironoath.core.world.FogOfWar;
 import com.ironoath.core.world.WorldRepository;
 import org.springframework.dao.DuplicateKeyException;
+import com.mongodb.client.model.Filters;
+import org.bson.types.ObjectId;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -137,6 +139,42 @@ public final class MongoWorldStore implements WorldRepository {
         mongo.findAll(WorldCityDocument.class, WorldCityDocument.COLLECTION)
                 .forEach(doc -> out.put(doc.playerId(), toCoord(doc)));
         return Map.copyOf(out);
+    }
+
+    @Override
+    public Map<String, Coord> citiesWithin(Coord center, int radius) {
+        CityRange range = new CityRange(center, radius);
+        long y = center.y();
+        Query query = Query.query(Criteria.where("x").gte(range.minX()).lte(range.maxX())
+                .and("y").gte(Math.max(0L, y - radius)).lte(y + radius));
+        query.fields().include("_id").include("x").include("y");
+        Map<String, Coord> result = new LinkedHashMap<>();
+        List<Object> legacyKeys = new ArrayList<>();
+        for (WorldCityDocument doc : mongo.find(query, WorldCityDocument.class, WorldCityDocument.COLLECTION)) {
+            Coord position = toCoord(doc);
+            if (!range.contains(position)) {
+                continue;
+            }
+            String id = doc.playerId();
+            if (result.put(id, position) != null) {
+                return WorldRepository.super.citiesWithin(center, radius);
+            }
+            // ObjectId 读回时固定转成小写。大写或混合大小写的字符串是另一位玩家。
+            if (ObjectId.isValid(id)) {
+                ObjectId key = new ObjectId(id);
+                if (key.toHexString().equals(id)) {
+                    legacyKeys.add(id);
+                    legacyKeys.add(key);
+                }
+            }
+        }
+        // 旧集合可能同时存有 ObjectId 和同值字符串，其中一座城还可能在范围外。
+        // 按原始 BSON 键批量核对，确有冲突时沿用 allCities 先去重再过滤的次序。
+        if (!legacyKeys.isEmpty() && mongo.getCollection(WorldCityDocument.COLLECTION)
+                .countDocuments(Filters.in("_id", legacyKeys)) > legacyKeys.size() / 2) {
+            return WorldRepository.super.citiesWithin(center, radius);
+        }
+        return Map.copyOf(result);
     }
 
     @Override

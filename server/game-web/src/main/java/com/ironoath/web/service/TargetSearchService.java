@@ -153,29 +153,14 @@ public class TargetSearchService {
     private record Pool(List<TargetSearch.Candidate> candidates, Map<String, String> names) {
     }
 
-    /**
-     * 组装候选池：全世界已落位的城 → 半径内 → 批量读存档 → 转成 {@link TargetSearch.Candidate}。
-     *
-     * <p><b>先用坐标做半径过滤，再批量读存档</b>。反过来做（先读全部存档再过滤）
-     * 会让一次搜索读入全服玩家 —— 而半径本身就能砍掉绝大部分候选，
-     * 这个顺序差别在 1000 人的服上是「读 1000 份」和「读几十份」的区别。
-     *
-     * <p>TODO(B16)：半径过滤应当下推到存储层（空间索引），
-     * 见 {@link WorldRepository#allCities()} 的注释。
-     */
+    /** 先取半径内的城，再批量读存档和联盟，全部候选交由 TargetSearch 排序、截断。 */
     private Pool candidatePool(Coord selfCoord, int radius, Protection.Rules protectionRules,
                                long now) {
-        Map<String, Coord> cities = world.allCities();
-        List<String> nearby = new ArrayList<>();
-        cities.forEach((candidateId, coord) -> {
-            if (coord != null && selfCoord.distanceTo(coord) <= radius) {
-                nearby.add(candidateId);
-            }
-        });
-        if (nearby.isEmpty()) {
+        Map<String, Coord> cities = world.citiesWithin(selfCoord, radius);
+        if (cities.isEmpty()) {
             return new Pool(List.of(), Map.of());
         }
-        Map<String, PlayerSave> saves = players.findByPlayerIds(nearby);
+        Map<String, PlayerSave> saves = players.findByPlayerIds(cities.keySet());
         Map<String, com.ironoath.core.social.Alliance> alliances = social.alliancesOf(saves.keySet());
         List<TargetSearch.Candidate> candidates = new ArrayList<>(saves.size());
         Map<String, String> names = new java.util.LinkedHashMap<>(saves.size());

@@ -170,6 +170,12 @@ public final class MongoIndexes {
                 .on("coordKey", Sort.Direction.ASC)
                 .unique()
                 .named(WorldCityDocument.INDEX_COORD_KEY));
+        // 目标搜索先取外接矩形，仅需玩家 ID 与两轴坐标。包含 _id 才能由索引覆盖投影。
+        String byCityPosition = worldCityIndexes.ensureIndex(new Index()
+                .on("x", Sort.Direction.ASC)
+                .on("y", Sort.Direction.ASC)
+                .on("_id", Sort.Direction.ASC)
+                .named("idx_world_city_x_y_id"));
         String byCellChunk = mongo.indexOps(WorldCellDocument.COLLECTION).ensureIndex(new Index()
                 .on("chunkKey", Sort.Direction.ASC)
                 .named("idx_world_cell_chunk_key"));
@@ -296,7 +302,7 @@ public final class MongoIndexes {
                 + bySeasonBoardScore
                 + "；" + SeasonDailyBoardDocument.COLLECTION + ".{seasonId,board,dayKey} → "
                 + bySeasonDailyDay
-                + "；" + WorldCityDocument.COLLECTION + " → " + uniqueCoord
+                + "；" + WorldCityDocument.COLLECTION + " → " + uniqueCoord + " / " + byCityPosition
                 + "；" + WorldCellDocument.COLLECTION + " → " + byCellChunk
                 + "；" + ScoutReportDocument.COLLECTION + " → " + myReports + " / " + reportExpiry
                 + "；" + TrackEventDocument.COLLECTION + " → " + byTrackPlayer + " / " + trackExpiry

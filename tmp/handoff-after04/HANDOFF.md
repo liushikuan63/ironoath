@@ -1,7 +1,8 @@
-[CURRENT] 铁誓全项目 #2879 B08 搜索按存档战力过滤，接全队列
-唯一 writer 01a2b2b9-245f-7da2-8135-0451c15635d5，本轮 01a2b2d9-b60f-7cd2-8480-3181f91ca1af，auto/gpt-6.3-astra / ultra。2026-12-26T23:01:25+08:00 原生压缩 0、连续失败 0，主 13 子 0 共享 64，到接续点。本地第 1 批未推。
-release 本格父提交 0409f9913e28b821f6481004ccaf00d6f11b5fde。原 01a2b276-2cd3-7262-af70-90cafaa617aa 已交权，client/temp/qa-01a2b276/resume-01a2b276/desktop-handoff.json 已核，归档守卫 predecessor turn or latest user instruction changed，保留原聊天。无自有在途 QA。
-B08 存档战力已集成，续接 02-radius.patch（50d2cc49），再接 B12。
+[CURRENT] 铁誓全项目 #2880 B08 半径搜索与迁城，接全队列
+唯一 writer 01a2b2b9-245f-7da2-8135-0451c15635d5，本轮 01a2b2d9-b60f-7cd2-8480-3181f91ca1af，auto/gpt-6.3-astra / ultra。2026-12-26T23:04:35+08:00 原生压缩 0、连续失败 0，主 15 子 0 共享 67，到接续点。本地第 1 批未推。
+release 本格父提交 94a1386cf9f4d1e5c88f59ee271ddb24b2fba4f0。原 01a2b276-2cd3-7262-af70-90cafaa617aa 已交权，client/temp/qa-01a2b276/resume-01a2b276/desktop-handoff.json 已核，归档守卫 predecessor turn or latest user instruction changed，保留原聊天。无自有在途 QA。
+B08 两格已集成。下一项 01a2af35-B12 非空 HTTP 战报预算、DRAW、回放。01a2b0d5 另核 pay_success，七日先核编队与调度。
+#2880 [B08 半径搜索与迁城](tmp/acceptance-2880-20261226/acceptance.json)。目标搜索先取曼哈顿闭区间内全部城市，再批量读档、查盟、排序和截断。内存按 x 范围取反向索引，Mongo 取覆盖投影再精筛。全图扫描和大写 ID 误回退各 1 红，半径相关 6 个不同用例分批通过，零跳过。两格联合候选缓存错位 20000 条，半径 48 和 128 同段 372/400、970/1000，越圈 0。 复用 JDK17 与本机 Mongo 7.0.43 合成数据。普通 ID 的 16490 城解释计划取自大写修正前，中心半径 48 检查 683 键、0 文档，精筛 321 城。同值字符串与 ObjectId 冲突保留旧全读。并发迁城仅内存，容量、跨进程与真机未验。
 #2879 [B08 搜索按存档战力过滤](tmp/acceptance-2879-20261226/acceptance.json)。进程内事件滞后时，搜索误收 2.1 倍对手并漏掉已回到区间的对手。改用候选批量存档的匹配战力。MockMvc 原 1 红转 1 过，跳过、中止均 0。 复用内存候选。20 张合成地图、每张 1000 名对手的反向缓存采样使用两格联合候选，见下一格。未验跨进程并发、真机。
 #2878 [B13 围城截止计分](tmp/acceptance-2878-20261226/acceptance.json)。围城首次迟读截到截止时刻。第七分钟占城，首次准点、迟两小时、跨季读取原 830/2030/43890，修后三组均 830。截止前 59999 ms 易手迟 1 ms 结算，新持有国 10→0，原持有国 890。2 红转 2 过，零跳过，另核 7 边界。 复用 01a2b12b 内存 JUnit 和 MockMvc 夹具，候选与集成逐字节一致。settledAt 仍取落盘时刻，跨季 67 击杀入第二季，归属和成员分母待裁。Mongo、压测与真服未验。
 #2877 [B06/B09 副将比例与出战缘分](tmp/acceptance-2877-20261226/acceptance.json)。按实战位折算副将攻防，单人队伍只计出战武将的缘分，分别封顶，套装仍独立。副将武力 1140→570，缘分队 1860→2300，隔离上限 1300 时 1860→1300。3 红转 10 类 176 过，失败、错误、跳过均 0。 JDK17 内存 JUnit。集结按选中成员读装并折算副将，跨成员缘分、封顶后的贡献分配待裁。技能强度乘区未验。七日实验尚未重开。
@@ -26,7 +27,7 @@ B16 只读复核 01a2b243/b16_receipt 已完成，Node 20.13.0 verify.mjs 退 0 
 #2870 [B24 换季恢复赛末邮件](tmp/acceptance-2870-20261226/acceptance.json)。旧季计划落库后中断，改附件与保留期并换季，新 status 恢复原计划，重查和再扫均不重发。仅集成测试，原免费与付费轨各 1 过，失败、错误、跳过均 0，核原件、日志和正反向应用。 合成进度和内存邮件，未验证真实支付、Mongo 或真机。
 #2871 [B25 换号与迟到响应](tmp/acceptance-2871-20261226/acceptance.json)。按玩家保存最近展示的明细指纹，按战报和事件身份、资源窗口及建筑到点时刻去重。切号清城市缓存，旧城市、教学与战报返回后终止旧登录。原定向 7 红转 7 过（各筛去 385），两文件 392 过，失败与跳过均 0，双 tsc 零诊断，四文件逐字节命中。 复用 Node 20.13.0 仿传输，未验真机。跨到期 IDLE 漏报另修，资源估算口径待裁。
 ## 下一步
-1. 接 B08 RADIUS 两格、非空战报预算和全队列。#2876/2877 已修站位与普通队伍攻防，七日实验先核实际编队输入和调度，原 17/30 未过。01a2b0d5 另核 pay_success，查回再记。
+1. B08 两格已集成。下一项 01a2af35-B12 非空 HTTP 战报预算、DRAW、回放。01a2b0d5 另核 pay_success，七日先核编队与调度。原最高 17/30 未过。继续全队列，复用已验和在途原批。
 01a2b12b 2355、2432、2786、2791 见 #2878 已核集成。旧交接中对应待集成项以本条为准。1614、1869、1937、1961、1967 退出码和原行 SHA 已录入回执，集结玩家城实到重验待裁。
 01a2b12b-JUnit 续上 B13，同文件 item_completed 2774/2781 缺 Groovy JsonOutput 改 Jackson，2786 红 2、2791 绿 2，零跳过、零中止、零容器失败。JDK17 内存 javac + JUnit Platform 1.10.2。2791 payload.item.command[-1] 在 String updated=test.replace(anchor, 后首对三单引号取 1492 字符保留两个尾 LF，插到 server/game-core/src/test/java/com/ironoath/core/nation/NationSystemTest.java 的「筹备超过90分钟后才占齐四关，进入围城时仍获得完整90分钟」上方 @Test 前。d3b03921→645ecfdbc7b3685f3289c19431baa040f67255520f4777e73fb97b40f5d7964e，WarScoreBoard 同2432。迟2h 2030→830，截止前59999ms易手、迟1ms新持有国10→0、原890，胜者新持有国。
 01a2afd4-RADIUS 两格新候选，沿 #2868，client/temp/qa-world-01a2afd4/b08/radius/delivery/ 下 acceptance.json 6fc291a6、replay.json、cache-sample.json dee10e97，a14edda18 十原件。按序 01-stored-power.patch a3e70b58、02-radius.patch 50d2cc49，不叠加旧 B08.patch。过期缓存误选、全图和旧 ID 回退红转绿。7 种回归、Mongo 17 组索引、5 组服务、2 万条同段 372/400、970/1000。隔离 QA 已交权无在途，复用原件、集成验差异。

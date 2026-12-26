@@ -48,6 +48,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -62,6 +63,9 @@ import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -104,7 +108,7 @@ class PowerBandEndpointTest {
     @Autowired private com.ironoath.core.bag.InventoryRepository inventories;
     @Autowired private ArmyRepository armies;
     @Autowired private com.ironoath.core.hero.HeroRepository heroes;
-    @Autowired private WorldRepository world;
+    @SpyBean private WorldRepository world;
     @Autowired private MarchRepository marches;
     @Autowired private MarchDueQueue dueQueue;
     @Autowired private com.ironoath.core.gacha.GachaStateRepository gachaStates;
@@ -362,6 +366,26 @@ class PowerBandEndpointTest {
         List<String> names = names(data.get("targets"));
         assertThat(names).contains("无盟对手");
         assertThat(names).doesNotContain("同盟成员");
+    }
+
+    @Test
+    @DisplayName("目标搜索只取半径内的城，含曼哈顿边界，迁城后立即可见")
+    void searchAvoidsWorldScanAndSeesMovedCities() throws Exception {
+        String self = newPlayerAt(256, 256);
+        giveTroops(self, 1000L);
+        long power = powerRefreshService.refresh(self).matchPower();
+        String edge = newPlayerAt(259, 260, "边界城", 1.0d, true);
+        String outside = newPlayerAt(260, 260, "迁入城", 1.0d, true);
+        setMatchPower(edge, power);
+        setMatchPower(outside, power);
+        clearInvocations(world);
+
+        var request = new SearchTargetsReq(7, 50);
+        assertThat(names(post200(SEARCH_URL, self, request).get("targets"))).containsExactly("边界城");
+        assertThat(world.moveCity(edge, Coord.of(259, 261))).isTrue();
+        assertThat(world.moveCity(outside, Coord.of(259, 260))).isTrue();
+        assertThat(names(post200(SEARCH_URL, self, request).get("targets"))).containsExactly("迁入城");
+        verify(world, never()).allCities();
     }
 
     @Test

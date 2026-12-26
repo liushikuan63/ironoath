@@ -64,17 +64,43 @@ public interface WorldRepository {
      */
     boolean moveCity(String playerId, Coord to);
 
-    /**
-     * 全部已落位的玩家城，playerId -> 坐标。
-     *
-     * <p>B08 §8 的目标搜索要在这个池子里按「半径 + 战力圈层 + 非护盾 + 非同盟 + 活跃」筛选，
-     * 其中后四项横跨玩家档案与联盟数据，仓储自己无法独立完成过滤，所以端口只能给全量。
-     *
-     * <p>TODO(B16)：玩家规模上千后这里是热点，应下推成
-     * {@code citiesWithin(Coord center, int radius)}，用空间索引（GeoHash / 网格桶）只捞半径内的。
-     * 现在 512×512 世界、候选池就是活跃玩家数量级，全量扫描可接受。
-     */
+    /** 全部已落位的玩家城。只需周边城市时用 citiesWithin。 */
     Map<String, Coord> allCities();
+
+    /** 半径内所有城的不可变快照，含中心和曼哈顿边界。保留旧仓储的全量读取语义。 */
+    default Map<String, Coord> citiesWithin(Coord center, int radius) {
+        CityRange range = new CityRange(center, radius);
+        Map<String, Coord> result = new java.util.HashMap<>();
+        allCities().forEach((id, coord) -> {
+            if (coord != null && range.contains(coord)) {
+                result.put(id, coord);
+            }
+        });
+        return Map.copyOf(result);
+    }
+
+    /** 两种索引共享相同的闭区间和精确判定。坐标加半径与两轴距离之和可能超过 int。 */
+    record CityRange(Coord center, int radius) {
+        public CityRange {
+            if (center == null || radius < 0) {
+                throw new IllegalArgumentException("中心坐标不能为空，半径不能为负");
+            }
+        }
+
+        public int minX() {
+            return Math.max(0, center.x() - radius);
+        }
+
+        public int maxX() {
+            return (int) Math.min(Integer.MAX_VALUE, (long) center.x() + radius);
+        }
+
+        public boolean contains(Coord coord) {
+            long dx = Math.abs((long) coord.x() - center.x());
+            long dy = Math.abs((long) coord.y() - center.y());
+            return dx + dy <= radius;
+        }
+    }
 
     /** 已落位玩家的即时身份快照；不需要坐标的读取可由存储提供窄投影。 */
     default java.util.Set<String> cityPlayerIds() {

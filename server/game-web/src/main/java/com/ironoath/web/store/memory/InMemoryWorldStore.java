@@ -14,8 +14,10 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableMap;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -33,7 +35,9 @@ public final class InMemoryWorldStore implements WorldRepository {
 
     // 两份索引是一笔城池变更，所有读写和清空都持有同一把锁。
     private final Map<String, Coord> cityByPlayer = new HashMap<>();
-    private final Map<String, String> playerByCity = new HashMap<>();
+    // 在同一份反向索引上做 x 范围读，落位、迁城、清空仍只维护两份映射。
+    private final NavigableMap<Coord, String> playerByCity = new TreeMap<>(
+            Comparator.comparingInt(Coord::x).thenComparingInt(Coord::y));
     /**
      * 消耗格键 → 消耗时刻。
      *
@@ -76,7 +80,7 @@ public final class InMemoryWorldStore implements WorldRepository {
         if (coord == null) {
             throw new IllegalArgumentException("coord 不得为 null");
         }
-        return Optional.ofNullable(playerByCity.get(keyOf(coord)));
+        return Optional.ofNullable(playerByCity.get(coord));
     }
 
     @Override
@@ -90,7 +94,7 @@ public final class InMemoryWorldStore implements WorldRepository {
         if (cityByPlayer.containsKey(playerId)) {
             throw new CityAlreadyPlacedException(playerId);
         }
-        String previous = playerByCity.putIfAbsent(keyOf(coord), playerId);
+        String previous = playerByCity.putIfAbsent(coord, playerId);
         if (previous != null) {
             return false;
         }
@@ -112,13 +116,13 @@ public final class InMemoryWorldStore implements WorldRepository {
             return false;   // 原地迁城没有意义，且下面的占格会把"自己占了自己"误判成冲突
         }
         // 与新落位同一条纪律：占不到格就返回 false，由调用方另找一格，绝不把两座城叠在同一格上
-        if (playerByCity.putIfAbsent(keyOf(to), playerId) != null) {
+        if (playerByCity.putIfAbsent(to, playerId) != null) {
             return false;
         }
         cityByPlayer.put(playerId, to);
         bumpChunkVersion(to.chunkKey(chunkSize));
         if (from != null) {
-            playerByCity.remove(keyOf(from), playerId);
+            playerByCity.remove(from, playerId);
             bumpChunkVersion(from.chunkKey(chunkSize));
         }
         return true;
@@ -127,6 +131,20 @@ public final class InMemoryWorldStore implements WorldRepository {
     @Override
     public synchronized Map<String, Coord> allCities() {
         return Map.copyOf(cityByPlayer);
+    }
+
+    @Override
+    public synchronized Map<String, Coord> citiesWithin(Coord center, int radius) {
+        CityRange range = new CityRange(center, radius);
+        Coord first = Coord.of(range.minX(), 0);
+        Coord last = Coord.of(range.maxX(), Integer.MAX_VALUE);
+        Map<String, Coord> result = new HashMap<>();
+        playerByCity.subMap(first, true, last, true).forEach((coord, id) -> {
+            if (range.contains(coord)) {
+                result.put(id, coord);
+            }
+        });
+        return Map.copyOf(result);
     }
 
     @Override
