@@ -1,0 +1,56 @@
+{
+  "phase": "webSeasonRed",
+  "base": "623a8719af2885f69396edc6596f90d57028bd40",
+  "sha256": "277fa59c52d38833100107c3a0b0537f95d3a0c7e31add841c1a426488c0e3a9",
+  "files": 1575,
+  "args": [
+    "mvn.cmd",
+    "-o",
+    "-B",
+    "-ntp",
+    "-f",
+    "server/pom.xml",
+    "-pl",
+    "game-web",
+    "-am",
+    "-Dsurefire.failIfNoSpecifiedTests=false",
+    "-Dtest=SeasonSettlementTest#retriesTheWholePageAfterRecordingBeforeGrant+restartsAfterRecordingBeforeGrant+retriesTheWholePageAfterCredit+restartsAfterCredit",
+    "test"
+  ],
+  "exit": 1,
+  "sweepExit": 0,
+  "tests": [
+    {
+      "name": "com.ironoath.web.SeasonSettlementTest",
+      "tests": 4,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "counts": {
+    "tests": 4,
+    "failures": 3,
+    "errors": 0,
+    "skipped": 0
+  },
+  "task": "#2851",
+  "status": "FIRST_RED",
+  "writer": "01a2b003-ed8b-7e33-b4aa-a3c894260214",
+  "scope": "Isolated Spring test. Only SeasonSettlementTest.java replaced in QA snapshot, production code from base. No live player data.",
+  "root": "client/temp/qa-season-01a2b003",
+  "sources": {
+    "client\\temp\\qa-season-01a2b003\\SeasonSettlementTest.java": "f79acdefe64cd5f9b416c4693784ffc382e459febbb38346dbceb32dd8e67f0d",
+    "client\\temp\\qa-season-01a2b003\\test.patch": "7007bf1277b7be00526aafaf816608ef70bd27c56de1bfdccf0e523270a3eb99",
+    "client\\temp\\qa-season-01a2b003\\run.py": "aa6c97467a93c77b5929eae04f869542a02460eb125bd664736d48c0dc3c3b54",
+    "server\\game-web\\src\\main\\java\\com\\ironoath\\web\\season\\SeasonSettlementService.java": "70d6cbfdd010dcc06de9d00b510ae641de6193e06144c46dac459a12aa2888bd",
+    "server\\game-web\\src\\test\\java\\com\\ironoath\\web\\SeasonSettlementTest.java": "2bdf48c7461c227b5232169b23488ea1860c5b011bfd4928c2720de42af743d3",
+    "client\\temp\\qa-season-01a2b003\\webSeasonRed\\TEST-com.ironoath.web.SeasonSettlementTest.xml": "b113e513cdc3bc8c4c9fe0feb498793a97a8c4bab07cd469bbfdd58d0145149a"
+  },
+  "cases": {
+    "restartsAfterRecordingBeforeGrant": "[第一名应得金币] \nexpected: 5000L\n but was: 0L",
+    "retriesTheWholePageAfterRecordingBeforeGrant": "[第一名应得金币] \nexpected: 5000L\n but was: 0L",
+    "retriesTheWholePageAfterCredit": "[同页第二名应入账] \nExpecting actual not to be null",
+    "restartsAfterCredit": "pass"
+  }
+}
