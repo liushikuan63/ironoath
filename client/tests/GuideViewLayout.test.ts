@@ -490,7 +490,7 @@ function questWithGuide(guide: GuideHarness, area: Rect = { ...nativeArea }, mat
     applyIronButton: (node: Node, _state: string, width: number, height: number) => art(node, 'ui.button.iron', width, height),
     applyCommandButton: (node: Node, _state: string, width: number, height: number) => art(node, 'ui.button.chip', width, height) })
   const QuestPanel = sceneClass<QuestHarness>('QuestPanelView', { view: { getVisibleSize: () => size },
-    ...uiTokens, applySystemUiFont: (label: Label) => label, buildQuestList, candidateLabel, candidatePreview, chosenClaimReq, ...paging,
+    ...uiTokens, ...sceneExports('UiFont', {}), buildQuestList, candidateLabel, candidatePreview, chosenClaimReq, ...paging,
     applySlicedSprite: art, applyDialogButton: styles.applyDialogButton, applyPanelSurface: styles.applyPanelSurface, createDialogScroll: styles.createDialogScroll,
     heroPortraitKey: (id: string) => id.startsWith("hero_sr_") ? "portrait" : null, applyAnyIconSprite: art,
     paintCompactDialogFrame: styles.paintCompactDialogFrame, dialogContentRect: () => area,
