@@ -1,5 +1,6 @@
 package com.ironoath.web.battle;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.ironoath.battle.BattleResult;
 import com.ironoath.battle.BattleType;
 import com.ironoath.battle.RoundSnapshot;
@@ -7,6 +8,9 @@ import com.ironoath.battle.SkillTrigger;
 import com.ironoath.battle.UnitType;
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
+import com.ironoath.common.Result;
+import com.ironoath.common.json.JsonUtils;
+import com.ironoath.common.log.TraceContext;
 import com.ironoath.common.time.TimeService;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.ConfigException;
@@ -14,6 +18,7 @@ import com.ironoath.config.cfg.SkillCfg;
 import com.ironoath.web.dto.generated.BattlePlaybackParams;
 import com.ironoath.web.dto.generated.BattleReportBrief;
 import com.ironoath.web.dto.generated.BattleReportListResp;
+import com.ironoath.web.dto.generated.BattleReportPageResp;
 import com.ironoath.web.dto.generated.BattleReportResp;
 import com.ironoath.web.dto.generated.BattleResultView;
 import com.ironoath.web.dto.generated.BattleSide;
@@ -29,6 +34,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -56,6 +62,9 @@ import java.util.UUID;
 public class BattleReportService {
 
     private static final Logger LOG = LoggerFactory.getLogger(BattleReportService.class);
+
+    // 每次最多读 64 份完整战果和一条前瞻记录，实际出页仍以序列化后的响应预算为准。
+    private static final int PAGE_LIMIT = 64;
 
     private final ConfigRegistry configs;
     private final BattleReportStore store;
@@ -174,20 +183,53 @@ public class BattleReportService {
         requirePlayer(playerId);
         long now = timeService.serverNow();
         purgeExpired(now);
-        List<BattleReportBrief> briefs = new ArrayList<>();
-        for (BattleReport report : store.reportsOf(playerId)) {
-            BattleResult result = report.result();
-            briefs.add(new BattleReportBrief(report.reportId(),
-                    com.ironoath.web.dto.generated.BattleType.valueOf(report.battleType().name()),
-                    report.opponentId(), report.opponentName(),
-                    BattleSide.valueOf(result.winner().name()),
-                    report.won(),
-                    result.totalRounds(),
-                    result.atkDead() + result.atkWounded(),
-                    result.defDead() + result.defWounded(),
-                    report.createdAt(), report.expiresAt()));
+        return new BattleReportListResp(store.reportsOf(playerId).stream().map(this::brief).toList(), now);
+    }
+
+    public BattleReportPageResp page(String playerId, Long afterCreatedAt, String afterReportId) {
+        requirePlayer(playerId);
+        if ((afterCreatedAt == null) != (afterReportId == null)
+                || (afterCreatedAt != null && (afterCreatedAt < 0 || afterReportId.isBlank()))) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "战报分页需要上一条的生成时间和编号");
         }
-        return new BattleReportListResp(briefs, now);
+        long now = timeService.serverNow();
+        purgeExpired(now);
+        List<BattleReport> candidates = store.reportsAfter(playerId, afterCreatedAt, afterReportId, PAGE_LIMIT + 1);
+        // 与 ResultBodyAdvice 的完整信封对齐。外层时钟在回写时才取，用最长有效值留足空间。
+        // false 比 true 多一字节。数组括号已计入空页，每多一行只再算该行和分隔逗号。
+        var empty = new BattleReportPageResp(List.of(), now, false);
+        long remaining = configs.longParam("PERF_PAYLOAD_MAX_BYTES")
+                - wireBytes(Result.ok(empty).withTraceId(TraceContext.traceId()).withServerNow(Long.MAX_VALUE));
+        List<BattleReportBrief> rows = new ArrayList<>();
+        for (BattleReport report : candidates) {
+            if (rows.size() == PAGE_LIMIT) break;
+            BattleReportBrief row = brief(report);
+            remaining -= wireBytes(row) + (rows.isEmpty() ? 0 : 1);
+            if (remaining < 0) break;
+            rows.add(row);
+        }
+        if (rows.isEmpty() && remaining < 0) {
+            throw new BizException(ErrorCode.SYSTEM_ERROR, "战报摘要超过单次响应上限");
+        }
+        return new BattleReportPageResp(rows, now, rows.size() < candidates.size());
+    }
+
+    private static int wireBytes(Object value) {
+        try {
+            return JsonUtils.mapper().writeValueAsBytes(value).length;
+        } catch (JsonProcessingException e) {
+            throw new UncheckedIOException("战报摘要序列化失败", e);
+        }
+    }
+
+    private BattleReportBrief brief(BattleReport report) {
+        BattleResult result = report.result();
+        return new BattleReportBrief(report.reportId(),
+                com.ironoath.web.dto.generated.BattleType.valueOf(report.battleType().name()),
+                report.opponentId(), report.opponentName(),
+                BattleSide.valueOf(result.winner().name()), report.won(), result.totalRounds(),
+                result.atkDead() + result.atkWounded(), result.defDead() + result.defWounded(),
+                report.createdAt(), report.expiresAt());
     }
 
     /**

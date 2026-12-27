@@ -26,6 +26,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ironoath.common.ErrorCode;
 import com.ironoath.common.json.JsonUtils;
+import com.ironoath.config.ConfigRegistry;
 import com.ironoath.core.army.ArmyState;
 import com.ironoath.core.army.ArmyRepository;
 import com.ironoath.core.player.PlayerRepository;
@@ -78,6 +79,79 @@ class BattleShareEndpointTest {
     @Autowired private BattleReportService battleReports;
     @Autowired private com.ironoath.web.battle.BattleReportStore reports;
     @Autowired private SocialStore socialStore;
+    @Autowired private ConfigRegistry configs;
+
+    @Test
+    void reportPagesRespectWireBudgetAndResumeAtTheStrictSuccessor() throws Exception {
+        String owner = newPlayer(10);
+        BattleReport sample = reports.findById(challengeOnce(owner)).orElseThrow();
+        long budget = configs.longParam("PERF_PAYLOAD_MAX_BYTES");
+        long stamp = sample.createdAt() + 1;
+        String label = "关卡守军🏰".repeat(45);
+        for (int i = 0; i < 96; i++) {
+            reports.save(copyReport(sample, "report-" + i, label, stamp));
+        }
+        List<String> wanted = reports.reportsOf(owner).stream().map(BattleReport::reportId).toList();
+        JsonNode legacy = get200("/battle/reports", owner);
+        assertThat(legacy.has("hasMore")).isFalse();
+        assertThat(legacy.get("reports").size()).isEqualTo(wanted.size());
+        List<String> ids = new ArrayList<>();
+        String next = "/battle/reports?paged=true";
+        int pages = 0;
+        while (true) {
+            byte[] body = mockMvc.perform(get(next).header(PLAYER_HEADER, owner)
+                    .header("X-Trace-Id", "t".repeat(64))).andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsByteArray();
+            assertThat(body.length).isLessThanOrEqualTo((int) budget);
+            JsonNode page = okData(JsonUtils.readTree(new String(body, StandardCharsets.UTF_8)));
+            JsonNode rows = page.required("reports");
+            assertThat(rows.size()).isPositive();
+            rows.forEach(row -> ids.add(row.required("reportId").asText()));
+            assertThat(++pages).isLessThanOrEqualTo(wanted.size());
+            if (!page.required("hasMore").asBoolean()) break;
+            if (pages == 1) reports.save(copyReport(sample, "inserted", label, stamp + 1));
+            JsonNode last = rows.get(rows.size() - 1);
+            next = "/battle/reports?paged=true&afterCreatedAt=" + last.required("createdAt").asLong()
+                    + "&afterReportId=" + last.required("reportId").asText();
+        }
+        assertThat(pages).isGreaterThan(1);
+        assertThat(ids).containsExactlyElementsOf(wanted);
+        assertThat(get200("/battle/reports?paged=true", newPlayer(10)).required("reports").size()).isZero();
+    }
+
+    @Test
+    void oversizedBriefFailsRatherThanSkippingOrReturningAnEmptyContinuation() throws Exception {
+        String owner = newPlayer(10);
+        BattleReport sample = reports.findById(challengeOnce(owner)).orElseThrow();
+        int budget = Math.toIntExact(configs.longParam("PERF_PAYLOAD_MAX_BYTES"));
+        long stamp = sample.createdAt() + 1;
+        reports.save(copyReport(sample, "wide", "甲".repeat(budget / 3 + 1), stamp));
+        reports.save(copyReport(sample, "head", "守军", stamp + 1));
+        JsonNode first = get200("/battle/reports?paged=true", owner);
+        assertThat(first.required("hasMore").asBoolean()).isTrue();
+        assertThat(first.required("reports").size()).isEqualTo(1);
+        assertThat(first.required("reports").get(0).required("reportId").asText()).isEqualTo("head");
+        JsonNode error = getRaw("/battle/reports?paged=true&afterCreatedAt=" + (stamp + 1) + "&afterReportId=head", owner);
+        assertThat(error.required("code").asInt()).isEqualTo(ErrorCode.SYSTEM_ERROR.code());
+        assertThat(error.required("data").isNull()).isTrue();
+    }
+
+    @Test
+    void invalidReportCursorsDoNotRestartTheList() throws Exception {
+        String owner = newPlayer(10);
+        for (String query : List.of("paged=true&afterCreatedAt=0", "paged=true&afterReportId=abc",
+                "paged=true&afterCreatedAt=", "paged=true&afterCreatedAt=9223372036854775808&afterReportId=a",
+                "paged=true&afterCreatedAt=-1&afterReportId=abc", "paged=true&afterCreatedAt=no&afterReportId=a",
+                "paged=true&afterCreatedAt=0&afterReportId=", "afterCreatedAt=0&afterReportId=abc")) {
+            assertThat(getRaw("/battle/reports?" + query, owner).required("code").asInt())
+                    .as(query).isEqualTo(ErrorCode.PARAM_INVALID.code());
+        }
+    }
+
+    private static BattleReport copyReport(BattleReport r, String id, String name, long stamp) {
+        return new BattleReport(id, r.ownerId(), r.attackerId(), r.defenderId(), name, r.attackerName(),
+                r.battleType(), r.attackerHeroIds(), r.defenderHeroIds(), r.result(), stamp, r.expiresAt());
+    }
 
     @BeforeEach
     void resetStores() {

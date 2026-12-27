@@ -1,0 +1,211 @@
+{
+  "item": 2897,
+  "title": "B12 战报按完整响应预算分页",
+  "branch": "codex/actionable-main-20261205",
+  "parent": "3b4eda07bfc624a71313422c7e4709d3886693f8",
+  "time": "2026-12-27T20:05:25+08:00",
+  "owner": "01a2b728-1b60-7a73-8124-c8aaebe727ff",
+  "source": "client/temp/qa-01a2b527/paging/delivery/B12-after-2894.patch",
+  "sha256": "3896b6d592c59e464b56cc56520e096feed322c1af2a9c41f60982df8e35beb8",
+  "before": {
+    "client/assets/scripts/game/session/GameApi.ts": "8332096d6036a862d7c6b76998d6d80933abc84f88b2f11d2ee5dab2909d3120",
+    "client/assets/scripts/net/generated/BattleProtocol.ts": "d1a18c0146b883e37bf56cb0f8f408335cb5184defbd2025cebce44e13a3d29b",
+    "client/tests/GameApi.test.ts": "94094d56d92ca900d7187f4f2d1dcaa0856581f690d6d351cf4d8a74f263b198",
+    "contract/proto/battle.schema.json": "64329a3b732a3cdd4ea2306ab1a99fb4278e48d57cdadf6bcbe0f0cf6912a29c",
+    "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportService.java": "6a6fe2a3f14bf0cb2635a0a94233081835949f820a024f2c0af236937bd5aa1c",
+    "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportStore.java": "f91bacf020afd63608f752f1e49ef323f70b45fb4fc61bc3c5ca27560c243721",
+    "server/game-web/src/main/java/com/ironoath/web/controller/BattleController.java": "ecc2c358b86e07f62692117787335cff44d03f37baae0d406c3da8bbd9a85d52",
+    "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemoryBattleReportStore.java": "d8e28e434b8e795d25b048fbf58aad208d357c881af8e030c60ff5da8af1c556",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoBattleReportStore.java": "9eb5c09ce8450d8ecee6df3f804708c34c7dc213625826105cdf65c396d7f480",
+    "server/game-web/src/test/java/com/ironoath/web/BattleShareEndpointTest.java": "5becbe8a09ac2a2e1328fcc965bc96dc7d60bd13b12685de4759834d44309410",
+    "server/game-web/src/test/java/com/ironoath/web/store/BattleReportStoreEquivalenceTest.java": "839a9ea3c0f3d0d736c1105fa964ebe72c680dd85bad72334c9014c96dada072",
+    "B12_外围系统.md": "efaacc91ea91b6290d95a403f19d7ca8a0442951131f97c39d4db582d704e8ee",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/BattleReportPageResp.java": null
+  },
+  "patchAfter": {
+    "client/assets/scripts/game/session/GameApi.ts": "1912b05c0b54b776f66a6dcd4fe30408fccf910ce68ddfb330a9ed0cab301fc8",
+    "client/assets/scripts/net/generated/BattleProtocol.ts": "713f26f24b7be45b87ca58789ece4b55bb3e6e75512cb237cc8f7e44f0be916d",
+    "client/tests/GameApi.test.ts": "427136e0b17fea2f1962403906cc331c9767e53fea0d0b463e502397dedf78d6",
+    "contract/proto/battle.schema.json": "56db09619304abfd65a88e23eb15eda2a5074baab6f57298f9f84592102e0ab0",
+    "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportService.java": "121282172f9a2ad651dcba1d4f79c259fe3d3bf161d090d329905f7d2bb5f524",
+    "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportStore.java": "3fb9987794205fa88142422cd7b6cb07a887c336e50331127fc5dfd2f9cd9b91",
+    "server/game-web/src/main/java/com/ironoath/web/controller/BattleController.java": "90f048e4af1b66aa075c22c8344b5e66bbbd54b01208b1b32c8b1ae38b3f106e",
+    "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemoryBattleReportStore.java": "865d3f48b5de232aed02a79f1fe6da714439e8152408ef046f583864b4a61925",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoBattleReportStore.java": "ca705c706680adb59eeb0498baab2aa4a078b3e6e7d794754ab4983dbf90e426",
+    "server/game-web/src/test/java/com/ironoath/web/BattleShareEndpointTest.java": "c7ed7976c9a911975822d1185134dc69c1c690294f7da63cda01db1cd4ddae84",
+    "server/game-web/src/test/java/com/ironoath/web/store/BattleReportStoreEquivalenceTest.java": "3a986d9555dfa7763ebf590d116957f8871fef5bb0c50428d05a2a8677764000",
+    "B12_外围系统.md": "39955417868e1e93e297402ac17ccefd6fd4dabda3476efed13771625e1e9de9",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/BattleReportPageResp.java": "a8257ef04e170b490a6c7584ab9b45532a66f65cffbda7a45f3cb9746dc5e255"
+  },
+  "after": {
+    "client/assets/scripts/game/session/GameApi.ts": "1912b05c0b54b776f66a6dcd4fe30408fccf910ce68ddfb330a9ed0cab301fc8",
+    "client/assets/scripts/net/generated/BattleProtocol.ts": "713f26f24b7be45b87ca58789ece4b55bb3e6e75512cb237cc8f7e44f0be916d",
+    "client/tests/GameApi.test.ts": "427136e0b17fea2f1962403906cc331c9767e53fea0d0b463e502397dedf78d6",
+    "contract/proto/battle.schema.json": "56db09619304abfd65a88e23eb15eda2a5074baab6f57298f9f84592102e0ab0",
+    "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportService.java": "121282172f9a2ad651dcba1d4f79c259fe3d3bf161d090d329905f7d2bb5f524",
+    "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportStore.java": "3fb9987794205fa88142422cd7b6cb07a887c336e50331127fc5dfd2f9cd9b91",
+    "server/game-web/src/main/java/com/ironoath/web/controller/BattleController.java": "90f048e4af1b66aa075c22c8344b5e66bbbd54b01208b1b32c8b1ae38b3f106e",
+    "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemoryBattleReportStore.java": "865d3f48b5de232aed02a79f1fe6da714439e8152408ef046f583864b4a61925",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoBattleReportStore.java": "ca705c706680adb59eeb0498baab2aa4a078b3e6e7d794754ab4983dbf90e426",
+    "server/game-web/src/test/java/com/ironoath/web/BattleShareEndpointTest.java": "c7ed7976c9a911975822d1185134dc69c1c690294f7da63cda01db1cd4ddae84",
+    "server/game-web/src/test/java/com/ironoath/web/store/BattleReportStoreEquivalenceTest.java": "3a986d9555dfa7763ebf590d116957f8871fef5bb0c50428d05a2a8677764000",
+    "B12_外围系统.md": "d3cef928188ea781a1a69a195f7edc68e27172c944761cd0e17234d537fd78a6",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/BattleReportPageResp.java": "a8257ef04e170b490a6c7584ab9b45532a66f65cffbda7a45f3cb9746dc5e255"
+  },
+  "result": "无参 18 组合成样本有 11 组超过 20480 B，最大 30095 B。按时间和编号续读后，1443 场逐字段一致，33 页最大 16919 B。独验服务端 19、客户端去重 487 过。Mongo 应用重启含同刻、宽行和到期，23 组共 47 页最大 20364 B。离线生成 504 件逐字节一致。",
+  "pending": "本机合成数据，未测 Mongo 服务自身重启。无参旧端和连接旧服仍可超限。全接口同版、真机与跨版另验。",
+  "proof": {
+    "manifest": "client/temp/qa-01a2b527/paging/delivery/acceptance.json",
+    "manifestSha256": "fe8a0fdf6afbf4853459c084637ca3b1bcd4431dcc1959eb3bdfa7842032679f",
+    "checked": {
+      "delivery": 4,
+      "files": 14,
+      "commandsAndLogs": 41
+    },
+    "client": {
+      "counts": {
+        "joint-node": {
+          "tests": 487,
+          "pass": 50,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 437,
+          "todo": 0
+        },
+        "joint-rest": {
+          "tests": 487,
+          "pass": 487,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      },
+      "uniqueCases": 487,
+      "overlap": 50,
+      "added": 437,
+      "skippedByBoth": 0,
+      "failed": 0
+    },
+    "server": {
+      "springMockMvc": 10,
+      "stores": 9,
+      "total": 19,
+      "skipped": 0,
+      "aborted": 0,
+      "failed": 0,
+      "mode": "test, localhost random MongoDB database + memory"
+    },
+    "http": {
+      "limit": 20480,
+      "groups": 18,
+      "rows": 1443,
+      "draws": 17,
+      "priorOver": 11,
+      "priorMax": 30095,
+      "pages": 33,
+      "multiPage": 15,
+      "maxBytes": 16919,
+      "over": 0,
+      "traceCount": 33,
+      "mode": "Node 20.13 GameApi + NetModule to Spring test loopback memory with B09 synthetic reports, 64-byte traces",
+      "old": "qa-01a2b276/b12-nonempty/live1",
+      "port": {
+        "port": 49509,
+        "status": 10061
+      },
+      "assertions": [
+        "完整响应预算、排序、编号、摘要逐字段，面板条目与旧版全量编号一致",
+        "平局列表与离线汇总、指纹集合、(previousLoginAt,init.serverNow] 截止",
+        "全部响应 SHA 及游标后继逐条回读"
+      ]
+    },
+    "nonzero": [
+      "http1 的端口检查先得 10035，独立复查 10061。组合 HTTP 49509 一次确认 10061。",
+      "joint-endpoint-paths 初次副本缺同版 JS 导致组合脚本退出 1，仅补该入口复验通过。",
+      "第二轮筛选实际执行 487 项，原互斥断言退出 1。TAP 逐项核明与前 50 项重合，按 487 个唯一结果计。"
+    ],
+    "combined": {
+      "manifest": "4cab309879945def65d824fbffcf3fd7e165a47595e3bdb851554f3636002a1f",
+      "drawPagerAfter": 5,
+      "pageAfter": 13,
+      "otherRetryAfter": 4,
+      "doc": "B12_外围系统.md 去掉 #2895 与 #2896 两段后逐字节比对，保留两段记录。",
+      "docInput": "d97e1ce8d481d91c07d63dee73bc3624c094fe4c7b5d6854bef664281320aa2a",
+      "docOutput": "39955417868e1e93e297402ac17ccefd6fd4dabda3476efed13771625e1e9de9"
+    },
+    "mongo": {
+      "verified": "client/temp/qa-01a2b527/paging/mongo/run-4309309b7b/verified.json",
+      "sha256": "b8f7542689990253166433ad423a79de30a9177a56521a6f9040763e20c8c8ce",
+      "inputs": 9,
+      "files": 149,
+      "baseline": {
+        "groups": 18,
+        "count": 1443,
+        "draw": 17,
+        "pages": 33,
+        "maxBytes": 16919,
+        "maxRows": 64,
+        "over": 0
+      },
+      "all": {
+        "groups": 23,
+        "count": 1776,
+        "draw": 17,
+        "pages": 47,
+        "maxBytes": 20364,
+        "maxRows": 64,
+        "over": 0
+      },
+      "extra": {
+        "empty": [
+          0
+        ],
+        "empty-end": [
+          64,
+          0
+        ],
+        "refresh": [
+          64,
+          64,
+          4
+        ],
+        "tie": [
+          64,
+          64,
+          4
+        ],
+        "wide": [
+          17,
+          17,
+          17,
+          17,
+          2
+        ]
+      },
+      "seed": 1711,
+      "inserted": 1,
+      "expired": 66,
+      "retained": 1646,
+      "cleanup": true
+    },
+    "generation": {
+      "first": "npm 指定正斜杠 cmd.exe 误走 -c，返回 0 但只有 46 件已有配置类。恢复默认 ComSpec 后确认生成日志和全目录差异。",
+      "command": "Node 20.13.0 npm run gen，Git Bash、JDK 17、.mvn/maven.config -o",
+      "logSha256": "220b9f15f654cb2c71990d0fed913babce90b452e7591093fa57935ba39ce888",
+      "exit": 0,
+      "before": 503,
+      "after": 504,
+      "changed": [
+        "client/assets/scripts/net/generated/BattleProtocol.ts",
+        "server/game-web/src/main/java/com/ironoath/web/dto/generated/BattleReportPageResp.java"
+      ],
+      "genChecksums": {
+        "client/assets/scripts/net/generated/BattleProtocol.ts": "713f26f24b7be45b87ca58789ece4b55bb3e6e75512cb237cc8f7e44f0be916d",
+        "server/game-web/src/main/java/com/ironoath/web/dto/generated/BattleReportPageResp.java": "a8257ef04e170b490a6c7584ab9b45532a66f65cffbda7a45f3cb9746dc5e255"
+      },
+      "matchedOtherPaths": 19,
+      "normalizedDoc": "39955417868e1e93e297402ac17ccefd6fd4dabda3476efed13771625e1e9de9"
+    }
+  }
+}

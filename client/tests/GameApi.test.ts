@@ -283,7 +283,92 @@ test('端点路径与 Controller 一致（这几条最容易写错，错了就�
   assert.equal(http.lastUrl(), 'https://game.test/resource/detail')
 
   await api.battleReports()
-  assert.equal(http.lastUrl(), 'https://game.test/battle/reports')
+  assert.equal(http.lastUrl(), 'https://game.test/battle/reports?paged=true')
+})
+
+test('战报翻页按末行双键续取，保留同刻全量和旧端无分页响应', async () => {
+  const { api, http } = createHarness()
+  const a = { reportId: 'a', createdAt: 200, expiresAt: 400 }
+  const b = { reportId: 'b', createdAt: 200, expiresAt: 400 }
+  const c = { reportId: 'c', createdAt: 100, expiresAt: 400 }
+  http.script = [
+    envelope({ reports: [a], serverNow: 300, hasMore: true }),
+    envelope({ reports: [b, c], serverNow: 301, hasMore: false }),
+    envelope({ reports: [a, b, c], serverNow: 302 }),
+  ]
+  const all = await api.battleReports()
+  assert.equal(all.kind, 'ok')
+  if (all.kind === 'ok') assert.deepEqual(all.data, { reports: [a, b, c], serverNow: 301 })
+  assert.equal(http.calls.length, 2)
+  assert.equal(http.lastUrl(), 'https://game.test/battle/reports?afterCreatedAt=200&afterReportId=a&paged=true')
+  const previous = await api.battleReports()
+  assert.equal(previous.kind, 'ok')
+  if (previous.kind === 'ok') assert.deepEqual(previous.data, { reports: [a, b, c], serverNow: 302 })
+  assert.equal(http.calls.length, 3)
+})
+
+test('战报翻页第二页拒绝或换号，丢弃首屏且不跨账号重试', async () => {
+  const first = envelope({ reports: [{ reportId: 'a', createdAt: 200, expiresAt: 400 }], serverNow: 300, hasMore: true })
+  const h = createHarness()
+  h.http.script = [first, envelope(null, 301, 1001, '请求参数不合法')]
+  assert.equal((await h.api.battleReports()).kind, 'biz')
+  const switched = createHarness({ delay: async () => { switched.api.beginSession() } })
+  switched.http.script = [first, new Error('连接中断'), envelope({ reports: [], serverNow: 302 })]
+  assert.equal((await switched.api.battleReports()).kind, 'network')
+  assert.equal(switched.http.calls.length, 2)
+})
+
+test('战报翻页拒绝空续页、重复和倒退，允许末页恰好过期', async () => {
+  const a = { reportId: 'b', createdAt: 200, expiresAt: 400 }
+  for (const rows of [[], [a], [{ ...a, reportId: 'a' }], [{ ...a, createdAt: 201 }]]) {
+    const { api, http } = createHarness()
+    http.script = [envelope({ reports: [a], serverNow: 300, hasMore: true }),
+      envelope({ reports: rows, serverNow: 301, hasMore: true }), envelope(null, 302, 1001)]
+    assert.equal((await api.battleReports()).kind, 'network')
+    assert.equal(http.calls.length, 2)
+  }
+  const { api, http } = createHarness()
+  http.script = [envelope({ reports: [a], serverNow: 300, hasMore: true }),
+    envelope({ reports: [], serverNow: 301, hasMore: false })]
+  const result = await api.battleReports()
+  assert.equal(result.kind, 'ok')
+  if (result.kind === 'ok') assert.deepEqual(result.data.reports, [a])
+})
+
+test('战报翻页在末页按服务端时间剔除前页到期项，锚点仍用原始末行', async () => {
+  const active = { reportId: 'a', createdAt: 200, expiresAt: 302 }
+  const edge = { reportId: 'b', createdAt: 200, expiresAt: 301 }
+  for (const rows of [[active, edge], [edge]]) {
+    const { api, http } = createHarness()
+    http.script = [
+      envelope({ reports: rows, serverNow: 300, hasMore: true }),
+      envelope({ reports: [], serverNow: 301, hasMore: false }),
+    ]
+    const result = await api.battleReports()
+    assert.equal(http.lastUrl(), 'https://game.test/battle/reports?afterCreatedAt=200&afterReportId=b&paged=true')
+    assert.equal(result.kind, 'ok')
+    if (result.kind === 'ok') {
+      assert.deepEqual(result.data, { reports: rows.length === 2 ? [active] : [], serverNow: 301 })
+    }
+  }
+})
+
+test('战报翻页拒绝后页混入旧服全表、跨时间重复编号和非法行', async () => {
+  const a = { reportId: 'a', createdAt: 200, expiresAt: 400 }
+  for (const next of [
+    { reports: [a], serverNow: 302 },
+    { reports: [{ ...a, createdAt: 100 }], serverNow: 302, hasMore: false },
+    { reports: [{ reportId: ' ', createdAt: 100, expiresAt: 400 }], serverNow: 302, hasMore: false },
+    { reports: [{ reportId: 'b', createdAt: 100 }], serverNow: 302, hasMore: false },
+    { reports: [], serverNow: null, hasMore: false },
+    { reports: [{ reportId: 'b', createdAt: -1 }], serverNow: 302, hasMore: false },
+    { reports: [], serverNow: 302, hasMore: 'false' },
+  ]) {
+    const { api, http } = createHarness()
+    http.script = [envelope({ reports: [a], serverNow: 300, hasMore: true }), envelope(next)]
+    assert.equal((await api.battleReports()).kind, 'network')
+    assert.equal(http.calls.length, 2)
+  }
 })
 
 test('加速类道具的目标 id 走 /item/use；开箱走 /item/openBatch', async () => {

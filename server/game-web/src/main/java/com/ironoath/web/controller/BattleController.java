@@ -4,7 +4,6 @@ import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
 import com.ironoath.common.Result;
 import com.ironoath.web.battle.BattleReportService;
-import com.ironoath.web.dto.generated.BattleReportListResp;
 import com.ironoath.web.dto.generated.BattleReportResp;
 import com.ironoath.web.dto.generated.ReportShareReq;
 import com.ironoath.web.dto.generated.ReportShareResp;
@@ -41,11 +40,27 @@ public class BattleController {
         this.timeService = timeService;
     }
 
-    /** 我的战报列表，按时间倒序。 */
+    /** 无分页参数时沿用原响应。分页客户端用上一页末行的双键续读。 */
     @GetMapping("/reports")
-    public Result<BattleReportListResp> reports(
-            @RequestHeader(CityController.PLAYER_HEADER) String playerId) {
+    public Result<?> reports(
+            @RequestHeader(CityController.PLAYER_HEADER) String playerId,
+            @RequestParam(value = "paged", defaultValue = "false") boolean paged,
+            @RequestParam(value = "afterCreatedAt", required = false) String afterCreatedAt,
+            @RequestParam(value = "afterReportId", required = false) String afterReportId) {
         requirePlayer(playerId);
+        if (paged) {
+            // Spring 会把空字符串绑定为 null Long，误把残缺游标当成首页。
+            Long time;
+            try {
+                time = afterCreatedAt == null ? null : Long.valueOf(afterCreatedAt);
+            } catch (NumberFormatException e) {
+                throw new BizException(ErrorCode.PARAM_INVALID, "战报分页时间格式错误");
+            }
+            return Result.ok(battleReportService.page(playerId, time, afterReportId));
+        }
+        if (afterCreatedAt != null || afterReportId != null) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "战报游标仅用于分页查询");
+        }
         return Result.ok(battleReportService.list(playerId));
     }
 

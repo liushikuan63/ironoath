@@ -82,18 +82,20 @@ public final class MongoBattleReportStore implements BattleReportStore {
     }
 
     @Override
-    public List<BattleReport> reportsOf(String ownerId) {
-        if (ownerId == null) {
+    public List<BattleReport> reportsAfter(String ownerId, Long afterCreatedAt, String afterReportId, int limit) {
+        if (ownerId == null || limit <= 0) {
             return List.of();
         }
-        // 排序必须和内存版逐键一致：倒序按 createdAt，同刻再按 reportId 定序。
-        // 少了第二键，同一毫秒内的两份战报顺序就由 Mongo 自然序决定 ——
-        // 表现是列表页刷新一次顺序变了，而两端各自测试都不会红
-        List<BattleReportDocument> docs = mongo.find(
-                Query.query(Criteria.where("ownerId").is(ownerId))
-                        .with(Sort.by(Sort.Order.desc(BattleReportDocument.FIELD_CREATED_AT),
-                                Sort.Order.asc("_id"))),
-                BattleReportDocument.class, BattleReportDocument.COLLECTION);
+        String time = BattleReportDocument.FIELD_CREATED_AT;
+        Query query = Query.query(Criteria.where("ownerId").is(ownerId))
+                .with(Sort.by(Sort.Order.desc(time), Sort.Order.asc("_id")));
+        if (afterCreatedAt != null) {
+            query.addCriteria(new Criteria().orOperator(
+                    Criteria.where(time).lt(afterCreatedAt),
+                    Criteria.where(time).is(afterCreatedAt).and("_id").gt(afterReportId)));
+        }
+        if (limit < Integer.MAX_VALUE) query.limit(limit);
+        List<BattleReportDocument> docs = mongo.find(query, BattleReportDocument.class, BattleReportDocument.COLLECTION);
         List<BattleReport> out = new ArrayList<>(docs.size());
         docs.forEach(d -> out.add(d.toDomain()));
         return out;

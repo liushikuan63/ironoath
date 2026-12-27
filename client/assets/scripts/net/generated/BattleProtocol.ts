@@ -155,6 +155,15 @@ export interface BattleReportListResp {
 }
 
 /**
+ * GET /battle/reports?paged=true 按生成时间降序、同刻按战报编号升序取一页。首次省略游标。hasMore 为真时用本页末行的 createdAt 和 reportId 作为 afterCreatedAt 和 afterReportId 接着取，两项必须同时提供。
+ */
+export interface BattleReportPageResp {
+  reports: BattleReportBrief[]
+  serverNow: number
+  hasMore: boolean
+}
+
+/**
  * GET /battle/report 的响应：一场战斗的完整回放数据。
  *
  * **rounds 必须逐回合完整下发**：B05 交付的客户端 BattlePlayback 就是按这个结构做时间轴的（1x/2x/跳过），少一个字段回放就会跳帧。而战报只存 seed + 输入就能由服务端 100% 复算（铁律 4），所以下发完整 rounds 不是「把计算结果泄露给客户端」——客户端本来就可以自己重放，服务端下发只是省掉它一次重算。

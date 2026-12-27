@@ -88,6 +88,24 @@ class BattleReportStoreEquivalenceTest {
     }
 
     @Test
+    void reportPageResumesWithoutAnchorAndExcludesNewerOrForeignRows() {
+        for (BattleReportStore store : bothStores()) {
+            store.save(report("r-b", "P-page", "A-1", T0, 1L));
+            store.save(report("r-c", "P-page", "A-2", T0, 2L));
+            store.save(report("r-a", "P-page", "A-3", T0 - 1, 3L));
+            store.save(report("r-z", "P-other", "A-4", T0, 4L));
+            assertThat(store.reportsAfter("P-page", null, null, 1))
+                    .extracting(BattleReport::reportId).containsExactly("r-b");
+            store.save(report("r-new", "P-page", "A-5", T0 + 1, 5L));
+            assertThat(store.reportsAfter("P-page", T0, "r-b", 3))
+                    .extracting(BattleReport::reportId).containsExactly("r-c", "r-a");
+            assertThat(store.reportsAfter("P-page", T0, "r-bb", 1))
+                    .extracting(BattleReport::reportId).containsExactly("r-c");
+            assertThat(store.reportsAfter("P-page", T0 - 1, "r-a", 1)).isEmpty();
+        }
+    }
+
+    @Test
     @DisplayName("列表按生成时刻倒序、同刻按 reportId 定序：两套实现给出同一个顺序")
     void listOrderIsIdenticalAcrossStores() {
         List<String> fromMemory = null;

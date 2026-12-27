@@ -63,7 +63,7 @@ import type {
   SearchTargetsReq, SearchTargetsResp, ViewportReq, ViewportResp,
 } from '../../net/generated/WorldProtocol'
 import type {
-  BattleReportListResp, BattleReportResp, ReportShareReq, ReportShareResp,
+  BattleReportBrief, BattleReportListResp, BattleReportPageResp, BattleReportResp, ReportShareReq, ReportShareResp,
 } from '../../net/generated/BattleProtocol'
 import type {
   AppVersionReq, AppVersionResp, CrashReportReq, CrashReportResp, TrackBatchReq, TrackBatchResp, TrackEvent,
@@ -937,8 +937,43 @@ export class GameApi {
 
   // ---------- 战报（B05 / B09） ----------
 
-  battleReports(): Promise<NetOutcome<BattleReportListResp>> {
-    return this.read<BattleReportListResp>('/battle/reports', undefined, true)
+  /** 离线指纹与战报面板都依赖全量。仅在本次登录的所有页成功后交付。 */
+  async battleReports(): Promise<NetOutcome<BattleReportListResp>> {
+    const session = this.sessionGeneration
+    const player = this.deps.net.currentPlayerId
+    const reports: BattleReportBrief[] = []
+    const seen = new Set<string>()
+    const invalid = (): NetOutcome<BattleReportListResp> => ({
+      kind: 'network', message: '战报分页数据异常，请重新加载', queued: false, requestId: null,
+    })
+    let last: BattleReportBrief | undefined
+    while (true) {
+      const query = { paged: true, afterCreatedAt: last?.createdAt, afterReportId: last?.reportId }
+      const page = await this.read<BattleReportPageResp | BattleReportListResp>('/battle/reports', query, true)
+      if (session !== this.sessionGeneration || player !== this.deps.net.currentPlayerId) return this.staleOutcome()
+      if (page.kind !== 'ok') return page
+      const data = page.data
+      if (!Array.isArray(data?.reports)) return invalid()
+      // 旧服忽略分页参数，一次返回完整列表。中途切到旧服时不能拼接两份结果。
+      if (!('hasMore' in data)) return last ? invalid() : page
+      if (!Number.isSafeInteger(data.serverNow) || data.serverNow < 0 ||
+          typeof data.hasMore !== 'boolean' || (data.hasMore && data.reports.length === 0)) return invalid()
+      for (const row of data.reports) {
+        if (!Number.isSafeInteger(row?.createdAt) || row.createdAt < 0 ||
+            !Number.isSafeInteger(row.expiresAt) || row.expiresAt < row.createdAt ||
+            typeof row.reportId !== 'string' || !row.reportId.trim() || seen.has(row.reportId)) return invalid()
+        if (last && (row.createdAt > last.createdAt ||
+            (row.createdAt === last.createdAt && row.reportId <= last.reportId))) return invalid()
+        seen.add(row.reportId)
+        reports.push(row)
+        last = row
+      }
+      if (!data.hasMore) {
+        // 前页的战报可能在翻页期间到期。保留原游标续读，最后按服务端清理边界交付。
+        const current = reports.filter(row => row.expiresAt > data.serverNow)
+        return { ...page, data: { reports: current, serverNow: data.serverNow } }
+      }
+    }
   }
 
   battleReport(reportId: string): Promise<NetOutcome<BattleReportResp>> {

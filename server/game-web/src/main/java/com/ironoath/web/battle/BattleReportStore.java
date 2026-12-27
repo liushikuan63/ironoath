@@ -31,7 +31,12 @@ public interface BattleReportStore {
     Optional<BattleReport> findById(String reportId);
 
     /** 某玩家的全部战报，按生成时刻倒序（最新的在前）。 */
-    List<BattleReport> reportsOf(String ownerId);
+    default List<BattleReport> reportsOf(String ownerId) {
+        return reportsAfter(ownerId, null, null, Integer.MAX_VALUE);
+    }
+
+    /** 新时刻在前，同刻按编号升序。双键均为空时从头取，否则从严格后继开始，锚点可已过期。 */
+    List<BattleReport> reportsAfter(String ownerId, Long afterCreatedAt, String afterReportId, int limit);
 
     /** 清理过期战报，返回清理条数。惰性调用，不跑定时器（B00 陷阱 2）。 */
     int purgeExpired(long nowMillis);

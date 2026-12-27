@@ -56,21 +56,18 @@ public final class InMemoryBattleReportStore implements BattleReportStore {
     }
 
     @Override
-    public List<BattleReport> reportsOf(String ownerId) {
-        if (ownerId == null) {
+    public List<BattleReport> reportsAfter(String ownerId, Long afterCreatedAt, String afterReportId, int limit) {
+        if (ownerId == null || limit <= 0) {
             return List.of();
         }
-        List<BattleReport> out = new ArrayList<>();
-        for (BattleReport report : byId.values()) {
-            if (ownerId.equals(report.ownerId())) {
-                out.add(report);
-            }
-        }
-        // 倒序必须在存储层做：调用方拿到的是「最新在前」的语义，
-        // 让每个调用方自己排序迟早会出现列表页与详情页顺序不一致
-        out.sort(Comparator.comparingLong(BattleReport::createdAt).reversed()
-                .thenComparing(BattleReport::reportId));
-        return List.copyOf(out);
+        return byId.values().stream()
+                .filter(r -> ownerId.equals(r.ownerId()))
+                .filter(r -> afterCreatedAt == null || r.createdAt() < afterCreatedAt
+                        || (r.createdAt() == afterCreatedAt && r.reportId().compareTo(afterReportId) > 0))
+                .sorted(Comparator.comparingLong(BattleReport::createdAt).reversed()
+                        .thenComparing(BattleReport::reportId))
+                .limit(limit)
+                .toList();
     }
 
     @Override
