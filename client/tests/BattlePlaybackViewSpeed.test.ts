@@ -19,6 +19,8 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
+import * as uiTokens from '../assets/scripts/game/ui/UiTokens'
+import { mechanicText } from '../assets/scripts/game/stage/StagePanel'
 import { resourceName } from '../assets/scripts/game/ui/ResourceNames'
 import { BattlePlayback, parseSpeeds } from '../assets/scripts/game/battle/BattlePlayback'
 import type { PlaybackOptions } from '../assets/scripts/game/battle/BattlePlayback'
@@ -65,7 +67,10 @@ class Node {
   destroy(): void { this.parent = null }
 }
 class Component { node = new Node('playback') }
-class Color { constructor(..._values: number[]) {} }
+class Color {
+  readonly rgba: number[]
+  constructor(...values: number[]) { this.rgba = values }
+}
 class NodePool {
   constructor(_parent: Node, _factory: () => Node, _size = 0) {}
   acquire(): Node { return new Node('Floater') }
@@ -90,6 +95,8 @@ function exportsFor(name: string, bindings: Record<string, unknown>): Record<str
     sys: { isBrowser: false },
     NodePool,
     resourceName,
+    ...uiTokens,
+    mechanicText,
     viewportSafeInsets: () => ({ top: 0, left: 0, bottom: 0, right: 0 }),
     BattlePlayback,
     // parseSpeeds 一并注入：还原旧实现时场景类会 import 它 ——
@@ -351,4 +358,192 @@ test('同一回放随窗口缩放重排，保留倍速、回合明细和可点�
   assert.equal(toggle.position.y, -300 + 96)
   assert.equal(caption(view, 'Settlement'), detail)
   assert.equal(find(view.node, 'RoundDetailButton'), toggle)
+})
+
+test('守方胜时结算正文保持浅色，医院警示随回合明细切换和重播清除', () => {
+  const view = setup({ width: 960, height: 360 })
+  const battle = battleResult()
+  battle.winner = 'DEFENDER'
+  battle.attackerOverflowDead = 3
+  battle.attackerDead = 3
+  battle.attackerWounded = 7
+  view.attach(battle, options([1, 2]))
+  view.skipToEnd()
+  const text = find(view.node, 'Settlement')!.getComponent<Label>(Label)!
+  assert.deepEqual((text.color as Color).rgba, uiTokens.TEXT_PRIMARY)
+  assert.match(caption(view, 'Title'), /守方胜/)
+  assert.match(caption(view, 'SettlementWarning'), /医院容量不足.*3 名伤兵/)
+  const warning = find(view.node, 'SettlementWarning')!
+  const toggle = find(view.node, 'RoundDetailButton')!
+  assert.ok(warning.active && warning.position.y < text.node.position.y && warning.position.y > toggle.position.y + 22)
+  toggle.emit('touch-start')
+  assert.equal(warning.active, false)
+  assert.doesNotMatch(caption(view, 'Title'), /守方胜/)
+  assert.match(text.string, /回合末兵力/)
+  toggle.emit('touch-start')
+  assert.equal(warning.active, true)
+  assert.match(caption(view, 'Title'), /守方胜/)
+  view.attach(battleResult(), options([1]))
+  assert.equal(warning.active, false)
+  view.skipToEnd()
+  assert.equal(warning.active, false)
+  assert.match(caption(view, 'Title'), /攻方胜/)
+})
+
+test('历史 BOSS 回执在逐步播放和明细中按事件单位显示，服务端命名的新版次数只还原一次', () => {
+  const view = setup()
+  const cases = [
+    { id: 'boss_reinforcement', value: 6, name: '增援', text: '增援 6 人' },
+    { id: 'boss_counter_strike', value: 3, name: '反击', text: '反击 3 人' },
+    { id: 'boss_shield_phase', value: 3755000, name: '护盾阶段', text: '护盾阶段 防御 +375.50' },
+  ]
+  for (const { id, value, name, text } of cases) {
+    for (const legacy of [true, false]) {
+      const result = battleResult()
+      result.rounds[0]!.skills = [{
+        phase: 'ROUND_START', skillId: id, skillName: legacy ? id : name,
+        side: 'DEFENDER', heroId: 'boss',
+        valueFixed: legacy || id === 'boss_shield_phase' ? value : value * 10000,
+      }]
+      view.attach(result, options([1, 2]))
+      view.update(0.5)
+      const shown = caption(view, 'Skill')
+      assert.ok(shown.includes('守方') && shown.endsWith(text), shown)
+      view.skipToEnd()
+      find(view.node, 'RoundDetailButton')!.emit('touch-start')
+      assert.ok(caption(view, 'Settlement').endsWith(shown))
+    }
+  }
+})
+
+test('BOSS 展示保留零值和空值，来源、阵营或机制不符沿用普通技能显示', () => {
+  const view = setup()
+  const result = battleResult()
+  const boss = {
+    phase: 'ON_HIT', skillId: 'boss_counter_strike', skillName: 'boss_counter_strike',
+    side: 'DEFENDER', heroId: 'boss', valueFixed: 0,
+  } as const
+  result.rounds[0]!.skills = [
+    boss, { ...boss, valueFixed: null },
+    { ...boss, skillName: null, valueFixed: 30000 },
+    { ...boss, skillName: '  ', valueFixed: 20000 },
+    { ...boss, heroId: 'ordinary', skillName: '反制', valueFixed: 1200 },
+    { ...boss, side: 'ATTACKER', valueFixed: 1200 },
+    { ...boss, skillId: 'boss_future', skillName: 'boss_future', valueFixed: 1200 },
+  ]
+  view.attach(result, options([1, 2]))
+  view.skipToEnd()
+  find(view.node, 'RoundDetailButton')!.emit('touch-start')
+  const lines = caption(view, 'Settlement').split('\n').slice(-7)
+  assert.match(lines[0]!, /反击 0 人$/)
+  assert.match(lines[1]!, /反击$/)
+  assert.match(lines[2]!, /反击 3 人$/)
+  assert.match(lines[3]!, /反击 2 人$/)
+  assert.deepEqual(lines.slice(4), ['守方 触发 反制 0.12', '攻方 触发 未知技能 0.12', '守方 触发 未知技能 0.12'])
+})
+
+test('矮屏回放在逻辑高 240 时三排兵种、回合、技能和控制键各有空间，缩放后保留明细', () => {
+  const size = { width: 960, height: 240 }
+  const view = setup(size)
+  const result = battleResult()
+  result.rounds[0]!.skills = [{
+    phase: 'ROUND_START', skillId: 'heal', skillName: '包扎', side: 'ATTACKER', heroId: null, valueFixed: 800,
+  }]
+  view.attach(result, options([1, 2]))
+  const at = (name: string) => find(view.node, name)!
+  const box = (name: string) => at(name).getComponent<UITransform>(UITransform)!
+  const y = (name: string) => at(name).position.y
+  for (const side of ['attacker', 'defender']) {
+    const rows = ['INFANTRY', 'CAVALRY', 'ARCHER'].map(unit => side + '_' + unit + '_label')
+    assert.ok(y(rows[0]!) - y(rows[1]!) >= 28, side + ' 步兵与骑兵共用了同一行')
+    assert.ok(y(rows[1]!) - y(rows[2]!) >= 28)
+    assert.ok(y(rows[2]!) - 14 >= -size.height / 2 + 68)
+    assert.ok(y(side + '_header') > y(rows[0]!) + 28)
+  }
+  view.update(0.5)
+  assert.match(caption(view, 'Skill'), /包扎/)
+  assert.ok(y('Title') - y('Round') >= 36)
+  for (const info of ['Skill', 'Attrition']) {
+    const text = box(info)
+    assert.ok(y(info) - text.height / 2 > y('SkipButton') + box('SkipButton').height / 2)
+    assert.ok(Math.abs(at('Round').position.x - at(info).position.x) >= (box('Round').width + text.width) / 2
+      || y('Round') - y(info) >= (box('Round').height + text.height) / 2)
+  }
+  view.update(0.4)
+  assert.match(caption(view, 'Attrition'), /减员系数/)
+  at('SkipButton').emit('touch-start')
+  assert.ok(box('Settlement').height >= 100)
+  assert.ok(y('Settlement') - box('Settlement').height / 2 > y('RoundDetailButton') + 22)
+  at('RoundDetailButton').emit('touch-start')
+  const detail = caption(view, 'Settlement')
+  const label = at('Settlement').getComponent<Label>(Label)!
+  assert.equal(label.lineHeight, 20)
+  assert.match(detail, /包扎/)
+  size.height = 540
+  view.update(0)
+  assert.equal(at('Title').active, true)
+  assert.equal(caption(view, 'Settlement'), detail)
+  assert.equal(label.lineHeight, 26)
+  assert.equal(at('Round').position.x, 0)
+  size.height = 240
+  view.update(0)
+  assert.equal(caption(view, 'Settlement'), detail)
+  assert.equal(label.lineHeight, 20)
+  view.attach(result, options([1, 2]))
+  assert.equal(at('Title').active, true)
+  assert.equal(at('Settlement').active, false)
+})
+
+test('矮屏守方胜与医院警示同屏，切换明细、缩放和重播后不遮挡按钮或残留旧结果', () => {
+  const size = { width: 960, height: 240 }
+  const view = setup(size)
+  const battle = battleResult()
+  battle.winner = 'DEFENDER'
+  battle.defenderDead = 3
+  battle.defenderOverflowDead = 3
+  battle.defenderWounded -= 3
+  const at = (name: string) => find(view.node, name)!
+  const title = at('Title')
+  const warning = at('SettlementWarning')
+  const toggle = at('RoundDetailButton')
+  const body = at('Settlement')
+  const box = (node: Node) => node.getComponent<UITransform>(UITransform)!
+  const bottom = (node: Node) => node.position.y - box(node).height / 2
+  const top = (node: Node) => node.position.y + box(node).height / 2
+  function checkSettlement(): void {
+    assert.ok(title.active, '守方胜标题不可见')
+    assert.match(caption(view, 'Title'), /守方胜.*1 回合/)
+    assert.ok(warning.active)
+    assert.match(caption(view, 'SettlementWarning'), /医院容量不足.*3 名伤兵/)
+    assert.ok(box(body).height >= 70)
+    assert.ok(bottom(body) > top(warning))
+    assert.ok(bottom(warning) > top(toggle))
+    assert.ok(top(body) <= size.height / 2)
+    if (size.height === 240) {
+      assert.ok(title.position.x + box(title).width / 2 < toggle.position.x - box(toggle).width / 2)
+      assert.ok(top(title) < bottom(warning))
+    }
+  }
+  view.attach(battle, options([1, 2]))
+  view.skipToEnd()
+  checkSettlement()
+  toggle.emit('touch-start')
+  assert.equal(warning.active, false)
+  assert.match(caption(view, 'Settlement'), /回合末兵力/)
+  assert.ok(box(body).height >= 100)
+  size.height = 540
+  view.update(0)
+  assert.equal(warning.active, false)
+  toggle.emit('touch-start')
+  checkSettlement()
+  size.height = 240
+  view.update(0)
+  checkSettlement()
+  view.attach(battleResult(), options([1]))
+  assert.equal(warning.active, false)
+  assert.equal(body.active, false)
+  assert.doesNotMatch(caption(view, 'Title'), /守方胜/)
+  view.skipToEnd()
+  assert.equal(warning.active, false)
+  assert.match(caption(view, 'Title'), /攻方胜/)
 })

@@ -27,7 +27,9 @@ import type { BattleResultView, RoundView, SkillTriggerView, UnitStack, UnitType
 import { NodePool } from './NodePool'
 import { applySystemUiFont } from './UiFont'
 import { viewportSafeInsets } from './ViewportSafeArea'
+import { TEXT_ACCENT, TEXT_PRIMARY, TITLE_FONT_SIZE } from '../game/ui/UiTokens'
 import { resourceName } from '../game/ui/ResourceNames'
+import { mechanicText } from '../game/stage/StagePanel'
 
 const { ccclass } = _decorator
 
@@ -37,11 +39,11 @@ const COLOR_PANEL = new Color(38, 31, 26, 255)
 const COLOR_ATTACKER = new Color(139, 26, 26, 255)
 const COLOR_DEFENDER = new Color(74, 88, 104, 255)
 const COLOR_COPPER_GOLD = new Color(184, 134, 11, 255)
-const COLOR_TEXT = new Color(226, 214, 190, 255)
+const COLOR_TEXT = new Color(...TEXT_PRIMARY)
 const COLOR_TEXT_DIM = new Color(150, 140, 124, 255)
 const COLOR_LOSS = new Color(200, 60, 40, 255)
 const COLOR_SKILL = new Color(196, 168, 92, 255)
-const COLOR_WIN = new Color(120, 176, 96, 255)
+const COLOR_WARNING = new Color(244, 181, 135, 255)
 
 /** 对应 BattleSimulator.rowOf 的标准编队。前、中排各占一行，后排分左右两格。 */
 const UNIT_ORDER: readonly UnitType[] = ['INFANTRY', 'CAVALRY', 'ARCHER', 'SIEGE']
@@ -84,6 +86,7 @@ export class BattlePlaybackView extends Component {
   private attritionLabel: Label | null = null
   private skillLabel: Label | null = null
   private settlementLabel: Label | null = null
+  private settlementWarning: Label | null = null
   private speedLabel: Label | null = null
   private readonly playButtons: Node[] = []
   private reviewButtons: { prev: Node; toggle: Node; next: Node } | null = null
@@ -93,6 +96,7 @@ export class BattlePlaybackView extends Component {
   private top = 0
   private controlsY = 0
   private centerY = 0
+  private compact = false
   private columnX = 0
   private readonly stackLabels = new Map<string, Label>()
   private readonly stackBlocks = new Map<string, Graphics>()
@@ -219,6 +223,7 @@ export class BattlePlaybackView extends Component {
     this.controlsY = controlsY
     this.columnX = columnX
     const available = top - 60 - (controlsY + 32)
+    this.compact = available < 160
     this.centerY = controlsY + 32 + available / 2
     this.node.getComponent(UITransform)?.setContentSize(width, height)
     const bg = this.node.getChildByName('Background')
@@ -230,33 +235,46 @@ export class BattlePlaybackView extends Component {
       graphics.rect(-width / 2, -height / 2, width, height)
       graphics.fill()
     }
-    const spacing = Math.min(64, available / 4)
+    // 两翼可用到导航栏上沿，只有中间列需要给播放按钮留位。
+    const firstRow = top - 64
+    const lastRow = controlsY - 12
+    const spacing = this.compact ? (firstRow - lastRow) / 3 : Math.min(64, available / 4)
+    const headerY = this.compact ? firstRow : this.centerY + 1.5 * spacing
     for (const side of ['attacker', 'defender'] as const) {
       const center = side === 'attacker' ? -columnX : columnX
-      this.node.getChildByName(side + '_header')?.setPosition(new Vec3(center, this.centerY + 1.5 * spacing))
+      this.node.getChildByName(side + '_header')?.setPosition(new Vec3(center, headerY))
       UNIT_ORDER.forEach((type, index) => {
         const x = center + (type === 'ARCHER' ? -REAR_OFFSET : type === 'SIEGE' ? REAR_OFFSET : 0)
-        const pos = new Vec3(x, this.centerY + (0.5 - Math.min(index, 2)) * spacing)
+        const pos = new Vec3(x, headerY - (1 + Math.min(index, 2)) * spacing)
         this.stackBlocks.get(side + ':' + type)?.node.setPosition(pos)
         this.stackLabels.get(side + ':' + type)?.node.setPosition(pos)
       })
     }
-    this.titleLabel?.node.setPosition(new Vec3(0, top - 32))
-    this.roundLabel?.node.setPosition(new Vec3(0, this.centerY + 54))
-    this.attritionLabel?.node.setPosition(new Vec3(0, this.centerY + 8))
-    this.skillLabel?.node.setPosition(new Vec3(0, this.centerY - 40))
-    this.settlementLabel?.node.setPosition(new Vec3(0, this.centerY))
-    for (const label of [this.skillLabel, this.attritionLabel, this.settlementLabel]) {
-      const boxHeight = label === this.settlementLabel ? Math.min(204, available) : 48
-      label?.node.getComponent(UITransform)?.setContentSize(2 * (columnX - 128), boxHeight)
-    }
+    this.layoutCenter()
     const review = this.reviewButtons
     if (review) {
-      for (const node of [...this.playButtons, review.prev, review.toggle, review.next]) {
+      for (const node of [...this.playButtons, review.prev, review.next]) {
         node.setPosition(new Vec3(node.position.x, controlsY))
       }
     }
     this.clearFloaters()
+  }
+
+  private layoutCenter(): void {
+    // 矮屏并排显示回合和事件。技能与减员分步出现，可以共用同一块区域。
+    const width = 2 * (this.columnX - 128)
+    const roundWidth = 112
+    const offset = this.compact ? (roundWidth + 8) / 2 : 0
+    const roundX = this.compact ? (roundWidth - width) / 2 : 0
+    this.roundLabel?.node.setPosition(new Vec3(roundX, this.centerY + (this.compact ? 0 : 54)))
+    this.roundLabel?.node.getComponent(UITransform)?.setContentSize(roundWidth, 32)
+    this.attritionLabel?.node.setPosition(new Vec3(offset, this.centerY + (this.compact ? 0 : 8)))
+    this.skillLabel?.node.setPosition(new Vec3(offset, this.centerY - (this.compact ? 0 : 40)))
+    for (const label of [this.skillLabel, this.attritionLabel]) {
+      label?.node.getComponent(UITransform)?.setContentSize(width - 2 * offset, 48)
+    }
+    this.layoutSettlement()
+    this.showControls()
   }
 
   private buildBackground(): void {
@@ -286,14 +304,39 @@ export class BattlePlaybackView extends Component {
     }
   }
 
+  /** 医院警示只在本场确有溢出时占位，回合明细使用完整的中栏。 */
+  private layoutSettlement(): void {
+    const width = 2 * (this.columnX - 128)
+    // 矮屏借用顶部标题行。胜负与明细入口并排，正文和警示仍在按钮上方。
+    const extra = this.compact ? 52 : 0
+    const center = this.centerY + extra / 2
+    const height = Math.min(204, this.top - 60 + extra - (this.controlsY + 32))
+    const warning = this.settlementWarning
+    const inset = warning?.node.active ? 34 : 0
+    if (this.settlementLabel) {
+      // 七行明细在 240 高的屏幕上只有 104 的空间，先收紧行距再按内容缩字。
+      this.settlementLabel.lineHeight = this.compact ? 20 : 26
+      this.settlementLabel.node.setPosition(new Vec3(0, center + inset / 2))
+    }
+    this.settlementLabel?.node.getComponent(UITransform)?.setContentSize(width, height - inset)
+    warning?.node.setPosition(new Vec3(0, center - height / 2 + 15))
+    warning?.node.getComponent(UITransform)?.setContentSize(width, 30)
+  }
+
   private buildCenterInfo(): void {
-    this.titleLabel = this.createLabel('Title', '', 0, 0, COLOR_COPPER_GOLD, 22)
+    this.titleLabel = this.createLabel('Title', '', 0, 0, new Color(...TEXT_ACCENT), TITLE_FONT_SIZE)
+    this.titleLabel.enableWrapText = false
+    this.titleLabel.overflow = Label.Overflow.SHRINK
     this.roundLabel = this.createLabel('Round', '', 0, 0, COLOR_TEXT, 22)
+    this.roundLabel.enableWrapText = false
+    this.roundLabel.overflow = Label.Overflow.SHRINK
     this.attritionLabel = this.createLabel('Attrition', '', 0, 0, COLOR_TEXT, 16)
     this.skillLabel = this.createLabel('Skill', '', 0, 0, COLOR_SKILL, 16)
     this.settlementLabel = this.createLabel('Settlement', '', 0, 0, COLOR_TEXT, 17)
     this.settlementLabel.node.active = false
-    for (const label of [this.skillLabel, this.attritionLabel, this.settlementLabel]) {
+    this.settlementWarning = this.createLabel('SettlementWarning', '', 0, 0, COLOR_WARNING, 16)
+    this.settlementWarning.node.active = false
+    for (const label of [this.skillLabel, this.attritionLabel, this.settlementLabel, this.settlementWarning]) {
       label.overflow = Label.Overflow.SHRINK
       label.enableWrapText = true
     }
@@ -336,6 +379,16 @@ export class BattlePlaybackView extends Component {
     prev.active = this.finished && this.reviewIndex > 0
     next.active = this.finished && this.reviewIndex >= 0 && this.reviewIndex + 1 < count
     toggle.active = this.finished && count > 0
+    const inline = this.compact && this.finished && this.reviewIndex < 0
+    const width = 2 * (this.columnX - 128)
+    const reserved = inline && toggle.active ? HUD_BUTTON_WIDTH + HUD_BUTTON_GAP : 0
+    toggle.setPosition(new Vec3(inline ? (width - HUD_BUTTON_WIDTH) / 2 : 0, this.controlsY))
+    if (this.titleLabel) {
+      const title = this.titleLabel.node
+      title.active = !this.compact || !this.finished || inline
+      title.setPosition(new Vec3(-reserved / 2, inline ? this.controlsY : this.top - 32))
+      title.getComponent(UITransform)?.setContentSize(width - reserved, HUD_BUTTON_HEIGHT)
+    }
     const label = toggle.getChildByName('RoundDetailCaption')?.getComponent(Label)
     if (label) label.string = this.reviewIndex < 0 ? '回合明细' : '返回结算'
   }
@@ -376,10 +429,19 @@ export class BattlePlaybackView extends Component {
 
   // ---------- 播放 ----------
 
-  private renderOpening(result: BattleResultView): void {
-    if (this.titleLabel !== null) {
-      this.titleLabel.string = `战斗回放 · ${battleTypeText(result.battleType)} · 共 ${result.totalRounds} 回合`
+  private setHeading(result: BattleResultView, title: string, warning = ''): void {
+    if (this.titleLabel) {
+      this.titleLabel.string = `${title} · ${battleTypeText(result.battleType)} · 共 ${result.totalRounds} 回合`
     }
+    if (this.settlementWarning) {
+      this.settlementWarning.string = warning
+      this.settlementWarning.node.active = warning.length > 0
+    }
+    this.layoutSettlement()
+  }
+
+  private renderOpening(result: BattleResultView): void {
+    this.setHeading(result, '战斗回放')
     // 首份快照已经发生减员和治疗。开场只展示阵位，不能从总损失反推各兵种人数。
     this.renderStacks('attacker')
     this.renderStacks('defender')
@@ -442,6 +504,7 @@ export class BattlePlaybackView extends Component {
     if (index === -1) {
       this.renderSettlement(result)
     } else if (round) {
+      this.setHeading(result, '回合明细')
       this.renderStacks('attacker', round.attackerUnits)
       this.renderStacks('defender', round.defenderUnits)
       label.string = [
@@ -451,7 +514,6 @@ export class BattlePlaybackView extends Component {
         `减员系数 ${formatFixed(round.attritionFixed)}`,
         ...round.skills.map(skillText),
       ].join('\n')
-      label.color = COLOR_TEXT
     } else {
       return
     }
@@ -506,25 +568,20 @@ export class BattlePlaybackView extends Component {
     this.renderStacks('attacker', result.attackerSurvivors)
     this.renderStacks('defender', result.defenderSurvivors)
     const overflow = this.playback.overflowDead()
+    const warning = overflow.total > 0 ? `医院容量不足，双方共 ${overflow.total} 名伤兵未能救治而死` : ''
+    this.setHeading(result, winnerText(result.winner), warning)
     const lines: string[] = [
-      `${winnerText(result.winner)} · 打了 ${result.totalRounds} 回合`,
       `攻方 阵亡 ${result.attackerDead} / 伤兵 ${result.attackerWounded}`
         + ` / 医院溢出死 ${result.attackerOverflowDead}`,
       `守方 阵亡 ${result.defenderDead} / 伤兵 ${result.defenderWounded}`
         + ` / 医院溢出死 ${result.defenderOverflowDead}`,
     ]
-    if (overflow.total > 0) {
-      // B05 验收 7：医院溢出必须单独提示。并进总死亡里，玩家就看不到「有 N 个是因为医院不够而死」，
-      // 也就没有升级医院的动机 —— 而医院正是伤兵规则里唯一的那个决策点
-      lines.push(`⚠ 医院容量不足，双方合计 ${overflow.total} 名伤兵未能救治而死`)
-    }
     if (result.loot.length > 0) {
       const loot = result.loot.map((entry) => `${resourceName(entry.resourceType)} ${entry.amount}`).join(' · ')
       lines.push(`掠夺 ${loot}（负重上限 ${result.lootCapacity}）`)
     }
     lines.push(`存活 攻方 ${totalOf(result.attackerSurvivors)} / 守方 ${totalOf(result.defenderSurvivors)}`)
     this.settlementLabel.string = lines.join('\n')
-    this.settlementLabel.color = result.winner === 'DRAW' ? COLOR_TEXT : COLOR_WIN
     this.settlementLabel.node.active = true
   }
 
@@ -539,7 +596,8 @@ export class BattlePlaybackView extends Component {
       return
     }
     const node = pool.acquire()
-    const y = this.centerY - 62
+    // 矮屏在两个按钮外侧飘字，避免上升路径盖住减员信息。
+    const y = this.compact ? this.controlsY - 10 : this.centerY - 62
     node.setPosition(new Vec3(x, y, 0))
     const label = node.getChildByName('Caption')?.getComponent(Label)
     if (label !== undefined && label !== null) {
@@ -582,11 +640,32 @@ function roundPower(round: RoundView): string {
 
 function skillText(trigger: SkillTriggerView): string {
   const side = trigger.side === 'ATTACKER' ? '攻方' : '守方'
+  const name = trigger.skillName?.trim()
+  if (trigger.side === 'DEFENDER' && trigger.heroId === 'boss') {
+    const mechanic = bossMechanic(trigger.skillId)
+    if (mechanic) {
+      // 仅旧服用机制 ID 回填名称时，增援和反击的值才是整人数。空名仍按协议读定点数。
+      const legacy = name === trigger.skillId
+      const title = side + ' ' + (name && !legacy ? 'BOSS 机制：' + name : mechanicText(mechanic))
+      if (trigger.valueFixed === null) return title
+      if (mechanic === 'SHIELD_PHASE') return title + ' 防御 +' + formatFixed(trigger.valueFixed)
+      const count = legacy ? trigger.valueFixed : formatFixed(trigger.valueFixed)
+      return title + ' ' + count + ' 人'
+    }
+  }
   const value = trigger.valueFixed === null ? '' : ' ' + formatFixed(trigger.valueFixed)
   // 历史技能从配置移除后，服务端用原 ID 回填名称。
-  const name = trigger.skillName?.trim()
   const displayName = name && name !== trigger.skillId ? name : '未知技能'
   return `${side} 触发 ${displayName}${value}`
+}
+
+function bossMechanic(skillId: string) {
+  switch (skillId) {
+    case 'boss_reinforcement': return 'REINFORCEMENT'
+    case 'boss_shield_phase': return 'SHIELD_PHASE'
+    case 'boss_counter_strike': return 'COUNTER_STRIKE'
+    default: return null
+  }
 }
 
 function totalOf(stacks: readonly UnitStack[]): number {
