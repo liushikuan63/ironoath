@@ -1,0 +1,65 @@
+{
+  "parent": "f1549a88df170c5d2f1fd7b23f3977d028b6f535",
+  "writer": "01a2b4e9-936f-7472-ab6f-9570f236c44c",
+  "at": "2026-12-27T08:54:23+08:00",
+  "sourceBefore": {
+    "server/game-core/src/main/java/com/ironoath/core/hero/Lineup.java": "a904f18113872aed40bcba23ec113b4b9f3c654f9b468bc1c5af756c2c7e7623",
+    "server/game-core/src/main/java/com/ironoath/core/hero/HeroRoster.java": "64994ff9fe4d21943c1497bf136499129ba2928c9197988f9df2af966941695d",
+    "server/game-web/src/main/java/com/ironoath/web/service/HeroStatsService.java": "b3e69d77e2c48495528f0ddddc6109b3904aa1dae5aa206c3a6469b824f3b084",
+    "server/game-web/src/main/java/com/ironoath/web/service/HeroAppService.java": "07e80b0454724b98d5e2fad0f283cfa63153847be31147fbccb3329801d5c012",
+    "server/game-web/src/main/java/com/ironoath/web/service/PowerService.java": "1607961be2abefa4b3c9ae6a595ce65b2fb85647c0da135ead8590033a7d8d86",
+    "server/game-web/src/main/java/com/ironoath/web/battle/PlayerCityBattleService.java": "679bfbe44e89339e3111c1623b1eeb0bf8bc08c0c341c0d3d57792c85919b9ff",
+    "server/game-web/src/test/java/com/ironoath/web/battle/PlayerCityEquipSetAttackReachabilityTest.java": "bf4cbbbd2129afea9964ee774511694b5116e820572b2c4cf165c5372067ceac",
+    "server/game-web/src/test/java/com/ironoath/web/service/LineupBonusTest.java": null
+  },
+  "sourceAfter": {
+    "server/game-core/src/main/java/com/ironoath/core/hero/Lineup.java": "0b940666260edfb2b1549cf8c57325f859938489191161a38307d4cdee6a8c9d",
+    "server/game-core/src/main/java/com/ironoath/core/hero/HeroRoster.java": "ea81733b84f98c48121967c204d8784f41015f52ea9db69b887ac403920401e9",
+    "server/game-web/src/main/java/com/ironoath/web/service/HeroStatsService.java": "fbbfa9a05f80248a78f9a6c5b09af74393e7865e8f81e290429f0dfcc24f0643",
+    "server/game-web/src/main/java/com/ironoath/web/service/HeroAppService.java": "73ead9eb1545ffd95d1dd9f2bde037cbb3becc973a4eb994ef25a0910500072b",
+    "server/game-web/src/main/java/com/ironoath/web/service/PowerService.java": "83a57d3bd76b988c667ccc02b30411e7e9685005a9e28ed7fa40c837b5696436",
+    "server/game-web/src/main/java/com/ironoath/web/battle/PlayerCityBattleService.java": "080136b4c582087ec21bd35d71f00deaf7c726d139031d43100d2bc6baedfe2a",
+    "server/game-web/src/test/java/com/ironoath/web/battle/PlayerCityEquipSetAttackReachabilityTest.java": "0941739d028221bfe53865f935bd2c368e6b82d0759efc579587abc78b200fcb",
+    "server/game-web/src/test/java/com/ironoath/web/service/LineupBonusTest.java": "4639b30861ea3b3c7b3219e9ec4b00184093f3faf89de7d995458675146a96bf"
+  },
+  "details": "守城不再把 0/2 槽压成 0/1，阵中缺主将时保留编辑槽和驻兵，撤去副将、缘分、套装和统帅加成。战报名单取实际守军快照。两组各 2 红，修后 4 项和扩展 8 项通过，零跳过，九场景异常 3→0。",
+  "limits": "复用 JDK17 内存服务和 JUnit 回执，核 6 处生产文件、2 处测试的前后字节。B09 请求空槽另核，七日维持 17/30，实库和真机未验。",
+  "sourceQA": "01a2b1ee-592b-74f3-8d8d-354cb7546015",
+  "sourceReceiptSHA256": "8ff5fd2714348b50a079cfcfdd535938b95a222600ad85358c6163668737c766",
+  "candidateBase": "e9bfc9be19e1d285204018ddf5c9895f471a5aca",
+  "reusedRuns": {
+    "1877": {
+      "sha": "7da31a9b2650dd1848e61bceecd6afc7025b850a3f0c36cb68ac28014e882c96",
+      "summary": [
+        "COUNTS cases=9 anomalies=3 controls=clear,formed,restored,march"
+      ]
+    },
+    "2046": {
+      "sha": "3dc9e551ade8029f40a8d1d12ff05fd932112ccf5a84bb4726e922a191bb5a22",
+      "summary": [
+        "JUNIT found=2 passed=0 failed=2 skipped=0 aborted=0 containerFail=0 containerSkip=0"
+      ]
+    },
+    "2065": {
+      "sha": "64ec593d31cf210edada3cfcbf5c130af42362f3e9e30f4b6a247ae412e66f6b",
+      "summary": [
+        "JUNIT found=2 passed=0 failed=2 skipped=0 aborted=0 containerFail=0 containerSkip=0"
+      ]
+    },
+    "2151": {
+      "sha": "2cabb0113e245cee296f02a594a8dd63180fe4d562054f31f8161b96a85f1c33",
+      "summary": [
+        "JUNIT found=4 passed=4 failed=0 skipped=0 aborted=0 containerFail=0 containerSkip=0",
+        "COUNTS cases=9 anomalies=0 controls=clear,formed,restored,march"
+      ]
+    },
+    "2198": {
+      "sha": "c68ca3864208631700cc1301d27e5cc2deaf167aad5b4cd18a803865e55fe1fe",
+      "summary": [
+        "JUNIT found=8 passed=8 failed=0 skipped=0 aborted=0 containerFail=0 containerSkip=0"
+      ]
+    }
+  },
+  "patch": "a11cca2e68ec3cab339aeb9ba3b38c60d869c242be710b705c62393425c9a1d2",
+  "level": "Memory compiler Java 17.0.12 and JUnit 1.10.2 with synthetic in-memory services. Owned web-build five module class digest from bb351f8c5. Six production sources and two tests compiled in memory. No shared tree edits. No Mongo or device. Warm calls not rerun."
+}

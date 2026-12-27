@@ -19,6 +19,7 @@ import com.ironoath.battle.BattleResult;
 import com.ironoath.battle.BattleSimulator;
 import com.ironoath.battle.BattleType;
 import com.ironoath.battle.DefenderStore;
+import com.ironoath.battle.HeroSnapshot;
 import com.ironoath.battle.TerrainType;
 import com.ironoath.battle.Winner;
 import com.ironoath.common.BizException;
@@ -288,8 +289,7 @@ public class PlayerCityBattleService {
         ArmyState defenderArmy = armies.findByPlayerId(defenderId).orElseGet(ArmyState::new);
         Map<String, Long> defenderTroops = new LinkedHashMap<>(defenderArmy.troops());
         HeroRoster defenderRoster = heroes.findByPlayerId(defenderId).orElseGet(HeroRoster::new);
-        List<String> defenderHeroIds = defenseLineup(defenderRoster);
-        var defenderTeam = heroMapper.teamSnapshot(defenderId, defenderHeroIds, defenderRoster);
+        var defenderTeam = heroMapper.teamSnapshot(defenderId, defenseLineup(defenderRoster), defenderRoster);
         CityState defenderCity = cities.findByPlayerId(defenderId).orElse(null);
         long defenderHospital = defenderCity == null ? 0L : armyAppService.hospitalCapacity(defenderId, defenderCity);
         BattleArmyFactory.Folded defenderFold = armyFactory.fold(defenderTroops);
@@ -370,6 +370,7 @@ public class PlayerCityBattleService {
         PlayerSave defenderSave = requirePlayer(defenderId);
         String defenderName = defenderSave.nickName();
         String attackerName = requirePlayer(attackerId).nickName();
+        List<String> defenderHeroIds = defenderTeam.heroes().stream().map(HeroSnapshot::heroId).toList();
         BattleReport attackerReport = battleReports.record(attackerId, attackerId, defenderId,
                 defenderName, attackerName, battleTypeOf(march), march.heroes(), defenderHeroIds,
                 result, now);
@@ -566,7 +567,14 @@ public class PlayerCityBattleService {
     /** 守方的守城编队。B06 没有「守城专用」档，所以用主编队。 */
     private List<String> defenseLineup(HeroRoster roster) {
         Lineup lineup = roster.lineup(DEFENSE_LINEUP_PRESET, heroStats.rules());
-        return lineup == null ? List.of() : List.copyOf(lineup.members());
+        if (!lineup.isFormed()) {
+            return List.of();
+        }
+        // 技能的随机序列依赖原始槽位，保留空副将槽直到生成快照。
+        List<String> slots = new ArrayList<>(1 + lineup.subs().size());
+        slots.add(lineup.main());
+        slots.addAll(lineup.subs());
+        return slots;
     }
 
     /**

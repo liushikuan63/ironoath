@@ -252,7 +252,7 @@ public class PowerService {
     public long matchPowerOf(EquipLedger equips, ArmyState army, HeroRoster roster) {
         long match = troopsPower(army);
         Lineup lineup = roster.lineup(0, heroStats.rules());
-        for (String heroId : lineup.members()) {
+        for (String heroId : lineup.activeMembers()) {
             match += heroStats.power(equips, roster.hero(heroId));
         }
         return match;

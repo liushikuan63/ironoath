@@ -1,5 +1,6 @@
 package com.ironoath.web.battle;
 
+import com.ironoath.battle.ArmySide;
 import com.ironoath.battle.BattleModifier;
 import com.ironoath.battle.BattleResult;
 import com.ironoath.battle.BattleType;
@@ -39,11 +40,14 @@ import com.ironoath.web.service.WorldAppService;
 import com.ironoath.web.social.SocialStore;
 import com.ironoath.web.store.memory.InMemoryArmyStore;
 import com.ironoath.web.store.memory.InMemoryPlayerStore;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.ApplicationEventPublisher;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -95,6 +99,39 @@ class PlayerCityEquipSetAttackReachabilityTest {
     @ValueSource(ints = {2, 4})
     void ordinaryInterceptedGathererReceivesAttackSet(int pieces) {
         verifyReachability(true, DEFENDER, pieces);
+    }
+
+    @Test
+    void missingMainKeepsTheGarrisonButActivatesNoHeroes() {
+        Fixture fixture = cityWithSlots(Arrays.asList(null, null, HERO));
+        assertThat(fixture.defense().heroes()).isEmpty();
+        assertThat(fixture.defense().attackSet()).isZero();
+        assertDefenderReports(fixture, List.of());
+    }
+
+    @Test
+    void emptyFirstDeputyPreservesSecondSlotAndBothReportLists() {
+        Fixture fixture = cityWithSlots(Arrays.asList("hero_sr_02", null, HERO));
+        assertThat(fixture.defense().heroes()).extracting(HeroSnapshot::slot).containsExactly(0, 2);
+        assertThat(fixture.defense().heroes()).extracting(HeroSnapshot::heroId)
+                .containsExactly("hero_sr_02", HERO);
+        assertThat(fixture.defense().attackSet()).isPositive();
+        assertDefenderReports(fixture, List.of("hero_sr_02", HERO));
+    }
+
+    private static Fixture cityWithSlots(List<String> slots) {
+        ConfigRegistry configs = ConfigRegistry.loadFromDirectory(Path.of("contract/config"));
+        Fixture fixture = fixture(configs, false, DEFENDER, 2, slots);
+        assertThat(resolve(fixture, false).totalRounds()).isPositive();
+        return fixture;
+    }
+
+    private static void assertDefenderReports(Fixture fixture, List<String> expected) {
+        assertThat(fixture.reports()).extracting(BattleReport::ownerId).containsExactly(ATTACKER, DEFENDER);
+        assertThat(fixture.reports()).allSatisfy(report -> {
+            assertThat(report.defenderHeroIds()).isEqualTo(expected);
+            assertThat(report.attackerHeroIds()).containsExactly(HERO);
+        });
     }
 
     private static void verifyReachability(boolean interception, String equippedPlayer, int pieces) {
@@ -160,6 +197,11 @@ class PlayerCityEquipSetAttackReachabilityTest {
 
     private static Fixture fixture(ConfigRegistry configs, boolean interception,
                                    String equippedPlayer, int pieces) {
+        return fixture(configs, interception, equippedPlayer, pieces, List.of(HERO));
+    }
+
+    private static Fixture fixture(ConfigRegistry configs, boolean interception,
+                                   String equippedPlayer, int pieces, List<String> slots) {
         var inventories = mock(InventoryRepository.class);
         var heroRepository = mock(HeroRepository.class);
         var equipment = new EquipLedgers(inventories, configs);
@@ -181,7 +223,16 @@ class PlayerCityEquipSetAttackReachabilityTest {
             }
             HeroRoster roster = new HeroRoster();
             roster.restoreHero(hero);
-            roster.setLineup(0, HERO, List.of(), stats.rules());
+            if (DEFENDER.equals(player)) {
+                for (String id : slots) {
+                    if (id != null && !roster.owns(id)) {
+                        roster.restoreHero(new HeroInstance(id, 1, 0L, 1, 0, 1, 1));
+                    }
+                }
+                roster.setLineup(0, slots.get(0), slots.subList(1, slots.size()), stats.rules());
+            } else {
+                roster.setLineup(0, HERO, List.of(), stats.rules());
+            }
             when(inventories.findByPlayerId(player)).thenReturn(Optional.of(bag));
             when(heroRepository.findByPlayerId(player)).thenReturn(Optional.of(roster));
             flatAttributes.put(player, stats.equipFlat(equipment.of(player), hero));
@@ -216,14 +267,20 @@ class PlayerCityEquipSetAttackReachabilityTest {
         var counterplay = mock(CounterplayModifiers.class);
         when(counterplay.attackerSide(ATTACKER, DEFENDER, NOW)).thenReturn(BattleModifier.none());
         var reports = mock(BattleReportService.class);
-        doAnswer(invocation -> new BattleReport("owned-report-" + invocation.getArgument(0, String.class),
+        List<BattleReport> recorded = new ArrayList<>();
+        doAnswer(invocation -> {
+            BattleReport report = new BattleReport("owned-report-" + invocation.getArgument(0, String.class),
                 invocation.getArgument(0), invocation.getArgument(1), invocation.getArgument(2),
                 invocation.getArgument(3), invocation.getArgument(4), invocation.getArgument(5),
                 invocation.getArgument(6), invocation.getArgument(7), invocation.getArgument(8),
-                invocation.getArgument(9, Long.class), NOW + 60_000L))
+                invocation.getArgument(9, Long.class), NOW + 60_000L);
+            recorded.add(report);
+            return report;
+        })
                 .when(reports).record(anyString(), anyString(), anyString(), anyString(), anyString(),
                         any(BattleType.class), anyList(), anyList(), any(BattleResult.class), anyLong());
-        var service = new PlayerCityBattleService(configs, new BattleArmyFactory(configs), policies,
+        var defense = new RecordingArmyFactory(configs);
+        var service = new PlayerCityBattleService(configs, defense, policies,
                 new BattleRulesAssembler(configs), mapper, stats, heroRepository, armies, cities, players,
                 mock(ArmyAppService.class), mock(PlayerWallet.class), mock(RewardService.class),
                 new PowerService(configs, stats, equipment), mock(PowerRefreshService.class), reports,
@@ -242,10 +299,37 @@ class PlayerCityEquipSetAttackReachabilityTest {
                 March.TargetType.RESOURCE, "owned-resource-point", March.Action.GATHER);
         gatherer.arrive(NOW);
         return new Fixture(service, attacker, gatherer, Map.copyOf(flatAttributes), Map.copyOf(heroes),
-                Map.copyOf(attackSetBonuses), socials);
+                Map.copyOf(attackSetBonuses), socials, defense, recorded);
     }
 
     private record Fixture(PlayerCityBattleService service, March attacker, March gatherer,
                            Map<String, HeroAttrs> flatAttributes, Map<String, List<HeroSnapshot>> heroes,
-                           Map<String, Long> attackSetBonuses, SocialStore socials) { }
+                           Map<String, Long> attackSetBonuses, SocialStore socials,
+                           RecordingArmyFactory defense, List<BattleReport> reports) { }
+
+    private static final class RecordingArmyFactory extends BattleArmyFactory {
+        private ArmySide defendingSide;
+
+        private RecordingArmyFactory(ConfigRegistry configs) {
+            super(configs);
+        }
+
+        @Override
+        public ArmySide toSide(String sideId, Folded folded, List<HeroSnapshot> heroes,
+                               long equipBonus, long setBonus, TechBonus tech, long beds, OrgBonus org) {
+            ArmySide side = super.toSide(sideId, folded, heroes, equipBonus, setBonus, tech, beds, org);
+            if (DEFENDER.equals(sideId)) {
+                defendingSide = side;
+            }
+            return side;
+        }
+
+        List<HeroSnapshot> heroes() {
+            return defendingSide.heroes();
+        }
+
+        long attackSet() {
+            return defendingSide.attackEquipBonusFixed();
+        }
+    }
 }

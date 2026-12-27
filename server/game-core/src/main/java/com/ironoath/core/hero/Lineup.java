@@ -50,6 +50,11 @@ public record Lineup(int presetIndex, String main, List<String> subs) {
         return out;
     }
 
+    /** 未编成时仍保存各槽供编辑，结算只读生效的武将。 */
+    public List<String> activeMembers() {
+        return isFormed() ? members() : List.of();
+    }
+
     public boolean isFormed() {
         return main != null;
     }

@@ -161,7 +161,7 @@ public final class HeroRoster {
         if (bondOf == null) {
             throw new IllegalArgumentException("bondOf 不得为 null（没有缘分请传空 Map）");
         }
-        List<String> members = lineup.members();
+        List<String> members = lineup.activeMembers();
         Set<String> inTeam = new LinkedHashSet<>(members);
         int count = 0;
         for (String heroId : members) {

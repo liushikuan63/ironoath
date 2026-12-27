@@ -767,9 +767,10 @@ public class HeroAppService {
     private LineupView toLineupView(EquipLedger equips, Lineup lineup, HeroRoster roster) {
         HeroCalculator.TeamBonus bonus = stats.teamBonus(equips, lineup, roster);
         List<String> bonds = new ArrayList<>();
-        for (String heroId : lineup.members()) {
+        List<String> members = lineup.activeMembers();
+        for (String heroId : members) {
             String partner = stats.heroCfg(heroId).bondWith();
-            if (partner != null && lineup.members().contains(partner)
+            if (partner != null && members.contains(partner)
                     && heroId.compareTo(partner) < 0) {
                 bonds.add(heroId + "+" + partner);
             }
