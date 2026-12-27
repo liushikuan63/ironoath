@@ -1,5 +1,6 @@
-[CURRENT] 铁誓全项目 #2889 SOC_CITY 建筑互助版本配对，接 B05、治疗与军队互助、B25、B09 及全队列
-2026-12-27T11:44:37+08:00 唯一 writer 01a2b51a-6648-71c0-ad26-ef14f2235d2d，原生轮 01a2b58f-6f66-7e72-b0c8-ed732a102f8b，imported-4/gpt-6.3-astra / ultra，主 29、主子 未返回、原生压缩 0、连续失败 0。第 1 批本地未推。
+[CURRENT] 铁誓全项目 #2890 B05 治疗批次与 TREAT_ITEM，接同键重试、军队互助、B25、B09 及全队列
+2026-12-27T11:57:35+08:00 唯一 writer 01a2b51a-6648-71c0-ad26-ef14f2235d2d，原生轮 01a2b58f-6f66-7e72-b0c8-ed732a102f8b，imported-4/gpt-6.3-astra / ultra，主 36、主子 未返回、原生压缩 0、连续失败 0。第 1 批本地未推。
+#2889 [B03 建筑互助与收割的版本配对](tmp/acceptance-2889-20261227/acceptance.json)。建筑互助从一次读取取得城建状态和版本。首红覆盖并发收割后 lastFinishedAt 变成 0，修复后保留原收割时间、快照和版本。复用候选 33 项，当前隔离 JDK 17 互助交集 7 过零跳，1581 份输入无漂移。帮助记账沿用原规则。锁失效由受控并发写模拟，分布式断链未验。军队互助和治疗重试另跟。
 #2888 [B16 城建升级完成埋点](tmp/acceptance-2888-20261227/acceptance.json)。城建列表用 lastFinishedAt，旧版收割用 collected，按玩家、建筑实例和等级去重。#2887 上新增 12 项全过。联验首轮 497 过、5 项迁都缺文件，补齐同版场景源码后 5 项均过，按首轮编号共 502 项。双类型检查与三道埋点门通过。离线时长无据时传空串，口径待裁。本机记录失效或跨设备时去重有限，战败事件、真机及全批待验。
 接管父 ca1d9d7bc6830d8c18e43880a0a088460877d571。原 01a2b4e9-936f-7472-ab6f-9570f236c44c 已停工程写入，client/temp/qa-01a2b4e9/desktop-handoff.json 指定本线程。原生接手已验，原轮结束后换轮，守卫 predecessor turn or latest user instruction changed，未归档。接管与备份 client/temp/qa-01a2b51a/ownership.json。
 接 #2888 与后续见 client/temp/qa-01a2b4e9/HANDOFF.md §4。01a2b4b3 独验治疗同请求重试，01a2b0d5 军队互助换批，01a2b381 双宣战，01a2b276 B12，01a2b3f4 B09/B10，01a2afd4 B08。B25 四包实际含支付、覆盖门、离线窗口、扫荡，城建埋点另补交集。

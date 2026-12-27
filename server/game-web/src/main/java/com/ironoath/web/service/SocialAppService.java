@@ -1417,14 +1417,15 @@ public class SocialAppService {
      * 关于"什么算在升级中"的判定。
      */
     private void applyToBuilding(String ownerId, String buildingId, long grantedFixed, long now) {
-        com.ironoath.core.city.CityState city = cities.findByPlayerId(ownerId).orElse(null);
-        if (city == null) {
+        // 互助与城主收割可能交错，旧倒计时只能配同一次读取的版本写回。
+        var loaded = cities.findVersionedByPlayerId(ownerId).orElse(null);
+        if (loaded == null) {
             return;
         }
-        long version = cities.versionOf(ownerId);
+        var city = loaded.state();
         long applied = city.speedUpByRatio(buildingId, grantedFixed, now);
         if (applied > 0L) {
-            cities.save(ownerId, city, version);
+            cities.save(ownerId, city, loaded.version());
             LOG.info("帮助加速已落到建筑 owner={} building={} 提前={}秒", ownerId, buildingId, applied);
         }
     }

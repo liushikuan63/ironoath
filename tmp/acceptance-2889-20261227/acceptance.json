@@ -1,0 +1,128 @@
+{
+  "issue": 2889,
+  "title": "B03 建筑互助与收割的版本配对",
+  "parent": "bf40f42566a6aa0c95d4f009d36ffc3b14a9fe99",
+  "sourcePatchSha256": "8b465d411ed264b6c3b5b094ae792e7d4a4548c5a81d1ba95fa15523869377e4",
+  "before": {
+    "server/game-web/src/test/java/com/ironoath/web/CitySnapshotVersionReadTest.java": "9dab180df5389d1f90031419dbd0c0eac9b3ed47da0c8a9aaa1c136bcd4722be",
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "6e02d7d5ba5657acf0df7757099c2e637a996f085d081066e2cb99ba1c4cc703"
+  },
+  "after": {
+    "server/game-web/src/test/java/com/ironoath/web/CitySnapshotVersionReadTest.java": "532ad9729a78136a1d2fa9eeea6aa571975dcd0adbfe26d193e12fa2ccea50e6",
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "207dbc0bc94af6e86c0a1a080a5c4231a565bb85c4b461bf234fc866bbca0ce4"
+  },
+  "observed": "2026-12-27T11:57:35+08:00",
+  "verification": {
+    "candidate": {
+      "5224": {
+        "line": "e3fbb419196fb5223eacba4c7300d8222be801ac193195ed22e3b169e845feff",
+        "status": 1,
+        "size": 742,
+        "summary": [
+          "QA# input 1580 recompiled drift [] red True versions [('CitySnapshotVersionReadTest.java', '532ad9729a78'), ('SocialAppService.java', '6e02d7d5ba56')]",
+          "QA# jshell 0 1241 bf622e24a4b92a7d",
+          "QA# compile=3 classCount=9",
+          "QA# saved versionDelta=2 status=UPGRADING level=0 lastFinishedAt=0 expectedFinish=1798330310369 pending=1798330309369",
+          "QA# JUnit found=1 passed=0 failed=1 skipped=0 aborted=0 failedContainers=0",
+          "QA# fail buildingHelpCannotUndoAConcurrentUpgradeSettlement()",
+          "QA# cause org.opentest4j.AssertionFailedError: ",
+          "QA# cause expected: 1798330310369L",
+          "QA# cause  but was: 0L"
+        ]
+      },
+      "5237": {
+        "line": "7645e4f0a86d76aced190d5e6c4f325f70aee63607c7eec4dcefd0edf2043787",
+        "status": 0,
+        "size": 437,
+        "summary": [
+          "QA# input 1580 recompiled drift [] red False versions [('CitySnapshotVersionReadTest.java', '532ad9729a78'), ('SocialAppService.java', '207dbc0bc94a')]",
+          "QA# jshell 0 936 cca40bc56f15a047",
+          "QA# compile=3 classCount=9",
+          "QA# saved versionDelta=1 status=IDLE level=1 lastFinishedAt=1798330389636 expectedFinish=1798330389636 pending=null",
+          "QA# JUnit found=1 passed=1 failed=0 skipped=0 aborted=0 failedContainers=0",
+          "QA# ALL PASS",
+          "QA# drift []"
+        ]
+      },
+      "5257": {
+        "line": "90ee50ebb406fea1bf138d417a6f178379fefebfea7cf058ec255d1039e12af9",
+        "status": 0,
+        "size": 322,
+        "summary": [
+          "QA# input 1580 recompiled drift [] red False versions [('CitySnapshotVersionReadTest.java', '532ad9729a78'), ('SocialAppService.java', '207dbc0bc94a')]",
+          "QA# jshell 0 821 5fcbd87b707756d8",
+          "QA# compile=3 classCount=9",
+          "QA# JUnit found=33 passed=33 failed=0 skipped=0 aborted=0 failedContainers=0",
+          "QA# ALL PASS",
+          "QA# drift []"
+        ]
+      },
+      "5298": {
+        "line": "ed7afb234768cc15fc83c5f298dad758a76aead7f14479ebb35aed86a64bd8e3",
+        "status": 0,
+        "size": 2771,
+        "summary": [],
+        "artifact": "SOC_CITY",
+        "bytes": 4019,
+        "sha": "8b465d411ed264b6c3b5b094ae792e7d4a4548c5a81d1ba95fa15523869377e4"
+      }
+    },
+    "environment": "JDK 17 offline Maven, test profile, memory stores, loopback",
+    "integration": {
+      "start": "2026-12-27T11:53:30+08:00",
+      "head": "bf40f42566a6aa0c95d4f009d36ffc3b14a9fe99",
+      "command": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "client\\temp\\qa-01a2b51a\\jvm\\server\\pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-DargLine=-XX:ActiveProcessorCount=3 -Xmx1300m -Dserver.address=127.0.0.1",
+        "-Dtest=CitySnapshotVersionReadTest#buildingHelpCannotUndoAConcurrentUpgradeSettlement,SocialEndpointTest#helpAllClearsRedDot+helpAllSkipsAlreadyHelped+cannotHelpSelf+helpListAgreesWithTheBadge,HelpRequestRegistrarTest",
+        "test"
+      ],
+      "inputs": "266a97a53fcb6043d2ca3f6846584cb940eae4b82f4a824bc73d9ce3d07cb51b",
+      "count": 1581,
+      "exit": 0,
+      "finish": "2026-12-27T11:54:20+08:00",
+      "log": "d201a59b4d0c88dea786942efc51ab565fa2091877ca3d3442ac9b7f841ca086",
+      "tests": {
+        "CitySnapshotVersionReadTest": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "HelpRequestRegistrarTest": {
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "SocialEndpointTest": {
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "executed": [
+        "com.ironoath.web.CitySnapshotVersionReadTest#buildingHelpCannotUndoAConcurrentUpgradeSettlement",
+        "com.ironoath.web.social.HelpRequestRegistrarTest#memberStillGetsHelpRequest",
+        "com.ironoath.web.social.HelpRequestRegistrarTest#playerWithoutOrganizationGetsNoHelpRequest",
+        "com.ironoath.web.SocialEndpointTest#helpAllClearsRedDot",
+        "com.ironoath.web.SocialEndpointTest#cannotHelpSelf",
+        "com.ironoath.web.SocialEndpointTest#helpListAgreesWithTheBadge",
+        "com.ironoath.web.SocialEndpointTest#helpAllSkipsAlreadyHelped"
+      ],
+      "drift": []
+    }
+  },
+  "scope": "建筑互助从一次读取取得城建状态和版本。首红覆盖并发收割后 lastFinishedAt 变成 0，修复后保留原收割时间、快照和版本。复用候选 33 项，当前隔离 JDK 17 互助交集 7 过零跳，1581 份输入无漂移。",
+  "limitations": "帮助记账沿用原规则。锁失效由受控并发写模拟，分布式断链未验。军队互助和治疗重试另跟。"
+}

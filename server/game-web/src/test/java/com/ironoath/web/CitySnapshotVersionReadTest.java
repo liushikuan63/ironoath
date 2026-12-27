@@ -89,6 +89,44 @@ class CitySnapshotVersionReadTest {
         verify(cities,times(2)).insertIfAbsent(eq(uid),any());
         assertThat(cities.findVersionedByPlayerId(uid).orElseThrow().state().findByConfigId("main_city").instanceId()).isEqualTo("peer-main");
     }
+    @Autowired com.ironoath.web.service.SocialAppService social;
+    @Autowired com.ironoath.web.social.SocialStore socialStore;
+
+    @Test void buildingHelpCannotUndoAConcurrentUpgradeSettlement() {
+        String owner = newPlayer();
+        String helper = newPlayer();
+        com.ironoath.web.social.TestSquads.leaderOf(socialStore, owner);
+        var upgrade = service.upgrade(owner, new com.ironoath.web.dto.generated.CityUpgradeReq(
+                UUID.randomUUID().toString(), "lumber_camp", 1, 1));
+        String buildingId = upgrade.buildingId();
+        long finishAt = upgrade.finishAt();
+        String requestId = "help_" + owner + "_" + buildingId + "_" + finishAt;
+        var before = cities.findVersionedByPlayerId(owner).orElseThrow();
+        var peer = CityState.fromSnapshot(before.state().snapshot());
+        assertThat(peer.collectFinished(finishAt)).containsExactly(buildingId);
+        AtomicBoolean armed = new AtomicBoolean(true);
+        // 另一次结算在互助读到旧快照后提交。两种读法都要触发这条写入。
+        org.mockito.stubbing.Answer<Object> settleAfterRead = call -> {
+            Object old = call.callRealMethod();
+            if (armed.compareAndSet(true, false)) {
+                cities.save(owner, peer, before.version());
+            }
+            return old;
+        };
+        doAnswer(settleAfterRead).when(cities).findByPlayerId(owner);
+        doAnswer(settleAfterRead).when(cities).findVersionedByPlayerId(owner);
+
+        assertThat(social.help(helper, requestId, finishAt - 1000L).helped()).isEqualTo(1);
+        assertThat(armed).as("互助必须实际读取城建").isFalse();
+        // 直接查存档，避免 list 再次收割掩盖旧快照覆盖。
+        var saved = cities.findVersionedByPlayerId(owner).orElseThrow();
+        var building = saved.state().building(buildingId);
+        assertThat(building.lastFinishedAt()).isEqualTo(finishAt);
+        assertThat(saved.state().snapshot()).isEqualTo(peer.snapshot());
+        assertThat(saved.version()).isEqualTo(before.version() + 1);
+        assertThat(social.help(helper, requestId, finishAt - 1000L).helped()).isZero();
+    }
+
     private void peerWrite(String uid,CityState old,AtomicBoolean armed) {
         if(!armed.compareAndSet(true,false))return;
         var snapshot=old.snapshot();var peer=CityState.fromSnapshot(new CityState.Snapshot(snapshot.buildings(),1));
