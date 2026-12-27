@@ -529,22 +529,77 @@ public final class MongoSocialStore implements SocialStore {
         if (historyCap < 1) {
             return;
         }
-        if (mongo.exists(Query.query(Criteria.where("_id").is(channelKey)
-                        .and("messages.messageId").is(message.messageId())),
-                ChatChannelDocument.class, ChatChannelDocument.COLLECTION)) {
-            throw new IllegalStateException("聊天消息 id 在同一个频道里重复了：channel="
-                    + channelKey + " messageId=" + message.messageId()
-                    + " —— id 必须由生成方保证唯一（见 SocialAppService.chatSend），撞了会静默丢消息");
-        }
-        // 一次原子写完成"追加 + 只留最后 historyCap 条"：先读整段历史再写回会丢掉并发写入的另一条消息
-        // $push + $each + $slice 是 Mongo 的原子组合写法：Spring Data 当前版本的 Update 没有
-        // 独立的 slice 方法，直接用 Document 表达与驱动 API 是同一件事
-        org.bson.Document push = new org.bson.Document("$each",
-                List.of(ChatChannelDocument.entryOf(message)))
+        appendMessage(channelKey, message, pushMessage(message, historyCap), 0L);
+    }
+
+    @Override
+    public void appendSharedReport(String channelKey, ChatMessage message, int historyCap, PendingShare share) {
+        share.validate(channelKey, message, historyCap);
+        purgeExpiredShares(channelKey, message.sentAt());
+        // 同一文档的原子更新同时保存消息和凭据。历史裁剪只作用于消息。
+        Update append = pushMessage(message, historyCap).push("pendingShares", share);
+        appendMessage(channelKey, message, append, 0L);
+    }
+
+    private static Update pushMessage(ChatMessage message, int historyCap) {
+        var push = new org.bson.Document("$each", List.of(ChatChannelDocument.entryOf(message)))
                 .append("$slice", -historyCap);
-        mongo.upsert(Query.query(Criteria.where("_id").is(channelKey)),
-                new Update().push("messages", push),
+        return new Update().push("messages", push);
+    }
+
+    /** 序号为零表示普通追加。编号检查与写入必须在同一条更新内完成。 */
+    private boolean appendMessage(String channelKey, ChatMessage message, Update append, long sequence) {
+        // 仅按 _id 建档，避免条件更新未命中时 upsert 尝试插入重复主键。
+        Query channel = Query.query(Criteria.where("_id").is(channelKey));
+        mongo.upsert(channel, new Update().setOnInsert("messages", List.of()),
                 ChatChannelDocument.class, ChatChannelDocument.COLLECTION);
+        Criteria unseen = Criteria.where("_id").is(channelKey)
+                .and("messages.messageId").ne(message.messageId())
+                .and("pendingShares.messageId").ne(message.messageId());
+        if (sequence > 0) {
+            String field = deliveryField(message.senderId());
+            unseen.orOperator(Criteria.where(field).exists(false), Criteria.where(field).lt(sequence));
+            append.set(field, sequence);
+        }
+        if (mongo.updateFirst(Query.query(unseen), append, ChatChannelDocument.class,
+                ChatChannelDocument.COLLECTION).getModifiedCount() == 1) {
+            return true;
+        }
+        // 重放已投递序号返回 false。新序号撞号必须报错且不能推进投递水位。
+        if (sequence > 0 && chatDeliverySequence(channelKey, message.senderId()) >= sequence) {
+            return false;
+        }
+        throw new IllegalStateException("聊天消息 id 在同一个频道里重复了：channel="
+                + channelKey + " messageId=" + message.messageId());
+    }
+
+    private void purgeExpiredShares(String channelKey, long now) {
+        Query expired = Query.query(Criteria.where("_id").is(channelKey).and("pendingShares.expiresAt").lte(now));
+        mongo.updateFirst(expired, new Update().pull("pendingShares", Query.query(Criteria.where("expiresAt").lte(now))),
+                ChatChannelDocument.class, ChatChannelDocument.COLLECTION);
+    }
+
+    @Override
+    public List<PendingShare> pendingShares(String channelKey, String reportId, long now) {
+        Query channel = Query.query(Criteria.where("_id").is(channelKey));
+        channel.fields().include("pendingShares");
+        var doc = mongo.findOne(channel, org.bson.Document.class, ChatChannelDocument.COLLECTION);
+        if (doc == null) return List.of();
+        var pending = doc.getList("pendingShares", org.bson.Document.class, List.of()).stream()
+                .map(item -> mongo.getConverter().read(PendingShare.class, item)).toList();
+        if (pending.stream().anyMatch(item -> item.expiresAt() <= now)) {
+            purgeExpiredShares(channelKey, now);
+        }
+        return pending.stream().filter(item -> item.expiresAt() > now && reportId.equals(item.reportId())).toList();
+    }
+
+    @Override
+    public void confirmShare(String channelKey, PendingShare share) {
+        Query exact = Query.query(Criteria.where("messageId").is(share.messageId())
+                .and("reportId").is(share.reportId()).and("ownerId").is(share.ownerId())
+                .and("requestId").is(share.requestId()).and("expiresAt").is(share.expiresAt()));
+        mongo.updateFirst(Query.query(Criteria.where("_id").is(channelKey)),
+                new Update().pull("pendingShares", exact), ChatChannelDocument.class, ChatChannelDocument.COLLECTION);
     }
 
     @Override
@@ -567,17 +622,7 @@ public final class MongoSocialStore implements SocialStore {
     @Override
     public boolean appendChatOrdered(String channelKey, ChatMessage message, int historyCap, long sequence) {
         if (historyCap < 1 || sequence <= 0) throw new IllegalArgumentException("投递容量/序号必须为正");
-        Query id = Query.query(Criteria.where("_id").is(channelKey));
-        // 初次建档只用_id，避免条件upsert在已投递时触发重复主键。
-        mongo.upsert(id, new Update().setOnInsert("messages", List.of()), ChatChannelDocument.class,
-                ChatChannelDocument.COLLECTION);
-        String field = deliveryField(message.senderId());
-        Criteria unseen = new Criteria().orOperator(Criteria.where(field).exists(false), Criteria.where(field).lt(sequence));
-        Query guarded = Query.query(new Criteria().andOperator(Criteria.where("_id").is(channelKey), unseen));
-        org.bson.Document push = new org.bson.Document("$each", List.of(ChatChannelDocument.entryOf(message)))
-                .append("$slice", -historyCap);
-        return mongo.updateFirst(guarded, new Update().push("messages", push).set(field, sequence),
-                ChatChannelDocument.class, ChatChannelDocument.COLLECTION).getModifiedCount() == 1;
+        return appendMessage(channelKey, message, pushMessage(message, historyCap), sequence);
     }
 
     @Override

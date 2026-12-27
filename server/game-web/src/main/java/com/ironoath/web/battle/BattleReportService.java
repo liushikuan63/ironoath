@@ -32,6 +32,7 @@ import com.ironoath.web.dto.generated.RoundView;
 import com.ironoath.web.dto.generated.SkillTriggerView;
 import com.ironoath.web.dto.generated.UnitStack;
 import com.ironoath.web.service.SocialAppService;
+import com.ironoath.web.social.SocialStore.PendingShare;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -237,7 +238,7 @@ public class BattleReportService {
     /**
      * 打开一份战报的完整回放数据。
      *
-     * <p><b>不是自己的战报一律回「不存在」</b>，与 {@code MarchAppService.requireOwnMarch}
+     * <p><b>非本人且无当前频道分享权限的战报一律回「不存在」</b>，与 {@code MarchAppService.requireOwnMarch}
      * 同一条口径：回「不属于你」等于给了一个探测别人战报 id 的接口 ——
      * 而 PVP 战报里含对方的兵力构成，那是侦查才能拿到的情报。
      */
@@ -248,7 +249,7 @@ public class BattleReportService {
         }
         long now = timeService.serverNow();
         BattleReport report = store.findById(reportId).orElse(null);
-        if (report == null || !visibleTo(playerId, report)) {
+        if (report == null || !visibleTo(playerId, report, now)) {
             // 不是你的、又没有分享给你 ⇒ 一律按"不存在"回。分开说"存在但不是你的"
             // 等于给了一条探测别人战报 id 的通道，而玩家从中得不到任何可操作的信息
             throw new BizException(ErrorCode.BATTLE_REPORT_NOT_FOUND, "战报不存在: " + reportId);
@@ -279,7 +280,8 @@ public class BattleReportService {
      * <p><b>分享不发奖励</b>（B15 禁止诱导分享）：这里没有、也不该有任何 reward 逻辑。
      * 分享本身只是"把这一场贴给战友看"。
      *
-     * <p>落地顺序：先写频道（可能因资格/限流/送检失败），成功之后才记账 ——
+     * <p>消息和待确认凭据一同写进频道，原请求重试或成员打开时可据此恢复中断的记账。
+     * 先写频道（可能因资格/限流/送检失败），成功之后才记账 ——
      * 反过来的话，一次被限流拒绝的分享也会让这份战报对频道成员可见，
      * 而那件事没有任何人看得见（消息根本没发出去）。
      */
@@ -304,12 +306,26 @@ public class BattleReportService {
                             + " 小时），不能分享");
         }
         ChatChannel channel = ChatChannel.valueOf(req.channel().name());
-        SocialAppService.SharedPost post =
-                social.postSharedReport(playerId, channel, shareText(report), req.requestId(), now);
-        store.markShared(report.reportId(), post.channelKey());
+        SocialAppService.SharedPost post;
+        try {
+            post = social.postSharedReport(playerId, channel, shareText(report), req.requestId(),
+                    report.reportId(), report.expiresAt(), now);
+        } catch (BizException e) {
+            if (e.errorCode() == ErrorCode.REQUEST_DUPLICATED) {
+                // 只补原频道内同一次投递。换队、换盟后绝不能把旧消息的权限带到新组织。
+                for (String key : social.channelKeysOf(playerId)) {
+                    if (key.startsWith(channel.name() + ":")) {
+                        repairShares(key, report, req.requestId(), now);
+                    }
+                }
+            }
+            throw e;
+        }
+        recordShare(post.channelKey(), post.share());
+        String messageId = post.share().messageId();
         LOG.info("战报已分享 reportId={} 分享人={} 频道={} 消息={}",
-                report.reportId(), playerId, channel, post.messageId());
-        return new ReportShareResp(report.reportId(), req.channel(), post.messageId(), now);
+                report.reportId(), playerId, channel, messageId);
+        return new ReportShareResp(report.reportId(), req.channel(), messageId, now);
     }
 
     /**
@@ -325,20 +341,44 @@ public class BattleReportService {
     }
 
     /** 这份战报对这名玩家是否可见：本人的，或分享到了他此刻所在的某个频道。 */
-    private boolean visibleTo(String playerId, BattleReport report) {
+    private boolean visibleTo(String playerId, BattleReport report, long now) {
         if (report.ownerId().equals(playerId)) {
             return true;
         }
-        List<String> shared = store.sharedChannels(report.reportId());
-        if (shared.isEmpty()) {
-            return false;
+        List<String> keys = social.channelKeysOf(playerId);
+        if (keys.isEmpty()) return false;
+        // 同时在小队和联盟时，一个频道已有授权，另一个频道仍可能需要补账。
+        for (String key : keys) {
+            repairShares(key, report, null, now);
         }
-        for (String key : social.channelKeysOf(playerId)) {
-            if (shared.contains(key)) {
-                return true;
+        // 另一请求可能已在两次查询间补账并移除凭据。以最新的正式账和成员资格为准。
+        List<String> confirmed = store.sharedChannels(report.reportId());
+        return social.channelKeysOf(playerId).stream().anyMatch(confirmed::contains);
+    }
+
+    /** 重试只修复原请求。成员打开时，依据服务端凭据修复该频道，消息正文不参与授权。 */
+    private void repairShares(String key, BattleReport report, String requestId, long now) {
+        for (PendingShare share : social.pendingShares(key, report.reportId(), now)) {
+            if (report.ownerId().equals(share.ownerId()) && report.expiresAt() == share.expiresAt()
+                    && (requestId == null || requestId.equals(share.requestId()))) {
+                recordShare(key, share);
             }
         }
-        return false;
+    }
+
+    private void recordShare(String key, PendingShare share) {
+        store.markShared(share.reportId(), key);
+        // markShared 在战报已清理时会静默返回。正式账可读后才能删除这一条消息的凭据。
+        if (!store.sharedChannels(share.reportId()).contains(key)) {
+            throw new IllegalStateException("战报分享记账未生效：" + share.reportId());
+        }
+        try {
+            social.confirmShare(key, share);
+        } catch (RuntimeException e) {
+            // 正式账已读回。保留凭据，原请求重试或成员再次打开时继续清理。
+            LOG.warn("战报分享凭据清理失败 reportId={} 频道={} 消息={}",
+                    share.reportId(), key, share.messageId(), e);
+        }
     }
 
     /** 清理过期战报。惰性调用（列表与详情入口都会触发），不跑定时器。 */

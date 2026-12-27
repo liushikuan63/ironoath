@@ -463,6 +463,15 @@ public final class InMemorySocialStore implements SocialStore {
      */
     @Override
     public synchronized void appendChat(String channelKey, ChatMessage message, int historyCap) {
+        if (historyCap < 1) {
+            return;
+        }
+        // 消息可能已经裁剪，未确认凭据仍占用同一频道的消息编号。
+        var unconfirmed = unconfirmedShares.get(channelKey);
+        if (unconfirmed != null && unconfirmed.stream()
+                .anyMatch(share -> share.messageId().equals(message.messageId()))) {
+            throw new IllegalStateException("战报分享消息编号尚未确认：" + message.messageId());
+        }
         Deque<ChatMessage> queue = chats.computeIfAbsent(channelKey, k -> new ArrayDeque<>());
         for (ChatMessage seen : queue) {
             if (seen.messageId().equals(message.messageId())) {
@@ -475,6 +484,38 @@ public final class InMemorySocialStore implements SocialStore {
         while (queue.size() > historyCap) {
             queue.pollFirst();
         }
+    }
+
+    private final Map<String, List<PendingShare>> unconfirmedShares = new HashMap<>();
+
+    @Override
+    public synchronized void appendSharedReport(String channelKey, ChatMessage message, int historyCap,
+                                                PendingShare share) {
+        share.validate(channelKey, message, historyCap);
+        // 与 Mongo 一致，在校验消息编号前清除到期凭据，仍在窗口内的消息继续占号。
+        var pending = unconfirmedShares.get(channelKey);
+        if (pending != null) {
+            pending.removeIf(item -> item.expiresAt() <= message.sentAt());
+        }
+        appendChat(channelKey, message, historyCap);
+        unconfirmedShares.computeIfAbsent(channelKey, key -> new ArrayList<>()).add(share);
+    }
+
+    @Override
+    public synchronized List<PendingShare> pendingShares(String channelKey, String reportId, long now) {
+        List<PendingShare> pending = unconfirmedShares.get(channelKey);
+        if (pending == null) return List.of();
+        pending.removeIf(item -> item.expiresAt() <= now);
+        if (pending.isEmpty()) unconfirmedShares.remove(channelKey);
+        return pending.stream().filter(item -> item.reportId().equals(reportId)).toList();
+    }
+
+    @Override
+    public synchronized void confirmShare(String channelKey, PendingShare share) {
+        List<PendingShare> pending = unconfirmedShares.get(channelKey);
+        if (pending == null) return;
+        pending.remove(share);
+        if (pending.isEmpty()) unconfirmedShares.remove(channelKey);
     }
 
     private final Map<String, Map<String, Long>> chatDeliveries = new HashMap<>();
@@ -913,6 +954,7 @@ public final class InMemorySocialStore implements SocialStore {
         pendingApplications.clear();
         chats.clear();
         chatDeliveries.clear();
+        unconfirmedShares.clear();
         unreadEvents.clear();
         helpRequests.clear();
         reports.clear();

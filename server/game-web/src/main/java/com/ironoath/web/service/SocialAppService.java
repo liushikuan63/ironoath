@@ -1996,7 +1996,7 @@ public class SocialAppService {
      * `/chat/send` 完全一致（{@code SOCIAL_CHAT_CHANNEL_INVALID}），而不是一句新造的"不能分享"。
      */
     public SharedPost postSharedReport(String playerId, ChatChannel channel, String text,
-                                       String requestId, long now) {
+                                       String requestId, String reportId, long expiresAt, long now) {
         if (channel == null) {
             throw new BizException(ErrorCode.PARAM_INVALID, "channel 不得为空");
         }
@@ -2007,32 +2007,46 @@ public class SocialAppService {
         IdempotencyStore.Claim requestClaim = acquire(requestId, now);
         String channelKey;
         SocialStore.ChatMessage message;
+        SocialStore.PendingShare share;
         int historyCap;
         try {
             channelKey = requireChannelKey(channel, playerId, null);
             contentSecurity.requireClean(playerId,
                     com.ironoath.web.security.ContentSecurityClient.Scene.SOCIAL_LOG,
                     content, ErrorCode.SOCIAL_CHAT_CONTENT_INVALID, "分享的战报");
+            message = new SocialStore.ChatMessage(
+                    "msg_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 16),
+                    channel.name(), playerId, nickname(playerId), content, now);
+            historyCap = Math.toIntExact(configs.longParam("CHAT_LOCAL_HISTORY_MAX"));
+            share = new SocialStore.PendingShare(reportId, playerId, requestId, message.messageId(), expiresAt);
+            share.validate(channelKey, message, historyCap);
+            if (!channelKey.equals(channelKey(channel, playerId, null))) {
+                throw new BizException(ErrorCode.SOCIAL_CHAT_CHANNEL_INVALID, "分享期间所属组织已变化");
+            }
             ChatRateLimiter.Verdict verdict = chatLimiter.check(playerId, content, now);
             if (!verdict.allowed()) {
                 throw new BizException(ErrorCode.SOCIAL_CHAT_RATE_LIMITED,
                         "同一句话 " + (verdict.retryAfterMillis() / 1000L + 1L) + " 秒后才能再发");
             }
-            message = new SocialStore.ChatMessage(
-                    "msg_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 16),
-                    channel.name(), playerId, nickname(playerId), content, now);
-            historyCap = (int) configs.longParam("CHAT_LOCAL_HISTORY_MAX");
         } catch (RuntimeException e) {
             idempotency.releaseClaim(requestClaim);
             throw e;
         }
         // 进入写入后即使抛错也可能已经落库，保留请求号，避免重试发出第二条。
-        store.appendChat(channelKey, message, historyCap);
-        return new SharedPost(channelKey, message.messageId());
+        store.appendSharedReport(channelKey, message, historyCap, share);
+        return new SharedPost(channelKey, share);
     }
 
-    /** 分享落地的回执：写进了哪个频道键、那条消息的 id。 */
-    public record SharedPost(String channelKey, String messageId) {
+    /** 频道由服务端解析，凭据与消息同时落库。 */
+    public record SharedPost(String channelKey, SocialStore.PendingShare share) {
+    }
+
+    public List<SocialStore.PendingShare> pendingShares(String channelKey, String reportId, long now) {
+        return store.pendingShares(channelKey, reportId, now);
+    }
+
+    public void confirmShare(String channelKey, SocialStore.PendingShare share) {
+        store.confirmShare(channelKey, share);
     }
 
     /**
@@ -2089,12 +2103,14 @@ public class SocialAppService {
             case WORLD:
                 return "WORLD";
             case ALLIANCE: {
-                Optional<Alliance> alliance = store.allianceOf(playerId);
-                return alliance.map(value -> "ALLIANCE:" + value.id()).orElse(null);
+                return store.allianceOf(playerId)
+                        .filter(a -> !a.isDisbanded() && a.memberIds().contains(playerId))
+                        .map(a -> "ALLIANCE:" + a.id()).orElse(null);
             }
             case SQUAD: {
-                Optional<Squad> squad = store.squadOf(playerId);
-                return squad.map(value -> "SQUAD:" + value.id()).orElse(null);
+                return store.squadOf(playerId)
+                        .filter(s -> !s.isDisbanded() && s.memberIds().contains(playerId))
+                        .map(s -> "SQUAD:" + s.id()).orElse(null);
             }
             case PRIVATE: {
                 if (toPlayerId == null || toPlayerId.isBlank()) {

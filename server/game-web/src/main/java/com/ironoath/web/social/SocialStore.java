@@ -270,6 +270,26 @@ public interface SocialStore {
      */
     void appendChat(String channelKey, ChatMessage message, int historyCap);
 
+    /** 仅由战报分享入口创建。频道由实际落库的聊天文档确定，凭据寿命跟随战报。 */
+    record PendingShare(String reportId, String ownerId, String requestId, String messageId, long expiresAt) {
+        public void validate(String channelKey, ChatMessage message, int historyCap) {
+            if (historyCap < 1 || expiresAt <= message.sentAt() || !message.messageId().equals(messageId)
+                    || !message.senderId().equals(ownerId) || !channelKey.startsWith(message.channel() + ":")
+                    || reportId == null || reportId.isBlank() || requestId == null || requestId.isBlank()) {
+                throw new IllegalArgumentException("战报分享凭据与消息不符或容量无效");
+            }
+        }
+    }
+
+    /** 消息与待确认凭据一起写入。普通聊天和消息裁剪不产生或删除凭据。 */
+    void appendSharedReport(String channelKey, ChatMessage message, int historyCap, PendingShare share);
+
+    /** 只返回这一频道及战报的有效凭据，惰性清理到期项。 */
+    List<PendingShare> pendingShares(String channelKey, String reportId, long now);
+
+    /** 正式分享账读回成功后逐条确认，保留同一战报的并发分享。 */
+    void confirmShare(String channelKey, PendingShare share);
+
     /** 同一频道/说话人递增投递，水位与追加原子写，历史裁剪不丢幂等事实。 */
     boolean appendChatOrdered(String channelKey, ChatMessage message, int historyCap, long sequence);
 

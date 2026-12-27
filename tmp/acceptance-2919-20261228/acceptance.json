@@ -1,0 +1,364 @@
+{
+  "issue": 2919,
+  "title": "B22 战报分享写入中断后恢复成员可见性",
+  "parent": "cbf74249e3458b37c8609d3045fae4155d03d83c",
+  "owner": "01a2b95c-55c9-73f2-b87a-f130d8f64ea5",
+  "turn": "01a2b95c-6533-7612-9298-9d28fae1d6c3",
+  "time": "2026-12-28T05:43:41+08:00",
+  "production": "频道消息与待确认凭据同写，按频道、归属、战报和有效期核对。原号重试只补原请求账，成员读时补账并复核资格，正式账可读再清凭据。",
+  "sources": {
+    "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportService.java": "0bc1b8a0de9a04a0e5631938f8f3a736c8536ad1c91c6d39629a54da5edd350e",
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "98ed1376c6c14e1cd8ad8b9244d93a625dbd782b53bd3e201d29a59cab45198b",
+    "server/game-web/src/main/java/com/ironoath/web/social/SocialStore.java": "fa999e6f61770bdb25d772e9f054d2556855c25cd45c9e21f191b1a8ba72f0f4",
+    "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemorySocialStore.java": "823a121932b259c761d2b4e3ba635af351bdc6a6ba68c1e4d020429bf4255a84",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoSocialStore.java": "308c5f319a563382168e1a52993612aea8c8a90ae9ae21468b45800d571d4650",
+    "server/game-web/src/test/java/com/ironoath/web/BattleShareEndpointTest.java": "649ef4fb3919a61798fae52aa65caf9880cbb83edc050e148cadc03bdf5aa525",
+    "server/game-web/src/test/java/com/ironoath/web/store/SocialStoreEquivalenceTest.java": "4fbe851854be82cf8b9175f21b5339ff2ace9306615caf7b771c95bf6816866b",
+    "上线检查清单.md": "1bbb2a217fc57ab611f7ba18c14e34aad7b7d238bb9555b1458879cad57319d7"
+  },
+  "independent": {
+    "path": "client/temp/qa-01a2b527/paging/six/recovery/delivery/acceptance.json",
+    "sha256": "eca749faf2af19742da081bc4932c90de3169513cb19782e34fa7a4a91fed1c3",
+    "base": "ba9e95acb1958f313ea87bcf77b9fac5128d97be",
+    "patch": "c7e5e5aaabe47d0a7950172d34d85d3f014451311dd381a5418e9910485a8a27",
+    "before": {
+      "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportService.java": "25f0ad9cfbeb87bcadd4f693570a2d0309c14906b46741cc4cd1ef2854efb43d",
+      "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "129846e20a623aa13546cf68987809743ea9771d5910d5a2d975e9c0526d8bd8",
+      "server/game-web/src/main/java/com/ironoath/web/social/SocialStore.java": "484d988169ff409944d608e3b7188397827854b1f8a9d846c37264d4a5b76c5e",
+      "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemorySocialStore.java": "778f472379a9fb78a6ca7de1d857317f32caa34ec646c315010dd9bba53959e3",
+      "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoSocialStore.java": "569e1905c21fa0bd822bac4279696de556ce1e632f0631b37a1ccb16d73cb0ce",
+      "server/game-web/src/test/java/com/ironoath/web/BattleShareEndpointTest.java": "18f358262e9a3564af994da2dd0aade7a6754fc10f5853cde71fe4f57ecd3cc5",
+      "server/game-web/src/test/java/com/ironoath/web/store/SocialStoreEquivalenceTest.java": "c5013c1abc59caac5829ac7dd25ee24f6f267eacc9ff3cf3011bf96b8d81d98c"
+    },
+    "after": {
+      "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportService.java": "fe8e84609919531d4513cc7ec6363a7758478847d432b4742399fc3250072488",
+      "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "810bfc2fa718637aeb87545afd3417b405d5dbf72d679a9d3c5e58ca39c51923",
+      "server/game-web/src/main/java/com/ironoath/web/social/SocialStore.java": "fb3fec8ecda24f3a9dd3736166663790c2931f8e6489dd0f45092aef42d74a03",
+      "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemorySocialStore.java": "e0f3c28ca5394d487e9537e16c6c43433125ff845bc99305d81b24114fc3be1b",
+      "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoSocialStore.java": "6444038e0a08ccdee1c910e47860ad756ab5a9a0dfe68d2a607eaff92b22cf76",
+      "server/game-web/src/test/java/com/ironoath/web/BattleShareEndpointTest.java": "873c52bee441c8e9ca0aafae50f1f48f7dcc5f94893c7d90afff1021480c3d63",
+      "server/game-web/src/test/java/com/ironoath/web/store/SocialStoreEquivalenceTest.java": "5a7dfaecc62369634a5f10efafa1fecfa599f03f110a50f26b2a174366668e68"
+    },
+    "commands": {
+      "verify-03-javac": {
+        "exit": 0,
+        "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "commandSha256": "22086f5a7fee711ce08f9bb2783c43202f9291c852635628ff97228246f9cdb0"
+      },
+      "verify-03-junit": {
+        "exit": 0,
+        "logSha256": "3abbfc020e104be8da8be5e6f8a98900ca84f43643c8ae752f2c1ca4eda378df",
+        "commandSha256": "ec47d7ca12d5e948b55c06d7a478dc9fcc63a09b667a5164b76d5a0f4bf88e76"
+      },
+      "verify-04-javac": {
+        "exit": 0,
+        "logSha256": "95827456aaa46da9f67931591f66edf2cfa5f9b7c7c4812ec4262dd74ebab30a",
+        "commandSha256": "a5b158e01ffbf7e923b577e3fc4c086b6ef663af5a0b44c60cc88e2dfb702494"
+      },
+      "verify-04-junit": {
+        "exit": 0,
+        "logSha256": "47c76ead5d3f1787194f1b3b5e6e4eecdfcb7dddcc8b2a26014ea4d275bba444",
+        "commandSha256": "fb0f08600d5c54c3f23c085c8971ae0353ce6ac0c4aacb77506b5bfb03bcb36c"
+      },
+      "http-green-03": {
+        "exit": 0,
+        "logSha256": "94fba99d8505d950b40fdf005ffee9a6884f9783224f0e1396af067aa2ae8607",
+        "commandSha256": "1d5d0990d4ab405d57c7f4b16a56d228720e676707787a3d440c664bfa01f573"
+      },
+      "verify-05-boss-javac": {
+        "exit": 0,
+        "logSha256": "95827456aaa46da9f67931591f66edf2cfa5f9b7c7c4812ec4262dd74ebab30a",
+        "commandSha256": "a253dc83b05612a163c20973fcc5b60216c41553ce37e2e9b50a686e573793bf"
+      },
+      "verify-05-boss-junit": {
+        "exit": 0,
+        "logSha256": "58be452842f4ebd6eff9602d0c74f8d2db93f2266e39297a3ee336cb73d96579",
+        "commandSha256": "9247b91ab4965f936405540dbf1531eb2d3fc82ac462ebf57a46b67d60ee8b6b"
+      }
+    },
+    "red": {
+      "failed": [
+        "membershipChangeBeforeAppendConsumesNoRateLimitSlot",
+        "dualMembershipRepairsTheOtherChannelOnFirstOpen",
+        "confirmationFailuresPreserveResultsUntilNextMemberOpen",
+        "clippedPendingShareCannotBeAppendedTwice",
+        "orderedChatCannotReuseVisibleShareId"
+      ],
+      "source": "921d29a91b7d95d6092ea0805b428aad3c11375f98f3cfaf2d897aaa9427de58",
+      "http": "4b9c0bfb3e8cdbfb8744dbe216bead045ff5b10c44c90deb20ad05ac3a520b29"
+    },
+    "redHttp": {
+      "port": 59293,
+      "pids": [
+        68336,
+        75004
+      ],
+      "mode": "red",
+      "pages": [
+        [
+          64,
+          14683
+        ],
+        [
+          5,
+          1350
+        ]
+      ],
+      "requests": 31,
+      "share": [
+        10046,
+        0,
+        1002,
+        1002,
+        0,
+        1000,
+        1000,
+        1002,
+        1002,
+        1002
+      ],
+      "member": [
+        5005,
+        5005,
+        5005,
+        5005,
+        5005,
+        0
+      ],
+      "interrupted": [
+        "qa_066",
+        "qa_067"
+      ],
+      "repairedByRetry": false,
+      "repairedByRead": false,
+      "repaired": false,
+      "at": "2026-12-27T22:49:35+08:00",
+      "cleanup": true,
+      "inputsVerified": 10,
+      "filesVerified": 76,
+      "path": "client/temp/qa-01a2b527/paging/six/recovery/red-e281a1a31e/verified.json"
+    },
+    "greenHttp": {
+      "port": 63560,
+      "pids": [
+        12104,
+        19212
+      ],
+      "mode": "green",
+      "pages": [
+        [
+          64,
+          14683
+        ],
+        [
+          5,
+          1350
+        ]
+      ],
+      "requests": 31,
+      "share": [
+        10046,
+        0,
+        1002,
+        1002,
+        0,
+        1000,
+        1000,
+        1002,
+        1002,
+        1002
+      ],
+      "member": [
+        5005,
+        0,
+        0,
+        0,
+        5005,
+        0
+      ],
+      "interrupted": [
+        "qa_066",
+        "qa_067"
+      ],
+      "repairedByRetry": true,
+      "repairedByRead": true,
+      "repaired": true,
+      "at": "2026-12-28T00:01:37+08:00",
+      "cleanup": true,
+      "inputsVerified": 50,
+      "filesVerified": 76,
+      "path": "client/temp/qa-01a2b527/paging/six/recovery/green-f57bc71dd3/verified.json"
+    },
+    "httpSha256": "629a61ea2e5f2fe2c00206aeafb6df9898da777eeddb42f8cf9ec56dbf9a9054",
+    "tests": {
+      "focus": {
+        "found": 56,
+        "skipped": 0,
+        "started": 56,
+        "aborted": 0,
+        "successful": 56,
+        "failed": 0
+      },
+      "all": {
+        "found": 217,
+        "skipped": 0,
+        "started": 217,
+        "aborted": 0,
+        "successful": 217,
+        "failed": 0
+      },
+      "combinedTests": {
+        "found": 221,
+        "skipped": 0,
+        "started": 221,
+        "aborted": 0,
+        "successful": 221,
+        "failed": 0
+      }
+    }
+  },
+  "integration": {
+    "parent": "cbf74249e3458b37c8609d3045fae4155d03d83c",
+    "sources": {
+      "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportService.java": "0bc1b8a0de9a04a0e5631938f8f3a736c8536ad1c91c6d39629a54da5edd350e",
+      "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "98ed1376c6c14e1cd8ad8b9244d93a625dbd782b53bd3e201d29a59cab45198b",
+      "server/game-web/src/main/java/com/ironoath/web/social/SocialStore.java": "fa999e6f61770bdb25d772e9f054d2556855c25cd45c9e21f191b1a8ba72f0f4",
+      "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemorySocialStore.java": "823a121932b259c761d2b4e3ba635af351bdc6a6ba68c1e4d020429bf4255a84",
+      "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoSocialStore.java": "308c5f319a563382168e1a52993612aea8c8a90ae9ae21468b45800d571d4650",
+      "server/game-web/src/test/java/com/ironoath/web/BattleShareEndpointTest.java": "649ef4fb3919a61798fae52aa65caf9880cbb83edc050e148cadc03bdf5aa525",
+      "server/game-web/src/test/java/com/ironoath/web/store/SocialStoreEquivalenceTest.java": "4fbe851854be82cf8b9175f21b5339ff2ace9306615caf7b771c95bf6816866b",
+      "上线检查清单.md": "1bbb2a217fc57ab611f7ba18c14e34aad7b7d238bb9555b1458879cad57319d7"
+    },
+    "resolved": "d711ec4a32ea823ffe0c7ec88496489aa5139cd08d9a532709e9ca211e1c4583",
+    "conflict": "SocialAppService.java:1990 保留 #2910 的请求占用和对应释放。",
+    "red": {
+      "path": "client/temp/qa-01a2b95c/2919/red",
+      "input": "741788080b12643ad97e72398ebd5c93a96e0f849aa6d205ccfca601f9517268",
+      "result": {
+        "exit": 1,
+        "log": "fb62e921b7e6564d1476b8ca2caf496c77871e539c80b87e14517cf6fce30b9a",
+        "time": "2026-12-28T05:36:57+08:00",
+        "summary": [
+          "[         2 tests found           ]",
+          "[         0 tests skipped         ]",
+          "[         2 tests started         ]",
+          "[         0 tests aborted         ]",
+          "[         0 tests successful      ]",
+          "[         2 tests failed          ]"
+        ]
+      },
+      "selected": [
+        "com.ironoath.web.store.SocialStoreEquivalenceTest#shareAppendClearsExpiredReservationBeforeCheckingId",
+        "com.ironoath.web.store.SocialStoreEquivalenceTest#zeroCapacityChatPreservesVisibleShare"
+      ],
+      "base": "73213521eec0ef2237576027f0dba916e5789d351fa463cd219113825372d4f2",
+      "verifiedClasses": 1604,
+      "prod": 1059,
+      "unchanged": 1016,
+      "mongo": "sha256:9854f7139445d766a9523571d6f047530c45547460ffcf8259eb2bf4264632ca",
+      "closed": {
+        "container": "d06374be254e2b9eb2d05f9f241638b16ca54c1b728fd5cf7d2c16d320642641",
+        "exit": 0,
+        "time": "2026-12-28T05:36:57+08:00"
+      }
+    },
+    "harness": {
+      "path": "client/temp/qa-01a2b95c/2919/joint",
+      "input": "cc94268c2504cd3d6d836be52572c492e2091e7fa4550dc3aba5d8e0fafe80d0",
+      "result": {
+        "exit": 1,
+        "log": "86f21bc175c4cd27296e3f8e8ce5fea985a263ac3e10b2b4711aef3eb44830f5",
+        "time": "2026-12-28T05:38:36+08:00",
+        "summary": []
+      },
+      "selected": [],
+      "base": "73213521eec0ef2237576027f0dba916e5789d351fa463cd219113825372d4f2",
+      "verifiedClasses": 1604,
+      "prod": 1059,
+      "unchanged": 1016,
+      "mongo": null,
+      "closed": null
+    },
+    "harnessFix": "补 SocialEndpointTest 所需 TestSquads。",
+    "joint": {
+      "path": "client/temp/qa-01a2b95c/2919/joint2",
+      "input": "da5cfe1d802a727d8eb0cffb135c4dd00e76a165529050863ede2e755f8b737a",
+      "result": {
+        "exit": 0,
+        "log": "f5a51eb16c8ad8f706f71bbb9cb2d38b797452f569150835aded800381822f41",
+        "time": "2026-12-28T05:39:04+08:00",
+        "summary": [
+          "[       254 tests found           ]",
+          "[         0 tests skipped         ]",
+          "[       254 tests started         ]",
+          "[         0 tests aborted         ]",
+          "[       254 tests successful      ]",
+          "[         0 tests failed          ]"
+        ]
+      },
+      "selected": [
+        "com.ironoath.web.BattleShareEndpointTest",
+        "com.ironoath.web.store.SocialStoreEquivalenceTest",
+        "com.ironoath.web.store.BattleReportStoreEquivalenceTest",
+        "com.ironoath.web.store.TestMongoUriTest",
+        "com.ironoath.web.store.SkillTriggerSideTest",
+        "com.ironoath.web.store.BotConversationStoreTest",
+        "com.ironoath.web.service.SocialChatSenderBoundaryTest",
+        "com.ironoath.web.service.SocialChatSinglePlayerReadTest",
+        "com.ironoath.web.ContentSecurityRejectionTest",
+        "com.ironoath.web.SocialEndpointTest",
+        "com.ironoath.web.BotEventChatTest",
+        "com.ironoath.web.ReportBlockEndpointTest",
+        "com.ironoath.web.store.BattleReportExactRecoveryTest",
+        "com.ironoath.web.store.RequestClaimTest",
+        "com.ironoath.web.ClaimBoundaryTest",
+        "com.ironoath.web.store.FollowAdmissionTest",
+        "com.ironoath.web.FollowEndpointTest",
+        "com.ironoath.web.FollowListQueryCountTest",
+        "com.ironoath.web.ReportShareJointTest#claimedShareCannotBeReusedAsReport",
+        "com.ironoath.web.ReportShareJointTest#reportSurvivesExistingAccountReloginAndBlocksSameKeyShare",
+        "com.ironoath.web.ReportShareJointTest#simultaneousShareAndReportUseOneSlot"
+      ],
+      "base": "73213521eec0ef2237576027f0dba916e5789d351fa463cd219113825372d4f2",
+      "verifiedClasses": 1604,
+      "prod": 1059,
+      "unchanged": 1016,
+      "mongo": "sha256:9854f7139445d766a9523571d6f047530c45547460ffcf8259eb2bf4264632ca",
+      "closed": {
+        "container": "01e28d6246bb21dee9c3054141c7339a20ee9c40487ab3b0c4c17b99c12c1c3c",
+        "exit": 0,
+        "time": "2026-12-28T05:39:04+08:00"
+      }
+    },
+    "jointTest": "873c52bee441c8e9ca0aafae50f1f48f7dcc5f94893c7d90afff1021480c3d63",
+    "reward": {
+      "path": "client/temp/qa-01a2b95c/2919/reward",
+      "input": "a76258e7264b67d778c5d0d7c64f9ce145af9dbf58bf360c2d3225a41162cb53",
+      "result": {
+        "exit": 0,
+        "log": "9f7d240f5cd26bc473e195347ec47ce76f82a32aac6b99e32a31c44ac419878b",
+        "time": "2026-12-28T05:41:16+08:00",
+        "summary": [
+          "[         1 tests found           ]",
+          "[         0 tests skipped         ]",
+          "[         1 tests started         ]",
+          "[         0 tests aborted         ]",
+          "[         1 tests successful      ]",
+          "[         0 tests failed          ]"
+        ]
+      },
+      "selected": [
+        "com.ironoath.web.BattleShareEndpointTest#shareLandsInTheChannelAndMembersCanOpenTheReplay"
+      ],
+      "base": "73213521eec0ef2237576027f0dba916e5789d351fa463cd219113825372d4f2",
+      "verifiedClasses": 1604,
+      "prod": 1059,
+      "unchanged": 1016,
+      "mongo": null,
+      "closed": null
+    },
+    "scope": "Java 17，合成账号，Spring MockMvc、内存与临时 Mongo 7 双存储。联合后仅加强分享发奖断言并定向执行同一方法。独验 HTTP 为另一份候选。"
+  },
+  "summary": "内存端到期占号与零容量清空历史两项首红已修。联验 254/254，另加强分享不发奖断言后定向 1/1，均零跳过。隔离候选两次 JVM、31 请求验证重试与成员读均可补账。",
+  "remaining": "当前整合版未重跑跨 JVM HTTP，全量与微信真机未验。"
+}
