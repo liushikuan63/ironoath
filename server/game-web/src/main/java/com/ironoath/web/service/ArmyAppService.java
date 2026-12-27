@@ -47,6 +47,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -131,9 +132,13 @@ public class ArmyAppService {
      * <p>幂等必须在<b>加锁之前</b>占用：反过来（先加锁再占幂等）会让一个重放请求
      * 先把玩家锁抢到手、再发现是重复请求而释放，白占一次锁；
      * 高并发下这会让正常请求排队等一个注定失败的请求。
-     * 失败时必须释放幂等键，否则玩家重试会被永久挡在门外。
+     * 加速失败时，只有确认未扣令或已足额返还，才可释放幂等键。
      */
-    private <T> T guarded(String playerId, String requestId, java.util.function.Supplier<T> action) {
+    private <T> T guarded(String requestId, Supplier<T> action) {
+        return guarded(requestId, () -> true, action);
+    }
+
+    private <T> T guarded(String requestId, BooleanSupplier canRetry, Supplier<T> action) {
         long now = timeService.serverNow();
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
         if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
@@ -142,7 +147,9 @@ public class ArmyAppService {
         try {
             return action.get();
         } catch (RuntimeException e) {
-            idempotency.release(requestId);
+            if (canRetry.getAsBoolean()) {
+                idempotency.release(requestId);
+            }
             throw e;
         }
     }
@@ -197,7 +204,7 @@ public class ArmyAppService {
             }
         }
 
-        return guarded(playerId, req.requestId(), () -> cityAppService.withSettledCity(playerId, snap -> {
+        return guarded(req.requestId(), () -> cityAppService.withSettledCity(playerId, snap -> {
             ArmyState army = loadOrCreate(playerId);
             long version = armies.versionOf(playerId);
             army.collectFinished(snap.now());
@@ -324,7 +331,7 @@ public class ArmyAppService {
         }
         UnitCfg unit = requireUnit(req.unitId());
 
-        return guarded(playerId, req.requestId(), () -> cityAppService.withSettledCity(playerId, snap -> {
+        return guarded(req.requestId(), () -> cityAppService.withSettledCity(playerId, snap -> {
             ArmyState army = loadOrCreate(playerId);
             long version = armies.versionOf(playerId);
             army.collectFinished(snap.now());
@@ -401,7 +408,7 @@ public class ArmyAppService {
         }
         UnitCfg unit = requireUnit(req.unitId());
 
-        return guarded(playerId, req.requestId(), () -> cityAppService.withSettledCity(playerId, snap -> {
+        return guarded(req.requestId(), () -> cityAppService.withSettledCity(playerId, snap -> {
             ArmyState army = loadOrCreate(playerId);
             long version = armies.versionOf(playerId);
             ArmyState.TrainingTask task = army.cancel(req.unitId(), snap.now());
@@ -441,7 +448,8 @@ public class ArmyAppService {
         if (req.unitId() == null || req.unitId().isBlank()) {
             throw new BizException(ErrorCode.PARAM_INVALID, "unitId 不得为空");
         }
-        return guarded(playerId, req.requestId(), () -> cityAppService.withSettledCity(playerId, snap -> {
+        SpeedUpDebit debit = new SpeedUpDebit(playerId, req.itemId());
+        return guarded(req.requestId(), debit::canRetry, () -> cityAppService.withSettledCity(playerId, snap -> {
             ArmyState army = loadOrCreate(playerId);
             long version = armies.versionOf(playerId);
             army.collectFinished(snap.now());
@@ -456,7 +464,7 @@ public class ArmyAppService {
                 throw new BizException(ErrorCode.PARAM_INVALID,
                         "兵种 " + req.unitId() + " 的训练已完成，请领取而不是加速");
             }
-            long seconds = resolveSpeedUpSeconds(playerId, req);
+            long seconds = resolveSpeedUpSeconds(req, debit);
             long reduced;
             try {
                 reduced = army.speedUp(req.unitId(), seconds, snap.now());
@@ -466,10 +474,10 @@ public class ArmyAppService {
                 }
             } catch (RuntimeException e) {
                 // 与治疗相同：领域层拒绝加速时，把刚扣的一张令归还。
-                bagPort.add(playerId, req.itemId(), 1L);
+                debit.refund();
                 throw e;
             }
-            saveAfterSpeedUp(playerId, army, version, req.itemId());
+            debit.saveArmy(army, version);
 
             ArmyState.TrainingTask task = army.queue().get(req.unitId());
             long finishAt = task == null ? snap.now() : task.finishAt();
@@ -488,18 +496,14 @@ public class ArmyAppService {
      * <p>道具加速要先扣道具（原子扣减，不足则整体失败）；直接报秒数的路径
      * 只允许在服务端内部调用（例如联盟帮助），<b>不接受客户端传来的 seconds</b>。
      */
-    private long resolveSpeedUpSeconds(String playerId, ArmyUnitReq req) {
+    private long resolveSpeedUpSeconds(ArmyUnitReq req, SpeedUpDebit debit) {
         if (req.itemId() != null && !req.itemId().isBlank()) {
             ItemCfg item = requireItem(req.itemId());
             if (item.effectKind() != ItemCfg.EffectKind.REDUCE_TRAIN_SECONDS) {
                 throw new BizException(ErrorCode.ITEM_CANNOT_USE,
                         "道具 " + item.name() + " 的效果是 " + item.effectKind() + "，不能加速训练");
             }
-            if (bagPort.remove(playerId, req.itemId(), 1L) == 0L) {
-                throw new BizException(ErrorCode.ITEM_NOT_ENOUGH,
-                        "需要 " + item.name() + " 1 个，当前持有 "
-                                + bagPort.countOf(playerId, req.itemId()) + " 个");
-            }
+            debit.consume(item);
             return item.effectValue();
         }
         // 没有道具就必须由服务端给出秒数。客户端传 seconds 一律忽略 ——
@@ -517,7 +521,7 @@ public class ArmyAppService {
     /** 开始治疗全部伤兵。耗时与资源都来自配置，客户端不参与计算。 */
     public TreatResp treat(String playerId, TreatReq req) {
         validateRequest(playerId, req == null ? null : req.requestId());
-        return guarded(playerId, req.requestId(), () -> cityAppService.withSettledCity(playerId, snap -> {
+        return guarded(req.requestId(), () -> cityAppService.withSettledCity(playerId, snap -> {
             ArmyState army = loadOrCreate(playerId);
             long version = armies.versionOf(playerId);
             army.collectTreated(snap.now());
@@ -556,20 +560,51 @@ public class ArmyAppService {
         }));
     }
 
-    /** 训练和治疗均已扣令。仅明确未写入的版本冲突可返令，回执丢失时可能已经生效。 */
-    private void saveAfterSpeedUp(String playerId, ArmyState army, long version, String itemId) {
-        try {
-            armies.save(playerId, army, version);
-        } catch (ArmyVersionConflictException conflict) {
-            bagPort.add(playerId, itemId, 1L);
-            throw conflict;
+    /** 每次加速独享。即使军队已保存，外层城建结算仍可能抛错。 */
+    private final class SpeedUpDebit {
+        private final String playerId;
+        private final String itemId;
+        private boolean retryable = true;
+
+        SpeedUpDebit(String playerId, String itemId) {
+            this.playerId = playerId;
+            this.itemId = itemId;
+        }
+
+        boolean canRetry() {
+            return retryable;
+        }
+
+        void consume(ItemCfg item) {
+            // remove 自身也可能已写入但未收到回执，调用前就要保留幂等键。
+            retryable = false;
+            if (bagPort.remove(playerId, itemId, 1L) == 0L) {
+                retryable = true;
+                throw new BizException(ErrorCode.ITEM_NOT_ENOUGH,
+                        "需要 " + item.name() + " 1 个，当前持有 " + bagPort.countOf(playerId, itemId) + " 个");
+            }
+        }
+
+        void refund() {
+            retryable = bagPort.add(playerId, itemId, 1L) == 1L;
+        }
+
+        void saveArmy(ArmyState army, long version) {
+            try {
+                armies.save(playerId, army, version);
+            } catch (ArmyVersionConflictException conflict) {
+                // 仅版本冲突能确认军队未写入。其他异常保持扣令状态，避免重复加速。
+                refund();
+                throw conflict;
+            }
         }
     }
 
     /** 加速治疗。与训练加速同一口径：秒数只能来自道具配置，不接受客户端报数。 */
     public TreatResp treatSpeedUp(String playerId, ArmyTreatSpeedUpReq req) {
         validateRequest(playerId, req == null ? null : req.requestId());
-        return guarded(playerId, req.requestId(), () -> cityAppService.withSettledCity(playerId, snap -> {
+        SpeedUpDebit debit = new SpeedUpDebit(playerId, req.itemId());
+        return guarded(req.requestId(), debit::canRetry, () -> cityAppService.withSettledCity(playerId, snap -> {
             ArmyState army = loadOrCreate(playerId);
             long version = armies.versionOf(playerId);
             if (req.itemId() == null || req.itemId().isBlank()) {
@@ -582,23 +617,19 @@ public class ArmyAppService {
                 throw new BizException(ErrorCode.ITEM_CANNOT_USE,
                         "道具 " + item.name() + " 的效果是 " + item.effectKind() + "，不能加速治疗");
             }
-            if (bagPort.remove(playerId, req.itemId(), 1L) == 0L) {
-                throw new BizException(ErrorCode.ITEM_NOT_ENOUGH,
-                        "需要 " + item.name() + " 1 个，当前持有 "
-                                + bagPort.countOf(playerId, req.itemId()) + " 个");
-            }
+            debit.consume(item);
             long reduced;
             try {
                 reduced = army.speedUpTreatment(item.effectValue(), snap.now());
             } catch (RuntimeException e) {
-                bagPort.add(playerId, req.itemId(), 1L);
+                debit.refund();
                 throw e;
             }
             if (reduced <= 0L) {
-                bagPort.add(playerId, req.itemId(), 1L);
+                debit.refund();
                 throw new BizException(ErrorCode.PARAM_INVALID, "治疗已完成，请领取而不是加速");
             }
-            saveAfterSpeedUp(playerId, army, version, req.itemId());
+            debit.saveArmy(army, version);
             LOG.info("治疗加速 playerId={} 提前={}秒 剩余={}秒 道具={}",
                     playerId, reduced, army.treatRemainingSeconds(snap.now()), req.itemId());
             return toTreatResp(army, Map.of(), List.of(), snap.now());
@@ -608,7 +639,7 @@ public class ArmyAppService {
     /** 收割已完成的治疗：伤兵归队。归队不受带兵上限约束（这些兵本来就是玩家的）。 */
     public TreatResp collectTreated(String playerId, TreatReq req) {
         validateRequest(playerId, req == null ? null : req.requestId());
-        return guarded(playerId, req.requestId(), () -> cityAppService.withSettledCity(playerId, snap -> {
+        return guarded(req.requestId(), () -> cityAppService.withSettledCity(playerId, snap -> {
             ArmyState army = loadOrCreate(playerId);
             long version = armies.versionOf(playerId);
             Map<String, Long> returned = army.collectTreated(snap.now());

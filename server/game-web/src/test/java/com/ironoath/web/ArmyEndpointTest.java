@@ -102,7 +102,7 @@ class ArmyEndpointTest {
     @Autowired private PlayerInitService playerInitService;
     @Autowired private ConfigRegistry configs;
     @Autowired private PlayerRepository players;
-    @Autowired private CityRepository cities;
+    @SpyBean private CityRepository cities;
     @Autowired private InventoryRepository inventories;
     @SpyBean private ArmyRepository armies;
 
@@ -442,6 +442,54 @@ class ArmyEndpointTest {
         assertThat(resp.reducedSeconds())
                 .isEqualTo(configs.get(ItemCfg.class, "item_speedup_train_1h").effectValue());
         assertThat(countOf(playerId, "item_speedup_train_1h")).isZero();
+    }
+
+    @Test
+    void trainingItemReplayAcrossEndpointsKeepsFirstDebit() {
+        String playerId = newPlayer();
+        String unitId = "unit_infantry_t1";
+        String itemId = "item_speedup_train_1h";
+        prepareBarracks(playerId);
+        giveResources(playerId, 10_000_000L);
+        fieldHeroForCap(playerId, "hero_ssr_02");
+        giveItems(playerId, itemId, 2L);
+        armyAppService.train(playerId, new TrainReq(newRequestId(), unitId, 200L));
+        long finish = armyOf(playerId).queue().get(unitId).finishAt();
+        long version = armies.versionOf(playerId);
+        AtomicBoolean loseFirstReply = new AtomicBoolean(true);
+        doAnswer(call -> {
+            Object saved = call.callRealMethod();
+            if (loseFirstReply.getAndSet(false)) {
+                throw new IllegalStateException("训练加速已保存，回执丢失");
+            }
+            return saved;
+        }).when(armies).save(eq(playerId), any(ArmyState.class), anyLong());
+
+        String requestId = newRequestId();
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("X-Player-Id", playerId);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        String baseUrl = "http://127.0.0.1:" + serverPort;
+        var item = new com.ironoath.web.dto.generated.ItemUseReq(requestId, itemId, 1L, unitId);
+        var first = http.postForEntity(baseUrl + "/item/use",
+                new HttpEntity<>(JsonUtils.toJson(item), headers), String.class);
+        assertThat(loseFirstReply).isFalse();
+        assertThat(first.getStatusCode().value()).isEqualTo(500);
+        assertThat(JsonUtils.readTree(first.getBody()).path("code").asInt()).isEqualTo(ErrorCode.SYSTEM_ERROR.code());
+        long expectedFinish = finish - configs.get(ItemCfg.class, itemId).effectValue() * 1_000L;
+        assertThat(armyOf(playerId).queue().get(unitId).finishAt()).isEqualTo(expectedFinish);
+        assertThat(armies.versionOf(playerId)).isEqualTo(version + 1L);
+        assertThat(countOf(playerId, itemId)).isOne();
+
+        var direct = new ArmyUnitReq(requestId, unitId, null, itemId);
+        var replay = http.postForEntity(baseUrl + "/army/speedUp",
+                new HttpEntity<>(JsonUtils.toJson(direct), headers), String.class);
+        assertThat(replay.getStatusCode().value()).isEqualTo(200);
+        assertThat(countOf(playerId, itemId)).as("训练令从背包切到军队重试只扣一枚").isOne();
+        assertThat(JsonUtils.readTree(replay.getBody()).path("code").asInt())
+                .isEqualTo(ErrorCode.REQUEST_DUPLICATED.code());
+        assertThat(armies.versionOf(playerId)).isEqualTo(version + 1L);
+        assertThat(armyOf(playerId).queue().get(unitId).finishAt()).isEqualTo(expectedFinish);
     }
 
     // ---------- 医院 ----------
@@ -1007,6 +1055,50 @@ class ArmyEndpointTest {
 
     private long countOf(String playerId, String itemId) {
         return inventories.findByPlayerId(playerId).map(b -> b.countOf(itemId)).orElse(0L);
+    }
+
+    @Test
+    void treatmentReplayAfterCitySaveFailureIsRejectedOverHttp() {
+        String playerId = newPlayer();
+        String itemId = "item_speedup_train_1h";
+        giveItems(playerId, itemId, 2L);
+        ArmyState army = armyOf(playerId);
+        long wounded = 1_200L;
+        assertThat(army.admitWounded(Map.of("unit_infantry_t1", wounded), wounded)).isZero();
+        long finish = army.startTreatment(wounded * configs.longParam("TREAT_TIME_PER_WOUNDED"),
+                Map.of(), time.serverNow());
+        long initialVersion = armies.save(playerId, army, armies.versionOf(playerId));
+        AtomicBoolean failOnce = new AtomicBoolean(true);
+        doAnswer(call -> {
+            if (failOnce.getAndSet(false)) {
+                throw new IllegalStateException("city save failed after treatment speed-up");
+            }
+            return call.callRealMethod();
+        }).when(cities).save(eq(playerId), any(CityState.class), anyLong());
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("X-Player-Id", playerId);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        String url = "http://127.0.0.1:" + serverPort + "/army/treatSpeedUp";
+        var body = new ArmyTreatSpeedUpReq(newRequestId(), itemId);
+        var request = new HttpEntity<>(JsonUtils.toJson(body), headers);
+        var first = http.postForEntity(url, request, String.class);
+        assertThat(failOnce).isFalse();
+        assertThat(first.getStatusCode().value()).isEqualTo(500);
+        assertThat(JsonUtils.readTree(first.getBody()).path("code").asInt()).isEqualTo(ErrorCode.SYSTEM_ERROR.code());
+        assertThat(countOf(playerId, itemId)).isOne();
+        long expectedFinish = finish - configs.get(ItemCfg.class, itemId).effectValue() * 1_000L;
+        assertThat(armyOf(playerId).treatFinishAt()).isEqualTo(expectedFinish);
+
+        long committedVersion = armies.versionOf(playerId);
+        assertThat(committedVersion).isEqualTo(initialVersion + 1L);
+        var replay = http.postForEntity(url, request, String.class);
+        assertThat(replay.getStatusCode().value()).isEqualTo(200);
+        assertThat(countOf(playerId, itemId)).as("城建保存失败重试只扣一枚").isOne();
+        assertThat(JsonUtils.readTree(replay.getBody()).path("code").asInt())
+                .isEqualTo(ErrorCode.REQUEST_DUPLICATED.code());
+        assertThat(armies.versionOf(playerId)).isEqualTo(committedVersion);
+        assertThat(armyOf(playerId).treatFinishAt()).isEqualTo(expectedFinish);
     }
 
     private JsonNode postData(String path, String playerId, Object request) {
