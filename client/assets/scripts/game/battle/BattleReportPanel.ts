@@ -2,14 +2,14 @@
  * 职责：战报面板的展示组装 + 回放参数装配（B12 §3 / 台账第 21 条）。
  * 依赖：只有协议类型与 `BattlePlayback` 的倍速解析（**解析只有一处**，不在这再写一遍）。
  *
- * <p><b>本模块不判胜负</b>（铁律 2）：`won` 是服务端算好下发的布尔，这里只把它说成「胜 / 败」。
+ * <p><b>本模块不判胜负</b>（铁律 2）：`won` 是服务端算好下发的布尔，平局取自服务端的 `winner`。
  *
  * <p><b>为什么要 `playbackOptionsOf`</b>：`BattlePlaybackView.attach` 从写下第一天起就没有调用方，
  * 原因就记在它自己的 TODO 里 —— 播放时长参数没人给。现在表里那两个数随战报详情下发，
  * 表里没有的三段（开场/结算/技能）按参数自己的注释「与回合时长同量级」从 `roundMs` 推导：
  * **不新造数**，也不把它们抄进客户端常量（那会变成第二个家，改了表也不会跟着动）。
  */
-import type { BattleReportListResp, BattlePlaybackParams } from '../../net/generated/BattleProtocol'
+import type { BattleReportBrief, BattleReportListResp, BattlePlaybackParams } from '../../net/generated/BattleProtocol'
 import type { ScoutListResp } from '../../net/generated/WorldProtocol'
 import { parseSpeeds } from './BattlePlayback'
 import type { PlaybackOptions } from './BattlePlayback'
@@ -22,6 +22,7 @@ export interface ReportRow {
   readonly title: string
   readonly outcomeText: string
   readonly won: boolean
+  readonly drawn: boolean
   /** 战损摘要：我方损失 / 对方损失。数字来自服务端，这里只排版。 */
   readonly lossText: string
   readonly roundsText: string
@@ -46,6 +47,21 @@ const TYPE_LABEL: Record<string, string> = {
   SIEGE: '攻城',
 }
 
+/** winner 唯一标出平局。其余胜负由服务端按战报持有人给出，守方也能获胜。 */
+export function summarizeBattles(reports: readonly BattleReportBrief[]): { won: number, text: string } {
+  let won = 0
+  let drawn = 0
+  for (const report of reports) {
+    if (report.winner === 'DRAW') {
+      drawn++
+    } else if (report.won) {
+      won++
+    }
+  }
+  const middle = drawn > 0 ? ` · 平 ${drawn}` : ''
+  return { won, text: `胜 ${won}${middle} · 败 ${reports.length - won - drawn}` }
+}
+
 /**
  * 组装战报列表。
  *
@@ -55,7 +71,8 @@ export function buildReportList(resp: BattleReportListResp, now: number): Report
   const rows = resp.reports.map(r => ({
     reportId: r.reportId,
     title: `${TYPE_LABEL[r.battleType] ?? '战斗'} ${r.opponentName?.trim() || '未知对手'}`,
-    outcomeText: r.won ? '胜' : '败',
+    outcomeText: r.winner === 'DRAW' ? '平' : r.won ? '胜' : '败',
+    drawn: r.winner === 'DRAW',
     won: r.won,
     // PVP 的简报只给攻守损失，守方也会收到同一场的战报。
     lossText: r.battleType === 'PVE'
@@ -64,10 +81,9 @@ export function buildReportList(resp: BattleReportListResp, now: number): Report
     roundsText: `${r.totalRounds} 回合`,
     expiresIn: expiresInText(r.expiresAt - now),
   } satisfies ReportRow))
-  const won = rows.filter(r => r.won).length
   return {
     rows,
-    headerText: rows.length === 0 ? '' : `${rows.length} 场 · 胜 ${won} · 败 ${rows.length - won}`,
+    headerText: rows.length === 0 ? '' : `${rows.length} 场 · ${summarizeBattles(resp.reports).text}`,
     emptyText: rows.length === 0 ? '还没有战报（打过一场就会出现在这里）' : '',
   }
 }

@@ -101,6 +101,24 @@ test('验收 6：事件类条目逐条对得上面板里那一笔（条数、胜
   assert.equal(byKey.size, items.length, '每条的 key 唯一')
 })
 
+test('离线汇总的平局单列，窗口边界和已看指纹仍按原战报身份判断', () => {
+  const draw: OfflineSources['reports'][number] = {
+    reportId: 'd', battleType: 'PVE', opponentId: null, opponentName: '守军',
+    winner: 'DRAW', won: false, totalRounds: 8, attackerLoss: 10, defenderLoss: 10,
+    createdAt: NOW_MS, expiresAt: NOW_MS + HOUR,
+  }
+  const win = { ...draw, reportId: 'w', winner: 'DEFENDER' as const, won: true, battleType: 'PVP_SOLO' as const }
+  const loss = { ...draw, reportId: 'l', winner: 'DEFENDER' as const }
+  const old = { ...draw, reportId: 'old', createdAt: NOW_MS - 3 * HOUR }
+  const summarize = (...reports: OfflineSources['reports']) => buildOfflineItems(sources({ resources: {}, reports }))
+  const items = summarize(old, draw, win, loss)
+  assert.equal(items[0]?.detail, '胜 1 · 平 1 · 败 1')
+  assert.equal(items[0]?.key, 'battles:3:1')
+  assert.deepEqual(items[0]?.sourceIds, ['d', 'l', 'w'])
+  assert.equal(fingerprintOf(items), fingerprintOf(summarize(win, draw, loss)))
+  assert.equal(summarize(draw)[0]?.detail, '胜 0 · 平 1 · 败 0')
+})
+
 test('验收 6 的边界：资源那一行是"约"的估算，不与任何面板数字做等式', () => {
   const items = buildOfflineItems(sources())
   const res = items.find((i) => i.key === 'resources')

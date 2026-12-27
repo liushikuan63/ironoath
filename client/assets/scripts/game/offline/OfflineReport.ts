@@ -21,6 +21,7 @@
 import type { OfflineReportView } from '../../net/generated/Protocol'
 import type { BuildingView, ResourceStateView } from '../../net/generated/CityProtocol'
 import { currentResourceNames } from '../ui/ResourceNames'
+import { summarizeBattles } from '../battle/BattleReportPanel'
 import type { BattleReportBrief } from '../../net/generated/BattleProtocol'
 import type { SocialEventView } from '../../net/generated/SocialProtocol'
 
@@ -113,12 +114,12 @@ export function buildOfflineItems(src: OfflineSources): OfflineItem[] {
   // ③ 战斗：窗口内产生的战报（逐封可点开回放）
   const battles = src.reports.filter((r) => r.createdAt > from && r.createdAt <= src.serverNow)
   if (battles.length > 0) {
-    const won = battles.filter((r) => r.won).length
+    const summary = summarizeBattles(battles)
     items.push({
-      key: `battles:${battles.length}:${won}`,
+      key: `battles:${battles.length}:${summary.won}`,
       sourceIds: battles.map(b => b.reportId).sort(),
       text: `${battles.length} 场战斗`,
-      detail: `胜 ${won} · 败 ${battles.length - won}`,
+      detail: summary.text,
       jump: 'reports',
     })
   }

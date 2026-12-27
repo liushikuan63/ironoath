@@ -42,6 +42,16 @@ test('列表：胜/败用服务端算好的布尔，标题是「类型 + 对手�
   assert.equal(view.emptyText, '', '有内容时不该再有那句空邮箱似的话')
 })
 
+test('平局与攻守双方各自胜败分开显示，合计等于列表场数', () => {
+  const draw = brief({ reportId: 'd', winner: 'DRAW', won: false })
+  const defense = brief({ reportId: 'w', battleType: 'PVP_SOLO', winner: 'DEFENDER', won: true })
+  const loss = brief({ reportId: 'l', battleType: 'PVP_RALLY', winner: 'ATTACKER', won: false })
+  const view = buildReportList(list([draw, defense, loss]), NOW)
+  assert.deepEqual(view.rows.map(row => row.outcomeText), ['平', '胜', '败'])
+  assert.equal(view.headerText, '3 场 · 胜 1 · 平 1 · 败 1')
+  assert.equal(buildReportList(list([draw]), NOW).headerText, '1 场 · 胜 0 · 平 1 · 败 0')
+})
+
 test('旧战报缺对手名时给玩家可读的回退，玩家对战按攻守列出伤亡', () => {
   const view = buildReportList(list([brief({ reportId: 'old', battleType: 'PVP_SOLO', opponentName: null })]), NOW)
   assert.equal(view.rows[0]?.title, '单人攻城 未知对手')

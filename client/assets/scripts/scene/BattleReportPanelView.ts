@@ -46,14 +46,14 @@ const ROW_HEIGHT = 60
 const ROW_GAP = 6
 const PADDING = 16
 
-/** 左边两行文字能给到的宽度：右边还要留给「有效 / 胜 / 败」那一格 */
+/** 左边两行文字能给到的宽度：右边还要留给「有效 / 胜 / 平 / 败」那一格 */
 const TEXT_WIDTH = PANEL_WIDTH - 2 * PADDING - 150
 const HEADER_HEIGHT = 64
 /** 池的预热行数；真正画几行由 `render` 按可视高算（与 MailPanelView #394 同一口径）。 */
 const MAX_VISIBLE_ROWS = 8
 /** 底部导航条占掉的高度，与 QuestPanelView / ArmyPanelView / MailPanelView 同一个口径。 */
 const BOTTOM_RESERVED = 68
-/** 右列（胜 / 败 / 有效 / 过期）的槽宽：`TEXT_WIDTH` 从行宽里扣掉的那一段，再留 12 的缝。 */
+/** 右列（胜 / 平 / 败 / 有效 / 过期）的槽宽：`TEXT_WIDTH` 从行宽里扣掉的那一段，再留 12 的缝。 */
 const OUTCOME_SLOT = PANEL_WIDTH - 2 * PADDING - TEXT_WIDTH - 12
 
 /**
@@ -452,7 +452,7 @@ export class BattleReportPanelView extends Component {
     const detail = this.addLabel(node, 'Detail', -PANEL_WIDTH / 2 + PADDING, -12, COLOR_TEXT_DIM, 14)
     detail.horizontalAlign = Label.HorizontalAlign.LEFT
     this.sizeLeftLabel(detail, TEXT_WIDTH)
-    // 右列同样要限宽：它只有"胜 / 败 / 有效 / 过期"四个短值，但值是服务端装配的，
+    // 右列同样要限宽：它只有"胜 / 平 / 败 / 有效 / 过期"五个短值，但值是服务端装配的，
     // 不限宽就等于赌它一直短（锚点翻到右边，盒子往左长，才不会顶出卡片）
     const outcome = this.addLabel(node, 'Outcome', PANEL_WIDTH / 2 - PADDING, 0, COLOR_TEXT, 18)
     outcome.horizontalAlign = Label.HorizontalAlign.RIGHT
@@ -571,8 +571,8 @@ export class BattleReportPanelView extends Component {
     const graphics = node.getComponent(Graphics)
     if (graphics !== null) {
       graphics.clear()
-      // 赢的行亮一点、输的行压暗：一眼扫得出哪几场要复盘
-      graphics.fillColor = row.won ? COLOR_ROW : COLOR_ROW_LOST
+      // 仅压暗战败场次，平局用普通字色
+      graphics.fillColor = row.won || row.drawn ? COLOR_ROW : COLOR_ROW_LOST
       graphics.roundRect(-PANEL_WIDTH / 2, -ROW_HEIGHT / 2, PANEL_WIDTH, ROW_HEIGHT, 6)
       graphics.fill()
     }
@@ -589,7 +589,7 @@ export class BattleReportPanelView extends Component {
     }
     if (outcome !== undefined && outcome !== null) {
       outcome.string = row.outcomeText
-      outcome.color = row.won ? COLOR_WIN : COLOR_LOSE
+      outcome.color = row.drawn ? COLOR_TEXT : row.won ? COLOR_WIN : COLOR_LOSE
     }
     node.off('touch-start')
     node.on('touch-start', (_event: EventTouch) => {
