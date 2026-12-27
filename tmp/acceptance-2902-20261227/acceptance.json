@@ -1,0 +1,215 @@
+{
+  "item": "2902",
+  "title": "B08 目标搜索保留可攻击的大额战力",
+  "branch": "codex/actionable-main-20261205",
+  "parent": "e5c7b81d6869038ccb5191a63601e9d2b0ab6b66",
+  "time": "2026-12-27T22:30:09+08:00",
+  "owner": "01a2b7be-8c17-7db1-a963-dc5338e000bf",
+  "source": "client/temp/qa-world-01a2afd4/b08/radius/band-edges/02-target-search.patch",
+  "sha256": "8d8505ebfb8625b317e04d51991b9c79067a375249f4533de6795f927bfbe1ef",
+  "before": {
+    "server/game-core/src/main/java/com/ironoath/core/power/TargetSearch.java": "fd4fe6b2ce4bde7417074e33e9e34414a5ccaa1846a474b95da2ae89eab8db5b",
+    "server/game-core/src/test/java/com/ironoath/core/power/TargetSearchTest.java": "b2eed525fad39043aa4a5ea9560c7d83e9c728b2396a37b2f9625640b29c9ef0"
+  },
+  "patchAfter": {
+    "server/game-core/src/main/java/com/ironoath/core/power/TargetSearch.java": "38e9b764bc35b775c3ebf19b69f690382833b062959831ddcf576c13a06a7d1b",
+    "server/game-core/src/test/java/com/ironoath/core/power/TargetSearchTest.java": "568c45e5f35d6759adc1ed0c706987a81f015325a9a188622c505b0b2eb33735"
+  },
+  "after": {
+    "server/game-core/src/main/java/com/ironoath/core/power/TargetSearch.java": "38e9b764bc35b775c3ebf19b69f690382833b062959831ddcf576c13a06a7d1b",
+    "server/game-core/src/test/java/com/ironoath/core/power/TargetSearchTest.java": "568c45e5f35d6759adc1ed0c706987a81f015325a9a188622c505b0b2eb33735"
+  },
+  "result": "战力为 long 最大值的一半时，搜索先放大分子和分母触发溢出。圈层过滤后直接用原战力算定点倍率。独验首次 2 项中 1 红，修后 2 过，相邻过滤和排序 14 过，模拟战力的服务用例 6 过，均零跳。核对 15 路源码、48 件配置。当前源码 54 次正逆序搜索与出击比对，282 个候选中命中 175 个，倍率、同段位与排序一致。",
+  "pending": "本机 Java 17，服务样本用合成玩家。真实算力与落库、HTTP、全量构建和真机另验。最终端点超出 long 仍报错。",
+  "proof": {
+    "manifest": "client/temp/qa-world-01a2afd4/b08/radius/band-edges/acceptance.json",
+    "manifestSha256": "f662d94bbabd0c35f49c8d2fedec58e2da79778c2fd7a8c5d4f883e3d4adf4b6",
+    "baseline": "15759548c6d15dfe8175d5dcc2e7958ce54af6e0",
+    "originalChecks": {
+      "search-red-after-guard": {
+        "results": {
+          "found": 2,
+          "started": 2,
+          "succeeded": 1,
+          "failed": 1,
+          "skipped": 0,
+          "aborted": 0,
+          "containerFailures": 0
+        },
+        "exit": 1,
+        "log": "search-red-after-guard/junit.log",
+        "sha256": "08df879dbc974d2f280cc3790511638088da1140744919201f6bae4c12abf533",
+        "inputs": {
+          "path": "search-red-after-guard/inputs.json",
+          "sha256": "149a613675c99e48c4a432f771b19abb29bafc336bbfb8a4a8775e032766297f"
+        },
+        "selected": [
+          "TargetSearchTest#largePowersKeepClosedSearchLimits",
+          "TargetSearchTest#configuredSoloLimitsRejectFractionalNeighbors"
+        ]
+      },
+      "search-green": {
+        "results": {
+          "found": 2,
+          "started": 2,
+          "succeeded": 2,
+          "failed": 0,
+          "skipped": 0,
+          "aborted": 0,
+          "containerFailures": 0
+        },
+        "exit": 0,
+        "log": "search-green/junit.log",
+        "sha256": "3e79fc8688e3a7d412b2226c6b202e66c8321d755c22156138740cf508f5f191",
+        "inputs": {
+          "path": "search-green/inputs.json",
+          "sha256": "d26ab02802b39fbb9779421fbb19487262e227aa0139b61bc01ad84c2755b1af"
+        },
+        "selected": [
+          "TargetSearchTest#largePowersKeepClosedSearchLimits",
+          "TargetSearchTest#configuredSoloLimitsRejectFractionalNeighbors"
+        ]
+      },
+      "incremental": {
+        "results": {
+          "found": 14,
+          "started": 14,
+          "succeeded": 14,
+          "failed": 0,
+          "skipped": 0,
+          "aborted": 0,
+          "containerFailures": 0
+        },
+        "exit": 0,
+        "log": "incremental/junit.log",
+        "sha256": "c0fcd55d17068ce428f5cf2c6f77d7ffc0a10083995e4b15cb3ac75e36a0ae74",
+        "inputs": {
+          "path": "incremental/inputs.json",
+          "sha256": "d26ab02802b39fbb9779421fbb19487262e227aa0139b61bc01ad84c2755b1af"
+        },
+        "selected": [
+          "PowerSystemTest#bandBoundariesAreInclusive",
+          "PowerSystemTest#rejectionAlwaysCarriesAMessage",
+          "PowerSystemTest#zeroPowerGetsAnHonestMessage",
+          "PowerSystemTest#bandIsMutuallyExclusive",
+          "PowerSystemTest#mutualExclusionBoundaryIsExactlyTheRatio",
+          "PowerSystemTest#rallyBreaksTheBandBySqrtN",
+          "PowerSystemTest#rallyAlsoLowersTheFloor",
+          "PowerSystemTest#rallyBandMustUseSqrtNotLinear",
+          "PowerSystemTest#sqrtIsExactAtBoundaries",
+          "PowerSystemTest#rejectsInvalidInput",
+          "TargetSearchTest#poolFiltersExcludeShieldedInactiveSelfAllianceAndFaraway",
+          "TargetSearchTest#resultIsIndependentOfPoolOrder",
+          "TargetSearchTest#tiesAreBrokenDeterministically",
+          "TargetSearchTest#peerBandIsSymmetricOnLogAxis"
+        ]
+      },
+      "services-lineup": {
+        "results": {
+          "found": 6,
+          "started": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "skipped": 0,
+          "aborted": 0,
+          "containerFailures": 0
+        },
+        "exit": 0,
+        "log": "services-lineup/junit.log",
+        "sha256": "984e24caceac98248daed9dc7b1f714f2e5a6ac7ec2cb41c9979b776814bbb2c",
+        "inputs": {
+          "path": "services-lineup/inputs.json",
+          "sha256": "63ead209be386315d4b5248565b21b84209097cd52f549f3e09a609643ed5eb7"
+        },
+        "selected": [
+          "com.ironoath.web.service.BandServiceQA#checkConfiguredServices(long,int,long,long)"
+        ]
+      }
+    },
+    "currentInputSha256": {
+      "server/game-core/src/main/java/com/ironoath/core/power/PowerBandGuard.java": "1b3e7f6e09f08b5090644b1bca4f773154ea30508cfb6fda67d8216547da0bd7",
+      "server/game-core/src/test/java/com/ironoath/core/power/PowerSystemTest.java": "a18c8d3a7826ab3faac9c26bb3666fa76fe4a577063fa9023cfb39cd9699ad04",
+      "server/game-core/src/main/java/com/ironoath/core/power/TargetSearch.java": "38e9b764bc35b775c3ebf19b69f690382833b062959831ddcf576c13a06a7d1b",
+      "server/game-core/src/test/java/com/ironoath/core/power/TargetSearchTest.java": "568c45e5f35d6759adc1ed0c706987a81f015325a9a188622c505b0b2eb33735",
+      "server/game-common/src/main/java/com/ironoath/common/num/FixedPoint.java": "8bdea63133e084b91e57cb4019561f4e33294aa0b867207ca23a2ee943a6dee9",
+      "server/game-common/src/main/java/com/ironoath/common/num/BigDecimalMath.java": "b2da86ad19062aa24962ef27c006bfba338fcf80944b6c7e7f97b7ddb74618d3",
+      "server/game-common/src/main/java/com/ironoath/common/rng/Rng.java": "faff4733153dd6b7b2031ade4ae1dfa32b1e8ece6fd04736262b23c5edfeed65",
+      "server/game-core/src/main/java/com/ironoath/core/power/PowerCalculator.java": "6be87fcc2745970369b54cf004adb5f7762366f928810eaddc66eeeb0f7480df",
+      "server/game-core/src/main/java/com/ironoath/core/power/Tyranny.java": "c4b70d1707b86a46e1904e3e36f6e0a6657f6ee880d7b7a19ba73c8d028a7568",
+      "server/game-core/src/main/java/com/ironoath/core/power/Protection.java": "646f8f775567acff0a96ff895d703e233bce0543a529c4034a465126a2ad6638",
+      "server/game-core/src/main/java/com/ironoath/core/world/Coord.java": "35b3761e4fa5ba1f2389b09c8eb3f7817768f7f9e706d512fa01f67a7ded034e",
+      "server/game-web/src/main/java/com/ironoath/web/service/AttackGuardService.java": "f4b8a7684d55544c5d574e335678d137421ee7e3451557840267b664bfa6dfc9",
+      "server/game-web/src/main/java/com/ironoath/web/service/PowerService.java": "83a57d3bd76b988c667ccc02b30411e7e9685005a9e28ed7fa40c837b5696436",
+      "server/game-web/src/main/java/com/ironoath/web/service/TargetSearchService.java": "b33f671832aad3a6de6b655e2a299c0a5523794d75600691759e9a7d90bc3e34",
+      "server/game-core/src/main/java/com/ironoath/core/hero/Lineup.java": "0b940666260edfb2b1549cf8c57325f859938489191161a38307d4cdee6a8c9d"
+    },
+    "rule": "Let F = FixedPoint.sqrt(FixedPoint.of(N)) for live rules, FixedPoint.of(N) in the linear regression. Integer endpoints use ceil(P * configuredLower / F) and floor(P * configuredUpper * F / SCALE^2). Keep rounded multiplier fields for display. Positive P is in every valid interval by Rules lower<=1<=upper and F>=SCALE. Final out-of-long endpoints raise ArithmeticException. Zero attacker rejected.",
+    "additionalIntegration": {
+      "source": "import com.ironoath.common.rng.Rng;\nimport com.ironoath.core.power.PowerBandGuard;\nimport com.ironoath.core.power.TargetSearch;\nimport com.ironoath.core.world.Coord;\nimport java.math.BigDecimal;\nimport java.math.RoundingMode;\nimport java.util.ArrayList;\nimport java.util.Collections;\nimport java.util.TreeSet;\n\npublic class CheckSearchAttack {\n    public static void main(String[] args) {\n        long now = 1800000000000L;\n        var rules = new TargetSearch.Rules(128, 48, 172800000L, 20, 50,\n                3500L, 2500L, 2500L, 1500L, 2500L, 6000L, 7000L, 3000L, 7100L, 14100L);\n        var request = new TargetSearch.Request(128, 50, rules.activeCutoff(now));\n        int searches = 0;\n        int screened = 0;\n        int scored = 0;\n        for (long[] ratios : new long[][]{{5000, 20000}, {3751, 15001}, {9999, 10001}}) {\n            var limits = new PowerBandGuard.Rules(ratios[0], ratios[1], true);\n            for (long power : new long[]{0, 1, 3, 9, 126, 9999, 10000, 1111111111111111L, Long.MAX_VALUE / 2}) {\n                var self = new TargetSearch.Candidate(\"self\", Coord.of(256, 256), power, false, null, now, 0, 0);\n                var pool = new ArrayList<TargetSearch.Candidate>();\n                var candidates = new TreeSet<Long>();\n                for (long endpoint : new long[]{ratios[0], 7100, 10000, 14100, ratios[1]}) {\n                    long edge = BigDecimal.valueOf(power).multiply(BigDecimal.valueOf(endpoint, 4)).longValue();\n                    candidates.add(Math.max(0, edge - 1));\n                    candidates.add(edge);\n                    candidates.add(edge + 1);\n                }\n                var allowed = new TreeSet<Long>();\n                for (long target : candidates) {\n                    pool.add(new TargetSearch.Candidate(\"p\" + target, Coord.of(257 + pool.size(), 256),\n                            target, false, null, now, 0, 0));\n                    if (PowerBandGuard.check(power, target, 1, limits).allowed()) allowed.add(target);\n                    screened++;\n                }\n                var hits = TargetSearch.search(self, pool, request, rules, limits, Rng.of(735));\n                Collections.reverse(pool);\n                assert hits.equals(TargetSearch.search(self, pool, request, rules, limits, Rng.of(735)));\n                searches += 2;\n                for (var hit : hits) {\n                    long target = hit.candidate().matchPower();\n                    assert allowed.remove(target);\n                    long ratio = BigDecimal.valueOf(target).divide(BigDecimal.valueOf(power), 4,\n                            RoundingMode.HALF_UP).movePointRight(4).longValueExact();\n                    assert ratio == hit.powerRatio();\n                    assert hit.peer() == (ratio >= 7100 && ratio <= 14100);\n                    scored++;\n                }\n                assert allowed.isEmpty() : allowed;\n            }\n        }\n        System.out.println(\"searches=\" + searches + \" screened=\" + screened + \" scored=\" + scored);\n    }\n}",
+      "sourceSha": "24d60e7d7842c4f711abb772580852cd3735cb72472ca259c693f01f4e449c8f",
+      "inputs": {
+        "server/game-core/src/main/java/com/ironoath/core/power/PowerBandGuard.java": "1b3e7f6e09f08b5090644b1bca4f773154ea30508cfb6fda67d8216547da0bd7",
+        "server/game-core/src/main/java/com/ironoath/core/power/TargetSearch.java": "38e9b764bc35b775c3ebf19b69f690382833b062959831ddcf576c13a06a7d1b",
+        "server/game-common/src/main/java/com/ironoath/common/num/FixedPoint.java": "8bdea63133e084b91e57cb4019561f4e33294aa0b867207ca23a2ee943a6dee9",
+        "server/game-common/src/main/java/com/ironoath/common/num/BigDecimalMath.java": "b2da86ad19062aa24962ef27c006bfba338fcf80944b6c7e7f97b7ddb74618d3",
+        "server/game-common/src/main/java/com/ironoath/common/rng/Rng.java": "faff4733153dd6b7b2031ade4ae1dfa32b1e8ece6fd04736262b23c5edfeed65",
+        "server/game-core/src/main/java/com/ironoath/core/power/PowerCalculator.java": "6be87fcc2745970369b54cf004adb5f7762366f928810eaddc66eeeb0f7480df",
+        "server/game-core/src/main/java/com/ironoath/core/power/Tyranny.java": "c4b70d1707b86a46e1904e3e36f6e0a6657f6ee880d7b7a19ba73c8d028a7568",
+        "server/game-core/src/main/java/com/ironoath/core/power/Protection.java": "646f8f775567acff0a96ff895d703e233bce0543a529c4034a465126a2ad6638",
+        "server/game-core/src/main/java/com/ironoath/core/world/Coord.java": "35b3761e4fa5ba1f2389b09c8eb3f7817768f7f9e706d512fa01f67a7ded034e",
+        "server/game-core/src/main/java/com/ironoath/core/hero/Lineup.java": "0b940666260edfb2b1549cf8c57325f859938489191161a38307d4cdee6a8c9d"
+      },
+      "execution": [
+        {
+          "command": [
+            "D:\\Java\\jdk\\microsoft-jdk-17\\bin\\javac.exe",
+            "--release",
+            "17",
+            "-encoding",
+            "UTF-8",
+            "-proc:none",
+            "-d",
+            "client\\temp\\qa-01a2b7be\\2902\\integration",
+            "server/game-core/src/main/java/com/ironoath/core/power/PowerBandGuard.java",
+            "server/game-core/src/main/java/com/ironoath/core/power/TargetSearch.java",
+            "server/game-common/src/main/java/com/ironoath/common/num/FixedPoint.java",
+            "server/game-common/src/main/java/com/ironoath/common/num/BigDecimalMath.java",
+            "server/game-common/src/main/java/com/ironoath/common/rng/Rng.java",
+            "server/game-core/src/main/java/com/ironoath/core/power/PowerCalculator.java",
+            "server/game-core/src/main/java/com/ironoath/core/power/Tyranny.java",
+            "server/game-core/src/main/java/com/ironoath/core/power/Protection.java",
+            "server/game-core/src/main/java/com/ironoath/core/world/Coord.java",
+            "server/game-core/src/main/java/com/ironoath/core/hero/Lineup.java",
+            "client\\temp\\qa-01a2b7be\\2902\\integration\\CheckSearchAttack.java"
+          ],
+          "exit": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "file": "client/temp/qa-01a2b7be/2902/integration/compile.log",
+          "result": ""
+        },
+        {
+          "command": [
+            "D:\\Java\\jdk\\microsoft-jdk-17\\bin\\java.exe",
+            "-ea",
+            "-cp",
+            "client\\temp\\qa-01a2b7be\\2902\\integration",
+            "CheckSearchAttack"
+          ],
+          "exit": 0,
+          "sha256": "cda308d63f4e4ed1f5bf08026c695dd1f8e393a41ee4549bfa15746bf754fec0",
+          "file": "client/temp/qa-01a2b7be/2902/integration/run.log",
+          "result": "searches=54 screened=282 scored=175\r\n"
+        }
+      ]
+    },
+    "configCount": 48,
+    "configs": {
+      "path": "service-config/inputs.json",
+      "sha256": "c1e71c35a51854c7ff6bb4e7f2bd3b2f8a059261e14a86f25a94cec1a9ef1e37"
+    },
+    "classpathFiles": 97,
+    "isolatedWireClasses": 1592,
+    "verifiedArtifacts": 1822,
+    "note": "服务用例复用 wire-2880 的其余 class，联验 15 路源码和 48 件配置，未重建整服。"
+  }
+}
