@@ -194,6 +194,42 @@ test('变更请求自动注入 requestId，且 NetModule 用的就是同一个�
   assert.equal(http.calls[0]?.method, 'POST')
 })
 
+for (const action of ['create', 'status'] as const) {
+  test('B16 新登录开始后停止原订单退避重试 ' + action, async () => {
+    const h = createHarness({ delay: async () => { h.api.beginSession() } })
+    h.net.setPlayer('original')
+    h.http.script = [new Error('temporary disconnect'), envelope({})]
+    const result = action === 'create'
+      ? await h.api.createPayOrder('gift_stuck_supply')
+      : await h.api.payOrderStatus('old-order')
+    assert.equal(result.kind, 'network')
+    assert.equal(h.http.calls.length, 1)
+  })
+
+  test('B16 同一登录下仍可重试订单请求 ' + action, async () => {
+    const h = createHarness()
+    h.net.setPlayer('original')
+    h.http.script = [new Error('temporary disconnect'), envelope({})]
+    const result = action === 'create'
+      ? await h.api.createPayOrder('gift_stuck_supply')
+      : await h.api.payOrderStatus('old-order')
+    assert.equal(result.kind, 'ok')
+    assert.equal(h.http.calls.length, 2)
+    assert.deepEqual(h.http.calls[0], h.http.calls[1])
+  })
+}
+
+test('B16 旧批已受理的迟到响应不再重投，也不校准新会话时钟', async () => {
+  const h = createHarness()
+  h.http.script = [envelope({ accepted: 1, failed: 0 }, 90000)]
+  const offset = h.timeSync.offsetMs()
+  const pending = h.api.trackBatch([{ name: 'pay_click', ts: 1000, params: { productId: 'gift' } }])
+  h.api.beginSession()
+  h.net.setPlayer('second')
+  assert.equal((await pending).kind, 'ok')
+  assert.equal(h.timeSync.offsetMs(), offset)
+})
+
 test('支付下单恢复显式沿用失联请求号，普通下单仍生成新号', async () => {
   const { api, http } = createHarness()
   const order = { orderId: 'order-original', minorNotice: null, payParams: {

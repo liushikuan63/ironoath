@@ -36,6 +36,8 @@ function harness(options: {
   statuses?: Array<NetOutcome<OrderStatusResp>>
   payment?: PaymentOutcome
   maxPolls?: number
+  isCurrent?: () => boolean
+  onDelay?: () => void
 } = {}): Harness {
   const statuses = options.statuses ?? []
   const createOrderCalls: Array<{ productId: string, requestId: string | undefined }> = []
@@ -47,6 +49,7 @@ function harness(options: {
   let orderIndex = 0
 
   const deps: PayFlowDeps = {
+    ...(options.isCurrent && { isCurrent: options.isCurrent }),
     createOrder: async (productId, requestId) => {
       createOrderCalls.push({ productId, requestId })
       const defaultOrder = okOutcome<CreateOrderResp>({
@@ -75,6 +78,7 @@ function harness(options: {
     now: () => 1_000,
     delay: async (ms: number) => {
       delays.push(ms)
+      options.onDelay?.()
     },
     track: (name, params) => tracked.push({ name, params }),
   }
@@ -88,9 +92,80 @@ function harness(options: {
   }
 }
 
-function success(rewards: OrderStatusResp['rewards'] = []): NetOutcome<OrderStatusResp> {
-  return okOutcome<OrderStatusResp>({ status: 'SUCCESS', rewards, retryQueued: null })
+for (const phase of ['create', 'poll'] as const) {
+  test('B16 延迟期间换号即停止同键重下单和轮询 ' + phase, async () => {
+    let current = true
+    const h = harness({
+      ...(phase === 'create' && { createOrder: {
+        kind: 'network' as const, message: 'offline', queued: false, requestId: 'original',
+      } }),
+      statuses: [okOutcome<OrderStatusResp>({
+        status: 'PENDING', rewards: [], retryQueued: false, deliveredCents: null,
+      })],
+      isCurrent: () => current,
+      onDelay: () => { current = false },
+    })
+    const view = await h.flow.buy('gift_stuck_supply')
+    assert.equal(h.delays.length, 1)
+    assert.equal(h.createOrderCalls.length, 1)
+    assert.equal(h.orderStatusCalls.length, phase === 'create' ? 0 : 1)
+    assert.equal(view.phase, 'processing')
+    assert.deepEqual(h.tracked.map(e => e.name), ['pay_click'])
+  })
 }
+
+function success(rewards: OrderStatusResp['rewards'] = []): NetOutcome<OrderStatusResp> {
+  return okOutcome<OrderStatusResp>({ status: 'SUCCESS', rewards, retryQueued: null, deliveredCents: null })
+}
+
+for (const payment of ['ok', 'failed', 'cancelled'] as const) {
+  test('B16 发货完成只按本人查单总额上报一次，支付桥结果 ' + payment, async () => {
+    const delivered = okOutcome<OrderStatusResp>({ status: 'SUCCESS', retryQueued: false,
+      rewards: [{ type: 'RESOURCE', id: 'GOLD', count: 100 }], deliveredCents: 1200 })
+    const h = harness({ payment, statuses: [delivered] })
+    const view = await h.flow.buy('gift_stuck_supply')
+    assert.equal(view.phase, 'delivered')
+    assert.deepEqual(h.tracked, [
+      { name: 'pay_click', params: { productId: 'gift_stuck_supply' } },
+      { name: 'pay_success', params: { orderId: 'order-1', productId: 'gift_stuck_supply', cents: '1200' } },
+    ])
+  })
+}
+
+test('B16 发货完成前轮询重试，月卡最终只上报一次且保留原订单号', async () => {
+  const h = harness({
+    createOrder: okOutcome({ orderId: 'card-2', minorNotice: null, payParams: PAY_PARAMS }),
+    statuses: [
+      { kind: 'network', message: 'offline', queued: false, requestId: null },
+      okOutcome<OrderStatusResp>({ status: 'PENDING', rewards: [], retryQueued: false, deliveredCents: null }),
+      okOutcome<OrderStatusResp>({ status: 'SUCCESS', rewards: [{ type: 'RESOURCE', id: 'GOLD', count: 123 }],
+        retryQueued: false, deliveredCents: 3000 }),
+    ],
+  })
+  await h.flow.buy('monthly_gold_card')
+  assert.equal(h.orderStatusCalls.length, 3)
+  assert.deepEqual(h.tracked.filter(event => event.name === 'pay_success'), [
+    { name: 'pay_success', params: { orderId: 'card-2', productId: 'monthly_gold_card', cents: '3000' } },
+  ])
+})
+
+test('B16 发货完成以补单状态为准，矛盾的奖励回执不宣布到账', async () => {
+  const h = harness({ statuses: [okOutcome<OrderStatusResp>({ status: 'SUCCESS', retryQueued: true,
+    rewards: [{ type: 'RESOURCE', id: 'GOLD', count: 100 }], deliveredCents: 1200 })] })
+  const view = await h.flow.buy('gift_stuck_supply')
+  assert.equal(view.phase, 'processing')
+  assert.equal(view.showSupport, true)
+  assert.deepEqual(h.tracked.map(event => event.name), ['pay_click'])
+})
+
+test('B16 发货完成后金额为负、非整数、超精度或未知时不编造支付上报', async () => {
+  for (const deliveredCents of [null, -1, 0.5, Number.MAX_SAFE_INTEGER + 1]) {
+    const h = harness({ statuses: [okOutcome<OrderStatusResp>({ status: 'SUCCESS', retryQueued: false,
+      rewards: [{ type: 'RESOURCE', id: 'GOLD', count: 100 }], deliveredCents })] })
+    assert.equal((await h.flow.buy('gift_stuck_supply')).phase, 'delivered')
+    assert.deepEqual(h.tracked.map(event => event.name), ['pay_click'])
+  }
+})
 
 test('成功：下单 → 拉起 → 轮询到 SUCCESS 且带奖励 ⇒ 已到账，奖励原样来自服务端', async () => {
   const h = harness({
@@ -122,7 +197,7 @@ test('钱到了货没到：SUCCESS 但 rewards 为空 ⇒ 发货处理中；标�
 
 test('retryQueued=true 同样走「发货处理中」', async () => {
   const h = harness({
-    statuses: [okOutcome<OrderStatusResp>({ status: 'SUCCESS', rewards: [], retryQueued: true })],
+    statuses: [okOutcome<OrderStatusResp>({ status: 'SUCCESS', rewards: [], retryQueued: true, deliveredCents: null })],
   })
 
   assert.equal((await h.flow.buy('gift_stuck_supply')).phase, 'processing')
@@ -131,7 +206,7 @@ test('retryQueued=true 同样走「发货处理中」', async () => {
 test('支付桥报告取消时不凭客户端回调断言未扣款', async () => {
   const h = harness({
     payment: 'cancelled',
-    statuses: [okOutcome<OrderStatusResp>({ status: 'PENDING', rewards: [], retryQueued: null })],
+    statuses: [okOutcome<OrderStatusResp>({ status: 'PENDING', rewards: [], retryQueued: null, deliveredCents: null })],
   })
 
   const view = await h.flow.buy('gift_stuck_supply')
@@ -275,7 +350,7 @@ test('下单被业务拒绝 ⇒ 原样用服务端的提示（15011 今天买过
 })
 
 test('轮询一直 PENDING ⇒ 用完次数后待确认，不宣称款项已收到', async () => {
-  const pending = okOutcome<OrderStatusResp>({ status: 'PENDING', rewards: [], retryQueued: null })
+  const pending = okOutcome<OrderStatusResp>({ status: 'PENDING', rewards: [], retryQueued: null, deliveredCents: null })
   const h = harness({ statuses: [pending], maxPolls: 3 })
 
   const view = await h.flow.buy('gift_stuck_supply')
@@ -315,7 +390,7 @@ test('支付桥失败而服务端已确认到账时，先查本单并显示已�
 test('支付桥失败且本人订单仍待确认时，不断言没有扣款并给客服入口', async () => {
   const h = harness({
     payment: 'failed',
-    statuses: [okOutcome<OrderStatusResp>({ status: 'PENDING', rewards: [], retryQueued: null })],
+    statuses: [okOutcome<OrderStatusResp>({ status: 'PENDING', rewards: [], retryQueued: null, deliveredCents: null })],
   })
 
   const view = await h.flow.buy('gift_stuck_supply')
@@ -332,7 +407,7 @@ test('支付桥失败且本人订单仍待确认时，不断言没有扣款并�
 test('支付桥失败且服务端当前订单失败，也不把可被迟到回调重开的订单说成绝对未扣款', async () => {
   const h = harness({
     payment: 'failed',
-    statuses: [okOutcome<OrderStatusResp>({ status: 'FAILED', rewards: [], retryQueued: null })],
+    statuses: [okOutcome<OrderStatusResp>({ status: 'FAILED', rewards: [], retryQueued: null, deliveredCents: null })],
   })
 
   const view = await h.flow.buy('gift_stuck_supply')
@@ -393,12 +468,12 @@ test('未成年提示：四种结局都带着它（它与支付成败无关—�
   const cancelled = await harness({
     createOrder: orderWithNotice(MINOR_NOTICE),
     payment: 'cancelled',
-    statuses: [okOutcome<OrderStatusResp>({ status: 'PENDING', rewards: [], retryQueued: null })],
+    statuses: [okOutcome<OrderStatusResp>({ status: 'PENDING', rewards: [], retryQueued: null, deliveredCents: null })],
   }).flow.buy('gift_stuck_supply')
   const payFailed = await harness({
     createOrder: orderWithNotice(MINOR_NOTICE),
     payment: 'failed',
-    statuses: [okOutcome<OrderStatusResp>({ status: 'PENDING', rewards: [], retryQueued: null })],
+    statuses: [okOutcome<OrderStatusResp>({ status: 'PENDING', rewards: [], retryQueued: null, deliveredCents: null })],
   }).flow.buy('gift_stuck_supply')
 
   for (const [phase, view] of [['delivered', delivered], ['processing', processingView],

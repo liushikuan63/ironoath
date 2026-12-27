@@ -891,6 +891,52 @@ class PayEndpointTest {
 
     // ---------- 夹具 ----------
 
+    @Test
+    @DisplayName("旧快照仅有 SUCCESS 但缺发货清单时不提供到账金额")
+    void orderStatusDoesNotReportDeliveryForLegacyEmptySnapshot() throws Exception {
+        String playerId = newPlayer();
+        String orderId = newRequestId();
+        PayOrder legacy = PayOrder.fromSnapshot(new PayOrder.Snapshot(orderId, playerId,
+                "first_charge", 2, 600L, 1000L, PayOrder.Status.SUCCESS, "old-paid",
+                1, 1, 2000L, 3000L, null, null, null));
+        orders.insert(legacy);
+        JsonNode result = okData(perform(get("/pay/order?orderId=" + orderId).header(PLAYER_HEADER, playerId)));
+        assertThat(result.path("status").asText()).isEqualTo("SUCCESS");
+        assertThat(result.path("rewards").size()).isZero();
+        assertThat(result.hasNonNull("deliveredCents")).isFalse();
+    }
+
+    @Test
+    @DisplayName("发货完成才回传原订单总分，重复查单金额一致")
+    void orderStatusIncludesOriginalTotalOnlyAfterDelivery() throws Exception {
+        String playerId = newPlayer();
+        String orderId = okData(postJson("/pay/order", playerId,
+                new CreateOrderReq(newRequestId(), "first_charge", 2, "hero_sr_01"))).path("orderId").asText();
+        PayOrder.Line line = orders.get(orderId).line();
+        assertThat(line.count()).isEqualTo(2);
+        long total = line.totalCents();
+        assertThat(total).isGreaterThan(line.unitPriceCents());
+        String url = "/pay/order?orderId=" + orderId;
+        JsonNode pending = okData(perform(get(url).header(PLAYER_HEADER, playerId)));
+        assertThat(pending.path("status").asText()).isEqualTo("PENDING");
+        assertThat(pending.hasNonNull("deliveredCents")).isFalse();
+        okData(postJson("/pay/callback", null, new PayCallbackReq(orderId, "txn-1", "sign-1", true)));
+        JsonNode queued = okData(perform(get(url).header(PLAYER_HEADER, playerId)));
+        assertThat(queued.path("status").asText()).isEqualTo("SUCCESS");
+        assertThat(queued.path("retryQueued").asBoolean()).isTrue();
+        assertThat(queued.hasNonNull("deliveredCents")).isFalse();
+        plan.succeedFrom(plan.calls() + 1);
+        JsonNode delivered = okData(postJson("/pay/retry", playerId, new PayRetryReq(newRequestId(), orderId)));
+        assertThat(delivered.path("status").asText()).isEqualTo("SUCCESS");
+        assertThat(delivered.path("retryQueued").asBoolean()).isFalse();
+        assertThat(delivered.path("rewards").size()).isPositive();
+        assertThat(delivered.path("deliveredCents").asLong()).isEqualTo(total);
+        for (int i = 0; i < 2; i++) {
+            assertThat(okData(perform(get(url).header(PLAYER_HEADER, playerId)))).isEqualTo(delivered);
+        }
+        assertThat(plan.calls()).isEqualTo(2);
+    }
+
     private String newPlayer() {
         return playerInitService.init(new PlayerInitReq(
                 "req-" + UUID.randomUUID(), "dev-" + UUID.randomUUID(), "支付测试", 1_700_000_000_000L, ""))

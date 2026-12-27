@@ -870,7 +870,7 @@ export class GameApi {
 
   async createPayOrder(productId: string, requestId?: string): Promise<NetOutcome<CreateOrderResp>> {
     return this.mutate<CreateOrderReq, CreateOrderResp>("/pay/order",
-      { productId, count: 1, heroChoice: null }, false, false, requestId)
+      { productId, count: 1, heroChoice: null }, false, true, requestId)
   }
 
   /**
@@ -878,7 +878,10 @@ export class GameApi {
    * 而补单是服务端在收到渠道回调之后做的（契约里那句注释就是这条纪律）。
    */
   async payOrderStatus(orderId: string): Promise<NetOutcome<OrderStatusResp>> {
-    return this.read<OrderStatusResp>("/pay/order", { orderId })
+    const session = this.sessionGeneration
+    const sentAt = this.deps.now()
+    const result = await this.deps.net.get<OrderStatusResp>('/pay/order', { orderId }, { bindPlayerIdentity: true })
+    return this.calibrate(result, sentAt, session)
   }
 
   scoutReports(): Promise<NetOutcome<ScoutListResp>> {
@@ -914,9 +917,17 @@ export class GameApi {
    * 埋点是允许丢的统计流，给它加幂等键等于在分析库里留一份"这条到底算几次"的争议。
    * 因此这里走 `postRead`：不发幂等键，但仍然享受免费的一次时钟校准。
    */
-  trackBatch(events: readonly TrackEvent[], droppedBatches = 0): Promise<NetOutcome<TrackBatchResp>> {
-    return this.postRead<TrackBatchReq, TrackBatchResp>('/ops/track/batch',
+  async trackBatch(events: readonly TrackEvent[], droppedBatches = 0): Promise<NetOutcome<TrackBatchResp>> {
+    const session = this.sessionGeneration
+    const sentAt = this.deps.now()
+    const result = await this.deps.net.post<TrackBatchReq, TrackBatchResp>('/ops/track/batch',
       { events: [...events], droppedBatches })
+    // 换号后的旧批回执只交回原批，避免已经入库的统计流重投，也不校准新会话的时钟。
+    return session === this.sessionGeneration ? this.calibrate(result, sentAt, session) : result
+  }
+
+  get trackPlayerId(): string | null {
+    return this.deps.net.currentPlayerId
   }
 
   /** POST /ops/crash。完整堆栈 + traceId，服务端同步落库（见 OpsController 的说明）。 */

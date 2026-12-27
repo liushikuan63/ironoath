@@ -673,7 +673,10 @@ public class PayAppService {
         List<PayRewardItem> rewards = justDelivered.isEmpty()
                 ? PaidProducts.toProtocol(PaidProducts.fromProtocolRows(order.rewards()))
                 : PaidProducts.toProtocol(justDelivered);
-        return new OrderStatusResp(toStatus(order.status()), rewards, order.needsRetry());
+        // 待补单也映射成 SUCCESS，旧快照还可能缺发货清单。两者都不确认到账金额。
+        Long deliveredCents = order.status() == PayOrder.Status.SUCCESS && !rewards.isEmpty()
+                ? order.line().totalCents() : null;
+        return new OrderStatusResp(toStatus(order.status()), rewards, order.needsRetry(), deliveredCents);
     }
 
     /**

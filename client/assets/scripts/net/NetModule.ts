@@ -264,6 +264,11 @@ export class NetModule {
     this.identityRevision++
   }
 
+  /** 与 HTTP 头使用同一个玩家来源，供埋点批次判断当前可发送的归属。 */
+  get currentPlayerId(): string | null {
+    return this.playerId
+  }
+
   /** 设置后续请求自动携带的 token。 */
   setToken(token: string | null): void {
     if (this.token !== token) this.identityRevision++
@@ -358,10 +363,12 @@ export class NetModule {
   async get<TResp>(
     path: string,
     query?: Readonly<Record<string, string | number | boolean | null | undefined>>,
+    options: Pick<RequestOptions, 'bindPlayerIdentity'> = {},
   ): Promise<NetOutcome<TResp>> {
     const fullPath = appendQuery(path, query)
     return this.sendWithRetry<TResp>(fullPath, null, true,
-      (url, headers) => this.deps.http.get(url, headers))
+      (url, headers) => this.deps.http.get(url, headers),
+      options.bindPlayerIdentity ? this.identityRevision : null)
   }
 
   /**

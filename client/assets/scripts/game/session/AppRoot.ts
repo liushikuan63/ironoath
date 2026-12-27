@@ -937,6 +937,11 @@ export class AppRoot {
    */
   async start(deviceId: string, nickName: string, wxCode: string | null = null): Promise<boolean> {
     this.refillSession++
+    this.shopEpoch++
+    this.monthlyBusy = false
+    this.monthlyResp = null
+    this.shopResp = null
+    this.shopNotice = null
     this.cityResp = null
     this.visitingEvent = null
     this.cancelSocialVisit()
@@ -2053,15 +2058,17 @@ export class AppRoot {
     return this.refresh('shop')
   }
   async claimMonthlyCard(productId: string | null): Promise<void> {
-    if (this.monthlyBusy) return
+    if (this.monthlyBusy || this.refillLoginPending) return
     const row = this.monthlyResp === null ? undefined : buildMonthlyCardPanel(this.monthlyResp).rows.find(r => r.productId === productId)
     const body = row === undefined ? null : monthlyClaimBody(row)
     if (row === undefined || body === null) { this.rejectNeeds('shop', row?.statusText ?? '月卡信息尚未加载，请刷新后再试'); return }
     this.track(TRACK_EVENTS.monthlyCardClaim, { productId: productId ?? '' })
     this.monthlyBusy = true
+    const session = this.refillSession
     const epoch = this.shopEpoch
     try {
       const outcome = await this.api.claimMonthlyCard(body)
+      if (session !== this.refillSession) return
       if (outcome.kind === 'ok') {
         if (this.monthlyShop && this.shopEpoch === epoch) this.shopNotice = monthlyClaimResultText(outcome.data, row)
       } else {
@@ -2076,23 +2083,29 @@ export class AppRoot {
       if (this.monthlyShop && this.shopEpoch === epoch) this.deliverShop()
       // 未知响应也只重读；服务端接受的稳定回执会恢复游标，绝不自动POST重试。
       await this.refresh('shop', 'resources', 'bag', 'city')
-    } finally { this.monthlyBusy = false }
+    } finally {
+      if (session === this.refillSession) this.monthlyBusy = false
+    }
   }
   async buyMonthlyCard(productId: string): Promise<void> {
-    if (this.monthlyBusy) return
+    if (this.monthlyBusy || this.refillLoginPending) return
     const row = this.monthlyResp === null ? undefined : buildMonthlyCardPanel(this.monthlyResp).rows.find(r => r.productId === productId)
     if (row === undefined || monthlyPurchaseId(row) === null) { this.rejectNeeds('shop', '这张月卡当前不提供购买'); return }
     this.monthlyBusy = true
+    const session = this.refillSession
     const epoch = this.shopEpoch
     try {
       const result = await this.purchaseProduct(productId, (name, params) => this.tracker?.track(name, params))
+      if (session !== this.refillSession || result === null) return
       if (this.monthlyShop && this.shopEpoch === epoch) {
         this.shopNotice = [result.title, result.detail, result.minorNotice].filter(Boolean).join('；')
         this.deliverShop()
       }
       await this.refresh('shop', 'resources', 'bag', 'city')
     }
-    finally { this.monthlyBusy = false }
+    finally {
+      if (session === this.refillSession) this.monthlyBusy = false
+    }
   }
 
   openShopTab(currency: ShopCurrency): Promise<void> {
@@ -5828,12 +5841,20 @@ export class AppRoot {
    * 两个网络调用、拉起支付的桥、以及埋点与时钟。
    */
   async buyGift(productId: string): Promise<void> {
-    this.targets.payResult?.(await this.purchaseProduct(productId, (name, params) => this.tracker?.track(name, params)))
+    if (!this.targets.payResult || this.refillLoginPending) return
+    const session = this.refillSession
+    const result = await this.purchaseProduct(productId, (name, params) => this.tracker?.track(name, params))
+    if (session === this.refillSession && result !== null) this.targets.payResult?.(result)
   }
 
   /** 复用同一支付与查单流程，结果由发起购买的界面显示。 */
-  private purchaseProduct(productId: string, track: (name: string, params: Record<string, string>) => void): Promise<PayView> {
+  private async purchaseProduct(productId: string,
+                                track: (name: string, params: Record<string, string>) => void): Promise<PayView | null> {
+    const session = this.refillSession
+    const owner = this.playerId
+    const isCurrent = () => session === this.refillSession && owner === this.playerId && !this.refillLoginPending
     const flow = new GiftPayFlow({
+      isCurrent,
       createOrder: (id, requestId) => this.api.createPayOrder(id, requestId),
       orderStatus: (orderId) => this.api.payOrderStatus(orderId),
       invokePayment: (params) => requestMidasPayment(params),
@@ -5841,7 +5862,8 @@ export class AppRoot {
       delay: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
       track,
     })
-    return flow.buy(productId)
+    const result = await flow.buy(productId)
+    return isCurrent() ? result : null
   }
 }
 

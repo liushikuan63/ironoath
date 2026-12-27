@@ -27,6 +27,10 @@ export class ApiTrackTransport implements TrackTransport {
     this.traceIdOf = traceIdOf
   }
 
+  get playerId(): string | null {
+    return this.api.trackPlayerId
+  }
+
   async sendBatch(events: TrackEventDraft[], droppedSinceLastReport: number): Promise<boolean> {
     const mapped: TrackEvent[] = events.map(e => ({ name: e.name, ts: e.ts, params: e.params }))
     const outcome = await this.api.trackBatch(mapped, droppedSinceLastReport)

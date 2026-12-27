@@ -7002,6 +7002,75 @@ for (const lostResponse of [false, true]) {
   })
 }
 
+for (const kind of ['gift', 'monthly'] as const) {
+  test('B16 支付桥回执晚于换号时终止原单查单、上报与提示 ' + kind, async () => {
+    const h = harness()
+    const views = monthlyTarget(h)
+    const results: string[] = []
+    h.targets.payResult = view => results.push(view.phase)
+    await h.root.start('original', '甲')
+    if (kind === 'monthly') await h.root.openMonthlyCardTab()
+    const outTradeNo = '1'.repeat(32)
+    h.http.queueResponses('/pay/order', {
+      orderId: 'original-order', minorNotice: null,
+      payParams: { outTradeNo, signData: JSON.stringify({ mode: 'goods', outTradeNo }),
+        paySig: 'a'.repeat(64), signature: 'b'.repeat(64) },
+    }, { status: 'SUCCESS', rewards: [{ type: 'RESOURCE', id: 'GOLD', count: 1 }],
+      retryQueued: false, deliveredCents: 1200 })
+    let finish!: () => void
+    let ready!: () => void
+    const waiting = new Promise<void>(resolve => { ready = resolve })
+    const previous = Object.getOwnPropertyDescriptor(globalThis, 'wx')
+    Object.defineProperty(globalThis, 'wx', { configurable: true, value: {
+      requestMidasPaymentGameItem(opts: { success(): void }) {
+        finish = opts.success
+        ready()
+      },
+    } })
+    try {
+      const pending = kind === 'gift' ? h.root.buyGift('gift_stuck_supply') : h.root.buyMonthlyCard('root-gold-sku')
+      await waiting
+      h.http.overrides.set('/player/init', { ...(ROUTES['/player/init'] as Record<string, unknown>), playerId: 'second' })
+      await h.root.start('second', '乙')
+      const before = h.http.calls.length
+      finish()
+      await pending
+      assert.equal(h.http.calls.length, before)
+      assert.equal(h.http.countOf('/pay/order'), 1)
+      assert.deepEqual(results, [])
+      assert.equal(views.some(view => view.notice?.includes('已到账')), false)
+      assert.equal(h.events.filter(e => e.name === 'pay_success').length, 0)
+    } finally {
+      if (previous) Object.defineProperty(globalThis, 'wx', previous)
+      else Reflect.deleteProperty(globalThis, 'wx')
+    }
+  })
+}
+
+test('B16 旧月卡请求结束不能释放新号在途购买或显示旧提示', async () => {
+  const h = harness()
+  const views = monthlyTarget(h)
+  await h.root.start('first', '甲')
+  await h.root.openMonthlyCardTab()
+  const releaseOld = h.http.hold('/pay/card/claim')
+  const old = h.root.claimMonthlyCard('root-gold-sku')
+  h.http.overrides.set('/player/init', { ...(ROUTES['/player/init'] as Record<string, unknown>), playerId: 'second' })
+  await h.root.start('second', '乙')
+  await h.root.openMonthlyCardTab()
+  const releaseCurrent = h.http.hold('/pay/order')
+  const current = h.root.buyMonthlyCard('root-gold-sku')
+  assert.equal(h.http.countOf('/pay/order'), 1)
+  const count = h.http.calls.length
+  releaseOld()
+  await old
+  await h.root.buyMonthlyCard('root-gold-sku')
+  assert.equal(h.http.calls.length, count)
+  assert.equal(views.at(-1)?.notice, null)
+  assert.equal(h.errors.length, 0)
+  releaseCurrent()
+  await current
+})
+
 test('monthly payment feedback remains visible when subsequent status refresh fails', async () => {
   const h = harness()
   const views = monthlyTarget(h)

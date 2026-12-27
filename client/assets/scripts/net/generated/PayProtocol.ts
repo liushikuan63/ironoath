@@ -175,6 +175,8 @@ export interface OrderStatusResp {
   rewards: PayRewardItem[]
   /** 是否已进补单队列。为 true 时客户端应当显示「发货处理中」并给出客服入口，而不是显示失败 —— 钱已经收了，说失败会引发退款投诉。 */
   retryQueued: boolean | null
+  /** 仅发货完成时返回原订单的总价（分），待支付、未发货或旧响应没有确认金额。 */
+  deliveredCents: number | null
 }
 
 /**
