@@ -1,0 +1,330 @@
+{
+  "parent": "312234c2fc060000b97e59bb1446ec0ea5afd59e",
+  "writer": "01a2b4e9-936f-7472-ab6f-9570f236c44c",
+  "at": "2026-12-27T09:02:21+08:00",
+  "sourceBefore": {
+    "server/game-core/src/main/java/com/ironoath/core/reward/RewardPorts.java": "88a348e1218401b3275b6d440f986981a1a460538fccd26ad7f05bd7bac9819a",
+    "server/game-core/src/main/java/com/ironoath/core/reward/GrantResult.java": "a354bdbca994057b46342b6cafa9bc45883e9c9f52b7a12e513e346c75bed4fe",
+    "server/game-core/src/main/java/com/ironoath/core/reward/RewardGrantor.java": "ff3466a4b36d96190af078bfe08d4208124b3d2b63150ac18f516e701b61cae2",
+    "server/game-web/src/main/java/com/ironoath/web/reward/PlayerWallet.java": "7f63a5ff9f7286086a5720c5b7cad4c0be8b909c2cd132ece95564a0e1a6ab56",
+    "server/game-web/src/main/java/com/ironoath/web/season/SeasonSettlementService.java": "14e7ded11a89a274135bebfc7da9677eccc8fed27e205247d444b07e94ce6c82",
+    "server/game-web/src/test/java/com/ironoath/web/SeasonSettlementTest.java": "e11c6d0a622989e2cebd721155a3229d222f6288ee05a09ba9bfee5d1c897666"
+  },
+  "sourceAfter": {
+    "server/game-core/src/main/java/com/ironoath/core/reward/RewardPorts.java": "8a87e3b60b72b57eec80f48d47e0ee3abc28e5deb2ccf4d59336f38c3189d297",
+    "server/game-core/src/main/java/com/ironoath/core/reward/GrantResult.java": "e6afb4a98ef84e828b84c54155d0b5995fbf148ddb2bf1394da11e0d9aa5867f",
+    "server/game-core/src/main/java/com/ironoath/core/reward/RewardGrantor.java": "e941e45bbb743feadf24fe542325397e4e30aff6a2a6115a51670c4f7a6fb354",
+    "server/game-web/src/main/java/com/ironoath/web/reward/PlayerWallet.java": "452b379fbbdebe058defc270fef1d7517b4c409176062a0d681f793a185ecf1e",
+    "server/game-web/src/main/java/com/ironoath/web/season/SeasonSettlementService.java": "c79418ba2b52fbf05da04da0ae3726e5a72d5664342c59f6a810f9b0afc2a3bc",
+    "server/game-web/src/test/java/com/ironoath/web/SeasonSettlementTest.java": "155ec1a6ba6dcffd6ca7178f175d4b4bf1b86e0298b09e0890543dd64dda5f9b"
+  },
+  "details": "双实例先落账再恢复，钱包实际入账 50，两请求却各报 50。钱包显式标记收据重用，首次全转信仍计发放。原 3 红转 53 过，仓储 15 过，零跳过。双 JVM 三组 A/B/重试均报 0/50/0，入账与转信为 50+0、0+50、10+40。",
+  "limits": "复用受控本机 Mongo。另核分布式串行和超时重试的两组 50/0/0，超时首次 HTTP 500，原请求重试成功。同步 CAS 冲突、部署性能及荣耀保留口径待验。",
+  "qaReceiptSHA": "37fde8610ff7466cd69841e11d59fb05d3702bfd30a7087a6afaf8108ed53a1b",
+  "candidateBase": "e9bfc9be19e1d285204018ddf5c9895f471a5aca",
+  "sourceQA": "01a2b072-2e8e-7063-b9e8-0f6f456adf6b",
+  "patch": "b07993d1621b8f401c15581b0dd44c7491281a35d6c15c95b1861ba9404d1487",
+  "firstFailure": "Ledger persisted by A. B credited the wallet before A resumed. A and B each reported 50, but one receipt and 50 gold persisted. HTTP exit codes were zero.",
+  "junit": {
+    "test-red": {
+      "exit": 1,
+      "classes": {
+        "SeasonSettlementTest": 3
+      },
+      "totals": [
+        3,
+        3,
+        0,
+        3,
+        0,
+        0,
+        0
+      ],
+      "log": "b6b93faa18dfa49e5aebde5399131cba4825e6e530dce153b01ec1362b28fee9"
+    },
+    "green": {
+      "exit": 0,
+      "classes": {
+        "SeasonSettlementTest": 37,
+        "RewardGrantorTest": 16
+      },
+      "totals": [
+        53,
+        53,
+        53,
+        0,
+        0,
+        0,
+        0
+      ],
+      "log": "e0b337f7fd915bd3ee7964fcd6ded1e4342d8e049454547ec44e1e7f31eaa4c2"
+    },
+    "equivalence2": {
+      "exit": 0,
+      "classes": {
+        "GoldClaimStoreEquivalenceTest": 15
+      },
+      "totals": [
+        15,
+        15,
+        15,
+        0,
+        0,
+        0,
+        0
+      ],
+      "log": "9f35fdb49ce712e9472e46ad1fe7a5eb5a893f2e5d721af85693e8d386b2486b"
+    }
+  },
+  "junitColumns": [
+    "found",
+    "started",
+    "passed",
+    "failed",
+    "skipped",
+    "aborted",
+    "failedContainers"
+  ],
+  "http": {
+    "completePairs": 5,
+    "calls": 23,
+    "settlementEnvelopes": 16,
+    "candidatePairs": 3,
+    "candidateCalls": 12,
+    "candidateSettlementEnvelopes": 9,
+    "baselinePairs": 2,
+    "baselineCalls": 11,
+    "baselineBusinessRed": "ledger",
+    "rawFiles": 119,
+    "isolatedRaceDatabasesRemoved": 6,
+    "portReadback": "board2 initially 10035, later blocking check 10061 for both ports. Other complete pairs 10061."
+  },
+  "jvmCases": {
+    "board": {
+      "status": "harness failure",
+      "exit": [
+        1,
+        1
+      ],
+      "reason": "JDK proxy hid MongoSeasonLedger type. Replaced instrumentation with Spring ProxyFactory for board2.",
+      "cleanup": true
+    },
+    "board2": {
+      "status": "verified",
+      "exit": [
+        0,
+        0
+      ],
+      "calls": 7,
+      "responses": {
+        "A": [
+          2,
+          100,
+          50
+        ],
+        "B": [
+          0,
+          0,
+          0
+        ],
+        "retry": [
+          0,
+          0,
+          0
+        ],
+        "late": [
+          1,
+          0,
+          0
+        ]
+      },
+      "snapshotAt": 1707667322000,
+      "goldDelta": 50,
+      "acceptedGold": 50,
+      "overflowVerified": null,
+      "frozenRecords": 2,
+      "stableRetry": true,
+      "distinctProcesses": true,
+      "cleanup": true
+    },
+    "ledger": {
+      "status": "business red",
+      "exit": [
+        0,
+        0
+      ],
+      "calls": 4,
+      "responses": {
+        "A": [
+          1,
+          100,
+          50
+        ],
+        "retry": [
+          0,
+          0,
+          0
+        ],
+        "B": [
+          0,
+          0,
+          50
+        ]
+      },
+      "snapshotAt": 1707667321000,
+      "goldDelta": 50,
+      "acceptedGold": 50,
+      "overflowVerified": null,
+      "frozenRecords": 1,
+      "stableRetry": true,
+      "distinctProcesses": true,
+      "cleanup": true
+    },
+    "ledger-green": {
+      "status": "verified",
+      "exit": [
+        0,
+        0
+      ],
+      "calls": 4,
+      "responses": {
+        "A": [
+          1,
+          100,
+          0
+        ],
+        "retry": [
+          0,
+          0,
+          0
+        ],
+        "B": [
+          0,
+          0,
+          50
+        ]
+      },
+      "snapshotAt": 1707667321000,
+      "goldDelta": 50,
+      "acceptedGold": 50,
+      "overflowVerified": null,
+      "frozenRecords": 1,
+      "stableRetry": true,
+      "distinctProcesses": true,
+      "cleanup": true
+    },
+    "full": {
+      "status": "verified",
+      "exit": [
+        0,
+        0
+      ],
+      "calls": 4,
+      "responses": {
+        "A": [
+          1,
+          100,
+          0
+        ],
+        "retry": [
+          0,
+          0,
+          0
+        ],
+        "B": [
+          0,
+          0,
+          50
+        ]
+      },
+      "snapshotAt": 1707667321000,
+      "goldDelta": 0,
+      "acceptedGold": 50,
+      "overflowVerified": 50,
+      "frozenRecords": 1,
+      "stableRetry": true,
+      "distinctProcesses": true,
+      "cleanup": true
+    },
+    "partial": {
+      "status": "verified",
+      "exit": [
+        0,
+        0
+      ],
+      "calls": 4,
+      "responses": {
+        "A": [
+          1,
+          100,
+          0
+        ],
+        "retry": [
+          0,
+          0,
+          0
+        ],
+        "B": [
+          0,
+          0,
+          50
+        ]
+      },
+      "snapshotAt": 1707667321000,
+      "goldDelta": 10,
+      "acceptedGold": 50,
+      "overflowVerified": 40,
+      "frozenRecords": 1,
+      "stableRetry": true,
+      "distinctProcesses": true,
+      "cleanup": true
+    }
+  },
+  "verifiedFiles": 242,
+  "otherReceiptSHA": "bfd96825c8e3d6ab385cc576f5c2e336adbb14c88e301d47a1997a320d8dfe52",
+  "distributed": {
+    "serial": {
+      "root": "client/temp/qa-01a2b381/season-2869/twin01/serial",
+      "httpCallsIncludingInit": 4,
+      "fileHashes": 18,
+      "cleaned": true,
+      "reported": [
+        50,
+        0,
+        0
+      ],
+      "total": 50,
+      "snapshotAt": 1707667321000,
+      "credited": 10,
+      "mailed": 40,
+      "receipts": 1,
+      "ledgers": 1,
+      "retryUnchanged": true
+    },
+    "timeout": {
+      "root": "client/temp/qa-01a2b381/season-2869/twin01/timeout",
+      "httpCallsIncludingInit": 5,
+      "fileHashes": 19,
+      "cleaned": true,
+      "timeoutMs": 3177,
+      "http": 500,
+      "error": 1000,
+      "originalIdRetry": "HTTP 200, code 0",
+      "reported": [
+        50,
+        0,
+        0
+      ],
+      "total": 50,
+      "snapshotAt": 1707667321000,
+      "credited": 0,
+      "mailed": 50,
+      "receipts": 1,
+      "ledgers": 1,
+      "retryUnchanged": true
+    }
+  },
+  "verifiedSecondary": 36,
+  "fixture": "SEASON_REWARDED_TOP_N 100 -> 1; SEASON_START_AT 1704038400000",
+  "secondaryOwner": "01a2b381-e455-7fb2-a5b8-9e7da12a2cf1"
+}

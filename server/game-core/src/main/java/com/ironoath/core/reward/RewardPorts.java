@@ -45,7 +45,12 @@ public final class RewardPorts {
         }
 
 
-        record GoldGrant(GoldClaimReceipt receipt, long creditedNow) {}
+        /** 首次受理但全部转信时，creditedNow 也为零。是否命中已有收据由钱包判定。 */
+        record GoldGrant(GoldClaimReceipt receipt, long creditedNow, boolean reusedReceipt) {
+            public GoldGrant(GoldClaimReceipt receipt, long creditedNow) {
+                this(receipt, creditedNow, false);
+            }
+        }
         record GoldRequest(long amount, RewardContext context) {}
 
         /** 当日签到与已达标的周/月组成必须在一次余额/收据更新中接受。 */

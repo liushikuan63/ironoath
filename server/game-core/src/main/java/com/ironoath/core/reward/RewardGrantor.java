@@ -340,7 +340,7 @@ public final class RewardGrantor implements RewardService {
         }
         List<RewardItem> granted = accepted.creditedNow() == 0 ? List.of()
                 : List.of(new RewardItem(RewardType.RESOURCE, "GOLD", accepted.creditedNow()));
-        return new GrantResult(granted, overflow, mailId, null);
+        return new GrantResult(granted, overflow, mailId, null, accepted.reusedReceipt());
     }
 
     @Override

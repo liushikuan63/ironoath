@@ -753,6 +753,47 @@ class SeasonSettlementTest {
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(longs = {0, 10, 50})
+    void onlyTheRequestThatAcceptsTheGoldClaimCountsIt(long room) {
+        String id = player("同账甲");
+        var save = players.findByPlayerId(id).orElseThrow();
+        save.putResource("GOLD", new PlayerResourceState(1000 - room, 1000, 0, 0, timeService.serverNow()));
+        players.save(save);
+
+        var other = serviceAtDayWithTopN(43, 1);
+        var accepted = new AtomicLong(-1);
+        var first = serviceAtDay(43, 1, (player, rewards, ctx) -> {
+            // 账本已经落下，另一实例赶在首次申请写钱包前恢复这笔奖励。
+            var recovery = other.settle(new SeasonSettleReq(req("recover"), 1));
+            assertThat(recovery.settledPlayers()).isZero();
+            assertThat(recovery.distributedSeasonCoin()).isZero();
+            accepted.set(recovery.distributedGold());
+            return rewardService.grant(player, rewards, ctx);
+        });
+        first.report(id, "同账甲", 1000L);
+        var result = first.settle(new SeasonSettleReq(req("first"), 1));
+        var record = ledger.find(SEASON_ID, id);
+        assertThat(result.settledPlayers()).isOne();
+        assertThat(result.distributedSeasonCoin()).isEqualTo(record.seasonCoin());
+        assertThat(accepted.get()).isPositive().isEqualTo(record.gold());
+        assertThat(result.distributedGold()).isZero();
+        var receipt = players.findByPlayerId(id).orElseThrow().goldClaims().get(record.goldClaimKey());
+        assertThat(receipt.credited()).isEqualTo(Math.min(room, record.gold()));
+        assertThat(goldOf(id)).isEqualTo(1000 - room + receipt.credited());
+        var overflow = mail.listOf(id, timeService.serverNow()).stream()
+                .filter(m -> ("season:" + SEASON_ID).equals(m.sourceRef())).toList();
+        if (room < record.gold()) {
+            assertThat(overflow).singleElement().satisfies(m -> {
+                assertThat(m.mailId()).isEqualTo(receipt.overflowMailId());
+                assertThat(m.rewards()).singleElement().satisfies(item ->
+                        assertThat(item.count()).isEqualTo(record.gold() - room));
+            });
+        } else {
+            assertThat(overflow).isEmpty();
+        }
+    }
+
     @Test
     void restartCompletesPendingOverflowFromFrozenLedgerExactlyOnce() {
         String id = player("满仓甲");

@@ -365,11 +365,12 @@ public class SeasonSettlementService {
                 if (!fresh) {
                     gloryOf(id);
                 }
-                rewardService.grant(id,
+                var result = rewardService.grant(id,
                         List.of(new RewardItem(RewardType.RESOURCE, ResourceIds.GOLD, record.gold())),
                         RewardContext.toMail("season", seasonId, record.goldClaimKey()));
                 // 钱包已受理、只差溢出邮件回执时，不重复统计整笔金币。
-                if (receipt == null) {
+                // 账本落下后另一实例可能先受理金币。满仓首次转信仍算本次发放。
+                if (receipt == null && !result.reusedGoldReceipt()) {
                     gold = record.gold();
                 }
             }

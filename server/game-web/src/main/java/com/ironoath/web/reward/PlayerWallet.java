@@ -59,7 +59,7 @@ public final class PlayerWallet implements RewardPorts.Wallet {
             if (previous != null) {
                 if (!previous.source().equals(ctx.source()) || !previous.sourceRef().equals(ctx.sourceRef()))
                     throw new IllegalStateException("金币业务键不能复用于不同奖励来源");
-                accepted.add(new RewardPorts.Wallet.GoldGrant(previous, 0));
+                accepted.add(new RewardPorts.Wallet.GoldGrant(previous, 0, true));
                 continue;
             }
             long credited = Math.min(request.amount(), state.cap() - current);

@@ -16,12 +16,18 @@ import java.util.List;
  * @param compensationId 发放过程中出错、已进补偿队列的记录 id；全部成功时为 null。
  *                       B04 验收 7 要求「异常时不静默：落日志 + 补偿队列有记录」，
  *                       这个字段就是那条记录的可查凭证
+ * @param reusedGoldReceipt 本次单笔持久金币发放是否复用了已有收据。批量和混合结果不汇总此标志。
  */
 public record GrantResult(
         List<RewardItem> granted,
         List<RewardItem> overflow,
         String mailId,
-        String compensationId) {
+        String compensationId,
+        boolean reusedGoldReceipt) {
+
+    public GrantResult(List<RewardItem> granted, List<RewardItem> overflow, String mailId, String compensationId) {
+        this(granted, overflow, mailId, compensationId, false);
+    }
 
     public GrantResult {
         granted = List.copyOf(granted);
