@@ -8570,3 +8570,89 @@ for (const entry of [
     assert.equal(calls[0]?.body.targetId, entry.targetId)
   })
 }
+
+for (const nextPlayer of ['B', 'A']) {
+  test('B25 战报退避重登后原请求不得再次发出 ' + nextPlayer, async t => {
+    t.mock.method(Date, 'now', () => 1_000)
+    let responseLost = false
+    let resumed = false
+    const h = harness({ delay: async () => {
+      if (!responseLost || resumed) return
+      resumed = true
+      assert.equal(await offlineLogin(h, nextPlayer, nextPlayer === 'A' ? SERVER_NOW - 1 : null, []), true)
+    } })
+    const get = h.http.get.bind(h.http)
+    h.http.get = async (url, headers) => {
+      const response = await get(url, headers)
+      if (!responseLost && new URL(url).pathname === '/battle/reports') {
+        responseLost = true
+        throw new Error('战报响应丢失')
+      }
+      return response
+    }
+    const obsolete = await offlineLogin(h, 'A', SERVER_NOW - 3_600_000, ['old'], 731)
+    assert.equal(resumed, true)
+    assert.equal(obsolete, false)
+    assert.equal(h.root.playerId, nextPlayer)
+    assert.equal(h.store.getState().playerId, nextPlayer)
+    assert.equal(h.events.some(e => e.name === 'offline_report'), false)
+    assert.equal(h.lastOfflineReport, null)
+    assert.deepEqual(h.errors, [])
+    const reads = h.http.calls.filter(c => c.path === '/battle/reports')
+    assert.deepEqual(reads.map(c => c.headers['X-Player-Id']), ['A'])
+  })
+}
+
+test('B25 原会话战报首次丢响应，仍能退避重试并交付一次', async t => {
+  t.mock.method(Date, 'now', () => 1_000)
+  const h = harness()
+  const get = h.http.get.bind(h.http)
+  h.http.get = async (url, headers) => {
+    const response = await get(url, headers)
+    if (new URL(url).pathname === '/battle/reports' && h.http.countOf('/battle/reports') === 1) {
+      throw new Error('战报响应丢失')
+    }
+    return response
+  }
+  assert.equal(await offlineLogin(h, 'A', SERVER_NOW - 3_600_000, ['mine'], 731), true)
+  const reads = h.http.calls.filter(c => c.path === '/battle/reports')
+  assert.deepEqual(reads.map(c => c.headers['X-Player-Id']), ['A', 'A'])
+  assert.equal(h.events.filter(e => e.name === 'offline_report').length, 1)
+  assert.deepEqual(h.errors, [])
+})
+
+for (const delta of [-1, 0, 1, 599, 600]) {
+  test('B25/B16 城市预拉和两次冷启 ' + delta, async t => {
+    let clock = 1_000
+    t.mock.method(Date, 'now', () => clock)
+    const history = buildingStore()
+    const finished = SERVER_NOW + delta
+    const building = completedBuilding('wood', 2, finished)
+    const amounts: number[] = []
+    const seen: Array<Array<string | undefined>> = []
+    for (let index = 0; index < 3; index++) {
+      const h = harness({ history })
+      const now = SERVER_NOW + index * 3_600_000
+      h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as Record<string, unknown>,
+        serverNow: now, playerId: 'A', isNewPlayer: false,
+        offlineReport: { previousLoginAt: now - 3_600_000, minIdleMinutes: 10, minItems: 1 } })
+      h.http.overrides.set('/city/list', { ...cityWith(building), resources: {}, serverNow: now + 600 })
+      h.http.overrides.set('/battle/reports', { reports: [], serverNow: now + 600 })
+      h.http.overrides.set('/social/summary', { ...ROUTES['/social/summary'] as Record<string, unknown>, events: [] })
+      const release = h.http.hold('/city/list')
+      const start = h.root.start('A', '甲')
+      await new Promise<void>(resolve => setImmediate(resolve))
+      assert.equal(h.http.countOf('/city/list'), 1)
+      clock += 600
+      release()
+      assert.equal(await start, true)
+      await h.root.refresh('city')
+      amounts.push(buildingEvents(h).length)
+      seen.push(h.lastOfflineReport?.items.flatMap(item => item.sourceIds) ?? [])
+      assert.deepEqual(h.errors, [])
+    }
+    assert.deepEqual(amounts, [1, 0, 0])
+    const ids = ['wood:' + finished]
+    assert.deepEqual(seen, delta > 0 ? [[], ids, []] : [ids, [], []])
+  })
+}

@@ -1,0 +1,190 @@
+{
+  "cell": 2894,
+  "subject": "B25 战报退避期间重登",
+  "parent": "e163f79dc719b4a506efe782303893faed630c0e",
+  "branch": "codex/actionable-main-20261205",
+  "at": "2026-12-27T14:51:25+08:00",
+  "writer": "01a2b608-ecc7-7751-a96a-d9a3ecccdf26",
+  "scope": "Node 20，真实 AppRoot、GameApi 和 NetModule，模拟本地登录与响应丢失。",
+  "summary": "战报列表绑定发起登录。换号、同号重登都从多发一次变为只读一次，原会话丢响应仍重试并只交付一次。独验两红转三过。合并 #2892 与 #2893 后四路 SHA 相符，双类型检查通过，城市预拉五个边界、相邻登录及三项重试共 9 过，按名筛除 402。",
+  "limits": "本地模拟传输。资源估算等式仍待裁，迟入库、并发登录、战报详情与真机另验。",
+  "patch": "client/temp/qa-01a2b4e9/b25-city-2888/battle-report-retry.patch",
+  "patchSha256": "c31a8e865e87117e4170b69d3b38f1d5d70761c3b57d0c633ff3646fc98b48e2",
+  "before": {
+    "client/assets/scripts/game/session/AppRoot.ts": "c8d1abc08aab9880902f8d128fd5e674b2894e422fc2ecedcd2e9b8bf4cc21f4",
+    "client/assets/scripts/game/offline/OfflineReport.ts": "562268a3219fa6d194f0503ec8fc01bec9dd2bd2318c3916813e289d0b8f9c57",
+    "client/assets/scripts/game/session/GameApi.ts": "73e313aa6b7d2019faf44dc357575d0c93d5c1d383fd3110d5e997204bd5cdc6",
+    "client/tests/AppRoot.test.ts": "2708f527ba6040a2e1a63633fe1461fafd7c2cf5b40a8d20e39cfe37c51b543f"
+  },
+  "after": {
+    "client/assets/scripts/game/session/AppRoot.ts": "c8d1abc08aab9880902f8d128fd5e674b2894e422fc2ecedcd2e9b8bf4cc21f4",
+    "client/assets/scripts/game/offline/OfflineReport.ts": "562268a3219fa6d194f0503ec8fc01bec9dd2bd2318c3916813e289d0b8f9c57",
+    "client/assets/scripts/game/session/GameApi.ts": "8332096d6036a862d7c6b76998d6d80933abc84f88b2f11d2ee5dab2909d3120",
+    "client/tests/AppRoot.test.ts": "66a4aa853a4679487839e156e407b5320fb63d841d8e344607666e3faa999142"
+  },
+  "observed": {
+    "client/assets/scripts/game/session/AppRoot.ts": "c8d1abc08aab9880902f8d128fd5e674b2894e422fc2ecedcd2e9b8bf4cc21f4",
+    "client/assets/scripts/game/offline/OfflineReport.ts": "562268a3219fa6d194f0503ec8fc01bec9dd2bd2318c3916813e289d0b8f9c57",
+    "client/assets/scripts/game/session/GameApi.ts": "8332096d6036a862d7c6b76998d6d80933abc84f88b2f11d2ee5dab2909d3120",
+    "client/tests/AppRoot.test.ts": "66a4aa853a4679487839e156e407b5320fb63d841d8e344607666e3faa999142"
+  },
+  "runtime": [
+    "v20.13.0",
+    "Version 5.4.5"
+  ],
+  "resourceConfigSha256": "9be55be278a76b49b9b8837ac2e1ccbc0fb592d3e535ae003b86592c0bdddfee",
+  "reused": {
+    "path": "client/temp/qa-01a2b4e9/b25-city-2888/acceptance.json",
+    "sha256": "31d13b85756c1f44419817c68bad325a9560bbef06ca0239bc2df6a4f6f42ea1",
+    "compositionSha256": "f2f03cc8a42cdf10b06d5d5da42edc45c3f9280129837f2387752c32fc2ad284",
+    "logs": {
+      "baseline": {
+        "receiptSha256": "b8ff76cf68ba07852072f07f98de597ff334452bb0ccff149d8c51823e6dbeeb",
+        "logSha256": "2b7af35bccc3c571f79ce5ce053b829816758f8ae758225f89600c23a11eff3c",
+        "exit": 1,
+        "stats": {
+          "tests": 1,
+          "pass": 0,
+          "fail": 1,
+          "cancelled": 0,
+          "skipped": 0
+        }
+      },
+      "joint": {
+        "receiptSha256": "4db3fe827c659beff05a4f185b992a92f68ab20b0af64b93b36924b6fc24050c",
+        "logSha256": "30cc987438f43ea05efd59ebe7fd6179e0fd28102fb6acdad8e90fe98f1bbbac",
+        "exit": 1,
+        "stats": {
+          "tests": 7,
+          "pass": 5,
+          "fail": 2,
+          "cancelled": 0,
+          "skipped": 0
+        }
+      },
+      "fixed-retry": {
+        "receiptSha256": "1cde6319a0ef3a673a791bf6fcb1996a92aba82d6e1f0ef2fd082c67fbe5570a",
+        "logSha256": "ff4394ab018e7d54bbcb5c39179175dcdf39df48b24d582e6ae0c911017a93a7",
+        "exit": 0,
+        "stats": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0
+        }
+      },
+      "fixed-types": {
+        "receiptSha256": "851ce3139509946111ddc4dea31b417bccac99abd19b5db65b4aa0c60bc5c53d",
+        "logSha256": "f859b50f1b78dc2a6a315c17778b73fdb2d0fc8f3215c936421d6296e6d2eb26",
+        "exit": 1,
+        "stats": {}
+      },
+      "fixed-types-testcheck": {
+        "receiptSha256": "f455670efb6e1e90db6dae60473c5a0d95d9dda05993d5ab7e867eb16fd8d933",
+        "logSha256": "fedde94d5f75c76596458bd26c55a2dd0bf353133e26756736666d371b750826",
+        "exit": 0,
+        "stats": {}
+      }
+    },
+    "notes": [
+      "#2888 baseline simulated 1 ms after init: wrong window in offline view. #2888 + B25 passed all 5 deltas, 15 starts, 15 manual city refreshes. Event counts [1,0,0], building source exactly once. Deltas [-1,0,1,599,600] ms.",
+      "When first GET /battle/reports response was dropped, changing account or relogin during backoff issued 2 reads under A/B or A/A on window patch. With GameApi.battleReports binding, both cases read only A once. A stays logged in: retry A/A remains and delivers one summary. 2 failures then 3 passes, zero skips.",
+      "First headless passed. Testcheck TS2345: optional OfflineItem.sourceIds inferred string|undefined. Broadened observation array type only, preserved strict expected IDs, runtime JS identical sha256 3357db67a8d08c1c869f72bd4dbedfd4d31a4c0463aaa07af55e2462f6a707ec. Rechecked testcheck alone, zero diagnostics. Used pinned sources to avoid in-flight #2892.",
+      "Both patch orders with #2892 test-only diff matched all 4 paths and reversed byte-for-byte. #2892 scripts excluded."
+    ]
+  },
+  "integration": {
+    "focused": {
+      "command": [
+        "D:/Java/nodejs/node20.13.0/node.exe",
+        "--test",
+        "--import",
+        "./client/temp/qa-01a2b608/2894/integration/tests/_resourceNamesSetup.js",
+        "--test-name-pattern",
+        "^B25(/B16 城市预拉| 战报退避重登| 原会话战报| 相邻登录)",
+        "client/temp/qa-01a2b608/2894/integration/tests/AppRoot.test.js"
+      ],
+      "start": "2026-12-27T14:48:55+08:00",
+      "finish": "2026-12-27T14:48:56+08:00",
+      "exit": 0,
+      "log": "client/temp/qa-01a2b608/2894/checks/focused.log",
+      "sha256": "256852e95fefe4f9b4479f20db738bb5b3a0a3bececd3dfdde7da8f28a487a45",
+      "stats": {
+        "tests": 411,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 402,
+        "todo": 0
+      },
+      "ran": [
+        "B25 相邻登录只计各自窗口的明细，换设备也不重报预拉期间到点的建筑",
+        "B25 战报退避重登后原请求不得再次发出 B",
+        "B25 战报退避重登后原请求不得再次发出 A",
+        "B25 原会话战报首次丢响应，仍能退避重试并交付一次",
+        "B25/B16 城市预拉和两次冷启 -1",
+        "B25/B16 城市预拉和两次冷启 0",
+        "B25/B16 城市预拉和两次冷启 1",
+        "B25/B16 城市预拉和两次冷启 599",
+        "B25/B16 城市预拉和两次冷启 600"
+      ]
+    },
+    "headless": {
+      "command": [
+        "D:/Java/nodejs/node20.13.0/node.exe",
+        "client/node_modules/typescript/bin/tsc",
+        "-p",
+        "client/tsconfig.headless.json",
+        "--pretty",
+        "false",
+        "--noEmit"
+      ],
+      "start": "2026-12-27T14:47:50+08:00",
+      "finish": "2026-12-27T14:47:54+08:00",
+      "exit": 0,
+      "log": "client/temp/qa-01a2b608/2894/checks/headless.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stats": {}
+    },
+    "test": {
+      "command": [
+        "D:/Java/nodejs/node20.13.0/node.exe",
+        "client/node_modules/typescript/bin/tsc",
+        "-p",
+        "client/tsconfig.test.json",
+        "--pretty",
+        "false",
+        "--outDir",
+        "client/temp/qa-01a2b608/2894/integration"
+      ],
+      "start": "2026-12-27T14:47:49+08:00",
+      "finish": "2026-12-27T14:47:57+08:00",
+      "exit": 0,
+      "log": "client/temp/qa-01a2b608/2894/checks/test.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stats": {}
+    },
+    "testcheck": {
+      "command": [
+        "D:/Java/nodejs/node20.13.0/node.exe",
+        "client/node_modules/typescript/bin/tsc",
+        "-p",
+        "client/tsconfig.testcheck.json",
+        "--pretty",
+        "false",
+        "--noEmit"
+      ],
+      "start": "2026-12-27T14:47:53+08:00",
+      "finish": "2026-12-27T14:47:57+08:00",
+      "exit": 0,
+      "log": "client/temp/qa-01a2b608/2894/checks/testcheck.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stats": {}
+    }
+  },
+  "callers": [
+    "AppRoot.ts:1062 and :1305 via GameApi.battleReports",
+    "NetModule.get snapshots identityRevision for each bound request"
+  ]
+}

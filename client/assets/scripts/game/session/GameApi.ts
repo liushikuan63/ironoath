@@ -938,7 +938,7 @@ export class GameApi {
   // ---------- 战报（B05 / B09） ----------
 
   battleReports(): Promise<NetOutcome<BattleReportListResp>> {
-    return this.read<BattleReportListResp>('/battle/reports')
+    return this.read<BattleReportListResp>('/battle/reports', undefined, true)
   }
 
   battleReport(reportId: string): Promise<NetOutcome<BattleReportResp>> {
