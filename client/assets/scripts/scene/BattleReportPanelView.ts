@@ -161,6 +161,21 @@ export class BattleReportPanelView extends Component {
     }
   }
 
+  /** 即使面板还未 onLoad，也不能将上次登录预取的战报带进新会话。 */
+  resetSession(): void {
+    this.showList()
+    this.playbackNode?.destroy()
+    this.playbackNode = null
+    this.playback = null
+    this.pendingList = null
+    this.pendingNow = 0
+    this.list = null
+    this.scouts = null
+    this.intel = 'BATTLE'
+    this.page = 0
+    this.render()
+  }
+
   /** 装载列表。行序照搬服务端（它按 createdAt 倒序，最新的在前）。 */
   attach(resp: BattleReportListResp, now: number): void {
     if (this.rowPool === null) {
@@ -215,7 +230,6 @@ export class BattleReportPanelView extends Component {
       outcome.string = row.outcome
       outcome.color = row.expired ? COLOR_LOSE : COLOR_WIN
     }
-    node.off('touch-start')
   }
 
   /**
@@ -481,22 +495,8 @@ export class BattleReportPanelView extends Component {
   // ---------- 渲染 ----------
 
   private render(): void {
-    const list = this.list
     const pool = this.rowPool
-    if ((this.intel === 'BATTLE' && list === null) || (this.intel === 'SCOUT' && this.scouts === null)
-      || pool === null) {
-      // 两份列表还没到齐：这一屏没东西可翻，两颗键整对收掉。从前只在这里 return，
-      // 于是"战报 9 场已出键 → 点敌情而情报未回"那一态留着上一屏的亮键，点了只加页号不换屏
-      this.canPrev = false
-      this.canNext = false
-      if (this.prevPageButton !== null) {
-        this.prevPageButton.active = false
-      }
-      if (this.nextPageButton !== null) {
-        this.nextPageButton.active = false
-      }
-      return
-    }
+    if (pool === null) return
     const scoutMode = this.intel === 'SCOUT'
     if (this.battleTabLabel !== null) {
       this.battleTabLabel.color = scoutMode ? COLOR_TEXT_DIM : COLOR_COPPER_GOLD
@@ -504,19 +504,26 @@ export class BattleReportPanelView extends Component {
     if (this.scoutTabLabel !== null) {
       this.scoutTabLabel.color = scoutMode ? COLOR_COPPER_GOLD : COLOR_TEXT_DIM
     }
-    const source = scoutMode ? this.scouts : list
+    // 即使当前页签尚无数据，也要移除上一屏的行和点击回调。
+    for (const row of this.drawnRows) row.off('touch-start')
+    pool.releaseAll(this.drawnRows)
+    this.drawnRows.length = 0
+    const source = scoutMode ? this.scouts : this.list
     if (source === null) {
+      if (this.headerLabel !== null) this.headerLabel.string = ''
+      if (this.overflowLabel !== null) this.overflowLabel.string = ''
+      if (this.emptyLabel !== null) this.emptyLabel.node.active = false
+      this.canPrev = false
+      this.canNext = false
+      if (this.prevPageButton !== null) this.prevPageButton.active = false
+      if (this.nextPageButton !== null) this.nextPageButton.active = false
       return
     }
     if (this.emptyLabel !== null) {
-      this.emptyLabel.string = source?.emptyText ?? ''
-      // 有行的时候必须藏起来：敌情页第一版就是两行情报下面还挂着「还没有敌情」，
-      // 读数全绿（只判了文字内容），画面自相矛盾
+      this.emptyLabel.string = source.emptyText
       this.emptyLabel.node.active = source.rows.length === 0
     }
 
-    pool.releaseAll(this.drawnRows)
-    this.drawnRows.length = 0
     const topY = this.top - HEADER_HEIGHT - ROW_HEIGHT / 2
     // 行数按实测可视高度算，不写死（与 MailPanelView #394 同一处修法）：写死 8 行时第 6~8 行
     // 连同"另有 N 场未显示"一起落到导航条底下 —— 量具现在看得见这一条了（#390 升成判据）。
@@ -596,9 +603,7 @@ export class BattleReportPanelView extends Component {
       outcome.string = row.outcomeText
       outcome.color = row.drawn ? COLOR_TEXT : row.won ? COLOR_WIN : COLOR_LOSE
     }
-    node.off('touch-start')
     node.on('touch-start', (_event: EventTouch) => {
-      this.showReplayLoading()
       this.onReplayRequested?.(row.reportId)
     })
   }

@@ -2567,6 +2567,102 @@ test('领取失败与所有面板一样走同一个收口点：给玩家一句�
     '失败就不重拉列表：列表还没变，多拉一次只是把失败藏起来')
 })
 
+for (const path of ['/battle/report', '/world/reports']) {
+  for (const nextPlayer of ['B', 'A', null]) {
+    test('B12 战报链路退避 ' + path + ' ' + (nextPlayer ?? '原会话'), async () => {
+      let lost = false
+      let retries = 0
+      const h = harness({ delay: async () => {
+        if (!lost) return
+        retries++
+        if (nextPlayer !== null) await offlineLogin(h, nextPlayer, null, [])
+      } })
+      assert.equal(await offlineLogin(h, 'A', null, []), true)
+      const delivered: string[] = []
+      h.targets.reports = () => delivered.push('战报')
+      h.targets.scoutIntel = () => delivered.push('敌情')
+      h.targets.reportReplay = () => delivered.push('详情')
+      h.targets.reportReplayFailed = () => delivered.push('失败')
+      const get = h.http.get.bind(h.http)
+      h.http.get = async (url, headers) => {
+        const response = await get(url, headers)
+        if (!lost && new URL(url).pathname === path) {
+          lost = true
+          throw new Error('首次回执丢失')
+        }
+        return response
+      }
+      const detail = path === '/battle/report'
+      if (detail) await h.root.openReport('r-1')
+      else await h.root.refresh('reports')
+      assert.equal(retries, 1)
+      assert.equal(h.root.playerId, nextPlayer ?? 'A')
+      const calls = h.http.calls.filter(c => c.path === path)
+      const expected = nextPlayer === null ? ['A', 'A'] : ['A']
+      assert.deepEqual(calls.map(c => c.headers['X-Player-Id']), expected)
+      if (detail) assert.ok(calls.every(c => c.query.get('reportId') === 'r-1'))
+      const current = detail ? ['详情'] : ['战报', '敌情']
+      assert.deepEqual(delivered, nextPlayer === null ? current : [])
+      assert.deepEqual(h.errors, [])
+    })
+  }
+}
+
+for (const nextPlayer of ['B', 'A']) {
+  test('B12 战报链路重登时旧详情和半数已到的列表一起作废 ' + nextPlayer, async () => {
+    const h = harness()
+    assert.equal(await offlineLogin(h, 'A', null, ['old']), true)
+    const delivered: string[] = []
+    h.targets.reports = r => delivered.push(r.reports[0]!.reportId)
+    h.targets.scoutIntel = () => delivered.push('敌情')
+    h.targets.reportReplay = () => delivered.push('回放')
+    h.targets.reportReplayFailed = () => delivered.push('失败')
+    const releaseScouts = h.http.hold('/world/reports')
+    const releaseDetail = h.http.hold('/battle/report')
+    const list = h.root.refresh('reports')
+    const detail = h.root.openReport('old')
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/battle/reports'), 1)
+    assert.equal(await offlineLogin(h, nextPlayer, null, ['new']), true)
+    releaseScouts()
+    releaseDetail()
+    await Promise.all([list, detail])
+    assert.deepEqual(delivered, [])
+    assert.deepEqual(h.errors, [])
+    assert.equal(h.events.some(e => e.name === 'panel_load_failed' && e.params.panel === 'reports'), false)
+    await h.root.refresh('reports')
+    await h.root.openReport('r-1')
+    assert.deepEqual(delivered, ['new', '敌情', '回放'])
+  })
+}
+
+test('B12 战报链路登录未完成或失败时入口关闭，成功后恢复', async () => {
+  const h = harness()
+  assert.equal(await offlineLogin(h, 'A', null, []), true)
+  const panel: string[] = []
+  h.targets.reportsReset = () => panel.push('清空')
+  h.targets.reportReplayLoading = () => panel.push('加载')
+  const releaseLogin = h.http.hold('/player/init')
+  h.http.failPaths.add('/player/init')
+  const login = offlineLogin(h, 'B', null, [])
+  const readReports = async () => {
+    await h.root.refresh('reports')
+    await h.root.openReport('r-1')
+  }
+  await readReports()
+  releaseLogin()
+  assert.equal(await login, false)
+  await readReports()
+  const requests = () => h.http.calls.filter(c => ['/battle/reports', '/world/reports', '/battle/report'].includes(c.path))
+  assert.deepEqual(requests(), [])
+  assert.deepEqual(panel, ['清空'])
+  h.http.failPaths.delete('/player/init')
+  assert.equal(await offlineLogin(h, 'B', null, []), true)
+  await readReports()
+  assert.deepEqual(requests().map(c => c.headers['X-Player-Id']), ['B', 'B', 'B'])
+  assert.deepEqual(panel, ['清空', '清空', '加载'])
+})
+
 test('战报列表：refresh 只发一次 GET，回执落到面板（GameApi 那两个方法第一次有了调用方）', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')

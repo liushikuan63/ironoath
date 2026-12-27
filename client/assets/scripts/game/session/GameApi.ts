@@ -885,7 +885,7 @@ export class GameApi {
   }
 
   scoutReports(): Promise<NetOutcome<ScoutListResp>> {
-    return this.read<ScoutListResp>('/world/reports')
+    return this.read<ScoutListResp>('/world/reports', undefined, true)
   }
 
   /** POST /world/searchTargets（B08 §8）。响应里没有距离数值字段，只有档位（验收 12）。 */
@@ -977,7 +977,7 @@ export class GameApi {
   }
 
   battleReport(reportId: string): Promise<NetOutcome<BattleReportResp>> {
-    return this.read<BattleReportResp>('/battle/report', { reportId })
+    return this.read<BattleReportResp>('/battle/report', { reportId }, true)
   }
 
   /**

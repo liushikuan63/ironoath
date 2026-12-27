@@ -478,6 +478,9 @@ export interface PanelTargets {
   levelReward?(data: LevelRewardPanelData): void
   /** 集结面板（V02-S1）。 */
   rallies?(data: RallyPanelData): void
+  /** 登录交替时清掉已展示和未挂载的两份列表及回放。 */
+  reportsReset?(): void
+  reportReplayLoading?(): void
   /** 一场的完整战果 + 回放参数。回放怎么演由 {@code playbackOptionsOf} 装配，本类不算。 */
   reportReplay?(resp: BattleReportResp): void
   reportReplayFailed?(): void
@@ -623,7 +626,9 @@ export class AppRoot {
   private monthlyResp: CardStatusResp | null = null
   private monthlyBusy = false
   private shopEpoch = 0
-  /** 同页重选会刷新列表，只有切换或退出回放才作废详情及其分享提示。 */
+  /** 登录失败时 Store 仍保留上次的玩家，战报只在本次登录成功后开放。 */
+  private reportsReady = false
+  /** 同页重选只刷新列表，重登时两种读取一起作废。 */
   private reportListEpoch = 0
   private reportDetailEpoch = 0
   /** 外观：最近一次框列表与上一次操作的结果。拥有/佩戴两位都取自响应，本地不改。 */
@@ -953,6 +958,10 @@ export class AppRoot {
    */
   async start(deviceId: string, nickName: string, wxCode: string | null = null): Promise<boolean> {
     this.refillSession++
+    this.reportsReady = false
+    this.reportListEpoch++
+    this.reportDetailEpoch++
+    this.targets.reportsReset?.()
     this.shopEpoch++
     this.monthlyBusy = false
     this.monthlyResp = null
@@ -1008,6 +1017,7 @@ export class AppRoot {
       }
       return false
     }
+    this.reportsReady = true
     this.track(TRACK_EVENTS.login, {
       playerId: outcome.data.playerId,
       mainLevel: trackParam(this.store.getState().cityLevel),
@@ -1299,6 +1309,7 @@ export class AppRoot {
         await this.refreshQuestScope('QUEST')
         return
       case 'reports': {
+        if (!this.reportsReady) return
         // 战报与敌情同一次刷新一起拉（B26 S19）：它们是同一块面板的两个页签，
         // 分两次进就会让玩家切页签时看到「读取中」
         const epoch = ++this.reportListEpoch
@@ -2443,7 +2454,9 @@ export class AppRoot {
    * 成功后也不重拉列表 —— 列表刚刚拉过，而重拉会把玩家正看着的那一屏换掉。
    */
   async openReport(reportId: string): Promise<void> {
+    if (!this.reportsReady) return
     const epoch = ++this.reportDetailEpoch
+    this.targets.reportReplayLoading?.()
     const response = await this.api.battleReport(reportId)
     if (epoch !== this.reportDetailEpoch) return
     if (response.kind !== 'ok') this.targets.reportReplayFailed?.()

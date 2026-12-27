@@ -1808,7 +1808,6 @@ export class GameBootstrap extends Component {
       // 聊天里点开一条「分享了战报」的消息：与战报列表点开同一路（拉详情 → 回放）
       social.onChatOpenReport = reportId => {
         this.nav?.show('reports')
-        reports?.showReplayLoading()
         void this.root?.openReport(reportId)
       }
       // 消息行上的动作（举报 / 拉黑）：目标与原因都由编排层决定，场景层只交出发信人与消息 id
@@ -1962,6 +1961,8 @@ export class GameBootstrap extends Component {
       quest.onScopeRequested = scope => { void this.root?.refreshQuestScope(scope) }
     }
     if (reports !== null) {
+      out.reportsReset = () => reports.resetSession()
+      out.reportReplayLoading = () => reports.showReplayLoading()
       out.reports = (resp, serverNowMs) => reports.attach(resp, serverNowMs)
       out.scoutIntel = (resp, serverNowMs) => reports.attachScouts(resp, serverNowMs)
       // 回放参数由服务端随战报下发（表里那两个数），这里只装配不写死。
