@@ -357,6 +357,8 @@ class SeasonLedgerStoreEquivalenceTest {
             assertThat(reader.find(SEASON, "legacy")).isEqualTo(legacy);
             assertThat(reader.find(SEASON, "winner")).isEqualTo(current);
             assertThat(reader.spentOf(SEASON, "winner")).isEqualTo(100);
+            assertThat(reader.goldClaims(SEASON)).containsExactly(current);
+            assertThat(reader.goldClaims(OTHER)).isEmpty();
         }
     }
 

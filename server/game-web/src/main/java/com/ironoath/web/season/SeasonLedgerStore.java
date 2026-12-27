@@ -68,6 +68,13 @@ public interface SeasonLedgerStore {
     /** 一个赛季的完整结算记录，按 playerId 索引。归档与申诉还原读它。 */
     Map<String, Record> seasonRecords(String seasonId);
 
+    /** 只复核带金币收据键的旧账。无键历史记录不能推断为漏发。 */
+    default List<Record> goldClaims(String seasonId) {
+        return seasonRecords(seasonId).values().stream()
+                .filter(record -> record.goldClaimKey() != null)
+                .toList();
+    }
+
     Set<String> seasonIds();
 
     /**

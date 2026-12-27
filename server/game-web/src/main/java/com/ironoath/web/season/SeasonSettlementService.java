@@ -251,9 +251,10 @@ public class SeasonSettlementService {
         List<String> expired = settlement.archive(settlement.seasonId());
         if (!expired.isEmpty()) {
             LOG.warn("领域层判定有赛季超出归档保留数：{}（本服务的实际清理以账本里出现过的季号为准，"
-                    + "理由见 purgeArchivedSeasons 的注释）", expired);
+                    + "理由见 recoverAndPurgeOlderSeasons 的注释）", expired);
         }
-        purgeArchivedSeasons(settlement.seasonId(), settlement.rules().archiveCollections());
+        // distributedGold 按本次首次受理的金额统计，恢复旧账不增加当季人数或赛季币。
+        goldTotal += recoverAndPurgeOlderSeasons(settlement.seasonId(), rules.archiveCollections());
         LOG.info("赛季结算 seasonId={} 本次新结算={}人 发金币={} 发赛季币={} 依据快照={} 榜单人数={}",
                 settlement.seasonId(), fresh, goldTotal, coinTotal, snapshotAt, entries.size());
         // 战令：把"已达成但没领"的档位奖励按档发进邮箱。**补发失败不回滚结算** ——
@@ -286,7 +287,7 @@ public class SeasonSettlementService {
      * 万一将来季号格式不再补零，最坏结果是少删（旧档多留一阵，仍然安全），
      * 而不是删掉一个还在申诉窗口内的赛季（不可恢复）。
      */
-    private void purgeArchivedSeasons(String currentSeasonId, int keep) {
+    private long recoverAndPurgeOlderSeasons(String currentSeasonId, int keep) {
         List<String> older = new ArrayList<>();
         for (String seen : ledger.seasonIds()) {
             if (seen.compareTo(currentSeasonId) < 0) {
@@ -294,6 +295,14 @@ public class SeasonSettlementService {
             }
         }
         older.sort(Comparator.reverseOrder());
+        // 换季后原榜不再参与结算。归档前必须先还原所有旧季的有键账，失败由原请求重试。
+        long recovered = 0L;
+        for (String seasonId : older) {
+            for (var record : ledger.goldClaims(seasonId)) {
+                recovered += playerLock.runLocked(record.playerId(), LOCK_TIMEOUT_MS,
+                        () -> payGold(seasonId, record, false));
+            }
+        }
         // keep 里要给当前季留一个位子：B14 那句"保留 3 个赛季"含正在跑的这一季
         for (int i = Math.max(0, keep - 1); i < older.size(); i++) {
             String stale = older.get(i);
@@ -302,6 +311,7 @@ public class SeasonSettlementService {
             LOG.warn("归档超出保留期（保留 {} 个赛季），已删除 seasonId={} 结算记录={} 榜与快照条目={}："
                     + "删除不可恢复，这一季之后不再能用于申诉", keep, stale, records, boardRows);
         }
+        return recovered;
     }
 
     /**
@@ -356,25 +366,28 @@ public class SeasonSettlementService {
         if (fresh) {
             gloryOf(id);
         }
-        long gold = 0L;
-        if (record.goldClaimKey() != null) {
-            var receipt = fresh ? null : players.findByPlayerId(id).orElseThrow()
-                    .goldClaims().get(record.goldClaimKey());
-            if (receipt == null || receipt.pendingOverflow()) {
-                if (!fresh) {
-                    gloryOf(id);
-                }
-                var result = rewardService.grant(id,
-                        List.of(new RewardItem(RewardType.RESOURCE, ResourceIds.GOLD, record.gold())),
-                        RewardContext.toMail("season", seasonId, record.goldClaimKey()));
-                // 钱包已受理、只差溢出邮件回执时，不重复统计整笔金币。
-                // 账本落下后另一实例可能先受理金币。满仓首次转信仍算本次发放。
-                if (receipt == null && !result.reusedGoldReceipt()) {
-                    gold = record.gold();
-                }
-            }
+        return new Payment(fresh, payGold(seasonId, record, fresh));
+    }
+
+    /** 只在玩家锁内按原账、原键补发；跨进程竞争由钱包的版本条件写和持久收据兜底。 */
+    private long payGold(String seasonId, SeasonLedgerStore.Record record, boolean fresh) {
+        if (record.goldClaimKey() == null) {
+            return 0L;
         }
-        return new Payment(fresh, gold);
+        String id = record.playerId();
+        var receipt = fresh ? null : players.findByPlayerId(id).orElseThrow()
+                .goldClaims().get(record.goldClaimKey());
+        if (receipt != null && !receipt.pendingOverflow()) {
+            return 0L;
+        }
+        if (!fresh) {
+            gloryOf(id);
+        }
+        var result = rewardService.grant(id,
+                List.of(new RewardItem(RewardType.RESOURCE, ResourceIds.GOLD, record.gold())),
+                RewardContext.toMail("season", seasonId, record.goldClaimKey()));
+        // 满仓首次转信仍算发放。只补溢出邮件或另一实例已受理时，不重复统计。
+        return receipt == null && !result.reusedGoldReceipt() ? record.gold() : 0L;
     }
 
     /** 段位要按结算那一刻的战力现算，所以读存档；读不到按 0 战力（青铜）。 */

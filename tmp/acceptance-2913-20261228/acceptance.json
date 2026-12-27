@@ -1,0 +1,180 @@
+{
+  "issue": 2913,
+  "title": "B14 跨季补齐已占账金币",
+  "parent": "9ca721ce10f3becd7d7897f23486a5a012dc32a7",
+  "owner": "01a2b905-9776-7242-9284-04cbf4839baf",
+  "turn": "01a2b905-983d-73a0-8ce5-69933dd27330",
+  "time": "2026-12-28T03:53:41+08:00",
+  "production": [
+    "SeasonController.settle",
+    "SeasonSettlementService.doSettle -> recoverAndPurgeOlderSeasons -> payGold",
+    "SeasonLedgerStore.goldClaims / MongoSeasonLedger.goldClaims",
+    "PlayerWallet.grantGoldBatchOnce -> MongoPlayerStore.save"
+  ],
+  "sources": {
+    "server/game-web/src/main/java/com/ironoath/web/season/SeasonSettlementService.java": "cd2a3c7b62ab5226abefbe94c8cedcf7672860f166038b215b1cfa920ffb21cc",
+    "server/game-web/src/main/java/com/ironoath/web/season/SeasonLedgerStore.java": "7a289d120319cab6cae179da904fa4b377cde94bde55153dd3208c004ea1e3de",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoSeasonLedger.java": "6dadfeb47a2ae643ead17179f90cfd5702e68137cdb7d8d4c3e5ecfd9990d58d",
+    "server/game-web/src/test/java/com/ironoath/web/SeasonSettlementTest.java": "6c36605177c7a50ced7fe1952a10d647661b7a636681b61f745065d1b73968bd",
+    "server/game-web/src/test/java/com/ironoath/web/store/SeasonLedgerStoreEquivalenceTest.java": "f630811d577f07d036e66e5be01d0736fabed816a0db3d063c80313f74a8f0df"
+  },
+  "independent": {
+    "path": "client/temp/qa-01a2b7be/b14-cross-season",
+    "base": "23507c0dc02a3f53495bcce91c6744f2f90b6c77",
+    "log": "53988e044e2abfe5118a651b01e6522f9b4a936bf5a00ad9d8ae6e1cc5efc8cb",
+    "redTest": "db984e904c4cfe9616bf9de79634e8f701edce2de718059908c128fe380d0298",
+    "original": "155ec1a6ba6dcffd6ca7178f175d4b4bf1b86e0298b09e0890543dd64dda5f9b",
+    "totals": [
+      "TOTAL 3 3 0 3 0 0 0"
+    ],
+    "actual": [
+      5,
+      48,
+      91
+    ]
+  },
+  "integration": {
+    "path": "client/temp/qa-01a2b905/2913/green",
+    "base": "73213521eec0ef2237576027f0dba916e5789d351fa463cd219113825372d4f2",
+    "prod": 1059,
+    "unchanged": 1017,
+    "verifiedClasses": 1604,
+    "input": "7b6b60c2990bb06e4cf2bed35c0bd9fbf5500445f58943020a1f4873e3f87e58",
+    "result": {
+      "exit": 0,
+      "log": "170f7cd2fdbbb7dc044a9819950898e57e5f01172c9f8b3fc95a9f74b75071de",
+      "time": "2026-12-28T03:49:23+08:00",
+      "summary": [
+        "[       118 tests found           ]",
+        "[         0 tests skipped         ]",
+        "[       118 tests started         ]",
+        "[         0 tests aborted         ]",
+        "[       118 tests successful      ]",
+        "[         0 tests failed          ]"
+      ]
+    },
+    "selected": [
+      "com.ironoath.web.SeasonSettlementTest",
+      "com.ironoath.web.SeasonSettleAuthTest",
+      "com.ironoath.web.SeasonRulesAssemblerTest",
+      "com.ironoath.web.SeasonStatusTest",
+      "com.ironoath.web.store.SeasonLedgerStoreEquivalenceTest",
+      "com.ironoath.web.store.GoldClaimStoreEquivalenceTest",
+      "com.ironoath.web.store.SeasonBoardStoreEquivalenceTest"
+    ],
+    "mongo": {
+      "container": "1b797f4dc7f7f9949f61d32b5cabd26d795e3e61fd1428decf84f9b1028004e5",
+      "exit": 0,
+      "time": "2026-12-28T03:49:23+08:00"
+    }
+  },
+  "summary": "上季有账无收据的三例原先全部漏发，第四季归档前也未走补发。合法结算按原季原键恢复，旧账无键跳过，失败先保留原账。JDK 17 内存和 Mongo 118/118，零跳过。双 JVM 同读版本 2，钱包与溢出信分别为 0+50、10+40、50+0，每组冲突方 HTTP 500 后同号重试增发 0。",
+  "remaining": "仅本机合成。并发使用 JVM 本地锁与隔离 Mongo，冲突需重试。部署触发、全榜性能、异常缺档处置与永久荣耀待核。",
+  "preFix": {
+    "exit": 1,
+    "log": "7b3f19bccadec5d886c93594b63d17a89ea21bd6281dc478ed928a0f04351d07",
+    "time": "2026-12-28T03:47:47+08:00",
+    "summary": [
+      "[         1 tests found           ]",
+      "[         0 tests skipped         ]",
+      "[         1 tests started         ]",
+      "[         0 tests aborted         ]",
+      "[         0 tests successful      ]",
+      "[         1 tests failed          ]"
+    ]
+  },
+  "cas": {
+    "path": "client/temp/qa-01a2b905/2913/race/case1",
+    "result": "4b059f7943002c15196160645a5e60ba34573ca5a3a79c369d31d2f21f0b5f1c",
+    "probe": "35759911d5d6c54ac6bfc885151c692dbc819dae8a63189f8865f2369cacf5a1",
+    "build": "77ad66d36ebc253d4f01f0865b925490fb8bd0b126d6f68ec030db498403547c",
+    "pids": {
+      "A": 69760,
+      "B": 38852
+    },
+    "exit": {
+      "A": 0,
+      "B": 0
+    },
+    "portsClosed": true,
+    "containerStop": 0,
+    "type": "Local Spring Boot test HTTP. Three synthetic keyed, unaccepted ledger records. Separate JVM locks and actual MongoPlayerStore.save version race via pre-save barrier. One HTTP 500 per pair. Same request retried after winner.",
+    "readback": [
+      {
+        "room": 0,
+        "version": 2,
+        "loser": "A",
+        "http": 500,
+        "code": 1000,
+        "winningGold": 50,
+        "sameRequestRetry": 0,
+        "wallet": 1000,
+        "credited": 0,
+        "letters": 1,
+        "overflow": 50,
+        "spent": 3
+      },
+      {
+        "room": 10,
+        "version": 2,
+        "loser": "A",
+        "http": 500,
+        "code": 1000,
+        "winningGold": 50,
+        "sameRequestRetry": 0,
+        "wallet": 1000,
+        "credited": 10,
+        "letters": 1,
+        "overflow": 40,
+        "spent": 3
+      },
+      {
+        "room": 50,
+        "version": 2,
+        "loser": "A",
+        "http": 500,
+        "code": 1000,
+        "winningGold": 50,
+        "sameRequestRetry": 0,
+        "wallet": 1000,
+        "credited": 50,
+        "letters": 0,
+        "overflow": 0,
+        "spent": 3
+      }
+    ]
+  },
+  "postTestImportCleanup": {
+    "inputs": "7b6b60c2990bb06e4cf2bed35c0bd9fbf5500445f58943020a1f4873e3f87e58",
+    "before": "5300bceb4c2b11987e8dc4df91547a5b811f5bbd14290b6927ff60626bf7b29f",
+    "after": "7a289d120319cab6cae179da904fa4b377cde94bde55153dd3208c004ea1e3de",
+    "oldSource": "5300bceb4c2b11987e8dc4df91547a5b811f5bbd14290b6927ff60626bf7b29f",
+    "path": "server/game-web/src/main/java/com/ironoath/web/season/SeasonLedgerStore.java",
+    "classes": {
+      "SeasonLedgerStore$Record.class": {
+        "before": "1a59feaf55a47749776b285999b7fdd558bdb091385af930196efe285aa8b9c2",
+        "after": "d97e7d1fb4544f97978deae2013123db9e2cb15a6dbbda62def2e22aaa37dc63",
+        "instructions": "932c89a19cfd7a409ac312ad07f1b917835182a0ebc91d30121decb8d77ee546"
+      },
+      "SeasonLedgerStore.class": {
+        "before": "d6429a014e4bed004449d33434adc580db6c64043e006adf275634f6d6272983",
+        "after": "11775d476bf30bb6ea8b31d93adec663034fd0233bb2b1f9baef85645a6f6a1d",
+        "instructions": "d92071a5c6fe3354ab5d1247b887f08f43cf57034d82a82deb01aeb2433202b0"
+      }
+    },
+    "reason": "Only removed a duplicate java.util.List import after integration. Recompiled this interface and its record on JDK 17. javap -p -s -c -constants identical for both classes."
+  },
+  "handoff": {
+    "verified": 59,
+    "receipt": "e623a5d9c8f7691781206c52082692fa9acda58fd38c4364a30ea74a3386139e",
+    "archive": {
+      "time": "2026-12-28T03:49:09+08:00",
+      "status": "unverified",
+      "reason": "predecessor turn or latest user instruction changed",
+      "old": "01a2b8e1-4b82-7b33-8070-e2391f58d7b7",
+      "oldNewTurn": "01a2b90b-23f9-7733-a6c5-921feac47ca0",
+      "scope": "native goal continuation B16 isolated QA only",
+      "archived": false
+    }
+  }
+}
