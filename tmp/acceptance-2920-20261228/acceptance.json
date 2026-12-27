@@ -1,0 +1,252 @@
+{
+  "issue": 2920,
+  "title": "B10 联盟成员增量与退盟同步",
+  "parent": "85b743a835af4b7f2e2c72fa84080b151ec58049",
+  "owner": "01a2b95c-55c9-73f2-b87a-f130d8f64ea5",
+  "turn": "01a2b95c-6533-7612-9298-9d28fae1d6c3",
+  "time": "2026-12-28T05:48:20+08:00",
+  "production": "POST /alliance/sync 按同一联盟快照的版本投影变更成员和退盟编号，交接盟主标两人。Mongo 保存变更历史，换盟与重登清游标和旧名单。",
+  "sources": {
+    "client/assets/scripts/game/session/AppRoot.ts": "19317f858dd2a27b68f05f6091e4b20ae795ec7098f4845b743524f64688575f",
+    "client/tests/AppRoot.test.ts": "aa3994b35e200f93ee033c7e4a42b371d041ece709aa6aa41b0216799266e3aa",
+    "server/game-core/src/main/java/com/ironoath/core/social/Alliance.java": "4bdd4da9e93af16e76a0ccaac1f9e684c0e22fd9d2c8ca5c195090d30e017138",
+    "server/game-web/src/main/java/com/ironoath/web/controller/AllianceController.java": "001d6ebd56e3cd977913a52a00a3f5f2f469e365ea3bc6898ab1cba332b0f8a6",
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "d9d5f03f3d09065cc92032ee57b2dc86720f47a7ec7a1a25bd74e53ee62b2a4f",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/AllianceDocument.java": "f00a2276cf241ba94a60a5e144a013326f7565cb0954797efc3dd7049741b560",
+    "server/game-web/src/test/java/com/ironoath/web/SocialEndpointTest.java": "ada91544c88e85d09c71fad9c7a2447b251d97d1509f197e3c562afa389e3f8c",
+    "server/game-web/src/test/java/com/ironoath/web/store/mongo/AllianceMemberDeltaTest.java": "56cf9ff90f011721e56aaa1401134f84cd4809390b3cc4f793c3b16e85c82d28",
+    "server/game-web/src/test/java/com/ironoath/web/store/SocialStoreEquivalenceTest.java": "bf9d54a6850e30c2d581da5d62323c8d1b43a54a2a535340086bd01b97952f9a"
+  },
+  "independent": {
+    "path": "client/temp/qa-01a2b3f4/b10-delta",
+    "sha": "a74af79d48ede18b04955459f03363d72134ce1a2377124909bed7c5ba6611d4",
+    "logs": {
+      "red-client/node": "966f7a0054e04e550786f593f8aaa47d7670ccfd3fb16e890ba7d83a61ae27ff",
+      "red-java/http": "1df7915f43b342cca749447d7c83a639088faebed30f23170502026816d4df41",
+      "client03/node": "e6c831181344e50f5926768e7bbf50b6f5ed9ea398a1369fec4ec0873bc260f6",
+      "full01/http": "c938ddcce3b26ba4383c8949cf483e21c0889779b9f898d6a9edb2f10136ea2c",
+      "client01/headless": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "client01/testcheck": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "client02/compile": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "base": "7f6a2cb3c69b558d82c9e92b9fe69da0f1712eb2",
+    "patch": {
+      "file": "B10-10.patch",
+      "sha256": "c96f9180ad97921e0acb0465f3b3140d06001b14694b7548f48662d067bf1f09",
+      "sourceSHA256": {
+        "client/assets/scripts/game/session/AppRoot.ts": "e9f91b273ec19c3ea686f6e6ab023b4dae01530540ec2aa3dc0357ac20882dcf",
+        "client/tests/AppRoot.test.ts": "28678bd1893e2d6f89493ef281240887b729febaf42766cf80e2aee9a5b565b2",
+        "server/game-core/src/main/java/com/ironoath/core/social/Alliance.java": "4bdd4da9e93af16e76a0ccaac1f9e684c0e22fd9d2c8ca5c195090d30e017138",
+        "server/game-web/src/main/java/com/ironoath/web/controller/AllianceController.java": "001d6ebd56e3cd977913a52a00a3f5f2f469e365ea3bc6898ab1cba332b0f8a6",
+        "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "e3b2df4396829b577b352b0a2c382f15bc9560a322d535ee15d06b50b91a2060",
+        "server/game-web/src/main/java/com/ironoath/web/store/mongo/AllianceDocument.java": "f00a2276cf241ba94a60a5e144a013326f7565cb0954797efc3dd7049741b560",
+        "server/game-web/src/test/java/com/ironoath/web/SocialEndpointTest.java": "ada91544c88e85d09c71fad9c7a2447b251d97d1509f197e3c562afa389e3f8c",
+        "server/game-web/src/test/java/com/ironoath/web/store/mongo/AllianceMemberDeltaTest.java": "56cf9ff90f011721e56aaa1401134f84cd4809390b3cc4f793c3b16e85c82d28"
+      },
+      "forwardCached": true,
+      "reverse": true,
+      "diffCheck": true
+    },
+    "red": {
+      "mockMvc": {
+        "found": 2,
+        "failed": 2,
+        "skipped": 0,
+        "log": "red-java/http.log",
+        "removedExpected": 2,
+        "removedObserved": 0,
+        "changedExpected": 1,
+        "changedObserved": 4
+      },
+      "client": {
+        "found": 402,
+        "passCount": 2,
+        "failed": 2,
+        "skipped": 398,
+        "log": "red-client/node.log",
+        "oldMemberRetained": "M1",
+        "previousCursor": 7,
+        "newAllianceExpected": 0
+      }
+    },
+    "fixed": {
+      "java": {
+        "found": 84,
+        "passed": 84,
+        "skipped": 0,
+        "log": "full01/http.log",
+        "suite": [
+          "SocialEndpointTest (Spring MockMvc)",
+          "AllianceMemberQueryCountTest",
+          "AllianceMemberDeltaTest (offline MappingMongoConverter + O(1) bounded history)"
+        ]
+      },
+      "tsHeadless": "client01/headless.json",
+      "tsTestcheck": "client01/testcheck.json",
+      "tsEmit": "client02/compile.json",
+      "initialFixture": {
+        "passed": 424,
+        "failed": 5,
+        "reason": "ENOENT in capital relocation harness due to custom compile location. Restored normal client/build-test output.",
+        "log": "client01/node.log"
+      },
+      "focused": {
+        "passed": 4,
+        "skipped": 398,
+        "log": "client02/node.log"
+      },
+      "client": {
+        "suite": [
+          "AppRoot",
+          "SocialPanel"
+        ],
+        "passed": 429,
+        "skipped": 0,
+        "log": "client03/node.log"
+      }
+    },
+    "ccVerified": "318289a7ec466dbe720fa0ddf9d42ac410018877874460e72cf522b00cd162ca",
+    "parent": "85b743a835af4b7f2e2c72fa84080b151ec58049",
+    "before": {
+      "client/assets/scripts/game/session/AppRoot.ts": "3f94a846928d358ad1f8dc169494bce11fd832639dd56ad49173929cac3a4b57",
+      "client/tests/AppRoot.test.ts": "8d14079f87b75c143d5ec389017a47cd7e25424d2d81ff0e6ace14c114fe7e75",
+      "server/game-core/src/main/java/com/ironoath/core/social/Alliance.java": "a8e2217ad6ffca0517c4b25dbb6cdbc0cdd6a6582447c883d0a94cc66f6a3cde",
+      "server/game-web/src/main/java/com/ironoath/web/controller/AllianceController.java": "319072ee412d20334e420768b8afb04de78ca85cd7175c6e6d6fba124f64320d",
+      "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "98ed1376c6c14e1cd8ad8b9244d93a625dbd782b53bd3e201d29a59cab45198b",
+      "server/game-web/src/main/java/com/ironoath/web/store/mongo/AllianceDocument.java": "97eefd5f9bcfa611430a985c27a3b6f9da7820f5e57d6bde0c68d81636f50d77",
+      "server/game-web/src/test/java/com/ironoath/web/SocialEndpointTest.java": "fb9f27551ef6feb6226de2f7caf5f4fb3a9d042be042c512d58d183ca29fd470",
+      "server/game-web/src/test/java/com/ironoath/web/store/mongo/AllianceMemberDeltaTest.java": null,
+      "server/game-web/src/test/java/com/ironoath/web/store/SocialStoreEquivalenceTest.java": "4fbe851854be82cf8b9175f21b5339ff2ace9306615caf7b771c95bf6816866b"
+    }
+  },
+  "integration": {
+    "parent": "85b743a835af4b7f2e2c72fa84080b151ec58049",
+    "sources": {
+      "client/assets/scripts/game/session/AppRoot.ts": "19317f858dd2a27b68f05f6091e4b20ae795ec7098f4845b743524f64688575f",
+      "client/tests/AppRoot.test.ts": "aa3994b35e200f93ee033c7e4a42b371d041ece709aa6aa41b0216799266e3aa",
+      "server/game-core/src/main/java/com/ironoath/core/social/Alliance.java": "4bdd4da9e93af16e76a0ccaac1f9e684c0e22fd9d2c8ca5c195090d30e017138",
+      "server/game-web/src/main/java/com/ironoath/web/controller/AllianceController.java": "001d6ebd56e3cd977913a52a00a3f5f2f469e365ea3bc6898ab1cba332b0f8a6",
+      "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "d9d5f03f3d09065cc92032ee57b2dc86720f47a7ec7a1a25bd74e53ee62b2a4f",
+      "server/game-web/src/main/java/com/ironoath/web/store/mongo/AllianceDocument.java": "f00a2276cf241ba94a60a5e144a013326f7565cb0954797efc3dd7049741b560",
+      "server/game-web/src/test/java/com/ironoath/web/SocialEndpointTest.java": "ada91544c88e85d09c71fad9c7a2447b251d97d1509f197e3c562afa389e3f8c",
+      "server/game-web/src/test/java/com/ironoath/web/store/mongo/AllianceMemberDeltaTest.java": "56cf9ff90f011721e56aaa1401134f84cd4809390b3cc4f793c3b16e85c82d28",
+      "server/game-web/src/test/java/com/ironoath/web/store/SocialStoreEquivalenceTest.java": "bf9d54a6850e30c2d581da5d62323c8d1b43a54a2a535340086bd01b97952f9a"
+    },
+    "java": {
+      "path": "client/temp/qa-01a2b95c/2920/mongo",
+      "input": "7183c251fbe3a8289d92c6efd968f3b4983eed809a9856572b32f7a4cd0ce3d3",
+      "result": {
+        "exit": 0,
+        "log": "71da295826719fb200924a2de7615a282a6de3ad90f6e316654097bcdb299ae1",
+        "time": "2026-12-28T05:46:58+08:00",
+        "summary": [
+          "[       124 tests found           ]",
+          "[         0 tests skipped         ]",
+          "[       124 tests started         ]",
+          "[         0 tests aborted         ]",
+          "[       124 tests successful      ]",
+          "[         0 tests failed          ]"
+        ]
+      },
+      "selected": [
+        "com.ironoath.web.SocialEndpointTest",
+        "com.ironoath.web.AllianceMemberQueryCountTest",
+        "com.ironoath.web.store.mongo.AllianceMemberDeltaTest",
+        "com.ironoath.web.store.SocialStoreEquivalenceTest"
+      ],
+      "base": "73213521eec0ef2237576027f0dba916e5789d351fa463cd219113825372d4f2",
+      "verifiedClasses": 1604,
+      "prod": 1059,
+      "unchanged": 1013,
+      "mongo": "sha256:9854f7139445d766a9523571d6f047530c45547460ffcf8259eb2bf4264632ca",
+      "closed": {
+        "container": "ad2a08c825fba2d176be34d43e1e4628c4ad4850e2effe0144a43392c18bfef5",
+        "exit": 0,
+        "time": "2026-12-28T05:46:58+08:00"
+      }
+    },
+    "client": {
+      "node": "v20.13.0",
+      "typescript": "5.4.5",
+      "parent": "85b743a835af4b7f2e2c72fa84080b151ec58049",
+      "files": {
+        "D:/Java/nodejs/node20.13.0/node.exe": "46039bf12adab32ba5a2c335d46e7df503d7f70b6390e237048479fc8a539b3c",
+        "client/node_modules/typescript/bin/tsc": "8d5fa5bd883fec0979fc2004f1fe1d99aef40570155d550eadc0b03b55513bf0",
+        "client/assets/scripts/game/session/AppRoot.ts": "19317f858dd2a27b68f05f6091e4b20ae795ec7098f4845b743524f64688575f",
+        "client/tests/AppRoot.test.ts": "aa3994b35e200f93ee033c7e4a42b371d041ece709aa6aa41b0216799266e3aa",
+        "client/assets/scripts/scene/NationPanelView.ts": "b73551087df84db0b267f6a19d73e386745a04112d6f67d09303525346970385",
+        "client/assets/scripts/scene/GameBootstrap.ts": "a9607462d67d17a19000c45619a30a1513c9044185d6798865372fddae46ac4c"
+      },
+      "checks": {
+        "headless": {
+          "cmd": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "client/node_modules/typescript/bin/tsc",
+            "-p",
+            "client/tsconfig.headless.json",
+            "--noEmit"
+          ],
+          "started": "2026-12-28T05:47:16+08:00",
+          "exit": 0,
+          "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "summary": [],
+          "ended": "2026-12-28T05:47:18+08:00"
+        },
+        "testcheck": {
+          "cmd": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "client/node_modules/typescript/bin/tsc",
+            "-p",
+            "client/tsconfig.testcheck.json"
+          ],
+          "started": "2026-12-28T05:47:18+08:00",
+          "exit": 0,
+          "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "summary": [],
+          "ended": "2026-12-28T05:47:21+08:00"
+        },
+        "emit": {
+          "cmd": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "client/node_modules/typescript/bin/tsc",
+            "-p",
+            "client/tsconfig.test.json",
+            "--outDir",
+            "client/temp/qa-01a2b95c/2920/build-test"
+          ],
+          "started": "2026-12-28T05:47:21+08:00",
+          "exit": 0,
+          "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "summary": [],
+          "ended": "2026-12-28T05:47:25+08:00"
+        },
+        "node": {
+          "cmd": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "--test",
+            "--import",
+            "./client/temp/qa-01a2b95c/2920/build-test/tests/_resourceNamesSetup.js",
+            "client/temp/qa-01a2b95c/2920/build-test/tests/AppRoot.test.js",
+            "client/temp/qa-01a2b95c/2920/build-test/tests/SocialPanel.test.js"
+          ],
+          "started": "2026-12-28T05:47:25+08:00",
+          "exit": 0,
+          "log": "741372329a80f9fab97e830f68c45516c1aaff5bba0f821b326d3c715feaa6ac",
+          "summary": [
+            "# tests 463",
+            "# suites 0",
+            "# pass 463",
+            "# fail 0",
+            "# cancelled 0",
+            "# skipped 0",
+            "# todo 0"
+          ],
+          "ended": "2026-12-28T05:47:30+08:00"
+        }
+      }
+    },
+    "scope": "本机合成数据，Mongo 临时容器已退出；客户端隔离编译，复制并校验 NationPanelView.ts、GameBootstrap.ts 源码供测试夹具读取。"
+  },
+  "summary": "原独验退盟、合并各一例失败，客户端全量覆盖与换盟各一例失败。当前整合 MockMvc、内存及临时 Mongo 联验 124/124，Node 20.13.0 双严格类型检查、编译与 AppRoot、SocialPanel 463/463，均零跳过。",
+  "remaining": "本机真实 HTTP 抓包、微信多端及全量未验。独立小队、档案字段变动不推进联盟版本。"
+}

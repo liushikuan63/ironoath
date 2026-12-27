@@ -600,6 +600,7 @@ export class AppRoot {
   private warnedNoTracker = false
   /** 联盟成员 diff 的游标。由服务端每次返回的 version 推进，绝不自己加一。 */
   private memberVersion = 0
+  private memberAllianceId: string | null = null
   private allianceMembers: AllianceMember[] = []
   private helpRequests: HelpRequestView[] = []
 
@@ -974,6 +975,7 @@ export class AppRoot {
     this.socialRead++
     this.unreadEvents = []
     this.lastSocialSummary = null
+    this.clearMemberSync()
     this.clearAttackNotice()
     this.techPageVersion++
     this.techPageOpen = false
@@ -1234,9 +1236,12 @@ export class AppRoot {
         // 「本来就没有」而不是「暂时拉不到」。当成可重试的降级，玩家每次刷新都会看到一句
         // 永远等不到结果的话，而这一次请求每次刷新也白发。摘要里的 alliance 为 null
         // 就是权威答案 —— 判定仍在服务端，客户端只是不再对一个已知为空的状态发起查询。
-        if (summary.data.alliance === null) {
+        const allianceId = summary.data.alliance?.id ?? null
+        if (this.memberAllianceId !== allianceId) {
           this.clearMemberSync()
-        } else {
+          this.memberAllianceId = allianceId
+        }
+        if (allianceId !== null) {
           const sync = await this.api.allianceSync({ version: this.memberVersion, wantMembers: true })
           if (!current()) return
           if (sync.kind === 'ok') {
@@ -1397,6 +1402,7 @@ export class AppRoot {
    */
   private clearMemberSync(): void {
     this.memberVersion = 0
+    this.memberAllianceId = null
     this.allianceMembers = []
   }
 
@@ -1408,7 +1414,10 @@ export class AppRoot {
    * "某人早就退盟了却一直挂在列表里"或"新成员永远进不来"，而两边都有日志、都没报错。
    */
   private applyMemberDiff(resp: AllianceSyncResp): void {
-    if (resp.changedMembers.length > 0 || resp.removedMemberIds.length > 0) {
+    // 旧档或历史淘汰后，服务端用当前全员回退；快照外的旧成员也要一并清除。
+    if (!resp.unchanged && resp.changedMembers.length === resp.memberCount) {
+      this.allianceMembers = resp.changedMembers.slice()
+    } else if (resp.changedMembers.length > 0 || resp.removedMemberIds.length > 0) {
       const byId = new Map(this.allianceMembers.map(m => [m.id, m]))
       for (const id of resp.removedMemberIds) {
         byId.delete(id)
@@ -1416,7 +1425,7 @@ export class AppRoot {
       for (const member of resp.changedMembers) {
         byId.set(member.id, member)
       }
-            this.allianceMembers = Array.from(byId.values())
+      this.allianceMembers = Array.from(byId.values())
     }
     this.memberVersion = resp.version
   }

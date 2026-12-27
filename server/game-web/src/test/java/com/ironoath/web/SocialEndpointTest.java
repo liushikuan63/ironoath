@@ -990,6 +990,55 @@ class SocialEndpointTest {
     }
 
     @Test
+    @DisplayName("验收10：跨版本退盟和踢人只删除离开者，重试同一游标不丢删除项")
+    void allianceSyncRemovesDepartures() throws Exception {
+        Quartet q = allianceWithThreeMembers();
+        JsonNode first = post200("/alliance/sync", q.leader, new AllianceSyncReq(0L, true));
+        assertThat(first.get("changedMembers")).hasSize(4);
+        long cursor = first.get("version").asLong();
+        awaitNextServerMillisecond();
+        post200("/alliance/leave", q.c, new AllianceSelfReq(newRequestId()));
+        post200("/alliance/kick", q.leader, new AllianceMemberReq(newRequestId(), q.d));
+
+        JsonNode summary = post200("/alliance/sync", q.leader, new AllianceSyncReq(cursor, false));
+        assertThat(summary.get("memberCount").asInt()).isEqualTo(2);
+        assertThat(summary.get("changedMembers")).isEmpty();
+        assertThat(summary.get("removedMemberIds")).isEmpty();
+        for (int retry = 0; retry < 2; retry++) {
+            JsonNode diff = post200("/alliance/sync", q.leader, new AllianceSyncReq(cursor, true));
+            assertThat(diff.get("removedMemberIds")).extracting(id -> id.asText()).containsExactly(q.c, q.d);
+            assertThat(diff.get("changedMembers")).isEmpty();
+            assertThat(diff.get("version")).isEqualTo(summary.get("version"));
+        }
+    }
+
+    @Test
+    @DisplayName("验收10：只发变化的成员，重入覆盖删除，转让同时更新两人")
+    void allianceSyncCoalescesChanges() throws Exception {
+        Quartet q = allianceWithThreeMembers();
+        JsonNode first = post200("/alliance/sync", q.leader, new AllianceSyncReq(0L, true));
+        long cursor = first.get("version").asLong();
+        post200("/alliance/setRole", q.leader, new AllianceRoleReq(newRequestId(), q.b, AllianceRole.OFFICER));
+        post200("/alliance/donate", q.b, new AllianceDonateReq(newRequestId(), 0));
+        JsonNode diff = post200("/alliance/sync", q.leader, new AllianceSyncReq(cursor, true));
+        assertThat(diff.get("changedMembers")).extracting(member -> member.path("id").asText()).containsExactly(q.b);
+        assertThat(diff.at("/changedMembers/0/role").asText()).isEqualTo("OFFICER");
+        assertThat(diff.at("/changedMembers/0/contribution").asLong()).isPositive();
+        awaitNextServerMillisecond();
+        post200("/alliance/leave", q.b, new AllianceSelfReq(newRequestId()));
+        joinAlliance(q.b, q.allianceId, q.leader);
+        JsonNode rejoined = post200("/alliance/sync", q.leader, new AllianceSyncReq(cursor, true));
+        assertThat(rejoined.get("removedMemberIds")).isEmpty();
+        assertThat(rejoined.get("changedMembers")).extracting(member -> member.path("id").asText()).containsExactly(q.b);
+        assertThat(rejoined.at("/changedMembers/0/role").asText()).isEqualTo("MEMBER");
+
+        post200("/alliance/transfer", q.leader, new AllianceMemberReq(newRequestId(), q.d));
+        JsonNode transfer = post200("/alliance/sync", q.leader, new AllianceSyncReq(rejoined.get("version").asLong(), true));
+        assertThat(transfer.get("changedMembers")).extracting(member -> member.path("id").asText())
+                .containsExactly(q.leader, q.d);
+    }
+
+    @Test
     @DisplayName("成员行的小队那一段给名字：客户端没有小队表，只下发 id 就会被拼成玩家读不懂的黑话")
     void allianceMemberRowCarriesSquadName() throws Exception {
         String leader = newPlayer(10);

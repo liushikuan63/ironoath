@@ -2238,8 +2238,14 @@ public class SocialAppService {
         if (found.isEmpty()) {
             return List.of();
         }
-        Alliance alliance = found.get();
-        List<String> memberIds = alliance.memberIds();
+        return allianceMembers(found.get(), found.get().memberIds(), now);
+    }
+
+    /** 使用读版本号的同一份联盟快照，只投影增量涉及的当前成员。 */
+    public List<AllianceMember> allianceMembers(Alliance alliance, List<String> memberIds, long now) {
+        if (memberIds.isEmpty()) {
+            return List.of();
+        }
         // 走投影口而不是整档：成员行用的只有昵称、展示战力、最近活跃三项（收口清单 #425 的那一趟
         // 批量读省的是往返，这一格省的是 150 份整档的字节与反序列化）
         Map<String, PlayerBrief> briefs = players.findBriefs(memberIds);

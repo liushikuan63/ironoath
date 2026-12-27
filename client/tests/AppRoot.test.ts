@@ -3262,6 +3262,38 @@ test('成员 diff 的合并：变更覆盖、移除摘掉，面板拿到的永�
   assert.deepEqual(members, ['M2', 'M3'], '先删后加，顺序按合并结果断言')
 })
 
+test('成员同步全量回退要清除退盟者，随后空增量保留当前成员', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.http.overrides.set('/alliance/sync', syncResponse({
+    version: 9, memberCount: 1,
+    changedMembers: [{ id: 'M2', name: '乙', power: 20, role: 'LEADER', contribution: 3, lastActiveAt: 2, squadId: null, squadName: null }],
+  }))
+  await h.root.refresh('social')
+  assert.deepEqual(h.lastSocialMembers, ['M2'])
+  h.http.overrides.set('/alliance/sync', syncResponse({ version: 9, unchanged: true, memberCount: 1, changedMembers: [] }))
+  await h.root.refresh('social')
+  assert.deepEqual(h.lastSocialMembers, ['M2'])
+})
+
+test('换盟或再次登录必须从零同步，新盟首读失败时不显示旧成员', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.http.calls.length = 0
+  h.http.overrides.set('/social/summary', Object.assign({}, ROUTES['/social/summary'], {
+    alliance: { id: 'A2', name: '新盟', tag: '新', memberCount: 1 },
+  }))
+  h.http.failPaths.add('/alliance/sync')
+  await h.root.refresh('social')
+  assert.equal(h.http.calls.find(c => c.path === '/alliance/sync')?.body.version, 0)
+  assert.deepEqual(h.lastSocialMembers, [])
+  h.http.failPaths.clear()
+  await h.root.refresh('social')
+  h.http.calls.length = 0
+  await h.root.start('dev-2', '新君')
+  assert.equal(h.http.calls.find(c => c.path === '/alliance/sync')?.body.version, 0)
+})
+
 test('某一小块拉不到不连带废掉整个社交面板，且两块都坏时原因一起说清', async () => {
   const h = harness()
   h.http.failPaths.add('/alliance/sync')

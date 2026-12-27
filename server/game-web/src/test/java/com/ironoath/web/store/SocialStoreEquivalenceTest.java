@@ -314,6 +314,37 @@ class SocialStoreEquivalenceTest {
     }
 
     @Test
+    @DisplayName("联盟重读后仍可重放退盟增量，重入覆盖删除，普通更新保留历史")
+    void memberDiffSurvivesStorageAndRejoin() {
+        for (SocialStore store : bothStores()) {
+            String id = "AL-DIFF";
+            store.saveAlliance(allianceWith(id, "历史盟", "HIST", "P-1", "P-2"), 0L, T0);
+            Alliance alliance = store.allianceById(id).orElseThrow();
+            long cursor = alliance.version();
+            alliance.leave("P-2");
+            store.saveAlliance(alliance, cursor, T0 + 100L);
+
+            var departure = new Alliance.MemberDiff(List.of(), List.of("P-2"));
+            assertThat(store.allianceById(id).orElseThrow().memberDiff(cursor)).isEqualTo(departure);
+            alliance = store.allianceOf("P-1").orElseThrow();
+            assertThat(alliance.memberDiff(cursor)).isEqualTo(departure);
+            long left = alliance.version();
+            alliance.join("P-2");
+            store.saveAlliance(alliance, left, T0 + 200L);
+
+            alliance = store.allianceOf("P-2").orElseThrow();
+            var rejoined = new Alliance.MemberDiff(List.of("P-2"), List.of());
+            assertThat(alliance.memberDiff(cursor)).isEqualTo(rejoined);
+            long joined = alliance.version();
+            alliance.transferLeadership("P-1", "P-2");
+            store.saveAlliance(alliance, joined);
+            alliance = store.allianceById(id).orElseThrow();
+            assertThat(alliance.memberDiff(joined).changed()).containsExactly("P-1", "P-2");
+            assertThat(alliance.memberDiff(cursor).removed()).isEmpty();
+        }
+    }
+
+    @Test
     @DisplayName("联盟成员加入、退出、重入与解散按精确时点保留经济资格区间")
     void allianceMembershipEpochsSurviveLeaveRejoinAndDisband() {
         for(SocialStore store:bothStores()) {
