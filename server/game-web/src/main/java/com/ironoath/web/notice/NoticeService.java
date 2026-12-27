@@ -2,9 +2,15 @@ package com.ironoath.web.notice;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Stream;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.ironoath.common.Result;
 import com.ironoath.common.time.TimeService;
 import com.ironoath.common.json.JsonUtils;
 import com.ironoath.config.ConfigRegistry;
@@ -12,6 +18,8 @@ import com.ironoath.config.ConfigException;
 import com.ironoath.config.cfg.NoticeCfg;
 import com.ironoath.web.dto.generated.NoticeItem;
 import com.ironoath.web.dto.generated.NoticeListResp;
+import com.ironoath.web.filter.TraceIdFilter;
+import com.ironoath.web.release.HotUpdateTableService;
 import com.ironoath.web.release.ReleaseRulesAssembler;
 
 /**
@@ -33,18 +41,27 @@ import com.ironoath.web.release.ReleaseRulesAssembler;
 @Service
 public class NoticeService {
 
+    // 每个 UTF-16 单元在 JSON 中最多转义为 6 字节。用可达到该上界的控制字符占位。
+    private static final String BUDGET_TRACE_ID = "\001".repeat(TraceIdFilter.MAX_TRACE_ID_LENGTH);
+
+    private final ObjectMapper mapper;
     private final ConfigRegistry configs;
     private final TimeService timeService;
 
     public NoticeService(ConfigRegistry configs, TimeService timeService,
                          ReleaseRulesAssembler release) {
+        this(configs, timeService, release, JsonUtils.mapper());
+    }
+
+    @Autowired
+    public NoticeService(ConfigRegistry configs, TimeService timeService,
+                         ReleaseRulesAssembler release, ObjectMapper mapper) {
         this.configs = configs;
         this.timeService = timeService;
-        release.hotUpdateTables();
-        validate(configs.all(NoticeCfg.class));
-        configs.addReloadGuard("notice", candidate -> validate(candidate.all(NoticeCfg.class)));
-        configs.addReloadGuard("global", candidate ->
-                new ReleaseRulesAssembler(candidate).hotUpdateTables());
+        this.mapper = mapper;
+        validate(configs, release);
+        configs.addReloadGuard("notice", this::validateCandidate);
+        configs.addReloadGuard("global", this::validateCandidate);
     }
 
     /**
@@ -58,8 +75,11 @@ public class NoticeService {
 
     /** 固定服务端时刻的纯读路径，供边界用例验证窗口翻转时的可见内容版本。 */
     NoticeListResp listAt(long now) {
-        List<NoticeItem> live = configs.all(NoticeCfg.class).stream()
-                .filter(row -> inWindow(row, now))
+        return project(configs.all(NoticeCfg.class).stream().filter(row -> inWindow(row, now)));
+    }
+
+    private static NoticeListResp project(Stream<NoticeCfg> rows) {
+        List<NoticeItem> live = rows
                 .sorted(Comparator.comparingLong(NoticeCfg::priority).reversed()
                         .thenComparing(NoticeCfg::id))
                 .map(row -> new NoticeItem(row.id(), row.title(), row.body(), row.priority()))
@@ -80,12 +100,35 @@ public class NoticeService {
         return row.endAt() == 0L || now < row.endAt();
     }
 
-    /** 拒绝坏窗口进入 live 表；运维整批热更失败时旧版原样保留。 */
-    private static void validate(List<NoticeCfg> rows) {
+    private void validateCandidate(ConfigRegistry candidate) {
+        validate(candidate, new ReleaseRulesAssembler(candidate));
+    }
+
+    /** 初载和热更都按同一份候选配置校验，包括单独修改全局预算的情况。 */
+    private void validate(ConfigRegistry candidate, ReleaseRulesAssembler release) {
+        List<NoticeCfg> rows = candidate.all(NoticeCfg.class);
         for (NoticeCfg row : rows) {
             if (row.endAt() != 0L && row.endAt() <= row.startAt()) {
                 throw new ConfigException("公告生效窗口无效：" + row.id());
             }
+        }
+        long budget = candidate.longParam("PERF_PAYLOAD_MAX_BYTES");
+        // 所有窗口的可见列表都是全集的子集，版本指纹等长。下载还要计入整表 JSON 的二次转义。
+        checkSize("/notice/list", project(rows.stream()), budget);
+        var tables = new HotUpdateTableService(candidate, release);
+        checkSize("/config/table", tables.table("notice"), budget);
+    }
+
+    private void checkSize(String endpoint, Object data, long budget) {
+        var response = Result.ok(data).withTraceId(BUDGET_TRACE_ID).withServerNow(Long.MIN_VALUE);
+        try {
+            int bytes = mapper.writeValueAsBytes(response).length;
+            if (bytes > budget) {
+                throw new ConfigException("公告 " + endpoint + " 响应上界 " + bytes
+                        + " B 超出 PERF_PAYLOAD_MAX_BYTES=" + budget + " B");
+            }
+        } catch (JsonProcessingException e) {
+            throw new ConfigException("公告 " + endpoint + " 响应序列化失败", e);
         }
     }
 }

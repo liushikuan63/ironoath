@@ -414,6 +414,207 @@ class OpsEndpointTest {
                 .containsExactly(java.util.Collections.max(ts));
     }
 
+    @Test
+    @DisplayName("崩溃索引按最终响应计费，超限只压摘要，保留整页 traceId、顺序和可回查的原文")
+    void crashIndexFitsBudgetWithoutHidingTraces() throws Exception {
+        long budget = configs.longParam("PERF_PAYLOAD_MAX_BYTES");
+        String stack = "错误起点\n  at City.update\n  at World.paint";
+        for (int i = 0; i < 20; i++) {
+            String message = i == 0 ? "短消息" : "崩溃" + i + "中\"\\\t🏰".repeat(82);
+            store.saveCrash(new TrackEventStore.CrashRecord("index-" + i, message, stack,
+                    "1.2.16", null, 100L + i, 200L + i / 2));
+        }
+        List<TrackEventStore.CrashRecord> expected = store.recentCrashes(20);
+        for (String query : List.of("", "?limit=50", "?limit=1")) {
+            byte[] bytes = crashIndexBytes(query);
+            assertThat(bytes.length).as("%s 的完整 UTF-8 响应字节数", query).isLessThanOrEqualTo((int) budget);
+            JsonNode root = JsonUtils.readTree(new String(bytes, StandardCharsets.UTF_8));
+            assertThat(root.path("traceId").asText()).isEqualTo("t".repeat(64));
+            JsonNode page = okData(root);
+            int count = query.equals("?limit=1") ? 1 : 20;
+            assertThat(page.path("total").asInt()).isEqualTo(20);
+            assertThat(page.path("listed").asInt()).isEqualTo(count);
+            assertThat(page.path("crashes").size()).isEqualTo(count);
+            for (int i = 0; i < count; i++) {
+                var original = expected.get(i);
+                JsonNode item = page.path("crashes").get(i);
+                assertThat(item.path("traceId").asText()).isEqualTo(original.traceId());
+                assertThat(item.path("stackChars").asInt()).isEqualTo(stack.length());
+                assertThat(item.has("stack")).isFalse();
+                String summary = item.path("message").asText();
+                if (count == 1 || original.message().equals("短消息")) {
+                    assertThat(summary).isEqualTo(original.message());
+                } else {
+                    assertThat(summary).endsWith("…").hasSizeGreaterThan(1);
+                    String prefix = summary.substring(0, summary.length() - 1);
+                    assertThat(original.message()).startsWith(prefix);
+                    assertThat(Character.isHighSurrogate(prefix.charAt(prefix.length() - 1))).isFalse();
+                }
+            }
+        }
+        var newest = expected.get(0);
+        JsonNode detail = okData(getRoot(CRASH_DETAIL_URL + "?traceId=" + newest.traceId(), OPS_TOKEN));
+        assertThat(detail.path("message").asText()).isEqualTo(newest.message());
+        assertThat(detail.path("stack").asText()).isEqualTo(stack);
+    }
+
+    @Test
+    @DisplayName("崩溃索引等于预算时原样返回，多一字节才压缩，单行也保留查详情的键")
+    void crashIndexExactBudgetBoundary() throws Exception {
+        int budget = Math.toIntExact(configs.longParam("PERF_PAYLOAD_MAX_BYTES"));
+        int overhead = singleCrashIndex("x").length - 1;
+        String fits = "x".repeat(budget - overhead);
+        byte[] full = singleCrashIndex(fits);
+        assertThat(full.length).isEqualTo(budget);
+        assertThat(okData(JsonUtils.readTree(new String(full, StandardCharsets.UTF_8)))
+                .path("crashes").get(0).path("message").asText()).isEqualTo(fits);
+        byte[] squeezed = singleCrashIndex(fits + "x");
+        assertThat(squeezed.length).isLessThanOrEqualTo(budget);
+        JsonNode item = okData(JsonUtils.readTree(new String(squeezed, StandardCharsets.UTF_8)))
+                .path("crashes").get(0);
+        assertThat(item.path("traceId").asText()).isEqualTo("boundary");
+        assertThat(item.path("message").asText()).endsWith("…");
+    }
+
+    @Test
+    @DisplayName("崩溃详情按最终信封计费，恰好满额只返回一次，多一字节也可无损续读")
+    void crashDetailExactBudgetAndNextByte() throws Exception {
+        String id = "detail-boundary";
+        int budget = Math.toIntExact(configs.longParam("PERF_PAYLOAD_MAX_BYTES"));
+        saveDetail(id, "x");
+        int overhead = readDetail(id, "0").getResponse().getContentAsByteArray().length - 1;
+        String exact = "x".repeat(budget - overhead);
+        saveDetail(id, exact);
+        var response = readDetail(id, "0").getResponse();
+        assertThat(response.getContentAsByteArray()).hasSize(budget);
+        assertThat(response.getHeader("X-Crash-Stack-Next")).isNull();
+        assertThat(okData(JsonUtils.readTree(response.getContentAsString(StandardCharsets.UTF_8)))
+                .path("stack").asText()).isEqualTo(exact);
+        assertDetailPages(id, exact + "x");
+    }
+
+    @Test
+    @DisplayName("旧存档中的多字节堆栈按 UTF-16 边界续读，尾帧、转义符和原有截断标记均保留")
+    void crashDetailRestoresLegacyStack() throws Exception {
+        String stack = "  at ide://boot\n" + "🏰汉\t\"\\".repeat(3200)
+                + "\n  at game.city\n...(服务端截断，原长 35000 字符)";
+        assertDetailPages("detail-legacy", stack);
+    }
+
+    @Test
+    @DisplayName("续读拒绝非法偏移，含落在代理对中间、越界和非数字的值")
+    void crashDetailRejectsBrokenOffsets() throws Exception {
+        saveDetail("detail-offset", "a🏰b");
+        for (String offset : List.of("-1", "2", "4", "5", "xyz", "4294967296")) {
+            var response = readDetail("detail-offset", offset).getResponse();
+            var root = JsonUtils.readTree(response.getContentAsString(StandardCharsets.UTF_8));
+            assertThat(root.path("code").asInt()).as("offset=%s", offset).isEqualTo(ErrorCode.PARAM_INVALID.code());
+            assertThat(response.getHeader("X-Crash-Stack-Next")).isNull();
+        }
+    }
+
+    private void assertDetailPages(String id, String stack) throws Exception {
+        saveDetail(id, stack);
+        StringBuilder read = new StringBuilder();
+        int pages = 0;
+        while (true) {
+            var response = readDetail(id, String.valueOf(read.length())).getResponse();
+            pages++;
+            assertThat(response.getContentAsByteArray().length).isLessThanOrEqualTo(
+                    Math.toIntExact(configs.longParam("PERF_PAYLOAD_MAX_BYTES")));
+            JsonNode data = okData(JsonUtils.readTree(response.getContentAsString(StandardCharsets.UTF_8)));
+            assertThat(data.path("traceId").asText()).isEqualTo(id);
+            assertThat(data.path("message").asText()).isEqualTo("崩溃摘要");
+            String part = data.path("stack").asText();
+            String next = response.getHeader("X-Crash-Stack-Next");
+            if (next == null) {
+                read.append(part);
+                break;
+            }
+            int end = Integer.parseInt(next);
+            assertThat(end).isGreaterThan(read.length()).isLessThan(stack.length());
+            assertThat(Character.isLowSurrogate(stack.charAt(end))).isFalse();
+            assertThat(part).isEqualTo(stack.substring(read.length(), end)
+                    + "...(服务端截断，原长 " + stack.length() + " 字符)");
+            read.append(part, 0, end - read.length());
+        }
+        assertThat(pages).isGreaterThan(1);
+        assertThat(read.toString()).isEqualTo(stack);
+        assertThat(ops.crashOf(id).stack()).isEqualTo(stack);
+    }
+
+    private void saveDetail(String id, String stack) {
+        ((InMemoryTrackStore) store).clear();
+        store.saveCrash(new TrackEventStore.CrashRecord(id, "崩溃摘要", stack, "1.0.0", "Boot", 1L, 2L));
+    }
+
+    private MvcResult readDetail(String id, String offset) throws Exception {
+        return mockMvc.perform(get(CRASH_DETAIL_URL).param("traceId", id).header(OpsTokenGuard.HEADER, OPS_TOKEN)
+                        .header(TRACE_HEADER, "D".repeat(64)).header("X-Crash-Stack-Offset", offset))
+                .andExpect(status().isOk()).andReturn();
+    }
+
+    @Test
+    @DisplayName("历史记录连元数据也超限时返回明确错误，不能被当作没有崩溃或无限续读")
+    void crashMetadataTooLargeFailsVisibly() throws Exception {
+        String version = "汉".repeat(Math.toIntExact(configs.longParam("PERF_PAYLOAD_MAX_BYTES")));
+        store.saveCrash(new TrackEventStore.CrashRecord("large", "摘要", "stack", version, null, 1L, 2L));
+        JsonNode index = getRoot(CRASH_RECENT_URL, OPS_TOKEN);
+        assertThat(index.path("code").asInt()).isEqualTo(ErrorCode.SYSTEM_ERROR.code());
+        var detail = readDetail("large", "0").getResponse();
+        assertThat(detail.getHeader("X-Crash-Stack-Next")).isNull();
+        assertThat(JsonUtils.readTree(detail.getContentAsString(StandardCharsets.UTF_8)).path("code").asInt())
+                .isEqualTo(ErrorCode.SYSTEM_ERROR.code());
+    }
+
+    @Test
+    @DisplayName("旧记录缺版本时列表和详情沿用看板的空串分组，保留崩溃明细")
+    void crashLegacyVersionIsUnknown() throws Exception {
+        store.saveCrash(new TrackEventStore.CrashRecord("old-null", "旧错", "stack", null, null, 1L, 2L));
+        store.saveCrash(new TrackEventStore.CrashRecord("old-blank", "旧错", "stack", "  ", null, 2L, 3L));
+        JsonNode rows = okData(getRoot(CRASH_RECENT_URL, OPS_TOKEN)).path("crashes");
+        assertThat(rows.size()).isEqualTo(2);
+        for (JsonNode row : rows) {
+            assertThat(row.path("clientVersion").textValue()).isEqualTo("");
+            String traceId = row.path("traceId").textValue();
+            JsonNode detail = okData(getRoot(CRASH_DETAIL_URL + "?traceId=" + traceId, OPS_TOKEN));
+            assertThat(detail.path("clientVersion").textValue()).isEqualTo("");
+            assertThat(detail.path("stack").textValue()).isEqualTo("stack");
+        }
+    }
+
+    @Test
+    @DisplayName("省略号比短消息占用更多字节时保留原文，剩下五字节仍能列出两行")
+    void crashIndexAvoidsExpandingShortMessages() throws Exception {
+        int budget = Math.toIntExact(configs.longParam("PERF_PAYLOAD_MAX_BYTES"));
+        int overhead = twoCrashIndex("").length - "xyyyyy".length();
+        byte[] result = twoCrashIndex("v".repeat(budget - overhead - 5));
+        JsonNode rows = okData(JsonUtils.readTree(new String(result, StandardCharsets.UTF_8))).path("crashes");
+        assertThat(rows.size()).isEqualTo(2);
+        assertThat(rows.get(0).path("message").textValue()).isEqualTo("x");
+        assertThat(rows.get(1).path("message").textValue()).isEqualTo("y…");
+        assertThat(result.length).isEqualTo(budget);
+    }
+
+    private byte[] twoCrashIndex(String padding) throws Exception {
+        ((InMemoryTrackStore) store).clear();
+        store.saveCrash(new TrackEventStore.CrashRecord("first", "x", "stack", "v" + padding, null, 1L, 2L));
+        store.saveCrash(new TrackEventStore.CrashRecord("second", "yyyyy", "stack", "v", null, 1L, 1L));
+        return crashIndexBytes("");
+    }
+
+    private byte[] singleCrashIndex(String message) throws Exception {
+        ((InMemoryTrackStore) store).clear();
+        store.saveCrash(new TrackEventStore.CrashRecord("boundary", message, "stack", "1", "city", 10L, 11L));
+        return crashIndexBytes("");
+    }
+
+    private byte[] crashIndexBytes(String query) throws Exception {
+        return mockMvc.perform(get(CRASH_RECENT_URL + query).header(OpsTokenGuard.HEADER, OPS_TOKEN)
+                        .header(TRACE_HEADER, "t".repeat(64)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+    }
+
     /** 明细行的服务端收到时刻，按响应里的顺序给出。 */
     private static List<Long> serverTsOf(JsonNode crashes) {
         List<Long> out = new ArrayList<>();

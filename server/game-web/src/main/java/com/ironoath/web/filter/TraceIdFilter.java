@@ -31,7 +31,7 @@ public class TraceIdFilter extends OncePerRequestFilter {
     public static final String TRACE_HEADER = "X-Trace-Id";
 
     /** traceId 长度上限。不设限会让攻击者用超长头污染日志与索引。 */
-    private static final int MAX_TRACE_ID_LENGTH = 64;
+    public static final int MAX_TRACE_ID_LENGTH = 64;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,

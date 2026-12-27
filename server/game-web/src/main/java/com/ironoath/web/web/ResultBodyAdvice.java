@@ -4,6 +4,8 @@ import com.ironoath.common.Result;
 import com.ironoath.common.log.TraceContext;
 import com.ironoath.common.time.TimeService;
 import com.ironoath.web.config.GameProperties;
+import com.ironoath.web.dto.generated.CrashDetailResp;
+import com.ironoath.web.dto.generated.CrashListResp;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageConverter;
@@ -28,8 +30,10 @@ public class ResultBodyAdvice implements ResponseBodyAdvice<Object> {
 
     private final TimeService timeService;
     private final GameProperties properties;
+    private final CrashResponseBudget crashBudget;
 
-    public ResultBodyAdvice(TimeService timeService, GameProperties properties) {
+    public ResultBodyAdvice(TimeService timeService, GameProperties properties, CrashResponseBudget crashBudget) {
+        this.crashBudget = crashBudget;
         this.timeService = timeService;
         this.properties = properties;
     }
@@ -50,6 +54,13 @@ public class ResultBodyAdvice implements ResponseBodyAdvice<Object> {
                 .withTraceId(TraceContext.traceId())
                 .withServerNow(timeService.serverNow());
         // 生产环境剥离 detail：里面常带内部字段名与配置 id，泄漏出去等于给外挂作者送地图
-        return properties.exposeDetail() ? enriched : enriched.withoutDetail();
+        Result<?> visible = properties.exposeDetail() ? enriched : enriched.withoutDetail();
+        if (visible.data() instanceof CrashListResp page) {
+            return crashBudget.fit(visible, page);
+        }
+        if (visible.data() instanceof CrashDetailResp detail) {
+            return crashBudget.fitDetail(visible, detail, request.getHeaders(), response.getHeaders());
+        }
+        return visible;
     }
 }

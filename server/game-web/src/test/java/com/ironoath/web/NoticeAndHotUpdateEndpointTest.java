@@ -21,6 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ironoath.common.ErrorCode;
+import com.ironoath.common.Result;
 import com.ironoath.common.json.JsonUtils;
 import com.ironoath.common.time.TimeService;
 import com.ironoath.config.ConfigException;
@@ -206,6 +207,63 @@ class NoticeAndHotUpdateEndpointTest {
         assertThat(configs.stringParam("HOT_UPDATE_TABLES")).isEqualTo("notice");
         assertThat(release.clientManifest().tables()).extracting(ReleaseGate.TableMeta::name)
                 .containsExactly("notice");
+    }
+
+    @Test
+    @DisplayName("初载拒绝超出响应预算的公告，按 UTF-8 字节计量")
+    void rejectsOversizedInitialNotices() throws Exception {
+        ConfigRegistry fresh = ConfigRegistry.loadFromDirectory(configFile("notice.json").getParent());
+        String large = noticeJson(time.serverNow(), "城".repeat(7_000));
+        fresh.reload("notice", NoticeCfg.class, large);
+        assertThatThrownBy(() -> new NoticeService(fresh, time, new ReleaseRulesAssembler(fresh)))
+                .isInstanceOf(ConfigException.class).hasMessageContaining("/notice/list")
+                .hasMessageContaining("PERF_PAYLOAD_MAX_BYTES");
+    }
+
+    @Test
+    @DisplayName("过期文案也在热更表内，整表二次转义超限时保留原公告、表和清单")
+    void oversizedTableLeavesAllVersionsIntact() {
+        var before = notices.list();
+        var table = tables.table("notice");
+        String manifest = release.clientManifest().manifestVersion();
+        String escaped = JsonUtils.toJson("\"".repeat(5_200));
+        String candidate = noticeJson(time.serverNow(), "待更新").replace("\"过期\"", escaped);
+
+        assertThatThrownBy(() -> configs.reload("notice", NoticeCfg.class, candidate))
+                .isInstanceOf(ConfigException.class).hasMessageContaining("/config/table")
+                .hasMessageContaining("PERF_PAYLOAD_MAX_BYTES");
+        assertThat(notices.list()).isEqualTo(before);
+        assertThat(tables.table("notice")).isEqualTo(table);
+        assertThat(release.clientManifest().manifestVersion()).isEqualTo(manifest);
+    }
+
+    @Test
+    @DisplayName("整表预算包含响应信封和追踪号，等于上限可热更，单改全局预算少一字节时拒绝")
+    void validatesGlobalBudgetAgainstProjectedResponse() throws Exception {
+        ConfigRegistry fresh = ConfigRegistry.loadFromDirectory(configFile("notice.json").getParent());
+        var rules = new ReleaseRulesAssembler(fresh);
+        var service = new NoticeService(fresh, time, rules);
+        var download = new HotUpdateTableService(fresh, rules);
+        String candidate = noticeJson(time.serverNow(), "城中公告").replace("夹具\"}", "内".repeat(8_000) + "\"}");
+        fresh.reload("notice", NoticeCfg.class, candidate);
+        var table = download.table("notice");
+        assertThat(table.json()).doesNotContain("内");
+        var envelope = Result.ok(table).withTraceId("\001".repeat(64)).withServerNow(Long.MIN_VALUE);
+        int size = JsonUtils.mapper().writeValueAsBytes(envelope).length;
+        var global = JsonUtils.readTree(Files.readString(configFile("global.json")));
+        for (JsonNode row : global.get("rows")) {
+            if ("PERF_PAYLOAD_MAX_BYTES".equals(row.get("id").asText())) {
+                ((ObjectNode) row).put("value", size);
+                fresh.reload("global", GlobalCfg.class, JsonUtils.toJson(global));
+                fresh.reload("notice", NoticeCfg.class, candidate);
+                ((ObjectNode) row).put("value", size - 1);
+            }
+        }
+        assertThatThrownBy(() -> fresh.reload("global", GlobalCfg.class, JsonUtils.toJson(global)))
+                .isInstanceOf(ConfigException.class).hasMessageContaining("/config/table");
+        assertThat(fresh.longParam("PERF_PAYLOAD_MAX_BYTES")).isEqualTo(size);
+        assertThat(download.table("notice")).isEqualTo(table);
+        assertThat(service.list().notices()).hasSize(2);
     }
 
     private void install(long now, String body) {

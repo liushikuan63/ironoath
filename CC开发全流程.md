@@ -410,8 +410,8 @@
       现在三条只读端点（都要 `X-Ops-Token`）：`GET /ops/crash/dashboard`（**按客户端版本分组**的
       崩溃数 / 启动数 / 崩溃率，分母取 `startup` 事件的 `clientVersion` 参数；
       **刻意不回一个全服总崩溃率** —— 灰度只放 5% 时总量根本不动，那不是一个粗一点的数而是会误导决策的数）、
-      `GET /ops/crash/recent`（明细，**不带堆栈只带长度**：一条堆栈最长 20KB，20 条就是 400KB，
-      只读端点不该在大面积崩溃时成为最大的那个响应）、`GET /ops/crash/detail?traceId=`（完整堆栈）。
+      `GET /ops/crash/recent`（索引保留整页，包含堆栈长度，必要时缩短摘要）、
+      `GET /ops/crash/detail?traceId=`（按响应头 X-Crash-Stack-Next 设置下次请求头 X-Crash-Stack-Offset，拼接完整的已落库堆栈，见《数据看板需求》）。
       窗口不传即查满保留期（上限 = `DASHBOARD_RETENTION_DAYS` 最大值，之外的事本就被清了）；
       分母为 0 时崩溃率回 **null 而不是 0**，否则一个没数据的版本会显示成全服最健康的那个。
       内存与 Mongo 两套实现的等价性进 `TrackStoreEquivalenceTest`（含「limit 只砍明细、不砍聚合」）。

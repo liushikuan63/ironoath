@@ -3,18 +3,17 @@
 package com.ironoath.web.dto.generated;
 
 /**
- * GET /ops/crash/detail 响应：一条崩溃的完整记录，含完整堆栈（只读，需运维令牌）。
+ * GET /ops/crash/detail 按 traceId 读取已落库的崩溃详情（只读，需运维令牌）。
  *
- * **这一条才是 B16 验收 9 的后半句**：「后台能收到完整堆栈 + traceId」里的「能收到」
- * 指的是取得出来。写侧一直成立，读侧此前只存在于单测里。
+ * 首请求省略 X-Crash-Stack-Offset。若响应头含 X-Crash-Stack-Next，将其值作为下一次请求的 X-Crash-Stack-Offset，沿用同一 traceId。偏移从 0 开始，以 UTF-16 代码单元计。
  */
 public record CrashDetailResp(
         String traceId,   // 全链路 id，可与服务端日志按同一条链路对齐。
-        String clientVersion,   // 崩溃时的客户端版本。
+        String clientVersion,   // 崩溃时的客户端版本。历史记录版本缺失或全空白时返回空字符串。
         String message,   // 错误摘要。
         String sceneName,   // 崩溃时所在场景；null 表示崩在场景切换之间。
         long clientTs,   // 客户端毫秒时间戳。
         long serverTs,   // 服务端收到时刻。
-        String stack)   // 完整堆栈。超长时尾部带「...(服务端截断，原长 N 字符)」—— 那句话在文本里而不是单独一个布尔字段：一条被截断的堆栈在后台看起来和完整的没区别，而缺的往往正是最深的那一帧，标记必须跟着文本走。
+        String stack)   // 本段堆栈。仅在有续读头时移除段尾的 ...(服务端截断，原长 N 字符)，N 等于索引的 stackChars。无续读头时保留原文，包括落库时写入的截断提示。各段依次拼接后应与 stackChars 等长。
 {
 }

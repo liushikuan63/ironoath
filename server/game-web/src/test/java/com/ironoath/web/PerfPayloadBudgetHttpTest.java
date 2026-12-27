@@ -141,7 +141,7 @@ class PerfPayloadBudgetHttpTest {
      *
      * <p><b>量的是哪些</b>：方法级映射里不含 {@code {}} 的那些（带路径参数的无法凭空构造合法 id，
      * 强行填假 id 量到的是"参数校验失败的信封"，不是玩家看到的那份）。{@code /ops} 前缀按运维端点排除：
-     * 它们要 ops token、也不受客户端 payload 预算约束。
+     * 它们要 ops token，需独立带凭据量实际数据，崩溃索引见 OpsEndpointTest。
      *
      * <p><b>为什么这条比"挑六条"强</b>：新加一条 GET 接口时不需要有人记得把它加进清单，
      * 注册表里有它就会自动被量。这条用例存在的意义正是"下一个写接口的人不必知道这个文件"。
@@ -269,7 +269,7 @@ class PerfPayloadBudgetHttpTest {
      * 从 Spring 自己的映射表里取「无路径参数的 GET 端点」。
      *
      * <p>排除三类：含 {@code {}} 的（要真实 id）、{@code /ops} 前缀（运维端点，走 ops token，
-     * 不受客户端 payload 预算约束）、{@code /error}（容器的错误转发口，不是业务端点）。
+     * 由带凭据的用例另验）、{@code /error}（容器的错误转发口，不是业务端点）。
      */
     private List<String> parameterlessGetPaths() {
         Set<String> paths = new TreeSet<>();

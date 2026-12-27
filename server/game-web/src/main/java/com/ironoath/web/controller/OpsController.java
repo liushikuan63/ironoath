@@ -240,9 +240,9 @@ public class OpsController {
     /**
      * 最近崩溃明细（只读，需运维令牌）：<b>不带堆栈</b>，带堆栈长度。
      *
-     * <p>为什么列表不给堆栈：一条堆栈最长 20KB（payload 预算），20 条就是 400KB，
+     * <p>为什么列表不给堆栈：堆栈可能很长，20 条叠加后，
      * 一条只读端点会因此变成全仓最大的响应，而且在大面积崩溃时最大 —— 那时最需要它。
-     * 先在这里挑出要看的那一条，再用 {@code /crash/detail} 按 traceId 取堆栈。
+     * 响应超出预算时只缩短摘要。按 traceId 从 {@code /crash/detail} 读取原摘要和堆栈。
      */
     @GetMapping("/crash/recent")
     public Result<CrashListResp> recentCrashes(
@@ -253,7 +253,8 @@ public class OpsController {
     }
 
     /**
-     * 单条崩溃的完整记录（只读，需运维令牌）：完整堆栈 + traceId，正是验收 9 要求的那个形状。
+     * 单条崩溃记录（只读，需运维令牌）。有 {@code X-Crash-Stack-Next} 时，按该值设置下一次请求的
+     * {@code X-Crash-Stack-Offset}，继续读取同一 traceId 的堆栈，详见 {@link CrashDetailResp}。
      * 查不到回 {@code CRASH_REPORT_NOT_FOUND}，不回 null —— 后者与「有一条堆栈为空的记录」分不开。
      */
     @GetMapping("/crash/detail")
