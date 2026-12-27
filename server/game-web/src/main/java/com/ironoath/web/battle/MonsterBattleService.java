@@ -30,6 +30,7 @@ import com.ironoath.core.reward.RewardService;
 import com.ironoath.core.reward.RewardType;
 import com.ironoath.core.world.WorldRepository;
 import com.ironoath.web.service.ArmyAppService;
+import com.ironoath.web.service.DailyLimitReachedException;
 import com.ironoath.web.service.StaminaService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -197,8 +198,7 @@ public class MonsterBattleService {
         long limit = configs.longParam("MONSTER_HUNT_DAILY_LIMIT");
         long used = dailyCounter.used(SCOPE_HUNT, playerId, DayKey.of(now));
         if (used >= limit) {
-            throw new BizException(ErrorCode.RATE_LIMITED,
-                    "今日讨伐次数已用完（" + limit + " 次），明日 " + DayKey.of(now) + " 之后重置");
+            throw new DailyLimitReachedException(DailyLimitReachedException.Action.MONSTER_HUNT, limit, now);
         }
         long staminaCost = monster.staminaCost();
         long available = wallet.available(playerId, StaminaService.RESOURCE_ID, now);
@@ -243,11 +243,10 @@ public class MonsterBattleService {
         String dayKey = DayKey.of(now);
         long limit = configs.longParam("MONSTER_HUNT_DAILY_LIMIT");
         if (!dailyCounter.tryConsume(SCOPE_HUNT, playerId, dayKey, limit)) {
-            // 明确提示「明日重置」，绝不静默返回空结果（B09 验收 3）：
+            // 明确提示下次重置时刻，绝不静默返回空结果（B09 验收 3）：
             // 静默失败会让玩家以为是搜索坏了、以为野怪刷新了、以为服务器出问题了，
             // 而正确答案只是「你今天打满了」
-            throw new BizException(ErrorCode.RATE_LIMITED,
-                    "今日讨伐次数已用完（" + limit + " 次），明日 " + dayKey + " 之后重置");
+            throw new DailyLimitReachedException(DailyLimitReachedException.Action.MONSTER_HUNT, limit, now);
         }
         // 一·五、全服 PvE 赛季配额（2026-09-13 裁决 C20）。刻意排在每日次数之后：
         // 每日次数是"你今天打满了"，这一条是"这一季的野怪快被清空了"，两句话不能混

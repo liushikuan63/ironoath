@@ -3,6 +3,8 @@ package com.ironoath.web;
 import com.ironoath.common.BizException;
 import com.ironoath.battle.HeroSnapshot;
 import com.ironoath.common.ErrorCode;
+import com.ironoath.common.json.JsonUtils;
+import com.ironoath.common.time.DayKey;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.cfg.MapmonsterCfg;
 import com.ironoath.core.army.ArmyRepository;
@@ -33,6 +35,7 @@ import com.ironoath.web.dto.generated.BattleReportListResp;
 import com.ironoath.web.dto.generated.BattleReportResp;
 import com.ironoath.web.dto.generated.RoundView;
 import com.ironoath.web.service.WorldAppService;
+import com.ironoath.web.web.GlobalExceptionHandler;
 import com.ironoath.web.store.memory.InMemoryArmyStore;
 import com.ironoath.web.store.memory.InMemoryCityStore;
 import com.ironoath.web.store.memory.InMemoryGachaLogStore;
@@ -47,9 +50,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
 
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -58,6 +66,9 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * 职责：B09 §1 野怪讨伐的端到端验证 —— 胜利结算、战损摊回各阶级、每日上限、体力闸门。
@@ -74,13 +85,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * 那样夹具要么造一支千万级的军队（慢且溢出风险），要么用例变成「必败」。
  * 放在中心就能稳定遇到 LV1~LV2 的小怪，用例的意图（验证结算链路）才不会被数值规模淹没。
  */
-@SpringBootTest
+@SpringBootTest(properties = "ironoath.expose-detail=false")
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
 class MonsterHuntEndpointTest {
 
     @Autowired private com.ironoath.core.event.GameEventBus questBus;
 
 
+    @Autowired private MockMvc mockMvc;
     @Autowired private ConfigRegistry configs;
     @Autowired private PlayerInitService playerInitService;
     @Autowired private MarchAppService marchAppService;
@@ -251,12 +264,12 @@ class MonsterHuntEndpointTest {
     }
 
     @Test
-    @DisplayName("B09 验收3：每日次数耗尽后出征即被拒，文案明确说「明日重置」而不是静默失败")
-    void dailyLimitIsAnnouncedAtDispatchTime() {
+    @DisplayName("B09 验收3：每日次数耗尽后出征即被拒，文案明确给出北京时间的下一次重置时刻")
+    void dailyLimitIsAnnouncedAtDispatchTime() throws Exception {
         Hunter hunter = readyHunter();
         giveTroops(hunter.playerId, Map.of("unit_infantry_t1", 5000L));
         long limit = configs.longParam("MONSTER_HUNT_DAILY_LIMIT");
-        String dayKey = com.ironoath.common.time.DayKey.of(System.currentTimeMillis());
+        String dayKey = DayKey.of(System.currentTimeMillis());
         for (int i = 0; i < limit; i++) {
             assertThat(dailyCounter.tryConsume("monster_hunt", hunter.playerId, dayKey, limit)).isTrue();
         }
@@ -264,9 +277,58 @@ class MonsterHuntEndpointTest {
         // 出征时就拒，而不是等队伍飞几十分钟站到野怪面前才说 —— 那时玩家什么也做不了
         assertThatThrownBy(() -> sendAttack(hunter))
                 .isInstanceOf(BizException.class)
-                .hasMessageContaining("明日")
+                .hasMessageContaining("北京时间 04:00 重置")
                 .extracting(e -> ((BizException) e).errorCode())
                 .isEqualTo(ErrorCode.RATE_LIMITED);
+
+        // 经过出征控制器和响应脱敏，客户端只依赖公开的 msg。
+        var request = new MarchReq(newRequestId(), hunter.monsterCoord.x(), hunter.monsterCoord.y(),
+                List.of(new MarchUnit("unit_infantry_t1", 5000L)), List.of(), MarchAction.ATTACK);
+        var response = mockMvc.perform(post("/world/march").header("X-Player-Id", hunter.playerId)
+                        .contentType(MediaType.APPLICATION_JSON).content(JsonUtils.toJson(request)))
+                .andExpect(status().isOk()).andReturn().getResponse();
+        var body = JsonUtils.readTree(response.getContentAsString(StandardCharsets.UTF_8));
+        assertThat(body.path("code").asInt()).isEqualTo(ErrorCode.RATE_LIMITED.code());
+        assertThat(body.path("msg").asText())
+                .matches("今日讨伐次数已用完（" + limit + " 次），(今日|明日)北京时间 04:00 重置");
+        assertThat(body.path("detail").isNull()).isTrue();
+        assertThat(dailyCounter.used("monster_hunt", hunter.playerId, dayKey)).isEqualTo(limit);
+    }
+
+    @Test
+    @DisplayName("讨伐限额按北京时间 04:00 切日，预检和抵达都提示下一次重置而不展示计数键")
+    void dailyLimitNamesTheNextBeijingReset() {
+        Hunter hunter = readyHunter();
+        giveTroops(hunter.playerId, Map.of("unit_infantry_t1", 5000L));
+        March march = marches.findById(sendAttack(hunter)).orElseThrow();
+        long limit = configs.longParam("MONSTER_HUNT_DAILY_LIMIT");
+        long reset = Instant.parse("2026-12-31T20:00:00Z").toEpochMilli();
+        for (long now : List.of(reset - 1, reset)) {
+            for (long i = 0; i < limit; i++) {
+                assertThat(dailyCounter.tryConsume("monster_hunt", hunter.playerId, DayKey.of(now), limit)).isTrue();
+            }
+            String expected = "今日讨伐次数已用完（" + limit + " 次），"
+                    + (now < reset ? "今日" : "明日") + "北京时间 04:00 重置";
+            var handler = new GlobalExceptionHandler();
+            BizException precheck = catchThrowableOfType(
+                    () -> monsters.precheck(hunter.playerId, march.targetId(), now), BizException.class);
+            BizException arrival = catchThrowableOfType(
+                    () -> monsters.resolve(march, now, Map.of(hunter.playerId, 1L)), BizException.class);
+            for (BizException failure : List.of(precheck, arrival)) {
+                assertThat(failure.errorCode()).isEqualTo(ErrorCode.RATE_LIMITED);
+                assertThat(handler.handleBiz(failure).withoutDetail().msg()).isEqualTo(expected);
+            }
+            assertThat(dailyCounter.used("monster_hunt", hunter.playerId, DayKey.of(now))).isEqualTo(limit);
+        }
+    }
+
+    @Test
+    @DisplayName("同为限流码的普通异常仍只公开通用消息")
+    void unrelatedRateLimitDetailStaysPrivate() {
+        var other = new BizException(ErrorCode.RATE_LIMITED, "diagnostic-only");
+        var result = new GlobalExceptionHandler().handleBiz(other).withoutDetail();
+        assertThat(result.msg()).isEqualTo(ErrorCode.RATE_LIMITED.msg());
+        assertThat(result.detail()).isNull();
     }
 
     @Test
