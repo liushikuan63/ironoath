@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeMap;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -39,6 +41,8 @@ import com.ironoath.web.service.ServerCalendar;
  */
 @Component
 public class SeasonRulesAssembler {
+
+    private static final Logger LOG = LoggerFactory.getLogger(SeasonRulesAssembler.class);
 
     private final ConfigRegistry configs;
     private final TimeService timeService;
@@ -122,6 +126,17 @@ public class SeasonRulesAssembler {
 
     /** 首季保留部署时刻，后续各季从上一季结束的 UTC+8 零点起算。最后一季走完后才进入 REST。 */
     Period periodAt(long now, long anchor) {
+        return resolvePeriod(now, anchor, false).period();
+    }
+
+    /** 结算与归档共用一次查表的结果。旧季按时间轴顺序排列，跳号不补位。 */
+    record ResolvedPeriod(Period period, List<String> priorSeasonIds) {}
+
+    ResolvedPeriod resolveForSettlement(long now, long anchor) {
+        return resolvePeriod(now, anchor, true);
+    }
+
+    private ResolvedPeriod resolvePeriod(long now, long anchor, boolean includeHistory) {
         var seasons = new TreeMap<String, List<SeasonCfg>>();
         for (SeasonCfg row : configs.all(SeasonCfg.class)) {
             seasons.computeIfAbsent(seasonIdOf(row.id()), key -> new ArrayList<>()).add(row);
@@ -142,18 +157,44 @@ public class SeasonRulesAssembler {
             current = seasons.higherEntry(current.getKey());
         }
         List<SeasonCfg> rows = current.getValue();
+        var timeline = timelineFor(current.getKey(), rows);
+        var stage = start == 0L ? null : timeline.stageAt(SeasonTimeline.dayIndexOf(now, start));
+        // Rules 已校验 phaseNo 从 1 连续递增，REST 没有目标阶段行。
+        String name = stage == null ? null : rows.get(stage.phaseNo() - 1).name();
+        List<String> prior = includeHistory ? verifiedHistory(seasons, current.getKey()) : List.of();
+        return new ResolvedPeriod(new Period(timeline, start, name), prior);
+    }
+
+    // 误拆的阶段组也有时长，不能据此把一季算成两季并提前删除申诉快照。
+    // 只在结算时核对旧季。季序不可信时暂停无账清理，当季结算和原有账本恢复照常进行。
+    private static List<String> verifiedHistory(TreeMap<String, List<SeasonCfg>> seasons, String current) {
+        var prior = seasons.headMap(current, false);
+        for (var season : prior.entrySet()) {
+            try {
+                timelineFor(season.getKey(), season.getValue());
+            } catch (IllegalArgumentException invalid) {
+                LOG.warn("旧季 {} 时间轴无效，本次保留无账榜和快照：{}", season.getKey(), invalid.getMessage());
+                return List.of();
+            }
+        }
+        return List.copyOf(prior.keySet());
+    }
+
+    private static SeasonTimeline timelineFor(String seasonId, List<SeasonCfg> rows) {
         rows.sort((a, b) -> Long.compare(a.phaseNo(), b.phaseNo()));
         List<SeasonTimeline.Stage> stages = new ArrayList<>(rows.size());
         for (var row : rows) {
+            if (row.phaseNo() < 1 || row.phaseNo() > Integer.MAX_VALUE) {
+                throw new IllegalArgumentException("非法阶段序号：" + row.phaseNo());
+            }
+            if (row.rulePhase() == null) {
+                throw new IllegalArgumentException("缺少规则阶段：" + row.id());
+            }
             stages.add(new SeasonTimeline.Stage((int) row.phaseNo(),
                     SeasonTimeline.Phase.valueOf(row.rulePhase().name()),
                     row.startDayOffset(), row.durationDays()));
         }
-        var timeline = new SeasonTimeline(new SeasonTimeline.Rules(stages, current.getKey()));
-        var stage = start == 0L ? null : timeline.stageAt(SeasonTimeline.dayIndexOf(now, start));
-        // Rules 已校验 phaseNo 从 1 连续递增，REST 没有目标阶段行。
-        String name = stage == null ? null : rows.get(stage.phaseNo() - 1).name();
-        return new Period(timeline, start, name);
+        return new SeasonTimeline(new SeasonTimeline.Rules(stages, seasonId));
     }
 
     /**

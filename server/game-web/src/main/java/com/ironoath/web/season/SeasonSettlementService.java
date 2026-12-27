@@ -61,7 +61,9 @@ public class SeasonSettlementService {
     private static final long LOCK_TIMEOUT_MS = 3000L;
     private final RewardService rewardService;
     private final PlayerLock playerLock;
-    // 同一实例内串行执行快照、分页和归档。上报路径不取这把锁。
+    // 归档会跨季读账、删榜，必须与所有季的建账互斥。多实例共用 Redisson 时先取结算锁，
+    // 再逐人取玩家锁。普通上报不取结算锁，同一实例仍在本地排队。
+    private static final String SETTLEMENT_LOCK = "@season:settlement";
     private final Object settlementMutex = new Object();
     private final SeasonLedgerStore ledger;
     /**
@@ -170,7 +172,7 @@ public class SeasonSettlementService {
                 .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId));
         try {
             synchronized (settlementMutex) {
-                return doSettle(req, now);
+                return playerLock.runLocked(SETTLEMENT_LOCK, LOCK_TIMEOUT_MS, () -> doSettle(req, now));
             }
         } catch (RuntimeException e) {
             idempotency.releaseClaim(requestClaim);
@@ -185,7 +187,8 @@ public class SeasonSettlementService {
                     "未配置 SEASON_START_AT，赛季未启用，没有可结算的赛季");
         }
         // 阶段守卫、快照和账本必须共用受理请求时的赛季，不能在锁内重读时钟跨到下一季。
-        var period = assembler.periodAt(now, seasonStart);
+        var resolved = assembler.resolveForSettlement(now, seasonStart);
+        var period = resolved.period();
         SeasonTimeline timeline = period.timeline();
         seasonStart = period.startAt();
         SeasonTimeline.Phase phase = timeline.phaseAtTime(now, seasonStart);
@@ -250,11 +253,11 @@ public class SeasonSettlementService {
         }
         List<String> expired = settlement.archive(settlement.seasonId());
         if (!expired.isEmpty()) {
-            LOG.warn("领域层判定有赛季超出归档保留数：{}（本服务的实际清理以账本里出现过的季号为准，"
+            LOG.warn("领域层判定有赛季超出归档保留数：{}（有账季和无账季分别判定保留窗口，"
                     + "理由见 recoverAndPurgeOlderSeasons 的注释）", expired);
         }
         // distributedGold 按本次首次受理的金额统计，恢复旧账不增加当季人数或赛季币。
-        goldTotal += recoverAndPurgeOlderSeasons(settlement.seasonId(), rules.archiveCollections());
+        goldTotal += recoverAndPurgeOlderSeasons(resolved, rules.archiveCollections());
         LOG.info("赛季结算 seasonId={} 本次新结算={}人 发金币={} 发赛季币={} 依据快照={} 榜单人数={}",
                 settlement.seasonId(), fresh, goldTotal, coinTotal, snapshotAt, entries.size());
         // 战令：把"已达成但没领"的档位奖励按档发进邮箱。**补发失败不回滚结算** ——
@@ -287,9 +290,11 @@ public class SeasonSettlementService {
      * 万一将来季号格式不再补零，最坏结果是少删（旧档多留一阵，仍然安全），
      * 而不是删掉一个还在申诉窗口内的赛季（不可恢复）。
      */
-    private long recoverAndPurgeOlderSeasons(String currentSeasonId, int keep) {
+    private long recoverAndPurgeOlderSeasons(SeasonRulesAssembler.ResolvedPeriod resolved, int keep) {
+        String currentSeasonId = resolved.period().timeline().rules().seasonId();
+        Set<String> recorded = ledger.seasonIds();
         List<String> older = new ArrayList<>();
-        for (String seen : ledger.seasonIds()) {
+        for (String seen : recorded) {
             if (seen.compareTo(currentSeasonId) < 0) {
                 older.add(seen);
             }
@@ -311,6 +316,19 @@ public class SeasonSettlementService {
             int records = ledger.purgeSeason(stale);
             LOG.warn("归档超出保留期（保留 {} 个赛季），已删除 seasonId={} 结算记录={} 榜与快照条目={}："
                     + "删除不可恢复，这一季之后不再能用于申诉", keep, stale, records, boardRows);
+        }
+        // 空榜结算也会拍快照，旧版在删账后中断也可能留下榜。只清理配置能证明已超期的无账季。
+        // 不能把它们并入上面的排序，否则会提前删掉仍在申诉期内的有账季。
+        List<String> prior = resolved.priorSeasonIds();
+        for (int i = 0; i < prior.size() - (keep - 1); i++) {
+            String stale = prior.get(i);
+            if (recorded.contains(stale)) {
+                continue;
+            }
+            int removed = boards.purgeSeason(stale);
+            if (removed > 0) {
+                LOG.warn("归档清理超期无账季 seasonId={} 保留季数={} 榜与快照条目={}", stale, keep, removed);
+            }
         }
         return recovered;
     }
