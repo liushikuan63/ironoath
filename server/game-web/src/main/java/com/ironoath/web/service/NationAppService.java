@@ -180,7 +180,7 @@ public class NationAppService {
      */
     public NationResp found(String playerId, NationFoundReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 PlayerSave save = requirePlayer(playerId);
@@ -235,7 +235,7 @@ public class NationAppService {
                 return new NationResp(toView(settled, playerId), now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -258,7 +258,7 @@ public class NationAppService {
      */
     public NationResp join(String playerId, NationJoinReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = socialStore.allianceOf(playerId).orElseThrow(() -> new BizException(
@@ -287,7 +287,7 @@ public class NationAppService {
                 return new NationResp(toView(nation, playerId), now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -305,7 +305,7 @@ public class NationAppService {
      */
     public NationLeaveResp leave(String playerId, NationLeaveReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = socialStore.allianceOf(playerId).orElseThrow(() -> new BizException(
@@ -353,7 +353,7 @@ public class NationAppService {
                 });
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -373,7 +373,7 @@ public class NationAppService {
      */
     public NationDisbandResp disband(String playerId, NationDisbandReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Nation mine = activeNationOfKing(playerId).orElse(null);
@@ -425,7 +425,7 @@ public class NationAppService {
                 });
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -508,7 +508,7 @@ public class NationAppService {
      */
     public NationResp appoint(String playerId, NationAppointReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Nation loaded = requireNationOf(playerId);
@@ -537,7 +537,7 @@ public class NationAppService {
                 return new NationResp(toView(nation, playerId), now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -561,7 +561,7 @@ public class NationAppService {
      */
     public NationDiplomacyResp diplomacy(String playerId, NationDiplomacyReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Nation nation = requireNationOf(playerId);
@@ -586,7 +586,7 @@ public class NationAppService {
                 return new NationDiplomacyResp(target.id(), req.relation(), relationsOf(nation), now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -786,7 +786,7 @@ public class NationAppService {
      */
     public NationTreasurySpendResp spendTreasury(String playerId, NationTreasurySpendReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Nation loaded = requireNationOf(playerId);
@@ -830,7 +830,7 @@ public class NationAppService {
                         now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -966,7 +966,7 @@ public class NationAppService {
      */
     public NationTechResearchResp researchNationTech(String playerId, NationTechResearchReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Nation loaded = requireNationOf(playerId);
@@ -999,7 +999,7 @@ public class NationAppService {
             });
         } catch (RuntimeException e) {
             // 副作用没产生就释放幂等键，否则玩家重试会被永久挡在门外（与域内其他写路径同一条）
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -1078,7 +1078,7 @@ public class NationAppService {
     /** 提案。**Bot 在进领域层之前就被挡掉**（理由同 {@link #nationPolicy}）。 */
     public NationPolicyProposeResp proposeNationPolicy(String playerId, NationPolicyProposeReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Nation loaded = requireNationOf(playerId);
@@ -1117,7 +1117,7 @@ public class NationAppService {
                         toRoundResp(nation, round, playerId, false));
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -1125,7 +1125,7 @@ public class NationAppService {
     /** 投票（B13 §二 的 {@code NationVoteReq(proposalId, boolean support)}）。 */
     public NationPolicyVoteResp voteNationPolicy(String playerId, NationPolicyVoteReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Nation loaded = requireNationOf(playerId);
@@ -1155,7 +1155,7 @@ public class NationAppService {
                         toRoundResp(nation, round, playerId, false));
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -1398,14 +1398,13 @@ public class NationAppService {
         return ServerCalendar.daysSinceOpen(configs, now);
     }
 
-    private void acquire(String requestId, long now) {
+    private IdempotencyStore.Claim acquire(String requestId, long now) {
         if (requestId == null || requestId.isBlank()) {
             throw new BizException(ErrorCode.REQUEST_ID_MISSING, "国家域的写操作必须带 requestId");
         }
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId);
-        }
+        return idempotency.tryClaim(requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId));
     }
 
     private PlayerSave requirePlayer(String playerId) {

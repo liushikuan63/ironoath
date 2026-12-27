@@ -114,13 +114,12 @@ public class ExileAppService {
         long now = timeService.serverNow();
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
         // 先占后做：迁城是「改世界坐标 + 写冷却」两件事，重放一次就等于白送一次搬家
-        if (!idempotency.tryAcquire(req.requestId(), now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId());
-        }
+        var requestClaim = idempotency.tryClaim(req.requestId(), now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId()));
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> doExile(playerId, now));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }

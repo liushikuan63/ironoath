@@ -265,7 +265,7 @@ public class PayAppService {
                 }
                 return new CreateOrderResp(orderId, null, payParams(playerId, original, now));
             }
-            acquire(req.requestId(), now);
+            IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
             try {
                 Buyable buyable = requireBuyable(playerId, req);
                 PayProductCfg product = buyable.product();
@@ -286,7 +286,7 @@ public class PayAppService {
                         line.heroChoice());
                 return new CreateOrderResp(orderId, minorNotice, payParams(playerId, line, now));
             } catch (RuntimeException e) {
-                idempotency.release(req.requestId());
+                idempotency.releaseClaim(requestClaim);
                 throw e;
             }
         });
@@ -516,7 +516,7 @@ public class PayAppService {
      */
     public OrderStatusResp retry(String playerId, PayRetryReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 PayOrder order = requireOwnOrder(playerId, req.orderId());
@@ -529,7 +529,7 @@ public class PayAppService {
                 return statusOf(order, rewards);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -835,14 +835,13 @@ public class PayAppService {
         return configs.hasParam("PAY_REGION") ? configs.stringParam("PAY_REGION") : "CN";
     }
 
-    private void acquire(String requestId, long now) {
+    private IdempotencyStore.Claim acquire(String requestId, long now) {
         if (isBlank(requestId)) {
             throw new BizException(ErrorCode.REQUEST_ID_MISSING, "支付域的写操作必须带 requestId");
         }
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId);
-        }
+        return idempotency.tryClaim(requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId));
     }
 
     private static boolean isBlank(String value) {

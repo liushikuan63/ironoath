@@ -145,7 +145,7 @@ public class MailAppService {
         return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
             var resumed = resourceClaims.recover(playerId);
             long now = timeService.serverNow();
-            acquire(req == null ? null : req.requestId(), now);
+            IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
             try {
                 List<MailRecord> snapshot = store.listOf(playerId, timeService.serverNow());
                 int claimed = resumed.size();
@@ -231,7 +231,7 @@ public class MailAppService {
                 LOG.info("一键领取邮件 playerId={} 领到 {} 封、失败 {} 封", playerId, claimed, failed.size());
                 return new MailClaimAllResp(claimed, List.copyOf(rewards), List.copyOf(failed));
             } catch (RuntimeException e) {
-                idempotency.release(req.requestId());
+                idempotency.releaseClaim(requestClaim);
                 throw e;
             }
         });
@@ -250,7 +250,7 @@ public class MailAppService {
     /** 标一封为已读，顺带回新的未读封数（省一次重拉）。 */
     public MailReadResp markRead(String playerId, MailReadReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             String mailId = req.mailId();
             if (mailId == null || mailId.isBlank()) {
@@ -267,7 +267,7 @@ public class MailAppService {
             }
             return new MailReadResp(mailId, unread);
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -278,7 +278,7 @@ public class MailAppService {
      */
     public OpsMailSendResp sendByOps(OpsMailSendReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             if (req.playerId() == null || req.playerId().isBlank()) {
                 throw new BizException(ErrorCode.PARAM_INVALID, "playerId 不得为空");
@@ -308,7 +308,7 @@ public class MailAppService {
                     req.playerId(), mail.mailId(), lines.size(), req.actor(), req.requestId());
             return new OpsMailSendResp(mail.mailId(), mail.expireAt(), lines.size());
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -419,14 +419,13 @@ public class MailAppService {
         return e.getClass().getSimpleName() + (message == null || message.isBlank() ? "" : "：" + message);
     }
 
-    private void acquire(String requestId, long now) {
+    private IdempotencyStore.Claim acquire(String requestId, long now) {
         if (requestId == null || requestId.isBlank()) {
             throw new BizException(ErrorCode.REQUEST_ID_MISSING, "写邮件必须带 requestId");
         }
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId);
-        }
+        return idempotency.tryClaim(requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId));
     }
 
     private static List<MailReward> rewardViews(List<RewardLine> lines) {

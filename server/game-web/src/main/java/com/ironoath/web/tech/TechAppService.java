@@ -523,13 +523,12 @@ public class TechAppService {
         }
         long now = timeService.serverNow();
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId + " 已经用过了");
-        }
+        var requestClaim = idempotency.tryClaim(requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId + " 已经用过了"));
         try {
             return action.get();
         } catch (RuntimeException e) {
-            idempotency.release(requestId);
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }

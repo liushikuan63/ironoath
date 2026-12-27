@@ -92,7 +92,7 @@ public class PaidClaimsAppService {
      */
     public CardClaimResp claimCard(String playerId, CardClaimReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 recovery.recover(playerId);
@@ -126,7 +126,7 @@ public class PaidClaimsAppService {
                         afterGrant.paid().cardExpireAt(), now, monthly.id());
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -156,7 +156,7 @@ public class PaidClaimsAppService {
     /** 领一档基金。一次只领一档，档位 id 原样回传（见协议里 FundTier.tierId 的说明）。 */
     public FundClaimResp claimFund(String playerId, FundClaimReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 recovery.recover(playerId);
@@ -197,7 +197,7 @@ public class PaidClaimsAppService {
                 return new FundClaimResp(row.id(), PaidProducts.toProtocol(result.granted()), now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -225,14 +225,13 @@ public class PaidClaimsAppService {
                 .orElseThrow(() -> new IllegalStateException("玩家存档不存在: " + playerId));
     }
 
-    private void acquire(String requestId, long now) {
+    private IdempotencyStore.Claim acquire(String requestId, long now) {
         if (isBlank(requestId)) {
             throw new BizException(ErrorCode.REQUEST_ID_MISSING, "付费权益领取必须带 requestId");
         }
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId);
-        }
+        return idempotency.tryClaim(requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId));
     }
 
     private static boolean isBlank(String value) {

@@ -17,11 +17,17 @@ import java.util.Date;
  * @param requestId 幂等键，同时作为 _id
  * @param expireAt  过期时刻，TTL 索引依据
  * @param createdAt 占用时刻，用于排查「某请求是什么时候被处理的」
+ * @param ownerId 本次占用凭据，旧文档无此字段
  */
 public record RequestIdDocument(
         @Id String requestId,
         Date expireAt,
-        Date createdAt) {
+        Date createdAt,
+        String ownerId) {
+
+    public RequestIdDocument(String requestId, Date expireAt, Date createdAt) {
+        this(requestId, expireAt, createdAt, null);
+    }
 
     /** 集合名。 */
     public static final String COLLECTION = "request_id";

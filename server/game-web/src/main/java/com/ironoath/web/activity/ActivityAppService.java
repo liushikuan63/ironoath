@@ -124,7 +124,7 @@ public class ActivityAppService {
             throw new BizException(ErrorCode.PARAM_INVALID, "activityId 不得为空");
         }
         long now = timeService.serverNow();
-        acquire(playerId, req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(playerId, req.requestId(), now);
         try { return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
             if (signIn.contains(req.activityId())) return signIn.claim(playerId, req.activityId(), timeService.serverNow());
             ActivityLedger.Book book = load(playerId, now, ActivityLedger.Mode.CLAIM).book();
@@ -173,7 +173,7 @@ public class ActivityAppService {
             return new ActivityClaimResp(true,granted,stateOf(progress.phaseOf(req.activityId(),now,playerAnchor)),null);
         });
         } catch (RuntimeException error) {
-            idempotency.release("activity:"+playerId+':'+req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw error;
         }
     }
@@ -304,14 +304,13 @@ public class ActivityAppService {
     }
 
     /** 幂等键：与 {@code QuestAppService} 同一条（缺键回 1003，重复回 1002，TTL 读配置表）。 */
-    private void acquire(String playerId, String requestId, long now) {
+    private IdempotencyStore.Claim acquire(String playerId, String requestId, long now) {
         if (requestId == null || requestId.isBlank()) {
             throw new BizException(ErrorCode.REQUEST_ID_MISSING, "领取活动奖励必须带 requestId");
         }
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire("activity:" + playerId + ':' + requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED,
-                    "这次领取请求已处理，请刷新列表查看奖励到账情况。");
-        }
+        return idempotency.tryClaim("activity:" + playerId + ':' + requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED,
+                            "这次领取请求已处理，请刷新列表查看奖励到账情况。"));
     }
 }

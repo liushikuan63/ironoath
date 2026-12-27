@@ -166,15 +166,14 @@ public class SeasonSettlementService {
             throw new BizException(ErrorCode.REQUEST_ID_MISSING, "赛季结算必须带 requestId");
         }
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId);
-        }
+        var requestClaim = idempotency.tryClaim(requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId));
         try {
             synchronized (settlementMutex) {
                 return doSettle(req, now);
             }
         } catch (RuntimeException e) {
-            idempotency.release(requestId);
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }

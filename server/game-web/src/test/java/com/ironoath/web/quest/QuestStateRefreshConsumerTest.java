@@ -151,7 +151,9 @@ class QuestStateRefreshConsumerTest {
         var parent=def("parent",GoalType.UPGRADE_BUILDING,null,null);
         var child=def("child",GoalType.JOIN_ALLIANCE,null,"parent");
         seed(List.of(parent,child),List.of(entry(parent,100,false),entry(child,0,false)));
-        when(idempotency.tryAcquire(anyString(),anyLong(),anyLong())).thenReturn(true);
+        when(idempotency.tryClaim(anyString(), anyLong(), anyLong()))
+                .thenAnswer(call -> Optional.of(new IdempotencyStore.Claim(
+                        call.getArgument(0, String.class), "quest-test-owner")));
         when(configs.get(QuestCfg.class,"parent")).thenReturn(mock(QuestCfg.class));
         service.claim(UID,new QuestClaimReq("parent-request","parent",null));
         clearInvocations(social);

@@ -263,14 +263,13 @@ public class BagAppService {
         }
 
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(req.requestId(), now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "该操作已提交，请勿重复操作");
-        }
+        var requestClaim = idempotency.tryClaim(req.requestId(), now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "该操作已提交，请勿重复操作"));
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> doUseItem(playerId, req, item, now));
         } catch (RuntimeException e) {
             // 失败必须释放幂等键：副作用没产生，否则玩家重试会被永久挡在门外
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -488,14 +487,13 @@ public class BagAppService {
 
         long now = timeService.serverNow();
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(req.requestId(), now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "该操作已提交，请勿重复操作");
-        }
+        var requestClaim = idempotency.tryClaim(req.requestId(), now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "该操作已提交，请勿重复操作"));
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS,
                     () -> doOpenBatch(playerId, req, chest, now));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }

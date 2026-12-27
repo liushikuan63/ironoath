@@ -207,11 +207,11 @@ public class MarchAppService {
             throw new BizException(ErrorCode.MARCH_NO_TROOP, "行军必须带兵");
         }
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> doSend(playerId, req, now));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -488,7 +488,7 @@ public class MarchAppService {
         // 必须在acquire/processDue前查当前持久回执；否则到家扫描可能先删除原队伍。
         var historical=garrisonWithdrawal.replay(playerId,req.marchId());
         if(historical.isPresent())return garrisonRecallResponse(historical.get(),now);
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 processDue(playerId, now);
@@ -520,7 +520,7 @@ public class MarchAppService {
                 return new RecallResp(toView(march, now), returnAt, seconds, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -545,7 +545,7 @@ public class MarchAppService {
             throw new BizException(ErrorCode.PARAM_INVALID, "marchId 不得为空");
         }
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 processDue(playerId, now);
@@ -581,7 +581,7 @@ public class MarchAppService {
                 return new GatherResp(collected, returnAt, toView(march, now), now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -1669,11 +1669,10 @@ public class MarchAppService {
         }
     }
 
-    private void acquire(String requestId, long now) {
+    private IdempotencyStore.Claim acquire(String requestId, long now) {
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId);
-        }
+        return idempotency.tryClaim(requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId));
     }
 
     private MarchView toView(March march, long now) {

@@ -323,7 +323,7 @@ public class HeroAppService {
             throw new BizException(ErrorCode.PARAM_INVALID, "请求体不得为空");
         }
         return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
-            acquireIdempotency(req.requestId(), playerId);
+            IdempotencyStore.Claim requestClaim = acquireIdempotency(req.requestId(), playerId);
             try {
                 HeroRoster roster = loadOrCreate(playerId);
                 long version = heroes.versionOf(playerId);
@@ -351,7 +351,7 @@ public class HeroAppService {
                 return new SetLineupResp(toLineupView(equipLedgers.of(playerId), lineup, roster), troopCap,
                         timeService.serverNow());
             } catch (RuntimeException e) {
-                idempotency.release(req.requestId());
+                idempotency.releaseClaim(requestClaim);
                 throw e;
             }
         });
@@ -510,7 +510,7 @@ public class HeroAppService {
     /** 「幂等 → 锁 → 读档 → 执行 → 落库」的统一骨架，所有养成操作共用。 */
     private HeroGrowResp guarded(String playerId, String requestId, GrowAction action) {
         long now = timeService.serverNow();
-        acquireIdempotency(requestId, playerId, now);
+        IdempotencyStore.Claim requestClaim = acquireIdempotency(requestId, playerId, now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 HeroRoster roster = loadOrCreate(playerId);
@@ -518,7 +518,7 @@ public class HeroAppService {
                 return action.run(roster, version);
             });
         } catch (RuntimeException e) {
-            idempotency.release(requestId);
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -527,18 +527,17 @@ public class HeroAppService {
         HeroGrowResp run(HeroRoster roster, long version);
     }
 
-    private void acquireIdempotency(String requestId, String playerId) {
-        acquireIdempotency(requestId, playerId, timeService.serverNow());
+    private IdempotencyStore.Claim acquireIdempotency(String requestId, String playerId) {
+        return acquireIdempotency(requestId, playerId, timeService.serverNow());
     }
 
-    private void acquireIdempotency(String requestId, String playerId, long now) {
+    private IdempotencyStore.Claim acquireIdempotency(String requestId, String playerId, long now) {
         if (requestId == null || requestId.isBlank()) {
             throw new BizException(ErrorCode.REQUEST_ID_MISSING, "requestId 不得为空");
         }
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId);
-        }
+        return idempotency.tryClaim(requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId));
     }
 
     private HeroRoster loadOrCreate(String playerId) {

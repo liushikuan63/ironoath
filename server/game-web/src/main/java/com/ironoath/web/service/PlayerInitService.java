@@ -153,49 +153,63 @@ public class PlayerInitService {
                 req.nickName(), ErrorCode.PLAYER_NICKNAME_INVALID, "昵称");
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
 
-        boolean firstAttempt = idempotency.tryAcquire(req.requestId(), now, ttlMs);
-
-        // 第二道防线：同设备重复 init 就是登录，返回现有存档
-        Optional<PlayerSave> existing = players.findAndTouchLoginByDeviceId(accountKey, now);
+        var claim = idempotency.tryClaim(req.requestId(), now, ttlMs);
+        // 已有存档的重复 init 仍是登录。无档且未占到号时，其他调用可能正在建号或写入别的业务。
+        Optional<PlayerSave> existing;
+        try {
+            existing = players.findAndTouchLoginByDeviceId(accountKey, now);
+        } catch (RuntimeException failure) {
+            claim.ifPresent(owned -> releaseIfNoPlayer(accountKey, owned, failure));
+            throw failure;
+        }
         if (existing.isPresent()) {
             PlayerSave save = existing.get();
             LOG.info("玩家登录成功 playerId={} cityLevel={} 重复requestId={}",
-                    save.playerId(), save.cityLevel(), !firstAttempt);
+                    save.playerId(), save.cityLevel(), claim.isEmpty());
             return new InitResult(existingLogin(save, now), identity.sessionKey());
         }
 
-        if (!firstAttempt) {
-            // requestId 已被占用但设备没有存档：说明上一次请求在处理途中失败了。
-            // 释放幂等键让客户端可以重试，否则这个 requestId 会被永久占住、玩家再也进不来。
-            idempotency.release(req.requestId());
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED,
-                    "requestId=" + req.requestId() + " 已占用且无对应存档，已释放请重试");
-        }
-
+        var reservation = claim.orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED,
+                "requestId=" + req.requestId() + " 已占用且无对应存档"));
+        PlayerSave save;
+        boolean inserted;
         try {
-            PlayerSave save = createNewPlayer(req, accountKey, now);
-            // 第三道防线：原子插入。返回 false 说明并发请求已用同一 deviceId 建号
-            if (!players.insertIfAbsent(save)) {
-                PlayerSave winner = players.findAndTouchLoginByDeviceId(accountKey, now)
-                        .orElseThrow(() -> new BizException(ErrorCode.SYSTEM_ERROR,
-                                "deviceId 唯一索引冲突但读不到存档，deviceId=" + accountKey));
-                LOG.info("并发建号竞态，改用已存在的存档 playerId={} deviceId={}",
-                        winner.playerId(), accountKey);
-                return new InitResult(existingLogin(winner, now), identity.sessionKey());
+            save = createNewPlayer(req, accountKey, now);
+            inserted = players.insertIfAbsent(save);
+        } catch (RuntimeException failure) {
+            releaseIfNoPlayer(accountKey, reservation, failure);
+            throw failure;
+        }
+        // 第三道防线：原子插入。返回 false 说明并发请求已用同一 deviceId 建号
+        if (!inserted) {
+            PlayerSave winner = players.findAndTouchLoginByDeviceId(accountKey, now)
+                    .orElseThrow(() -> new BizException(ErrorCode.SYSTEM_ERROR,
+                            "deviceId 唯一索引冲突但读不到存档，deviceId=" + accountKey));
+            LOG.info("并发建号竞态，改用已存在的存档 playerId={} deviceId={}",
+                    winner.playerId(), accountKey);
+            return new InitResult(existingLogin(winner, now), identity.sessionKey());
+        }
+        TraceContext.bindPlayer(save.playerId());
+        LOG.info("新玩家创建成功 playerId={} nickName={} 资源种类={} 保护到期={}",
+                save.playerId(), save.nickName(), save.resources().size(), save.protectUntil());
+        // 新号没有「上一次登录」可言：previousLoginAt 传 null，客户端据此不弹汇总。
+        // 资源用存档里那一份（刚建档算出来的，与 now 同源），不走结算
+        return new InitResult(PlayerDtoMapper.toInitResp(save, now, null, save.resources(),
+                sessions.issue(save.playerId(), now), offlineMinIdleMinutes(),
+                configs.longParam("OFFLINE_REPORT_MIN_ITEMS"), toastTuning(), resourceNames(),
+                        autoTrainDefaultBatches()), identity.sessionKey());
+    }
+
+    // 登录时间或新档可能已经写入，只是回执丢失。查回失败也保留占用，并向上抛出最初的异常。
+    private void releaseIfNoPlayer(String accountKey, IdempotencyStore.Claim claim, RuntimeException failure) {
+        try {
+            if (players.findByDeviceId(accountKey).isEmpty()) {
+                idempotency.releaseClaim(claim);
             }
-            TraceContext.bindPlayer(save.playerId());
-            LOG.info("新玩家创建成功 playerId={} nickName={} 资源种类={} 保护到期={}",
-                    save.playerId(), save.nickName(), save.resources().size(), save.protectUntil());
-            // 新号没有「上一次登录」可言：previousLoginAt 传 null，客户端据此不弹汇总。
-            // 资源用存档里那一份（刚建档算出来的，与 now 同源），不走结算
-            return new InitResult(PlayerDtoMapper.toInitResp(save, now, null, save.resources(),
-                    sessions.issue(save.playerId(), now), offlineMinIdleMinutes(),
-                    configs.longParam("OFFLINE_REPORT_MIN_ITEMS"), toastTuning(), resourceNames(),
-                            autoTrainDefaultBatches()), identity.sessionKey());
-        } catch (RuntimeException e) {
-            // 建号失败必须释放幂等键：副作用没有产生，让客户端能安全重试
-            idempotency.release(req.requestId());
-            throw e;
+        } catch (RuntimeException cleanupFailure) {
+            if (cleanupFailure != failure) {
+                failure.addSuppressed(cleanupFailure);
+            }
         }
     }
 

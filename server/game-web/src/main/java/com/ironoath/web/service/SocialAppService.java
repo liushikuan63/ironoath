@@ -239,7 +239,7 @@ public class SocialAppService {
     /** 创建小队。发起人即队长，前置是主城等级与开服天数（B10 §1）。 */
     public SocialSummaryResp squadCreate(String playerId, SquadCreateReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 PlayerSave save = requirePlayer(playerId);
@@ -265,7 +265,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -273,7 +273,7 @@ public class SocialAppService {
     /** 加入小队。人数上限由 {@link Squad#memberCap} 按「小队等级 + 队长主城等级」两个条件算。 */
     public SocialSummaryResp squadJoin(String playerId, SquadIdReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 if (store.squadOf(playerId).isPresent()) {
@@ -295,7 +295,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -340,7 +340,7 @@ public class SocialAppService {
     /** 退出小队。队长不能直接退（先转让或解散），否则小队会剩下没有责任人的成员。 */
     public SocialSummaryResp squadLeave(String playerId, SquadSelfReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Squad squad = requireSquad(playerId);
@@ -355,7 +355,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -363,7 +363,7 @@ public class SocialAppService {
     /** 踢人。权限位 KICK_MEMBER 由 PermissionMatrix 裁决（验收 4：不在代码里硬编码）。 */
     public SocialSummaryResp squadKick(String playerId, SquadMemberReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Squad squad = requireSquad(playerId);
@@ -387,7 +387,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -398,7 +398,7 @@ public class SocialAppService {
     public SocialSummaryResp allianceCreate(String playerId,
                                             com.ironoath.web.dto.generated.AllianceCreateReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 PlayerSave save = requirePlayer(playerId);
@@ -459,7 +459,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -501,7 +501,7 @@ public class SocialAppService {
     /** 申请入盟。 */
     public SocialSummaryResp allianceApply(String playerId, AllianceIdReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 if (store.allianceOf(playerId).isPresent()) {
@@ -530,7 +530,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -573,7 +573,7 @@ public class SocialAppService {
     }
     public SocialSummaryResp allianceReview(String playerId, AllianceReviewReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -611,7 +611,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -627,7 +627,7 @@ public class SocialAppService {
      */
     public SocialSummaryResp squadTransfer(String playerId, SquadMemberReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Squad squad = requireSquad(playerId);
@@ -645,7 +645,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -664,7 +664,7 @@ public class SocialAppService {
      */
     public SocialSummaryResp squadDisband(String playerId, SquadSelfReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Squad squad = requireSquad(playerId);
@@ -699,7 +699,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -715,7 +715,7 @@ public class SocialAppService {
      */
     public SocialSummaryResp allianceExpand(String playerId, AllianceSelfReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -748,7 +748,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -761,7 +761,7 @@ public class SocialAppService {
      */
     public SocialSummaryResp allianceKick(String playerId, AllianceMemberReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -790,7 +790,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -798,7 +798,7 @@ public class SocialAppService {
     /** 转让盟主。只有盟主能做（域里也挡一层，这里是给出正确错误码的那一层）。 */
     public SocialSummaryResp allianceTransfer(String playerId, AllianceMemberReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -825,7 +825,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -839,7 +839,7 @@ public class SocialAppService {
      */
     public SocialSummaryResp allianceSetRole(String playerId, AllianceRoleReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -874,7 +874,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -892,7 +892,7 @@ public class SocialAppService {
     public SocialSummaryResp allianceLeave(String playerId,
                                            com.ironoath.web.dto.generated.AllianceSelfReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -908,7 +908,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -952,7 +952,7 @@ public class SocialAppService {
     public SocialSummaryResp allianceDisband(String playerId,
                                              com.ironoath.web.dto.generated.AllianceSelfReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -984,7 +984,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -997,7 +997,7 @@ public class SocialAppService {
      */
     public AllianceDonateResp allianceDonate(String playerId, AllianceDonateReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -1066,7 +1066,7 @@ public class SocialAppService {
                         donation.dailyCap(), now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -1086,7 +1086,7 @@ public class SocialAppService {
      */
     public AllianceTechResp allianceTech(String playerId, AllianceTechReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -1146,7 +1146,7 @@ public class SocialAppService {
                         research.fundCost(), research.fundAfter(), research.effectFixed(), now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -1855,7 +1855,7 @@ public class SocialAppService {
         long since = now - REPORT_WINDOW_MILLIS;
         String detail = trim(req.detail());
         AtomicBoolean writeStarted = new AtomicBoolean();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             if (!detail.isEmpty()) {
                 // 已满额时免送检。送检期间其他请求仍可写入，最终判定与留痕必须共用举报人的锁。
@@ -1879,7 +1879,7 @@ public class SocialAppService {
         } catch (RuntimeException failure) {
             // 写入或解锁异常可能发生在落账后。仅写前失败可立即重试，否则保留原去重窗口。
             if (!writeStarted.get()) {
-                idempotency.release(req.requestId());
+                idempotency.releaseClaim(requestClaim);
             }
             throw failure;
         }
@@ -2007,7 +2007,7 @@ public class SocialAppService {
         if (content.isEmpty()) {
             throw new BizException(ErrorCode.SOCIAL_CHAT_CONTENT_INVALID, "分享内容不得为空");
         }
-        acquire(requestId, now);
+        IdempotencyStore.Claim requestClaim = acquire(requestId, now);
         String channelKey;
         SocialStore.ChatMessage message;
         int historyCap;
@@ -2026,7 +2026,7 @@ public class SocialAppService {
                     channel.name(), playerId, nickname(playerId), content, now);
             historyCap = (int) configs.longParam("CHAT_LOCAL_HISTORY_MAX");
         } catch (RuntimeException e) {
-            idempotency.release(requestId);
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
         // 进入写入后即使抛错也可能已经落库，保留请求号，避免重试发出第二条。
@@ -2473,14 +2473,13 @@ public class SocialAppService {
         return ServerCalendar.daysSinceOpen(configs, now);
     }
 
-    private void acquire(String requestId, long now) {
+    private IdempotencyStore.Claim acquire(String requestId, long now) {
         if (requestId == null || requestId.isBlank()) {
             throw new BizException(ErrorCode.REQUEST_ID_MISSING, "社交域的写操作必须带 requestId");
         }
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId);
-        }
+        return idempotency.tryClaim(requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId));
     }
 
     private static String trim(String value) {
@@ -2499,7 +2498,7 @@ public class SocialAppService {
      */
     public RallyResp squadRally(String playerId, SquadRallyReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Squad squad = store.squadOf(playerId).orElseThrow(() -> new BizException(
@@ -2517,7 +2516,7 @@ public class SocialAppService {
                 return new RallyResp(toRallyView(rally, now), now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -2662,7 +2661,7 @@ public class SocialAppService {
     /** 发起联盟集结。人数上限与准备时长都按配置夹住，越界不拒绝（理由见 Rally.initiate 的注释）。 */
     public RallyResp allianceRally(String playerId, AllianceRallyReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -2685,7 +2684,7 @@ public class SocialAppService {
                 return new RallyResp(toRallyView(rally, now), now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -2698,7 +2697,7 @@ public class SocialAppService {
      */
     public RallyResp nationRally(String playerId, NationRallyReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 String nationId = requireNationOf(playerId).id();
@@ -2725,7 +2724,7 @@ public class SocialAppService {
                 });
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -2733,7 +2732,7 @@ public class SocialAppService {
     /** 加入集结并承诺兵力（承诺即锁定：当场从城内军队扣除）。 */
     public RallyResp rallyJoin(String playerId, RallyJoinReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> withNationalRallyLock(req.rallyId(), () -> {
                 Rally rally = requireRally(req.rallyId(), now);
@@ -2763,7 +2762,7 @@ public class SocialAppService {
                 return new RallyResp(toRallyView(rally, now), now);
             }));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -2771,7 +2770,7 @@ public class SocialAppService {
     /** 退出集结，承诺的兵力原路退回。发起人退出等于取消（没有人能替他指出兵）。 */
     public RallyResp rallyQuit(String playerId, RallyJoinReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> withNationalRallyLock(req.rallyId(), () -> {
                 Rally rally = requireRally(req.rallyId(), now);
@@ -2799,7 +2798,7 @@ public class SocialAppService {
                 return new RallyResp(toRallyView(rally, now), now);
             }));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -2807,7 +2806,7 @@ public class SocialAppService {
     /** 取消集结（只有发起人）。所有参与者的兵力原路退回。 */
     public RallyResp rallyCancel(String playerId, RallyJoinReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> withNationalRallyLock(req.rallyId(), () -> {
                 Rally rally = requireRally(req.rallyId(), now);
@@ -2828,7 +2827,7 @@ public class SocialAppService {
                 return new RallyResp(toRallyView(rally, now), now);
             }));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }

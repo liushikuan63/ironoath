@@ -204,7 +204,7 @@ public class QuestAppService {
         return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> runProgressLocked(playerId, () -> {
             // Recover an accepted promise even if the HTTP request key remains in Redis after a crash.
             ordinaryClaims.recover(playerId);
-            String requestKey = acquire(playerId, req == null ? null : req.requestId(), now);
+            IdempotencyStore.Claim requestClaim = acquire(playerId, req == null ? null : req.requestId(), now);
             try {
                 QuestProgress progress = loadProgressLocked(playerId, now);
                 String questId = req.questId();
@@ -280,7 +280,7 @@ public class QuestAppService {
                 LOG.info("任务奖励已领取 playerId={} questId={} 奖励={} 战令积分+{}", playerId, questId, granted, points);
                 return new QuestClaimResp(questId, rewardViews(granted), progress.claimableCount(), now, message);
             } catch (RuntimeException e) {
-                idempotency.release(requestKey);
+                idempotency.releaseClaim(requestClaim);
                 throw e;
             }
         }));
@@ -725,15 +725,13 @@ public class QuestAppService {
         return List.of(new RewardItem(RewardType.RESOURCE, "GOLD", entry.goldReward()));
     }
 
-    private String acquire(String playerId, String requestId, long now) {
+    private IdempotencyStore.Claim acquire(String playerId, String requestId, long now) {
         if (requestId == null || requestId.isBlank()) {
             throw new BizException(ErrorCode.REQUEST_ID_MISSING, "领取任务奖励必须带 requestId");
         }
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
         String key = "quest:" + playerId + ":" + requestId;
-        if (!idempotency.tryAcquire(key, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "请勿重复领取，请刷新查看结果。");
-        }
-        return key;
+        return idempotency.tryClaim(key, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "请勿重复领取，请刷新查看结果。"));
     }
 }

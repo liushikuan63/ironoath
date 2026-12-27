@@ -141,14 +141,13 @@ public class ArmyAppService {
     private <T> T guarded(String requestId, BooleanSupplier canRetry, Supplier<T> action) {
         long now = timeService.serverNow();
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId);
-        }
+        var requestClaim = idempotency.tryClaim(requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId));
         try {
             return action.get();
         } catch (RuntimeException e) {
             if (canRetry.getAsBoolean()) {
-                idempotency.release(requestId);
+                idempotency.releaseClaim(requestClaim);
             }
             throw e;
         }

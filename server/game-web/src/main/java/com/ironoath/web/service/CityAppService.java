@@ -214,14 +214,14 @@ public class CityAppService {
             return performUpgradeRequest(playerId, req, claim, now ->
                     playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> doUpgrade(playerId, req, now)));
         } catch (RuntimeException e) {
-            if (claim.requestId != null) idempotency.release(claim.requestId);
+            if (claim.reservation != null) idempotency.releaseClaim(claim.reservation);
             throw e;
         }
     }
 
     /** One call's successful reservation; cleanup belongs outside the complete lock lifecycle. */
     private static final class UpgradeClaim {
-        String requestId;
+        IdempotencyStore.Claim reservation;
     }
 
     private CityUpgradeResp performUpgradeRequest(String playerId, CityUpgradeReq req, UpgradeClaim claim,
@@ -231,10 +231,8 @@ public class CityAppService {
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
 
         // 第一道防线：幂等占用
-        if (!idempotency.tryAcquire(req.requestId(), now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId());
-        }
-        claim.requestId = req.requestId();
+        claim.reservation = idempotency.tryClaim(req.requestId(), now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId()));
         return action.apply(now);
     }
 
@@ -653,7 +651,7 @@ public class CityAppService {
             });
         } catch (RuntimeException e) {
             // Includes final unlock failure, after any successful request reservation and business write.
-            if (claim.requestId != null) idempotency.release(claim.requestId);
+            if (claim.reservation != null) idempotency.releaseClaim(claim.reservation);
             throw e;
         }
     }
@@ -858,13 +856,12 @@ public class CityAppService {
         }
         long now = timeService.serverNow();
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(req.requestId(), now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId());
-        }
+        var claim = idempotency.tryClaim(req.requestId(), now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId()));
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> doSpeedUp(playerId, req, now));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(claim);
             throw e;
         }
     }
@@ -944,7 +941,7 @@ public class CityAppService {
      * 用加速道具加速某建筑（B04 §4）。
      *
      * <p><b>幂等键与玩家锁都在本方法这里</b>，不在 {@code BagAppService.useItem}：那一边对 SPEEDUP 类
-     * 在 {@code tryAcquire} <b>之前</b>就分流返回了（谁改状态谁占键），所以这一路如果也不占，
+     * 在 {@code tryClaim} <b>之前</b>就分流返回了（谁改状态谁占键），所以这一路如果也不占，
      * 症状就是弱网重投一次 /item/use 白扣一张付费建造令 —— 钱货两讫的动作没有去重，
      * 在 B19 的口径里等价于一次可复现的资产损失。训练那一路与研究那一路本来就是各自占键的，
      * 这次把建造这一路补齐到同一条纪律上。
@@ -962,15 +959,14 @@ public class CityAppService {
                                       long count, long now, String requestId) {
         requireRequestId(requestId);
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId);
-        }
+        var claim = idempotency.tryClaim(requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId));
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS,
                     () -> doUseSpeedUpItem(playerId, buildingId, itemId, count, now));
         } catch (RuntimeException e) {
             // 副作用没产生，必须释放键，否则玩家重试被永久挡在门外
-            idempotency.release(requestId);
+            idempotency.releaseClaim(claim);
             throw e;
         }
     }
@@ -1101,13 +1097,12 @@ public class CityAppService {
         }
         long now = timeService.serverNow();
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId);
-        }
+        var claim = idempotency.tryClaim(requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId));
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> action.run(now, buildingId));
         } catch (RuntimeException e) {
-            idempotency.release(requestId);
+            idempotency.releaseClaim(claim);
             throw e;
         }
     }
@@ -1153,13 +1148,12 @@ public class CityAppService {
         }
         long now = timeService.serverNow();
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(req.requestId(), now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId());
-        }
+        var claim = idempotency.tryClaim(req.requestId(), now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId()));
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> doCancel(playerId, req, now));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(claim);
             throw e;
         }
     }
@@ -1215,13 +1209,12 @@ public class CityAppService {
         requireRequestId(req.requestId());
         long now = timeService.serverNow();
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(req.requestId(), now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId());
-        }
+        var claim = idempotency.tryClaim(req.requestId(), now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId()));
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> doCollect(playerId, req, now));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(claim);
             throw e;
         }
     }

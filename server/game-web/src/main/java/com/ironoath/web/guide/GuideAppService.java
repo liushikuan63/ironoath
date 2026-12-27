@@ -112,11 +112,11 @@ public class GuideAppService {
      */
     public GuideProgressResp progress(String playerId, GuideProgressReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> advance(playerId, req));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -244,14 +244,13 @@ public class GuideAppService {
     }
 
     /** 幂等键：缺键回 1003、重复回 1002，TTL 读配置表（与任务/活动同一条）。 */
-    private void acquire(String requestId, long now) {
+    private IdempotencyStore.Claim acquire(String requestId, long now) {
         if (requestId == null || requestId.isBlank()) {
             throw new BizException(ErrorCode.REQUEST_ID_MISSING, "上报引导进度必须带 requestId");
         }
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED,
-                    "requestId=" + requestId + " 已经用过了：同一次上报重投不会把两步并作一步");
-        }
+        return idempotency.tryClaim(requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED,
+                            "requestId=" + requestId + " 已经用过了：同一次上报重投不会把两步并作一步"));
     }
 }
