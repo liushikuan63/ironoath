@@ -788,6 +788,59 @@ class SeasonSettlementTest {
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    @DisplayName("归档删榜失败或回执丢失，重建服务后用同一请求清完旧季，不重复发放")
+    void interruptedArchiveCanResumeAfterRestart(boolean deleted) {
+        String id = player("旧季领主");
+        long before = goldOf(id);
+        var award = new SeasonLedgerStore.Record(id, 1, SeasonTier.Tier.GOLD,
+                100, 50, "season:" + SEASON_ID + ":" + id);
+        assertThat(ledger.recordIfAbsent(SEASON_ID, award)).isTrue();
+        var board = SeasonSettlement.Board.POWER;
+        var entry = new SeasonSettlement.Entry(id, "旧季领主", 9_000L);
+        var snapshot = new SeasonSettlement.Snapshot(board, timeService.serverNow() - DAY, List.of(entry));
+        String day = "20240101";
+        for (String season : List.of(SEASON_ID, "season_02", "season_03", "season_05")) {
+            if (!SEASON_ID.equals(season)) {
+                assertThat(ledger.recordIfAbsent(season, new SeasonLedgerStore.Record(
+                        id, 2, SeasonTier.Tier.GOLD, 80, 40))).isTrue();
+            }
+            boards.report(season, board, entry);
+            assertThat(boards.saveSnapshotIfAbsent(season, snapshot)).isTrue();
+            assertThat(boards.saveDailyIfAbsent(season, board, day, snapshot)).isTrue();
+        }
+        var storage = boards;
+        boards = Mockito.mock(SeasonBoardStore.class, AdditionalAnswers.delegatesTo(storage));
+        Mockito.doAnswer(call -> {
+            if (deleted) {
+                assertThat(storage.purgeSeason(SEASON_ID)).isEqualTo(3);
+            }
+            throw new IllegalStateException("归档中断");
+        }).when(boards).purgeSeason(SEASON_ID);
+        var request = new SeasonSettleReq(req("archive-retry"), 1);
+        var failed = serviceAtDay(177);
+        assertThatThrownBy(() -> failed.settle(request)).hasMessage("归档中断");
+        var retained = ledger.find(SEASON_ID, id);
+        assertThat(goldOf(id)).isEqualTo(before + 50);
+
+        boards = storage;
+        var retry = serviceAtDay(177).settle(request);
+        assertThat(retry.distributedGold()).isZero();
+        assertThat(goldOf(id)).isEqualTo(before + 50);
+        assertThat(boards.board(SEASON_ID, board)).as("重试应清完过期榜").isEmpty();
+        assertThat(boards.snapshot(SEASON_ID, board)).isNull();
+        assertThat(boards.dailyDays(SEASON_ID, board)).isEmpty();
+        assertThat(retained).as("未确认榜和快照清完时，账本是重试入口").isEqualTo(award);
+        assertThat(ledger.seasonIds()).containsExactlyInAnyOrder("season_02", "season_03", "season_05");
+        assertThat(boards.snapshot("season_04", board)).isNotNull();
+        for (String season : List.of("season_02", "season_03", "season_05")) {
+            assertThat(boards.board(season, board)).containsExactly(entry);
+            assertThat(boards.snapshot(season, board)).isEqualTo(snapshot);
+            assertThat(boards.daily(season, board, day)).isEqualTo(snapshot);
+        }
+    }
+
     @Test
     void interruptedRecoveryKeepsExpiredLedgerUntilSameRequestSucceeds() {
         String id = player("待补领主");

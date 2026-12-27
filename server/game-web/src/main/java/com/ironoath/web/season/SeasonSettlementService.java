@@ -306,8 +306,9 @@ public class SeasonSettlementService {
         // keep 里要给当前季留一个位子：B14 那句"保留 3 个赛季"含正在跑的这一季
         for (int i = Math.max(0, keep - 1); i < older.size(); i++) {
             String stale = older.get(i);
-            int records = ledger.purgeSeason(stale);
+            // 重试靠账本枚举季号。榜和两类快照都清完后才删账，中途失败可按原季再次清理。
             int boardRows = boards.purgeSeason(stale);
+            int records = ledger.purgeSeason(stale);
             LOG.warn("归档超出保留期（保留 {} 个赛季），已删除 seasonId={} 结算记录={} 榜与快照条目={}："
                     + "删除不可恢复，这一季之后不再能用于申诉", keep, stale, records, boardRows);
         }

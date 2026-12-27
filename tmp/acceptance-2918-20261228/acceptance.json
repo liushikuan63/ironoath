@@ -1,0 +1,247 @@
+{
+  "issue": 2918,
+  "title": "B14 赛季归档中断后的同号重试",
+  "parent": "df5b480b8fda1568c96a71913d4dbe42d87290ac",
+  "owner": "01a2b91a-8c2c-7482-94ab-30a377dcbea6",
+  "turn": "01a2b91a-8cbd-7491-9db3-a6bf1e129421",
+  "time": "2026-12-28T05:14:11+08:00",
+  "production": [
+    "server/game-web/src/main/java/com/ironoath/web/season/SeasonSettlementService.java"
+  ],
+  "sources": {
+    "server/game-web/src/main/java/com/ironoath/web/season/SeasonSettlementService.java": "d085417560b1d1546bf274bab7e3931c7d2c305ab96e5f0d5362b7c924f1cb3a",
+    "server/game-web/src/test/java/com/ironoath/web/SeasonSettlementTest.java": "cda7ef6e3d41bd14263dc417445c5ec00a2e6af45859090e2d67ea223a8893c6"
+  },
+  "independent": {
+    "receipt": "client/temp/qa-01a2b905/2913-archive-retry/acceptance.json",
+    "sha": "dce09a5636e7e12aaa769d7d7971377e8a189cc24f566da0967e2584af6f972a",
+    "patch": "client/temp/qa-01a2b905/2913-archive-retry/candidate.patch",
+    "patchSha": "9052c296532cadde8c4ce15121e8e869c0eeebde156cf36dcc3aa01ab35dbb25",
+    "profile": "client/temp/qa-01a2b905/2913-profile/acceptance.json",
+    "profileSha": "54edb4444f864fdaf81a332c6601ea6864bee9e31da184bcee3d294ad5154a63",
+    "base": "145219930a81d1f9591f91f06b07b923df6af24e",
+    "tests": {
+      "red": {
+        "exit": 1,
+        "sha": "8d432a6bad0b2da976cd9882ec7d8c2a8b597a74e139cf7a701394fea6462297",
+        "time": "2026-12-28T04:24:59+08:00",
+        "elapsedSeconds": 4.118,
+        "counts": {
+          "found": 2,
+          "skipped": 0,
+          "started": 2,
+          "aborted": 0,
+          "successful": 0,
+          "failed": 2
+        },
+        "summary": [
+          "=> java.lang.AssertionError: [重试应清完过期榜]",
+          "=> org.opentest4j.AssertionFailedError: [未确认榜和快照清完时，账本是重试入口]"
+        ]
+      },
+      "focused": {
+        "exit": 0,
+        "sha": "6787bfc4a70f249d5e9f161579f92503518330be274d83383d1fecf847a193cc",
+        "time": "2026-12-28T04:25:16+08:00",
+        "elapsedSeconds": 3.931,
+        "counts": {
+          "found": 2,
+          "skipped": 0,
+          "started": 2,
+          "aborted": 0,
+          "successful": 2,
+          "failed": 0
+        },
+        "summary": []
+      },
+      "adjacent": {
+        "time": "2026-12-28T04:41:25+08:00",
+        "elapsed": 4.4058,
+        "exit": 0,
+        "counts": {
+          "found": 11,
+          "skipped": 0,
+          "started": 11,
+          "aborted": 0,
+          "successful": 11,
+          "failed": 0
+        },
+        "sha": "5f4f3602679968314aabd0701d96b24667f685b409649764523f50d6ad4b0b29"
+      }
+    },
+    "http": {
+      "route": "POST /season/settle",
+      "orderedCounts": [
+        "season_ledger",
+        "season_board",
+        "season_board_snapshot",
+        "season_daily_board"
+      ],
+      "expectedHttp": [
+        500,
+        200
+      ],
+      "codes": [
+        1000,
+        0
+      ],
+      "sameIdAfterRestart": true,
+      "details": [
+        {
+          "case": "original",
+          "variant": "red",
+          "interruptBefore": "season_board_snapshot",
+          "afterFailure": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "afterRetry": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "retryOrder": [],
+          "caseSha256": "758c4a06fb43f50cedeb0c28b8b8cb6161d65eb9710dce546a7b954ff0f57454",
+          "walletVersion": 4
+        },
+        {
+          "case": "board",
+          "variant": "focused",
+          "interruptBefore": "season_board",
+          "afterFailure": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "afterRetry": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "retryOrder": [
+            "season_board",
+            "season_board_snapshot",
+            "season_daily_board",
+            "season_ledger"
+          ],
+          "caseSha256": "b91c07c85a17111e43d08ffe597287eeb172b217b936f4a88b0b2028770c625f",
+          "walletVersion": 4
+        },
+        {
+          "case": "frozen",
+          "variant": "focused",
+          "interruptBefore": "season_board_snapshot",
+          "afterFailure": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "afterRetry": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "retryOrder": [
+            "season_board",
+            "season_board_snapshot",
+            "season_daily_board",
+            "season_ledger"
+          ],
+          "caseSha256": "fd4d2e46e17218b71aace6b9e94134730a61efe83c0c50f407c0f3f96e7e78de",
+          "walletVersion": 4
+        },
+        {
+          "case": "daily",
+          "variant": "focused",
+          "interruptBefore": "season_daily_board",
+          "afterFailure": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "afterRetry": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "retryOrder": [
+            "season_board",
+            "season_board_snapshot",
+            "season_daily_board",
+            "season_ledger"
+          ],
+          "caseSha256": "cf62f2e9995532e06a1739f1768b9369b8e6f2f3f3d240a9380782705438757b",
+          "walletVersion": 4
+        },
+        {
+          "case": "ledger",
+          "variant": "focused",
+          "interruptBefore": "season_ledger",
+          "afterFailure": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "afterRetry": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "retryOrder": [
+            "season_board",
+            "season_board_snapshot",
+            "season_daily_board",
+            "season_ledger"
+          ],
+          "caseSha256": "f5c70745bf12c0c2e473b7a699938c9aa0585a699f32b043ee0895a840bbd6c0",
+          "walletVersion": 4
+        }
+      ],
+      "common": "每组两进程，异常为删除前注入。第4季保留快照，第2、3、5季保留账、榜、两类快照与已花3币。旧季50金币仅10入钱包、40入一封信，重试金币增发0，钱包1000、版本4、收据及邮件ID相同。",
+      "mongoClosedAtExit": true
+    }
+  },
+  "integration": {
+    "parent": "df5b480b8fda1568c96a71913d4dbe42d87290ac",
+    "sources": {
+      "server/game-web/src/main/java/com/ironoath/web/season/SeasonSettlementService.java": "d085417560b1d1546bf274bab7e3931c7d2c305ab96e5f0d5362b7c924f1cb3a",
+      "server/game-web/src/test/java/com/ironoath/web/SeasonSettlementTest.java": "cda7ef6e3d41bd14263dc417445c5ec00a2e6af45859090e2d67ea223a8893c6"
+    },
+    "beforeAfter": {
+      "server/game-web/src/main/java/com/ironoath/web/season/SeasonSettlementService.java": {
+        "before": "cd2a3c7b62ab5226abefbe94c8cedcf7672860f166038b215b1cfa920ffb21cc",
+        "candidate": "d085417560b1d1546bf274bab7e3931c7d2c305ab96e5f0d5362b7c924f1cb3a",
+        "readback": "d085417560b1d1546bf274bab7e3931c7d2c305ab96e5f0d5362b7c924f1cb3a"
+      },
+      "server/game-web/src/test/java/com/ironoath/web/SeasonSettlementTest.java": {
+        "before": "6c36605177c7a50ced7fe1952a10d647661b7a636681b61f745065d1b73968bd",
+        "candidate": "cda7ef6e3d41bd14263dc417445c5ec00a2e6af45859090e2d67ea223a8893c6",
+        "readback": "cda7ef6e3d41bd14263dc417445c5ec00a2e6af45859090e2d67ea223a8893c6"
+      }
+    },
+    "proof": {
+      "client/temp/qa-01a2b905/2913-archive-retry/mongo-http/iso02/original/case.json": "758c4a06fb43f50cedeb0c28b8b8cb6161d65eb9710dce546a7b954ff0f57454",
+      "client/temp/qa-01a2b905/2913-archive-retry/mongo-http/iso02/board/case.json": "b91c07c85a17111e43d08ffe597287eeb172b217b936f4a88b0b2028770c625f",
+      "client/temp/qa-01a2b905/2913-archive-retry/mongo-http/iso02/frozen/case.json": "fd4d2e46e17218b71aace6b9e94134730a61efe83c0c50f407c0f3f96e7e78de",
+      "client/temp/qa-01a2b905/2913-archive-retry/mongo-http/iso02/daily/case.json": "cf62f2e9995532e06a1739f1768b9369b8e6f2f3f3d240a9380782705438757b",
+      "client/temp/qa-01a2b905/2913-archive-retry/mongo-http/iso02/ledger/case.json": "f5c70745bf12c0c2e473b7a699938c9aa0585a699f32b043ee0895a840bbd6c0",
+      "client/temp/qa-01a2b905/2913-archive-retry/red/junit.log": "8d432a6bad0b2da976cd9882ec7d8c2a8b597a74e139cf7a701394fea6462297",
+      "client/temp/qa-01a2b905/2913-archive-retry/focused/junit.log": "6787bfc4a70f249d5e9f161579f92503518330be274d83383d1fecf847a193cc",
+      "client/temp/qa-01a2b905/2913-archive-retry/adjacent/junit.log": "5f4f3602679968314aabd0701d96b24667f685b409649764523f50d6ad4b0b29"
+    },
+    "checked": "隔离基线至父提交 server 和 config 无差异，核三份 JUnit 与五份 HTTP 原始回执 SHA，正反补丁预检、两份落地源码逐字节匹配，沿用原实跑。"
+  },
+  "summary": "先清旧季榜、结算快照与每日快照，最后删除重试所需账本。原版换 JVM 同号重试 HTTP 200 仍留两类快照，修后四处中断重试均清零、金币增发 0。复核隔离 JUnit 首红 2，修后 2/2 和关联 11/11，跳过 0。",
+  "remaining": "本机合成数据与独立临时 Mongo。历史无账孤榜未追溯，永久缺档和历史荣耀保留口径待裁决，全量未验。"
+}
