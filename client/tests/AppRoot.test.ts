@@ -3331,6 +3331,167 @@ test('引导：登录后拉一次脚本、上报之后位置跟着回执走、�
     '没有 guideVersion，一次热更在看板上会长得像一次流失')
 })
 
+for (const nextPlayer of ['A', 'B']) {
+  test('B22 分享选频道时已重登，旧选择失效，新选择仍能发送 ' + nextPlayer, async () => {
+    const h = harness()
+    await offlineLogin(h, 'A', null, [])
+    h.root.requestShare('old')
+    assert.equal(await offlineLogin(h, nextPlayer, null, []), true)
+    h.pickShareChannel('SQUAD')
+    h.root.requestShare('current')
+    h.pickShareChannel('ALLIANCE')
+    await settle()
+    const calls = h.http.calls.filter(c => c.path === '/battle/share')
+    assert.deepEqual(calls.map(c => [c.headers['X-Player-Id'], c.body.reportId]), [[nextPlayer, 'current']])
+    assert.equal(h.events.filter(e => e.name === 'report_share').length, 1)
+    assert.deepEqual(h.lastShareOutcome, ['已分享到联盟频道', false])
+  })
+
+  test('B22 分享响应迟到，重登后不弹旧提示 ' + nextPlayer, async () => {
+    const h = harness()
+    await offlineLogin(h, 'A', null, [])
+    const release = h.http.hold('/battle/share')
+    const old = h.root.shareReport('old', 'ALLIANCE')
+    assert.equal(h.http.countOf('/battle/share'), 1)
+    assert.equal(await offlineLogin(h, nextPlayer, null, []), true)
+    release()
+    await old
+    assert.deepEqual(h.lastShareOutcome, ['', false])
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+test('B22 分享在返回列表或改看另一场后不能再用旧选择', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.root.requestShare('old')
+  h.root.dismissReport()
+  h.pickShareChannel('ALLIANCE')
+  h.root.requestShare('second')
+  await h.root.openReport('r-1')
+  h.pickShareChannel('SQUAD')
+  assert.equal(h.http.countOf('/battle/share'), 0)
+  assert.equal(h.events.some(e => e.name === 'report_share'), false)
+})
+
+test('B22 分享在登录等待期间既不弹选择也不提交', async () => {
+  const h = harness()
+  await offlineLogin(h, 'A', null, [])
+  const release = h.http.hold('/player/init')
+  const login = offlineLogin(h, 'B', null, [])
+  h.root.requestShare('old')
+  await h.root.shareReport('old', 'ALLIANCE')
+  release()
+  assert.equal(await login, true)
+  h.pickShareChannel('ALLIANCE')
+  assert.equal(h.shareChannelOptions.length, 0)
+  assert.equal(h.http.countOf('/battle/share'), 0)
+  assert.equal(h.events.some(e => e.name === 'report_share'), false)
+})
+
+test('B22 分享同一场连续选择频道，慢回执不覆盖后一次失败', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  const release = h.http.hold('/battle/share')
+  const first = h.root.shareReport('r-1', 'ALLIANCE')
+  h.http.bizFailNext = { code: 10046, msg: '你没有在该频道发言的资格', detail: null }
+  await h.root.shareReport('r-1', 'SQUAD')
+  release()
+  await first
+  assert.equal(h.http.countOf('/battle/share'), 2)
+  assert.deepEqual(h.lastShareOutcome, ['你没有在该频道发言的资格', true])
+})
+
+for (const nextPlayer of ['A', 'B', null]) {
+  test('B22 分享丢响应，只有原会话可以沿用原键重试 ' + (nextPlayer ?? '不重登'), async () => {
+    let lost = false
+    let resumed = false
+    const h = harness({ delay: async () => {
+      if (!lost || resumed || nextPlayer === null) return
+      resumed = true
+      assert.equal(await offlineLogin(h, nextPlayer, null, []), true)
+    } })
+    await offlineLogin(h, 'A', null, [])
+    const post = h.http.post.bind(h.http)
+    h.http.post = async (url, body, headers) => {
+      const result = await post(url, body, headers)
+      if (!lost && new URL(url).pathname === '/battle/share') {
+        lost = true
+        throw new Error('分享回执丢失')
+      }
+      return result
+    }
+    await h.root.shareReport('r-1', 'ALLIANCE')
+    const sends = h.http.calls.filter(c => c.path === '/battle/share')
+    assert.equal(lost, true)
+    assert.equal(resumed, nextPlayer !== null)
+    assert.deepEqual(sends.map(c => c.headers['X-Player-Id']), nextPlayer ? ['A'] : ['A', 'A'])
+    assert.ok(sends[0]?.body.requestId)
+    if (!nextPlayer) assert.deepEqual(sends[1]?.body, sends[0].body)
+    assert.deepEqual(h.lastShareOutcome, [nextPlayer ? '' : '已分享到联盟频道', false])
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+test('B22 分享重登失败后关闭入口，再次登录成功才恢复', async () => {
+  const h = harness()
+  await offlineLogin(h, 'A', null, [])
+  h.http.bizFailNext = { code: 2002, msg: '设备标识非法', detail: null }
+  assert.equal(await h.root.start('bad-device', '君'), false)
+  h.root.requestShare('old')
+  await h.root.shareReport('old', 'ALLIANCE')
+  assert.equal(h.shareChannelOptions.length, 0)
+  assert.equal(h.http.countOf('/battle/share'), 0)
+  assert.equal(h.events.some(e => e.name === 'report_share'), false)
+  assert.equal(await offlineLogin(h, 'B', null, []), true)
+  h.root.requestShare('current')
+  h.pickShareChannel('SQUAD')
+  await settle()
+  assert.deepEqual(h.lastShareOutcome, ['已分享到小队频道', false])
+})
+
+for (const detail of [null, 'requestId=req-internal']) {
+  test('B22 分享丢回执后同键被拒，提示核对频道且不暴露请求号 ' + (detail ? '测试' : '生产'), async () => {
+    const h = harness()
+    await offlineLogin(h, 'A', null, [])
+    const post = h.http.post.bind(h.http)
+    let attempts = 0
+    h.http.post = async (url, body, headers) => {
+      if (new URL(url).pathname !== '/battle/share') return post(url, body, headers)
+      if (++attempts === 1) {
+        await post(url, body, headers)
+        throw new Error('回执丢失')
+      }
+      h.http.bizFailNext = { code: 1002, msg: '请求重复提交', detail }
+      return post(url, body, headers)
+    }
+    await h.root.shareReport('r-1', 'SQUAD')
+    const calls = h.http.calls.filter(c => c.path === '/battle/share')
+    assert.equal(calls.length, 2)
+    assert.ok(calls[0]?.body.requestId)
+    assert.deepEqual(calls[0].body, calls[1]?.body)
+    assert.equal(h.events.filter(e => e.name === 'report_share').length, 1)
+    assert.deepEqual(h.lastShareOutcome, ['分享结果待确认，请查看小队频道', true])
+    assert.deepEqual(h.errors, [['reports', '分享结果待确认，请查看小队频道']])
+    assert.doesNotMatch(JSON.stringify(h.events), /req-internal/)
+  })
+}
+
+test('B22 分享重试耗尽，保留结果未知提示且省略底层异常', async () => {
+  const h = harness()
+  await offlineLogin(h, 'A', null, [])
+  const post = h.http.post.bind(h.http)
+  h.http.post = async (url, body, headers) => {
+    const result = await post(url, body, headers)
+    if (new URL(url).pathname === '/battle/share') throw new Error('requestId=req-internal')
+    return result
+  }
+  await h.root.shareReport('r-1', 'ALLIANCE')
+  assert.ok(h.http.countOf('/battle/share') > 1)
+  assert.deepEqual(h.lastShareOutcome, ['分享结果待确认，请查看联盟频道', true])
+  assert.doesNotMatch(JSON.stringify([h.errors, h.events]), /req-internal/)
+})
+
 test('分享战报：先问目标频道再发请求；失败也走面板那行提示，而不是只进 console', async () => {
   const h = harness()
   assert.equal(await h.root.start('dev-1', '君'), true)

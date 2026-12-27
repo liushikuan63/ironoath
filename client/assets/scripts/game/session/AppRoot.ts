@@ -5152,16 +5152,23 @@ export class AppRoot {
     await this.loadChat(this.chatChannel, this.chatPeerId)
   }
 
+  /** 同一场可先后分享到两个频道，面板只有一行提示，归最近一次提交。 */
+  private reportShareVersion = 0
+
   /**
    * 点回放里的「分享」（B22 §一 2）：先把目标频道问出来，选中之后才发请求。
    * 选择器没接上就说清楚，而不是静默什么都不发生（与挑战关卡那条同一条口径）。
    */
   requestShare(reportId: string): void {
+    if (!this.reportsReady) return
+    const epoch = this.reportDetailEpoch
     if (this.targets.shareChannelChoice === undefined) {
       this.rejectNeeds('reports', pickUnavailable('发到哪个频道'))
       return
     }
     this.targets.shareChannelChoice(buildShareChannelChoices(), (choice) => {
+      // 选频道和提交之间可能已经重登、关闭回放或切换战报。
+      if (epoch !== this.reportDetailEpoch) return
       void this.shareReport(reportId, choice.channel)
     })
   }
@@ -5174,17 +5181,26 @@ export class AppRoot {
    * 客户端这边不做任何奖励或解锁。
    */
   async shareReport(reportId: string, channel: ShareChannel): Promise<void> {
+    if (!this.reportsReady) return
     const epoch = this.reportDetailEpoch
+    const version = ++this.reportShareVersion
     this.track(TRACK_EVENTS.reportShare, { reportId, channel })
     const outcome = await this.api.reportShare({ reportId, channel })
-    if (epoch !== this.reportDetailEpoch) return
-    if (outcome.kind !== 'ok') {
-      this.say('reports', outcome)
-      this.targets.reportShared?.(AppRoot.reason(outcome), true)
+    if (epoch !== this.reportDetailEpoch || version !== this.reportShareVersion) return
+    const target = channel === 'ALLIANCE' ? '联盟频道' : '小队频道'
+    if (outcome.kind === 'ok') {
+      this.targets.reportShared?.('已分享到' + target, false)
       return
     }
-    this.targets.reportShared?.(
-      `已分享到${channel === 'ALLIANCE' ? '联盟' : '小队'}频道`, false)
+    // 写后丢响应或重复请求都不能确认投递结果。提示和埋点共用玩家文案，避免泄露请求号。
+    if (outcome.kind === 'network' || outcome.code === 1002) {
+      const message = '分享结果待确认，请查看' + target
+      this.say('reports', outcome, message)
+      this.targets.reportShared?.(message, true)
+      return
+    }
+    this.say('reports', outcome)
+    this.targets.reportShared?.(AppRoot.reason(outcome), true)
   }
 
   // ---------- 出征编成（B25-S1 首次出征入口；裁决④(b) 手动编成、②(a) 记成功参数） ----------
@@ -5824,15 +5840,15 @@ export class AppRoot {
       }
   }
 
-  private say(panel: string, outcome: NetOutcome<unknown>): void {
-    this.targets.error?.(panel, AppRoot.reason(outcome))
+  private say(panel: string, outcome: NetOutcome<unknown>, reason = AppRoot.reason(outcome)): void {
+    this.targets.error?.(panel, reason)
     // 同一句话发给服务端：`targets.error` 的落点是 console.warn，只有开发者看得见，
     // 于是"某个面板一直是空的"这件事在没有人盯着 Console 的时候永远没人知道。
     // 这是所有面板读取的同一个收口点，所以只在这里加一次（刻意不写有几个：一写就会过期）。
     this.track(TRACK_EVENTS.panelLoadFailed, {
       panel,
       kind: outcome.kind,
-      reason: AppRoot.reason(outcome),
+      reason,
     })
   }
 

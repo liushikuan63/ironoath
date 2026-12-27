@@ -985,7 +985,7 @@ export class GameApi {
    * 走 mutate：它会往频道里写一条消息（并过限流与内容送检），是有副作用的一次动作。
    */
   reportShare(req: Omit<ReportShareReq, 'requestId'>): Promise<NetOutcome<ReportShareResp>> {
-    return this.mutate<ReportShareReq, ReportShareResp>('/battle/share', req)
+    return this.mutate<ReportShareReq, ReportShareResp>('/battle/share', req, false, true)
   }
 
   // ---------- 关卡（B09） ----------
