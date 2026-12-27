@@ -1034,7 +1034,7 @@ export class AppRoot {
     // 首屏拉齐之后再弹「自上次登录以来」（B25-S3）：它要读城市/社交那两份已到的数据，
     // 早于首屏弹会少条目 —— 而少条目正是这个功能最容易骗人的地方
     if (loginSession !== this.refillSession) return false
-    await this.deliverOfflineReport(loginSession, outcome.data.playerId, offlineConfig)
+    await this.deliverOfflineReport(loginSession, outcome.data.playerId, offlineConfig, outcome.data.serverNow)
     return loginSession === this.refillSession
   }
 
@@ -1049,12 +1049,13 @@ export class AppRoot {
    * （留痕但不上报错），因为把登录后的第一屏变成错误弹窗，比少说一场仗糟得多。
    */
   private async deliverOfflineReport(loginSession: number, playerId: string,
-                                     boundary: OfflineReportView | null): Promise<void> {
+                                     boundary: OfflineReportView | null, serverNow: number): Promise<void> {
     if (boundary === null || boundary.previousLoginAt === null) {
       return   // 新号（或老服务端）：没有「上一次」可言，这一屏没有起点
     }
-    const idleMinutes = Math.floor((this.timeSync.serverNow() - boundary.previousLoginAt) / 60_000)
-    if (idleMinutes < boundary.minIdleMinutes) {
+    // 本次 init 的时间是下次登录的起点。首屏预拉期间跨到点的明细归下一个窗口。
+    const idleMinutes = Math.floor((serverNow - boundary.previousLoginAt) / 60_000)
+    if (serverNow <= boundary.previousLoginAt || idleMinutes < boundary.minIdleMinutes) {
       return   // 离得太近：连战报都不拉，免得为一份不会弹的汇总多打一次接口
     }
     let reports: readonly BattleReportBrief[] = []
@@ -1065,7 +1066,6 @@ export class AppRoot {
     } else {
       console.warn('[offline] 战报拉不到，这一屏会少一条明细', outcome.kind)
     }
-    const serverNow = this.timeSync.serverNow()
     const items = buildOfflineItems({
       offlineReport: boundary,
       serverNow,

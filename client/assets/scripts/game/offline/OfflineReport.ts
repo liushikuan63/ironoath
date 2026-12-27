@@ -42,7 +42,7 @@ export interface OfflineItem {
 /** 组装汇总需要的输入：全是客户端**已经拉到**的那几份响应 + 服务端给的边界与阈值。 */
 export interface OfflineSources {
   readonly offlineReport: OfflineReportView
-  /** 服务端当前时刻（取自同一次响应，用来判断"到点"） */
+  /** 本次 /player/init 的服务端时刻。汇总窗口为 (previousLoginAt, serverNow]。 */
   readonly serverNow: number
   /** `/city/list` 的结算快照 */
   readonly resources: Record<string, ResourceStateView>
@@ -111,7 +111,7 @@ export function buildOfflineItems(src: OfflineSources): OfflineItem[] {
   }
 
   // ③ 战斗：窗口内产生的战报（逐封可点开回放）
-  const battles = src.reports.filter((r) => r.createdAt > from)
+  const battles = src.reports.filter((r) => r.createdAt > from && r.createdAt <= src.serverNow)
   if (battles.length > 0) {
     const won = battles.filter((r) => r.won).length
     items.push({
@@ -124,7 +124,7 @@ export function buildOfflineItems(src: OfflineSources): OfflineItem[] {
   }
 
   // ④ 社交：窗口内的未读事件（过期的置灰不可跳，这里直接不列 —— 汇总里列一条点不动的更糟）
-  const social = src.events.filter((e) => e.occurredAt > from && !e.expired)
+  const social = src.events.filter((e) => e.occurredAt > from && e.occurredAt <= src.serverNow && !e.expired)
   if (social.length > 0) {
     items.push({
       key: `social:${social.length}`,

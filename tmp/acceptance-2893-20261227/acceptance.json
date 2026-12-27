@@ -1,0 +1,225 @@
+{
+  "issue": 2893,
+  "title": "B25 相邻登录的离线汇总窗口",
+  "parent": "5fed395697f48e3c3edbacd108e4a50d4a98225e",
+  "sourcePatchSha256": "a205c7746c0921af2b033f43d9615457a06d5937591d0bf0ca4f04ecb4c87ec8",
+  "before": {
+    "client/assets/scripts/game/session/AppRoot.ts": "b46b949ca2423faa0b5e6596efdabf97679e6bb06f83970f279ff688af0e168a",
+    "client/assets/scripts/game/offline/OfflineReport.ts": "2cce0dacf2a0cd0e99211f6f66c2321aa14634f4da90e24a3377de68422c159d",
+    "client/tests/AppRoot.test.ts": "2ee66d0841ab35bfac6cbdab2ed348d6fb41d53aa8d3d4d477bf03a173f34185"
+  },
+  "after": {
+    "client/assets/scripts/game/session/AppRoot.ts": "c8d1abc08aab9880902f8d128fd5e674b2894e422fc2ecedcd2e9b8bf4cc21f4",
+    "client/assets/scripts/game/offline/OfflineReport.ts": "562268a3219fa6d194f0503ec8fc01bec9dd2bd2318c3916813e289d0b8f9c57",
+    "client/tests/AppRoot.test.ts": "2708f527ba6040a2e1a63633fe1461fafd7c2cf5b40a8d20e39cfe37c51b543f"
+  },
+  "observed": "2026-12-27T13:06:02+08:00",
+  "verification": {
+    "candidate": {
+      "baseline": "e9bfc9be19e1d285204018ddf5c9895f471a5aca",
+      "scope": "isolated Node 20.13.0, TS 5.4.5 compiler API, compiled-final memory overlay, FakeHttp. No shared source or index edit.",
+      "artifacts": {
+        "login-window.patch": "a205c7746c0921af2b033f43d9615457a06d5937591d0bf0ca4f04ecb4c87ec8",
+        "red.log": "8272d02eaedc3d58828e11eba9e0fae821a74eb836ca4fa3024f0af086ebcbb3",
+        "focused.log": "355fd0cb390e6568411d50c980861b66b974b84b1b1f8ce3f4cbc30d26b9cde5",
+        "check.log": "3d2299edb64272cc40db41df3266fa11feb839455d2a39b246467f7b2b717c45",
+        "beforeEdges.log": "60e5a9ad763ed340e99c5e19c4278bbb39bcf3822f7766f11b5520f91be1458d",
+        "beforeEdges.err": "60daacdf160632d93e840506a98a35c3671168fd4c25d4698be232128f73b1c8",
+        "boundaries.log": "fd8ac4b0ed0028839b364d0fda401b4a579ee4bced48dd6d1f9e6dfd597766bd"
+      },
+      "red": {
+        "tests": 4,
+        "passed": 1,
+        "failed": 3,
+        "skipped": 0,
+        "failures": [
+          "7201 vs 7200 at 7200/h with 600ms prefetch",
+          "599999 ms gap and 600 ms delay caused 1 vs 0 battle request",
+          "old test using realistic 10-minute threshold, fixture clock skew, 1 vs 0 request"
+        ]
+      },
+      "focused": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "scope": "only 11 AppRoot tests registered"
+      },
+      "window": "previousLoginAt < time <= init.data.serverNow",
+      "edges": {
+        "logins": 45,
+        "fakeRequests": 716,
+        "battleReads": 41,
+        "popups": 33,
+        "initMinusDueMs": [
+          -250,
+          -1,
+          0,
+          1
+        ],
+        "before": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "after": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "threshold": "599999ms 0 reads 0 popup, 600000ms 1 read 1 popup, new and rollback 0/0"
+      },
+      "limits": [
+        "Only latest completion per building. Older responses can omit lastFinishedAt.",
+        "Records arriving late after prior read with timestamp at or before the next lower bound still need review.",
+        "No new ledger. Resource estimate uses snapshot rate. Actual resource accounting pending ruling.",
+        "No device, concurrent login, live service, Mongo or cross-device platform verification. No integrated release run."
+      ]
+    },
+    "composition": {
+      "client/assets/scripts/game/session/AppRoot.ts": "c8d1abc08aab9880902f8d128fd5e674b2894e422fc2ecedcd2e9b8bf4cc21f4",
+      "client/assets/scripts/game/offline/OfflineReport.ts": "562268a3219fa6d194f0503ec8fc01bec9dd2bd2318c3916813e289d0b8f9c57",
+      "client/assets/scripts/game/session/GameApi.ts": "73e313aa6b7d2019faf44dc357575d0c93d5c1d383fd3110d5e997204bd5cdc6",
+      "client/tests/AppRoot.test.ts": "2708f527ba6040a2e1a63633fe1461fafd7c2cf5b40a8d20e39cfe37c51b543f"
+    },
+    "integration": {
+      "commands": {
+        "compile": {
+          "args": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "client/node_modules/typescript/bin/tsc",
+            "-p",
+            "client/tsconfig.test.json",
+            "--outDir",
+            "client/build-test-01a2b51a-2893-integration"
+          ],
+          "exit": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "testcheck": {
+          "args": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "client/node_modules/typescript/bin/tsc",
+            "-p",
+            "client/tsconfig.testcheck.json",
+            "--noEmit"
+          ],
+          "exit": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "node": {
+          "args": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "--test",
+            "--test-name-pattern=B25 相邻登录|B25 离门槛|B25 建筑跨到期|B25 汇总|B25 换号读城|离线报告|离线汇总|B16 建筑完成只认|B16 建筑完成冷启|B16 建筑完成首屏",
+            "client/build-test-01a2b51a-2893-integration/tests/AppRoot.test.js",
+            "client/build-test-01a2b51a-2893-integration/tests/OfflineReport.test.js"
+          ],
+          "exit": 0,
+          "sha256": "14e7eed454284ce06c99aaa6771953330086c0fa52cd4a4b47e6bfb3c1506591"
+        }
+      },
+      "counts": {
+        "tests": 412,
+        "pass": 10,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 402,
+        "todo": 0
+      },
+      "paths": {
+        "client/assets/scripts/game/session/AppRoot.ts": "c8d1abc08aab9880902f8d128fd5e674b2894e422fc2ecedcd2e9b8bf4cc21f4",
+        "client/assets/scripts/game/offline/OfflineReport.ts": "562268a3219fa6d194f0503ec8fc01bec9dd2bd2318c3916813e289d0b8f9c57",
+        "client/tests/AppRoot.test.ts": "2708f527ba6040a2e1a63633fe1461fafd7c2cf5b40a8d20e39cfe37c51b543f"
+      },
+      "head": "5fed395697f48e3c3edbacd108e4a50d4a98225e"
+    },
+    "matched": [
+      "ok 238 - B16 建筑完成只认服务端窗口内实际完成的等级，复读、再升和暂停不重报",
+      "ok 244 - B16 建筑完成冷启跳过已报的在线升级，其他账号不共享相同的实例",
+      "ok 245 - B16 建筑完成首屏读失败，下次冷启补报先前窗口的实际收割",
+      "ok 250 - B25 建筑跨到期重登显示一次，旧列表和下一次登录不重报",
+      "ok 251 - B25 相邻登录只计各自窗口的明细，换设备也不重报预拉期间到点的建筑",
+      "ok 252 - B25 离门槛还差 1ms 时，首屏预拉耗时不能触发战报请求",
+      "ok 253 - B25 汇总按玩家隔离，同一玩家重看同一批仍只弹一次",
+      "ok 254 - B25 汇总按战报身份去重，乱序不重弹，胜负数相同的新战报也展示",
+      "ok 255 - B25 换号读城失败时只报本号战斗，不能混入上个玩家的资源",
+      "ok 404 - B25 建筑跨到期只计上次登录后至当前的完成，暂停的预计时间无效"
+    ],
+    "headless": {
+      "args": [
+        "D:/Java/nodejs/node20.13.0/node.exe",
+        "client/node_modules/typescript/bin/tsc",
+        "-p",
+        "client/tsconfig.headless.json",
+        "--noEmit"
+      ],
+      "exit": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "offline": {
+      "first": {
+        "args": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "--test",
+          "--test-name-pattern=^(?!B25 建筑跨到期)",
+          "client/build-test-01a2b51a-2893-integration/tests/OfflineReport.test.js"
+        ],
+        "exit": 1,
+        "sha256": "787e25a5ab4c9886ec34328618b64fb93b72a0f636469a0f5632fd02ab740d87"
+      },
+      "counts": [
+        8,
+        1,
+        0
+      ],
+      "reason": "Expected 木材 +600、铁矿 +300, got 未知资源 +600、未知资源 +300. Node 20 did not filter the negative pattern. One building test overlaps. Used the client package preload on the only failure.",
+      "recovered": {
+        "args": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "--test",
+          "--import",
+          "./client/build-test-01a2b51a-2893-integration/tests/_resourceNamesSetup.js",
+          "--test-name-pattern=验收 6 的边界：资源",
+          "client/build-test-01a2b51a-2893-integration/tests/OfflineReport.test.js"
+        ],
+        "exit": 0,
+        "sha256": "888ae5f0882fa3cc7c31bf4608639ff1587d66b7b78da3c530c95d9d91bb15a0"
+      },
+      "countsAfter": [
+        1,
+        0,
+        8
+      ],
+      "distinctPassedAcrossBothFiles": 18
+    }
+  },
+  "scope": "离线汇总以登录回执的 serverNow 截止。首屏预拉 600ms 曾让 7200 变 7201，差 1ms 到门槛也提前拉战报。复用 45 次模拟登录、716 次请求的边界核验。联验首轮 10 过、筛除 402。补查离线报告时资源名预载缺失，补包内预载后仅复验失败项。扣除重合共 18 项通过。",
+  "limitations": "资源按当前产率估算，验收 6 仍待裁。旧回执可能缺完成时间，迟入库、跨设备与并发登录另验。战报退避重登后多读另格处理。"
+}

@@ -6365,6 +6365,64 @@ test('B25 建筑跨到期重登显示一次，旧列表和下一次登录不重�
   assert.equal(h.events.filter(e => e.name === 'offline_report').length, 1)
 })
 
+test('B25 相邻登录只计各自窗口的明细，换设备也不重报预拉期间到点的建筑', async t => {
+  // /player/init 之后 600ms 才拿到城市，第二次登录换一台设备，没有上一批的内存指纹。
+  let clock = 1_000
+  t.mock.method(Date, 'now', () => clock)
+  const building = { configId: 'lumber_camp', name: '伐木场', level: 2, gridX: 1, gridY: 1,
+    status: 'IDLE', finishAt: null, remainingSeconds: 0, progress: 10000, startedAt: 0, totalSeconds: 0, helpCount: 0 }
+  const reports = ROUTES['/battle/reports'] as { reports: Record<string, unknown>[] }
+  const hour = 3_600_000
+  const times = [SERVER_NOW - hour, SERVER_NOW, SERVER_NOW + 1]
+  const login = async (device: string, now: number) => {
+    clock = 1_000
+    const h = harness()
+    h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as Record<string, unknown>, serverNow: now,
+      offlineReport: { previousLoginAt: now - hour, minIdleMinutes: 10, minItems: 1 } })
+    h.http.overrides.set('/city/list', { ...ROUTES['/city/list'] as Record<string, unknown>, serverNow: now + 600,
+      resources: { WOOD: { current: 1, cap: 20000, protectedAmount: 0, perHour: 7200, lastSettle: now + 600 } },
+      buildings: times.map((lastFinishedAt, i) => ({ ...building, id: 'b' + i, lastFinishedAt })) })
+    h.http.overrides.set('/battle/reports', { serverNow: now + 600,
+      reports: times.map((createdAt, i) => ({ ...reports.reports[0], reportId: 'r' + i, createdAt })) })
+    h.http.overrides.set('/social/summary', { ...ROUTES['/social/summary'] as Record<string, unknown>,
+      events: times.map((occurredAt, i) => ({ ...memberAttack('e' + i), occurredAt })) })
+    const release = h.http.hold('/city/list')
+    const started = h.root.start(device, '君')
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/city/list'), 1)
+    clock += 600
+    release()
+    assert.equal(await started, true)
+    assert.equal(h.http.countOf('/battle/reports'), 1)
+    assert.equal(h.events.filter(e => e.name === 'offline_report').length, 1)
+    const items = h.lastOfflineReport?.items ?? []
+    assert.equal(items[0]?.detail, '木材 +7200')
+    return items.map(i => i.sourceIds)
+  }
+  assert.deepEqual(await login('dev-1', SERVER_NOW), [
+    [String(SERVER_NOW - hour)], ['b1:' + SERVER_NOW], ['r1'], ['e1'],
+  ])
+  assert.deepEqual(await login('dev-2', SERVER_NOW + hour), [
+    [String(SERVER_NOW)], ['b2:' + (SERVER_NOW + 1)], ['r2'], ['e2'],
+  ])
+})
+
+test('B25 离门槛还差 1ms 时，首屏预拉耗时不能触发战报请求', async t => {
+  let clock = 1_000
+  t.mock.method(Date, 'now', () => clock)
+  const h = harness()
+  const release = h.http.hold('/city/list')
+  const started = offlineLogin(h, 'A', SERVER_NOW - 599_999, ['r1'], 3600)
+  await new Promise<void>(resolve => setImmediate(resolve))
+  assert.equal(h.http.countOf('/city/list'), 1)
+  clock += 600
+  release()
+  assert.equal(await started, true)
+  assert.equal(h.http.countOf('/battle/reports'), 0)
+  assert.equal(h.lastOfflineReport, null)
+  assert.equal(h.events.filter(e => e.name === 'offline_report').length, 0)
+})
+
 test('B25 汇总按玩家隔离，同一玩家重看同一批仍只弹一次', async t => {
   t.mock.method(Date, 'now', () => 1_000)
   const h = harness()
@@ -6428,10 +6486,7 @@ for (const path of ['/battle/reports', '/city/list', '/city/harvest-learning']) 
 test('「自上次登录以来」：过了门槛且真有明细 ⇒ 弹一屏，条目与来源对得上', async () => {
   const h = harness()
   const hour = 3_600_000
-  // 边界与明细都用**本地此刻**推出来的时刻：harness 的 time/sync offset 是 0，
-  // 所以客户端算出的"服务端时刻"就是 Date.now() —— 用固定常量 SERVER_NOW 当边界，
-  // 窗口会与"现在"差上几年，条目会被窗口过滤光（第一版就是这么写错的）
-  const now = Date.now()
+  const now = SERVER_NOW
   h.http.overrides.set('/player/init', {
     ...(ROUTES['/player/init'] as Record<string, unknown>),
     offlineReport: { previousLoginAt: now - hour, minIdleMinutes: 10, minItems: 1 },
@@ -6473,13 +6528,9 @@ test('「自上次登录以来」：过了门槛且真有明细 ⇒ 弹一屏，
 
 test('「自上次登录以来」：没到时长门槛 ⇒ 不弹，而且连战报都不拉（不白打一次接口）', async () => {
   const h = harness()
-  // 阈值取一个**不可能被任何时钟凑到**的数（十亿分钟 ≈ 1900 年）：夹具里 TimeSync 的偏移是从
-  // 固定常量 syncAt 推的，客户端算出的"服务端时刻"会落在很远的未来（实测 idle 约 2800 万分钟），
-  // 拿 10 分钟这类具体值表达"过不了门槛"只会把这个用例变脆。
-  // 门槛的语义本身由纯逻辑用例（OfflineReport.test.ts）按确定数字逐条覆盖
   h.http.overrides.set('/player/init', {
     ...(ROUTES['/player/init'] as Record<string, unknown>),
-    offlineReport: { previousLoginAt: Date.now() - 60_000, minIdleMinutes: 1_000_000_000, minItems: 1 },
+    offlineReport: { previousLoginAt: SERVER_NOW - 60_000, minIdleMinutes: 10, minItems: 1 },
   })
 
   await h.root.start('dev-1', '君')
