@@ -22,7 +22,7 @@ const source = readFileSync(path.join(clientDir, 'assets/scripts/scene/GameBoots
 const body = /this\.nav\.onShow = key => \{([\s\S]*?)\r?\n    \}\r?\n    void this\.boot\(\)/.exec(source)?.[1]
 assert.ok(body !== undefined, '必须执行生产导航回调，不复制一套刷新逻辑')
 
-function navigation(previous = 'city', appRoot?: AppRoot): {
+function navigation(previous = 'city', appRoot?: AppRoot, openingAttackMap = false): {
   show: (key: string) => void, calls: string[][], settled: () => Promise<void>
 } {
   const calls: string[][] = []
@@ -35,6 +35,10 @@ function navigation(previous = 'city', appRoot?: AppRoot): {
   }
   const root = {
     refresh,
+    cancelSocialVisit: () => {
+      calls.push(['cancelSocialVisit'])
+      appRoot?.cancelSocialVisit()
+    },
     leaveWorld: () => calls.push(['leaveWorld']),
     openGacha: () => calls.push(['openGacha']),
     closeGachaHistory: () => calls.push(['closeGachaHistory']),
@@ -45,9 +49,19 @@ function navigation(previous = 'city', appRoot?: AppRoot): {
   const show = runInNewContext(`(function () {
     let previousKey = previous;
     return key => { ${body} };
-  }).call(host)`, { previous, host: { root, guide: { repaint: () => undefined } } }) as (key: string) => void
+  }).call(host)`, { previous, host: { root, openingAttackMap, guide: { repaint: () => undefined } } }) as (key: string) => void
   return { show, calls, settled: async () => { await Promise.all(flights) } }
 }
+
+test('普通进地图先撤销旧支援再刷新，受击支援进场由原跳转负责刷新', () => {
+  const normal = navigation('social')
+  normal.show('world')
+  assert.deepEqual(normal.calls, [['cancelSocialVisit'], ['refresh', 'world']])
+
+  const attack = navigation('social', undefined, true)
+  attack.show('world')
+  assert.deepEqual(attack.calls, [])
+})
 
 test('离开招募才关闭抽取记录，同页刷新保留记录', () => {
   const nav = navigation('gacha')
@@ -60,7 +74,7 @@ test('离开招募才关闭抽取记录，同页刷新保留记录', () => {
 test('升级收割后打开任务页，同时重拉任务进度与活动窗口', () => {
   const nav = navigation()
   nav.show('quest')
-  assert.deepEqual(nav.calls, [['refresh', 'quest', 'activity']])
+  assert.deepEqual(nav.calls, [['cancelSocialVisit'], ['refresh', 'quest', 'activity']])
 })
 
 test('每次返回任务页都重新拉取，后续升级不能复用首次进入的进度', () => {
@@ -69,14 +83,16 @@ test('每次返回任务页都重新拉取，后续升级不能复用首次进�
   nav.show('city')
   nav.show('quest')
   assert.deepEqual(nav.calls, [
-    ['refresh', 'quest', 'activity'], ['refresh', 'city'], ['refresh', 'quest', 'activity'],
+    ['cancelSocialVisit'], ['refresh', 'quest', 'activity'],
+    ['cancelSocialVisit'], ['refresh', 'city'],
+    ['cancelSocialVisit'], ['refresh', 'quest', 'activity'],
   ])
 })
 
 test('返回内城重新读取权威城市及资源教学，避免复用升级前等级与手动记录', () => {
   const nav = navigation()
   nav.show('city')
-  assert.deepEqual(nav.calls, [['refresh', 'city']])
+  assert.deepEqual(nav.calls, [['cancelSocialVisit'], ['refresh', 'city']])
 })
 
 test('打完从地图打开战报、从城内再进，均读取当次列表，离开地图解绑一次', () => {
@@ -85,20 +101,22 @@ test('打完从地图打开战报、从城内再进，均读取当次列表，�
   nav.show('city')
   nav.show('reports')
   assert.deepEqual(nav.calls, [
-    ['refresh', 'reports'], ['leaveWorld'], ['refresh', 'city'], ['refresh', 'reports'],
+    ['cancelSocialVisit'], ['refresh', 'reports'], ['leaveWorld'],
+    ['cancelSocialVisit'], ['refresh', 'city'],
+    ['cancelSocialVisit'], ['refresh', 'reports'],
   ])
 })
 
 test('离开地图进入任务时仍执行既有地图解绑', () => {
   const nav = navigation('world')
   nav.show('quest')
-  assert.deepEqual(nav.calls, [['refresh', 'quest', 'activity'], ['leaveWorld']])
+  assert.deepEqual(nav.calls, [['cancelSocialVisit'], ['refresh', 'quest', 'activity'], ['leaveWorld']])
 })
 
 test('社交页既有权限和发现列表刷新保持', () => {
   const nav = navigation()
   nav.show('social')
-  assert.deepEqual(nav.calls, [['loadSocialGates'], ['loadSocialDiscovery']])
+  assert.deepEqual(nav.calls, [['cancelSocialVisit'], ['loadSocialGates'], ['loadSocialDiscovery']])
 })
 
 /** Explicit server-response fixture, not production configuration or a real service. */
@@ -202,7 +220,7 @@ test('兵营刷新失败保留旧数据并给出既有错误；下一次正常�
 
 test('离开地图进入兵营仍解绑地图，其他导航不会偷偷增加兵营请求', async () => {
   const nav = navigation('world'); nav.show('army'); await nav.settled()
-  assert.deepEqual(nav.calls, [['refresh', 'army'], ['leaveWorld']])
+  assert.deepEqual(nav.calls, [['cancelSocialVisit'], ['refresh', 'army'], ['leaveWorld']])
   const h = armyNavigation(); h.nav.show('city'); await h.nav.settled()
   assert.deepEqual(h.reads.map(read => read.path), ['/city/list']); assert.deepEqual(h.posts, [])
 })

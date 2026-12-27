@@ -1,0 +1,108 @@
+{
+  "issue": 2915,
+  "title": "B10 普通导航与受击支援刷新回归",
+  "parent": "d07fed2ef9991a04ece4cfab871dd1e14feb0bd8",
+  "owner": "01a2b905-9776-7242-9284-04cbf4839baf",
+  "turn": "01a2b905-983d-73a0-8ce5-69933dd27330",
+  "time": "2026-12-28T04:00:31+08:00",
+  "production": [
+    "GameBootstrap.nav.onShow -> AppRoot.cancelSocialVisit / refresh",
+    "GameBootstrap.openingAttackMap"
+  ],
+  "independent": {
+    "proof": "client/temp/qa-01a2b605-c36d/delivery/nav-fixture/acceptance.json",
+    "sha": "1bdade8ccefacb743ed9992be7a527ab4f7c9e923d98cdd588a66491647706bc",
+    "hashesChecked": 16,
+    "red": {
+      "log": "client/temp/qa-01a2b605-c36d/b12-replay-layout/all-release.log",
+      "error": "this.root?.cancelSocialVisit is not a function",
+      "counts": {
+        "tests": 580,
+        "pass": 569,
+        "fail": 11,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      },
+      "ids": [
+        531,
+        532,
+        533,
+        534,
+        535,
+        536,
+        537,
+        538,
+        539,
+        540,
+        541
+      ]
+    },
+    "redSha": "522e374824435e1e75111abd9457b1cc49e48a886eef481dd40aa34ae3f69f8e",
+    "patch": "client/temp/qa-01a2b605-c36d/delivery/nav-fixture/nav-only.patch",
+    "patchSHA": "290e2d195635c0ffe788b8617b8aed9010b2aa5acc7f40801a94ce637baf759f",
+    "after": {
+      "client/tests/GameBootstrapNavRefresh.test.ts": "74dfe5c8936e173e5726f1f8207cf3d6fdc012cc81ddd2f3c4718fe61956ce76"
+    }
+  },
+  "integration": {
+    "parent": "d07fed2ef9991a04ece4cfab871dd1e14feb0bd8",
+    "time": "2026-12-28T03:58:43+08:00",
+    "node": "v20.13.0",
+    "typescript": "Version 5.4.5",
+    "sources": {
+      "client/tests/GameBootstrapNavRefresh.test.ts": "74dfe5c8936e173e5726f1f8207cf3d6fdc012cc81ddd2f3c4718fe61956ce76",
+      "client/assets/scripts/scene/GameBootstrap.ts": "a9607462d67d17a19000c45619a30a1513c9044185d6798865372fddae46ac4c",
+      "client/assets/scripts/game/session/AppRoot.ts": "3f94a846928d358ad1f8dc169494bce11fd832639dd56ad49173929cac3a4b57",
+      "client/assets/scripts/net/generated/OpsProtocol.ts": "76e67526477d91ca30dea13e205cd76b616bc7482b1ab5e5cba059b76d3c6ced",
+      "client/tsconfig.test.json": "bd64a21893aee824a9786174a05dc9c3a58f505015a55e9f96986f8e342aefcd",
+      "client/tsconfig.headless.json": "a078431f0def9d9b9a5cde6769bfd5e1a88b23ada653c6fb6ba05d61388c374e",
+      "client/tests/_resourceNamesSetup.ts": "6ac017baff67d1c2e90016567e44689eb2448511164c3f210f51ebf3b5f36fba"
+    },
+    "runs": {
+      "typescript": {
+        "args": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "client/node_modules/typescript/bin/tsc",
+          "-p",
+          "client/tsconfig.test.json",
+          "--outDir",
+          "client/temp/qa-01a2b905/2915/green/build-test"
+        ],
+        "start": "2026-12-28T03:58:43+08:00",
+        "end": "2026-12-28T03:58:48+08:00",
+        "exit": 0,
+        "path": "client/temp/qa-01a2b905/2915/green/typescript.log",
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "counts": {}
+      },
+      "navigation": {
+        "args": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "--test",
+          "--import",
+          "./client/temp/qa-01a2b905/2915/green/build-test/tests/_resourceNamesSetup.js",
+          "client/temp/qa-01a2b905/2915/green/build-test/tests/GameBootstrapNavRefresh.test.js"
+        ],
+        "start": "2026-12-28T03:58:48+08:00",
+        "end": "2026-12-28T03:58:48+08:00",
+        "exit": 0,
+        "path": "client/temp/qa-01a2b905/2915/green/navigation.log",
+        "sha": "cc66f8f3836ab6722041112f6b498ab8698c1935545cbb99870f818f87dc689f",
+        "counts": {}
+      }
+    }
+  },
+  "tapReadback": {
+    "tests": 12,
+    "suites": 0,
+    "pass": 12,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "readbackNote": "Initial regex yielded empty counts. Read original TAP by lines. Matched all 11 original names plus the new normal versus attack branch. No rerun.",
+  "summary": "生产导航回调调用 cancelSocialVisit，原测试桩缺该方法导致 11 例失败。补齐桩并断言普通切页先撤销旧支援，受击进场由原跳转刷新。Node 20.13.0 和 TypeScript 5.4.5，原 11 例与新增 1 例均过，零跳过。",
+  "remaining": "VM 与合成响应仅覆盖调用顺序和刷新。三秒推送、引擎绘制、微信触控仍待验。"
+}
