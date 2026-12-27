@@ -383,14 +383,15 @@ public class BagAppService {
         }
         long until = now + item.effectValue() * req.count() * 1000L;
         long peaceUntil;
+        Long closedUntil;
         try {
             com.ironoath.core.player.PlayerSave save = players.findByPlayerId(playerId)
                     .orElseThrow(() -> new BizException(ErrorCode.PLAYER_NOT_FOUND,
                             "角色存档不存在，请重新登录"));
-            // 闭城走 withClosedUntil：它会同时把免战推到同一时刻（关门必然不打仗）
             save.setPvp(closing ? save.pvp().withClosedUntil(until) : save.pvp().withPeaceUntil(until));
-            // 回读而不是直接用 until：withClosedUntil 内部按 max 合并，落库的可能比算出的更晚
+            // 已有期限可能更晚，响应与日志都用合并后的时刻。
             peaceUntil = save.pvp().peaceUntil();
+            closedUntil = save.pvp().closedUntil();
             players.save(save);
         } catch (RuntimeException e) {
             refund(playerId, item.id(), req.count());
@@ -398,7 +399,7 @@ public class BagAppService {
         }
         LOG.info("使用 buff 道具 playerId={} item={} 个数={} 效果={} 停战至={} 闭城至={}"
                         + "（免战期间不可被攻击也不可主动出击；闭城另加「不可出兵采集」）",
-                playerId, item.id(), req.count(), kind, peaceUntil, closing ? until : null);
+                playerId, item.id(), req.count(), kind, peaceUntil, closedUntil);
         return new ItemUseResp(req.count(), List.of(), List.of(), null, null, peaceUntil, now);
     }
 

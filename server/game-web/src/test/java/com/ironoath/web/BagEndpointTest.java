@@ -549,6 +549,26 @@ class BagEndpointTest {
     }
 
     @Test
+    @DisplayName("闭城死守令：一次使用两张后再用一张，禁采集与免战均保留较晚期限")
+    void repeatedClosureCannotShortenGatherBan() {
+        String playerId = newPlayer();
+        String item = "item_buff_closed_8h";
+        giveItems(playerId, item, 3L);
+        long duration = configs.get(ItemCfg.class, item).effectValue() * 1000L;
+        var first = bagAppService.useItem(playerId, new ItemUseReq(newRequestId(), item, 2L, null));
+        long initial = first.serverNow() + 2 * duration;
+        assertThat(players.findByPlayerId(playerId).orElseThrow().pvp().closedUntil()).isEqualTo(initial);
+
+        var second = bagAppService.useItem(playerId, new ItemUseReq(newRequestId(), item, 1L, null));
+        assertThat(second.serverNow() + duration).isLessThan(initial);
+        assertThat(countOf(playerId, item)).isZero();
+        var pvp = players.findByPlayerId(playerId).orElseThrow().pvp();
+        assertThat(pvp.peaceUntil()).isEqualTo(initial);
+        assertThat(second.peaceUntil()).isEqualTo(initial);
+        assertThat(pvp.closedUntil()).as("较短的闭城不能提前解除禁采集").isEqualTo(initial);
+    }
+
+    @Test
     @DisplayName("闭城死守令：8h 免战 + 8h 不可出兵采集，两个到期时刻同时落地")
     void closedCityCardSetsBothDeadlines() {
         String playerId = newPlayer();

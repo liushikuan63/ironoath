@@ -101,31 +101,38 @@ public record PlayerPvp(long peakTouchedAt,
                 peaceUntil, closedUntil, exileAt);
     }
 
+    private static Long laterDeadline(Long current, Long proposed) {
+        if (current == null) {
+            return proposed;
+        }
+        if (proposed == null) {
+            return current;
+        }
+        return Math.max(current, proposed);
+    }
+
     /**
      * 设置自愿停战的到期时刻。<b>只延长、不缩短</b>（取 max，null 视为无）：
      * 玩家连用两张牌时，第二张不该把第一张的时间倒扣回去 —— 那是付了两次钱换到更短的免战。
      */
     public PlayerPvp withPeaceUntil(Long value) {
-        Long merged = value == null ? peaceUntil
-                : (peaceUntil == null ? value : Math.max(peaceUntil, value));
+        Long merged = laterDeadline(peaceUntil, value);
         return new PlayerPvp(peakTouchedAt, tyranny, tyrannyTouchedAt, victimShieldUntil,
                 attackerHits, merged, closedUntil, exileAt);
     }
 
     /**
-     * 闭城死守：设置「不可出兵采集」的到期时刻，<b>并同时把免战推到同一时刻</b>
-     * （关门的意思是不打仗，两者不可能一个生效一个失效）。
+     * 闭城死守：再次使用只延长禁采集期限，免战至少持续到闭城结束。
+     * 显式传 null 仅解除禁采集，保留已有免战。
      *
      * <p><b>为什么不能与 {@code peaceUntil} 合成一个字段</b>：24h 免战牌没有出兵限制，
      * 8h 闭城有。合一等于让先上线、更贵的那个付费道具顺带禁掉采集 ——
      * 花得更多的反而更亏。两种代价就该是两个到期时刻。
      */
     public PlayerPvp withClosedUntil(Long value) {
+        Long closed = value == null ? null : laterDeadline(closedUntil, value);
         return new PlayerPvp(peakTouchedAt, tyranny, tyrannyTouchedAt, victimShieldUntil,
-                attackerHits,
-                value == null ? peaceUntil
-                        : (peaceUntil == null ? value : Math.max(peaceUntil, value)),
-                value, exileAt);
+                attackerHits, laterDeadline(peaceUntil, closed), closed, exileAt);
     }
 
     /**

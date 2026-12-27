@@ -1,0 +1,149 @@
+{
+  "item": "2904",
+  "title": "B08 闭城及流亡保留更晚期限，日志与存档一致",
+  "branch": "codex/actionable-main-20261205",
+  "parent": "fc888b97912fabac1851cf1d3069b680699384ca",
+  "time": "2026-12-27T22:48:52+08:00",
+  "owner": "01a2b7be-8c17-7db1-a963-dc5338e000bf",
+  "source": "client/temp/qa-world-01a2afd4/b08/radius/pvp-expiry/combined.patch",
+  "sha256": "74555aaa1ecedd88f3ac17606b20ef89b02f31834b0bec8a803d6e99ab8ee2ed",
+  "before": {
+    "server/game-core/src/main/java/com/ironoath/core/player/PlayerPvp.java": "aaf02ea8dff1bcf8370ee681b1446d8acde37983fe1e0acefc287180b7c1fb86",
+    "server/game-web/src/main/java/com/ironoath/web/service/BagAppService.java": "6639c8f6514c35718d8b657993907f7b5a0e3f9d37c7025d03d42f9b357c1894",
+    "server/game-web/src/main/java/com/ironoath/web/service/ExileAppService.java": "13ab8ef8b431f49c84881c7f5e460855cd92e88eb7ec86a0adf1de7ba08d35a5",
+    "server/game-core/src/test/java/com/ironoath/core/power/ProtectionTest.java": "c03d78d9ae31caa42509272e5165817c1ed9b76d80de668856f5ca895e7a141c",
+    "server/game-web/src/test/java/com/ironoath/web/BagEndpointTest.java": "0cbb92f9c722a8ce9c038429f56a0569fe0dfbad6bd72d3bfcffed20e9918f2d",
+    "server/game-web/src/test/java/com/ironoath/web/WorldEndpointTest.java": "bde723edeaed53b612e3d8bdc0478c1ae2e93878e897591e2035a65490c3b350",
+    "server/game-web/src/test/java/com/ironoath/web/BagExpiryLogTest.java": null
+  },
+  "patchAfter": {
+    "server/game-core/src/main/java/com/ironoath/core/player/PlayerPvp.java": "cc0d538a6012092ece01d500c83b988cba99d98c94643dc265f645c8b62473fa",
+    "server/game-web/src/main/java/com/ironoath/web/service/BagAppService.java": "d2f314ade8be0a10f9c01c2eedd62264fbea6b481ee8227cfa86a13f65dc17a7",
+    "server/game-web/src/main/java/com/ironoath/web/service/ExileAppService.java": "f726a359640b35bfc930e5f5a7ac8dcfc8f9931888e5f8b8883b6cda88eac705",
+    "server/game-core/src/test/java/com/ironoath/core/power/ProtectionTest.java": "a0fc6f8a5164b2434df5b5eb341e14745504e6779a8c420a138a4fc864d531c6",
+    "server/game-web/src/test/java/com/ironoath/web/BagEndpointTest.java": "ecd1dc3849a4502e88a2a774e621a5be8e8196045ec03544a5130aafd9f1a2df",
+    "server/game-web/src/test/java/com/ironoath/web/WorldEndpointTest.java": "a9b86a3a7100c63896ccc35aeaac9d78e0868be032ed9683b01dc2a293484e48",
+    "server/game-web/src/test/java/com/ironoath/web/BagExpiryLogTest.java": null
+  },
+  "after": {
+    "server/game-core/src/main/java/com/ironoath/core/player/PlayerPvp.java": "cc0d538a6012092ece01d500c83b988cba99d98c94643dc265f645c8b62473fa",
+    "server/game-web/src/main/java/com/ironoath/web/service/BagAppService.java": "73836455ec11983706d7b20b6ab0cea82d6084e4c78f64a40474a038775d9f42",
+    "server/game-web/src/main/java/com/ironoath/web/service/ExileAppService.java": "f726a359640b35bfc930e5f5a7ac8dcfc8f9931888e5f8b8883b6cda88eac705",
+    "server/game-core/src/test/java/com/ironoath/core/power/ProtectionTest.java": "a0fc6f8a5164b2434df5b5eb341e14745504e6779a8c420a138a4fc864d531c6",
+    "server/game-web/src/test/java/com/ironoath/web/BagEndpointTest.java": "ecd1dc3849a4502e88a2a774e621a5be8e8196045ec03544a5130aafd9f1a2df",
+    "server/game-web/src/test/java/com/ironoath/web/WorldEndpointTest.java": "a9b86a3a7100c63896ccc35aeaac9d78e0868be032ed9683b01dc2a293484e48",
+    "server/game-web/src/test/java/com/ironoath/web/BagExpiryLogTest.java": "2789b606e99ad50204f1d20adb2bb26563ac4e1b9e7fced1e4943fc87a9db5dd"
+  },
+  "result": "空期限拆箱两处异常，重复短闭城原少 28799998 毫秒，流亡回包原少 43199997 毫秒。隔离 4 红转 4 过，邻测 13 过，普通免战续用保留闭城日志 1 红转 1 过，零跳。旧档映射两例。复核 47 和 31 项哈希，接入后 7 路 Java 17 编译通过。",
+  "pending": "内存服务与合成旧档。日志用例去掉两处诊断打印，接入后只编译。Mongo、并发使用、真实 HTTP 与真机未验。",
+  "proof": {
+    "baseline": "15759548c6d15dfe8175d5dcc2e7958ce54af6e0",
+    "acceptance": "client/temp/qa-world-01a2afd4/b08/radius/pvp-expiry/acceptance.json",
+    "acceptanceSha256": "7d51c41bf82ff3f8b7bcdf9ab6ca1a3eef3917dcda1a413aa438bb1060533758",
+    "sourcesVerified": 6,
+    "verifiedParent": 47,
+    "phases": {
+      "red": {
+        "found": 4,
+        "started": 4,
+        "success": 0,
+        "failed": 4,
+        "skipped": 0,
+        "aborted": 0
+      },
+      "green": {
+        "found": 4,
+        "started": 4,
+        "success": 4,
+        "failed": 0,
+        "skipped": 0,
+        "aborted": 0
+      },
+      "regression": {
+        "found": 13,
+        "started": 13,
+        "success": 13,
+        "failed": 0,
+        "skipped": 0,
+        "aborted": 0
+      }
+    },
+    "observations": {
+      "redFailureCauses": {
+        "nullPeacePreservesExistingState": "java.lang.NullPointerException: Cannot invoke \"java.lang.Long.longValue()\" because \"this.peaceUntil\" is null",
+        "nullClosureClearsOnlyTheGatherBan": "java.lang.NullPointerException: Cannot invoke \"java.lang.Long.longValue()\" because \"this.peaceUntil\" is null",
+        "repeatedClosureCannotShortenGatherBan": "org.opentest4j.AssertionFailedError: [较短的闭城不能提前解除禁采集] \r\nexpected: 1798427056376L\r\n but was: 1798398256378L",
+        "exileReturnsLongerExistingPeace": "org.opentest4j.AssertionFailedError: [流亡响应应返回合并后的免战时间] \r\nexpected: 1798455856771L\r\n but was: 1798412656774L"
+      },
+      "nullUnboxing": "red/junit.log:148,154",
+      "closure": {
+        "expected": 1798427056376,
+        "actual": 1798398256378,
+        "shortfallMs": 28799998,
+        "observedBothAfterEachUse": 1798427443768
+      },
+      "exile": {
+        "expected": 1798455856771,
+        "actual": 1798412656774,
+        "shortfallMs": 43199997,
+        "observedCardAndExile": 1798456244257
+      },
+      "greenEvidence": "green/junit.log:72,73,143,146",
+      "legacy": "Two synthetic PlayerDocumentMapper -> PlayerSave -> PlayerDocument round trips, missing pvp and missing deadlines, LegacyExpiryCheck.java is QA-only."
+    },
+    "delta": "client/temp/qa-world-01a2afd4/b08/radius/pvp-expiry/log-delta/acceptance.json",
+    "deltaProofSha256": "98129e4dbd0372a3d7cfa490edcc99b580ea2ec5a89ceaf3ddf56e3cc6e1832b",
+    "verifiedDelta": 31,
+    "logTest": "com.ironoath.web.BagExpiryLogTest#normalPeaceLogsActiveClosure",
+    "deltaPatch": "0ad3a890016d56dc9705f95a8c6732140ace816f23f6a2788606e6e60d3007a6",
+    "logRuns": {
+      "red": {
+        "requested": 1,
+        "found": 1,
+        "started": 1,
+        "success": 0,
+        "failed": 1,
+        "skipped": 0,
+        "aborted": 0,
+        "errorsAndFailures": 1
+      },
+      "green": {
+        "requested": 1,
+        "found": 1,
+        "started": 1,
+        "success": 1,
+        "failed": 0,
+        "skipped": 0,
+        "aborted": 0,
+        "errorsAndFailures": 0
+      }
+    },
+    "saved": {
+      "firstNow": 1798379802033,
+      "secondNow": 1798379802035,
+      "closedUntil": 1798408602033,
+      "peaceUntil": 1798466202035,
+      "responsePeace": 1798466202035
+    },
+    "adjustments": {
+      "server/game-web/src/main/java/com/ironoath/web/service/BagAppService.java": "04-log-expiry.patch after combined.patch",
+      "server/game-web/src/test/java/com/ironoath/web/BagExpiryLogTest.java": "Retained all 14 assertions of BagExpiryLogTest.java. Removed two QA-only System.out diagnostics."
+    },
+    "qaTest": "626b1bad338424bba3c6b6d2a6779a08d6965c08362029f7425f60d37c68c484",
+    "integratedCompile": {
+      "args": "90eb8a291bb2d78ad3dd92b0d3939bfaada3c4ae84ee33f481af1fe0738aaa8e",
+      "files": {
+        "com/ironoath/web/BagEndpointTest$FixedSeedConfig.class": "5d3b18629fd229ff22ffb77413a40222a98cef1d1551cb3f281d162f469caac7",
+        "com/ironoath/web/BagEndpointTest.class": "741f6f5b40ec307b9a4f2c244b8c103a1a6fc949ff1410053166e3adfeb97e67",
+        "com/ironoath/web/BagExpiryLogTest.class": "f81337fc772644d147a7c63ad22afbf4f83497bbd6769726503e28e055c6ad3c",
+        "com/ironoath/web/WorldEndpointTest.class": "41c3fa3ae0fb521b274749ad916492b59391228847bb7392e1bf05d488d94004",
+        "com/ironoath/web/service/BagAppService$1.class": "88d5b2f645bc5b9a3925dba592394a36c05d4ef95c7067762b6ff06df618cd03",
+        "com/ironoath/web/service/BagAppService.class": "c37ff4f5cabaee512368177484d56165b375cc6d7b7aaa5019dfa326f9fcb0cf",
+        "com/ironoath/web/service/ExileAppService.class": "1227ffa13806df335a76ac099bd46d64c20af11b29ca384f6e8041db58148648",
+        "com/ironoath/core/player/PlayerPvp.class": "266a877f2cf3987b43f744200de091efbf9dd7cf42b5bb4ff67ceb2af58f0d51",
+        "com/ironoath/core/power/ProtectionTest.class": "3d40703e9455a6ad63179f58299489ec1d2a60621a4401790a15ce04ba041ad7"
+      },
+      "exit": 0
+    }
+  }
+}
