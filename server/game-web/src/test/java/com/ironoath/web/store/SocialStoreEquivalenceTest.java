@@ -31,6 +31,8 @@ import com.ironoath.core.social.Rally;
 import com.ironoath.core.social.Squad;
 import com.ironoath.core.social.SquadRole;
 import com.ironoath.web.social.SocialRulesAssembler;
+import com.ironoath.web.dto.generated.AllianceMember;
+import com.ironoath.web.social.AllianceMemberSync;
 import com.ironoath.web.social.SocialStore;
 import com.ironoath.web.store.memory.InMemorySocialStore;
 import com.ironoath.web.store.mongo.MongoSocialStore;
@@ -959,6 +961,34 @@ class SocialStoreEquivalenceTest {
                     .containsExactly("P-7");
         }
     }
+    @Test
+    @DisplayName("成员同步按游标和业务版本双重 CAS，拒绝覆盖新档案和并发退盟")
+    void memberSyncRejectsStaleProjectionAndBusinessState() {
+        for (SocialStore store : bothStores()) {
+            Alliance alliance = allianceWith("AL-SYNC", "同步盟", "SYNC", "P-1", "P-2");
+            String id = alliance.id();
+            long version = store.saveAlliance(alliance, 0L, T0);
+            assertThat(store.allianceSyncState("P-1").orElseThrow().sync()).isNull();
+            var leader = com.ironoath.web.dto.generated.AllianceRole.LEADER;
+            var initial = new AllianceMember("P-1", "甲", 1L, leader, 0L, T0, null, null);
+            var other = new AllianceMember("P-2", "乙", 1L, com.ironoath.web.dto.generated.AllianceRole.MEMBER,
+                    0L, T0, null, null);
+            var baseline = AllianceMemberSync.refresh(null, version, List.of(initial, other));
+            assertThat(store.saveMemberSync(id, 0, baseline)).isTrue();
+            assertThat(store.saveMemberSync(id, 0, baseline)).isFalse();
+            var newer = new AllianceMember("P-1", "甲", 2L, leader, 0L, T0, "S1", "小队");
+            var current = AllianceMemberSync.refresh(baseline, version, List.of(newer, other));
+            assertThat(store.saveMemberSync(id, baseline.cursor(), current)).isTrue();
+            assertThat(store.saveMemberSync(id, baseline.cursor(), baseline)).isFalse();
+            assertThat(store.allianceSyncState("P-1").orElseThrow().sync()).isEqualTo(current);
+            alliance.leave("P-2");
+            store.saveAlliance(alliance, version, T0 + 1);
+            assertThat(store.saveMemberSync(id, current.cursor(), baseline)).isFalse();
+            assertThat(store.allianceSyncState("P-2")).isEmpty();
+            assertThat(store.allianceSyncState("P-1").orElseThrow().sync()).isEqualTo(current);
+        }
+    }
+
     // ---------- 夹具 ----------
 
     /** 两个实现都要跑：内存版恒定，Mongo 版在本机没有 Mongo 时整体跳过（Skipped 会显示出来）。 */

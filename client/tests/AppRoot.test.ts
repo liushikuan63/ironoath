@@ -3262,6 +3262,20 @@ test('成员 diff 的合并：变更覆盖、移除摘掉，面板拿到的永�
   assert.deepEqual(members, ['M2', 'M3'], '先删后加，顺序按合并结果断言')
 })
 
+test('重入与换职同批返回时只移动变更行，名单顺序与全量一致', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  const changed = [
+    { id: 'M3', name: '丙', power: 30, role: 'OFFICER', contribution: 2, lastActiveAt: 3, squadId: null, squadName: null },
+    { id: 'M1', name: '甲', power: 10, role: 'MEMBER', contribution: 0, lastActiveAt: 1, squadId: null, squadName: null },
+  ]
+  h.http.overrides.set('/alliance/sync', syncResponse({
+    version: 10, memberCount: 3, changedMembers: changed, changedMemberPositions: [0, 2],
+  }))
+  await h.root.refresh('social')
+  assert.deepEqual(h.lastSocialMembers, ['M3', 'M2', 'M1'])
+})
+
 test('成员同步全量回退要清除退盟者，随后空增量保留当前成员', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')

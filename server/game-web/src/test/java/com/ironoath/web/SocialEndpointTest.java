@@ -979,6 +979,7 @@ class SocialEndpointTest {
         JsonNode same = post200("/alliance/sync", leader, new AllianceSyncReq(version, true));
         assertThat(same.get("unchanged").asBoolean()).isTrue();
         assertThat(same.get("changedMembers")).isEmpty();
+        assertThat(same.get("changedMemberPositions")).isEmpty();
         assertThat(same.get("removedMemberIds")).isEmpty();
 
         // 有变更（捐献会推进版本号）后，同一版本号就不再是最新
@@ -987,6 +988,30 @@ class SocialEndpointTest {
         assertThat(stale.get("unchanged").asBoolean()).isFalse();
         assertThat(stale.get("changedMembers")).isNotEmpty();
         assertThat(stale.get("version").asLong()).isGreaterThan(version);
+    }
+
+    @Test
+    @DisplayName("验收10：改名、建队和捐献共用一个旧游标，摘要轮询不吞掉展示变化")
+    void allianceSyncMergesProfileAndSquadChangesAcrossCursors() throws Exception {
+        Quartet q = allianceWithThreeMembers();
+        long version = post200("/alliance/sync", q.leader, new AllianceSyncReq(0L, true)).path("version").asLong();
+        PlayerSave save = players.findByPlayerId(q.c).orElseThrow();
+        save.setNickName("新名字");
+        players.save(save);
+        JsonNode summary = post200("/alliance/sync", q.leader, new AllianceSyncReq(version, false));
+        assertThat(summary.path("changedMembers")).isEmpty();
+        long renamed = summary.path("version").asLong();
+        assertThat(renamed).isGreaterThan(version);
+        post200("/squad/create", q.b, new SquadCreateReq(newRequestId(), "游标小队"));
+        post200("/alliance/donate", q.d, new AllianceDonateReq(newRequestId(), 0));
+        JsonNode diff = post200("/alliance/sync", q.leader, new AllianceSyncReq(version, true));
+        assertThat(diff.path("changedMembers")).extracting(row -> row.path("id").asText()).containsExactly(q.b, q.c, q.d);
+        assertThat(diff.at("/changedMembers/0/squadName").asText()).isEqualTo("游标小队");
+        assertThat(diff.at("/changedMembers/1/name").asText()).isEqualTo("新名字");
+        assertThat(diff.at("/changedMembers/2/contribution").asLong()).isPositive();
+        JsonNode later = post200("/alliance/sync", q.d, new AllianceSyncReq(renamed, true));
+        assertThat(later.path("changedMembers")).extracting(row -> row.path("id").asText()).containsExactly(q.b, q.d);
+        assertThat(later.path("version")).isEqualTo(diff.path("version"));
     }
 
     @Test
@@ -1031,11 +1056,13 @@ class SocialEndpointTest {
         assertThat(rejoined.get("removedMemberIds")).isEmpty();
         assertThat(rejoined.get("changedMembers")).extracting(member -> member.path("id").asText()).containsExactly(q.b);
         assertThat(rejoined.at("/changedMembers/0/role").asText()).isEqualTo("MEMBER");
+        assertThat(rejoined.get("changedMemberPositions")).extracting(JsonNode::intValue).containsExactly(3);
 
         post200("/alliance/transfer", q.leader, new AllianceMemberReq(newRequestId(), q.d));
         JsonNode transfer = post200("/alliance/sync", q.leader, new AllianceSyncReq(rejoined.get("version").asLong(), true));
         assertThat(transfer.get("changedMembers")).extracting(member -> member.path("id").asText())
                 .containsExactly(q.leader, q.d);
+        assertThat(transfer.get("changedMemberPositions")).extracting(JsonNode::intValue).containsExactly(0, 2);
     }
 
     @Test

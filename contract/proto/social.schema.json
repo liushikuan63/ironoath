@@ -833,6 +833,7 @@
         "unchanged",
         "changedMembers",
         "removedMemberIds",
+        "changedMemberPositions",
         "fund",
         "level",
         "memberCount",
@@ -854,6 +855,13 @@
           "description": "新增或变化的成员",
           "items": {
             "$ref": "#/$defs/AllianceMember"
+          }
+        },
+        "changedMemberPositions": {
+          "type": "array",
+          "description": "与 changedMembers 一一对应的最终零基位置。成员退出重入时按最新入盟顺序插回，未变化的行保留相对次序。",
+          "items": {
+            "type": "integer"
           }
         },
         "removedMemberIds": {

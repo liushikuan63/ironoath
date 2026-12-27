@@ -1,0 +1,361 @@
+{
+  "issue": 2921,
+  "title": "B10 联盟增量同步小队、档案与重入顺序",
+  "parent": "2f298a6467c07b62e6e480a3cb55bed0b6cc4022",
+  "owner": "01a2b98f-1457-73e3-abf4-218012d894ee",
+  "turn": "01a2b98f-14ea-73d1-a46d-c70583f51466",
+  "time": "2026-12-28T06:24:30+08:00",
+  "production": "POST /alliance/sync 每次批读一次玩家摘要、一次小队。按最后展示值和联盟业务变化合并成员增量，重入时按 changedMemberPositions 的最终位置回填。",
+  "sources": {
+    "client/assets/scripts/game/session/AppRoot.ts": "d9091434d19e8d796c214a856b28ba5c8083bbcf1004acea2289c6d7cd69c217",
+    "client/assets/scripts/net/generated/SocialProtocol.ts": "d8a051973d091f1c47b2765ab26750df710e2b7a4b8db227618ff5dfc248c79b",
+    "client/tests/AppRoot.test.ts": "e489c58b955f001f94010a9572f275b6dd42a14626324b22796f5dcc2b3f8b29",
+    "contract/proto/social.schema.json": "036d0d48d2122f5041efbc484a6394fa8b8bcf3be7625ebf7510316ee1bb86ce",
+    "server/game-web/src/main/java/com/ironoath/web/controller/AllianceController.java": "638a7117bf816464c38a60701af04c8d91f6121504abbd9f79ccc5daf999497f",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/AllianceSyncResp.java": "ac04dbe2962dbf91972826a7a33ecb7ec16fc6797aa27af85a6e6f8487386b72",
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "403348feeb98db431548230bd849551c0e0f78867866e6d34675e181644b0512",
+    "server/game-web/src/main/java/com/ironoath/web/social/AllianceMemberSync.java": "e8d356dc24a979fbc4299a64b3faeff53c607b9afebee85b6e130398fbd7ecad",
+    "server/game-web/src/main/java/com/ironoath/web/social/SocialStore.java": "b9a18fb8b795809f9f9020973a9e1064fd58478c6e40dc457609248d2233afa9",
+    "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemorySocialStore.java": "81cdb165a8d6c4590c646ed3c3468f3663ef48f58b0073f9344bd5504cea0535",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/AllianceDocument.java": "061b7a9634e02db05ec5ac509ecc01f04cdc75ec1aeb7b1ee2e3dbebfb3a22d6",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoSocialStore.java": "22856a3e9144b4874aa1374ba15057ba8589a4066a37dd82838ff11ff983b23f",
+    "server/game-web/src/test/java/com/ironoath/web/SocialEndpointTest.java": "721e4c23baa6675dea093b8269aa6e7272d0952bb779d2f15739eb5fc6aed322",
+    "server/game-web/src/test/java/com/ironoath/web/store/SocialStoreEquivalenceTest.java": "2278ae2f08ee7bd70f006cf9c4632540e71ab44ca5c8b5539111892d49d2cb10"
+  },
+  "independent": {
+    "first": {
+      "client/temp/qa-01a2b97b/2921/red02/verified.json": "867648e5c681dd39a5323195f7a86cc8cc382ef46c5806fc3e7b0c05a516f102",
+      "client/temp/qa-01a2b97b/2921/red02/input.json": "66d761b295f93ab3bd6b2801f1f492267459ca40d4e9bba0623c018655cabc7f",
+      "client/temp/qa-01a2b97b/2921/gen.json": "6a47d7757256c1dda608b37d2c296ed3fad1f623c833fd10643baf8b057b846f",
+      "client/temp/qa-01a2b97b/2921/client.json": "9c48c762818d9bf12e2fa1a48a8fb5ddaafc5c4809001371961a66854276bef2",
+      "client/temp/qa-01a2b97b/2921/sources.json": "9eb1d2a361240703c20bfbab400aa9042bb8ba7a35ab7bf2fe60ec702d970d3a",
+      "client/temp/qa-01a2b97b/2921/client-red.json": "f9cd84a5be161127efef7281dca0f6e01184bf5fc6a4fca079d7178adf58032a"
+    },
+    "firstHttpFailed": [
+      "rejoin",
+      "create-squad",
+      "join-squad",
+      "disband-squad",
+      "kick-leave",
+      "profile",
+      "transfer"
+    ],
+    "client": [
+      "# tests 464",
+      "# suites 0",
+      "# pass 464",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0"
+    ],
+    "generated": {
+      "inputs": 169,
+      "files": 504,
+      "changed": {
+        "server/game-web/src/main/java/com/ironoath/web/dto/generated/AllianceSyncResp.java": "ac04dbe2962dbf91972826a7a33ecb7ec16fc6797aa27af85a6e6f8487386b72",
+        "client/assets/scripts/net/generated/SocialProtocol.ts": "d8a051973d091f1c47b2765ab26750df710e2b7a4b8db227618ff5dfc248c79b"
+      }
+    },
+    "reused": "旧轮客户端 7 项、契约 169 输入与 504 输出 SHA256 复核一致"
+  },
+  "integration": {
+    "parent": "2f298a6467c07b62e6e480a3cb55bed0b6cc4022",
+    "sources": {
+      "client/assets/scripts/game/session/AppRoot.ts": "d9091434d19e8d796c214a856b28ba5c8083bbcf1004acea2289c6d7cd69c217",
+      "client/assets/scripts/net/generated/SocialProtocol.ts": "d8a051973d091f1c47b2765ab26750df710e2b7a4b8db227618ff5dfc248c79b",
+      "client/tests/AppRoot.test.ts": "e489c58b955f001f94010a9572f275b6dd42a14626324b22796f5dcc2b3f8b29",
+      "contract/proto/social.schema.json": "036d0d48d2122f5041efbc484a6394fa8b8bcf3be7625ebf7510316ee1bb86ce",
+      "server/game-web/src/main/java/com/ironoath/web/controller/AllianceController.java": "638a7117bf816464c38a60701af04c8d91f6121504abbd9f79ccc5daf999497f",
+      "server/game-web/src/main/java/com/ironoath/web/dto/generated/AllianceSyncResp.java": "ac04dbe2962dbf91972826a7a33ecb7ec16fc6797aa27af85a6e6f8487386b72",
+      "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "403348feeb98db431548230bd849551c0e0f78867866e6d34675e181644b0512",
+      "server/game-web/src/main/java/com/ironoath/web/social/AllianceMemberSync.java": "e8d356dc24a979fbc4299a64b3faeff53c607b9afebee85b6e130398fbd7ecad",
+      "server/game-web/src/main/java/com/ironoath/web/social/SocialStore.java": "b9a18fb8b795809f9f9020973a9e1064fd58478c6e40dc457609248d2233afa9",
+      "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemorySocialStore.java": "81cdb165a8d6c4590c646ed3c3468f3663ef48f58b0073f9344bd5504cea0535",
+      "server/game-web/src/main/java/com/ironoath/web/store/mongo/AllianceDocument.java": "061b7a9634e02db05ec5ac509ecc01f04cdc75ec1aeb7b1ee2e3dbebfb3a22d6",
+      "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoSocialStore.java": "22856a3e9144b4874aa1374ba15057ba8589a4066a37dd82838ff11ff983b23f",
+      "server/game-web/src/test/java/com/ironoath/web/SocialEndpointTest.java": "721e4c23baa6675dea093b8269aa6e7272d0952bb779d2f15739eb5fc6aed322",
+      "server/game-web/src/test/java/com/ironoath/web/store/SocialStoreEquivalenceTest.java": "2278ae2f08ee7bd70f006cf9c4632540e71ab44ca5c8b5539111892d49d2cb10"
+    },
+    "evidence": {
+      "client/temp/qa-01a2b98f/2921/mongo/input.json": "eab4ea59efce0073d9cdd31919f98724e3aba2e962affd0db551947511a8f3d2",
+      "client/temp/qa-01a2b98f/2921/mongo/javac-result.json": "dee7b2e000991033929e878d3edb4cbd6b368842394ce744d1e62bc64fcead1a",
+      "client/temp/qa-01a2b98f/2921/mongo/junit-result.json": "5747ac595af6c1a52405200602c4db808ee56ff134424ee38658e2a130e74df8",
+      "client/temp/qa-01a2b98f/2921/mongo/closed.json": "338f65114ffe9f81cc33f8d76315bf0d9e2733ec6b931364720f6c9f4f3c5d71",
+      "client/temp/qa-01a2b98f/2921/focus/input.json": "40de747f23e3e121875dd10ea740749a6313f6d0f12e117d18f3664802ada687",
+      "client/temp/qa-01a2b98f/2921/focus/javac-result.json": "57a37aaa7518e1afe57d4cafa1d907cf1175876eecd2f8a8db4c6ee12057bce2",
+      "client/temp/qa-01a2b98f/2921/focus/junit-result.json": "888a018aeaf807b45331ff3dd5569ab3a46b10e77bf5163ba30e0304418a408f",
+      "client/temp/qa-01a2b98f/2921/focus/closed.json": "97fd86bc0eb461d74aadd52fac68cba08322d468188839706a5ee7d3a8272eb1",
+      "client/temp/qa-01a2b98f/2921/green/input.json": "744801681588491eae9e71ac32c81a9415865ef30a4bb3edb730442a482bda8e",
+      "client/temp/qa-01a2b98f/2921/green/verified.json": "bc620152495e314ffedd50eecdc7be8881887240e9f31ce7b57ecb8298e58000",
+      "client/temp/qa-01a2b98f/2921/MemberProbe.java": "99869784e17626ff7f16880e32a89321823f69dbd617722bbb64296bfbdc6459",
+      "client/temp/qa-01a2b98f/2921/client.cjs": "61fd25d0f6ce34ec2cbd3e59fe2e9d4cfcab4f117543739835a52b73666933e6",
+      "client/temp/qa-01a2b98f/2921/run.py": "10854ece4e584d543ec430c4a38b94acba1016ab32bd584387c47a03b1926eee"
+    },
+    "java": {
+      "initial": {
+        "exit": 1,
+        "log": "5a4d1395aba081e24d38032e862da8d4cc4e58c50828e36f88555f2aea6bc35d",
+        "time": "2026-12-28T06:22:23+08:00",
+        "summary": [
+          "[       126 tests found           ]",
+          "[         0 tests skipped         ]",
+          "[       126 tests started         ]",
+          "[         0 tests aborted         ]",
+          "[       125 tests successful      ]",
+          "[         1 tests failed          ]"
+        ]
+      },
+      "failure": "SocialStoreEquivalenceTest.memberSyncRejectsStaleProjectionAndBusinessState at :987, left member still visible before unbind",
+      "modified": [
+        "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemorySocialStore.java"
+      ],
+      "focused": {
+        "exit": 0,
+        "log": "4318087dacf3008b986216a23f2e7e9a5d1cba30bf4029a050a7aff4d505a6e7",
+        "time": "2026-12-28T06:23:11+08:00",
+        "summary": [
+          "[         1 tests found           ]",
+          "[         0 tests skipped         ]",
+          "[         1 tests started         ]",
+          "[         0 tests aborted         ]",
+          "[         1 tests successful      ]",
+          "[         0 tests failed          ]"
+        ]
+      }
+    },
+    "http": {
+      "at": "2026-12-28T06:23:27+08:00",
+      "pids": [
+        55852,
+        85360
+      ],
+      "calls": 109,
+      "sync": 58,
+      "checks": [
+        {
+          "name": "first",
+          "from": 0,
+          "to": 6,
+          "changed": "abcdef",
+          "removed": "",
+          "expected": [
+            "abcdef",
+            ""
+          ],
+          "parity": true,
+          "order": true,
+          "count": 6,
+          "bytes": 1381,
+          "pass": true
+        },
+        {
+          "name": "officer",
+          "from": 6,
+          "to": 7,
+          "changed": "b",
+          "removed": "",
+          "expected": [
+            "b",
+            ""
+          ],
+          "parity": true,
+          "order": true,
+          "count": 6,
+          "bytes": 517,
+          "pass": true
+        },
+        {
+          "name": "rejoin",
+          "from": 7,
+          "to": 11,
+          "changed": "b",
+          "removed": "",
+          "expected": [
+            "b",
+            ""
+          ],
+          "parity": true,
+          "order": true,
+          "count": 6,
+          "bytes": 520,
+          "pass": true
+        },
+        {
+          "name": "create-squad",
+          "from": 11,
+          "to": 12,
+          "changed": "c",
+          "removed": "",
+          "expected": [
+            "c",
+            ""
+          ],
+          "parity": true,
+          "order": true,
+          "count": 6,
+          "bytes": 569,
+          "pass": true
+        },
+        {
+          "name": "join-squad",
+          "from": 12,
+          "to": 13,
+          "changed": "d",
+          "removed": "",
+          "expected": [
+            "d",
+            ""
+          ],
+          "parity": true,
+          "order": true,
+          "count": 6,
+          "bytes": 569,
+          "pass": true
+        },
+        {
+          "name": "disband-squad",
+          "from": 13,
+          "to": 14,
+          "changed": "cd",
+          "removed": "",
+          "expected": [
+            "cd",
+            ""
+          ],
+          "parity": true,
+          "order": true,
+          "count": 6,
+          "bytes": 692,
+          "pass": true
+        },
+        {
+          "name": "kick-leave",
+          "from": 14,
+          "to": 15,
+          "changed": "",
+          "removed": "ef",
+          "expected": [
+            "",
+            "ef"
+          ],
+          "parity": true,
+          "order": true,
+          "count": 4,
+          "bytes": 419,
+          "pass": true
+        },
+        {
+          "name": "resume-first",
+          "from": 0,
+          "to": 15,
+          "changed": "abcd",
+          "removed": "",
+          "expected": [
+            "abcd",
+            ""
+          ],
+          "parity": true,
+          "order": true,
+          "count": 4,
+          "bytes": 1039,
+          "pass": true
+        },
+        {
+          "name": "unchanged",
+          "from": 15,
+          "to": 15,
+          "changed": "",
+          "removed": "",
+          "expected": [
+            "",
+            ""
+          ],
+          "parity": true,
+          "order": true,
+          "count": 4,
+          "bytes": 347,
+          "pass": true
+        },
+        {
+          "name": "profile",
+          "from": 15,
+          "to": 16,
+          "changed": "bd",
+          "removed": "",
+          "expected": [
+            "bd",
+            ""
+          ],
+          "parity": true,
+          "order": true,
+          "count": 4,
+          "bytes": 696,
+          "pass": true
+        },
+        {
+          "name": "transfer",
+          "from": 16,
+          "to": 17,
+          "changed": "ac",
+          "removed": "",
+          "expected": [
+            "ac",
+            ""
+          ],
+          "parity": true,
+          "order": true,
+          "count": 4,
+          "bytes": 693,
+          "pass": true
+        },
+        {
+          "name": "legacy",
+          "from": 16,
+          "to": 17,
+          "changed": "abcd",
+          "removed": "",
+          "expected": [
+            "abcd",
+            ""
+          ],
+          "parity": true,
+          "order": true,
+          "count": 4,
+          "bytes": 1043,
+          "pass": true
+        },
+        {
+          "name": "legacy-empty",
+          "from": 17,
+          "to": 17,
+          "changed": "",
+          "removed": "",
+          "expected": [
+            "",
+            ""
+          ],
+          "parity": true,
+          "order": true,
+          "count": 4,
+          "bytes": 347,
+          "pass": true
+        }
+      ],
+      "failed": [],
+      "uniqueTrace": 109,
+      "closed": true
+    },
+    "client": {
+      "client/temp/qa-01a2b97b/2921/red02/verified.json": "867648e5c681dd39a5323195f7a86cc8cc382ef46c5806fc3e7b0c05a516f102",
+      "client/temp/qa-01a2b97b/2921/red02/input.json": "66d761b295f93ab3bd6b2801f1f492267459ca40d4e9bba0623c018655cabc7f",
+      "client/temp/qa-01a2b97b/2921/gen.json": "6a47d7757256c1dda608b37d2c296ed3fad1f623c833fd10643baf8b057b846f",
+      "client/temp/qa-01a2b97b/2921/client.json": "9c48c762818d9bf12e2fa1a48a8fb5ddaafc5c4809001371961a66854276bef2",
+      "client/temp/qa-01a2b97b/2921/sources.json": "9eb1d2a361240703c20bfbab400aa9042bb8ba7a35ab7bf2fe60ec702d970d3a",
+      "client/temp/qa-01a2b97b/2921/client-red.json": "f9cd84a5be161127efef7281dca0f6e01184bf5fc6a4fca079d7178adf58032a"
+    },
+    "scope": "本机 loopback、六个合成玩家，临时 Mongo，两次独立 Spring 启动，AppRoot → GameApi → NetModule → HTTP，唯一 traceId 及原始包 SHA256 逐个复核"
+  },
+  "summary": "原 HTTP 对照 7/13 失败，修后临时 Mongo 跨两个 JVM 的 109 次请求含 58 次同步，13/13 成员内容与顺序一致。Java 首轮 125/126，补退盟窗口校验后定向 1/1。复用 Node 20.13.0 双类型检查、编译及 464/464，跳过 0。",
+  "remaining": "仅本机合成。微信多端、真机弱网与全量未验。同步以批读时可见的档案和小队为准。"
+}

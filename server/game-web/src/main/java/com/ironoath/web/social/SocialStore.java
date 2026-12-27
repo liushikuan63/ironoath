@@ -160,6 +160,15 @@ public interface SocialStore {
 
     Optional<Alliance> allianceOf(String playerId);
 
+    record AllianceSyncState(Alliance alliance, AllianceMemberSync sync) {}
+
+    /** 一起读取业务版本和上次同步的展示数据，首次同步时 sync 为空。 */
+    Optional<AllianceSyncState> allianceSyncState(String playerId);
+
+    /** 只更新成员同步字段。业务写或另一轮同步先完成则返回 false，由调用方重读。 */
+    boolean saveMemberSync(String allianceId, long expectedCursor, AllianceMemberSync next);
+
+
     /**
      * 一批玩家各自所属的联盟（playerId → 联盟），口径与逐个 {@link #allianceOf} 完全一致。
      *

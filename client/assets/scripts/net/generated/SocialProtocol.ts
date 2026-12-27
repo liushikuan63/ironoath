@@ -411,6 +411,8 @@ export interface AllianceSyncResp {
   unchanged: boolean
   /** 新增或变化的成员 */
   changedMembers: AllianceMember[]
+  /** 与 changedMembers 一一对应的最终零基位置。成员退出重入时按最新入盟顺序插回，未变化的行保留相对次序。 */
+  changedMemberPositions: number[]
   /** 已离开的成员 id */
   removedMemberIds: string[]
   /** 联盟资金（标量小，每次都给，省得客户端自己累加 diff） */

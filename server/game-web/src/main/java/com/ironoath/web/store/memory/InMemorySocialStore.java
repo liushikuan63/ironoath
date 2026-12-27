@@ -16,6 +16,7 @@ import java.util.Set;
 
 import com.ironoath.core.social.Alliance;
 import com.ironoath.core.social.Squad;
+import com.ironoath.web.social.AllianceMemberSync;
 import com.ironoath.web.social.SocialStore;
 
 /**
@@ -44,6 +45,7 @@ public final class InMemorySocialStore implements SocialStore {
     private final Map<String, String> squadIdByPlayer = new HashMap<>();
     private final Map<String, String> squadIdByName = new HashMap<>();
 
+    private final Map<String, AllianceMemberSync> memberSyncs = new LinkedHashMap<>();
     private final Map<String, Alliance> alliancesById = new LinkedHashMap<>();
     private final Map<String, String> allianceIdByPlayer = new HashMap<>();
     private final Map<String, List<AllianceMembershipEpoch>> allianceMembershipByPlayer = new HashMap<>();
@@ -240,6 +242,25 @@ public final class InMemorySocialStore implements SocialStore {
     }
 
     @Override
+    public synchronized Optional<AllianceSyncState> allianceSyncState(String playerId) {
+        // 退盟写入和解绑反查索引是两步，期间以当前成员表为准。
+        return allianceOf(playerId).filter(alliance -> alliance.isMember(playerId))
+                .map(alliance -> new AllianceSyncState(alliance, memberSyncs.get(alliance.id())));
+    }
+
+    @Override
+    public synchronized boolean saveMemberSync(String allianceId, long expectedCursor, AllianceMemberSync next) {
+        Alliance stored = alliancesById.get(allianceId);
+        AllianceMemberSync previous = memberSyncs.get(allianceId);
+        long actualCursor = previous == null ? 0 : previous.cursor();
+        if (stored == null || stored.version() != next.allianceVersion() || actualCursor != expectedCursor) {
+            return false;
+        }
+        memberSyncs.put(allianceId, next);
+        return true;
+    }
+
+    @Override
     public synchronized Optional<Alliance> allianceOf(String playerId) {
         String allianceId = allianceIdByPlayer.get(playerId);
         return allianceId == null ? Optional.empty() : Optional.ofNullable(alliancesById.get(allianceId)).map(Alliance::copy);
@@ -356,6 +377,7 @@ public final class InMemorySocialStore implements SocialStore {
         if(stored==null)return;
         requireExpectedVersion("联盟",alliance.id(),stored.version(),alliance.version()-1L);
         alliancesById.remove(alliance.id());
+        memberSyncs.remove(alliance.id());
         allianceIdByName.remove(alliance.name(), alliance.id());
         allianceIdByTag.remove(alliance.tag(), alliance.id());
         for (String playerId : stored.memberIds()) {
@@ -943,6 +965,7 @@ public final class InMemorySocialStore implements SocialStore {
         squadIdByPlayer.clear();
         squadIdByName.clear();
         alliancesById.clear();
+        memberSyncs.clear();
         allianceIdByPlayer.clear();
         allianceMembershipByPlayer.clear();
         rallies.clear();

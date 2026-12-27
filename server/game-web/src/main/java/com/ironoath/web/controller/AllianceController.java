@@ -1,7 +1,5 @@
 package com.ironoath.web.controller;
 
-import java.util.List;
-
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,7 +19,6 @@ import com.ironoath.web.dto.generated.AllianceApplicationListResp;
 import com.ironoath.web.dto.generated.AllianceListResp;
 import com.ironoath.web.dto.generated.AllianceMemberReq;
 import com.ironoath.web.dto.generated.AllianceRoleReq;
-import com.ironoath.web.dto.generated.AllianceMember;
 import com.ironoath.web.dto.generated.AllianceReviewReq;
 import com.ironoath.web.dto.generated.AllianceSelfReq;
 import com.ironoath.web.dto.generated.AllianceSyncReq;
@@ -30,11 +27,10 @@ import com.ironoath.web.dto.generated.AllianceTechReq;
 import com.ironoath.web.dto.generated.AllianceTechResp;
 import com.ironoath.web.dto.generated.SocialSummaryResp;
 import com.ironoath.web.service.SocialAppService;
-import com.ironoath.web.social.SocialStore;
 
 /**
  * 职责：联盟域 HTTP 入口（B10 §2）。
- * 依赖：Spring Web、{@link SocialAppService}、{@link SocialStore}（只为 diff 同步读版本号）。
+ * 依赖：Spring Web、{@link SocialAppService}。
  *
  * <p><b>{@code POST /alliance/sync} 是验收 10 的落点</b>：成员数据变更只下发 diff，不全量同步。
  * 版本相同返回两个空列表。首次、旧档或游标超过历史范围时，changedMembers 给当前快照。
@@ -45,12 +41,10 @@ public class AllianceController {
 
     private final SocialAppService social;
     private final TimeService timeService;
-    private final SocialStore store;
 
-    public AllianceController(SocialAppService social, TimeService timeService, SocialStore store) {
+    public AllianceController(SocialAppService social, TimeService timeService) {
         this.social = social;
         this.timeService = timeService;
-        this.store = store;
     }
 
     /** 创建联盟。消耗 global.ALLIANCE_CREATE_COST_GOLD 金币，且解散保护期内不能再建（验收 7）。 */
@@ -186,21 +180,7 @@ public class AllianceController {
     @PostMapping("/sync")
     public Result<AllianceSyncResp> sync(@RequestHeader(CityController.PLAYER_HEADER) String playerId,
                                          @RequestBody AllianceSyncReq req) {
-        String me = requirePlayer(playerId);
-        long now = timeService.serverNow();
-        var alliance = store.allianceOf(me)
-                .orElseThrow(() -> new BizException(ErrorCode.ALLIANCE_NOT_FOUND, "playerId=" + me));
-
-        boolean unchanged = alliance.version() == req.version();
-        List<AllianceMember> changed = List.of();
-        List<String> removed = List.of();
-        if (!unchanged && req.wantMembers()) {
-            var diff = alliance.memberDiff(req.version());
-            changed = social.allianceMembers(alliance, diff.changed(), now);
-            removed = diff.removed();
-        }
-        return Result.ok(new AllianceSyncResp(alliance.version(), unchanged, changed, removed,
-                alliance.fund(), alliance.level(), alliance.memberCount(), "", now));
+        return Result.ok(social.allianceSync(requirePlayer(playerId), req, timeService.serverNow()));
     }
 
     private static String requirePlayer(String playerId) {

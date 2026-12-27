@@ -1422,10 +1422,18 @@ export class AppRoot {
       for (const id of resp.removedMemberIds) {
         byId.delete(id)
       }
-      for (const member of resp.changedMembers) {
-        byId.set(member.id, member)
+      const positions = resp.changedMemberPositions
+      if (positions?.length === resp.changedMembers.length) {
+        // 先摘下全部变更行，再按服务端给出的最终位置从前往后插入。重入者也会移到新位置。
+        for (const member of resp.changedMembers) byId.delete(member.id)
+        const members = Array.from(byId.values())
+        resp.changedMembers.forEach((member, index) => members.splice(positions[index] ?? members.length, 0, member))
+        this.allianceMembers = members
+      } else {
+        // 兼容旧服未携带位置的响应。
+        for (const member of resp.changedMembers) byId.set(member.id, member)
+        this.allianceMembers = Array.from(byId.values())
       }
-      this.allianceMembers = Array.from(byId.values())
     }
     this.memberVersion = resp.version
   }

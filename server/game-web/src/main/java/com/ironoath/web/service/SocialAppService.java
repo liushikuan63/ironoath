@@ -32,6 +32,8 @@ import com.ironoath.web.dto.generated.AllianceDonateReq;
 import com.ironoath.web.dto.generated.AllianceDonateResp;
 import com.ironoath.web.dto.generated.AllianceIdReq;
 import com.ironoath.web.dto.generated.AllianceMember;
+import com.ironoath.web.dto.generated.AllianceSyncReq;
+import com.ironoath.web.dto.generated.AllianceSyncResp;
 import com.ironoath.web.dto.generated.AllianceApplicationListResp;
 import com.ironoath.web.dto.generated.AllianceDiscoveryView;
 import com.ironoath.web.dto.generated.ApplicantView;
@@ -99,6 +101,7 @@ import com.ironoath.web.dto.generated.SquadSelfReq;
 import com.ironoath.web.dto.generated.SquadView;
 import com.ironoath.web.social.SocialEventIds;
 import com.ironoath.web.social.SocialRulesAssembler;
+import com.ironoath.web.social.AllianceMemberSync;
 import com.ironoath.web.social.SocialStore;
 
 /**
@@ -2241,7 +2244,25 @@ public class SocialAppService {
         return allianceMembers(found.get(), found.get().memberIds(), now);
     }
 
-    /** 使用读版本号的同一份联盟快照，只投影增量涉及的当前成员。 */
+    /** 同步展示变化不推进业务版本。并发捐献或另一端先刷新时，从新快照重算。 */
+    public AllianceSyncResp allianceSync(String playerId, AllianceSyncReq req, long now) {
+        for (int attempt = 0; attempt < 3; attempt++) {
+            var state = store.allianceSyncState(playerId)
+                    .orElseThrow(() -> new BizException(ErrorCode.ALLIANCE_NOT_FOUND, "playerId=" + playerId));
+            Alliance alliance = state.alliance();
+            // 缺档时用固定的未知时间，避免轮询时间本身制造一次成员变化。
+            var members = allianceMembers(alliance, alliance.memberIds(), 0L);
+            var previous = state.sync();
+            var current = AllianceMemberSync.refresh(previous, alliance.version(), members);
+            long expected = previous == null ? 0 : previous.cursor();
+            if (current == previous || store.saveMemberSync(alliance.id(), expected, current)) {
+                return current.response(alliance, req, now);
+            }
+        }
+        throw new BizException(ErrorCode.SYSTEM_ERROR, "联盟同步并发更新，请重试");
+    }
+
+    /** 使用同一份联盟快照，按成员顺序批量读取玩家摘要和所属小队。 */
     public List<AllianceMember> allianceMembers(Alliance alliance, List<String> memberIds, long now) {
         if (memberIds.isEmpty()) {
             return List.of();

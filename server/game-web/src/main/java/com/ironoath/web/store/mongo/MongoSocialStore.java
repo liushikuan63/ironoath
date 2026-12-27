@@ -24,6 +24,7 @@ import com.ironoath.core.social.Alliance;
 import com.ironoath.core.social.Rally;
 import com.ironoath.core.social.Squad;
 import com.ironoath.web.social.SocialRulesAssembler;
+import com.ironoath.web.social.AllianceMemberSync;
 import com.ironoath.web.social.SocialStore;
 
 /**
@@ -274,6 +275,25 @@ public final class MongoSocialStore implements SocialStore {
         epochs.sort(Comparator.comparing(AllianceDocument.MemberEpochEntry::playerId)
                 .thenComparingLong(AllianceDocument.MemberEpochEntry::fromAt));
         return List.copyOf(epochs);
+    }
+
+    @Override
+    public Optional<AllianceSyncState> allianceSyncState(String playerId) {
+        return Optional.ofNullable(mongo.findOne(Query.query(Criteria.where("members.playerId").is(playerId)),
+                        AllianceDocument.class, AllianceDocument.COLLECTION))
+                .map(doc -> new AllianceSyncState(doc.toDomain(rules.allianceRules()), doc.memberSync()));
+    }
+
+    @Override
+    public boolean saveMemberSync(String allianceId, long expectedCursor, AllianceMemberSync next) {
+        Criteria condition = Criteria.where("_id").is(allianceId).and("version").is(next.allianceVersion());
+        if (expectedCursor == 0) {
+            condition.and("memberSync").is(null);
+        } else {
+            condition.and("memberSync.cursor").is(expectedCursor);
+        }
+        return mongo.updateFirst(Query.query(condition), new Update().set("memberSync", next),
+                AllianceDocument.class, AllianceDocument.COLLECTION).getMatchedCount() == 1;
     }
 
     @Override
