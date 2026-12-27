@@ -255,8 +255,12 @@ public class StageAppService {
             });
         }
 
+        // 战斗按原下标决定技能。战报只保存实际参战者，避免扣兵后因空槽写入失败。
+        List<String> participants = req.heroes() == null ? List.of() : req.heroes().stream()
+                .filter(id -> id != null && !id.isBlank())
+                .toList();
         String reportId = battleReports.record(playerId, playerId, stage.id(), stage.name(), null,
-                BattleType.PVE, req.heroes() == null ? List.of() : req.heroes(), List.of(),
+                BattleType.PVE, participants, List.of(),
                 attempt.result(), now).reportId();
 
         List<RewardItem> rewards = attempt.won()

@@ -39,6 +39,8 @@ import com.ironoath.web.store.memory.InMemoryStageProgressStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
@@ -91,6 +93,7 @@ class StageEndpointTest {
     @Autowired private CityAppService cityAppService;
     @Autowired private com.ironoath.web.service.ArmyAppService armyAppService;
     @Autowired private BattleReportService battleReports;
+    @Autowired private com.ironoath.web.battle.BattleReportStore reportStore;
 
     @Autowired private PlayerRepository players;
     @Autowired private com.ironoath.core.city.CityRepository cities;
@@ -115,6 +118,40 @@ class StageEndpointTest {
     // 这个前提，而下面那条逐行断言（展示名不许混进 `unit_` 编号）正是靠它避免空判。
     // 换成 200 之后 200 打 10 依然压倒性取胜（三星判据不变），但"有 1 个伤兵"变成确定性事实。
     private static final long SENT = 200L;
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    void sparseLineupPreservesCombatSlotsAndRecordsOnlyPresentHeroes(String emptySlot) {
+        String playerId = newPlayer();
+        giveTroops(playerId, Map.of(UNIT, SENT));
+        String main = "hero_ssr_01";
+        String deputy = "hero_ssr_02";
+        var existing = heroes.findByPlayerId(playerId);
+        var roster = existing.orElseGet(com.ironoath.core.hero.HeroRoster::new);
+        for (String id : List.of(main, deputy)) {
+            if (!roster.owns(id)) {
+                roster.restoreHero(new com.ironoath.core.hero.HeroInstance(id, 1, 0L, 1, 0, 1, 1));
+            }
+        }
+        if (existing.isPresent()) {
+            heroes.save(playerId, roster, heroes.versionOf(playerId));
+        } else {
+            assertThat(heroes.insertIfAbsent(playerId, roster)).isTrue();
+        }
+
+        var slots = java.util.Arrays.asList(main, emptySlot, deputy);
+        var request = new ChallengeStageReq(newRequestId(), STAGE_1, List.of(new StageUnit(UNIT, SENT)), slots);
+        long stamina = staminaOf(playerId);
+        JsonNode data = postData("/stage/challenge", playerId, request);
+        var report = reportStore.findById(data.path("reportId").asText()).orElseThrow();
+        assertThat(report.attackerHeroIds()).containsExactly(main, deputy);
+        var replay = stageAppService.execute(stageOf(STAGE_1), playerId, Map.of(UNIT, SENT), slots,
+                report.result().seed(), report.createdAt());
+        assertThat(report.result()).isEqualTo(replay.result());
+        assertThat(armies.findByPlayerId(playerId).orElseThrow().countOf(UNIT))
+                .isEqualTo(SENT - replay.lossesByUnitId().getOrDefault(UNIT, 0L));
+        assertThat(staminaOf(playerId)).isEqualTo(stamina - data.get("staminaCharged").longValue());
+    }
 
     @Test
     @DisplayName("重复出战武将由HTTP入口拒绝，兵力体力与关卡进度均不改变")
