@@ -2,6 +2,11 @@ package com.ironoath.web.store;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.spy;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,6 +21,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.data.mongodb.core.MongoTemplate;
 
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.core.social.Alliance;
@@ -27,6 +34,7 @@ import com.ironoath.web.social.SocialRulesAssembler;
 import com.ironoath.web.social.SocialStore;
 import com.ironoath.web.store.memory.InMemorySocialStore;
 import com.ironoath.web.store.mongo.MongoSocialStore;
+import com.ironoath.web.store.mongo.SocialReportDocument;
 
 /**
  * 职责：社交存储在<b>内存与 Mongo 上必须给出同一个结果</b>（收口清单 #16 的最后一档）。
@@ -94,6 +102,37 @@ class SocialStoreEquivalenceTest {
             assertThat(store.blockedPlayers("A")).as("%s 取消一个不在名单里的人也是幂等的", label)
                     .containsExactly("C");
         }
+    }
+
+    @Test
+    void reportInsertRecoversOnlyTheExactCommittedRow() {
+        requireMongo();
+        MongoTemplate mongo = spy(db.template());
+        MongoSocialStore store = new MongoSocialStore(mongo, rules);
+        doAnswer(call -> {
+            call.callRealMethod();
+            throw new IllegalStateException("写后回执丢失");
+        }).doCallRealMethod().when(mongo).insert(any(SocialReportDocument.class), eq(SocialReportDocument.COLLECTION));
+        var report = new SocialStore.ReportRecord("report_ack", "A", "B", "msg", "ABUSE", "原文", T0);
+        store.appendReport(report);
+        var other = new SocialStore.ReportRecord("report_ack", "A", "B", "msg", "ABUSE", "其他", T0);
+        assertThatThrownBy(() -> store.appendReport(other)).isInstanceOf(DuplicateKeyException.class);
+        assertThat(newMongoStore().reportsSince(T0, 10)).containsExactly(report);
+    }
+
+    @Test
+    void reportRecoveryRetainsTheOriginalFailure() {
+        requireMongo();
+        MongoTemplate mongo = spy(db.template());
+        var failed = new IllegalStateException("写入结果未知");
+        var unreadable = new IllegalStateException("读回失败");
+        var report = new SocialStore.ReportRecord("report_unknown", "A", "B", null, "ABUSE", "", T0);
+        doThrow(failed).when(mongo).insert(any(SocialReportDocument.class), eq(SocialReportDocument.COLLECTION));
+        doThrow(unreadable).when(mongo).findById(report.reportId(), SocialReportDocument.class,
+                SocialReportDocument.COLLECTION);
+        var store = new MongoSocialStore(mongo, rules);
+        assertThatThrownBy(() -> store.appendReport(report)).isSameAs(failed).hasSuppressedException(unreadable);
+        assertThat(newMongoStore().reportTotalSince(T0)).isZero();
     }
 
     @Test

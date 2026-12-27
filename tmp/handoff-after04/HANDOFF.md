@@ -1,5 +1,13 @@
-[CURRENT] 铁誓全项目 #2908 B22 战报并发与租期，继续全部队列。
-2026-12-28T00:33:47+08:00 唯一 writer 01a2b806-db3d-7e12-ae5f-971632d75586，原生轮 01a2b806-dbdc-7ce2-af91-6b8a79ab45fa，auto/gpt-6.3-astra / ultra，主 40、主子 52、原生压缩 0、连续失败 0。第 1 批本地未推。
+[CURRENT] 铁誓全项目 #2908 已验证，接 #2909 请求号到期并发续占，再核 B25 建号及迟释放。
+2026-12-28T02:20:25+08:00 唯一 writer 01a2b871-b048-7430-b81e-82677ce5f753，原生轮 01a2b8b8-c297-73b2-adf8-522cbc5d30b1，auto/gpt-6.3-astra / ultra，主 35、子 14、共享窗口 100、原生压缩 0、连续失败 0。第 1 批本地未推。
+前任 01a2b806-db3d-7e12-ae5f-971632d75586 已交权。原生验真轮 01a2b8b2-5419-7eb3-990e-d4f39f6550da，当前接手证据 client/temp/qa-01a2b871/ownership.json。旧 ID 归档守卫 unexpected rollout path，未归档。
+#2908 基于 bda00772f730c22c357ff59d9e8a58853f5a73a9，第 1 批本地。证据 tmp/acceptance-2908-20261228/acceptance.json。续 client/temp/qa-01a2b806/HANDOFF.md §4 与全队列。
+
+[HISTORY] 铁誓全项目 #2908 B22 战报并发与租期，继续全部队列。
+01a2b806-db3d-7e12-ae5f-971632d75586 已停止工程写入并交出写权，待唯一原生接手。bda00772f730c22c357ff59d9e8a58853f5a73a9。
+读 client/temp/qa-01a2b806/HANDOFF.md §4、snapshot.json、source.json。核 desktop-handoff.json 与实时归属后接管。
+2026-12-28T00:41:34+08:00 交出前 writer 01a2b806-db3d-7e12-ae5f-971632d75586，原生轮 01a2b806-dbdc-7ce2-af91-6b8a79ab45fa，auto/gpt-6.3-astra / ultra，主 43、主子 55、原生压缩 0、连续失败 0。第 1 批本地未推。 #2905 至 #2907 已本地提交。
+
 #2907 基于 23507c0dc02a3f53495bcce91c6744f2f90b6c77，本地第 1 批。详见 client/temp/qa-01a2b806/2907。原接续 01a2b7be-8c17-7db1-a963-dc5338e000bf 已交权，归档守卫 predecessor turn or latest user instruction changed，隔离 B14。
 沿 client/temp/qa-01a2b7be/HANDOFF.md §4 继续，复用独验与在途，限本机合成数据。
 

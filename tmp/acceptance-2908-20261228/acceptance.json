@@ -1,0 +1,155 @@
+{
+  "issue": 2908,
+  "title": "B22 举报在送检后复核额度并保留已写请求号",
+  "parent": "bda00772f730c22c357ff59d9e8a58853f5a73a9",
+  "owner": "01a2b871-b048-7430-b81e-82677ce5f753",
+  "turn": "01a2b8b8-c297-73b2-adf8-522cbc5d30b1",
+  "time": "2026-12-28T02:28:03+08:00",
+  "patch": "client/temp/qa-01a2b381/season-2869/report210/candidate/candidate.patch",
+  "patchSha256": "7595bcde83e9c5106fa506e0e7169836ac0a6dd1364d7ae3cf1530eeccfbed0f",
+  "production": [
+    "SocialController.report",
+    "SocialAppService.report",
+    "SocialAppService.requireReportQuota",
+    "SocialStore.appendReport"
+  ],
+  "sources": {
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": {
+      "before": "129846e20a623aa13546cf68987809743ea9771d5910d5a2d975e9c0526d8bd8",
+      "after": "c81dd1156ccd8aa48bac2e0d00b6c4f93a6a361f72e69e5fe8aeb0b91fb16a2e"
+    },
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoSocialStore.java": {
+      "before": "569e1905c21fa0bd822bac4279696de556ce1e632f0631b37a1ccb16d73cb0ce",
+      "after": "de4c51480784b6c7d39dd70a46927dffc724290ccb75481c714f54dbf9026e89"
+    },
+    "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemorySocialStore.java": {
+      "before": "778f472379a9fb78a6ca7de1d857317f32caa34ec646c315010dd9bba53959e3",
+      "after": "9cda08902920f67095fdefc9a4e5c85cfd70be7801c358620d14b34d75fb4800"
+    },
+    "B22_社交补强.md": {
+      "before": "e075bf98e4ca8f1c01f842607a481a374cc0ed63448bae16814c16cec32d3f89",
+      "after": "4251122a9f0eabb6a59f1f1ea00a948d45bb995f121c2bc9e7c19da2bd66b4d5"
+    },
+    "server/game-web/src/test/java/com/ironoath/web/ReportBlockEndpointTest.java": {
+      "before": "35f1d0a2ced8a30d89f673560c572f2832e85eeae0e56cc6a32c34359d59ceec",
+      "after": "c74299a050ca831ebfe8e0ef8f46048a11f321d16e95b52ebf3fc4b5dfb2ba4c"
+    },
+    "server/game-web/src/test/java/com/ironoath/web/store/SocialStoreEquivalenceTest.java": {
+      "before": "c5013c1abc59caac5829ac7dd25ee24f6f267eacc9ff3cf3011bf96b8d81d98c",
+      "after": "b10774ea54aa53a01bae146a6b17eb5988c0dd6a5d492c186c5b7ea54a1c6ac9"
+    }
+  },
+  "independent": {
+    "base": "f49e0b628c258bf97cddebafa1f557abe04c04c7",
+    "receipt": "client/temp/qa-01a2b381/season-2869/report210/acceptance.json",
+    "sha256": "d35e99bff391859b469426003944fec814eb1d32b6f49a1a6897cefe5e4797fd",
+    "verified": 38,
+    "scope": "独立本地交付。生产代码按固定提交 + 3 个源覆盖编译，当前共享树仅核补丁可应用性。合成玩家，独立 Mongo 7，Redis，双 JVM，Spring test，真实回环 HTTP。",
+    "junit": {
+      "red01": "TOTAL 6 6 0 6 0 0 0",
+      "green01": "TOTAL 42 42 42 0 0 0 0"
+    },
+    "http": {
+      "red02": {
+        "codes": {
+          "A-attempt": 0,
+          "A-joined": 0,
+          "A-one": 0,
+          "A-otherReporter": 0,
+          "A-otherTarget": 0,
+          "A-serialLimit": 10049,
+          "A-two": 0,
+          "B-advanced": 0,
+          "B-after": 0,
+          "B-attempt": 0,
+          "B-exact": 10049,
+          "B-replay": 0,
+          "B-replayed": 0
+        },
+        "opsAndMongo": {
+          "joined": 4,
+          "replayed": 7,
+          "advanced": 8
+        },
+        "lockedAtInsert": false,
+        "closed": true
+      },
+      "green01": {
+        "codes": {
+          "A-attempt": 0,
+          "A-joined": 0,
+          "A-one": 0,
+          "A-otherReporter": 0,
+          "A-otherTarget": 0,
+          "A-serialLimit": 10049,
+          "A-two": 0,
+          "B-advanced": 0,
+          "B-after": 0,
+          "B-attempt": 10049,
+          "B-exact": 10049,
+          "B-replay": 1002,
+          "B-replayed": 0
+        },
+        "opsAndMongo": {
+          "joined": 3,
+          "replayed": 5,
+          "advanced": 6
+        },
+        "lockedAtInsert": true,
+        "closed": true
+      }
+    }
+  },
+  "integration": {
+    "scope": "Java 17, test profile, memory stores, Spring MockMvc with synthetic players. Current Java delta on verified #2907 classes, no live server.",
+    "before": "sharing then reporting returned 0, reporting then existing-device relogin and replay returned 0, parallel returned [0,0]",
+    "after": "opposite operations and replay return 1002 after a successful write, parallel gets 0 and 1002 with one persisted effect",
+    "checkedProductionSources": 1058,
+    "reusedProductionSources": 1055,
+    "verifiedBaseClasses": 1604,
+    "selectors": [
+      "com.ironoath.web.ReportShareJointTest#claimedShareCannotBeReusedAsReport",
+      "com.ironoath.web.ReportShareJointTest#reportSurvivesExistingAccountReloginAndBlocksSameKeyShare",
+      "com.ironoath.web.ReportShareJointTest#simultaneousShareAndReportUseOneSlot"
+    ],
+    "red": {
+      "exit": 1,
+      "time": "2026-12-28T02:24:47+08:00",
+      "log": "41f320ceeaaa2273bd4a96fb4c045f3b1fb896a698361e3b491c114dd3e58693",
+      "summary": [
+        "[         3 tests found           ]",
+        "[         0 tests skipped         ]",
+        "[         3 tests started         ]",
+        "[         0 tests aborted         ]",
+        "[         0 tests successful      ]",
+        "[         3 tests failed          ]"
+      ]
+    },
+    "green": {
+      "exit": 0,
+      "time": "2026-12-28T02:24:53+08:00",
+      "log": "86c2f44a977a705bccbcec2346049952550ba7c0ec9d9f28ffc7d95fe07e3032",
+      "summary": [
+        "[         3 tests found           ]",
+        "[         0 tests skipped         ]",
+        "[         3 tests started         ]",
+        "[         0 tests aborted         ]",
+        "[         3 tests successful      ]",
+        "[         0 tests failed          ]"
+      ]
+    },
+    "files": {
+      "client/temp/qa-01a2b871/2908/ReportShareJointTest.java": "89b89460303cff46f837c305f35ca568631410742425f3f00e5f4d62f79fd980",
+      "client/temp/qa-01a2b871/2908/prepared.json": "3d420ec475bf4cef4fa5e0eb2815db6ca2384717bb9761658137d037cac374ff",
+      "client/temp/qa-01a2b871/2908/integration.json": "247cfc57e02de7cc947e8dcd16937ecbffc046fc1024d65a930dce16b67998b7",
+      "client/temp/qa-01a2b806/march-band/compiled.json": "73213521eec0ef2237576027f0dba916e5789d351fa463cd219113825372d4f2",
+      "client/temp/qa-01a2b871/2908/red/input.json": "bf348de0fd32ad19c66dce5b89c93a045410b39f34970ab0b06b53aead2340ca",
+      "client/temp/qa-01a2b871/2908/red/junit-result.json": "1a07826f0c164d9318258c7df90a4bf502f95b72a1482168f7db88e0d8bb24a7",
+      "client/temp/qa-01a2b871/2908/red/javac-result.json": "74fd3b21525c9f80b772ac2dc8329ff131bf7599933cb18888a7d3556aa241c2",
+      "client/temp/qa-01a2b871/2908/green/input.json": "8826f15cb159d426091158b82380ce5b82d7b05706027ad76b2a7426fff783ac",
+      "client/temp/qa-01a2b871/2908/green/junit-result.json": "add3007757e4dc4794528b2a3fd266fd8ad5bd6dffc7c2b52484c22aa5e2ac1a",
+      "client/temp/qa-01a2b871/2908/green/javac-result.json": "98a56f566fb66a1d3d832d11343a8992bff52287348e7443cb790a161536d5f3"
+    }
+  },
+  "remaining": "共用锁与去重库且全部写端升级。跨期续占、旧占用迟释放及新设备建号另验。当前联合仅内存，未跑全量、真机及七日。"
+}

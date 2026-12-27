@@ -869,7 +869,23 @@ public final class MongoSocialStore implements SocialStore {
         if (report == null) {
             throw new IllegalArgumentException("举报记录不得为 null");
         }
-        mongo.insert(SocialReportDocument.fromDomain(report), SocialReportDocument.COLLECTION);
+        SocialReportDocument document = SocialReportDocument.fromDomain(report);
+        try {
+            mongo.insert(document, SocialReportDocument.COLLECTION);
+        } catch (RuntimeException failure) {
+            // 只追加的事件可能已经落库却丢失写回执。整行相同才返回原受理结果。
+            try {
+                if (document.equals(mongo.findById(report.reportId(), SocialReportDocument.class,
+                        SocialReportDocument.COLLECTION))) {
+                    return;
+                }
+            } catch (RuntimeException unavailable) {
+                if (unavailable != failure) {
+                    failure.addSuppressed(unavailable);
+                }
+            }
+            throw failure;
+        }
     }
 
     @Override

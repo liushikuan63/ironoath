@@ -759,7 +759,7 @@ public final class InMemorySocialStore implements SocialStore {
     private final Map<String, Set<String>> blocked = new LinkedHashMap<>();
 
     @Override
-    public void appendReport(ReportRecord report) {
+    public synchronized void appendReport(ReportRecord report) {
         if (report == null) {
             throw new IllegalArgumentException("举报记录不得为 null");
         }
@@ -767,7 +767,7 @@ public final class InMemorySocialStore implements SocialStore {
     }
 
     @Override
-    public List<ReportRecord> reportsSince(long sinceMillis, int limit) {
+    public synchronized List<ReportRecord> reportsSince(long sinceMillis, int limit) {
         if (limit <= 0) {
             return List.of();
         }
@@ -784,7 +784,7 @@ public final class InMemorySocialStore implements SocialStore {
     }
 
     @Override
-    public int reportTotalSince(long sinceMillis) {
+    public synchronized int reportTotalSince(long sinceMillis) {
         int count = 0;
         for (ReportRecord report : reports) {
             if (report.createdAt() >= sinceMillis) {
@@ -795,7 +795,7 @@ public final class InMemorySocialStore implements SocialStore {
     }
 
     @Override
-    public int reportCount(String reporterId, String targetPlayerId, long sinceMillis) {
+    public synchronized int reportCount(String reporterId, String targetPlayerId, long sinceMillis) {
         int count = 0;
         for (ReportRecord report : reports) {
             if (report.reporterId().equals(reporterId)

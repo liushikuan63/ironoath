@@ -4,6 +4,7 @@ import com.ironoath.core.resource.ResourceIds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -1852,24 +1853,43 @@ public class SocialAppService {
         }
         long limit = configs.longParam("SOCIAL_REPORT_DAILY_LIMIT");
         long since = now - REPORT_WINDOW_MILLIS;
+        String detail = trim(req.detail());
+        AtomicBoolean writeStarted = new AtomicBoolean();
+        acquire(req.requestId(), now);
+        try {
+            if (!detail.isEmpty()) {
+                // 已满额时免送检。送检期间其他请求仍可写入，最终判定与留痕必须共用举报人的锁。
+                requireReportQuota(playerId, target, since, limit);
+                contentSecurity.requireClean(playerId,
+                        com.ironoath.web.security.ContentSecurityClient.Scene.SOCIAL_LOG,
+                        detail, ErrorCode.SOCIAL_CHAT_CONTENT_INVALID, "举报说明");
+            }
+            return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
+                requireReportQuota(playerId, target, since, limit);
+                String reportId = "report_" + java.util.UUID.randomUUID().toString()
+                        .replace("-", "").substring(0, 16);
+                var record = new SocialStore.ReportRecord(reportId, playerId, target,
+                        req.messageId(), req.reason().name(), detail, now);
+                writeStarted.set(true);
+                store.appendReport(record);
+                LOG.info("举报已受理 reportId={} 举报人={} 目标={} 原因={} 消息={}",
+                        reportId, playerId, target, req.reason(), req.messageId());
+                return new ReportResp(reportId, now);
+            });
+        } catch (RuntimeException failure) {
+            // 写入或解锁异常可能发生在落账后。仅写前失败可立即重试，否则保留原去重窗口。
+            if (!writeStarted.get()) {
+                idempotency.release(req.requestId());
+            }
+            throw failure;
+        }
+    }
+
+    private void requireReportQuota(String playerId, String target, long since, long limit) {
         if (store.reportCount(playerId, target, since) >= limit) {
             throw new BizException(ErrorCode.SOCIAL_REPORT_DUPLICATE,
                     "同一个人 24 小时内最多举报 " + limit + " 次：前面那条已经记下了，运营会看到");
         }
-        String detail = req.detail() == null ? null : req.detail().trim();
-        if (detail != null && !detail.isEmpty()) {
-            // 举报框同样是玩家自由输入 —— 不能因为它叫"举报"就免检（B22 验收 8）
-            contentSecurity.requireClean(playerId,
-                    com.ironoath.web.security.ContentSecurityClient.Scene.SOCIAL_LOG,
-                    detail, ErrorCode.SOCIAL_CHAT_CONTENT_INVALID, "举报说明");
-        }
-        String reportId = "report_" + java.util.UUID.randomUUID().toString()
-                .replace("-", "").substring(0, 16);
-        store.appendReport(new SocialStore.ReportRecord(reportId, playerId, target,
-                req.messageId(), req.reason().name(), detail == null ? "" : detail, now));
-        LOG.info("举报已受理 reportId={} 举报人={} 目标={} 原因={} 消息={}",
-                reportId, playerId, target, req.reason(), req.messageId());
-        return new ReportResp(reportId, now);
     }
 
     /** 拉黑（幂等：已在名单里就是成功）。返回更新后的名单，界面直接照着画。 */
