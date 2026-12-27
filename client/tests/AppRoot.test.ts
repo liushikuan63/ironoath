@@ -2986,6 +2986,34 @@ test('每个面板动作都要留下一个事件（B16 验收 3 的客户端半�
     '参数统一是字符串：埋点字段类型化会让每加一种类型都要改双端契约')
 })
 
+test('礼包展示只记录服务端允许弹出的那一次，拉取失败和频控拦截都不计数', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  const path = '/gift/popup'
+  const before = h.http.countOf(path)
+  h.events.length = 0
+
+  h.http.failPaths.add(path)
+  await h.root.showGiftPopup()
+  h.http.failPaths.delete(path)
+  h.http.overrides.set(path, {
+    popup: false, giftId: null, productId: null, productName: null,
+    offerExpireAt: null, cooldownSec: 30, serverNow: SERVER_NOW,
+  })
+  await h.root.showGiftPopup()
+  assert.equal(h.events.filter(e => e.name === 'pay_popup_show').length, 0)
+
+  h.http.overrides.set(path, {
+    popup: true, giftId: 'gift1', productId: 'p1', productName: '落成贺礼',
+    offerExpireAt: SERVER_NOW + 60_000, cooldownSec: 0, serverNow: SERVER_NOW,
+  })
+  await h.root.showGiftPopup()
+  assert.equal(h.http.countOf(path) - before, 3)
+  assert.deepEqual(h.events.filter(e => e.name === 'pay_popup_show'), [
+    { name: 'pay_popup_show', params: { giftId: 'gift1', productId: 'p1' } },
+  ])
+})
+
 test('被挡下的点击同样要留事件，并带上"被什么挡下"：这是产品该不该补选择器的依据', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')
@@ -3200,6 +3228,7 @@ test('引导：登录后拉一次脚本、上报之后位置跟着回执走、�
   assert.equal(progressCall?.body.action, 'COMPLETE')
   assert.equal(String(progressCall?.body.requestId ?? '').length > 0, true, 'mutate 必须补上幂等键')
 
+  assert.equal(h.events.filter(e => e.name === 'guide_step').length, 0, '进度回执由 onReport 处理，埋点由 onTrack 单独触发')
   h.root.trackGuideStep('skip', 'g2', '7')
   const last = h.events.filter(e => e.name === 'guide_step').pop()
   assert.deepEqual(last?.params, { action: 'skip', stepId: 'g2', guideVersion: '7' },

@@ -229,21 +229,51 @@ mk_track_coverage() { # check-track-coverage：AppRoot 的每个面板动作都�
   # ⚠️ 走**可选参数口**（`bash scripts/check-track-coverage.sh <AppRoot.ts> <TrackEvents.ts>`，23:2x 新加）
   #    ⇒ **零污染**：不碰仓库里的客户端源码。
   # ⚠️ `three` 的约定是 **`$1=1` 表示"植入违规"** ⇒ 这里直接造**不打点**的版本。
-  # ⚠️ 判据两处都是**字面量匹配**，造样必须照抄：
-  #    decl = /^ {2}(?:async )?(?!private |get |set |constructor)([a-z][A-Za-z0-9]*)\(/ 且行尾以 { 收尾
-  #    打点 = 方法体里出现字面量 **.track(** ⇒ 写 track.xxx() **不算**（那是 "track."）
+  # 同时覆盖显式 public、跨行签名和注释/字符串假调用。保留一个真调用作为对照。
   TC_ARGS=()
   if [ "$1" = "1" ]; then
     rm -rf "$TC_D"; mkdir -p "$TC_D"
-    # 违规态：方法体里**没有** .track(
-    printf 'export class AppRoot {\n  zzGateProbeClick(): void {\n    this.send()\n  }\n}\n' > "$TC_D/AppRoot.ts"
-    printf "export const TrackEvents = {\n  zzGateProbeClick: 'zz_gate_probe_click',\n}\n" > "$TC_D/TrackEvents.ts"
+    cat > "$TC_D/AppRoot.ts" <<'TS'
+export class AppRoot {
+  public async zzGateProbeClick(
+    id: string,
+  ): Promise<void> {
+    // this.track(TRACK_EVENTS.zzGateProbeClick)
+    this.send(id, 'this.track(TRACK_EVENTS.zzGateProbeClick)')
+  }
+  zzTracked() {
+    this.track(this.ready ? TRACK_EVENTS.zzTracked : TRACK_EVENTS.zzPending)
+  }
+}
+TS
+    cat > "$TC_D/TrackEvents.ts" <<'TS'
+export const TRACK_EVENTS = {
+  zzGateProbeClick: 'zz_gate_probe_click',
+  zzTracked: 'zz_tracked',
+  zzPending: 'zz_pending',
+} as const
+TS
     TC_ARGS=("$TC_D/AppRoot.ts" "$TC_D/TrackEvents.ts")
   else
     rm -rf "$TC_D"
   fi
 }
-run_track_coverage() { bash scripts/check-track-coverage.sh "${TC_ARGS[@]}"; }
+run_track_coverage() {
+  if [ "${#TC_ARGS[@]}" = 0 ]; then
+    bash scripts/check-track-coverage.sh
+    return $?
+  fi
+  # three_arg 只看非零退出。输入解析错误、漏识别动作或误伤对照均须让该反例失败。
+  local output rc
+  output=$(bash scripts/check-track-coverage.sh "${TC_ARGS[@]}" 2>&1)
+  rc=$?
+  if [ "$rc" = 1 ] && [[ "$output" == *'（AppRoot 公开动作）：2 个'* ]] &&
+     [[ "$output" == *'1 个面板动作没有埋点：zzGateProbeClick' ]] &&
+     [[ "$output" == *'   - zz_gate_probe_click'* && "$output" != *'   - zz_tracked'* && "$output" != *'   - zz_pending'* ]]; then
+    return 1
+  fi
+  return 0
+}
 three_arg check-track-coverage.sh \
           mk_track_coverage run_track_coverage 'AppRoot 每个面板动作都必须打点（走可选参数口，零污染）'
 

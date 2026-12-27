@@ -1,0 +1,193 @@
+{
+  "issue": 2892,
+  "title": "B16 跨行面板埋点与漏斗核对",
+  "parent": "7f6a2cb3c69b558d82c9e92b9fe69da0f1712eb2",
+  "sourcePatchSha256": "28742097fffa3ce91ad2de47eb9ae82a5c6db8f1da6e81fbee8d9210781a6528",
+  "before": {
+    "client/tests/AppRoot.test.ts": "69af548fa4c943274eb98c722bb0f22e544014c4fdcb94f8fd55492cb883541c",
+    "scripts/check-gates-can-fail.sh": "0b5f74ac7b48ae80fa69ea45edd09a18a008d09a6eac55358dfa0c696ebf3c53",
+    "scripts/check-track-coverage.sh": "05ec6b0f2e484bd2ea6a27eaf70cdff08a6b9e97530bbff248c3c465afc071c7"
+  },
+  "after": {
+    "client/tests/AppRoot.test.ts": "2ee66d0841ab35bfac6cbdab2ed348d6fb41d53aa8d3d4d477bf03a173f34185",
+    "scripts/check-gates-can-fail.sh": "b676daa93cc1246dc20c245f51fcffa6d93e0b3e680f43d02ba6e57cd69fa67e",
+    "scripts/check-track-coverage.sh": "c1fbbbe40d15bfc8abf6e2f361f3f2fb344bb189356a175e0d195867bef6be86"
+  },
+  "observed": "2026-12-27T12:49:00+08:00",
+  "verification": {
+    "local": {
+      "client": {
+        "commands": {
+          "compile": {
+            "args": [
+              "D:/Java/nodejs/node20.13.0/node.exe",
+              "client/node_modules/typescript/bin/tsc",
+              "-p",
+              "client/tsconfig.test.json",
+              "--outDir",
+              "client/build-test-01a2b51a-2892-integration"
+            ],
+            "exit": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "testcheck": {
+            "args": [
+              "D:/Java/nodejs/node20.13.0/node.exe",
+              "client/node_modules/typescript/bin/tsc",
+              "-p",
+              "client/tsconfig.testcheck.json",
+              "--noEmit"
+            ],
+            "exit": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "node": {
+            "args": [
+              "D:/Java/nodejs/node20.13.0/node.exe",
+              "--test",
+              "--test-name-pattern=礼包展示只记录|每个面板动作|引导：登录后|被挡下的点击|B16 建筑完成|发货后|pay_success",
+              "client/build-test-01a2b51a-2892-integration/tests/AppRoot.test.js"
+            ],
+            "exit": 0,
+            "sha256": "d0d8a23b1fd4575904cbf5ffec5aef2843a8888fc839ee6e0c8ad897a1594db8"
+          }
+        },
+        "counts": {
+          "tests": 401,
+          "pass": 16,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 385,
+          "todo": 0
+        },
+        "paths": {
+          "client/tests/AppRoot.test.ts": "2ee66d0841ab35bfac6cbdab2ed348d6fb41d53aa8d3d4d477bf03a173f34185",
+          "scripts/check-gates-can-fail.sh": "b676daa93cc1246dc20c245f51fcffa6d93e0b3e680f43d02ba6e57cd69fa67e",
+          "scripts/check-track-coverage.sh": "c1fbbbe40d15bfc8abf6e2f361f3f2fb344bb189356a175e0d195867bef6be86"
+        },
+        "head": "7f6a2cb3c69b558d82c9e92b9fe69da0f1712eb2"
+      },
+      "matched": [
+        "ok 100 - 每个面板动作都要留下一个事件（B16 验收 3 的客户端半边，卡口比对的就是这件事）",
+        "ok 101 - 礼包展示只记录服务端允许弹出的那一次，拉取失败和频控拦截都不计数",
+        "ok 102 - 被挡下的点击同样要留事件，并带上\"被什么挡下\"：这是产品该不该补选择器的依据",
+        "ok 114 - 引导：登录后拉一次脚本、上报之后位置跟着回执走、埋点带 stepId+action+guideVersion",
+        "ok 238 - B16 建筑完成只认服务端窗口内实际完成的等级，复读、再升和暂停不重报",
+        "ok 239 - B16 建筑完成时收割回执与刷新共用一次，以实际收割清单兼容旧响应",
+        "ok 240 - B16 建筑完成按玩家隔离，新号的历史快照和迟到的旧收割都不能记到新号",
+        "ok 241 - B16 建筑完成在加速后等到列表真实收割，剩余为零和预计到点都不算完成",
+        "ok 242 - B16 建筑完成换号登录未返回时，旧内城不能按新会话发起拉取和收割",
+        "ok 243 - B16 建筑完成重试、失败和乱序回包按实例等级去重，切回本人不重报",
+        "ok 244 - B16 建筑完成冷启跳过已报的在线升级，其他账号不共享相同的实例",
+        "ok 245 - B16 建筑完成首屏读失败，下次冷启补报先前窗口的实际收割",
+        "ok 246 - B16 建筑完成存储损坏或访问失败，继续登录并在内存去重",
+        "ok 247 - B16 建筑完成在弱网重试前换号，旧请求不能借用新身份 /city/list",
+        "ok 248 - B16 建筑完成在弱网重试前换号，旧请求不能借用新身份 /city/harvest-learning",
+        "ok 249 - B16 建筑完成在弱网重试前换号，旧请求不能借用新身份 /city/collect"
+      ],
+      "headless": {
+        "args": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "client/node_modules/typescript/bin/tsc",
+          "-p",
+          "client/tsconfig.headless.json",
+          "--noEmit"
+        ],
+        "exit": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "gates": {
+        "coverage": {
+          "args": [
+            "C:/Program Files/Git/bin/bash.exe",
+            "scripts/check-track-coverage.sh"
+          ],
+          "exit": 0,
+          "sha256": "82f5c85b7a37045c8ac7de88fa49c69da61a91686dcc505e2f6f8a162650ebe2"
+        },
+        "track-dictionary": {
+          "args": [
+            "C:/Program Files/Git/bin/bash.exe",
+            "scripts/check-track-dictionary.sh"
+          ],
+          "exit": 0,
+          "sha256": "f8dc0685d347b7848a58d22b576e894a21fba91f4d4884c0181183348a8fa494"
+        },
+        "track-params": {
+          "args": [
+            "C:/Program Files/Git/bin/bash.exe",
+            "scripts/check-track-params.sh"
+          ],
+          "exit": 0,
+          "sha256": "c797cc473a4e7c0782a2a7b6ce4a03f05c4d8c3bf72427d9cd23927e67db167b"
+        },
+        "harness-current": {
+          "args": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "scripts/check-harness-coverage.js"
+          ],
+          "exit": 0,
+          "sha256": "4345df434ed55916e7cc9549ada8a2bda161eec9b060e41ef5dc1530d2a044ca"
+        },
+        "status-current": {
+          "args": [
+            "C:/Program Files/Git/bin/bash.exe",
+            "scripts/check-doc-status-counts.sh"
+          ],
+          "exit": 0,
+          "sha256": "c067d286193285d09085fafb0aa964a8071c4d1b1ec9422dcdcd926a234d5c7a"
+        }
+      },
+      "summary": {
+        "coverage": "[check-track-coverage] UI 动作清单（AppRoot 公开动作）：96 个\n   start, offlineReportJump, upgradeBuilding, speedUpBuilding, speedUpTraining, cancelTraining, collectTreated, armyTreatSpeedUp, openChestBatch, openStaminaDetail, collect, leaveWorld, cancelBuild, pauseBuilding, resumeBuilding, cancelBuilding, heroStarUp, confirmAutoRefill, train, cancelTrain, toggleAutoTrain, treatWounded, useItem, openChest, challenge, sweep, buyStamina, claimQuest, trackGuideStep, claimAllMail, openMonthlyCardTab, claimMonthlyCard, buyMonthlyCard, openShopTab, buyShopRow, quitRally, cancelRally, claimBattlePassTier, claimLevelReward, wearFrame, readMail, claimActivity, help, helpAll, donate, submitSocialCreate, expandAlliance, researchAllianceTech, setAllianceRole, reviewApplication, joinSquad, applyToAlliance, kick, cancelSocialVisit, openSocialEvent, ackEvents, openRankTab, openTech, researchTech, cancelResearch, speedUpResearch, openEquip, equipWear, equipTakeOff, forgeEquip, confirmExpPick, confirmAwakenPick, confirmSkillPick, confirmComposePick, saveLineup, drawGacha, foundNation, migrateNationCapital, joinNation, leaveNation, disbandNation, spendTreasury, proposeNationPolicy, voteNationPolicy, researchNationTech, declareNationWar, claimWarGoal, setNationRelation, appointNationOffice, followPlayer, unfollowPlayer, reportMessage, blockPlayer, unblockPlayer, shareReport, confirmMarch, confirmRepeatMarch, searchTargets, exile, openNotice, buyGift\n[check-track-coverage] 字典里尚无调用点的事件：\n   - battle_lost\n[check-track-coverage] 96 个面板动作全部有事件，覆盖率卡口通过。",
+        "track-dictionary": "[check-track-dictionary] 95 个事件全部在 数据看板需求.md §七 有定义（字典另有 0 行是已下线事件的留档）。",
+        "track-params": "[check-track-params] 提示：字典写了 `building_upgrade_start.buildingId` 而代码里没打（只报告，不挡 —— 可能是别的端打的、历史定义，或那一行本来就是编的）\n[check-track-params] 提示：字典写了 `building_upgrade_start.gridX` 而代码里没打（只报告，不挡 —— 可能是别的端打的、历史定义，或那一行本来就是编的）\n[check-track-params] 提示：字典写了 `building_upgrade_start.gridY` 而代码里没打（只报告，不挡 —— 可能是别的端打的、历史定义，或那一行本来就是编的）\n[check-track-params] 提示：字典写了 `nation_policy_vote.no` 而代码里没打（只报告，不挡 —— 可能是别的端打的、历史定义，或那一行本来就是编的）\n[check-track-params] 提示：字典写了 `nation_policy_vote.yes` 而代码里没打（只报告，不挡 —— 可能是别的端打的、历史定义，或那一行本来就是编的）\n[check-track-params] 69 个事件的实参都在字典里（另有 5 个\"字典写了但代码没打\"的参数逐条列在上面）。",
+        "harness-current": "[check-harness-coverage] 提示：这些门在 harness 里挂了不止一条夹具：check-probe-endpoint-coverage、check-layering\n[check-harness-coverage] 静态门 59 道 = harness 已接 45 + 豁免 14（豁免都写了理由）⇒ 覆盖面没有漂移。",
+        "status-current": "[status-counts] ✓ 验收矩阵.md 编号行 266 = ✅ 234 / 🟡 20 / ⬜ 8 / 其他 4；上线检查清单.md - [x] 94 / - [ ] 37；待完善收口_VibeCoding开发包.md 探针 109 份 / GameApi 157 个发送口（声明值与现跑一致）"
+      },
+      "firstStatusFailure": "[status-counts][FAIL] 上线检查清单.md 声明的计数与现跑不一致：\n  声明：- [x] 95 / - [ ] 35\n  现跑：- [x] 94 / - [ ] 37",
+      "firstHarnessPathError": "/usr/bin/bash: scripts/check-harness-coverage.sh: No such file or directory"
+    },
+    "reused": {
+      "parent": "e9bfc9be",
+      "sameScripts": [
+        "scripts/check-gates-can-fail.sh",
+        "scripts/check-track-coverage.sh"
+      ],
+      "candidateHashes": {
+        "red": "380460d832d4ed3a1deb629122a187c36e7acd24635c1ec8b4fa18fff14c637f",
+        "green": "90b91bc91c3e8a9098d05d2439816e7f667247a0bfc83d3f4e7be1d45c44fb94",
+        "rule-checks": "9e20cbe48d214f12448327d8cdfb3d324a284c0b6a081d25643453deaca5a4b2"
+      },
+      "harness": {
+        "exit": 0,
+        "out": "\n--- check-track-coverage.sh（AppRoot 每个面板动作都必须打点（走可选参数口，零污染））---\n  基线=0 还原后=0 违规时=1\n  ✔ 三读数齐全（绿/绿/红）\n",
+        "err": ""
+      },
+      "negative": {
+        "upgradeBuilding": {
+          "before": 0,
+          "after": 1,
+          "error": "请核对埋点调用与 数据看板需求.md §七，新增豁免须在 SKIP 中写明理由。\n[check-track-coverage] 失败：1 个面板动作没有埋点：upgradeBuilding"
+        },
+        "useItem": {
+          "before": 0,
+          "after": 1,
+          "error": "请核对埋点调用与 数据看板需求.md §七，新增豁免须在 SKIP 中写明理由。\n[check-track-coverage] 失败：1 个面板动作没有埋点：useItem"
+        },
+        "comment-gacha": {
+          "before": 0,
+          "after": 1,
+          "error": "请核对埋点调用与 数据看板需求.md §七，新增豁免须在 SKIP 中写明理由。\n[check-track-coverage] 失败：1 个面板动作没有埋点：drawGacha"
+        },
+        "string-gacha": {
+          "before": 0,
+          "after": 1,
+          "error": "请核对埋点调用与 数据看板需求.md §七，新增豁免须在 SKIP 中写明理由。\n[check-track-coverage] 失败：1 个面板动作没有埋点：drawGacha"
+        }
+      }
+    }
+  },
+  "scope": "公开方法按 TypeScript 语法树识别，覆盖动作由 94 增至 96。漏报升级、用道具、以注释或字符串冒充抽卡均由误放转为准确拒绝，复用同版三态 0→1→0。当前 95 项字典、69 项参数检查通过。礼包展示、引导及城建交集 16 过，按名筛除 385。上线清单实数为 94 已勾、37 未勾。",
+  "limitations": "battle_lost 仍缺调用，矩阵 B16 第 3 项回到未验证。聊天和购买入口字段待定，参数脚本另有五项提示。真机、运营数据链与全量门未验。"
+}
