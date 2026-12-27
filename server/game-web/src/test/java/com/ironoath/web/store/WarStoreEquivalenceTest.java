@@ -413,6 +413,92 @@ class WarStoreEquivalenceTest {
     }
 
     @Test
+    @DisplayName("Mongo 首次结算迟两小时，筹备不抵扣围城时长，截止后的时间不计占领分")
+    void firstLateMongoSettlementUsesSiegeClock() {
+        WarScoreBoard board = pair(T0, "n1", "n2");
+        long siegeAt = T0 + 30 * MINUTE;
+        for (int i = 1; i <= board.rules().gateCount(); i++) {
+            board.captureGate("n1", "gate_" + i);
+        }
+        board.beginSiege(siegeAt);
+        board.captureCapital("n1", siegeAt + 7 * MINUTE);
+        assertThat(newMongoStore().insertIfNoneActive(board)).isTrue();
+
+        long readAt = siegeAt + 90 * MINUTE + 120 * MINUTE;
+        WarScoreBoard.Result result = settleAndReopen(readAt);
+        assertThat(result.winnerId()).isEqualTo("n1");
+        assertThat(result.scores().get("n1").buildingScore()).isEqualTo(250L);
+        assertThat(result.scores().get("n1").occupyScore()).isEqualTo(830L);
+    }
+
+    @Test
+    @DisplayName("Mongo 截止前 59999 毫秒易手，首次结算迟 1 毫秒也不能补足一分钟")
+    void firstLateMongoSettlementAfterTransferKeepsPartialMinute() {
+        WarScoreBoard board = siegePair(T0, "n1", "n2");
+        board.captureCapital("n1", T0);
+        long deadline = T0 + 90 * MINUTE;
+        for (int i = 1; i <= board.rules().gateCount(); i++) {
+            board.captureGate("n2", "gate_" + i);
+        }
+        board.captureCapital("n2", deadline - MINUTE + 1L);
+        assertThat(newMongoStore().insertIfNoneActive(board)).isTrue();
+
+        WarScoreBoard.Result result = settleAndReopen(deadline + 1L);
+        assertThat(result.winnerId()).isEqualTo("n2");
+        assertThat(result.scores().get("n1").occupyScore()).isEqualTo(890L);
+        assertThat(result.scores().get("n2").occupyScore()).isZero();
+    }
+
+    @Test
+    @DisplayName("Mongo 旧档缺围城时钟和版本，首次迟读沿宣战截止计分且只写回一次")
+    void firstLateMongoSettlementUsesLegacyClock() {
+        WarScoreBoard board = pair(T0, "n1", "n2");
+        for (int i = 1; i <= board.rules().gateCount(); i++) {
+            board.captureGate("n1", "gate_" + i);
+        }
+        board.beginSiege(T0 + 30 * MINUTE);
+        board.captureCapital("n1", T0 + 37 * MINUTE);
+        assertThat(newMongoStore().insertIfNoneActive(board)).isTrue();
+        var wars = db.template().getCollection(WarDocument.COLLECTION);
+        var key = new Document("_id", WarStore.documentIdOf(board));
+        var removed = new Document("state.siegeStartedAt", 1)
+                .append("state.preparationExpiresAt", 1)
+                .append("state.abandonedWithoutSiege", 1)
+                .append("version", 1);
+        assertThat(wars.updateOne(key, new Document("$unset", removed)).getModifiedCount()).isOne();
+        Document saved = wars.find(key).first();
+        assertThat(saved).doesNotContainKey("version");
+        assertThat(saved.get("state", Document.class)).doesNotContainKey("siegeStartedAt");
+
+        WarScoreBoard.Result result = settleAndReopen(T0 + 90 * MINUTE + 120 * MINUTE);
+        assertThat(result.winnerId()).isEqualTo("n1");
+        assertThat(result.scores().get("n1").occupyScore()).isEqualTo(530L);
+    }
+
+    private static WarScoreBoard.Result settleAndReopen(long readAt) {
+        // 不在截止时预读。第一次结算要靠真实 Mongo 文档恢复时钟与持有方。
+        var first = newMongoStore().settleIfExpired(readAt).orElseThrow();
+        assertThat(first.settledNow()).isTrue();
+        assertThat(first.board().settledAt()).isEqualTo(readAt);
+        assertThat(first.board().repositoryVersion()).isOne();
+
+        var reopened = newMongoStore();
+        var saved = reopened.findByStartedAt(T0).orElseThrow();
+        assertThat(saved.phase()).isEqualTo(WarScoreBoard.Phase.SETTLED);
+        assertThat(saved.settledAt()).isEqualTo(readAt);
+        assertThat(saved.repositoryVersion()).isOne();
+        assertThat(saved.settledResult()).isEqualTo(first.result());
+        var replay = reopened.settleIfExpired(readAt + 240 * MINUTE).orElseThrow();
+        assertThat(replay.settledNow()).isFalse();
+        assertThat(replay.board().settledResult()).isEqualTo(first.result());
+        var durable = newMongoStore().findLatest().orElseThrow();
+        assertThat(durable.repositoryVersion()).isOne();
+        assertThat(durable.settledAt()).isEqualTo(readAt);
+        assertThat(durable.settledResult()).isEqualTo(first.result());
+        return first.result();
+    }
+
+    @Test
     @DisplayName("旧 Mongo 围城存档缺 siegeStartedAt 时沿原宣战锚点读，不在发布时延长老战事")
     void legacyMongoSiegeWithoutNewClockKeepsOldDeadline() {
         requireMongo();
