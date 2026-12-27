@@ -119,6 +119,11 @@ public class HeroBattleMapper {
         public TeamSnapshot {
             heroes = List.copyOf(heroes);
         }
+
+        /** 战报只列参战者。技能站位由每名武将的快照保留。 */
+        public List<String> participantIds() {
+            return heroes.stream().map(HeroSnapshot::heroId).toList();
+        }
     }
 
     /** 普通队伍按本次出战名单计套装，未出战武将的装备不会贡献件数。 */

@@ -1,0 +1,105 @@
+{
+  "item": 2907,
+  "title": "B06 B07 个人行军保留空槽，战报只列参战武将",
+  "branch": "codex/actionable-main-20261205",
+  "parent": "23507c0dc02a3f53495bcce91c6744f2f90b6c77",
+  "time": "2026-12-28T00:33:47+08:00",
+  "owner": "01a2b806-db3d-7e12-ae5f-971632d75586",
+  "source": "client/temp/qa-01a2b528-6d3c/march/B06-B07-march.patch",
+  "sha256": "71ed2b817a2248c9cde05f88a97eba601e37a5299d034dd79e17ae2cdc1af879",
+  "before": {
+    "server/game-core/src/main/java/com/ironoath/core/march/March.java": "5b07a03b4968a0c8653fd3595d599668a492147b14806152e9311a4eae6fbc94",
+    "server/game-web/src/main/java/com/ironoath/web/battle/HeroBattleMapper.java": "0bc8b762e41eceacc290911ba231115452094c3df21f51296326cbdb33dd5c97",
+    "server/game-web/src/main/java/com/ironoath/web/battle/MonsterBattleService.java": "967d71dde3ca6dedc3313da1574f8e037266d5f98f7fc87414217fd3046e837b",
+    "server/game-web/src/main/java/com/ironoath/web/battle/PlayerCityBattleService.java": "50e6b94d06fbdb5985083ef4c181281c49f50d63f734d6b157e884fda389b8d6",
+    "server/game-web/src/test/java/com/ironoath/web/MonsterHuntEndpointTest.java": "2181952a92071a0ebdaa50c8f8422413d58131e7700dc31a776050f519fe63b9",
+    "server/game-web/src/test/java/com/ironoath/web/battle/PlayerCityEquipSetAttackReachabilityTest.java": "0941739d028221bfe53865f935bd2c368e6b82d0759efc579587abc78b200fcb"
+  },
+  "after": {
+    "server/game-core/src/main/java/com/ironoath/core/march/March.java": "86abb7df37e4d93597822fcb85940d19c7017dc1a340a1db77fa41a0f79728e6",
+    "server/game-web/src/main/java/com/ironoath/web/battle/HeroBattleMapper.java": "e39f3087cfa34cf2c4a02900005981458f8c98965df891e09e5d93594f3abd4a",
+    "server/game-web/src/main/java/com/ironoath/web/battle/MonsterBattleService.java": "17d385790c75b1e6e2c5b4d3f9355b3d805d162acbf249e3d8b79d7f5e3b280d",
+    "server/game-web/src/main/java/com/ironoath/web/battle/PlayerCityBattleService.java": "e616f82d1a59d9cd7421c17549094dbb4c2f5679f2ae668e3ecca72bb5840153",
+    "server/game-web/src/test/java/com/ironoath/web/MonsterHuntEndpointTest.java": "c93de96ed0d835e68afae7949f99dab2f4b2c3a25b76743a1f0d63ea4dd47c43",
+    "server/game-web/src/test/java/com/ironoath/web/battle/PlayerCityEquipSetAttackReachabilityTest.java": "c2b9c74b730242fcda3f69485665208f7d40f9a76ec333f1f4c222f6d5aec67e"
+  },
+  "proof": {
+    "baseline": "7f6a2cb3c69b558d82c9e92b9fe69da0f1712eb2",
+    "acceptance": "client/temp/qa-01a2b528-6d3c/march/acceptance.json",
+    "sha256": "1bd20aec20376461569071b626ff2a0e8a8e8cc94fb2e2cf8adbe88dda55b29f",
+    "evidenceChecked": 51,
+    "old": "合法字符串占位会出现在战报。兼容性输入 null 通过前置校验后在 March.java:175 抛 NPE，HTTP 500/1000，兵力回退。构造含 null 的合成历史 BSON 读回同样失败。",
+    "priorJUnit": {
+      "successful": 96,
+      "failed": 0,
+      "skipped": 0,
+      "aborted": 0,
+      "scope": "7 类 72 含聚焦 4，加存储 3 类 24 含外部探针 6。红例另计。"
+    },
+    "http": "Spring test profile + InMemory /world/march SCOUT，实发、重试、列表、推进到期与返程。战报另由 JUnit 覆盖。",
+    "storage": "真实 Mongo 7，单独容器随机测试库、合成 BSON，缺字段/整列 null 返回 []，中间 null 写回空串，密集、末位和新出征列表保序。",
+    "joint": {
+      "exit": 0,
+      "sha": "1d8bdc6adbe6defbd7fbe941298739d0d7899c55fa086fb6b8e3aba23286caf1",
+      "lines": [
+        "JOINT BAND 100001 50000 false 6004",
+        "JOINT BAND 100001 50001 true 0",
+        "JOINT BAND 100001 200002 true 0",
+        "JOINT BAND 100001 200003 false 6004",
+        "JOINT BAND 1000000000001 500000000000 false 6004",
+        "JOINT BAND 1000000000001 500000000001 true 0",
+        "JOINT BAND 1000000000001 2000000000002 true 0",
+        "JOINT BAND 1000000000001 2000000000003 false 6004",
+        "JOINT CLOSED 6007 0",
+        "[        13 tests found           ]",
+        "[         0 tests skipped         ]",
+        "[        13 tests started         ]",
+        "[         0 tests aborted         ]",
+        "[        13 tests successful      ]",
+        "[         0 tests failed          ]"
+      ]
+    },
+    "jointPath": "client/temp/qa-01a2b806/march-band",
+    "jointInputs": {
+      "compiled.json": "73213521eec0ef2237576027f0dba916e5789d351fa463cd219113825372d4f2",
+      "compile.args": "e6f87f82a4be8ccd3923353992e1b0a8d5646ad37cc106f38632639fd452cb13",
+      "class.args": "7ab96b8b8e72c4089f137bd75c0c724dbc9bcf04aebb5037f5c8277377d50a37",
+      "MarchBandJointTest.java": "6743cb2861ede85472224056ea1092ccab2d59abd8de3af3c3b49530fd8f449b",
+      "all-start.json": "d0c60a5de198672329f662d45fa359d802fb5b4f0227f0af5bb15f4576d794bf",
+      "all-result.json": "72429d5d2d49e68eb3866b5caa5af59d45543fbf7251f3ebbdf93b00571867f5",
+      "all.log": "1d8bdc6adbe6defbd7fbe941298739d0d7899c55fa086fb6b8e3aba23286caf1",
+      "missingFixture/javac.log": "396fb66d464ef98cca7a6050d46a325f1ec79b740d277b03c50cea1cf59be599"
+    },
+    "mainCount": 1058,
+    "inputClasses": 1604,
+    "fixture": "Added BattleHospitalFixture.java to isolated compiler inputs after missing symbol. All current production sources plus exact six candidate files. No prior output in classpath."
+  },
+  "result": "中位 null 原返回 HTTP 500 和 1000，历史 BSON 也会失败。复核独验 51 份证据，96 项通过，含独立 Mongo 7。当前生产源码与六文件候选联合编译，内存 MockMvc 与战斗测试 13 过零跳。100001 和 1000000000001 战力的上下界各含界外 1，搜索和攻击一致，拒绝 6004 时兵数与队列不变。闭城禁采集 6007，仍可侦查。",
+  "pending": "已核候选字节。当前联合不含 Mongo 及设备，未验七日和全量。",
+  "integrated": {
+    "testScope": "8 search plus attack, 1 closed gather then scout, 4 PVE city interception cases",
+    "exactSixSourceHashes": true,
+    "java17": {
+      "exit": 0,
+      "sources": {
+        "server/game-core/src/main/java/com/ironoath/core/march/March.java": "86abb7df37e4d93597822fcb85940d19c7017dc1a340a1db77fa41a0f79728e6",
+        "server/game-web/src/main/java/com/ironoath/web/battle/HeroBattleMapper.java": "e39f3087cfa34cf2c4a02900005981458f8c98965df891e09e5d93594f3abd4a",
+        "server/game-web/src/main/java/com/ironoath/web/battle/MonsterBattleService.java": "17d385790c75b1e6e2c5b4d3f9355b3d805d162acbf249e3d8b79d7f5e3b280d",
+        "server/game-web/src/main/java/com/ironoath/web/battle/PlayerCityBattleService.java": "e616f82d1a59d9cd7421c17549094dbb4c2f5679f2ae668e3ecca72bb5840153",
+        "server/game-web/src/test/java/com/ironoath/web/MonsterHuntEndpointTest.java": "c93de96ed0d835e68afae7949f99dab2f4b2c3a25b76743a1f0d63ea4dd47c43",
+        "server/game-web/src/test/java/com/ironoath/web/battle/PlayerCityEquipSetAttackReachabilityTest.java": "c2b9c74b730242fcda3f69485665208f7d40f9a76ec333f1f4c222f6d5aec67e"
+      },
+      "classes": {
+        "com/ironoath/web/MonsterHuntEndpointTest.class": "7f4f014f5ace128f0448f4818e154007c15b0aad53e90cf75ba712747904b37c",
+        "com/ironoath/web/battle/HeroBattleMapper.class": "34e1ebb8044b91728b6abb8e7a4d0e31e5d80c30f70cb7d66b2e8e334190eae7",
+        "com/ironoath/web/battle/MonsterBattleService.class": "65ba87607de8e50a19f6874725bf47a90be63dfec040ed8164d32f353b1a7162",
+        "com/ironoath/web/battle/PlayerCityBattleService.class": "823bc1855a785eba1d67bf45aa6a99491bd8d90ff728373db3b6e471711980a3",
+        "com/ironoath/web/battle/PlayerCityEquipSetAttackReachabilityTest.class": "d995642e4308ba5d72767d80b911490c7b3c7504380877ae9a51560d3770e8b1",
+        "com/ironoath/core/march/March.class": "ff5b61fb46c3f65e6bc1ed7cde84106facb72cc901b10fac7adfcaeb8e65d4b6"
+      },
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receipt": "client/temp/qa-01a2b806/2907/compiled.json"
+    }
+  },
+  "gates": "client/temp/qa-01a2b806/2907/gates.json"
+}

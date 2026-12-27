@@ -172,7 +172,10 @@ public final class March {
         this.startAt = startAt;
         this.arriveAt = arriveAt;
         this.units = copied;
-        this.heroes = heroes == null ? List.of() : List.copyOf(heroes);
+        // 旧请求可用 null 标记空槽。存档和响应使用空串占位，保留副将的战斗下标。
+        this.heroes = heroes == null ? List.of() : heroes.stream()
+                .map(heroId -> heroId == null ? "" : heroId)
+                .toList();
         this.loadCap = loadCap;
         this.load = 0L;
         this.status = Status.MARCHING;

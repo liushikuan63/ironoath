@@ -1,12 +1,14 @@
 package com.ironoath.web;
 
 import com.ironoath.common.BizException;
+import com.ironoath.battle.HeroSnapshot;
 import com.ironoath.common.ErrorCode;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.cfg.MapmonsterCfg;
 import com.ironoath.core.army.ArmyRepository;
 import com.ironoath.core.army.ArmyState;
 import com.ironoath.core.city.CityRepository;
+import com.ironoath.core.hero.HeroRoster;
 import com.ironoath.core.march.March;
 import com.ironoath.core.march.MarchDueQueue;
 import com.ironoath.core.march.MarchRepository;
@@ -25,6 +27,7 @@ import com.ironoath.web.service.PowerRefreshService;
 import com.ironoath.web.service.StaminaService;
 import com.ironoath.web.battle.BattleReport;
 import com.ironoath.web.battle.BattleReportStore;
+import com.ironoath.web.battle.HeroBattleMapper;
 import com.ironoath.web.dto.generated.BattleReportBrief;
 import com.ironoath.web.dto.generated.BattleReportListResp;
 import com.ironoath.web.dto.generated.BattleReportResp;
@@ -48,6 +51,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -100,6 +104,7 @@ class MonsterHuntEndpointTest {
     @Autowired private com.ironoath.web.battle.MonsterBattleService monsters;
     @Autowired private com.ironoath.web.season.SeasonRulesAssembler seasons;
     @Autowired private BattleReportStore battleReports;
+    @Autowired private HeroBattleMapper heroMapper;
     @Autowired private com.ironoath.web.quest.QuestAppService quests;
     @Autowired private com.ironoath.web.quest.QuestProgressStore questStore;
     @Autowired private com.ironoath.web.quest.QuestRulesAssembler questRules;
@@ -347,6 +352,33 @@ class MonsterHuntEndpointTest {
     }
 
     // ---------- 战报 ----------
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.NullAndEmptySource
+    @DisplayName("副一留空时出征、快照和战斗保留副二站位，讨伐战报只列参战武将")
+    void sparseMarchKeepsSlotsUntilHuntReport(String vacancy) {
+        Hunter hunter = readyHunter();
+        String main = "hero_ssr_01";
+        String deputy = "hero_ssr_02";
+        var roster = new HeroRoster();
+        roster.obtain(main);
+        roster.obtain(deputy);
+        assertThat(heroes.insertIfAbsent(hunter.playerId, roster)).isTrue();
+        giveTroops(hunter.playerId, Map.of(hunter.unitId, hunter.overwhelming));
+        MarchReq request = new MarchReq(newRequestId(), hunter.monsterCoord.x(), hunter.monsterCoord.y(),
+                List.of(new MarchUnit(hunter.unitId, hunter.overwhelming)),
+                Arrays.asList(main, vacancy, deputy), MarchAction.ATTACK);
+        var view = marchAppService.send(hunter.playerId, request).march();
+        assertThat(view.heroes()).containsExactly(main, "", deputy);
+        March saved = marches.findById(view.marchId()).orElseThrow();
+        March restored = March.fromSnapshot(saved.snapshot());
+        assertThat(restored.heroes()).isEqualTo(view.heroes());
+        assertThat(heroMapper.snapshotsForMarch(restored)).extracting(HeroSnapshot::slot).containsExactly(0, 2);
+
+        arriveAndProcess(view.marchId());
+        assertThat(battleReports.reportsOf(hunter.playerId)).singleElement().satisfies(report ->
+                assertThat(report.attackerHeroIds()).containsExactly(main, deputy));
+    }
 
     @Test
     @DisplayName("讨伐产生一份可回放的战报：列表给摘要、详情给逐回合数据，seed 与内核算出的一致")

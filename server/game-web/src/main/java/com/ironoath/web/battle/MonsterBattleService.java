@@ -395,7 +395,7 @@ public class MonsterBattleService {
         // attackerName 传 null 是安全的：PVE 战报的主人就是攻方，opponentName 永远取守方名（野怪名）。
         // 只有 PVP 的守方那一份会去读 attackerName，而那份由 PlayerCityBattleService 写入
         battleReports.record(playerId, playerId, monster.id(), monster.name(), null,
-                BattleType.PVE, march.heroes(), List.of(), result, now);
+                BattleType.PVE, heroTeam.participantIds(), List.of(), result, now);
 
         // 事件触发的聊天：打野是 VICTORY / DEFEAT 两个场景的主要来源。
         // 只给推图的主人发（beneficiaries 是集结合并的参与者，让每个成员都喊一句「打赢了」

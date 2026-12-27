@@ -119,6 +119,21 @@ class PlayerCityEquipSetAttackReachabilityTest {
         assertDefenderReports(fixture, List.of("hero_sr_02", HERO));
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void sparseMarchReportsOnlyParticipantsOnBothSides(boolean interception) {
+        ConfigRegistry configs = ConfigRegistry.loadFromDirectory(Path.of("contract/config"));
+        List<String> marchSlots = List.of("", "", HERO);
+        Fixture fixture = fixture(configs, interception, ATTACKER, 2, List.of(HERO), marchSlots);
+        assertThat(resolve(fixture, interception).totalRounds()).isPositive();
+        assertThat(fixture.attacker().heroes()).isEqualTo(marchSlots);
+        if (interception) {
+            assertThat(fixture.gatherer().heroes()).isEqualTo(marchSlots);
+            assertThat(fixture.defense().heroes()).extracting(HeroSnapshot::slot).containsExactly(2);
+        }
+        assertDefenderReports(fixture, List.of(HERO));
+    }
+
     private static Fixture cityWithSlots(List<String> slots) {
         ConfigRegistry configs = ConfigRegistry.loadFromDirectory(Path.of("contract/config"));
         Fixture fixture = fixture(configs, false, DEFENDER, 2, slots);
@@ -202,6 +217,11 @@ class PlayerCityEquipSetAttackReachabilityTest {
 
     private static Fixture fixture(ConfigRegistry configs, boolean interception,
                                    String equippedPlayer, int pieces, List<String> slots) {
+        return fixture(configs, interception, equippedPlayer, pieces, slots, List.of(HERO));
+    }
+
+    private static Fixture fixture(ConfigRegistry configs, boolean interception,
+                                   String equippedPlayer, int pieces, List<String> slots, List<String> marchSlots) {
         var inventories = mock(InventoryRepository.class);
         var heroRepository = mock(HeroRepository.class);
         var equipment = new EquipLedgers(inventories, configs);
@@ -289,13 +309,13 @@ class PlayerCityEquipSetAttackReachabilityTest {
                 mock(ApplicationEventPublisher.class));
         March attacker = new March("owned-equip-set-attack", ATTACKER,
                 Coord.of(256, 256), Coord.of(257, 256), NOW - 1_000L, NOW,
-                Map.of(UNIT, TROOPS), List.of(HERO), 10_000L, 1,
+                Map.of(UNIT, TROOPS), marchSlots, 10_000L, 1,
                 interception ? March.TargetType.RESOURCE : March.TargetType.PLAYER_CITY,
                 interception ? "owned-resource-point" : DEFENDER, March.Action.ATTACK);
         attacker.arrive(NOW);
         March gatherer = new March("owned-equip-set-gatherer", DEFENDER,
                 Coord.of(258, 256), Coord.of(257, 256), NOW - 1_000L, NOW,
-                Map.of(UNIT, TROOPS), List.of(HERO), 10_000L, 1,
+                Map.of(UNIT, TROOPS), marchSlots, 10_000L, 1,
                 March.TargetType.RESOURCE, "owned-resource-point", March.Action.GATHER);
         gatherer.arrive(NOW);
         return new Fixture(service, attacker, gatherer, Map.copyOf(flatAttributes), Map.copyOf(heroes),

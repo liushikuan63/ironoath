@@ -20,7 +20,6 @@ import com.ironoath.battle.BattleResult;
 import com.ironoath.battle.BattleSimulator;
 import com.ironoath.battle.BattleType;
 import com.ironoath.battle.DefenderStore;
-import com.ironoath.battle.HeroSnapshot;
 import com.ironoath.battle.TerrainType;
 import com.ironoath.battle.Winner;
 import com.ironoath.common.BizException;
@@ -379,12 +378,13 @@ public class PlayerCityBattleService {
         PlayerSave defenderSave = requirePlayer(defenderId);
         String defenderName = defenderSave.nickName();
         String attackerName = requirePlayer(attackerId).nickName();
-        List<String> defenderHeroIds = defenderTeam.heroes().stream().map(HeroSnapshot::heroId).toList();
+        List<String> attackerHeroIds = attackerTeam.participantIds();
+        List<String> defenderHeroIds = defenderTeam.participantIds();
         BattleReport attackerReport = battleReports.record(attackerId, attackerId, defenderId,
-                defenderName, attackerName, battleTypeOf(march), march.heroes(), defenderHeroIds,
+                defenderName, attackerName, battleTypeOf(march), attackerHeroIds, defenderHeroIds,
                 result, now);
         BattleReport defenderReport = battleReports.record(defenderId, attackerId, defenderId,
-                defenderName, attackerName, battleTypeOf(march), march.heroes(), defenderHeroIds,
+                defenderName, attackerName, battleTypeOf(march), attackerHeroIds, defenderHeroIds,
                 result, now);
         // 战败是三类触发之一：只给**输的那一方**记，平局不算（"谁输了"只有 BattleReport.won() 一个定义）
         markBattleLost(attackerReport, now);
@@ -535,11 +535,13 @@ public class PlayerCityBattleService {
                 .map(PlayerSave::nickName).orElse(gathererId);
         String attackerName = players.findByPlayerId(attackerId)
                 .map(PlayerSave::nickName).orElse(attackerId);
+        List<String> attackerHeroIds = attackerTeam.participantIds();
+        List<String> gathererHeroIds = gathererTeam.participantIds();
         BattleReport attackerReport = battleReports.record(attackerId, attackerId, gathererId,
-                gathererName, attackerName, battleTypeOf(attacker), attacker.heroes(), gatherer.heroes(),
+                gathererName, attackerName, battleTypeOf(attacker), attackerHeroIds, gathererHeroIds,
                 result, now);
         BattleReport gathererReport = battleReports.record(gathererId, attackerId, gathererId,
-                gathererName, attackerName, battleTypeOf(attacker), attacker.heroes(), gatherer.heroes(),
+                gathererName, attackerName, battleTypeOf(attacker), attackerHeroIds, gathererHeroIds,
                 result, now);
         // 战败是三类触发之一：只给**输的那一方**记，平局不算（"谁输了"只有 BattleReport.won() 一个定义）
         markBattleLost(attackerReport, now);
