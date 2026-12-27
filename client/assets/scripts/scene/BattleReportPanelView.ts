@@ -44,6 +44,7 @@ const COLOR_WARNING = new Color(200, 96, 64, 255)
 const PANEL_WIDTH = 680
 const ROW_HEIGHT = 60
 const ROW_GAP = 6
+const PAGER_HEIGHT = 28
 const PADDING = 16
 
 /** 左边两行文字能给到的宽度：右边还要留给「有效 / 胜 / 平 / 败」那一格 */
@@ -326,6 +327,7 @@ export class BattleReportPanelView extends Component {
 
     this.headerLabel = this.addLabel(list, 'Header', 0, 0, COLOR_COPPER_GOLD, 22)
     this.headerLabel.lineHeight = 28
+    capWidth(this.headerLabel, PANEL_WIDTH - 2 * (PADDING + 64 + ROW_GAP))
     this.battleTabLabel = this.addLabel(list, 'TabBattle', 0, 0, COLOR_COPPER_GOLD, 15)
     this.battleTabLabel.lineHeight = 21
     this.battleTabLabel.string = '战报'
@@ -336,7 +338,7 @@ export class BattleReportPanelView extends Component {
     this.scoutTabLabel.node.on('touch-start', (_event: EventTouch) => this.pickIntel('SCOUT'), this)
     this.emptyLabel = this.addLabel(list, 'Empty', 0, 40, COLOR_TEXT_DIM, 17)
     this.overflowLabel = this.addLabel(list, 'Overflow', 0, 0, COLOR_TEXT_DIM, 14)
-    // 两颗翻页键与那句页码同一行、摆在两端。挂在 List 上而不是 this.node 上：
+    // 翻页键挂在 List 上：
     // 回放那一屏靠 List.active 关掉，键跟着一起消失才不会浮在回放上。
     this.prevPageButton = this.buildPagerButton(list, 'PrevPageButton', -PANEL_WIDTH / 2 + 46)
     this.nextPageButton = this.buildPagerButton(list, 'NextPageButton', PANEL_WIDTH / 2 - 46)
@@ -370,13 +372,13 @@ export class BattleReportPanelView extends Component {
     const node = new Node(name)
     node.layer = this.node.layer
     parent.addChild(node)
-    node.addComponent(UITransform).setContentSize(new Size(64, 28))
+    node.addComponent(UITransform).setContentSize(new Size(64, PAGER_HEIGHT))
     node.setPosition(new Vec3(x, 0, 0))
     const graphics = node.addComponent(Graphics)
     graphics.fillColor = COLOR_ROW
     graphics.strokeColor = COLOR_COPPER_GOLD
     graphics.lineWidth = 1
-    graphics.roundRect(-32, -14, 64, 28, 4)
+    graphics.roundRect(-32, -PAGER_HEIGHT / 2, 64, PAGER_HEIGHT, 4)
     graphics.fill()
     graphics.stroke()
     const caption = this.addLabel(node, 'Caption', 0, 0, COLOR_TEXT, 13)
@@ -542,18 +544,21 @@ export class BattleReportPanelView extends Component {
 
     const paged = pages > 1
     const rowBottom = topY - visible.length * (ROW_HEIGHT + ROW_GAP) - 10
+    // 只够放一条战报时，底栏会截走翻页点击。按钮放到标题两侧，页码放在页签左侧。
+    const compact = rowBottom - PAGER_HEIGHT / 2 < this.navTop
+    const buttonY = compact ? this.top - 12 : rowBottom
     this.canPrev = this.page > 0
     this.canNext = this.page < pages - 1
     if (this.headerLabel !== null) {
       this.headerLabel.string = source.headerText
     }
-    // 页码借用 Overflow 那一格：它从前每帧被清空（那句「另有 N 场」挂表头是因为按 8 行摆会把
-    // 提示挤到导航条底下）。现在装不下时让出一格行位，页码与两颗键就排在那一格上。
     if (this.overflowLabel !== null) {
       this.overflowLabel.string = paged
         ? `${pageNotice(this.page, pages)} · 共 ${total} ${scoutMode ? '份' : '场'}`
         : ''
-      this.overflowLabel.node.setPosition(new Vec3(0, rowBottom, 0))
+      this.overflowLabel.node.setPosition(compact
+        ? new Vec3(-PANEL_WIDTH / 2 + 128, this.top - 48, 0)
+        : new Vec3(0, rowBottom, 0))
     }
     // 只有一页时两颗键整对收掉（#345：不留点了没反应的键）；多页时不可翻的那一侧按灰
     for (const [button, caption, usable] of [
@@ -562,7 +567,7 @@ export class BattleReportPanelView extends Component {
     ] as Array<[Node | null, Label | null, boolean]>) {
       if (button === null || caption === null) continue
       button.active = paged
-      button.setPosition(new Vec3(button.position.x, rowBottom, 0))
+      button.setPosition(new Vec3(button.position.x, buttonY, 0))
       caption.color = usable ? COLOR_TEXT : COLOR_TEXT_DIM
     }
   }
