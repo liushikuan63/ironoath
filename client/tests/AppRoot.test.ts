@@ -1766,6 +1766,7 @@ test('教学读取失败使用既有错误回执，下一次打开重新读取�
 })
 
 function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolean, resourceTeaching?: boolean,
+  history?: ReturnType<typeof buildingStore>,
   delay?: NetDeps['delay'], notifyNetwork?: NetDeps['notifyNetwork'] } = {}): Harness {
   resetWorld()
   const http = new RoutingHttp()
@@ -2072,6 +2073,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
   const events: Array<{ name: string, params: Record<string, string> }> = []
   const root = new AppRoot({
     api, session, store, timeSync, targets,
+    buildingHistoryStorage: options.history ?? null,
     tracker: { track: (name, params) => events.push({ name, params: params ?? {} }) },
   })
   return {
@@ -6075,6 +6077,235 @@ function offlineLogin(h: Harness, playerId: string, previousLoginAt: number | nu
     reports: reportIds.map(reportId => ({ ...reports.reports[0], reportId })), serverNow: SERVER_NOW,
   })
   return h.root.start('dev-' + playerId, playerId)
+}
+
+function completedBuilding(id: string, level: number, lastFinishedAt: number | null) {
+  return { id, configId: 'lumber_camp', name: '伐木场', level, gridX: 1, gridY: 2,
+    status: 'IDLE', finishAt: null, lastFinishedAt, remainingSeconds: null, progress: 0,
+    startedAt: 0, totalSeconds: 0, helpCount: 0 }
+}
+
+function buildingEvents(h: Harness) {
+  return h.events.filter(e => e.name === 'building_upgrade_finish').map(e => e.params)
+}
+
+function cityWith(...buildings: unknown[]) {
+  return { ...ROUTES['/city/list'] as Record<string, unknown>, buildings, serverNow: SERVER_NOW + 1000 }
+}
+
+test('B16 建筑完成只认服务端窗口内实际完成的等级，复读、再升和暂停不重报', async t => {
+  t.mock.method(Date, 'now', () => 1_000)
+  const h = harness()
+  const from = SERVER_NOW - 60_000
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as Record<string, unknown>,
+    isNewPlayer: false, offlineReport: { previousLoginAt: from, minIdleMinutes: 10, minItems: 1 } })
+  const wood = completedBuilding('bld_player_lumber_camp', 2, from + 1)
+  const pending = { ...completedBuilding('pending', 1, null), status: 'UPGRADING', finishAt: from + 5 }
+  const legacy = { id: 'legacy', configId: 'lumber_camp', level: 3 }
+  h.http.overrides.set('/city/list', cityWith(wood, legacy, pending,
+    completedBuilding('old', 2, from), completedBuilding('future', 2, SERVER_NOW + 1001),
+    completedBuilding('empty', 0, from + 5)))
+  assert.equal(await h.root.start('A', '甲'), true)
+  assert.deepEqual(buildingEvents(h), [{ buildingId: 'lumber_camp', level: '2', offlineSec: '' }])
+  assert.equal(h.timeSync.serverNow(), SERVER_NOW)
+  assert.equal(h.attached.includes('offlineReport'), false)
+  h.http.overrides.set('/city/list', cityWith({ ...wood, status: 'PAUSED', finishAt: SERVER_NOW - 1 }))
+  await h.root.refresh('city')
+  await h.root.start('A', '甲')
+  assert.equal(buildingEvents(h).length, 1)
+})
+
+test('B16 建筑完成时收割回执与刷新共用一次，以实际收割清单兼容旧响应', async () => {
+  const h = harness()
+  await h.root.start('A', '甲')
+  const first = completedBuilding('wood', 1, SERVER_NOW + 1)
+  const second = completedBuilding('wood', 2, SERVER_NOW + 800)
+  h.http.overrides.set('/city/collect', { collected: [first], output: [], serverNow: SERVER_NOW + 1 })
+  h.http.failPaths.add('/city/list')
+  await h.root.collect('wood')
+  assert.equal(buildingEvents(h).length, 1)
+  h.http.failPaths.delete('/city/list')
+  h.http.overrides.set('/city/list', cityWith(first))
+  await h.root.refresh('city')
+  const legacy = { id: 'wood', configId: 'lumber_camp', level: 2 }
+  h.http.overrides.set('/city/collect', { collected: [legacy], output: [], serverNow: SERVER_NOW + 900 })
+  h.http.overrides.set('/city/list', cityWith(second))
+  await h.root.collect(null)
+  await h.root.collect(null)
+  assert.deepEqual(buildingEvents(h), [
+    { buildingId: 'lumber_camp', level: '1', offlineSec: '' },
+    { buildingId: 'lumber_camp', level: '2', offlineSec: '' },
+  ])
+})
+
+test('B16 建筑完成按玩家隔离，新号的历史快照和迟到的旧收割都不能记到新号', async () => {
+  const h = harness()
+  const before = completedBuilding('wood', 1, SERVER_NOW - 5)
+  const current = completedBuilding('wood', 2, SERVER_NOW + 5)
+  h.http.overrides.set('/city/list', cityWith(before))
+  await h.root.start('A', '甲')
+  assert.deepEqual(buildingEvents(h), [])
+  h.http.overrides.set('/city/list', cityWith(current))
+  await h.root.refresh('city')
+  const release = h.http.hold('/city/collect')
+  h.http.overrides.set('/city/collect', { collected: [completedBuilding('wood', 3, SERVER_NOW + 9)],
+    output: [], serverNow: SERVER_NOW + 9 })
+  const old = h.root.collect('wood')
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as Record<string, unknown>, playerId: 'P2' })
+  await h.root.start('B', '乙')
+  const calls = h.http.calls.length
+  release()
+  await old
+  assert.equal(h.http.calls.length, calls)
+  assert.deepEqual(h.errors, [])
+  assert.deepEqual(buildingEvents(h).map(event => event.level), ['2', '2'])
+})
+
+test('B16 建筑完成在加速后等到列表真实收割，剩余为零和预计到点都不算完成', async () => {
+  const h = harness()
+  await h.root.start('A', '甲')
+  const wood = completedBuilding('wood', 2, SERVER_NOW + 1000)
+  h.http.overrides.set('/city/speedUp', { buildingId: 'wood', finished: true, remainingSeconds: 0, reducedSeconds: 7 })
+  h.http.overrides.set('/city/list', cityWith({ ...wood, level: 1, lastFinishedAt: null,
+    status: 'UPGRADING', finishAt: SERVER_NOW }))
+  await h.root.speedUpBuilding('wood', 'GOLD')
+  assert.deepEqual(buildingEvents(h), [])
+  h.http.overrides.set('/city/list', cityWith(wood))
+  await h.root.refresh('city')
+  await h.root.refresh('city')
+  assert.deepEqual(buildingEvents(h), [{ buildingId: 'lumber_camp', level: '2', offlineSec: '' }])
+})
+
+test('B16 建筑完成换号登录未返回时，旧内城不能按新会话发起拉取和收割', async () => {
+  const h = harness()
+  await h.root.start('A', '甲')
+  const release = h.http.hold('/player/init')
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as Record<string, unknown>, playerId: 'P2' })
+  const switching = h.root.start('B', '乙')
+  const calls = h.http.calls.length
+  try {
+    await h.root.refresh('city')
+    await h.root.collect(null)
+    assert.deepEqual(h.http.calls.slice(calls).map(call => call.path), [])
+  } finally {
+    release()
+    await switching
+  }
+  assert.deepEqual(buildingEvents(h), [])
+})
+
+test('B16 建筑完成重试、失败和乱序回包按实例等级去重，切回本人不重报', async () => {
+  const h = harness()
+  await h.root.start('A', '甲')
+  const collect = (level: number) => ({ collected: [completedBuilding('wood', level, SERVER_NOW + level)],
+    output: [], serverNow: SERVER_NOW + 10 })
+  h.http.failPaths.add('/city/collect')
+  await h.root.collect('wood')
+  assert.equal(buildingEvents(h).length, 0)
+  h.http.failPaths.delete('/city/collect')
+  h.http.queueResponses('/city/collect', collect(2), collect(3), collect(3))
+  const release = h.http.hold('/city/collect')
+  const older = h.root.collect('wood')
+  await h.root.collect('wood')
+  release()
+  await older
+  await h.root.collect('wood')
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as Record<string, unknown>, playerId: 'P2' })
+  await h.root.start('B', '乙')
+  h.http.overrides.delete('/player/init')
+  h.http.overrides.set('/city/list', cityWith(completedBuilding('wood', 3, SERVER_NOW + 3)))
+  await h.root.start('A', '甲')
+  assert.deepEqual(buildingEvents(h).map(event => event.level), ['3', '2'])
+})
+
+function buildingStore(initial: string | null = null) {
+  const records = new Map<string, string>()
+  return {
+    getItem(key: string) { return records.get(key) ?? initial },
+    setItem(key: string, value: string) { records.set(key, value) },
+  }
+}
+
+function returningCity(h: Harness, playerId: string, previousLoginAt: number) {
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as Record<string, unknown>,
+    playerId, isNewPlayer: false, serverNow: SERVER_NOW + 600,
+    offlineReport: { previousLoginAt, minIdleMinutes: 10, minItems: 1 } })
+  h.http.overrides.set('/city/list', cityWith(completedBuilding('wood', 2, SERVER_NOW + 20)))
+}
+
+test('B16 建筑完成冷启跳过已报的在线升级，其他账号不共享相同的实例', async () => {
+  const history = buildingStore()
+  const first = harness({ history })
+  await first.root.start('A', '甲')
+  first.http.overrides.set('/city/list', cityWith(completedBuilding('wood', 2, SERVER_NOW + 20)))
+  await first.root.refresh('city')
+  assert.equal(buildingEvents(first).length, 1)
+  const next = harness({ history })
+  returningCity(next, 'P1', SERVER_NOW)
+  await next.root.start('A', '甲')
+  assert.deepEqual(buildingEvents(next), [])
+  returningCity(next, 'P2', SERVER_NOW)
+  await next.root.start('B', '乙')
+  assert.equal(buildingEvents(next).length, 1)
+})
+
+test('B16 建筑完成首屏读失败，下次冷启补报先前窗口的实际收割', async () => {
+  const history = buildingStore()
+  const first = harness({ history })
+  returningCity(first, 'P1', SERVER_NOW)
+  first.http.failPaths.add('/city/list')
+  await first.root.start('A', '甲')
+  assert.deepEqual(buildingEvents(first), [])
+  const next = harness({ history })
+  returningCity(next, 'P1', SERVER_NOW + 600)
+  await next.root.start('A', '甲')
+  assert.deepEqual(buildingEvents(next), [{ buildingId: 'lumber_camp', level: '2', offlineSec: '' }])
+})
+
+test('B16 建筑完成存储损坏或访问失败，继续登录并在内存去重', async () => {
+  for (const history of [buildingStore('{'), buildingStore('{"since":-1,"reported":1}'), {
+    getItem() { throw new Error('storage disabled') }, setItem() { throw new Error('storage disabled') },
+  }]) {
+    const h = harness({ history })
+    returningCity(h, 'P1', SERVER_NOW)
+    assert.equal(await h.root.start('A', '甲'), true)
+    await h.root.refresh('city')
+    assert.equal(buildingEvents(h).length, 1)
+  }
+})
+
+for (const path of ['/city/list', '/city/harvest-learning', '/city/collect']) {
+  test('B16 建筑完成在弱网重试前换号，旧请求不能借用新身份 ' + path, async () => {
+    let switchAccount = false
+    const h = harness({ resourceTeaching: true, delay: async () => {
+      if (!switchAccount) return
+      switchAccount = false
+      h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as Record<string, unknown>, playerId: 'P2' })
+      await h.root.start('B', '乙')
+    } })
+    h.http.overrides.set('/city/harvest-learning', { unlocked: false })
+    await h.root.start('A', '甲')
+    const oldCount = h.http.countOf(path)
+    const get = h.http.get.bind(h.http)
+    const post = h.http.post.bind(h.http)
+    switchAccount = true
+    h.http.get = async (url, headers) => {
+      const response = await get(url, headers)
+      if (switchAccount && new URL(url).pathname === path) throw new Error('response lost')
+      return response
+    }
+    h.http.post = async (url, body, headers) => {
+      const response = await post(url, body, headers)
+      if (switchAccount && new URL(url).pathname === path) throw new Error('response lost')
+      return response
+    }
+    if (path === '/city/collect') await h.root.collect(null)
+    else await h.root.refresh('city')
+    assert.equal(h.root.playerId, 'P2')
+    assert.equal(h.http.countOf(path) - oldCount, path === '/city/collect' ? 1 : 2)
+    assert.deepEqual(buildingEvents(h), [])
+    assert.deepEqual(h.errors, [])
+  })
 }
 
 test('B25 建筑跨到期重登显示一次，旧列表和下一次登录不重报', async t => {

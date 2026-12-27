@@ -1,5 +1,8 @@
-[CURRENT] 铁誓全项目 #2888 城建埋点 BUILDING，接 SOC_CITY、B05 与治疗及军队互助、全队列
-2026-12-27T09:13:15+08:00 唯一 writer 01a2b4e9-936f-7472-ab6f-9570f236c44c，原生轮 01a2b4e9-93fb-72c0-81ff-6ca309ebef66，auto/gpt-6.3-astra / ultra，主 47、主子 51、原生压缩 0、连续失败 0。第 1 批本地未推。
+[CURRENT] 铁誓全项目 #2889 SOC_CITY 建筑互助版本配对，接 B05、治疗与军队互助、B25、B09 及全队列
+2026-12-27T11:44:37+08:00 唯一 writer 01a2b51a-6648-71c0-ad26-ef14f2235d2d，原生轮 01a2b58f-6f66-7e72-b0c8-ed732a102f8b，imported-4/gpt-6.3-astra / ultra，主 29、主子 未返回、原生压缩 0、连续失败 0。第 1 批本地未推。
+#2888 [B16 城建升级完成埋点](tmp/acceptance-2888-20261227/acceptance.json)。城建列表用 lastFinishedAt，旧版收割用 collected，按玩家、建筑实例和等级去重。#2887 上新增 12 项全过。联验首轮 497 过、5 项迁都缺文件，补齐同版场景源码后 5 项均过，按首轮编号共 502 项。双类型检查与三道埋点门通过。离线时长无据时传空串，口径待裁。本机记录失效或跨设备时去重有限，战败事件、真机及全批待验。
+接管父 ca1d9d7bc6830d8c18e43880a0a088460877d571。原 01a2b4e9-936f-7472-ab6f-9570f236c44c 已停工程写入，client/temp/qa-01a2b4e9/desktop-handoff.json 指定本线程。原生接手已验，原轮结束后换轮，守卫 predecessor turn or latest user instruction changed，未归档。接管与备份 client/temp/qa-01a2b51a/ownership.json。
+接 #2888 与后续见 client/temp/qa-01a2b4e9/HANDOFF.md §4。01a2b4b3 独验治疗同请求重试，01a2b0d5 军队互助换批，01a2b381 双宣战，01a2b276 B12，01a2b3f4 B09/B10，01a2afd4 B08。B25 四包实际含支付、覆盖门、离线窗口、扫荡，城建埋点另补交集。
 接管父 e9bfc9be19e1d285204018ddf5c9895f471a5aca。原 01a2b2b9 failed/blocked、01a2b124 撤回，01a2b276 仅接续登记。client/temp/qa-01a2b276/native-2881/desktop-handoff.json 指定本线程，原生验证通过，归档守卫 unexpected rollout path，旧会话保留。接管与备份 client/temp/qa-01a2b4e9/ownership.json。
 #2887 [B16 发货后支付埋点与换号隔离](tmp/acceptance-2887-20261227/acceptance.json)。查单仅在发货后提供原订单总价 deliveredCents。礼品与月卡按本人订单完成发货触发 pay_success，补单、旧空快照、缺金额及换号不误报，队列按玩家重投。原订单双份 1200 分缺金额、旧档空奖励及客户端漏报均已复核，候选客户端 561 过零跳，运营接收 2、失败 0。复用隔离服务和模拟支付桥数据。本轮离线 npm run gen 503 件中两件生成物变更，双 tsc --noEmit 退 0，生产支付与真机未验。城建及战败埋点另核。
 #2886 [B12 稳定金币溢出信到期恢复](tmp/acceptance-2886-20261227/acceptance.json)。金币溢出信已投递、钱包尚未确认时中断，过期清理后重试会把期限延长 30 天。仅对 OVERFLOW、mail_ 加 32 位小写十六进制编号且来源以 season:、free_gold: 或 paid_gold: 开头的稳定投递保留首封回执与已读领取状态。到期隐藏且拒绝领取、标读，未投递仍从首次投递起算。内存与独立 Mongo 首轮 12 项 8 败，修后恢复 12 加仓储 11 过，零跳过。复用本机合成数据，领取标记由存储层模拟。已物理删除的旧信无法还原，长期容量与混用旧清理进程未验。

@@ -504,11 +504,11 @@ export class GameApi {
    * 所以面板每次打开都调它，而不是只在登录后调一次。
    */
   cityHarvestLearning(): Promise<NetOutcome<CityHarvestLearningResp>> {
-    return this.read<CityHarvestLearningResp>('/city/harvest-learning')
+    return this.read<CityHarvestLearningResp>('/city/harvest-learning', undefined, true)
   }
 
   async cityList(): Promise<NetOutcome<CityListResp>> {
-    const outcome = await this.read<CityListResp>('/city/list')
+    const outcome = await this.read<CityListResp>('/city/list', undefined, true)
     if (outcome.kind === 'ok') {
       // ResourceStateView 与 Store 的 ResourceState 结构完全一致（同一个 Schema 的两份拷贝），
       // 所以可以整体替换。刻意不做逐字段合并：合并意味着客户端在猜哪个字段更权威
@@ -540,7 +540,7 @@ export class GameApi {
   }
 
   cityCollect(req: Omit<CityCollectReq, 'requestId'>): Promise<NetOutcome<CityCollectResp>> {
-    return this.mutate<CityCollectReq, CityCollectResp>('/city/collect', req)
+    return this.mutate<CityCollectReq, CityCollectResp>('/city/collect', req, false, true)
   }
 
   // ---------- 资源与背包（B04） ----------
@@ -1371,10 +1371,12 @@ export class GameApi {
    */
   private read<TResp>(path: string,
                       query?: Readonly<Record<string, string | number | boolean | null | undefined>>,
+                      bindPlayerIdentity = false,
   ): Promise<NetOutcome<TResp>> {
     const session = this.sessionGeneration
     const sentAt = this.deps.now()
-    return this.deps.net.get<TResp>(path, query).then((outcome) => this.calibrate(outcome, sentAt, session))
+    return this.deps.net.get<TResp>(path, query, { bindPlayerIdentity })
+      .then((outcome) => this.calibrate(outcome, sentAt, session))
   }
 
   /**

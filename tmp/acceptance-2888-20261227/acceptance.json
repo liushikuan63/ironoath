@@ -1,0 +1,217 @@
+{
+  "issue": 2888,
+  "title": "B16 城建升级完成埋点",
+  "parent": "ca1d9d7bc6830d8c18e43880a0a088460877d571",
+  "sourcePatchSha256": "e2b8d1270e757e83751060404a929c32214bae9a2f74a4797a4df9c1a93062ab",
+  "before": {
+    "client/assets/scripts/game/session/AppRoot.ts": "973b48db6954f85e3a3c7f7952205c6a2125712ffcf1809faa8a20eb4fa85afe",
+    "client/tests/AppRoot.test.ts": "632efa2cff629453a748e0422e1d29f283e68698cb915ae8061d272215ad5d9f",
+    "client/assets/scripts/scene/GameBootstrap.ts": "b19e18d2e0793487073c0b62fda975586d634a3b8c936b8f6f9b3d81a4386668",
+    "client/assets/scripts/game/session/GameApi.ts": "ff220bf9aa9df00e791fe536568b31f52a069c0b9961746c34d2bbc38746000d"
+  },
+  "after": {
+    "client/assets/scripts/game/session/AppRoot.ts": "b46b949ca2423faa0b5e6596efdabf97679e6bb06f83970f279ff688af0e168a",
+    "client/tests/AppRoot.test.ts": "69af548fa4c943274eb98c722bb0f22e544014c4fdcb94f8fd55492cb883541c",
+    "client/assets/scripts/scene/GameBootstrap.ts": "f10d69723500db55d378e096703b7144c53b6b3b6f4dce785820fc4f0cecbee9",
+    "client/assets/scripts/game/session/GameApi.ts": "73e313aa6b7d2019faf44dc357575d0c93d5c1d383fd3110d5e997204bd5cdc6"
+  },
+  "observed": "2026-12-27T11:44:37+08:00",
+  "verification": {
+    "candidate": {
+      "4827": {
+        "line": "02d26a9adfe509a17e39319c970855bff71e6152ee7ab00669d973388064f7ee",
+        "status": 1,
+        "size": 1492,
+        "summary": [
+          "# tests 391",
+          "# pass 0",
+          "# fail 6",
+          "# skipped 385"
+        ]
+      },
+      "4994": {
+        "line": "5bb9e7a73e568020f3088360706b0da9d4fafe4a7cf493a184c3f2d0ca44b8ed",
+        "status": 1,
+        "size": 2033,
+        "summary": [
+          "# tests 397",
+          "# pass 0",
+          "# fail 6",
+          "# skipped 391"
+        ]
+      },
+      "5049": {
+        "line": "5aa0fc9a7ca92752b81b185dfe9a147ea6b8d4b63b4bbccb3efc99ab62adcd93",
+        "status": 1,
+        "size": 1920,
+        "summary": [
+          "# tests 400",
+          "# pass 0",
+          "# fail 3",
+          "# skipped 397"
+        ]
+      },
+      "5099": {
+        "line": "0e676229c2956c90545ab129e9a310bdc2e0c72148459e48e05dab9e2da02285",
+        "status": 0,
+        "size": 718,
+        "summary": [
+          "# tests 541",
+          "# pass 541",
+          "# fail 0",
+          "# skipped 0"
+        ]
+      },
+      "5111": {
+        "line": "37d2a36bc6f7f103a31792e51732c29aa0b413ad3e05d6fb109840a95b1954d3",
+        "status": 0,
+        "size": 9829,
+        "summary": [],
+        "artifact": "BUILDING",
+        "bytes": 21986,
+        "sha": "e2b8d1270e757e83751060404a929c32214bae9a2f74a4797a4df9c1a93062ab"
+      }
+    },
+    "integration": {
+      "compile": {
+        "args": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "client/node_modules/typescript/bin/tsc",
+          "-p",
+          "client/tsconfig.test.json",
+          "--outDir",
+          "client/temp/qa-01a2b51a/2888/integration/out"
+        ],
+        "exit": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "testcheck": {
+        "args": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "client/node_modules/typescript/bin/tsc",
+          "-p",
+          "client/tsconfig.testcheck.json",
+          "--noEmit"
+        ],
+        "exit": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "headless": {
+        "args": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "client/node_modules/typescript/bin/tsc",
+          "-p",
+          "client/tsconfig.headless.json",
+          "--noEmit"
+        ],
+        "exit": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "check-track-coverage": {
+        "args": [
+          "C:/Program Files/Git/bin/bash.exe",
+          "scripts/check-track-coverage.sh"
+        ],
+        "exit": 0,
+        "sha256": "38d5ed400e061109de581ef23e00a8a1458548bc67cf034507f865da48d24088"
+      },
+      "check-track-dictionary": {
+        "args": [
+          "C:/Program Files/Git/bin/bash.exe",
+          "scripts/check-track-dictionary.sh"
+        ],
+        "exit": 0,
+        "sha256": "f8dc0685d347b7848a58d22b576e894a21fba91f4d4884c0181183348a8fa494"
+      },
+      "check-track-params": {
+        "args": [
+          "C:/Program Files/Git/bin/bash.exe",
+          "scripts/check-track-params.sh"
+        ],
+        "exit": 0,
+        "sha256": "c797cc473a4e7c0782a2a7b6ce4a03f05c4d8c3bf72427d9cd23927e67db167b"
+      },
+      "node": {
+        "args": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "--test",
+          "client/temp/qa-01a2b51a/2888/integration/out/tests/AppRoot.test.js",
+          "client/temp/qa-01a2b51a/2888/integration/out/tests/GameApi.test.js",
+          "client/temp/qa-01a2b51a/2888/integration/out/tests/TrackQueue.test.js",
+          "client/temp/qa-01a2b51a/2888/integration/out/tests/TrackClient.test.js",
+          "client/temp/qa-01a2b51a/2888/integration/out/tests/GiftPayFlow.test.js"
+        ],
+        "exit": 1,
+        "sha256": "9ff9a80d3bf0cecae58385acc6fb387c24fd7885e6c499fd70ef4ab3db2acf8c"
+      },
+      "city-path-fix": {
+        "args": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "--test",
+          "--test-name-pattern=^迁都：",
+          "client\\temp\\qa-01a2b51a\\2888\\integration\\out\\tests\\AppRoot.test.js"
+        ],
+        "exit": 1,
+        "sha256": "bf26afba464762f65848132d0ff395d2ccb726787f7121f75f0da422691393ba"
+      },
+      "missing-scene": {
+        "args": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "--test",
+          "--test-name-pattern=^(迁都：真实页签和回调首次只确认，第二次才发带幂等键的请求并核实当前坐标|迁都：小数等非整数零请求，负数与越界交给服务端，拒绝理由显示且坐标不预更新|迁都：请求在途的连点与重开不会重复发送；持久输入不重建且离开页签后隐藏)$",
+          "client\\temp\\qa-01a2b51a\\2888\\integration\\out\\tests\\AppRoot.test.js"
+        ],
+        "exit": 0,
+        "sha256": "779bc4aa5b787c8fd4ec03a1228108fb854c03189f434980c4a8bcdd3614c10c"
+      }
+    },
+    "results": {
+      "node": {
+        "tests": 502,
+        "pass": 497,
+        "fail": 5,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "city-path-fix": {
+        "tests": 400,
+        "pass": 4,
+        "fail": 3,
+        "cancelled": 0,
+        "skipped": 393,
+        "todo": 0
+      },
+      "missing-scene": {
+        "tests": 400,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 397,
+        "todo": 0
+      }
+    },
+    "firstFailures": [
+      "迁都：不同国家的回执触发权威重读，不能把另一国坐标合并到当前国家",
+      "迁都：小数等非整数零请求，负数与越界交给服务端，拒绝理由显示且坐标不预更新",
+      "迁都：改动任一坐标即取消确认，改回原值或旧按钮回调也不能直接提交",
+      "迁都：真实页签和回调首次只确认，第二次才发带幂等键的请求并核实当前坐标",
+      "迁都：请求在途的连点与重开不会重复发送；持久输入不重建且离开页签后隐藏"
+    ],
+    "problem": "Temporary outDir could not resolve NationPanelView.ts, then GameBootstrap.ts. Reused compiled JS and copied byte-identical scene sources. Nonselected tests excluded.",
+    "configuration": "first probe TS5058 on nonexistent client/tsconfig.json, corrected to tsconfig.headless.json and tsconfig.testcheck.json",
+    "distinctPassed": 502,
+    "buildingPassed": 12,
+    "track": {
+      "actions": 94,
+      "dictionary": 95,
+      "observedParamsEvents": 69,
+      "unusedParamHints": 5,
+      "noEmitter": [
+        "battle_lost"
+      ]
+    }
+  },
+  "scope": "城建列表用 lastFinishedAt，旧版收割用 collected，按玩家、建筑实例和等级去重。#2887 上新增 12 项全过。联验首轮 497 过、5 项迁都缺文件，补齐同版场景源码后 5 项均过，按首轮编号共 502 项。双类型检查与三道埋点门通过。",
+  "limitations": "离线时长无据时传空串，口径待裁。本机记录失效或跨设备时去重有限，战败事件、真机及全批待验。"
+}

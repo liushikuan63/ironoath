@@ -709,7 +709,12 @@ export class GameBootstrap extends Component {
       },
     }
     this.root = new AppRoot({ api, session, store: gameStore, timeSync, targets: this.targets(),
-      tracker: activity })
+      tracker: activity,
+      buildingHistoryStorage: {
+        getItem: key => sys.localStorage.getItem(key),
+        setItem: (key, value) => sys.localStorage.setItem(key, value),
+      },
+    })
     // 推送订阅在根构造之后立刻接上（B22 §一 1）：它把私聊「有人找你」的信标变成
     // 未读账 +1 与一次红点刷新。没接之前，服务端两路都发了、帧到了客户端被直接丢掉
     this.unsubscribePush = this.root.bindPush()

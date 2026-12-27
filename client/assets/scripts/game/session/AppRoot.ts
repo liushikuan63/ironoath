@@ -28,7 +28,7 @@ import type { Store } from '../store/Store'
 import type { TimeSync } from '../../core/TimeSync'
 import type { OfflineReportView, PowerDetailResp, StaminaBuyResp, StaminaResp } from '../../net/generated/Protocol'
 import type {
-  CityHarvestLearningResp, CityCancelResp, CityCollectResp, CityListResp, SpeedUpSource,
+  BuildingView, CityHarvestLearningResp, CityCancelResp, CityCollectResp, CityListResp, SpeedUpSource,
 } from '../../net/generated/CityProtocol'
 import type { ArmyListResp } from '../../net/generated/ArmyProtocol'
 import type { BagListResp, OpenBatchResp, ResourceDetailResp } from '../../net/generated/BagProtocol'
@@ -572,6 +572,18 @@ interface TechPageIntent {
   track(name: string, params?: Record<string, string>): void
 }
 
+const BUILDING_HISTORY_PREFIX = 'ironoath.track.buildings.v1.'
+
+interface BuildingFinishHistory {
+  readonly since: number
+  readonly reported: Set<string>
+}
+
+interface BuildingHistoryStorage {
+  getItem(key: string): string | null
+  setItem(key: string, value: string): void
+}
+
 export class AppRoot {
   private readonly api: GameApi
   private readonly session: GameSession
@@ -645,6 +657,8 @@ export class AppRoot {
   private levelRewardNotice: string | null = null
   /** 每个玩家只保留最近展示的一批。切回原账号时也能识别重复明细。 */
   private readonly offlineShown = new Map<string, string>()
+  private readonly buildingHistories = new Map<string, BuildingFinishHistory>()
+  private readonly buildingHistoryStorage: BuildingHistoryStorage | null
   /**
    * 客户端记住的「上一次成功训练」，自动续训要续的就是这一批（B25-S2d）。
    * 只在内存里：换设备后没有它，玩家重新训一批即可 —— 与「上一次出征」同一条口径（裁决②(a)）。
@@ -899,6 +913,7 @@ export class AppRoot {
     timeSync: TimeSync
     targets?: PanelTargets
     tracker?: Tracker | null
+    buildingHistoryStorage?: BuildingHistoryStorage | null
   }) {
     this.api = deps.api
     this.session = deps.session
@@ -906,6 +921,7 @@ export class AppRoot {
     this.timeSync = deps.timeSync
     this.targets = deps.targets ?? {}
     this.tracker = deps.tracker ?? null
+    this.buildingHistoryStorage = deps.buildingHistoryStorage ?? null
   }
 
   /**
@@ -999,6 +1015,7 @@ export class AppRoot {
     // 边界与阈值随登录一起下发（B25-S3）：previousLoginAt 是"自上次登录以来"的起点，
     // 而 profile.lastLoginAt 此刻已被推进成现在 —— 两者差一个"永远是 0 秒"的 bug
     const offlineConfig = outcome.data.offlineReport ?? null
+    this.openBuildingHistory(outcome.data.playerId, offlineConfig?.previousLoginAt ?? outcome.data.serverNow)
     // 队列参数与离线汇总同源同刻：都在 init 这一次响应里，且都必须早于任何一次提示
     this.targets.hintTuning?.(outcome.data.toast ?? null)
     // 资源中文名同理：**在 init 这一次响应里一次给全**（服务端读 resource 表递过来），
@@ -1119,12 +1136,14 @@ export class AppRoot {
     const offsetMs = this.timeSync.offsetMs()
     switch (key) {
       case 'city': {
+        if (this.refillLoginPending) return
         const session = this.refillSession
         const isCurrent = () => current() && session === this.refillSession
         const city = await this.api.cityList()
         if (!isCurrent()) return
         this.deliver('city', city, r => {
           this.cityResp = r
+          this.trackBuildingFinishes(r.buildings, r.serverNow)
           this.targets.city?.(r, offsetMs)
         })
         if (this.targets.cityHarvestLearning !== undefined && isCurrent()) {
@@ -1551,15 +1570,75 @@ export class AppRoot {
     return this.cityResp?.resources?.GOLD?.current ?? 0
   }
 
+  /** 登录成功先记本机观察起点。即使这次首屏失败，下次也有机会补回最近一次完成。 */
+  private openBuildingHistory(playerId: string, since: number): void {
+    if (this.tracker === null || !Number.isSafeInteger(since) || this.buildingHistories.has(playerId)) return
+    const key = BUILDING_HISTORY_PREFIX + playerId
+    try {
+      const raw = this.buildingHistoryStorage?.getItem(key)
+      if (raw) {
+        const saved = JSON.parse(raw)
+        if (Number.isSafeInteger(saved?.since) && saved.since > 0 && saved.since <= since
+          && Array.isArray(saved.reported) && saved.reported.every((id: unknown) => typeof id === 'string')) {
+          this.buildingHistories.set(playerId, { since: saved.since, reported: new Set(saved.reported) })
+          return
+        }
+      }
+    } catch {
+      // 受限存储和损坏数据不能阻塞进入内城。
+    }
+    const history = { since, reported: new Set<string>() }
+    this.buildingHistories.set(playerId, history)
+    this.saveBuildingHistory(playerId, history)
+  }
+
+  private saveBuildingHistory(playerId: string, history: BuildingFinishHistory): void {
+    try {
+      this.buildingHistoryStorage?.setItem(BUILDING_HISTORY_PREFIX + playerId,
+        JSON.stringify({ since: history.since, reported: [...history.reported] }))
+    } catch {
+      // 存储不可用时仍按当前运行期内的事实去重。
+    }
+  }
+
+  /** 列表只认实际完成时刻。旧版明确收割的清单也能证明完成，预计结束时间不能。 */
+  private trackBuildingFinishes(buildings: readonly BuildingView[], serverNow: number, collected = false): void {
+    const playerId = this.playerId
+    if (playerId === null || this.refillLoginPending || !Number.isSafeInteger(serverNow)) return
+    const history = this.buildingHistories.get(playerId)
+    if (history === undefined) return
+    const before = history.reported.size
+    for (const { id, configId, level, lastFinishedAt } of buildings) {
+      if (!id || !configId || !Number.isSafeInteger(level) || level <= 0) continue
+      if (lastFinishedAt == null) {
+        if (!collected) continue
+      } else if (!Number.isSafeInteger(lastFinishedAt) || lastFinishedAt <= history.since || lastFinishedAt > serverNow) {
+        continue
+      }
+      // 对齐服务端 building:<实例>:<等级>，保留低等级晚于高等级到达的情况。
+      const fact = id + ':' + level
+      if (history.reported.has(fact)) continue
+      history.reported.add(fact)
+      // 与开始升级按配置归组。上次登录只限定观察范围，无法还原离线秒数。
+      this.track(TRACK_EVENTS.buildingUpgradeFinish, {
+        buildingId: configId, level: trackParam(level), offlineSec: trackParam(null),
+      })
+    }
+    if (history.reported.size !== before) this.saveBuildingHistory(playerId, history)
+  }
+
   /** 顶栏的「一键收割」= `buildingId: null`，由服务端裁定收哪些；具体行则收那一格。 */
   collect(buildingId: string | null): Promise<void> {
+    if (this.refillLoginPending) return Promise.resolve()
     this.track(TRACK_EVENTS.gatherCollect, { buildingId: trackParam(buildingId), all: trackParam(buildingId === null) })
+    const session = this.refillSession
     return this.write('city', this.api.cityCollect({ buildingId }),
       ['city', 'resources', 'reddot'], r => {
+        this.trackBuildingFinishes(r.collected, r.serverNow, true)
         this.targets.cityCollect?.(r)
         const message = collectMessage(r)
         if (message !== null) this.targets.hint?.(message.text)
-      })
+      }, () => session === this.refillSession && !this.refillLoginPending)
   }
 
   /**
