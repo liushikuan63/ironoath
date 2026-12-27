@@ -448,6 +448,9 @@ public interface SocialStore {
      */
     void follow(String playerId, String targetPlayerId);
 
+    /** 原子检查名额并关注。已有目标保持原位置并返回 true，只有新增且无名额时返回 false。 */
+    boolean followIfRoom(String playerId, String targetPlayerId, long cap);
+
     /** 取消关注。不在名单里也是幂等成功。 */
     void unfollow(String playerId, String targetPlayerId);
 

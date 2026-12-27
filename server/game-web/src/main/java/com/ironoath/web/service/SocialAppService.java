@@ -1724,14 +1724,11 @@ public class SocialAppService {
      */
     public FriendListView follow(String playerId, FollowReq req) {
         String target = requireFollowTarget(playerId, req);
-        if (!store.followedPlayers(playerId).contains(target)) {
-            long cap = configs.longParam("SOCIAL_FOLLOW_MAX");
-            if (store.followedPlayers(playerId).size() >= cap) {
-                throw new BizException(ErrorCode.SOCIAL_FOLLOW_LIMIT,
-                        "最多关注 " + cap + " 人，先取关几个");
-            }
+        long cap = configs.longParam("SOCIAL_FOLLOW_MAX");
+        if (!store.followIfRoom(playerId, target, cap)) {
+            throw new BizException(ErrorCode.SOCIAL_FOLLOW_LIMIT,
+                    "最多关注 " + cap + " 人，先取关几个");
         }
-        store.follow(playerId, target);
         LOG.info("已关注 playerId={} 目标={}", playerId, target);
         return buildFollows(playerId);
     }

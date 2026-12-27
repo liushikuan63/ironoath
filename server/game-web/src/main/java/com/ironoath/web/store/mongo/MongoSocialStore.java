@@ -972,6 +972,26 @@ public final class MongoSocialStore implements SocialStore {
     }
 
     @Override
+    public boolean followIfRoom(String playerId, String targetPlayerId, long cap) {
+        if (playerId == null || targetPlayerId == null) {
+            throw new IllegalArgumentException("playerId / targetPlayerId 不得为 null");
+        }
+        String field = SocialPlayerDocument.FIELD_FOLLOWED;
+        Query player = Query.query(Criteria.where("_id").is(playerId));
+        Criteria allowed = Criteria.where(field).is(targetPlayerId);
+        if (cap > 0) {
+            // 只按主键建档。旧的拉黑档也可以直接由 $addToSet 创建缺失的关注数组。
+            mongo.upsert(player, new Update().setOnInsert(field, List.of()),
+                    SocialPlayerDocument.class, SocialPlayerDocument.COLLECTION);
+            // 最后一个名额尚空，或者已关注。判定与追加在同一条文档更新里完成。
+            allowed = new Criteria().orOperator(allowed, Criteria.where(field + "." + (cap - 1)).exists(false));
+        }
+        // 已关注时 modifiedCount 为零，匹配成功即表示幂等成功。
+        return mongo.updateFirst(player.addCriteria(allowed), new Update().addToSet(field, targetPlayerId),
+                SocialPlayerDocument.class, SocialPlayerDocument.COLLECTION).getMatchedCount() == 1;
+    }
+
+    @Override
     public void unfollow(String playerId, String targetPlayerId) {
         if (playerId == null || targetPlayerId == null) {
             throw new IllegalArgumentException("playerId / targetPlayerId 不得为 null");

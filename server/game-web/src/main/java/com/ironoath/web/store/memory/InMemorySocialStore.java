@@ -848,14 +848,27 @@ public final class InMemorySocialStore implements SocialStore {
 
     @Override
     public void follow(String playerId, String targetPlayerId) {
-        if (playerId == null || targetPlayerId == null) {
-            throw new IllegalArgumentException("playerId / targetPlayerId 不得为 null");
-        }
-        followed.computeIfAbsent(playerId, key -> new LinkedHashSet<>()).add(targetPlayerId);
+        followIfRoom(playerId, targetPlayerId, Long.MAX_VALUE);
     }
 
     @Override
-    public void unfollow(String playerId, String targetPlayerId) {
+    public synchronized boolean followIfRoom(String playerId, String targetPlayerId, long cap) {
+        if (playerId == null || targetPlayerId == null) {
+            throw new IllegalArgumentException("playerId / targetPlayerId 不得为 null");
+        }
+        Set<String> mine = followed.getOrDefault(playerId, Set.of());
+        if (mine.contains(targetPlayerId)) {
+            return true;
+        }
+        if (mine.size() >= cap) {
+            return false;
+        }
+        followed.computeIfAbsent(playerId, key -> new LinkedHashSet<>()).add(targetPlayerId);
+        return true;
+    }
+
+    @Override
+    public synchronized void unfollow(String playerId, String targetPlayerId) {
         if (playerId == null || targetPlayerId == null) {
             throw new IllegalArgumentException("playerId / targetPlayerId 不得为 null");
         }
@@ -866,7 +879,7 @@ public final class InMemorySocialStore implements SocialStore {
     }
 
     @Override
-    public List<String> followedPlayers(String playerId) {
+    public synchronized List<String> followedPlayers(String playerId) {
         Set<String> mine = playerId == null ? null : followed.get(playerId);
         if (mine == null || mine.isEmpty()) {
             return List.of();
