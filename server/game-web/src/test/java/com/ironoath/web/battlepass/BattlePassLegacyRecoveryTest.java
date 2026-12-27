@@ -15,6 +15,7 @@ import com.ironoath.core.bag.InventoryRepository;
 import com.ironoath.core.lock.PlayerLock;
 import com.ironoath.core.reward.RewardService;
 import com.ironoath.web.dto.generated.*;
+import com.ironoath.web.mail.MailAppService;
 import com.ironoath.web.mail.MailStore;
 import com.ironoath.web.reward.*;
 import com.ironoath.web.service.PlayerInitService;
@@ -39,6 +40,7 @@ class BattlePassLegacyRecoveryTest {
     @SpyBean ConfigRegistry configs;
     @Autowired StoreMailbox mailbox;
     @SpyBean MailStore mails;
+    @Autowired MailAppService inbox;
     @Autowired PlayerInitService init;
     @SpyBean InventoryRepository inventories;
     @Autowired com.ironoath.core.player.PlayerRepository players;
@@ -163,6 +165,22 @@ class BattlePassLegacyRecoveryTest {
             assertThat(line.id()).isEqualTo(paid ? row.paidRewardId() : row.freeRewardId());
             assertThat(line.count()).isEqualTo(paid ? row.paidRewardCount() : row.freeRewardCount());
         });
+        // 持久化成功后还要通过玩家和运维各自的协议转换，任意一封未知类别都会阻断整页。
+        var expectedIds = delivered.stream().map(MailStore.MailRecord::mailId).toList();
+        Assertions.assertAll(
+                () -> {
+                    var views = inbox.list(uid).mails();
+                    assertThat(views).extracting(MailView::mailId).containsExactlyInAnyOrderElementsOf(expectedIds);
+                    assertThat(views).allSatisfy(mail -> assertThat(mail.kind().name()).isEqualTo("BATTLE_PASS"));
+                },
+                () -> {
+                    var rows = inbox.recentForOps(uid, null, 10).rows();
+                    assertThat(rows).extracting(OpsMailRow::mailId).containsExactlyInAnyOrderElementsOf(expectedIds);
+                    assertThat(rows).allSatisfy(mail -> {
+                        assertThat(mail.kind().name()).isEqualTo("BATTLE_PASS");
+                        assertThat(mail.actor()).isEmpty();
+                    });
+                });
         var previous = progress.load(old, uid);
         assertThat(previous.pendingPlans()).isEmpty();
         assertThat(previous.claimed((int) row.tier(), track)).isTrue();

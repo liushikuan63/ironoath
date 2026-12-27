@@ -16,7 +16,7 @@ public record MailView(
         boolean claimed,   // 附件是否已经领过。**没附件时为 true**（「无附件可领」与「领过了」对玩家是同一句话，分成两个字段就会有两个家）。
         boolean read,   // 读过没有。未读计数由服务端算（`MailListResp.unreadCount`），客户端不自己数 —— 数法一旦不同，红点与列表就会各说一套。
         long createdAt,   // 生成时刻（毫秒）。排序按它倒序。
-        long expireAt,   // 过期时刻（毫秒）= createdAt + `global.MAIL_RETENTION_DAYS`。**下发到期时刻而不是剩余天数**：时钟以服务端为准（铁律 5），而「还剩几天」要玩家自己减。
-        String sourceRef)   // 归因引用：OVERFLOW 那类写的是发奖来源（quest id、战报 id…），SYSTEM 写操作者。`RewardContext.sourceRef` 的同一条理由 —— 「玩家东西多了/少了」唯一可追的路径就是这个字段。
+        long expireAt,   // 过期时刻（毫秒）。以服务端下发的时间为准。战令计划保留受理时的保留期，从首封实际投递时起算。
+        String sourceRef)   // 归因引用。SYSTEM 记录操作者，OVERFLOW 记录发奖来源，BATTLE_PASS 记录原赛季及奖励线。
 {
 }

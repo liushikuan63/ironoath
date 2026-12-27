@@ -1,0 +1,269 @@
+{
+  "parent": "6c5686a30fd06f86dfd10a2ef68cf0f36fa2c18b",
+  "writer": "01a2b4e9-936f-7472-ab6f-9570f236c44c",
+  "at": "2026-12-27T08:52:07+08:00",
+  "sourceBefore": {
+    "client/assets/scripts/net/generated/MailProtocol.ts": "0642b44896d9ca3972ee66e3c9d778a3b38fbb31d7c37900d2b7c7dce21b4e4e",
+    "contract/proto/mail.schema.json": "72a5e0e18e7773d6b71bc47c8a38a8d7ad0d81d989703fc4f830a2149be1a78d",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/MailKind.java": "ae2da2beffd18b8507711d3765ada1db0ec8e45a9d227d2513a3a1f151883036",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/MailView.java": "860d5d1b3c4c161ce0746c601db8ed3a3e0f2e86c3d0ab900a9e8bb89d3719c7",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/OpsMailRow.java": "56fb3b4c560296387407eb78c8e8094886518f94daa6dc5919310f3fdf6c4e26",
+    "server/game-web/src/test/java/com/ironoath/web/battlepass/BattlePassLegacyRecoveryTest.java": "5fcd2243887e5df02a4fe6b7df2415d8b443d6fc077bee9f5b99a4b5d1ca4021"
+  },
+  "sourceAfter": {
+    "client/assets/scripts/net/generated/MailProtocol.ts": "5cfd3c1ca34108b67859899e6ec2c5cfacbf547ba976e9bbf2ec259677cdad9f",
+    "contract/proto/mail.schema.json": "871dbe765dedaf9296ff4b4c9fe09eda6f34c095c7307d9f21999489093e31c4",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/MailKind.java": "9e29d7ed94559086dd3d3a94286c61d0969bfa054e924fc8bd2fb722759f55d6",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/MailView.java": "63f84c73b0c2f3098020a08a135980f677054889ff026b81628b65526b91e826",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/OpsMailRow.java": "5f2ac7788e73c9ad30a65b6e9daca85032a2b9e20f0f271e3e63aba48d22a6c6",
+    "server/game-web/src/test/java/com/ironoath/web/battlepass/BattlePassLegacyRecoveryTest.java": "4678de2d635a84d96314580254b12b43a26be23e019453914cf24f7793002a53"
+  },
+  "details": "战令跨季补发落库后，玩家与运营列表解析来源失败。邮件契约补齐 BATTLE_PASS，运营操作者为空。Mongo 两项由红转绿，三次启动 HTTP 4+8+20，联合 #2874、#2875 的混合邮件 33 请求含 5 次预期 12004，过期存量 5→4→3→0。客户端 16 过，零跳过。",
+  "limits": "复用隔离本机合成账号与测试时钟回执。现轮离线 npm run gen 核对四组共 503 件，6 件候选与合计 10 路一致。真实支付、真机和整批回归未验。",
+  "qa": "01a2b072-2e8e-7063-b9e8-0f6f456adf6b",
+  "sourceReceiptSHA256": "32b4dd09c2595cb140d4c20715bb95d8b9699c065ba915818bcd355f4d1dbc68",
+  "initial": "Two original Mongo cases passed but BSON harness incorrectly read id instead of _id. Harness exited 1. Retained its log. Repaired harness on new test only.",
+  "generation": {
+    "command": "npm run gen",
+    "failures": [
+      "offline cache missing imported BOMs",
+      "missing zipkin-reporter-bom",
+      "missing weld-parent"
+    ],
+    "note": "Copied required artifacts from local Maven cache into isolated workspace, offline.",
+    "changes": [
+      "client/assets/scripts/net/generated/MailProtocol.ts",
+      "server/game-web/src/main/java/com/ironoath/web/dto/generated/MailKind.java",
+      "server/game-web/src/main/java/com/ironoath/web/dto/generated/MailView.java",
+      "server/game-web/src/main/java/com/ironoath/web/dto/generated/OpsMailRow.java"
+    ],
+    "sync": "scripts/check-contract-sync.sh four groups passed"
+  },
+  "patch": "12f4447683ef42cbd495c96fa0e7fcbc6d8a6d23da7fed7c5fcef9e93d47f6a2",
+  "junit": "BattlePassLegacyRecoveryMongoTest#statusRecoversInterruptedSeasonMailAfterRollover FREE and PAID plus new inbox and ops assertions. 2 red to 2 green. No skip, no retry of previous tests.",
+  "http": {
+    "baseline": "restart/recover failure after prior seed",
+    "candidate": "Original writer JVM seeds two pending plans at season_01 cutoff minus 1 s. Separate JVM with generated DTO reads by HTTP in season_02 and a third JVM claims after a new restart. Current rewards 3/57 and retention 1d, original 1/50 and 30d. Server test clock and synthetic paid unlock. Actual Mongo with storage checks.",
+    "requests": [
+      4,
+      8,
+      20
+    ],
+    "claims": [
+      "FREE one mail, wood box 1",
+      "PAID two mails, wood box 1 gold 50"
+    ],
+    "retries": 0,
+    "visibleAtExpiry": 0,
+    "proofs": 3,
+    "resends": 0
+  },
+  "combinedHttp": {
+    "extraPatches": "mail-window.patch + mongo-expired-read.patch",
+    "http": 33,
+    "mechanism": "Two synthetic players, SYSTEM via ops, OVERFLOW via StoreMailbox, BATTLE_PASS via season sweep. Day 1 global 5, per-player 4 and 1, limited 2 of 5, nine fields equal. Read and claim retries, 99 gold + one box total to A. Counts at 1ms before/at/next/next expiry 5,4,3,0. Proofs 3, no grant or read on expired untouched mail. Five expected code 12004 responses including wrong owner."
+  },
+  "combined": {
+    "client/assets/scripts/net/generated/MailProtocol.ts": {
+      "old": "0642b44896d9ca3972ee66e3c9d778a3b38fbb31d7c37900d2b7c7dce21b4e4e",
+      "new": "5cfd3c1ca34108b67859899e6ec2c5cfacbf547ba976e9bbf2ec259677cdad9f"
+    },
+    "contract/proto/mail.schema.json": {
+      "old": "72a5e0e18e7773d6b71bc47c8a38a8d7ad0d81d989703fc4f830a2149be1a78d",
+      "new": "871dbe765dedaf9296ff4b4c9fe09eda6f34c095c7307d9f21999489093e31c4"
+    },
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/MailKind.java": {
+      "old": "ae2da2beffd18b8507711d3765ada1db0ec8e45a9d227d2513a3a1f151883036",
+      "new": "9e29d7ed94559086dd3d3a94286c61d0969bfa054e924fc8bd2fb722759f55d6"
+    },
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/MailView.java": {
+      "old": "860d5d1b3c4c161ce0746c601db8ed3a3e0f2e86c3d0ab900a9e8bb89d3719c7",
+      "new": "63f84c73b0c2f3098020a08a135980f677054889ff026b81628b65526b91e826"
+    },
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/OpsMailRow.java": {
+      "old": "56fb3b4c560296387407eb78c8e8094886518f94daa6dc5919310f3fdf6c4e26",
+      "new": "5f2ac7788e73c9ad30a65b6e9daca85032a2b9e20f0f271e3e63aba48d22a6c6"
+    },
+    "server/game-web/src/test/java/com/ironoath/web/battlepass/BattlePassLegacyRecoveryTest.java": {
+      "old": "5fcd2243887e5df02a4fe6b7df2415d8b443d6fc077bee9f5b99a4b5d1ca4021",
+      "new": "4678de2d635a84d96314580254b12b43a26be23e019453914cf24f7793002a53"
+    },
+    "server/game-web/src/main/java/com/ironoath/web/mail/MailAppService.java": {
+      "old": "c64b6cc98eec1d1e789de98d7a98cb0f8365e179e6e34b1f1b0a217d2f4cb943",
+      "new": "2fcc17baf53dfd79c734ecdeadfa738c17824dfdbd33f2792d8be407ff235fc9"
+    },
+    "server/game-web/src/test/java/com/ironoath/web/MailEndpointTest.java": {
+      "old": "595182f14bbd305bc62cbb0b59ab3c88d111e68779a54bc35a1ed087aa272bab",
+      "new": "bc2a473501d44f8a31ee1b49ed615008fd0eaf466c1409a6ad2928d8263fbc36"
+    },
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoMailStore.java": {
+      "old": "f92eb78bfda145be2c3399cd05980128ffe76d3172cca5390c84096f851d0be9",
+      "new": "261abc29ecdd7abc8d19efe43f052b9d4483ba5c176bcd6b891b8c6997bdbce2"
+    },
+    "server/game-web/src/test/java/com/ironoath/web/store/MailStoreEquivalenceTest.java": {
+      "old": "35a5753065a39641c5699c599811bfa50ebfa9d88f35847db7c6fed03d1f6894",
+      "new": "c787ea77b07216e33371a22e959e1ee8c64d1cae525439a9b9af6cf48ed7768e"
+    }
+  },
+  "frontend": {
+    "typescript": "5.4.5",
+    "node": "20.13.0",
+    "counts": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "details": "6 MailPanel tests, 10 checks using HTTP responses for both players at recovery, claim before/after, reward outcomes and expiry"
+  },
+  "runs": {
+    "gen1": {
+      "exit": 1,
+      "at": "2026-12-26T20:29:28+08:00",
+      "result": "kind/gen1/result.json",
+      "log": "313945a8b50dc2c251a1c7f7778c0085ac628e1729805ee4e611c44a6285629b"
+    },
+    "gen2": {
+      "exit": 1,
+      "at": "2026-12-26T20:31:04+08:00",
+      "result": "kind/gen2/result.json",
+      "log": "4b593369cf15b5d2d56fa7328957f5c53a9d322e1a09a31f9d2c7ef7a542299e"
+    },
+    "gen3": {
+      "exit": 1,
+      "at": "2026-12-26T20:32:41+08:00",
+      "result": "kind/gen3/result.json",
+      "log": "6ead0b1d6c6b08edb636413e5590f420fcad55016a9221448da0eb7e9611c747"
+    },
+    "gen4": {
+      "exit": 0,
+      "at": "2026-12-26T20:32:47+08:00",
+      "result": "kind/gen4/result.json",
+      "log": "dbc4dc32a75909583d6d15a90572f739e8eb1596b218060f2ba2df782ae5b680"
+    },
+    "sync": {
+      "exit": 0,
+      "at": "2026-12-26T20:37:47+08:00",
+      "result": "kind/sync/result.json",
+      "log": "6ecc9598972cdf24e3ab5367f0d3552a7ce1863ca14b922db423584aadb264bf"
+    },
+    "firstBsonProbe": {
+      "exit": 1,
+      "at": "2026-12-26T20:01:09+08:00",
+      "result": "result.json",
+      "log": "a62981167a94f7a6451537ab8f69e288c26fe83c8539b929f53e793ced537845"
+    },
+    "red": {
+      "exit": 1,
+      "at": "2026-12-26T20:29:15+08:00",
+      "result": "kind/red/result.json",
+      "log": "4f0893c1448fb930f4e8c3c3f1150f7bc21bcdbdb0639b45b8a095175c11f855"
+    },
+    "green": {
+      "exit": 0,
+      "at": "2026-12-26T20:34:16+08:00",
+      "result": "kind/green/result.json",
+      "log": "1df38ecd3cfbe885c738d9bfada9209e15e4660fa26a9aaa24e2aecdb59b67ba"
+    },
+    "restart/create": {
+      "exit": 0,
+      "at": "2026-12-26T20:19:06+08:00",
+      "result": "restart/create/result.json",
+      "log": "0630505896071445ec65f9a74967141012b7439e7af76e0c974c4728fe704fcc"
+    },
+    "restart/seed": {
+      "exit": 0,
+      "at": "2026-12-26T20:19:12+08:00",
+      "result": "restart/seed/result.json",
+      "log": "b62bd82ed6e5a651cd232a48dc18f029714e4231052c85151c42d54cf36e4340",
+      "pid": 57864,
+      "http": 4
+    },
+    "restart/recover": {
+      "exit": 1,
+      "at": "2026-12-26T20:19:18+08:00",
+      "result": "restart/recover/result.json",
+      "log": "74a9fc06b1dc57eb633536bb404bb5587477f9cfb583172706d4ab39e4858f19"
+    },
+    "restart/cleanup": {
+      "exit": 0,
+      "at": "2026-12-26T20:19:18+08:00",
+      "result": "restart/cleanup/result.json",
+      "log": "207b6c1bfde645039166833680481977e35fb5a7a41d5079fceb2e84be51d9aa"
+    },
+    "kind/http/create": {
+      "exit": 0,
+      "at": "2026-12-26T20:35:56+08:00",
+      "result": "kind/http/create/result.json",
+      "log": "bfcc3f561bf65bd57fb0a595954e88973c86a58613f76829e0640cdce5850e58"
+    },
+    "kind/http/seed": {
+      "exit": 0,
+      "at": "2026-12-26T20:36:03+08:00",
+      "result": "kind/http/seed/result.json",
+      "log": "edc2cd645cbc0c612ad791c57ec4a78d529ea43590ff924102113727cee42754",
+      "pid": 66504,
+      "http": 4
+    },
+    "kind/http/recover": {
+      "exit": 0,
+      "at": "2026-12-26T20:36:09+08:00",
+      "result": "kind/http/recover/result.json",
+      "log": "5eb6b0981391c9065b0fbf14daddb100c02b4560bf9c069ed52c00eb241bd3e5",
+      "pid": 44468,
+      "http": 8
+    },
+    "kind/http/claim": {
+      "exit": 0,
+      "at": "2026-12-26T20:36:16+08:00",
+      "result": "kind/http/claim/result.json",
+      "log": "6dbe7e550db285abd128f1cc16f18d1633b61622fe5aa390a423e8cf6b6a27b2",
+      "pid": 56180,
+      "http": 20
+    },
+    "kind/http/cleanup": {
+      "exit": 0,
+      "at": "2026-12-26T20:36:16+08:00",
+      "result": "kind/http/cleanup/result.json",
+      "log": "60108f3bce7eb667140628153e491f29a8d5bd23ec4311801e1c85c1d3f4d966"
+    },
+    "kind/joint-http/create": {
+      "exit": 0,
+      "at": "2026-12-26T20:47:48+08:00",
+      "result": "kind/joint-http/create/result.json",
+      "log": "c13e0002f205c2db48d05040a746a5933cb55ac448de23de323084a772676893"
+    },
+    "kind/joint-http/mix": {
+      "exit": 0,
+      "at": "2026-12-26T20:47:57+08:00",
+      "result": "kind/joint-http/mix/result.json",
+      "log": "3fbd3a1080071571fde6e4c008fc1799e325f9c30510236e19ffc695af448296",
+      "pid": 35860,
+      "http": 33
+    },
+    "kind/joint-http/cleanup": {
+      "exit": 0,
+      "at": "2026-12-26T20:47:58+08:00",
+      "result": "kind/joint-http/cleanup/result.json",
+      "log": "b43a4c20829be4b0ac026da2f17e3eb27ea53eac27f6ac8fa5dbeed8329ead46"
+    }
+  },
+  "verifiedFiles": 117,
+  "generationCheck": {
+    "counts": [
+      430,
+      26,
+      46,
+      1
+    ],
+    "changed": {
+      "server/game-web/src/main/java/com/ironoath/web/dto/generated/MailKind.java": "9e29d7ed94559086dd3d3a94286c61d0969bfa054e924fc8bd2fb722759f55d6",
+      "server/game-web/src/main/java/com/ironoath/web/dto/generated/MailView.java": "63f84c73b0c2f3098020a08a135980f677054889ff026b81628b65526b91e826",
+      "server/game-web/src/main/java/com/ironoath/web/dto/generated/OpsMailRow.java": "5f2ac7788e73c9ad30a65b6e9daca85032a2b9e20f0f271e3e63aba48d22a6c6",
+      "client/assets/scripts/net/generated/MailProtocol.ts": "5cfd3c1ca34108b67859899e6ec2c5cfacbf547ba976e9bbf2ec259677cdad9f"
+    }
+  },
+  "genLogSHA": "dbc4dc32a75909583d6d15a90572f739e8eb1596b218060f2ba2df782ae5b680"
+}
