@@ -2,6 +2,8 @@ package com.ironoath.core.power;
 
 import com.ironoath.common.num.FixedPoint;
 
+import java.math.BigInteger;
+
 /**
  * 职责：战力圈层校验器（B08 §2）。在「发起攻击 / 搜索目标 / 发起集结」三个入口统一调用。
  * 依赖：game-common 的 FixedPoint（纯 Java，零框架、零配置依赖）。
@@ -24,7 +26,7 @@ import com.ironoath.common.num.FixedPoint;
  * <pre>
  *   upper = 2.0 × √N      lower = 0.5 / √N
  *   N=1  → [0.50x, 2.0x]     N=4  → [0.25x, 4.0x]
- *   N=16 → [0.13x, 8.0x]     N=25 → [0.10x, 10.0x]
+ *   N=16 → [0.125x, 8.0x]     N=25 → [0.10x, 10.0x]
  * </pre>
  * 用 √N 而不是 N：集结总战力本就随人数叠加，若门槛也线性放宽，高战集结会无限膨胀。
  * √N 让「人多的优势」真实存在但有边际递减，逼联盟在「堆人数」和「练战力」之间取舍。
@@ -77,8 +79,8 @@ public final class PowerBandGuard {
      *
      * @param allowed   是否允许
      * @param reason    拒绝原因；通过时为 {@link RejectReason#NONE}
-     * @param lowerFixed 实际生效的下限倍率（含 √N 放宽）
-     * @param upperFixed 实际生效的上限倍率
+     * @param lowerFixed 四位定点下限倍率（含 √N 放宽），判定以 lowerBound 为准
+     * @param upperFixed 四位定点上限倍率（含 √N 放宽），判定以 upperBound 为准
      * @param lowerBound 下限对应的目标战力绝对值
      * @param upperBound 上限对应的目标战力绝对值
      * @param message   给玩家的文案。<b>拒绝时必须非空</b>（B08：绝不静默失败），
@@ -131,8 +133,8 @@ public final class PowerBandGuard {
      * 目标搜索的响应就带了 bandLower / bandUpper —— 让玩家看见「我能打的范围」，
      * 而不是只看见一堆被筛过的目标却不知道为什么（B08 §1：玩家对判定口径极度敏感）。
      *
-     * @param lowerFixed 下限倍率（含 √N 放宽）
-     * @param upperFixed 上限倍率（含 √N 放宽）
+     * @param lowerFixed 四位定点下限倍率（含 √N 放宽），判定以 lowerBound 为准
+     * @param upperFixed 四位定点上限倍率（含 √N 放宽），判定以 upperBound 为准
      * @param lowerBound 下限对应的目标战力绝对值
      * @param upperBound 上限对应的目标战力绝对值
      */
@@ -193,13 +195,19 @@ public final class PowerBandGuard {
             throw new IllegalStateException("√N 算出了非正数：rallySize=" + rallySize
                     + ", rallyBandSqrt=" + rules.rallyBandSqrt());
         }
-        // upper = upperRatio × √N ；lower = lowerRatio / √N
-        long upperFixed = FixedPoint.mul(rules.upperRatioFixed(), sqrtN);
-        // √N 很大时 lowerRatio/√N 可能被整除成 0，那意味着「任何弱目标都能打」。
-        // 这不是 bug 而是数学结果：下限为 0 表示不设下限，区间端点仍然合法
+        // 倍率沿用四位定点供展示。判定直接使用配置倍率与定点 √N，避免先舍入倍率
+        // 再乘战力时放大误差。只在整数目标上取闭区间：下界向上、上界向下。
         long lowerFixed = FixedPoint.div(rules.lowerRatioFixed(), sqrtN);
-        long lowerBound = FixedPoint.round(FixedPoint.mul(FixedPoint.of(attackerMatchPower), lowerFixed));
-        long upperBound = FixedPoint.round(FixedPoint.mul(FixedPoint.of(attackerMatchPower), upperFixed));
+        long upperFixed = FixedPoint.mul(rules.upperRatioFixed(), sqrtN);
+        BigInteger power = BigInteger.valueOf(attackerMatchPower);
+        BigInteger factor = BigInteger.valueOf(sqrtN);
+        // 下限的两个定点比例尺相消；正数除法加上除数减一即向上取整。
+        long lowerBound = power.multiply(BigInteger.valueOf(rules.lowerRatioFixed()))
+                .add(factor.subtract(BigInteger.ONE)).divide(factor).longValueExact();
+        // 上限保留两个比例尺，中间积可超过 long，最终端点必须仍能精确表示。
+        long upperBound = power.multiply(BigInteger.valueOf(rules.upperRatioFixed()))
+                .multiply(factor).divide(BigInteger.valueOf(FixedPoint.SCALE * FixedPoint.SCALE))
+                .longValueExact();
         return new Band(lowerFixed, upperFixed, lowerBound, upperBound);
     }
 
