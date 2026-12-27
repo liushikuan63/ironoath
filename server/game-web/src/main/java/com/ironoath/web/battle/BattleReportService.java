@@ -49,10 +49,8 @@ import java.util.UUID;
  * 回放需要的是「发生了什么」，不是「对方有多强」—— 后者是侦查的职责（B07 §3），
  * 白送会让情报系统失去意义。
  *
- * <p><b>技能触发方靠武将归属推断</b>：内核的 {@link SkillTrigger} 不带 side 字段
- * （它只关心技能效果，不关心是谁的），所以这里用「heroId 在哪一方的上阵名单里」判定。
- * 推断不出来时<b>当场抛异常</b>而不是默认算攻方：默认值会让战报把守方的治疗
- * 显示成攻方的技能，而那种错误在回放里看起来完全合理，没人会发现。
+ * <p>新战果在内核记录技能触发方。旧战报缺少该字段时才用「heroId 在哪一方的上阵名单里」
+ * 兼容读取。同将旧档无法还原施放方，沿用原版攻方优先的显示顺序。
  */
 @Service
 public class BattleReportService {
@@ -347,8 +345,11 @@ public class BattleReportService {
                 now);
     }
 
-    /** 技能是哪一方触发的：靠 heroId 在哪一方的上阵名单里判定。 */
+    /** 技能是哪一方触发的。新记录使用内核固化的 side，旧记录才走名单回退。 */
     private static String sideOf(SkillTrigger trigger, BattleReport report) {
+        if (trigger.side() != null) {
+            return trigger.side().name();
+        }
         String heroId = trigger.heroId();
         if (com.ironoath.battle.BossMechanic.TRIGGER_SOURCE.equals(heroId)) {
             // BOSS 机制不是武将发出的，它永远属于守方。

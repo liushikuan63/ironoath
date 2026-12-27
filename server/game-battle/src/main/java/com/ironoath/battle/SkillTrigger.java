@@ -16,6 +16,7 @@ package com.ironoath.battle;
  * @param valueFixed    配置数值（定点）
  * @param appliedFixed  实际生效数值（定点）。与 valueFixed 可能不同：
  *                      例如 HEAL 的实际回复量受「已损失兵力」上限约束
+ * @param side          触发方。旧战报缺少该字段时为 null，由 Web 层兼容回退
  */
 public record SkillTrigger(
         int round,
@@ -25,7 +26,14 @@ public record SkillTrigger(
         String skillId,
         SkillEffect effect,
         long valueFixed,
-        long appliedFixed) {
+        long appliedFixed,
+        SkillTriggerSide side) {
+
+    /** 兼容 side 尚未持久化的旧战报和测试夹具。 */
+    public SkillTrigger(int round, SkillPhase phase, String heroId, int slot,
+                        String skillId, SkillEffect effect, long valueFixed, long appliedFixed) {
+        this(round, phase, heroId, slot, skillId, effect, valueFixed, appliedFixed, null);
+    }
 
     public SkillTrigger {
         if (round < 1) {

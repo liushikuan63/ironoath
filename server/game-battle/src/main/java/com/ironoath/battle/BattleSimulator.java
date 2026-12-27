@@ -107,7 +107,8 @@ public final class BattleSimulator {
                         defOriginalTotal, summoned);
                 def.reinforce(reinforcement);
                 triggers.add(new SkillTrigger(round, SkillPhase.ROUND_START, BossMechanic.TRIGGER_SOURCE, 0,
-                        "boss_reinforcement", SkillEffect.BUFF_DEF, mechanic.ratioFixed(), summoned));
+                        "boss_reinforcement", SkillEffect.BUFF_DEF, mechanic.ratioFixed(), summoned,
+                        SkillTriggerSide.DEFENDER));
             }
 
             // ---- 阶段 1：回合开始。顺序固定：攻方先、守方后，同方按 slot 升序（B05 §1.4）----
@@ -142,7 +143,7 @@ public final class BattleSimulator {
                     if (defDefense != before) {
                         triggers.add(new SkillTrigger(round, SkillPhase.EVERY_ROUND, BossMechanic.TRIGGER_SOURCE, 0,
                                 "boss_shield_phase", SkillEffect.BUFF_DEF, mechanic.bonusFixed(),
-                                defDefense - before));
+                                defDefense - before, SkillTriggerSide.DEFENDER));
                     }
                 }
             }
@@ -178,7 +179,8 @@ public final class BattleSimulator {
                 if (reflected > 0L) {
                     lossToAttacker += reflected;
                     triggers.add(new SkillTrigger(round, SkillPhase.ON_HIT, BossMechanic.TRIGGER_SOURCE, 0,
-                            "boss_counter_strike", SkillEffect.DAMAGE, mechanic.ratioFixed(), reflected));
+                            "boss_counter_strike", SkillEffect.DAMAGE, mechanic.ratioFixed(), reflected,
+                            SkillTriggerSide.DEFENDER));
                 }
             }
             long grossAtkLoss = sum(atk.applyLoss(lossToAttacker, rules));
@@ -859,7 +861,8 @@ public final class BattleSimulator {
                         applied = 0L;
             }
             triggers.add(new SkillTrigger(round, phase, hero.heroId(), hero.slot(),
-                    skill.skillId(), skill.effect(), skill.valueFixed(), applied));
+                    skill.skillId(), skill.effect(), skill.valueFixed(), applied,
+                    attacker ? SkillTriggerSide.ATTACKER : SkillTriggerSide.DEFENDER));
         }
 
         /**

@@ -1,6 +1,11 @@
-[CURRENT] 铁誓全项目 #2880 B08 半径搜索与迁城，接全队列
-唯一 writer 01a2b2b9-245f-7da2-8135-0451c15635d5，本轮 01a2b2d9-b60f-7cd2-8480-3181f91ca1af，auto/gpt-6.3-astra / ultra。2026-12-26T23:04:35+08:00 原生压缩 0、连续失败 0，主 15 子 0 共享 67，到接续点。本地第 1 批未推。
-release 本格父提交 94a1386cf9f4d1e5c88f59ee271ddb24b2fba4f0。原 01a2b276-2cd3-7262-af70-90cafaa617aa 已交权，client/temp/qa-01a2b276/resume-01a2b276/desktop-handoff.json 已核，归档守卫 predecessor turn or latest user instruction changed，保留原聊天。无自有在途 QA。
+[CURRENT] 铁誓全项目 #2882 B12 战令邮件来源，续 B06、B14、B16 与全队列
+2026-12-27T08:46:05+08:00 唯一 writer 01a2b4e9-936f-7472-ab6f-9570f236c44c，原生轮 01a2b4e9-93fb-72c0-81ff-6ca309ebef66，auto/gpt-6.3-astra / ultra，主 17、主子 21、原生压缩 0、连续失败 0。第 1 批本地未推。
+接管父 e9bfc9be19e1d285204018ddf5c9895f471a5aca。原 01a2b2b9 failed/blocked、01a2b124 撤回，01a2b276 仅接续登记。client/temp/qa-01a2b276/native-2881/desktop-handoff.json 指定本线程，原生验证通过，归档守卫 unexpected rollout path，旧会话保留。接管与备份 client/temp/qa-01a2b4e9/ownership.json。
+#2881 [B12 同将技能战报与旧档兼容](tmp/acceptance-2881-20261227/acceptance.json)。同将对战首轮 18000/21600 曾均显示攻方。内核逐次记录施放方，首版 5 项过 4，旧档同将抛 IllegalStateException。沿用旧档攻方优先显示且不回写，修后定向 1 过，扩展 44 过，零跳过。复用隔离内存、JSON 与 BSON 映射回执。旧档同将真实归属不可逆推，非空 HTTP 预算、DRAW、百次回放、实库与真机另验。
+后续按序核剩余证据。B12 KIND 仅应用 client/temp/qa-01a2b072/rollover-mongo-2870/kind/battle-pass-mail.patch，117 件、20 组结果和 10 路已核，#2874/75 已入 4 路，余 6。B06 6 生产 2 测试已提取到 client/temp/qa-01a2b2b9/resume-01a2b2b9/lineup-1ee.patch 与 lineup-1ee.json，SHA a11cca2e/8ff5fd27。B09 中槽与 null 由 01a2b1ee 补核，七日 17/30 勿重启。B14 双 JVM #2869 交接更正为 6 路含 GrantResult 与 RewardGrantor，client/temp/qa-01a2b276/season-2869-review/acceptance.json 37fde861、season-gold-receipt.patch b07993d1，3 红转 53 过，存储 15 过，119 件，分布式锁未验。B16 14 路 client/temp/qa-01a2b2b9/b16-pay/pay_success.patch 55d56261 及 check.json 已核，需 npm run gen。原 01a2b124 仅只读核 B12 非空预算，DRAW 与回放缺项查回再验。保留全队列及在途聊天。
+01a2b1ee-HERO 两项首红已读原始记录，属工程交接。原 01a2b1ee-592b-74f3-8d8d-354cb7546015 rollout 1230/1280/1324/1331，源码 1238/1272/1318，摘录 client/temp/qa-01a2b2b9/resume-01a2b2b9/hero-first-red.json。#2877 bb351f8c5，qa-01a2b276/web-build 五模块 1056 Java 一致，JDK17 JShell 内存 1591 class 合计 SHA 04c84194 前后一致。
+① teamSnapshot 原槽 1753 组计算、技能、槽全符，PlayerCityBattleService.defenseLineup:569 用 members() 压空，132 组 0/2 变 0/1，156 组缺主却提副。仅副2李三 230/240→460/480，主技 skill_sub_wan_kang。hero.schema.json:626 和 Lineup:13 指未编成，HeroStatsService:203 仍计副。联查面板、守军快照和战报名单，待裁不代定。
+② PVP_SOLO seed=1，双方各 500 unit_infantry_t1 且同 hero_ssr_01 主技 1/3 级，第一轮 18000/21600，BattleReportService.open 双方均两次 ATTACKER。核新 SkillTrigger 记录 side、旧档 null 视图回退、BOSS、JSON/BSON、同 ID 异 side、自查与分享。七日原 17/30 未重开。
 B08 两格已集成。下一项 01a2af35-B12 非空 HTTP 战报预算、DRAW、回放。01a2b0d5 另核 pay_success，七日先核编队与调度。
 #2880 [B08 半径搜索与迁城](tmp/acceptance-2880-20261226/acceptance.json)。目标搜索先取曼哈顿闭区间内全部城市，再批量读档、查盟、排序和截断。内存按 x 范围取反向索引，Mongo 取覆盖投影再精筛。全图扫描和大写 ID 误回退各 1 红，半径相关 6 个不同用例分批通过，零跳过。两格联合候选缓存错位 20000 条，半径 48 和 128 同段 372/400、970/1000，越圈 0。 复用 JDK17 与本机 Mongo 7.0.43 合成数据。普通 ID 的 16490 城解释计划取自大写修正前，中心半径 48 检查 683 键、0 文档，精筛 321 城。同值字符串与 ObjectId 冲突保留旧全读。并发迁城仅内存，容量、跨进程与真机未验。
 #2879 [B08 搜索按存档战力过滤](tmp/acceptance-2879-20261226/acceptance.json)。进程内事件滞后时，搜索误收 2.1 倍对手并漏掉已回到区间的对手。改用候选批量存档的匹配战力。MockMvc 原 1 红转 1 过，跳过、中止均 0。 复用内存候选。20 张合成地图、每张 1000 名对手的反向缓存采样使用两格联合候选，见下一格。未验跨进程并发、真机。
@@ -15,9 +20,11 @@ B16 只读复核 01a2b243/b16_receipt 已完成，Node 20.13.0 verify.mjs 退 0 
 ## 目标与验收
 持续推进 Iron Oath 整个项目所有当前可继续推进的部分。以 D:/tmp/ironoath-release-20261205 的 codex/actionable-main-20261205（起点 29755a73fa45dd973808d26c80317ef457dce8a6）为唯一可写树，核实唯一 writer 和原生接续，沿用 auto/gpt-6.3-astra / ultra。以现有队列、收口清单、VibeCoding 开发包、验收矩阵、上线检查清单、代码及真实回执交叉核对全项目尚可做的开发、修复、集成和本机 QA，按依赖持续实做，补齐可验证缺口、回归和分格本地提交与台账；跟踪每项终态、精确证据和阻塞，直至全部可执行工作完成，不将一个子项视为整个目标。复用已有证据，不重跑已通过或已启动批次，聚焦失败与缺项，不降低判据。限本地开发/QA，禁生产、外发、推送、真实玩家数据及越权外部操作；待裁决不代定，保留未验、跳过、必要授权及环境依赖，不虚报全绿。
 ## 已完成改动
+#2879 94a1386c 存档战力；#2880 e9bfc9be 半径与迁城。两格已提交并核准，新增交接归当前 writer。
 #2872 协议、生成物、CityAppService、OfflineReport、AppRoot 及建筑测试。12 路源码 SHA 和完整命令见本格回执。首红客户端两项，联合夹具重复叠加时钟已校准。无在途 QA。
 本轮 #2871 c52e6ea2 已提交，AppRoot.start、deliverOfflineReport、refreshOne(city) 和 OfflineReport.fingerprintOf 及两份测试、台账、回执。原 01a2b1a1 原生接续已验。前 #2866 至 #2870 在 6c64f652a。隔离脚本可参照 client/temp/qa-01a2b1ee/run.py 并绑定新 writer 和独立临时目录。
 ## 验证结果
+两格分别应用、反向、10 路逐字节比对、git diff --cached --check、只增、表格 10 过、引用 0 待修。复用 138 份证据、25 日志与 1400 条采样。无在途自有测试。原 01a2af35-B12 交件正在只读定位。
 两份补丁 10+2 路径原件、应用字节、反向检查、日志 SHA 全部匹配，原批 85 分次和 44 单批零跳过。组合在 00:00 和 04:00 跨界实时/快照取值和并发胜方均过。荣耀回退待裁决。#2859 已补早抽，普通 01→08 已补连续 JUnit #2865。 集成 fbc89782 隔离 mvn -o -B -ntp -f server/pom.xml -pl game-web -am test-compile 退 0。1576 文件、14 改动类、漂移 0，见 client/temp/qa-01a2b12b/combined-test-compile/build.json，输入 7e5a881c36164f1541e212f3f5f35719050dadabb2b423ff2513bc6a3a3d2dd0。仅编译。
 原轮 01a2b223-9d98-7e30-aafb-eab0424026e2，最新用户消息 01a2b21b-5adf-7e83-9ff2-ddccba3db2a8。首轮回执 client/temp/qa-01a2b1a1/resume-01a2b1a1/desktop-handoff.json，旧线程已进入后续轮次。手动台账复查已修正验收矩阵第 8 行位置。
 #2866 [B05/B13 满院与余一床战损](tmp/acceptance-2866-20261226/acceptance.json)。城战、拦采双方和野怪按各自空床计算，实收入院传总容量，溢出已含在死亡内。首红实收 0/1 时拦采报 200，野怪报 6。修后六类 111 过，失败、错误、跳过均 0，含双方战报、对方击杀、参战疲劳、留守兵与分阶回执。 内存服务验证，客户端实屏、Mongo 和跨实例并发未验。
@@ -27,6 +34,7 @@ B16 只读复核 01a2b243/b16_receipt 已完成，Node 20.13.0 verify.mjs 退 0 
 #2870 [B24 换季恢复赛末邮件](tmp/acceptance-2870-20261226/acceptance.json)。旧季计划落库后中断，改附件与保留期并换季，新 status 恢复原计划，重查和再扫均不重发。仅集成测试，原免费与付费轨各 1 过，失败、错误、跳过均 0，核原件、日志和正反向应用。 合成进度和内存邮件，未验证真实支付、Mongo 或真机。
 #2871 [B25 换号与迟到响应](tmp/acceptance-2871-20261226/acceptance.json)。按玩家保存最近展示的明细指纹，按战报和事件身份、资源窗口及建筑到点时刻去重。切号清城市缓存，旧城市、教学与战报返回后终止旧登录。原定向 7 红转 7 过（各筛去 385），两文件 392 过，失败与跳过均 0，双 tsc 零诊断，四文件逐字节命中。 复用 Node 20.13.0 仿传输，未验真机。跨到期 IDLE 漏报另修，资源估算口径待裁。
 ## 下一步
+先 git rev-parse HEAD、git status -sb -uno、核双指针前 10 行和 hero-first-red.json。接 01a2af35-B12 第三格，结合 HERO ② 直接修复战报，再核 ①；其余全队列继续。
 1. B08 两格已集成。下一项 01a2af35-B12 非空 HTTP 战报预算、DRAW、回放。01a2b0d5 另核 pay_success，七日先核编队与调度。原最高 17/30 未过。继续全队列，复用已验和在途原批。
 01a2b12b 2355、2432、2786、2791 见 #2878 已核集成。旧交接中对应待集成项以本条为准。1614、1869、1937、1961、1967 退出码和原行 SHA 已录入回执，集结玩家城实到重验待裁。
 01a2b12b-JUnit 续上 B13，同文件 item_completed 2774/2781 缺 Groovy JsonOutput 改 Jackson，2786 红 2、2791 绿 2，零跳过、零中止、零容器失败。JDK17 内存 javac + JUnit Platform 1.10.2。2791 payload.item.command[-1] 在 String updated=test.replace(anchor, 后首对三单引号取 1492 字符保留两个尾 LF，插到 server/game-core/src/test/java/com/ironoath/core/nation/NationSystemTest.java 的「筹备超过90分钟后才占齐四关，进入围城时仍获得完整90分钟」上方 @Test 前。d3b03921→645ecfdbc7b3685f3289c19431baa040f67255520f4777e73fb97b40f5d7964e，WarScoreBoard 同2432。迟2h 2030→830，截止前59999ms易手、迟1ms新持有国10→0、原890，胜者新持有国。
@@ -51,6 +59,7 @@ B09 用户 01a2af35 附注。独立离线核 #2862 timeline 204bfb2d56f5 共 477
 3. 全量对照现行任务卡、代码与提交，追完可执行项，延续总目标并核对其他未处理领域。每格记录退码、计数、首红、跳过、运行归属和未验，不重放已通过或在途批次，未确认证据不勾完成。当前目录 D:/Java/GitHub/ironoath 仅只读，显式 workdir 指向 release。 补查 B10 受击推送 3 秒、B16 响应覆盖差集。仅为核查线索。 其余待核包括 B20 主线领取 08 的普通新号完整链、B13 集结满员与战事终局、B14 非最低段跨季读回、B23 捐献不增榜与三榜非空、B25 离线事件对账。先查后续证据。B16 旧资料 140/148 跨批次，d2 为 32/148，留意国家投票等八个缺项。
 B20 #1166/1177/1179 普通 1× 07→08 原生台账已核，验收矩阵:432 和 B20:169 原缺口由 #2865 补齐。B09 按档同关核已通重打 339/318 次、加星 13/9、无增星阵亡 922/906，第三章 21+29 胜无无损，跨会话兵数不增 91+115 场加星 0 阵亡 230+338，同会话少兵仍 4+3 次加星，独立策略留证。勿重放 #2854。B16 埋点字典 building_upgrade_finish、pay_success、battle_lost 另核。 B20 核 huntOnce:5569，挂机组领 03 后无攻击，400 只可见野怪无 1 级，需实杀后领 04→05。 01a2af35 只读补充，均待查重验证：d1d25bf3 赛季补丁 10+2 文件，原日志 85/44。B05/B13 城战和拦采 PlayerCityBattleService:277,293,459,469、MonsterBattleService:321–325,358,411 与 ArmyState:491 核满院及余一床，比较 Stage 净床位，核溢出死亡、击杀、疲劳。B25 AppRoot:1015,1039,1054 换号缓存、旧请求与失败，OfflineReport:92 对 CityAppService:726 真实到期升级重登。#2842 已有 50 人正例，另核第 51 人 10052 和名额兵力守恒。 B20 定向落点：QuestEndpointTest:388 使用 events.progress，MonsterHuntEndpointTest:474 预置进度。独立新号实操主城升两次→选 SR、粮 10000、训步 20、视口最低可胜怪（不限 1 级）→派兵到达 processDue、新战报 won 与 04→新手池→组队→领 06 后兵营 1 到 6→主城 6 学院 1 屯田令 finishAt 读回，领 08 查 09。以实际配置为准。G01 当前 huntOnce:5605，advanceAndSettle:5786。
 ## 约束与排雷
+仅 D:/tmp/ironoath-release-20261205 的 codex/actionable-main-20261205 可写。接续状态、ID、时间、保护读数见本页顶端，实际接手验证通过才交权。
 唯一工程写树 D:/tmp/ironoath-release-20261205，限本地开发和 QA，禁生产、外发、推送、真实玩家数据。#2865 已完成同号领 08。旧 01a2b072、01a2b09b、01a2b0d5、01a2b12b 守卫轮次变更均保留。
 
 [HISTORY] #2846 本机聚焦验收通过，原批首红保留，归档待核
