@@ -40,6 +40,26 @@ public final class MongoIndexes {
     private MongoIndexes() {
     }
 
+    /**
+     * 宣战时两阶段都写 abandonedWithoutSiege=false。作废改为 true，正常结算写 settledAt，
+     * 两条路径随整档 CAS 同步退出索引。老版本缺 admissionExempt 也受约束。
+     * 兼容 MongoDB 4.2，部分索引只使用等值条件。按主键建档不参与名额竞争。
+     */
+    static String ensureWarAdmission(MongoTemplate mongo) {
+        var wars = mongo.getCollection(WarDocument.COLLECTION);
+        // 引入 settledAt 之前的正常终局也缺时间。仅补索引标志，保留历史状态、时钟与 CAS 版本。
+        wars.updateMany(new Document("state.phase", "SETTLED")
+                        .append("state.settledAt", null)
+                        .append("state.abandonedWithoutSiege", new Document("$ne", true))
+                        .append("admissionExempt", null),
+                new Document("$set", new Document("admissionExempt", true)));
+        // 存量多场冲突时让建索引失败，不能私自选择一场覆盖另一场。
+        return wars.createIndex(new Document("state.abandonedWithoutSiege", 1),
+                new IndexOptions().name("uk_war_active_declaration").unique(true)
+                        .partialFilterExpression(new Document("state.abandonedWithoutSiege", false)
+                                .append("state.settledAt", null).append("admissionExempt", null)));
+    }
+
     /** @return 人类可读的就绪说明，便于调用方打进启动日志 */
     public static String ensure(MongoTemplate mongo) {
         IndexOperations playerIndexes = mongo.indexOps(PlayerDocument.COLLECTION);
@@ -133,6 +153,7 @@ public final class MongoIndexes {
         String byWarStartedAt = warIndexes.ensureIndex(new Index()
                 .on("startedAt", Sort.Direction.DESC)
                 .named("idx_war_started_at"));
+        String warAdmission = ensureWarAdmission(mongo);
         // 赛季账本：归档与申诉还原都是"给我这一季的全部记录（按玩家稳定顺序）"，
         // seasonIds() 的 distinct 也走这个索引的前缀。
         // 刻意不建 {playerId}：跨季查荣耀走的是逐季按 _id 点查（季数是归档保留数，个位数），
@@ -295,7 +316,7 @@ public final class MongoIndexes {
                 + byStatusAndCreatedAt
                 + "；" + BattleReportDocument.COLLECTION + " → " + byOwner + " / " + byExpiry
                 + "；" + NationDocument.COLLECTION + " → " + uniqueName + " / " + byMemberAlliance
-                + "；" + WarDocument.COLLECTION + " → " + byWarStartedAt
+                + "；" + WarDocument.COLLECTION + " → " + byWarStartedAt + " / " + warAdmission
                 + "；" + SeasonLedgerDocument.COLLECTION + ".{seasonId,playerId} → "
                 + bySeasonAndPlayer
                 + "；" + SeasonBoardDocument.COLLECTION + ".{seasonId,board,score} → "

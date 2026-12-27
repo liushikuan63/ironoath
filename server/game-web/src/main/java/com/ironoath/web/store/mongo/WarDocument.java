@@ -2,6 +2,7 @@ package com.ironoath.web.store.mongo;
 
 import com.ironoath.core.nation.WarScoreBoard;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.PersistenceCreator;
 
 /**
  * 职责：国战战事的 MongoDB 文档模型。
@@ -28,8 +29,15 @@ public record WarDocument(
         @Id String warId,
         long startedAt,
         WarScoreBoard.Snapshot state,
-        Long version) {
+        Long version,
+        // mongo-save-exempt: 建档时确定的索引范围。按主键导入和旧终局为 true，宣战档与原版本一样缺列。
+        Boolean admissionExempt) {
 
+    public WarDocument(String warId, long startedAt, WarScoreBoard.Snapshot state, Long version) {
+        this(warId, startedAt, state, version, null);
+    }
+
+    @PersistenceCreator
     public WarDocument {
         // Mongo 的旧文档缺列时传 null，不能让 primitive 构造参数在读档阶段拆箱失败。
         version = version == null ? 0L : version;
@@ -38,8 +46,9 @@ public record WarDocument(
     /** 集合名。集中定义避免各处散落字符串。 */
     public static final String COLLECTION = "war";
 
-    static WarDocument fromDomain(String warId, WarScoreBoard board) {
+    static WarDocument fromDomain(String warId, WarScoreBoard board, boolean declaration) {
         WarScoreBoard.Snapshot state = board.toSnapshot();
-        return new WarDocument(warId, state.startedAt(), state, 0L);
+        boolean exempt = !declaration || state.phase() == WarScoreBoard.Phase.SETTLED;
+        return new WarDocument(warId, state.startedAt(), state, 0L, exempt ? Boolean.TRUE : null);
     }
 }

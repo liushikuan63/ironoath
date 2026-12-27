@@ -1,0 +1,215 @@
+{
+  "item": 2906,
+  "title": "B13 两个进程宣战共用一个活跃名额",
+  "branch": "codex/actionable-main-20261205",
+  "parent": "7422be4cb9e22b4f3ec6d88713d2eda829972b91",
+  "time": "2026-12-28T00:04:09+08:00",
+  "owner": "01a2b806-db3d-7e12-ae5f-971632d75586",
+  "source": "client/temp/qa-01a2b381/season-2869/admission/v2/candidate.patch",
+  "sha256": "66ba4ab29b367799923b8eb5e0acb227659298303d1b1515012ea92faa3a4c51",
+  "before": {
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoWarStore.java": "3ebf97e336e43c4cceb2092cf230aa04c2bbdbb109815dd5947f6fff3dae2e18",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/WarDocument.java": "e1cc1bad0bcec5866764a0199175e576ef8bf270065b890b52491fece772344f",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoIndexes.java": "048237ca354e9d4ba4b9f2cd1d606780fc301836a0cdbb3939a1aa9c7ec2aff2",
+    "server/game-web/src/main/java/com/ironoath/web/nation/WarStore.java": "3dde8c4df5e811a690015a17c9adb1b0bb39624065e2d624a6e7a7cfb8791a99",
+    "server/game-web/src/test/java/com/ironoath/web/store/WarStoreEquivalenceTest.java": "12e9ec78cff5629893d0a9ab65eaf453da8220edb5f63d2cb1d0a5f627f4ec43",
+    "B13_国家与国战.md": "70b166ec679150352889f360fde9a7c5d84238e326fa6365b87d2bb18c4da240"
+  },
+  "after": {
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoWarStore.java": "7568e9f7cad2b9a42a441da027c8efc19696890e3dfda161fbd1e73c0a6f0a79",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/WarDocument.java": "ccc7708180e81103ef2005fdf3e58ec55a117b9f9ea13a0f2ced4fec9bac2b5f",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoIndexes.java": "5476fae0b38a6a8e79ebe636b6e8a2f351e1009e67bf79b3fff4a510cccb94db",
+    "server/game-web/src/main/java/com/ironoath/web/nation/WarStore.java": "1ed6e2db8b000c64e4c23fe0245e8db1a98328789e646e4a2eaadfa36bbbdd00",
+    "server/game-web/src/test/java/com/ironoath/web/store/WarStoreEquivalenceTest.java": "f37b152f00a7faa6c5657b28b76a5a3cd5a423f46974ee8e71485c7bcbfd9483",
+    "B13_国家与国战.md": "36ef206c198536fb0b4e771689c09a7ac583a9e34504140eacd2d43c28544c0d"
+  },
+  "proof": {
+    "baseline": "e9bfc9be19e1d285204018ddf5c9895f471a5aca",
+    "acceptance": "client/temp/qa-01a2b381/season-2869/admission/acceptance.json",
+    "sha256": "0cd8f524b9f15037a54a0244cae3069bee069ae417657a6cb2cac84622bc064c",
+    "combinedSha": "85b4978a8c5113b552aee000e265522d3c650f12f46ac45cdb821905c8db5a4b",
+    "jointPaths": 11,
+    "evidenceChecked": 43,
+    "junit": {
+      "revised/red02": {
+        "exit": 1,
+        "log": "22a568d653957589239af7470b1c7550c6a2c73ff8b67156d8883297c87fdf3a",
+        "total": "TOTAL 3 3 2 1 0 0 0"
+      },
+      "revised/green02": {
+        "exit": 0,
+        "log": "dfb8dbaf565b365f6a0531bcdce17f391d4a4d414fb37a941410c073ec1cd7a1",
+        "total": "TOTAL 48 48 48 0 0 0 0"
+      },
+      "combined/adjacent": {
+        "exit": 0,
+        "log": "93eb9067c881f6979f56e07293fb523558f25d9c06c18d1398a613f615b94b83",
+        "total": "TOTAL 19 19 19 0 0 0 0"
+      }
+    },
+    "uniqueJUnit": 67,
+    "http": {
+      "red02/staggered": {
+        "requestCount": 28,
+        "declaredAt": [
+          1798473620000,
+          1798473620001
+        ],
+        "active": 2,
+        "observed": [
+          1798473620001,
+          1798473620001
+        ],
+        "receiptsAndDiplomacy": {
+          "A": [
+            1,
+            "HOSTILE"
+          ],
+          "B": [
+            1,
+            "HOSTILE"
+          ]
+        },
+        "codes": {
+          "A-declare": 0,
+          "A-empty": 0,
+          "A-replay": 1002,
+          "A-current": 0,
+          "A-cooldown": 13023,
+          "B-declare": 0,
+          "B-empty": 0,
+          "B-replay": 1002,
+          "B-current": 0,
+          "B-cooldown": 13023
+        }
+      },
+      "green02/staggered": {
+        "requestCount": 30,
+        "declaredAt": [
+          1798473620000,
+          1798473620001
+        ],
+        "active": 1,
+        "observed": [
+          1798473620000,
+          1798473620000
+        ],
+        "receiptsAndDiplomacy": {
+          "A": [
+            1,
+            "HOSTILE"
+          ],
+          "B": [
+            0,
+            "NEUTRAL"
+          ]
+        },
+        "codes": {
+          "A-declare": 0,
+          "A-empty": 0,
+          "A-replay": 1002,
+          "A-current": 0,
+          "A-cooldown": 13023,
+          "B-declare": 13020,
+          "B-empty": 0,
+          "B-replay": 13020,
+          "B-current": 0,
+          "B-expired": 0,
+          "B-closed": 13027,
+          "B-next": 0
+        }
+      },
+      "green02/same": {
+        "requestCount": 30,
+        "declaredAt": [
+          1798473620000,
+          1798473620000
+        ],
+        "active": 1,
+        "observed": [
+          1798473620000,
+          1798473620000
+        ],
+        "receiptsAndDiplomacy": {
+          "A": [
+            1,
+            "HOSTILE"
+          ],
+          "B": [
+            0,
+            "NEUTRAL"
+          ]
+        },
+        "codes": {
+          "A-declare": 0,
+          "A-empty": 0,
+          "A-replay": 1002,
+          "A-current": 0,
+          "A-cooldown": 13023,
+          "B-declare": 13020,
+          "B-empty": 0,
+          "B-replay": 13020,
+          "B-current": 0,
+          "B-expired": 0,
+          "B-closed": 13027,
+          "B-next": 0
+        }
+      }
+    },
+    "rolling": [
+      "QA REOPEN phase=PREPARATION marker=null next=true",
+      "QA REOPEN phase=SIEGE marker=null next=true",
+      "QA MIXED count=1",
+      "QA LEGACY existing=2 preserved=true startup=E11000",
+      "QA NO_TIMESTAMP existing=2 historical=true preserved=true new=true",
+      "QA SETTLED imports=2 new=true",
+      "QA OLD accepted=false"
+    ],
+    "cleanup": {
+      "containersClosedAndAbsent": 8,
+      "postRunDatabases": [
+        "admin",
+        "config",
+        "local"
+      ]
+    },
+    "scope": [
+      "混写实测限 e9bfc9be1 与 v2。旧终局只在初始化时补标。0563485a5 结算不写 settledAt，53087a7ef 缺 abandonedWithoutSiege，静态核实，不能与新版同时写。先结束这些旧写端再初始化。",
+      "历史缺字段活跃档由预查拦，两个参与索引的冲突档实测启动失败 E11000，保留原档，待业务裁决。按主键导入不参与宣战竞争。",
+      "MongoDB 4.2、实服、设备、全量项目门、部署与历史版本实机混写未验。"
+    ]
+  },
+  "result": "筹备和围城共用部分唯一索引，作废或结算随版本更新释放。隔离 Mongo 7 原错时双开，两进程同刻及错开 1 毫秒现各回 0 和 13020，败方无冷却和外交副作用。复核 43 份证据，原 3 例中 1 红，候选 48 加联合 19 共 67 例通过，零跳过。含 #2905 三例。现编 10 类与候选和联合测试字节相同。",
+  "pending": "混写实测限 e9bfc9be1 与 v2。存量双活触发 E11000，原档保留，处置待裁。Mongo 4.2、历史实机混写、全量与压测未验。",
+  "integrated": {
+    "classesIdentical": 10,
+    "jointIncludesLateRead": 3,
+    "entry": "WarAppService.declare -> WarStore.insertIfNoneActive -> MongoWarStore.insert -> uk_war_active_declaration",
+    "java17": {
+      "exit": 0,
+      "sources": {
+        "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoWarStore.java": "7568e9f7cad2b9a42a441da027c8efc19696890e3dfda161fbd1e73c0a6f0a79",
+        "server/game-web/src/main/java/com/ironoath/web/store/mongo/WarDocument.java": "ccc7708180e81103ef2005fdf3e58ec55a117b9f9ea13a0f2ced4fec9bac2b5f",
+        "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoIndexes.java": "5476fae0b38a6a8e79ebe636b6e8a2f351e1009e67bf79b3fff4a510cccb94db",
+        "server/game-web/src/main/java/com/ironoath/web/nation/WarStore.java": "1ed6e2db8b000c64e4c23fe0245e8db1a98328789e646e4a2eaadfa36bbbdd00",
+        "server/game-web/src/test/java/com/ironoath/web/store/WarStoreEquivalenceTest.java": "f37b152f00a7faa6c5657b28b76a5a3cd5a423f46974ee8e71485c7bcbfd9483",
+        "server/game-web/src/test/java/com/ironoath/web/store/TestMongo.java": "af952504cb0e46827cd292e07e946dd7b23b92e4735d69e2be81c6c1cd0d9912"
+      },
+      "classes": {
+        "com/ironoath/web/nation/WarStore$FatigueResult.class": "60503992412bdbc39900e481bd3c0e3765f54ed291aac6392b020f04a48e51d7",
+        "com/ironoath/web/nation/WarStore$GoalClaimResult.class": "6fb1f0685e3d78c8e0f10ce719c0dcb62b79590021c3270b2a3f31f0c3b97ca2",
+        "com/ironoath/web/nation/WarStore$KillResult.class": "73c33652eeaa227c904b42e69d02e81a01dce355313517c31eebe0a5e380577d",
+        "com/ironoath/web/nation/WarStore$Settlement.class": "fe569af78512fe394582d02ac5b23c8941e9e8d50b819e8f66b1bf83062da7a0",
+        "com/ironoath/web/nation/WarStore.class": "ec507305e2f2c376f28f4d3209d39a356d73e980688623c8e802e5052df523f3",
+        "com/ironoath/web/store/TestMongo.class": "e163af6387510b3866400e3ff92161d72ab5f041eac8ef758918337f9252660b",
+        "com/ironoath/web/store/WarStoreEquivalenceTest.class": "55af33e2db944b1dfe55efdd69343eede7e04694855b20e3f9edab96d6586b60",
+        "com/ironoath/web/store/mongo/MongoIndexes.class": "bfe906ddf599296e32e7e3b16c9957aaf1f7001b6f6daf2c153185be84213747",
+        "com/ironoath/web/store/mongo/MongoWarStore.class": "883d396352ea62c0e4dd7320e9178897a0b2cba89a2ff4aa1b1eb8ba43815de4",
+        "com/ironoath/web/store/mongo/WarDocument.class": "9ac3bcbc9da167b667c4c4e6cf79659cd29824591317786bb88707674c1635e2"
+      },
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receipt": "client/temp/qa-01a2b806/2906/compiled.json"
+    }
+  },
+  "gates": "client/temp/qa-01a2b806/2906/gates.json"
+}

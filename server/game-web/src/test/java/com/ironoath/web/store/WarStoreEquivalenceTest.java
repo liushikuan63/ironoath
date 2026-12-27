@@ -345,6 +345,84 @@ class WarStoreEquivalenceTest {
         }
     }
 
+    @Test
+    @DisplayName("两份 Mongo 仓储都查到空档后再竞争，筹备和围城共用一个名额")
+    void differentMongoInstancesCannotBothDeclareAfterEmptyReads() throws Exception {
+        requireMongo();
+        CountDownLatch checked = new CountDownLatch(2);
+        MongoTemplate simultaneous = spy(db.template());
+        doAnswer(invocation -> {
+            boolean occupied = (boolean) invocation.callRealMethod();
+            assertThat(occupied).isFalse();
+            checked.countDown();
+            assertThat(checked.await(10, TimeUnit.SECONDS)).isTrue();
+            return occupied;
+        }).when(simultaneous).exists(any(Query.class), eq(WarDocument.COLLECTION));
+        MongoWarStore first = new MongoWarStore(simultaneous, rules);
+        MongoWarStore second = new MongoWarStore(simultaneous, rules);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            Future<Boolean> prep = pool.submit(() -> first.insertIfNoneActive(pair(T0, "n1", "n2")));
+            Future<Boolean> siege = pool.submit(() -> second.insertIfNoneActive(siegePair(T0 + 1L, "n3", "n4")));
+            boolean wonPrep = prep.get(15, TimeUnit.SECONDS);
+            boolean wonSiege = siege.get(15, TimeUnit.SECONDS);
+            assertThat(checked.getCount()).isZero();
+            assertThat(List.of(wonPrep, wonSiege)).containsExactlyInAnyOrder(true, false);
+            assertThat(db.template().getCollection(WarDocument.COLLECTION).countDocuments()).isOne();
+            assertThat(newMongoStore().findLatest().orElseThrow().startedAt()).isEqualTo(wonPrep ? T0 : T0 + 1L);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    @DisplayName("战斗预留阻止围城释放名额，结算提交后旧副本无法改写历史或重占名额")
+    void pendingBattleKeepsMongoAdmissionUntilSettlementCommits() {
+        MongoWarStore first = newMongoStore();
+        MongoWarStore second = newMongoStore();
+        assertThat(first.insertIfNoneActive(siegePair(T0, "n1", "n2"))).isTrue();
+        var stale = first.findLatest().orElseThrow();
+        var reservation = first.reserveBattle("capital_center", 1, "battle-admission", T0 + MINUTE,
+                List.of(new WarScoreBoard.BattleMember("P1", "n1", 7L))).orElseThrow();
+        long end = T0 + rules.rules().durationMillis();
+        var next = pair(end + 1L, "n3", "n4");
+        assertThat(second.settleIfExpired(end).orElseThrow().settledNow()).isFalse();
+        assertThat(second.insertIfNoneActive(next)).isFalse();
+        var event = first.findByStartedAt(T0).orElseThrow()
+                .freezeReservedBattleEvent(reservation.operationId(), java.util.Map.of("P1", 0L));
+        assertThat(first.recordBattleEvent(event)).isEqualTo(event);
+        assertThat(first.completeBattleOperation(T0, reservation.operationId())).isTrue();
+        assertThat(second.settleIfExpired(end).orElseThrow().settledNow()).isTrue();
+        assertThat(first.insertIfNoneActive(next)).isTrue();
+        assertThatThrownBy(() -> second.save(stale)).isInstanceOf(IllegalStateException.class);
+        assertThat(second.findByStartedAt(T0).orElseThrow().phase()).isEqualTo(WarScoreBoard.Phase.SETTLED);
+        assertThat(newMongoStore().findLatest().orElseThrow().startedAt()).isEqualTo(end + 1L);
+    }
+
+    @Test
+    @DisplayName("按主键导入多份历史，缺版本旧战事仍阻挡宣战，作废后新开场不受影响")
+    void oldActiveWarWithoutVersionStillBlocksMongoDeclaration() {
+        MongoWarStore first = newMongoStore();
+        long end = T0 + rules.rules().durationMillis();
+        for (int i = 3; i > 0; i--) {
+            var history = new WarScoreBoard(rules.rules(), T0 - i, "n1", "n2", end);
+            history.expirePreparation(end);
+            assertThat(first.insertIfAbsent(history)).isTrue();
+        }
+        var legacy = new WarScoreBoard(rules.rules(), T0, "n1", "n2", null);
+        assertThat(first.insertIfAbsent(legacy)).isTrue();
+        var collection = db.template().getCollection(WarDocument.COLLECTION);
+        var id = new Document("_id", WarStore.documentIdOf(legacy));
+        assertThat(collection.updateOne(id, new Document("$unset", new Document("version", 1)))
+                .getModifiedCount()).isOne();
+        var next = pair(end + 1L, "n1", "n3");
+        assertThat(newMongoStore().insertIfNoneActive(next)).isFalse();
+        assertThat(first.settleIfExpired(end).orElseThrow().abandonedNow()).isTrue();
+        assertThat(first.findByStartedAt(T0).orElseThrow().repositoryVersion()).isOne();
+        assertThat(newMongoStore().insertIfNoneActive(next)).isTrue();
+        assertThat(collection.countDocuments()).isEqualTo(5L);
+    }
+
     // ---------- 惰性结算（切片 2c：「到点结束」终于有了执行者，而服务端不许常驻定时器）----------
 
     @Test
