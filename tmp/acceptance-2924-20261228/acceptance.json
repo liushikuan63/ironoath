@@ -1,0 +1,157 @@
+{
+  "issue": 2924,
+  "title": "B09 体力购买与城建广告加速日限",
+  "parent": "bafb365e14334aeee69a38b9cae0f98f075d7854",
+  "owner": "01a2b9a0-dde1-7863-baa7-8e321b453072",
+  "turn": "01a2b9a0-de9e-7463-91b8-c73bc102d714",
+  "time": "2026-12-28T06:39:06+08:00",
+  "production": [
+    "POST /stamina/buy",
+    "POST /city/speedUp",
+    "StaminaService",
+    "CityAppService"
+  ],
+  "sources": {
+    "server/game-web/src/main/java/com/ironoath/web/service/StaminaService.java": "77ae90de385ef8f4c38992e03053a3fa5372ab697def95a52c7cdd162bc850ca",
+    "server/game-web/src/main/java/com/ironoath/web/service/CityAppService.java": "e7bf5756daffe0011cff2de6f8c11aa34d1e2aa51b52c51491600a2ef19ddecc",
+    "server/game-web/src/test/java/com/ironoath/web/StaminaEndpointTest.java": "840032650eb48de48577bfac24aa8c0f941833878ca311b8ff17a5ca9af73cec",
+    "server/game-web/src/test/java/com/ironoath/web/CityEndpointTest.java": "499760356cb92ddd95e9db99f10009eef49ea1bead91bfcc238fd94dc2000844"
+  },
+  "independent": {
+    "sha": "f9cf155ddd05583b6dc8bc465257863100eff761af13ed3278b586c0ca154660",
+    "patch": "2f56ab0ff4cb1cb01e186447d15a7a03e4d9c43286f49875392b32abf2e96865",
+    "parent": "bafb365e14334aeee69a38b9cae0f98f075d7854",
+    "before": {
+      "server/game-web/src/main/java/com/ironoath/web/service/StaminaService.java": "98d169b4f67a8f93e852766f4ee2e2aa1d59f0fe7812f1d663bf3bb6e02d4406",
+      "server/game-web/src/main/java/com/ironoath/web/service/CityAppService.java": "19a48cea1f19f208f02e9fdf3208a4f9223726cf4076cc2a028247ee6bd84011",
+      "server/game-web/src/test/java/com/ironoath/web/StaminaEndpointTest.java": "db7ea8845964d671840f284e4b176a74711d7eda15c9a3b05e659f54949921c0",
+      "server/game-web/src/test/java/com/ironoath/web/CityEndpointTest.java": "7d388ed692a5897baef6b9e8a62772a4bf216f763114bed5b99d23beb33acf4f"
+    },
+    "independent": {
+      "red-stamina": {
+        "exit": 1,
+        "counts": {
+          "found": 2,
+          "skipped": 0,
+          "started": 2,
+          "aborted": 0,
+          "successful": 0,
+          "failed": 2
+        },
+        "sha": "e6b8fe82024216799e66130af0166b3d82a59fcd7fe9a43a807558cb9307666c"
+      },
+      "red-city": {
+        "exit": 1,
+        "counts": {
+          "found": 1,
+          "skipped": 0,
+          "started": 1,
+          "aborted": 0,
+          "successful": 0,
+          "failed": 1
+        },
+        "sha": "76e9061f8d75497e5861fe7cf98c46292c8fb341196965bb376fdf795230caa1"
+      },
+      "final-stamina": {
+        "exit": 0,
+        "counts": {
+          "found": 10,
+          "skipped": 0,
+          "started": 10,
+          "aborted": 0,
+          "successful": 10,
+          "failed": 0
+        },
+        "sha": "35101cf9a6c67632f3a0d74c250c459169e0a3c019ddb5d00ca5ee08cbfed1ab"
+      },
+      "final-city": {
+        "exit": 0,
+        "counts": {
+          "found": 28,
+          "skipped": 0,
+          "started": 28,
+          "aborted": 0,
+          "successful": 28,
+          "failed": 0
+        },
+        "sha": "fe52e0fb1f749fccb93f19b6a47f9ddf18f0429a1761bb8d93ecb7946041b41f"
+      }
+    },
+    "path": "client/temp/qa-01a2b3f4/daily-extra/acceptance.json"
+  },
+  "integration": {
+    "parent": "bafb365e14334aeee69a38b9cae0f98f075d7854",
+    "selected": [
+      "com.ironoath.web.CityEndpointTest",
+      "com.ironoath.web.StaminaEndpointTest"
+    ],
+    "inputs": "d6f2718f920777bed8324fa162fb451e48015c8769ec6a4f6f277eff7225f006",
+    "verifiedClasses": 1604,
+    "commandFile": "client/temp/qa-01a2b9a0/2924/green/input.json",
+    "results": {
+      "javac-result": {
+        "exit": 0,
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "time": "2026-12-28T06:38:38+08:00",
+        "summary": []
+      },
+      "junit-result": {
+        "exit": 0,
+        "log": "604e7cb32b529ece9848baa32f56e0835ea414415ced02b3971ac7f96cf7ec26",
+        "time": "2026-12-28T06:38:45+08:00",
+        "summary": [
+          "[        38 tests found           ]",
+          "[         0 tests skipped         ]",
+          "[        38 tests started         ]",
+          "[         0 tests aborted         ]",
+          "[        38 tests successful      ]",
+          "[         0 tests failed          ]"
+        ]
+      }
+    },
+    "count": 38,
+    "sources": {
+      "server/game-web/src/main/java/com/ironoath/web/service/StaminaService.java": "77ae90de385ef8f4c38992e03053a3fa5372ab697def95a52c7cdd162bc850ca",
+      "server/game-web/src/main/java/com/ironoath/web/service/CityAppService.java": "e7bf5756daffe0011cff2de6f8c11aa34d1e2aa51b52c51491600a2ef19ddecc",
+      "server/game-web/src/test/java/com/ironoath/web/StaminaEndpointTest.java": "840032650eb48de48577bfac24aa8c0f941833878ca311b8ff17a5ca9af73cec",
+      "server/game-web/src/test/java/com/ironoath/web/CityEndpointTest.java": "499760356cb92ddd95e9db99f10009eef49ea1bead91bfcc238fd94dc2000844"
+    },
+    "red": {
+      "parent": "bafb365e14334aeee69a38b9cae0f98f075d7854",
+      "selected": [
+        "com.ironoath.web.CityEndpointTest#adSpeedUpRespectsDailyLimit",
+        "com.ironoath.web.StaminaEndpointTest#dailyLimitIsAnnouncedNotSilent",
+        "com.ironoath.web.StaminaEndpointTest#contentionRefundsQuotaAndAnnouncesTodayReset"
+      ],
+      "inputs": "47fbc26ba211b6eb083af0e0a4fb42a75e931889da74c333e348ac445acca67a",
+      "verifiedClasses": 1604,
+      "commandFile": "client/temp/qa-01a2b9a0/2924/red/input.json",
+      "results": {
+        "javac-result": {
+          "exit": 0,
+          "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "time": "2026-12-28T06:38:17+08:00",
+          "summary": []
+        },
+        "junit-result": {
+          "exit": 1,
+          "log": "d3f874e4d3f001f6d5974304d3ed5f9ed12d01de180eabf13524cd4eb77a73e8",
+          "time": "2026-12-28T06:38:22+08:00",
+          "summary": [
+            "[         3 tests found           ]",
+            "[         0 tests skipped         ]",
+            "[         3 tests started         ]",
+            "[         0 tests aborted         ]",
+            "[         0 tests successful      ]",
+            "[         3 tests failed          ]"
+          ]
+        }
+      },
+      "count": 3
+    },
+    "firstFailure": "体力预检、中途占次冲突和广告加速三处均只见通用限流",
+    "scope": "JDK17 test 内存，MockMvc 走 /city/speedUp 和 /stamina/buy，购买中途占次冲突使用可控计数器。"
+  },
+  "summary": "原三个拒绝分支只给通用限流。购买与广告两端点返回次数及北京时间 04:00，购买中途受限退回预占次数、释放请求号。合成内存首红 3/3，修后 38/38，零跳过。",
+  "remaining": "弹层、切页及关闭后回执待客户端集成。"
+}

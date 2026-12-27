@@ -139,9 +139,8 @@ public class StaminaService {
         long bought = dailyCounter.used(SCOPE_BUY, playerId, dayKey);
         long remaining = limit - bought;
         if (remaining <= 0L) {
-            // 明确提示「明日重置」，绝不静默失败（B09 禁止项 + 验收 3）
-            throw new BizException(ErrorCode.RATE_LIMITED,
-                    "今日体力购买次数已用完（" + limit + " 次），明日 " + dayKey + " 之后重置");
+            // 同一次购买的计数与重置提示使用同一个服务端时刻。
+            throw new DailyLimitReachedException(DailyLimitReachedException.Action.STAMINA_BUY, limit, now);
         }
         int times = req.times() == null ? 1 : (int) Math.min(req.times(), remaining);
 
@@ -151,8 +150,7 @@ public class StaminaService {
                 for (int j = 0; j < i; j++) {
                     dailyCounter.refund(SCOPE_BUY, playerId, dayKey);
                 }
-                throw new BizException(ErrorCode.RATE_LIMITED,
-                        "今日体力购买次数已用完（" + limit + " 次），明日 " + dayKey + " 之后重置");
+                throw new DailyLimitReachedException(DailyLimitReachedException.Action.STAMINA_BUY, limit, now);
             }
         }
 

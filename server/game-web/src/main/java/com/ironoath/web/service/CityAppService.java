@@ -902,8 +902,7 @@ public class CityAppService {
         long limit = rules.adSpeedupDailyLimit();
         String dayKey = dayKey(now);
         if (!dailyCounter.tryConsume(SCOPE_AD_SPEEDUP, playerId, dayKey, limit)) {
-            throw new BizException(ErrorCode.RATE_LIMITED,
-                    "广告加速今日已达上限 " + limit + " 次，明日 " + dayKey + " 之后重置");
+            throw new DailyLimitReachedException(DailyLimitReachedException.Action.CITY_AD_SPEEDUP, limit, now);
         }
         try {
             return city.speedUp(buildingId, rules.adSpeedupSeconds(), now);
