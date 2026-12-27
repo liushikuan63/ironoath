@@ -74,6 +74,7 @@ public final class MongoArmyStore implements ArmyRepository {
                 .set("treatTotalSeconds", doc.treatTotalSeconds())
                 .set("treatOriginalSeconds", doc.treatOriginalSeconds())
                 .set("treatCost", doc.treatCost())
+                .set("treatmentBatch", doc.treatmentBatch())
                 .set("extraSlots", doc.extraSlots())
                 .set("autoTrain", doc.autoTrain())
                 .set("rallyRefunds", doc.rallyRefunds())

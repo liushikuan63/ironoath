@@ -52,4 +52,11 @@ record BattleHospitalFixture(String player, long occupied, long vacant) {
         assertThat(attacker ? result.attackerDead() : result.defenderDead()).isEqualTo(loss - vacant);
         assertThat(attacker ? result.attackerOverflowDead() : result.defenderOverflowDead()).isEqualTo(overflow);
     }
+
+    void startDueTreatment(ArmyRepository armies) {
+        var army = armies.findByPlayerId(player).orElseThrow();
+        assertThat(army.totalWounded()).isEqualTo(occupied);
+        army.startTreatment(occupied * 6L, Map.of("IRON", occupied * 9L), 1L);
+        armies.save(player, army, armies.versionOf(player));
+    }
 }

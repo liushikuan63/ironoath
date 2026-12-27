@@ -408,4 +408,26 @@ class GatherInterceptionTest {
     private static String newRequestId() {
         return "req-" + UUID.randomUUID();
     }
+
+    @Test
+    @DisplayName("拦采双方未打开军队页时，到期治疗仍归队并腾出床位")
+    void dueTreatmentAtInterception() {
+        Pair p = pairWithGatherer(1_200L, 1_200L, 300L, 400L);
+        var attack = BattleHospitalFixture.prepare(p.attacker, 0L, cities, armies, armyAppService);
+        var gather = BattleHospitalFixture.prepare(p.gatherer, 0L, cities, armies, armyAppService);
+        attack.startDueTreatment(armies);
+        gather.startDueTreatment(armies);
+        arriveAndProcess(p.attackerMarchId);
+
+        var brief = battleReportService.list(p.attacker).reports().get(0);
+        var result = battleReportService.open(p.attacker, brief.reportId()).result();
+        assertThat(result.attackerWounded()).isEqualTo(attack.occupied());
+        assertThat(result.defenderWounded()).isEqualTo(gather.occupied());
+        var attacker = armies.findByPlayerId(p.attacker).orElseThrow();
+        var defender = armies.findByPlayerId(p.gatherer).orElseThrow();
+        assertThat(attacker.totalTroops()).isEqualTo(300L + attack.occupied());
+        assertThat(defender.totalTroops()).isEqualTo(400L + gather.occupied());
+        assertThat(attacker.totalWounded()).isEqualTo(result.attackerWounded());
+        assertThat(defender.totalWounded()).isEqualTo(result.defenderWounded());
+    }
 }

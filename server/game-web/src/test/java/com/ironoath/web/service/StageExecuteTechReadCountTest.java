@@ -52,12 +52,20 @@ class StageExecuteTechReadCountTest {
         assertThat(kbody)
                 .as("收档那版不得自己再读整份**玩家**档案")
                 .doesNotContain("players.findByPlayerId");
-        assertThat(kbody)
+        assertThat(kbody).contains("return execute(stage, playerId, units, heroIds, seed, now, knownSave, army);");
+        int start = text.indexOf("private Attempt execute(StageCfg stage,");
+        assertThat(start).as("挑战、扫荡和单独模拟共用同一个装配入口").isGreaterThan(0);
+        int end = text.indexOf("\n    }", start);
+        String assembly = text.substring(start, end);
+        assertThat(assembly)
+                .as("装配沿用已读的玩家档和结算到期治疗后的军队")
+                .doesNotContain("players.findByPlayerId", "armies.findByPlayerId")
+                .contains("army.availableHospitalBeds(hospitalCapacity)")
                 .as("医院容量的科技那半与个人科技都用调用方给的那份")
                 .contains("armyAppService.hospitalCapacity(playerId, city, knownSave)")
                 .contains("techBonuses.forPlayer(playerId, knownSave == null ? null : knownSave.tech())");
 
-        // 自读版（没有存档可给的调用方，例如扫荡）：仍要自己读一次
+        // 自读版（没有存档可给的调用方）：仍要自己读一次
         int sstart = text.indexOf("public Attempt execute(StageCfg stage, String playerId, Map<String, Long> units,\n"
                 + "                           List<String> heroIds, long seed, long now) {");
         assertThat(sstart).as("必须保留「自读」那版").isGreaterThan(0);

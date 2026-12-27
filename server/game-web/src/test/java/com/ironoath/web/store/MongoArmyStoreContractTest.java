@@ -170,4 +170,69 @@ class MongoArmyStoreContractTest extends VersionedStoreContractTest<ArmyState> {
                 "跳过即未验证：内存与 Mongo 的语义等价没有被检查。"
                         + "补跑方式：起一个本地 MongoDB，或 -Dironoath.test.mongo.uri=... 指向一台");
     }
+
+    @Test
+    @DisplayName("Mongo 插入与版本更新均保留原治疗批次，归队后仍有新伤兵")
+    void treatmentBatchSurvivesBothWrites() {
+        freshStore();
+        ArmyState army = new ArmyState();
+        army.admitWounded(Map.of("foot", 2L), 4L);
+        army.startTreatment(12L, Map.of("IRON", 18L), 1_000L);
+        army.admitWounded(Map.of("foot", 1L), 4L);
+        assertThat(store.insertIfAbsent(playerId, army)).isTrue();
+        ArmyState first = read().state();
+        assertThat(first.collectTreated(13_000L)).isEqualTo(Map.of("foot", 2L));
+        assertThat(first.wounded()).isEqualTo(Map.of("foot", 1L));
+        first.startTreatment(6L, Map.of("IRON", 9L), 13_000L);
+        first.admitWounded(Map.of("horse", 1L), 4L);
+        store.save(playerId, first, store.versionOf(playerId));
+        ArmyState second = read().state();
+        assertThat(second.treatmentId()).isEqualTo("19000_0");
+        assertThat(second.collectTreated(19_000L)).isEqualTo(Map.of("foot", 1L));
+        store.save(playerId, second, store.versionOf(playerId));
+        ArmyState finished = read().state();
+        assertThat(finished.treatFinishAt()).isNull();
+        assertThat(finished.wounded()).isEqualTo(Map.of("horse", 1L));
+        assertThat(finished.troops()).isEqualTo(Map.of("foot", 3L));
+    }
+
+    @Test
+    @DisplayName("旧 Mongo 文档缺少治疗批次时，首次载入后新收伤兵另计")
+    void missingBatchInLegacyDocument() {
+        freshStore();
+        ArmyState army = new ArmyState();
+        army.admitWounded(Map.of("foot", 2L), 4L);
+        army.startTreatment(12L, Map.of("IRON", 18L), 1_000L);
+        assertThat(store.insertIfAbsent(playerId, army)).isTrue();
+        db.template().getCollection("army").updateOne(new org.bson.Document("_id", playerId),
+                new org.bson.Document("$unset", new org.bson.Document("treatmentBatch", 1)));
+        ArmyState restored = read().state();
+        restored.admitWounded(Map.of("horse", 1L), 4L);
+        store.save(playerId, restored, store.versionOf(playerId));
+        ArmyState updated = read().state();
+        assertThat(updated.treatmentId()).isEqualTo("13000");
+        assertThat(updated.collectTreated(13_000L)).isEqualTo(Map.of("foot", 2L));
+        assertThat(updated.wounded()).isEqualTo(Map.of("horse", 1L));
+    }
+
+    @Test
+    @DisplayName("新伤兵抢先落账后，旧治疗快照即使补读最新版本也无法覆盖；重读后只归还原批")
+    void staleCollectionPreservesConcurrentAdmissions() {
+        freshStore();
+        ArmyState army = new ArmyState();
+        army.admitWounded(Map.of("foot", 2L), 4L);
+        army.startTreatment(12L, Map.of(), 1_000L);
+        assertThat(store.insertIfAbsent(playerId, army)).isTrue();
+        ArmyState stale = read().state();
+        ArmyState other = read().state();
+        other.admitWounded(Map.of("foot", 1L), 4L);
+        long version = store.save(playerId, other, store.versionOf(playerId));
+        stale.collectTreated(13_000L);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> store.save(playerId, stale, version))
+                .isInstanceOf(com.ironoath.core.army.ArmyVersionConflictException.class);
+        ArmyState fresh = read().state();
+        assertThat(fresh.collectTreated(13_000L)).isEqualTo(Map.of("foot", 2L));
+        store.save(playerId, fresh, version);
+        assertThat(read().state().wounded()).isEqualTo(Map.of("foot", 1L));
+    }
 }

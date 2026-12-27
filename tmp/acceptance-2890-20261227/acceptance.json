@@ -1,0 +1,325 @@
+{
+  "issue": 2890,
+  "title": "B05 治疗批次与到期归队",
+  "parent": "f49e0b628c258bf97cddebafa1f557abe04c04c7",
+  "sourcePatchSha256": "7b366a65206807eaea4422445decaa47d160717e1d994caa7d872205ccec648e",
+  "before": {
+    "server/game-core/src/main/java/com/ironoath/core/army/ArmyState.java": "cb4fd6bcd207ac641530d462754a257903a909bed9b03b4b830f1f8e51dd0bda",
+    "server/game-core/src/test/java/com/ironoath/core/army/ArmyStateTest.java": "1b117ce6e26b2e0311e22a12b4ab150dde3e80df366f0ce24968a2a0489108f2",
+    "server/game-web/src/main/java/com/ironoath/web/battle/MonsterBattleService.java": "7b2ce2e8047bafcc2207963d751dddd0a8daac4bae92c565dd1dfaf3a7fdd3d9",
+    "server/game-web/src/main/java/com/ironoath/web/battle/PlayerCityBattleService.java": "080136b4c582087ec21bd35d71f00deaf7c726d139031d43100d2bc6baedfe2a",
+    "server/game-web/src/main/java/com/ironoath/web/service/ArmyAppService.java": "25706aa495755f8b6961e578a0e3f1dee09d3257a1423a0be13a18ae0cdab88c",
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "207dbc0bc94af6e86c0a1a080a5c4231a565bb85c4b461bf234fc866bbca0ce4",
+    "server/game-web/src/main/java/com/ironoath/web/service/StageAppService.java": "0c70261390165ce602078e57e0b412c3f167ee5aff87edbc2af0906d50d41fbc",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/ArmyDocument.java": "30a80c32648b4f65de37432acf30dd52a5274594cb25dc5e793536985e8eed78",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoArmyStore.java": "d40137f618ef337feadd8d295c9385f5d20fa249f0879ee9a499da508af08d64",
+    "server/game-web/src/test/java/com/ironoath/web/ArmyEndpointTest.java": "1bb8c410f88a560821be0256801e0fbf84370977af065847ffbd465f68274fbf",
+    "server/game-web/src/test/java/com/ironoath/web/BattleHospitalFixture.java": "6e75be48d72a75d2239d937c483efe814f422aedf16d73a0b8dc5311e230eb7e",
+    "server/game-web/src/test/java/com/ironoath/web/GatherInterceptionTest.java": "93c79a57c5e8b12df147743744c59b6b500344052107b134307f1945ce81304a",
+    "server/game-web/src/test/java/com/ironoath/web/MonsterHuntEndpointTest.java": "b8ae41fd093451c5f1059600196dabd80790b034fccf48a07090e0be27725a42",
+    "server/game-web/src/test/java/com/ironoath/web/PlayerCityAttackEndpointTest.java": "7b99a0cc894400a859162a301b0ac5febf0de1f6df595b78ebe0694838b21160",
+    "server/game-web/src/test/java/com/ironoath/web/RallyEndpointTest.java": "93e7e40737890722a672f8850855a2ba3853a7f4c5f1f257c0496aab8d0f6786",
+    "server/game-web/src/test/java/com/ironoath/web/StageEndpointTest.java": "d98d8c6db3af42d12701e6579f424d2b70cd8a31d83bd0a767936d9a2b3251d9",
+    "server/game-web/src/test/java/com/ironoath/web/battle/AdmitWoundedArmyReadCountTest.java": "15a3a38b240054e51ecf193d40f72ec6517dd3f3dd9fbadf7b9cb03729aa2c48",
+    "server/game-web/src/test/java/com/ironoath/web/service/StageExecuteTechReadCountTest.java": "407212f695bbeeb847a5a97b66806dfc7494a6a2e07c7ef08a81066760eadc3f",
+    "server/game-web/src/test/java/com/ironoath/web/store/ArmySpeedUpConflictEquivalenceTest.java": "8659465c604f4c00d21614fb4396de766b68e83cf1e9ebdb1b2ea00b2b0cc579",
+    "server/game-web/src/test/java/com/ironoath/web/store/MongoArmyStoreContractTest.java": "db057970e17571aca913f269c3ff992137f5936a6fff4a25afe060a680a4049e"
+  },
+  "after": {
+    "server/game-core/src/main/java/com/ironoath/core/army/ArmyState.java": "e74ad8ced1a3608fa003dbad166078405057363028e7d1e89496c9f43d4e3448",
+    "server/game-core/src/test/java/com/ironoath/core/army/ArmyStateTest.java": "26c5072646e42ce2b7317159ac179a941270af80b369a2b45097c223bde76db8",
+    "server/game-web/src/main/java/com/ironoath/web/battle/MonsterBattleService.java": "967d71dde3ca6dedc3313da1574f8e037266d5f98f7fc87414217fd3046e837b",
+    "server/game-web/src/main/java/com/ironoath/web/battle/PlayerCityBattleService.java": "50e6b94d06fbdb5985083ef4c181281c49f50d63f734d6b157e884fda389b8d6",
+    "server/game-web/src/main/java/com/ironoath/web/service/ArmyAppService.java": "2b6a08bf6393e8efc16d2ee3765e8d5901f9fd4a4bd721a3be368b929aa3a5c4",
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "5d8e52128709ef3b8526040ca164bcb4c98e36a5ccfbefcec561fd58a84aaeb9",
+    "server/game-web/src/main/java/com/ironoath/web/service/StageAppService.java": "c4141b077144cf72f89e7f49a6462395d57c56889c14c5c82d3d3dc8e40d80e2",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/ArmyDocument.java": "ec9016b5f4e79a60d2ee434fd7c8e665b1fe309ae789a6ed820695d1fc179ab9",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoArmyStore.java": "d0213f0295488fd9b4cfc96e1094b585f0b53fa34fddef97c26842b66897754b",
+    "server/game-web/src/test/java/com/ironoath/web/ArmyEndpointTest.java": "68d72665385cfd3b178222f50315faae315392dd7d29d4889465edb36ac5e5b1",
+    "server/game-web/src/test/java/com/ironoath/web/BattleHospitalFixture.java": "6bd3a90de6c3cc1e55f5ba1f7856332894a4dad0955370e2a3f970e05ffcc39d",
+    "server/game-web/src/test/java/com/ironoath/web/GatherInterceptionTest.java": "c3a5ca13130c9f86ac6eadecc574e38bd322923fb648a3c4b5bc5400b5661486",
+    "server/game-web/src/test/java/com/ironoath/web/MonsterHuntEndpointTest.java": "2181952a92071a0ebdaa50c8f8422413d58131e7700dc31a776050f519fe63b9",
+    "server/game-web/src/test/java/com/ironoath/web/PlayerCityAttackEndpointTest.java": "36e464204c6e10a67242c87bbb1020c517ac9d646bdb60e6b5f1101f34aa2d29",
+    "server/game-web/src/test/java/com/ironoath/web/RallyEndpointTest.java": "4fcba309f332d97cba42f3cd8bd47d8e77339fe02f79c246ef33bf729257622f",
+    "server/game-web/src/test/java/com/ironoath/web/StageEndpointTest.java": "68edecd1eaac90245e9eb651055988365d9a3596bd7273e3c139db05d44d78d8",
+    "server/game-web/src/test/java/com/ironoath/web/battle/AdmitWoundedArmyReadCountTest.java": "471aaf5acc35e3007fe0be2917c95a510e18267b1ad37b80e1d6c5e4fecb3748",
+    "server/game-web/src/test/java/com/ironoath/web/service/StageExecuteTechReadCountTest.java": "7f6d03b67e809e8f026d83a16d67ffe83b75ccb719e7157ba90ab5046ee6c9a6",
+    "server/game-web/src/test/java/com/ironoath/web/store/ArmySpeedUpConflictEquivalenceTest.java": "e2840fa523d3858266ee2c4894cd42da7582a93f1003fbed6259da23c7f97d37",
+    "server/game-web/src/test/java/com/ironoath/web/store/MongoArmyStoreContractTest.java": "3333bf92a9a4785807ef8d5df73041013eed6465573c1937481dd79d5365b66c"
+  },
+  "observed": "2026-12-27T12:11:29+08:00",
+  "verification": {
+    "hospitalReceipt": "8b2c10134c3e52cfedb34ea17a18e37d50bb280f47aba109078a5c5fd66b04e6",
+    "originalRuns": {
+      "initial": {
+        "path": "red/acceptance.json",
+        "sha256": "7cd69242301eb52d84f8a5bd0edd6fcee90f69fe0a0c354d1d0f152b02fed66d",
+        "rc": 1,
+        "counts": {
+          "found": 11,
+          "passed": 0,
+          "failed": 11,
+          "skipped": 0,
+          "aborted": 0,
+          "containerFailed": 0,
+          "containerSkipped": 0,
+          "containerAborted": 0
+        },
+        "mongoPortClosed": true
+      },
+      "service": {
+        "path": "resume-01a2b4b3/red-extra/acceptance.json",
+        "sha256": "0a84c6cc610acc93534f294646d3a634bdb8070bec3cc9dde32f95a4f621b83b",
+        "rc": 1,
+        "counts": {
+          "found": 7,
+          "passed": 0,
+          "failed": 7,
+          "skipped": 0,
+          "aborted": 0,
+          "containerFailed": 0,
+          "containerSkipped": 0,
+          "containerAborted": 0
+        },
+        "mongoPortClosed": true
+      },
+      "conflict": {
+        "path": "resume-01a2b4b3/red-debit/acceptance.json",
+        "sha256": "add47106d0c1c644f68bf29d8fac1380b4f79a9c0119e6d37685ffee2bc754ba",
+        "rc": 1,
+        "counts": {
+          "found": 2,
+          "passed": 0,
+          "failed": 2,
+          "skipped": 0,
+          "aborted": 0,
+          "containerFailed": 0,
+          "containerSkipped": 0,
+          "containerAborted": 0
+        },
+        "mongoPortClosed": true
+      },
+      "qa4c-wide": {
+        "path": "resume-01a2b4b3/qa4c-wide/acceptance.json",
+        "sha256": "c0c83613ce7d4797f071393bd4cdd8f8c692255bc9359dff00e6b677d79e4bd4",
+        "rc": 0,
+        "counts": {
+          "found": 601,
+          "passed": 601,
+          "failed": 0,
+          "skipped": 0,
+          "aborted": 0,
+          "containerFailed": 0,
+          "containerSkipped": 0,
+          "containerAborted": 0
+        },
+        "mongoPortClosed": true
+      },
+      "qa4c-conflicts": {
+        "path": "resume-01a2b4b3/qa4c-conflicts/acceptance.json",
+        "sha256": "d6c65265324fe0cbeaabb18ee39b8e8c85139bacf80c811fdd6b5885869ccf8f",
+        "rc": 0,
+        "counts": {
+          "found": 16,
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "aborted": 0,
+          "containerFailed": 0,
+          "containerSkipped": 0,
+          "containerAborted": 0
+        },
+        "mongoPortClosed": true
+      },
+      "same-end": {
+        "path": "resume-01a2b4b3/red-equal2/acceptance.json",
+        "sha256": "bffd0fb250d525569cfa145badcf14f9a33dc6c10b0a0b14ba19413ef7151e62",
+        "rc": 1,
+        "counts": {
+          "found": 1,
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "aborted": 0,
+          "containerFailed": 0,
+          "containerSkipped": 0,
+          "containerAborted": 0
+        },
+        "mongoPortClosed": true
+      },
+      "qa4d": {
+        "path": "resume-01a2b4b3/qa4d-delta/acceptance.json",
+        "sha256": "bd54f6c7489211752de2d4d3cb028e1cfbe7c3b7e63f38a96a7264ab1d40bd70",
+        "rc": 0,
+        "counts": {
+          "found": 12,
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "aborted": 0,
+          "containerFailed": 0,
+          "containerSkipped": 0,
+          "containerAborted": 0
+        },
+        "mongoPortClosed": true
+      },
+      "qa4e": {
+        "path": "resume-01a2b4b3/qa4e-joint/acceptance.json",
+        "sha256": "5eeaadf530483b09ea670700f69d4ac255a1cc7647400b9c1a452b1e49dd5cfd",
+        "rc": 0,
+        "counts": {
+          "found": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "aborted": 0,
+          "containerFailed": 0,
+          "containerSkipped": 0,
+          "containerAborted": 0
+        },
+        "mongoPortClosed": true
+      },
+      "compile-qa4c": {
+        "sha256": "6010a62856ce788012416de9c5fd5af3c1243c0ab34e0a3b48b620651d75b434",
+        "path": "out/qa4c-build.json",
+        "sources": 20,
+        "classFiles": 54
+      },
+      "compile-qa4d": {
+        "sha256": "5bb20bd49fc70ead4d3ce8aead1a14f553538cc81c436a965b0ce0a8441c8226",
+        "path": "out/qa4d-build.json",
+        "sources": 20,
+        "classFiles": 54
+      },
+      "compile-qa4e": {
+        "sha256": "9f24dc48421eb7dafc653df62fc10dadffebd1f65ca3029e841fdd79c3b6bbd3",
+        "path": "out/qa4e-build.json",
+        "sources": 32,
+        "classFiles": 75
+      }
+    },
+    "treatmentItem": {
+      "5414": {
+        "line": "e70b7506461c9be7eb19a674b9ad20712079378e9281e9c7d9c3a2627da47479",
+        "status": 1,
+        "size": 606,
+        "summary": [
+          "QA# input 1580 recompiled drift [] red True versions [('ArmyEndpointTest.java', '50061129785d'), ('ArmyAppService.java', '25706aa49575')]",
+          "QA# jshell 0 1085 7394aab27b55e5e0",
+          "QA# compile=3 classCount=5",
+          "QA# JUnit found=3 passed=2 failed=1 skipped=0 aborted=0 failedContainers=0",
+          "QA# fail treatmentConflictRefundsOneItemAndPreservesConcurrentTroops()",
+          "QA# cause org.opentest4j.AssertionFailedError: [未写入加速必须返令] ",
+          "QA# cause expected: 1L",
+          "QA# cause  but was: 0L",
+          "QA# frame com.ironoath.web.ArmyEndpointTest.treatmentConflictRefundsOneItemAndPreservesConcurrentTroops(ArmyEndpointTest.java:574)"
+        ]
+      },
+      "5431": {
+        "line": "8b3f4410cd87c805f073e563e43bf14262c500968693f6ad1240a675cebd09f3",
+        "status": 0,
+        "size": 309,
+        "summary": [
+          "QA# input 1580 recompiled drift [] red False versions [('ArmyEndpointTest.java', 'c3b2191a7f08'), ('ArmyAppService.java', '4de025cef698')]",
+          "QA# jshell 0 788 5ff067fb38c4774e",
+          "QA# compile=3 classCount=5",
+          "QA# JUnit found=28 passed=28 failed=0 skipped=0 aborted=0 failedContainers=0",
+          "QA# ALL PASS",
+          "QA# drift []"
+        ]
+      },
+      "5440": {
+        "line": "27eed42bb86f2a0ee8278139e9c21dfdb36cdeb7c8cc0f46974f25733dfdee72",
+        "status": 0,
+        "size": 4193,
+        "summary": [],
+        "artifact": "TREAT_ITEM",
+        "bytes": 8734,
+        "sha": "ec48db3bbb52f709af6bc82eb4c4f46db04a42b92eb3db4a9557486fe0097687"
+      }
+    },
+    "combined": {
+      "count": 42,
+      "sha": "1e17cc78342a7903450c79bf553b7a9b38fb7733d6c063033ea895efed98810e",
+      "differences": [],
+      "extra": "ArmyEndpointTest only. Shared saveAfterSpeedUp comes from the hospital patch."
+    },
+    "integration": {
+      "start": "2026-12-27T12:01:09+08:00",
+      "head": "f49e0b628c258bf97cddebafa1f557abe04c04c7",
+      "command": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "client\\temp\\qa-01a2b51a\\jvm\\server\\pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-DargLine=-XX:ActiveProcessorCount=3 -Xmx1300m -Dserver.address=127.0.0.1",
+        "-Dtest=ArmyEndpointTest#treatmentConflictRefundsOneItemAndPreservesConcurrentTroops+treatmentUnknownSaveDoesNotRefundAnItem+treatmentSpeedUpRouteReturnsReceiptAndConsumesConfiguredItem+staleHelpDoesNotSpeedUpNextTreatment+equalDeadlineDoesNotReuseTreatmentHelp+secondTreatmentPaysForNewAdmissions+collectOnlyPaidUnits+listLeavesNewAdmissions,StageEndpointTest#dueTreatmentReleasesBedsForStage+dueTreatmentSuppliesStageArmy+sparseLineupPreservesCombatSlotsAndRecordsOnlyPresentHeroes,CitySnapshotVersionReadTest#buildingHelpCannotUndoAConcurrentUpgradeSettlement,ArmyStateTest#treatmentReturnsOnlyItsPaidBatch+legacyTreatmentKeepsItsBatchAfterSpeedUp+cancelledTreatmentDoesNotLeakIntoNextBatch+treatmentBatchIsImmutableAndBounded+collectionOverflowLeavesBatchIntact+strategicReplayDoesNotExtendTreatment",
+        "test"
+      ],
+      "inputs": "eca720d1efd1f47736319ce00c265c7590f4afe6e3062da98ed5fd9a52b11eac",
+      "count": 1581,
+      "exit": 0,
+      "finish": "2026-12-27T12:02:01+08:00",
+      "log": "e1e2c4db44d4160bb534418082ac4ef5b5e57628e91d2b270c2e627b3497d8ab",
+      "tests": {
+        "ArmyStateTest": {
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "ArmyEndpointTest": {
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "CitySnapshotVersionReadTest": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "StageEndpointTest": {
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "executed": [
+        "com.ironoath.core.army.ArmyStateTest#treatmentReturnsOnlyItsPaidBatch",
+        "com.ironoath.core.army.ArmyStateTest#legacyTreatmentKeepsItsBatchAfterSpeedUp",
+        "com.ironoath.core.army.ArmyStateTest#collectionOverflowLeavesBatchIntact",
+        "com.ironoath.core.army.ArmyStateTest#strategicReplayDoesNotExtendTreatment",
+        "com.ironoath.core.army.ArmyStateTest#cancelledTreatmentDoesNotLeakIntoNextBatch",
+        "com.ironoath.core.army.ArmyStateTest#treatmentBatchIsImmutableAndBounded",
+        "com.ironoath.web.ArmyEndpointTest#staleHelpDoesNotSpeedUpNextTreatment",
+        "com.ironoath.web.ArmyEndpointTest#secondTreatmentPaysForNewAdmissions",
+        "com.ironoath.web.ArmyEndpointTest#listLeavesNewAdmissions",
+        "com.ironoath.web.ArmyEndpointTest#equalDeadlineDoesNotReuseTreatmentHelp",
+        "com.ironoath.web.ArmyEndpointTest#treatmentSpeedUpRouteReturnsReceiptAndConsumesConfiguredItem",
+        "com.ironoath.web.ArmyEndpointTest#treatmentUnknownSaveDoesNotRefundAnItem(boolean)[1]",
+        "com.ironoath.web.ArmyEndpointTest#treatmentUnknownSaveDoesNotRefundAnItem(boolean)[2]",
+        "com.ironoath.web.ArmyEndpointTest#collectOnlyPaidUnits",
+        "com.ironoath.web.ArmyEndpointTest#treatmentConflictRefundsOneItemAndPreservesConcurrentTroops",
+        "com.ironoath.web.CitySnapshotVersionReadTest#buildingHelpCannotUndoAConcurrentUpgradeSettlement",
+        "com.ironoath.web.StageEndpointTest#sparseLineupPreservesCombatSlotsAndRecordsOnlyPresentHeroes(String)[1]",
+        "com.ironoath.web.StageEndpointTest#sparseLineupPreservesCombatSlotsAndRecordsOnlyPresentHeroes(String)[2]",
+        "com.ironoath.web.StageEndpointTest#dueTreatmentReleasesBedsForStage",
+        "com.ironoath.web.StageEndpointTest#dueTreatmentSuppliesStageArmy(boolean)[1]",
+        "com.ironoath.web.StageEndpointTest#dueTreatmentSuppliesStageArmy(boolean)[2]"
+      ],
+      "drift": []
+    },
+    "knownRetryFailure": "91adc0be16556011a02121734632bffdf16fe021db36a4152e891b601b8e027b"
+  },
+  "scope": "开治时冻结已付费的伤兵，后入院者留待下次。到期归队参与战损和可用床位计算，同截止时间按开治版本隔离求助。治疗和训练加速只在确定的版本冲突时返令。原候选 601、16、12、3 项分批通过，42 路组合一致，本次含 #2884 空槽、#2889 互助和扣令冲突的交集 21 过零跳。",
+  "limitations": "旧档缺少批次时按首次恢复的在院人数还原。历史混入人数与加速前截止不可追溯。同一请求在保存结果不明后重试仍有 12 项二扣首红，另格处理。客户端实屏和全批待验。"
+}

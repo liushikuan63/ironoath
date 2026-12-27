@@ -760,4 +760,43 @@ class PlayerCityAttackEndpointTest {
         assertThat(players.findByPlayerId(pair.defender()).orElseThrow().giftPopup().triggeredAtOf("BATTLE_LOST"))
                 .as("赢的一方不该被记成战败").isZero();
     }
+
+    @Test
+    @DisplayName("攻城到达先结算到期治疗，守军归队参战，行军外的攻方兵力保留")
+    void dueTreatmentAtCityArrival() {
+        Fixture f = readyPair(1_800L, 1_000L);
+        String march = sendAttack(f.attacker, f.defenderCoord, Map.of("unit_infantry_t1", 1_700L));
+        var attack = BattleHospitalFixture.prepare(f.attacker, 0L, cities, armies, armyAppService);
+        var defense = BattleHospitalFixture.prepare(f.defender, 0L, cities, armies, armyAppService);
+        attack.startDueTreatment(armies);
+        defense.startDueTreatment(armies);
+        arriveAndProcess(march);
+
+        var brief = battleReportService.list(f.attacker).reports().get(0);
+        var result = battleReportService.open(f.attacker, brief.reportId()).result();
+        assertThat(result.attackerWounded()).isPositive();
+        assertThat(result.defenderWounded()).isEqualTo(defense.occupied());
+        assertThat(totalTroops(f.attacker)).isEqualTo(100L + attack.occupied());
+        assertThat(totalTroops(f.defender) + brief.defenderLoss()).isEqualTo(1_000L + defense.occupied());
+        assertThat(armies.findByPlayerId(f.attacker).orElseThrow().totalWounded())
+                .isEqualTo(result.attackerWounded());
+        assertThat(armies.findByPlayerId(f.defender).orElseThrow().totalWounded())
+                .isEqualTo(result.defenderWounded());
+    }
+
+    @Test
+    @DisplayName("预检按到期时刻识别仅有治疗归队的守军，预检本身不写档")
+    void dueDefenseIsVisibleAtPrecheck() {
+        Fixture f = readyPair(1_000L, 1_000L);
+        ArmyState defense = armies.findByPlayerId(f.defender).orElseThrow();
+        defense.deduct("unit_infantry_t1", 1_000L);
+        defense.admitWounded(Map.of("unit_infantry_t1", 1_000L), 1_000L);
+        long finish = defense.startTreatment(6_000L, Map.of(), 1L);
+        long version = armies.save(f.defender, defense, armies.versionOf(f.defender));
+        assertThatThrownBy(() -> playerCityBattleService.precheck(f.attacker, f.defender, finish - 1L))
+                .isInstanceOf(com.ironoath.common.BizException.class);
+        playerCityBattleService.precheck(f.attacker, f.defender, finish);
+        assertThat(armies.versionOf(f.defender)).isEqualTo(version);
+        assertThat(armies.findByPlayerId(f.defender).orElseThrow().totalWounded()).isEqualTo(1_000L);
+    }
 }

@@ -221,17 +221,19 @@ public class StageAppService {
         PlayerSave knownSave = players.findByPlayerId(playerId).orElse(null);
         requireUnlocked(stage, progress, knownSave == null ? 1 : knownSave.cityLevel());
         Map<String, Long> units = requestedUnits(req.units());
-        requireOwned(playerId, units);
+        ArmyState army = armies.findByPlayerId(playerId).orElseGet(ArmyState::new);
+        boolean healed = !army.collectTreated(now).isEmpty();
+        requireOwned(army, units);
         requireComplies(stage, units);
         requireStamina(playerId, stage, knownSave, now);
 
         Attempt attempt = execute(stage, playerId, units, req.heroes(), seeds.nextSeed(), now,
-                knownSave);
+                knownSave, army);
         // 失败不扣体力（B09 验收 1）：失败已经扣了兵，再扣体力是对正在学这个系统的人收两次学费
         long charged = attempt.won()
                 ? wallet.deduct(playerId, StaminaService.RESOURCE_ID, stage.staminaCost(), now)
                 : 0L;
-        applyLosses(playerId, attempt, now);
+        applyLosses(playerId, attempt, army, healed);
 
         StageProgress.Record previous = progress.of(stage.id());
         int earned = progress.recordResult(stage.id(), attempt.won(), attempt.noLoss(),
@@ -338,17 +340,20 @@ public class StageAppService {
                         playerId, stage.id(), executed, req.count());
                 break;
             }
-            Map<String, Long> units = sweepArmy(playerId, stage);
+            ArmyState army = armies.findByPlayerId(playerId).orElseGet(ArmyState::new);
+            boolean healed = !army.collectTreated(now).isEmpty();
+            Map<String, Long> units = sweepArmy(army, stage);
             if (units.isEmpty()) {
                 LOG.info("扫荡因兵力不足提前结束 playerId={} stage={} 已执行={}/{}",
                         playerId, stage.id(), executed, req.count());
                 break;
             }
-            Attempt attempt = execute(stage, playerId, units, List.of(), seeds.nextSeed(), now);
+            Attempt attempt = execute(stage, playerId, units, List.of(), seeds.nextSeed(), now,
+                    players.findByPlayerId(playerId).orElse(null), army);
             staminaCharged += wallet.deduct(playerId, StaminaService.RESOURCE_ID,
                     stage.staminaCost(), now);
             staminaCost += stage.staminaCost();
-            applyLosses(playerId, attempt, now);
+            applyLosses(playerId, attempt, army, healed);
             progress.recordResult(stage.id(), attempt.won(), attempt.noLoss(),
                     attempt.withinRounds(), attempt.result().totalRounds(), now);
             String reportId = battleReports.record(playerId, playerId, stage.id(), stage.name(), null,
@@ -396,14 +401,20 @@ public class StageAppService {
      */
     public Attempt execute(StageCfg stage, String playerId, Map<String, Long> units,
                            List<String> heroIds, long seed, long now, PlayerSave knownSave) {
+        ArmyState army = armies.findByPlayerId(playerId).orElseGet(ArmyState::new);
+        army.collectTreated(now);
+        return execute(stage, playerId, units, heroIds, seed, now, knownSave, army);
+    }
+
+    /** 校验、模拟和战损共用归队后的军队副本。单独模拟不写档。 */
+    private Attempt execute(StageCfg stage, String playerId, Map<String, Long> units,
+                            List<String> heroIds, long seed, long now, PlayerSave knownSave, ArmyState army) {
         HeroRoster roster = heroes.findByPlayerId(playerId).orElseGet(HeroRoster::new);
         requireBattleHeroes(heroIds, roster);
         CityState city = cities.findByPlayerId(playerId).orElse(null);
         long hospitalCapacity = city == null ? 0L
                 : armyAppService.hospitalCapacity(playerId, city, knownSave);
-        ArmyState army = armies.findByPlayerId(playerId).orElseGet(ArmyState::new);
-        // 原有伤兵继续占床。内核和落账必须使用同一剩余空间，否则溢出死亡会被误记为无损。
-        long availableHospitalCapacity = Math.max(0L, hospitalCapacity - army.totalWounded());
+        long availableHospitalCapacity = army.availableHospitalBeds(hospitalCapacity);
         BattleArmyFactory.Folded attackerFold = armyFactory.fold(units);
         var heroTeam = heroMapper.teamSnapshot(playerId, heroIds, roster);
         var attacker = armyFactory.toSide(playerId, attackerFold,
@@ -469,11 +480,10 @@ public class StageAppService {
     }
 
     /** 把战损落到军队上：幸存者留在队伍里（关卡不走行军，所以直接扣），伤兵进医院。 */
-    private void applyLosses(String playerId, Attempt attempt, long now) {
-        if (attempt.lossesByUnitId().isEmpty()) {
+    private void applyLosses(String playerId, Attempt attempt, ArmyState army, boolean healed) {
+        if (!healed && attempt.lossesByUnitId().isEmpty()) {
             return;
         }
-        ArmyState army = armies.findByPlayerId(playerId).orElseGet(ArmyState::new);
         long version = armies.versionOf(playerId);
         attempt.lossesByUnitId().forEach((unitId, count) -> army.deduct(unitId, count));
         if (!attempt.woundedByUnitId().isEmpty()) {
@@ -541,8 +551,7 @@ public class StageAppService {
     }
 
     /** 扫荡用的出战兵力：把玩家现有的兵全部带上（三星关卡本就是压倒性胜利）。 */
-    private Map<String, Long> sweepArmy(String playerId, StageCfg stage) {
-        ArmyState army = armies.findByPlayerId(playerId).orElseGet(ArmyState::new);
+    private Map<String, Long> sweepArmy(ArmyState army, StageCfg stage) {
         Map<String, Long> units = new LinkedHashMap<>();
         army.troops().forEach((unitId, count) -> {
             if (count > 0L && complies(stage, unitId)) {
@@ -571,8 +580,7 @@ public class StageAppService {
     }
 
     /** 校验玩家真的拥有这些兵：客户端可以随便填数量，服务端必须自己核对（铁律 3）。 */
-    private void requireOwned(String playerId, Map<String, Long> units) {
-        ArmyState army = armies.findByPlayerId(playerId).orElseGet(ArmyState::new);
+    private void requireOwned(ArmyState army, Map<String, Long> units) {
         units.forEach((unitId, count) -> {
             long have = army.countOf(unitId);
             if (have < count) {

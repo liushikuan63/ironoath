@@ -77,7 +77,7 @@ public class ArmyAppService {
      */
     private static final String TRAIN_HELP_PREFIX = "help_train_";
     private static final String TREAT_HELP_PREFIX = "help_treat_";
-    /** 治疗的 targetKey 前缀：加速时用不到它（治疗全局唯一），它的作用是让"下一轮治疗"不继承上一轮的额度。 */
+    /** 求助登记和加速落点按同一治疗批次匹配。 */
     private static final String TREAT_TARGET_PREFIX = "treat_";
 
     private final ConfigRegistry configs;
@@ -469,13 +469,7 @@ public class ArmyAppService {
                 bagPort.add(playerId, req.itemId(), 1L);
                 throw e;
             }
-            try {
-                armies.save(playerId, army, version);
-            } catch (ArmyVersionConflictException conflict) {
-                // 仅补偿确定未写入的版本冲突；数据库结果未知时不能返令以免双获益。
-                bagPort.add(playerId, req.itemId(), 1L);
-                throw conflict;
-            }
+            saveAfterSpeedUp(playerId, army, version, req.itemId());
 
             ArmyState.TrainingTask task = army.queue().get(req.unitId());
             long finishAt = task == null ? snap.now() : task.finishAt();
@@ -516,6 +510,10 @@ public class ArmyAppService {
 
     // ---------- 医院与治疗 ----------
 
+    static String treatmentTargetKey(String treatmentId) {
+        return TREAT_TARGET_PREFIX + treatmentId;
+    }
+
     /** 开始治疗全部伤兵。耗时与资源都来自配置，客户端不参与计算。 */
     public TreatResp treat(String playerId, TreatReq req) {
         validateRequest(playerId, req == null ? null : req.requestId());
@@ -543,12 +541,12 @@ public class ArmyAppService {
             armies.save(playerId, army, version);
 
             // 与训练同理：治疗开始即求助（B10 §2 明写"升级／治疗可请求帮助"）。
-            // targetKey 带 finishAt：治疗是一个玩家全局唯一的一份倒计时，
-            // 下一轮治疗必须是新的目标键，否则会继承上一轮已用掉的加速额度（上限按目标记账）
+            // 帮助账本按请求去重，实际加速按目标匹配。两处都要区分原截止相同的批次。
             if (finishAt > snap.now()) {
-                helpRequests.register(TREAT_HELP_PREFIX + playerId + "_" + finishAt, playerId,
+                String treatmentId = army.treatmentId();
+                helpRequests.register(TREAT_HELP_PREFIX + playerId + "_" + treatmentId, playerId,
                         com.ironoath.web.dto.generated.HelpTargetKind.TREATING,
-                        TREAT_TARGET_PREFIX + finishAt,
+                        treatmentTargetKey(treatmentId),
                         "治疗 " + woundedTotal + " 名伤兵", finishAt, snap.now());
             }
 
@@ -556,6 +554,16 @@ public class ArmyAppService {
                     playerId, woundedTotal, totalSeconds, finishAt, cost);
             return toTreatResp(army, cost, List.of(), snap.now());
         }));
+    }
+
+    /** 训练和治疗均已扣令。仅明确未写入的版本冲突可返令，回执丢失时可能已经生效。 */
+    private void saveAfterSpeedUp(String playerId, ArmyState army, long version, String itemId) {
+        try {
+            armies.save(playerId, army, version);
+        } catch (ArmyVersionConflictException conflict) {
+            bagPort.add(playerId, itemId, 1L);
+            throw conflict;
+        }
     }
 
     /** 加速治疗。与训练加速同一口径：秒数只能来自道具配置，不接受客户端报数。 */
@@ -590,7 +598,7 @@ public class ArmyAppService {
                 bagPort.add(playerId, req.itemId(), 1L);
                 throw new BizException(ErrorCode.PARAM_INVALID, "治疗已完成，请领取而不是加速");
             }
-            armies.save(playerId, army, version);
+            saveAfterSpeedUp(playerId, army, version, req.itemId());
             LOG.info("治疗加速 playerId={} 提前={}秒 剩余={}秒 道具={}",
                     playerId, reduced, army.treatRemainingSeconds(snap.now()), req.itemId());
             return toTreatResp(army, Map.of(), List.of(), snap.now());

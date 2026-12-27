@@ -718,4 +718,25 @@ class MonsterHuntEndpointTest {
         assertThat(players.findByPlayerId(first.playerId).orElseThrow().resource("GOLD").current()).isEqualTo(before+first.monster.dropGold());
     }
 
+    @Test
+    @DisplayName("讨伐抵达时按已完成治疗腾出的床位收治")
+    void dueTreatmentAtMonsterArrival() {
+        Hunter hunter = readyHunter(401, 270);
+        giveTroops(hunter.playerId, Map.of(hunter.unitId, 8L));
+        String march = sendAttack(hunter);
+        cityAppService.list(hunter.playerId);
+        var hospital = BattleHospitalFixture.prepare(hunter.playerId, 0L, cities, armies, armyAppService);
+        hospital.startDueTreatment(armies);
+        arriveAndProcess(march);
+
+        var brief = battleReportService.list(hunter.playerId).reports().get(0);
+        var result = battleReportService.open(hunter.playerId, brief.reportId()).result();
+        assertThat(result.attackerDead()).isEqualTo(2L);
+        assertThat(result.attackerWounded()).isEqualTo(6L);
+        assertThat(result.attackerOverflowDead()).isZero();
+        var army = armies.findByPlayerId(hunter.playerId).orElseThrow();
+        assertThat(army.totalTroops()).isEqualTo(hospital.occupied());
+        assertThat(army.totalWounded()).isEqualTo(6L);
+        assertThat(army.treatFinishAt()).isNull();
+    }
 }

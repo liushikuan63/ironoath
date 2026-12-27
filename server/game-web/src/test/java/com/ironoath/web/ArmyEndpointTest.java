@@ -10,6 +10,7 @@ import com.ironoath.config.cfg.ItemCfg;
 import com.ironoath.config.cfg.UnitCfg;
 import com.ironoath.core.army.ArmyRepository;
 import com.ironoath.core.army.ArmyState;
+import com.ironoath.core.army.ArmyVersionConflictException;
 import com.ironoath.core.bag.Inventory;
 import com.ironoath.core.bag.InventoryRepository;
 import com.ironoath.core.city.CityRepository;
@@ -44,8 +45,11 @@ import com.ironoath.web.store.memory.InMemoryPlayerStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
@@ -58,9 +62,15 @@ import org.springframework.test.context.ActiveProfiles;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import com.ironoath.web.social.RallySettlementRecovery;
 import com.ironoath.web.social.TestSquads;
 
 /**
@@ -85,6 +95,8 @@ class ArmyEndpointTest {
     @LocalServerPort private int serverPort;
     @Autowired private TestRestTemplate http;
     @Autowired private ArmyAppService armyAppService;
+    @org.springframework.boot.test.mock.mockito.SpyBean
+    private com.ironoath.common.time.TimeService time;
     @Autowired private CityAppService cityAppService;
     @Autowired private HeroAppService heroAppService;
     @Autowired private PlayerInitService playerInitService;
@@ -92,7 +104,7 @@ class ArmyEndpointTest {
     @Autowired private PlayerRepository players;
     @Autowired private CityRepository cities;
     @Autowired private InventoryRepository inventories;
-    @Autowired private ArmyRepository armies;
+    @SpyBean private ArmyRepository armies;
 
     @BeforeEach
     void resetStores() {
@@ -528,21 +540,84 @@ class ArmyEndpointTest {
                 .as("HTTP 回执对应的治疗状态必须已经写入军队存储").isTrue();
     }
 
-    @Test
-    @DisplayName("POST /army/treatSpeedUp：按配置道具回执剩余时间，并扣除同一道具")
-    void treatmentSpeedUpRouteReturnsReceiptAndConsumesConfiguredItem() throws Exception {
-        String playerId = newPlayer();
+    private TreatResp beginTreatment(String playerId, long woundedCount) {
         prepareBarracks(playerId);
         giveResources(playerId, 10_000_000L);
         fieldHeroForCap(playerId, "hero_ssr_02");
-        ItemCfg speedItem = configs.get(ItemCfg.class, "item_speedup_train_1h");
-        long woundedCount = 30L;
         armyAppService.train(playerId,
                 new TrainReq(newRequestId(), "unit_infantry_t1", woundedCount));
         rewindTraining(playerId, "unit_infantry_t1");
         armyAppService.list(playerId);
         woundDirectly(playerId, "unit_infantry_t1", woundedCount);
-        TreatResp started = armyAppService.treat(playerId, new TreatReq(newRequestId()));
+        return armyAppService.treat(playerId, new TreatReq(newRequestId()));
+    }
+
+    @Test
+    void treatmentConflictRefundsOneItemAndPreservesConcurrentTroops() {
+        String playerId = newPlayer();
+        var started = beginTreatment(playerId, 30L);
+        String itemId = "item_speedup_train_1h";
+        giveItems(playerId, itemId, 1L);
+        var req = new ArmyTreatSpeedUpReq(newRequestId(), itemId);
+        long version = armies.versionOf(playerId);
+        String receipt = "rally-return:" + UUID.randomUUID();
+        var armed = new AtomicBoolean(true);
+        doAnswer(call -> {
+            if (armed.compareAndSet(true, false)) {
+                assertThat(countOf(playerId, itemId)).as("治疗令已实际扣除").isZero();
+                RallySettlementRecovery.refundOnce(armies, playerId, receipt, Map.of("unit_infantry_t1", 300L));
+            }
+            return call.callRealMethod();
+        }).when(armies).save(eq(playerId), any(ArmyState.class), anyLong());
+
+        assertThatThrownBy(() -> armyAppService.treatSpeedUp(playerId, req))
+                .isInstanceOf(ArmyVersionConflictException.class);
+        var stored = armyOf(playerId);
+        assertThat(stored.hasRallyRefund(receipt)).isTrue();
+        assertThat(stored.countOf("unit_infantry_t1")).isEqualTo(300L);
+        assertThat(stored.treatFinishAt()).isEqualTo(started.treatFinishAt());
+        assertThat(armies.versionOf(playerId)).isEqualTo(version + 1);
+        assertThat(countOf(playerId, itemId)).as("未写入加速必须返令").isEqualTo(1L);
+
+        armyAppService.treatSpeedUp(playerId, req);
+        assertThat(armyOf(playerId).treatFinishAt()).isLessThan(started.treatFinishAt());
+        assertThat(countOf(playerId, itemId)).isZero();
+        assertThat(armies.versionOf(playerId)).isEqualTo(version + 2);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void treatmentUnknownSaveDoesNotRefundAnItem(boolean committed) {
+        String playerId = newPlayer();
+        var started = beginTreatment(playerId, 30L);
+        String itemId = "item_speedup_train_1h";
+        giveItems(playerId, itemId, 1L);
+        var req = new ArmyTreatSpeedUpReq(newRequestId(), itemId);
+        doAnswer(call -> {
+            if (committed) {
+                call.callRealMethod();
+            }
+            throw new IllegalStateException("治疗加速写入结果未知");
+        }).when(armies).save(eq(playerId), any(ArmyState.class), anyLong());
+
+        assertThatThrownBy(() -> armyAppService.treatSpeedUp(playerId, req))
+                .isExactlyInstanceOf(IllegalStateException.class).hasMessage("治疗加速写入结果未知");
+        assertThat(countOf(playerId, itemId)).isZero();
+        var finish = armyOf(playerId).treatFinishAt();
+        if (committed) {
+            assertThat(finish).isLessThan(started.treatFinishAt());
+        } else {
+            assertThat(finish).isEqualTo(started.treatFinishAt());
+        }
+    }
+
+    @Test
+    @DisplayName("POST /army/treatSpeedUp：按配置道具回执剩余时间，并扣除同一道具")
+    void treatmentSpeedUpRouteReturnsReceiptAndConsumesConfiguredItem() throws Exception {
+        String playerId = newPlayer();
+        ItemCfg speedItem = configs.get(ItemCfg.class, "item_speedup_train_1h");
+        long woundedCount = 30L;
+        TreatResp started = beginTreatment(playerId, woundedCount);
         giveItems(playerId, speedItem.id(), 1L);
 
         JsonNode data = postData("/army/treatSpeedUp", playerId,
@@ -689,7 +764,7 @@ class ArmyEndpointTest {
                         new AssertionError("治疗开始了却没有任何求助请求 —— B10 §2 明写治疗可请求帮助"));
         assertThat(request.finishAt()).isEqualTo(treat.treatFinishAt());
         assertThat(request.targetKey()).as("治疗的 targetKey 必须逐轮不同，否则下一轮会继承上一轮的额度")
-                .isEqualTo("treat_" + treat.treatFinishAt());
+                .isEqualTo("treat_" + treat.treatFinishAt() + "_" + (armies.versionOf(owner) - 1L));
 
         long now = System.currentTimeMillis();
         String helper = newPlayer();
@@ -961,5 +1036,134 @@ class ArmyEndpointTest {
             }
         }
         return sum;
+    }
+
+    /** 先为第一批付费，随后再入院并加速到期，保留真实开治时的快照。 */
+    private String dueTreatmentWithLaterAdmissions() {
+        String player = newPlayer();
+        TestSquads.leaderOf(socialStore, player);
+        prepareBarracks(player);
+        giveResources(player, 1_000_000L);
+        String unit = "unit_infantry_t1";
+        ArmyState army = armyOf(player);
+        army.add(unit, 60L);
+        armies.save(player, army, armies.versionOf(player));
+        woundDirectly(player, unit, 40L);
+        TreatResp paid = armyAppService.treat(player, new TreatReq(newRequestId()));
+        assertThat(paid.woundedCount()).isEqualTo(40L);
+        woundDirectly(player, unit, 20L);
+        army = armyOf(player);
+        assertThat(army.speedUpTreatment(Long.MAX_VALUE, System.currentTimeMillis() - 1000L)).isPositive();
+        armies.save(player, army, armies.versionOf(player));
+        return player;
+    }
+
+    @Test
+    @DisplayName("显式归队仅返回首批，重复领取不吞掉后入院的伤兵")
+    void collectOnlyPaidUnits() {
+        String player = dueTreatmentWithLaterAdmissions();
+        TreatResp receipt = armyAppService.collectTreated(player, new TreatReq(newRequestId()));
+        assertThat(receipt.returned()).singleElement().satisfies(row -> assertThat(row.count()).isEqualTo(40L));
+        assertThat(receipt.woundedCount()).isEqualTo(20L);
+        assertThat(receipt.treating()).isFalse();
+        assertThat(armyAppService.collectTreated(player, new TreatReq(newRequestId())).returned()).isEmpty();
+        assertThat(armyOf(player).totalWounded()).isEqualTo(20L);
+    }
+
+    @Test
+    @DisplayName("总览先归队，随后领取无重复回执")
+    void listLeavesNewAdmissions() {
+        String player = dueTreatmentWithLaterAdmissions();
+        armyAppService.list(player);
+        assertThat(armyOf(player).totalWounded()).isEqualTo(20L);
+        assertThat(armyAppService.collectTreated(player, new TreatReq(newRequestId())).returned()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("直接再次开治，只按新入院数量计算费用和时长")
+    void secondTreatmentPaysForNewAdmissions() {
+        String player = dueTreatmentWithLaterAdmissions();
+        TreatResp next = armyAppService.treat(player, new TreatReq(newRequestId()));
+        assertThat(next.woundedCount()).isEqualTo(20L);
+        assertThat(armyOf(player).treatOriginalSeconds()).isEqualTo(configs.longParam("TREAT_TIME_PER_WOUNDED") * 20L);
+        UnitCfg unit = configs.get(UnitCfg.class, "unit_infantry_t1");
+        long expected = unit.trainCostIron() * 20L * configs.fixedParam("TREAT_COST_RATIO") / 10000L;
+        assertThat(amountOf(next.cost(), "IRON")).isBetween(expected - 1, expected + 1);
+    }
+
+    @Test
+    @DisplayName("上一批提前完成后的旧求助不能加速下一批，当前批次在加速后仍可再帮")
+    void staleHelpDoesNotSpeedUpNextTreatment() {
+        String player = newPlayer();
+        TestSquads.leaderOf(socialStore, player);
+        prepareBarracks(player);
+        giveResources(player, 1_000_000L);
+        String unit = "unit_infantry_t1";
+        ArmyState army = armyOf(player);
+        army.admitWounded(Map.of(unit, 100L), 100L);
+        armies.save(player, army, armies.versionOf(player));
+        TreatResp first = armyAppService.treat(player, new TreatReq(newRequestId()));
+        var old = socialStore.helpRequests().stream().filter(r -> player.equals(r.fromPlayerId()))
+                .filter(r -> "TREATING".equals(r.kind()) && r.finishAt() == first.treatFinishAt()).findFirst().orElseThrow();
+        army = armyOf(player);
+        long now = System.currentTimeMillis();
+        assertThat(army.speedUpTreatment(Long.MAX_VALUE, now)).isPositive();
+        assertThat(army.collectTreated(now)).isEqualTo(Map.of(unit, 100L));
+        army.deduct(unit, 60L);
+        army.admitWounded(Map.of(unit, 60L), 100L);
+        armies.save(player, army, armies.versionOf(player));
+        TreatResp next = armyAppService.treat(player, new TreatReq(newRequestId()));
+        var current = socialStore.helpRequests().stream().filter(r -> player.equals(r.fromPlayerId()))
+                .filter(r -> "TREATING".equals(r.kind()) && r.finishAt() == next.treatFinishAt()).findFirst().orElseThrow();
+        social.help(newPlayer(), old.requestId(), System.currentTimeMillis());
+        assertThat(armyOf(player).treatFinishAt()).isEqualTo(next.treatFinishAt());
+        social.help(newPlayer(), current.requestId(), System.currentTimeMillis());
+        long reduced = armyOf(player).treatFinishAt();
+        assertThat(reduced).isLessThan(next.treatFinishAt());
+        social.help(newPlayer(), current.requestId(), System.currentTimeMillis());
+        assertThat(armyOf(player).treatFinishAt()).isLessThan(reduced);
+    }
+
+    @Test
+    @DisplayName("原截止相同的两批治疗也必须分开求助、去重和累计加速")
+    void equalDeadlineDoesNotReuseTreatmentHelp() {
+        String player = newPlayer();
+        String helper = newPlayer();
+        String other = newPlayer();
+        TestSquads.leaderOf(socialStore, player);
+        prepareBarracks(player);
+        giveResources(player, 1_000_000L);
+        String unit = "unit_infantry_t1";
+        ArmyState army = armyOf(player);
+        army.admitWounded(Map.of(unit, 100L), 100L);
+        armies.save(player, army, armies.versionOf(player));
+
+        long start = time.serverNow();
+        org.mockito.Mockito.doReturn(start).when(time).serverNow();
+        TreatResp first = armyAppService.treat(player, new TreatReq(newRequestId()));
+        var old = socialStore.helpRequests().stream().filter(r -> player.equals(r.fromPlayerId()))
+                .filter(r -> "TREATING".equals(r.kind()))
+                .findFirst().orElseThrow();
+        assertThat(social.help(helper, old.requestId(), start).helped()).isOne();
+        army = armyOf(player);
+        assertThat(army.speedUpTreatment(Long.MAX_VALUE, start + 1000L)).isPositive();
+        assertThat(army.collectTreated(start + 1000L)).isEqualTo(Map.of(unit, 100L));
+        army.deduct(unit, 60L);
+        army.admitWounded(Map.of(unit, 60L), 100L);
+        armies.save(player, army, armies.versionOf(player));
+
+        long secondStart = start + 40_000L * configs.longParam("TREAT_TIME_PER_WOUNDED");
+        org.mockito.Mockito.doReturn(secondStart).when(time).serverNow();
+        TreatResp next = armyAppService.treat(player, new TreatReq(newRequestId()));
+        assertThat(next.treatFinishAt()).isEqualTo(first.treatFinishAt());
+        social.help(other, old.requestId(), secondStart);
+        assertThat(armyOf(player).treatFinishAt()).as("旧求助不得加速同截止的新治疗")
+                .isEqualTo(next.treatFinishAt());
+        var fresh = socialStore.helpRequests().stream().filter(r -> player.equals(r.fromPlayerId()))
+                .filter(r -> "TREATING".equals(r.kind()))
+                .filter(r -> !old.requestId().equals(r.requestId())).findFirst().orElseThrow();
+        assertThat(fresh.targetKey()).isNotEqualTo(old.targetKey());
+        assertThat(social.help(helper, fresh.requestId(), secondStart).helped()).isOne();
+        assertThat(armyOf(player).treatFinishAt()).isLessThan(next.treatFinishAt());
     }
 }

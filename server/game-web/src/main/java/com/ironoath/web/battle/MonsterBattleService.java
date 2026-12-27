@@ -321,6 +321,7 @@ public class MonsterBattleService {
         long hospitalCapacity = city == null ? 0L : armyAppService.hospitalCapacity(playerId, city);
         var storedArmy = armies.findByPlayerId(playerId);
         ArmyState army = storedArmy.orElseGet(ArmyState::new);
+        boolean healed = !army.collectTreated(now).isEmpty();
         BattleArmyFactory.Folded attackerFold = armyFactory.fold(march.units());
         ArmySide attacker = armyFactory.toSide(playerId, attackerFold, heroTeam.heroes(),
                 0L, heroTeam.equipSetAtkBonusFixed(),
@@ -358,9 +359,9 @@ public class MonsterBattleService {
 
         // 六、内核已把超出空床的伤兵计入死亡。按同一份军队档收治，回执沿用内核溢出数。
         long overflowDead = result.atkOverflowDead();
-        if (!woundedByUnitId.isEmpty()) {
-            if (storedArmy.isEmpty()) {
-                armies.insertIfAbsent(playerId, army);
+        if (healed || !woundedByUnitId.isEmpty()) {
+            if (storedArmy.isEmpty() && !armies.insertIfAbsent(playerId, army)) {
+                throw new com.ironoath.core.army.ArmyVersionConflictException("讨伐结算期间军队已建档");
             }
             long armyVersion = armies.versionOf(playerId);
             army.admitWounded(woundedByUnitId, hospitalCapacity);

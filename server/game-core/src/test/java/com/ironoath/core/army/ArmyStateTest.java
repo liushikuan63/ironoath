@@ -450,4 +450,97 @@ class ArmyStateTest {
                 .as("老档读出来必须是关的：从没开过自动的号不该因为一次读档就花钱")
                 .isFalse();
     }
+
+    @Test
+    @DisplayName("治疗期间新增同阶和异兵种伤兵继续占床，只归还付费的一批")
+    void treatmentReturnsOnlyItsPaidBatch() {
+        ArmyState army = army();
+        army.admitWounded(Map.of("foot", 2L), 4L);
+        long finish = army.startTreatment(12L, Map.of("IRON", 18L), NOW);
+        assertThat(army.admitWounded(Map.of("foot", 1L, "cavalry", 1L), 4L)).isZero();
+        assertThat(army.availableHospitalBeds(4L)).isZero();
+        ArmyState saved = ArmyState.fromSnapshot(army.snapshot());
+        assertThat(saved.collectTreated(finish - 1L)).isEmpty();
+        assertThat(saved.collectTreated(finish)).isEqualTo(Map.of("foot", 2L));
+        assertThat(saved.wounded()).isEqualTo(Map.of("foot", 1L, "cavalry", 1L));
+        assertThat(saved.availableHospitalBeds(4L)).isEqualTo(2L);
+        assertThat(saved.collectTreated(finish + 1L)).isEmpty();
+        assertThat(saved.troops()).isEqualTo(Map.of("foot", 2L));
+        assertThat(saved.treatCost()).isEmpty();
+        long next = saved.startTreatment(12L, Map.of("IRON", 30L), finish);
+        assertThat(saved.collectTreated(next)).isEqualTo(Map.of("foot", 1L, "cavalry", 1L));
+        assertThat(saved.totalWounded()).isZero();
+    }
+
+    @Test
+    @DisplayName("旧档治疗按载入时的伤兵恢复，加速也只归还原批次")
+    void legacyTreatmentKeepsItsBatchAfterSpeedUp() {
+        var legacy = new ArmyState.Snapshot(Map.of(), java.util.List.of(), Map.of("foot", 2L),
+                NOW + 12_000L, 12L, 12L, Map.of("IRON", 18L), 0);
+        ArmyState army = ArmyState.fromSnapshot(legacy);
+        army.admitWounded(Map.of("foot", 1L), 3L);
+        assertThat(army.speedUpTreatment(6L, NOW)).isEqualTo(6L);
+        assertThat(army.collectTreated(NOW + 5_999L)).isEmpty();
+        assertThat(army.collectTreated(NOW + 6_000L)).isEqualTo(Map.of("foot", 2L));
+        assertThat(army.wounded()).isEqualTo(Map.of("foot", 1L));
+    }
+
+    @Test
+    @DisplayName("取消恢复全部待治兵，重新治疗重新计数")
+    void cancelledTreatmentDoesNotLeakIntoNextBatch() {
+        ArmyState army = army();
+        army.admitWounded(Map.of("foot", 2L), 4L);
+        army.startTreatment(12L, Map.of("IRON", 18L), NOW);
+        army.admitWounded(Map.of("horse", 1L), 4L);
+        assertThat(army.cancelTreatment(NOW + 1L)).isEqualTo(Map.of("IRON", 18L));
+        assertThat(army.totalWounded()).isEqualTo(3L);
+        long end = army.startTreatment(18L, Map.of("IRON", 32L), NOW + 2L);
+        army.admitWounded(Map.of("foot", 1L), 4L);
+        assertThat(army.collectTreated(end)).isEqualTo(Map.of("foot", 2L, "horse", 1L));
+        assertThat(army.wounded()).isEqualTo(Map.of("foot", 1L));
+    }
+
+    @Test
+    @DisplayName("治疗批次不可变，拒绝空批、超额和脱离治疗状态的批次")
+    void treatmentBatchIsImmutableAndBounded() {
+        var counts = new java.util.LinkedHashMap<>(Map.of("foot", 2L));
+        var batch = new ArmyState.TreatmentBatch(NOW + 12_000L, counts, 4L);
+        counts.clear();
+        assertThat(batch.units()).isEqualTo(Map.of("foot", 2L));
+        assertThatThrownBy(() -> batch.units().clear()).isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> new ArmyState.TreatmentBatch(NOW, Map.of(), 4L))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new ArmyState.Snapshot(Map.of(), java.util.List.of(), Map.of("foot", 1L),
+                NOW + 6_000L, 12L, 12L, Map.of(), 0, null, java.util.List.of(), Map.of(), batch))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new ArmyState.Snapshot(Map.of(), java.util.List.of(), Map.of("foot", 2L),
+                null, 0L, 0L, Map.of(), 0, null, java.util.List.of(), Map.of(), batch))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName("归队数量溢出时整批保留，不提前腾床或归还部分兵力")
+    void collectionOverflowLeavesBatchIntact() {
+        ArmyState army = army();
+        army.add("foot", Long.MAX_VALUE);
+        army.admitWounded(Map.of("foot", 1L, "horse", 1L), 2L);
+        long end = army.startTreatment(12L, Map.of(), NOW);
+        var before = army.snapshot();
+        assertThatThrownBy(() -> army.collectTreated(end)).isInstanceOf(ArithmeticException.class);
+        assertThat(army.snapshot()).isEqualTo(before);
+    }
+
+    @Test
+    @DisplayName("战略伤兵凭据重放不能让后入院的兵搭上旧治疗批次")
+    void strategicReplayDoesNotExtendTreatment() {
+        ArmyState army = army();
+        army.admitWounded(Map.of("foot", 2L), 3L);
+        long end = army.startTreatment(12L, Map.of(), NOW);
+        var receipt = army.admitStrategicWoundedOnce("tower", 1L, "first", Map.of("foot", 2L), 3L);
+        var saved = ArmyState.fromSnapshot(army.snapshot());
+        assertThat(saved.collectTreated(end)).isEqualTo(Map.of("foot", 2L));
+        assertThat(saved.admitStrategicWoundedOnce("tower", 1L, "first", Map.of("foot", 2L), 3L))
+                .isEqualTo(receipt);
+        assertThat(saved.wounded()).isEqualTo(Map.of("foot", 1L));
+    }
 }

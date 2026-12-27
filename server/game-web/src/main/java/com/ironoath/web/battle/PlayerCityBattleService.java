@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -228,9 +229,15 @@ public class PlayerCityBattleService {
      * 等到队伍飞了几十分钟站在人家城门口才说「打不了」，玩家什么也做不了。
      */
     public void precheck(String attackerId, String defenderId, long now) {
+        checkedDefense(attackerId, defenderId, now);
+    }
+
+    // 预检只操作仓储读副本。抵达时同一份守军用于预检、装配和战损提交。
+    private ArmyState checkedDefense(String attackerId, String defenderId, long now) {
         requireNotSelf(attackerId, defenderId);
         PlayerSave defender = requirePlayer(defenderId);
         ArmyState defense = armies.findByPlayerId(defenderId).orElseGet(ArmyState::new);
+        defense.collectTreated(now);
         if (defense.totalTroops() <= 0L) {
             // 记录在案的缺口：这条拒绝制造了一个可利用的免战手段 —— 把兵全部派出去就等于免战。
             // 正确的解法是「无守军 ⇒ 不战斗、直接按剩余负载掠夺」，但那需要另外定三条口径
@@ -242,6 +249,7 @@ public class PlayerCityBattleService {
         // 攻方自己也必须有兵 —— March 出征时已经校验过，这里只是把到达时的状态再确认一次
         requirePlayer(attackerId);
         LOG.debug("PVP 预检通过 attacker={} defender={} now={}", attackerId, defenderId, now);
+        return defense;
     }
 
     /**
@@ -269,14 +277,15 @@ public class PlayerCityBattleService {
         String attackerId = march.playerId();
         String defenderId = march.targetId();
         // 到达时重新预检：出征时守方有兵，几十分钟后可能已经被别人打光
-        precheck(attackerId, defenderId, now);
+        ArmyState defenderArmy = checkedDefense(attackerId, defenderId, now);
 
         // ---------- 一、造双方军队 ----------
         HeroRoster attackerRoster = heroes.findByPlayerId(attackerId).orElseGet(HeroRoster::new);
         var attackerTeam = heroMapper.teamSnapshotForMarch(march);
         CityState attackerCity = cities.findByPlayerId(attackerId).orElse(null);
         long attackerHospital = attackerCity == null ? 0L : armyAppService.hospitalCapacity(attackerId, attackerCity);
-        ArmyState attackerArmy = armies.findByPlayerId(attackerId).orElseGet(ArmyState::new);
+        var storedAttacker = marchingArmyAt(attackerId, now);
+        ArmyState attackerArmy = storedAttacker.orElseGet(ArmyState::new);
         BattleArmyFactory.Folded attackerFold = armyFactory.fold(march.units());
         ArmySide attacker = armyFactory.toSide(attackerId, attackerFold, attackerTeam.heroes(), 0L,
                 attackerTeam.equipSetAtkBonusFixed(),
@@ -286,7 +295,6 @@ public class PlayerCityBattleService {
                 // 那是一条两条单测各自都过的缺陷。
                 policyBonuses.combatBonusFor(attackerId).plus(rallyBonus(march)));
 
-        ArmyState defenderArmy = armies.findByPlayerId(defenderId).orElseGet(ArmyState::new);
         Map<String, Long> defenderTroops = new LinkedHashMap<>(defenderArmy.troops());
         HeroRoster defenderRoster = heroes.findByPlayerId(defenderId).orElseGet(HeroRoster::new);
         var defenderTeam = heroMapper.teamSnapshot(defenderId, defenseLineup(defenderRoster), defenderRoster);
@@ -336,8 +344,9 @@ public class PlayerCityBattleService {
 
         // ---------- 五、双方战损 ----------
         stage.effectsStarted=true;
-        applyAttackerLosses(march, attackerFold, result, attackerHospital, attackerId);
-        applyDefenderLosses(defenderId, defenderTroops, defenderFold, result, defenderHospital,CasualtySource.CITY);
+        applyAttackerLosses(march, attackerFold, result, attackerHospital, storedAttacker);
+        applyDefenderLosses(defenderId, defenderTroops, defenderFold, result,
+                defenderHospital, CasualtySource.CITY, Optional.of(defenderArmy));
 
         // ---------- 六、掠夺（只有打赢才搬得走） ----------
         Map<String, Long> plundered = won
@@ -458,20 +467,22 @@ public class PlayerCityBattleService {
         var attackerTeam = heroMapper.teamSnapshotForMarch(attacker);
         CityState attackerCity = cities.findByPlayerId(attackerId).orElse(null);
         long attackerHospital = attackerCity == null ? 0L : armyAppService.hospitalCapacity(attackerId, attackerCity);
+        var attackerArmy = marchingArmyAt(attackerId, now);
         BattleArmyFactory.Folded attackerFold = armyFactory.fold(attacker.units());
         ArmySide attackerSide = armyFactory.toSide(attackerId, attackerFold, attackerTeam.heroes(), 0L,
                 attackerTeam.equipSetAtkBonusFixed(),
-                techBonuses.forPlayer(attackerId), availableBeds(attackerId, attackerHospital),
+                techBonuses.forPlayer(attackerId), availableBeds(attackerArmy, attackerHospital),
                 policyBonuses.combatBonusFor(attackerId).plus(rallyBonus(attacker)));
 
         HeroRoster gathererRoster = heroes.findByPlayerId(gathererId).orElseGet(HeroRoster::new);
         var gathererTeam = heroMapper.teamSnapshot(gathererId, gatherer.heroes(), gathererRoster);
         CityState gathererCity = cities.findByPlayerId(gathererId).orElse(null);
         long gathererHospital = gathererCity == null ? 0L : armyAppService.hospitalCapacity(gathererId, gathererCity);
+        var gathererArmy = marchingArmyAt(gathererId, now);
         BattleArmyFactory.Folded gathererFold = armyFactory.fold(gatherer.units());
         ArmySide gathererSide = armyFactory.toSide(gathererId, gathererFold, gathererTeam.heroes(), 0L,
                 gathererTeam.equipSetAtkBonusFixed(),
-                techBonuses.forPlayer(gathererId), availableBeds(gathererId, gathererHospital),
+                techBonuses.forPlayer(gathererId), availableBeds(gathererArmy, gathererHospital),
                 policyBonuses.combatBonusFor(gathererId));
 
         // ---------- 二、跑内核（在途负载不进内核，所以守方仓库是空的） ----------
@@ -488,9 +499,9 @@ public class PlayerCityBattleService {
 
         // ---------- 三、双方战损（与攻城同一条路径：摊回各阶级、伤兵进各自医院） ----------
         stage.effectsStarted=true;
-        applyAttackerLosses(attacker, attackerFold, result, attackerHospital, attackerId);
+        applyAttackerLosses(attacker, attackerFold, result, attackerHospital, attackerArmy);
         applyDefenderLosses(gathererId, new LinkedHashMap<>(gatherer.units()), gathererFold, result,
-                gathererHospital,CasualtySource.MARCH);
+                gathererHospital, CasualtySource.MARCH, gathererArmy);
         // 采集守方的现役兵只在行军扣损，城内仅收伤兵；否则会伤及未参战余兵。
         // 此处必须减掉在途损失，否则到家会把已损失的兵再入账。
         Map<String, Long> gathererLosses = armyFactory.unfoldLosses(gatherer.units(),
@@ -670,49 +681,42 @@ public class PlayerCityBattleService {
         return armyFactory.rallyBonus(march);
     }
 
-    /** 拦采时双方兵力都来自行军，医院占用则分别取各自城内军队档。 */
-    private long availableBeds(String playerId, long capacity) {
-        if (capacity == 0L) return 0L;
-        return armies.findByPlayerId(playerId).map(army -> army.availableHospitalBeds(capacity)).orElse(capacity);
+    /** 行军的出战人数已冻结，治疗归队只影响城内余兵和本次可用床位。 */
+    Optional<ArmyState> marchingArmyAt(String playerId, long now) {
+        var army = armies.findByPlayerId(playerId);
+        army.ifPresent(state -> state.collectTreated(now));
+        return army;
+    }
+
+    private long availableBeds(Optional<ArmyState> army, long capacity) {
+        return army.map(state -> state.availableHospitalBeds(capacity)).orElse(capacity);
     }
 
     /** 攻方战损：损失从行军里扣，伤兵进攻方自己的医院，超容量的部分死亡。 */
     private void applyAttackerLosses(March march, BattleArmyFactory.Folded fold, BattleResult result,
-                                     long hospitalCapacity, String attackerId) {
+                                     long hospitalCapacity, Optional<ArmyState> stored) {
         Map<String, Long> losses = armyFactory.unfoldLosses(march.units(), fold.counts(),
                 result.atkSurvivors());
         Map<String, Long> dead = TierSplit.splitProportionally(losses, result.atkDead());
-        admitWounded(attackerId, losses, dead, hospitalCapacity, CasualtySource.MARCH);
+        admitWounded(march.playerId(), losses, dead, hospitalCapacity, CasualtySource.MARCH, stored);
         march.applyLosses(losses);
     }
 
     /** 守方战损：来源由调用点明确区分城内守军与在途采集队，伤兵进各自医院。 */
     private void applyDefenderLosses(String defenderId, Map<String, Long> defenderTroops,
                                      BattleArmyFactory.Folded fold, BattleResult result,
-                                     long hospitalCapacity,CasualtySource source) {
+                                     long hospitalCapacity, CasualtySource source, Optional<ArmyState> stored) {
         Map<String, Long> losses = armyFactory.unfoldLosses(defenderTroops, fold.counts(),
                 result.defSurvivors());
         Map<String, Long> dead = TierSplit.splitProportionally(losses, result.defDead());
-        admitWounded(defenderId, losses, dead, hospitalCapacity, source);
+        admitWounded(defenderId, losses, dead, hospitalCapacity, source, stored);
     }
 
-    /**
-     * 取这个玩家的军队档；没有就建一份空的。
-     *
-     * <p><b>为什么单独抽出来</b>：原先这里连着读两次同一份档 —— 第一次取内容、第二次只为判「在不在」，
-     * 而「在不在」第一次就读到了。攻守双方各走一次这条路径（{@link #admitWounded}），
-     * 于是<b>一场战斗要多读两次同一份军队档</b>。
-     *
-     * <p><b>为什么合并不改语义</b>：原来第二次读与第一次读之间，别人可能刚好建好了这份档 ⇒ 原写法会看到「已存在」
-     * 而不建；新写法会调 {@code insertIfAbsent}，而它是**原子插入：已存在则返回 false、不覆盖** ⇒ 结果相同。
-     *
-     * <p>判据是读次数：{@code AdmitWoundedArmyReadCountTest}。
-     */
-    ArmyState loadOrInsertArmy(String playerId) {
-        java.util.Optional<ArmyState> existing = armies.findByPlayerId(playerId);
+    /** 复用开战时的读副本；只在确定写入战损时建档，插入冲突时不能用空军队覆盖新档。 */
+    ArmyState loadOrInsertArmy(String playerId, Optional<ArmyState> existing) {
         ArmyState army = existing.orElseGet(ArmyState::new);
-        if (existing.isEmpty()) {
-            armies.insertIfAbsent(playerId, army);
+        if (existing.isEmpty() && !armies.insertIfAbsent(playerId, army)) {
+            throw new com.ironoath.core.army.ArmyVersionConflictException("战斗结算期间军队已建档");
         }
         return army;
     }
@@ -721,7 +725,7 @@ public class PlayerCityBattleService {
 
     /** 双方共用伤兵收容；只有守城损失从城内扣，攻方已在出征时预扣且另从March减员。 */
     private void admitWounded(String playerId, Map<String, Long> losses, Map<String, Long> dead,
-                              long hospitalCapacity, CasualtySource source) {
+                              long hospitalCapacity, CasualtySource source, Optional<ArmyState> stored) {
         Map<String, Long> wounded = new LinkedHashMap<>();
         losses.forEach((unitId, loss) -> {
             long deadCount = dead.getOrDefault(unitId, 0L);
@@ -730,7 +734,8 @@ public class PlayerCityBattleService {
                 wounded.put(unitId, woundedCount);
             }
         });
-        ArmyState army = loadOrInsertArmy(playerId);
+        // 成功开战后才允许建档。已有档复用模拟所用的版本，避免战损覆盖并发入院。
+        ArmyState army = loadOrInsertArmy(playerId, stored);
         long version = armies.versionOf(playerId);
         // 守方仍先扣损失再收伤兵；进攻行军的损失不能再从未参战的城内余兵扣一份。
         if(source==CasualtySource.CITY)losses.forEach(army::deduct);

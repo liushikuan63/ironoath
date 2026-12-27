@@ -1152,4 +1152,48 @@ class StageEndpointTest {
         assertThat(reply.executed()).isEqualTo(1);assertThat(reply.results().get(0).stars().cleared()).isFalse();
         assertThat(pveWins(uid)).as("sweepCount包含失败尝试，不能当胜利数").isZero();
     }
+
+    @Test
+    @DisplayName("关卡挑战前治疗已到期，按释放后的床位结算无损星")
+    void dueTreatmentReleasesBedsForStage() {
+        String playerId = newPlayer();
+        giveTroops(playerId, Map.of(UNIT, SENT));
+        cityAppService.list(playerId);
+        var hospital = BattleHospitalFixture.prepare(playerId, 0L, cities, armies, armyAppService);
+        hospital.startDueTreatment(armies);
+        var receipt = stageAppService.challenge(playerId,
+                new ChallengeStageReq(newRequestId(), STAGE_1, List.of(new StageUnit(UNIT, SENT)), List.of()));
+        var result = battleReports.open(playerId, receipt.reportId()).result();
+        assertThat(receipt.stars().total()).isEqualTo(3);
+        assertThat(result.attackerWounded()).isEqualTo(1L);
+        assertThat(result.attackerDead()).isZero();
+        ArmyState after = armies.findByPlayerId(playerId).orElseThrow();
+        assertThat(after.countOf(UNIT)).isEqualTo(SENT + hospital.occupied() - 1L);
+        assertThat(after.totalWounded()).isEqualTo(1L);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    @DisplayName("仅有治疗已到期的兵时，关卡校验与扫荡均可出战")
+    void dueTreatmentSuppliesStageArmy(boolean sweep) {
+        String playerId = newPlayer();
+        giveTroops(playerId, Map.of());
+        cityAppService.list(playerId);
+        var hospital = BattleHospitalFixture.prepare(playerId, 0L, cities, armies, armyAppService);
+        hospital.startDueTreatment(armies);
+        if (sweep) {
+            stageAppService.list(playerId);
+            forceThreeStars(playerId, STAGE_1);
+            assertThat(stageAppService.sweep(playerId, new SweepReq(newRequestId(), STAGE_1, 1)).executed())
+                    .isEqualTo(1);
+        } else {
+            var receipt = stageAppService.challenge(playerId, new ChallengeStageReq(newRequestId(), STAGE_1,
+                    List.of(new StageUnit(UNIT, hospital.occupied())), List.of()));
+            assertThat(receipt.stars().total()).isEqualTo(3);
+        }
+        ArmyState after = armies.findByPlayerId(playerId).orElseThrow();
+        assertThat(after.treatFinishAt()).isNull();
+        assertThat(after.totalTroops()).isEqualTo(hospital.occupied() - 1L);
+        assertThat(after.totalWounded()).isEqualTo(1L);
+    }
 }

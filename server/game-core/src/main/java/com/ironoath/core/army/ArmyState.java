@@ -60,6 +60,24 @@ public final class ArmyState {
     private final Map<String, Long> wounded = new LinkedHashMap<>();
     /** 治疗完成时刻；null 表示没有在治疗。 */
     private Long treatFinishAt;
+    private TreatmentBatch treatmentBatch;
+
+    /** 费用、倒计时和求助都属于开治时的这批兵。后入院的兵继续占床，等待下一次治疗。 */
+    public record TreatmentBatch(long originalFinishAt, Map<String, Long> units, Long startVersion) {
+        public TreatmentBatch {
+            if (units == null || units.isEmpty()) {
+                throw new IllegalArgumentException("治疗批次不能为空");
+            }
+            units = Collections.unmodifiableMap(new LinkedHashMap<>(units));
+            units.forEach((unit, count) -> {
+                requireText(unit, "unitId");
+                if (count == null || count <= 0L) {
+                    throw new IllegalArgumentException("治疗人数必须为正");
+                }
+            });
+        }
+    }
+
     private long treatTotalSeconds;
     private long treatOriginalSeconds;
     /** 本次治疗的资源消耗快照，取消时按它算返还（配置热更后也不会拿到过期数字）。 */
@@ -237,6 +255,16 @@ public final class ArmyState {
 
     public int extraSlots() {
         return extraSlots;
+    }
+
+    /** 同一玩家两次治疗可能原定同刻完成。用开治时冻结的军队版本区分，旧存档沿用旧求助键。 */
+    public String treatmentId() {
+        if (treatmentBatch == null) {
+            return null;
+        }
+        String deadline = Long.toString(treatmentBatch.originalFinishAt());
+        Long version = treatmentBatch.startVersion();
+        return version == null ? deadline : deadline + "_" + version;
     }
 
     public Long treatFinishAt() {
@@ -516,7 +544,7 @@ public final class ArmyState {
     }
 
     /**
-     * 开始治疗全部伤兵。
+     * 开始治疗此刻的全部伤兵。
      *
      * @param totalSeconds 治疗总时长 = 伤兵数 × TREAT_TIME_PER_WOUNDED，由调用方算好传入
      * @param cost         治疗资源消耗（由调用方按 unit 表训练消耗 × TREAT_COST_RATIO 算好），
@@ -535,10 +563,14 @@ public final class ArmyState {
         if (totalSeconds <= 0L) {
             throw new IllegalArgumentException("治疗时长必须为正，实际=" + totalSeconds);
         }
+        long finish = Math.addExact(now, Math.multiplyExact(totalSeconds, 1000L));
+        TreatmentBatch batch = new TreatmentBatch(finish, wounded,
+                repositoryVersion >= 0L ? repositoryVersion : null);
+        treatCost = cost == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(cost));
+        treatmentBatch = batch;
         treatTotalSeconds = totalSeconds;
         treatOriginalSeconds = totalSeconds;
-        treatFinishAt = now + totalSeconds * 1000L;
-        treatCost = cost == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(cost));
+        treatFinishAt = finish;
         return treatFinishAt;
     }
 
@@ -590,15 +622,20 @@ public final class ArmyState {
         if (treatFinishAt == null || treatFinishAt > now) {
             return Map.of();
         }
-        Map<String, Long> returned = new LinkedHashMap<>(wounded);
-        for (Map.Entry<String, Long> entry : returned.entrySet()) {
-            troops.merge(entry.getKey(), entry.getValue(), Long::sum);
-        }
-        wounded.clear();
-        treatFinishAt = null;
-        treatTotalSeconds = 0L;
-        treatOriginalSeconds = 0L;
-        treatCost = Map.of();
+        Map<String, Long> returned = new LinkedHashMap<>(treatmentBatch.units());
+        // 先算完再一起归队。任何兵种数量溢出时，剩余床位和本批治疗均可原样恢复。
+        Map<String, Long> after = new LinkedHashMap<>();
+        returned.forEach((unit, count) -> after.put(unit, Math.addExact(countOf(unit), count)));
+        returned.forEach((unit, count) -> {
+            long remaining = wounded.get(unit) - count;
+            if (remaining == 0L) {
+                wounded.remove(unit);
+            } else {
+                wounded.put(unit, remaining);
+            }
+        });
+        troops.putAll(after);
+        clearTreatment();
         return returned;
     }
 
@@ -613,11 +650,16 @@ public final class ArmyState {
                     com.ironoath.common.ErrorCode.PARAM_INVALID, "当前没有在治疗，无法取消");
         }
         Map<String, Long> cost = treatCost;
+        clearTreatment();
+        return cost;
+    }
+
+    private void clearTreatment() {
+        treatmentBatch = null;
         treatFinishAt = null;
         treatTotalSeconds = 0L;
         treatOriginalSeconds = 0L;
         treatCost = Map.of();
-        return cost;
     }
 
     // ---------- 直接改兵力（战斗结算、掠夺、补偿） ----------
@@ -703,7 +745,9 @@ public final class ArmyState {
                 wounded.put(k, v);
             }
         });
+        // 旧格式没有治疗批次。首次恢复时只接受当时在院的正数伤兵，随后新增的伤兵另计。
         treatFinishAt = restoredTreatFinishAt;
+        treatmentBatch = treatFinishAt == null ? null : new TreatmentBatch(treatFinishAt, wounded, null);
         treatTotalSeconds = restoredTreatTotalSeconds;
         treatOriginalSeconds = restoredTreatOriginalSeconds;
         treatCost = Collections.unmodifiableMap(costCopy);
@@ -724,7 +768,8 @@ public final class ArmyState {
     public record Snapshot(Map<String, Long> troops, List<TrainingTask> queue, Map<String, Long> wounded,
                            Long treatFinishAt, long treatTotalSeconds, long treatOriginalSeconds,
                            Map<String, Long> treatCost, int extraSlots, AutoTrainPolicy autoTrain,
-                           List<String> rallyRefunds,Map<String,StrategicWoundReceipt> strategicWounds) {
+                           List<String> rallyRefunds, Map<String, StrategicWoundReceipt> strategicWounds,
+                           TreatmentBatch treatmentBatch) {
 
         public Snapshot {
             // Keep the existing null shape and iteration order, while detaching
@@ -737,7 +782,27 @@ public final class ArmyState {
             // 不该因为一次读档就开始花钱
             autoTrain = autoTrain == null ? AutoTrainPolicy.off() : autoTrain;
             rallyRefunds = rallyRefunds == null ? List.of() : List.copyOf(rallyRefunds);
-            strategicWounds=freezeStrategicWounds(strategicWounds);
+            strategicWounds = freezeStrategicWounds(strategicWounds);
+            if (treatmentBatch != null) {
+                if (treatFinishAt == null || treatFinishAt > treatmentBatch.originalFinishAt() || wounded == null) {
+                    throw new IllegalArgumentException("治疗批次与治疗状态不一致");
+                }
+                for (var entry : treatmentBatch.units().entrySet()) {
+                    Long present = wounded.get(entry.getKey());
+                    if (present == null || present < entry.getValue()) {
+                        throw new IllegalArgumentException("治疗人数超过对应兵种的在院人数");
+                    }
+                }
+            }
+        }
+
+        /** 旧存档尚未单独记录付费治疗批次。 */
+        public Snapshot(Map<String, Long> troops, List<TrainingTask> queue, Map<String, Long> wounded,
+                        Long treatFinishAt, long treatTotalSeconds, long treatOriginalSeconds,
+                        Map<String, Long> treatCost, int extraSlots, AutoTrainPolicy autoTrain,
+                        List<String> rallyRefunds, Map<String, StrategicWoundReceipt> strategicWounds) {
+            this(troops, queue, wounded, treatFinishAt, treatTotalSeconds, treatOriginalSeconds,
+                    treatCost, extraSlots, autoTrain, rallyRefunds, strategicWounds, null);
         }
 
         /** 旧档/旧调用形状没有战略伤兵凭据，不能因此改变原医院或兵力。 */
@@ -769,7 +834,7 @@ public final class ArmyState {
     public Snapshot snapshot() {
         return new Snapshot(troops(), List.copyOf(queue().values()), wounded(), treatFinishAt(),
                 treatTotalSeconds(), treatOriginalSeconds(), treatCost(), extraSlots(), autoTrain,
-                List.copyOf(rallyRefunds),strategicWounds);
+                List.copyOf(rallyRefunds), strategicWounds, treatmentBatch);
     }
 
     /** 由快照重建。写入语义完全交给 {@link #restore} —— 那里已有"入参可能是内部视图"的防护。 */
@@ -786,6 +851,9 @@ public final class ArmyState {
                 snapshot.treatTotalSeconds(), snapshot.treatOriginalSeconds(),
                 snapshot.treatCost(), snapshot.extraSlots());
         // 策略单独设：restore 的签名是四个调用点共用的（测试直接用），不为一个新字段去动它
+        if (snapshot.treatmentBatch() != null) {
+            state.treatmentBatch = snapshot.treatmentBatch();
+        }
         state.setAutoTrain(snapshot.autoTrain());
         state.rallyRefunds.addAll(snapshot.rallyRefunds());
         state.strategicWounds.putAll(snapshot.strategicWounds());

@@ -29,6 +29,7 @@ import com.ironoath.core.army.ArmyState;
 import com.ironoath.core.army.ArmyVersionConflictException;
 import com.ironoath.core.bag.InventoryRepository;
 import com.ironoath.core.player.PlayerRepository;
+import com.ironoath.web.dto.generated.ArmyTreatSpeedUpReq;
 import com.ironoath.web.dto.generated.ArmyUnitReq;
 import com.ironoath.web.dto.generated.PlayerInitReq;
 import com.ironoath.web.nation.NationTechBonuses;
@@ -196,6 +197,57 @@ class ArmySpeedUpConflictEquivalenceTest {
                 ? new InMemoryArmyStore() : new MongoArmyStore(db.template());
         assertThatThrownBy(() -> armies.save("missing-" + UUID.randomUUID(), new ArmyState(), 0L))
                 .isExactlyInstanceOf(IllegalStateException.class).hasMessageContaining("不存在");
+    }
+
+    private long startTreatment(Fixture f) {
+        ArmyState army = rereadArmy(f);
+        army.admitWounded(Map.of(UNIT, 100L), 120L);
+        long finish = army.startTreatment(7_200L, Map.of(), time.serverNow());
+        f.armies().save(f.playerId(), army, f.armies().versionOf(f.playerId()));
+        return finish;
+    }
+
+    @ParameterizedTest @EnumSource(Backend.class)
+    void treatmentConflictRefundsItemAndKeepsNewAdmissions(Backend backend) {
+        Fixture f = fixture(backend);
+        long finish = startTreatment(f);
+        ArmyRepository concurrent = new DelegatingArmy(f.armies()) {
+            @Override public long save(String playerId, ArmyState army, long version) {
+                assertThat(rereadItemCount(f)).isEqualTo(1L);
+                ArmyState other = rereadArmy(f);
+                other.admitWounded(Map.of(UNIT, 20L), 120L);
+                super.save(playerId, other, version);
+                return super.save(playerId, army, version);
+            }
+        };
+        var req = new ArmyTreatSpeedUpReq("req-" + UUID.randomUUID(), ITEM);
+        assertThatThrownBy(() -> service(concurrent, f.bag()).treatSpeedUp(f.playerId(), req))
+                .isInstanceOf(ArmyVersionConflictException.class);
+        assertThat(rereadItemCount(f)).isEqualTo(2L);
+        ArmyState stored = rereadArmy(f);
+        assertThat(stored.treatFinishAt()).isEqualTo(finish);
+        assertThat(stored.collectTreated(finish)).isEqualTo(Map.of(UNIT, 100L));
+        assertThat(stored.wounded()).isEqualTo(Map.of(UNIT, 20L));
+    }
+
+    @ParameterizedTest @MethodSource("unknownSaveCases")
+    void unknownTreatmentSaveDoesNotDuplicateItem(Backend backend, boolean committed) {
+        Fixture f = fixture(backend);
+        long finish = startTreatment(f);
+        ArmyRepository failing = new DelegatingArmy(f.armies()) {
+            @Override public long save(String playerId, ArmyState army, long version) {
+                if (committed) {
+                    super.save(playerId, army, version);
+                }
+                throw new IllegalStateException("treatment acknowledgement unavailable");
+            }
+        };
+        var req = new ArmyTreatSpeedUpReq("req-" + UUID.randomUUID(), ITEM);
+        assertThatThrownBy(() -> service(failing, f.bag()).treatSpeedUp(f.playerId(), req))
+                .isExactlyInstanceOf(IllegalStateException.class).hasMessageContaining("acknowledgement");
+        assertThat(rereadItemCount(f)).isEqualTo(1L);
+        long reduction = committed ? configs.get(ItemCfg.class, ITEM).effectValue() * 1000L : 0L;
+        assertThat(rereadArmy(f).treatFinishAt()).isEqualTo(finish - reduction);
     }
 
     private static class DelegatingArmy implements ArmyRepository {

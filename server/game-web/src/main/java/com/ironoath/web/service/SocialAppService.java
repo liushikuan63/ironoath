@@ -1441,6 +1441,13 @@ public class SocialAppService {
         if (army == null) {
             return;
         }
+        // 上一批可能已被道具提前治愈，旧求助仍在有效期内。加速只认开治时冻结的批次。
+        if (!training) {
+            String treatmentId = army.treatmentId();
+            if (treatmentId == null || !ArmyAppService.treatmentTargetKey(treatmentId).equals(targetKey)) {
+                return;
+            }
+        }
         long version = armies.versionOf(ownerId);
         long applied = training
                 ? army.speedUpTrainingByRatio(targetKey, grantedFixed, now)
@@ -2707,7 +2714,7 @@ public class SocialAppService {
                 heroAppService.requireOnMarch(playerId, req.heroes());
                 requireMembership(playerId, rally);
                 requireJoinPermission(playerId, rally);
-                commitTroops(playerId, troops);
+                commitTroops(playerId, troops, now);
                 try {
                     rally.join(playerId, troops, req.heroes());
                 } catch (IllegalStateException e) {
@@ -2945,7 +2952,7 @@ public class SocialAppService {
         // 所以这里不再需要窄化；世界只有 512×512，越界坐标由 guardRally 判掉
         attackGuard.guardRally(playerId,
                 com.ironoath.core.world.Coord.of(coord.x(), coord.y()), maxSize, now);
-        commitTroops(playerId, troops);
+        commitTroops(playerId, troops, now);
         Rally rally;
         try {
             rally = Rally.initiate(rallyIdOf(playerId, now), scope, groupId, playerId,
@@ -3196,9 +3203,10 @@ public class SocialAppService {
      * 「第一种兵少了，集结里却没有我」。{@code ArmyState.deduct} 是逐个 unitId 扣的，
      * 没有事务，所以校验必须发生在第一次扣之前。
      */
-    private void commitTroops(String playerId, Map<String, Long> troops) {
+    private void commitTroops(String playerId, Map<String, Long> troops, long now) {
         com.ironoath.core.army.ArmyState army = armies.findByPlayerId(playerId)
                 .orElseThrow(() -> new BizException(ErrorCode.RALLY_NO_TROOP, "你还没有军队，无法承诺兵力"));
+        army.collectTreated(now);
         for (Map.Entry<String, Long> entry : troops.entrySet()) {
             long have = army.countOf(entry.getKey());
             if (have < entry.getValue()) {
