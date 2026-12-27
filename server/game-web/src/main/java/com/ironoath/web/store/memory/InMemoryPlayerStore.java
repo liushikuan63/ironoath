@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * 职责：玩家仓储的内存实现 —— 供 dev 本地零依赖启动与全部单测使用。
@@ -28,6 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class InMemoryPlayerStore implements PlayerRepository {
 
+    // 发布到 map 的存档只读，玩法保存与登录都在同一个 playerId 上原子替换。
     private final Map<String, PlayerSave> byPlayerId = new ConcurrentHashMap<>();
     private final Map<String, String> deviceIdToPlayerId = new ConcurrentHashMap<>();
 
@@ -58,9 +60,7 @@ public final class InMemoryPlayerStore implements PlayerRepository {
         if (playerId == null) return OptionalLong.empty();
         PlayerSave stored = byPlayerId.get(playerId);
         if (stored == null) return OptionalLong.empty();
-        synchronized (stored) {
-            return OptionalLong.of(stored.power().matchPower());
-        }
+        return OptionalLong.of(stored.power().matchPower());
     }
 
     @Override
@@ -95,16 +95,9 @@ public final class InMemoryPlayerStore implements PlayerRepository {
             }
             PlayerSave stored = byPlayerId.get(playerId);
             if (stored != null) {
-                // 与 findByPlayerIds 同一把锁：投影不需要 copy（它是新造的不可变记录），
-                // 但仍要锁 —— lastLoginAt 是个非 volatile 的 long，touchLogin 正在写它，
-                // 而无锁读一个 long 在 JVM 规范里并不保证一次读完（撕裂出的半个新半个旧
-                // 会画出一个 1970 年附近的"最近活跃"，且只在并发登录时偶发）。
-                // Mongo 侧没有这个问题（服务端单文档更新是原子的），所以这条只能在这里钉。
-                synchronized (stored) {
-                    out.put(playerId, new PlayerBrief(playerId, stored.nickName(), stored.cityLevel(),
-                            stored.lastLoginAt(),
-                            stored.power() == null ? 0L : stored.power().displayPower()));
-                }
+                out.put(playerId, new PlayerBrief(playerId, stored.nickName(), stored.cityLevel(),
+                        stored.lastLoginAt(),
+                        stored.power() == null ? 0L : stored.power().displayPower()));
             }
         }
         return out;
@@ -116,9 +109,7 @@ public final class InMemoryPlayerStore implements PlayerRepository {
             return OptionalLong.empty();
         }
         PlayerSave stored = byPlayerId.get(playerId);
-        // 不 copy 也不加锁：建档时刻是身份字段，建号那一次写完就没有第二个写手
-        // （见 PlayerDocument.createdAt 上那条 mongo-save-exempt 登记），
-        // 所以这里没有 findBriefs 里 lastLoginAt 那种与并发登录抢读的撕裂风险。
+        // createdAt 仅建档时写入。
         return stored == null ? OptionalLong.empty() : OptionalLong.of(stored.createdAt());
     }
 
@@ -157,22 +148,34 @@ public final class InMemoryPlayerStore implements PlayerRepository {
                         + "。请重读存档后重试。");
             }
             save.incrementVersion();
-            return save.copy();
+            PlayerSave next = save.copy();
+            next.touchLogin(stored.lastLoginAt());
+            return next;
         });
     }
 
     @Override
+    public Optional<PlayerSave> findAndTouchLoginByDeviceId(String deviceId, long now) {
+        String playerId = deviceId == null ? null : deviceIdToPlayerId.get(deviceId);
+        if (playerId == null) return Optional.empty();
+        var previous = new AtomicReference<PlayerSave>();
+        byPlayerId.computeIfPresent(playerId, (id, stored) -> {
+            previous.set(stored);
+            return withLogin(stored, now);
+        });
+        return Optional.ofNullable(previous.get()).map(PlayerSave::copy);
+    }
+
+    @Override
     public void touchLogin(String playerId, long now) {
-        PlayerSave stored = byPlayerId.get(playerId);
-        if (stored == null) {
-            // 存档可能刚被删号；登录时间戳不是关键数据，静默忽略即可
-            return;
-        }
-        // 内部持有的是私有副本（对外一律返回 copy()），因此可以在锁内直接改，
-        // 不需要走「读-改-写 + 版本校验」，也就不会与其他并发登录互相冲突
-        synchronized (stored) {
-            stored.touchLogin(now);
-        }
+        byPlayerId.computeIfPresent(playerId, (id, stored) -> withLogin(stored, now));
+    }
+
+    private static PlayerSave withLogin(PlayerSave stored, long now) {
+        if (now <= stored.lastLoginAt()) return stored;
+        PlayerSave next = stored.copy();
+        next.touchLogin(now);
+        return next;
     }
 
     /** 测试辅助：清空全部数据。 */

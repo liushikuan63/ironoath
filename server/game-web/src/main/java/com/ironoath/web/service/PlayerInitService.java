@@ -156,24 +156,12 @@ public class PlayerInitService {
         boolean firstAttempt = idempotency.tryAcquire(req.requestId(), now, ttlMs);
 
         // 第二道防线：同设备重复 init 就是登录，返回现有存档
-        Optional<PlayerSave> existing = players.findByDeviceId(accountKey);
+        Optional<PlayerSave> existing = players.findAndTouchLoginByDeviceId(accountKey, now);
         if (existing.isPresent()) {
             PlayerSave save = existing.get();
-            // 「自上次登录以来」的起点必须在**推进之前**取（B25-S3 裁决①(a)）：
-            // touchLogin 之后存档里的 lastLoginAt 已是本次登录，拿它算出来永远是 0 秒
-            Long previousLoginAt = save.lastLoginAt();
-            // 定向更新登录时间戳，不走乐观锁：lastLoginAt 是单调可交换字段，
-            // 用「读-改-写 + 版本校验」会让并发登录互相冲突，玩家在开局第一秒就看到登录失败
-            players.touchLogin(save.playerId(), now);
-            if (!save.touchLogin(now)) {
-                // 本地副本没能前进 ⇒ 服务端时钟被回拨，或多实例时钟不同步。
-                // 这是需要告警的运维事件，但不该让玩家的登录请求失败
-                LOG.warn("登录时间戳未前进，疑似服务端时钟回拨或多实例时钟不同步 playerId={} now={} 存档中={}",
-                        save.playerId(), now, save.lastLoginAt());
-            }
             LOG.info("玩家登录成功 playerId={} cityLevel={} 重复requestId={}",
                     save.playerId(), save.cityLevel(), !firstAttempt);
-            return new InitResult(initResp(save, now, previousLoginAt), identity.sessionKey());
+            return new InitResult(existingLogin(save, now), identity.sessionKey());
         }
 
         if (!firstAttempt) {
@@ -188,14 +176,12 @@ public class PlayerInitService {
             PlayerSave save = createNewPlayer(req, accountKey, now);
             // 第三道防线：原子插入。返回 false 说明并发请求已用同一 deviceId 建号
             if (!players.insertIfAbsent(save)) {
-                PlayerSave winner = players.findByDeviceId(accountKey)
+                PlayerSave winner = players.findAndTouchLoginByDeviceId(accountKey, now)
                         .orElseThrow(() -> new BizException(ErrorCode.SYSTEM_ERROR,
                                 "deviceId 唯一索引冲突但读不到存档，deviceId=" + accountKey));
                 LOG.info("并发建号竞态，改用已存在的存档 playerId={} deviceId={}",
                         winner.playerId(), accountKey);
-                // 竞态败者：这份存档是另一个请求刚刚建的 ⇒ 它自己的 lastLoginAt 就是"上一次"（约等于现在），
-                // 于是"距上次登录"≈0 分钟，客户端不会弹汇总 —— 这正是这个形状该有的结果
-                return new InitResult(initResp(winner, now, winner.lastLoginAt()), identity.sessionKey());
+                return new InitResult(existingLogin(winner, now), identity.sessionKey());
             }
             TraceContext.bindPlayer(save.playerId());
             LOG.info("新玩家创建成功 playerId={} nickName={} 资源种类={} 保护到期={}",
@@ -211,6 +197,16 @@ public class PlayerInitService {
             idempotency.release(req.requestId());
             throw e;
         }
+    }
+
+    private PlayerInitResp existingLogin(PlayerSave save, long now) {
+        // 仓储已原子推进。汇总用推进前的时间，响应里的个人档案用推进后的时间。
+        long previousLoginAt = save.lastLoginAt();
+        if (now < previousLoginAt) {
+            LOG.warn("登录时间戳回退 playerId={} now={} 存档中={}", save.playerId(), now, previousLoginAt);
+        }
+        save.touchLogin(now);
+        return initResp(save, now, previousLoginAt);
     }
 
     /**
