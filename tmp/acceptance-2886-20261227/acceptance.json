@@ -1,0 +1,86 @@
+{
+  "parent": "4d2519b918614a3ad3b9ac566a918f4174ddbd48",
+  "writer": "01a2b4e9-936f-7472-ab6f-9570f236c44c",
+  "at": "2026-12-27T09:04:21+08:00",
+  "sourceBefore": {
+    "server/game-web/src/main/java/com/ironoath/web/mail/MailStore.java": "6f041e37e6b6d90be40309772444ee38c6e8315e71823bbbbd18887f4c552f1a",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoMailStore.java": "261abc29ecdd7abc8d19efe43f052b9d4483ba5c176bcd6b891b8c6997bdbce2",
+    "server/game-web/src/test/java/com/ironoath/web/store/GoldClaimStoreEquivalenceTest.java": "aec22da4774ba0f01a20855e4448719bb75ea4617396839ca0815765e04be355",
+    "server/game-web/src/test/java/com/ironoath/web/store/MailStoreEquivalenceTest.java": "c787ea77b07216e33371a22e959e1ee8c64d1cae525439a9b9af6cf48ed7768e"
+  },
+  "sourceAfter": {
+    "server/game-web/src/main/java/com/ironoath/web/mail/MailStore.java": "78e700c975c27fcf8eb273edbf650e86ac1f1d112aa3f9f61bb850acac1a958e",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoMailStore.java": "1bd86511ddb043a15e04a3d598f5727d62d378ee99d8fbb892ac81277affc9ae",
+    "server/game-web/src/test/java/com/ironoath/web/store/GoldClaimStoreEquivalenceTest.java": "71f1074c1dab478d39622445e5b6f302eb8a554b4b7b69aa4557efe455228258",
+    "server/game-web/src/test/java/com/ironoath/web/store/MailStoreEquivalenceTest.java": "73e97593a3d1ad6015c8ef6a232358c828cd8c5967f0748aa73d5176b7c8e884"
+  },
+  "details": "金币溢出信已投递、钱包尚未确认时中断，过期清理后重试会把期限延长 30 天。仅对 OVERFLOW、mail_ 加 32 位小写十六进制编号且来源以 season:、free_gold: 或 paid_gold: 开头的稳定投递保留首封回执与已读领取状态。到期隐藏且拒绝领取、标读，未投递仍从首次投递起算。内存与独立 Mongo 首轮 12 项 8 败，修后恢复 12 加仓储 11 过，零跳过。",
+  "limits": "复用本机合成数据，领取标记由存储层模拟。已物理删除的旧信无法还原，长期容量与混用旧清理进程未验。",
+  "owner": "01a2b381-e455-7fb2-a5b8-9e7da12a2cf1",
+  "sourceReceiptSHA": "27e723f607bdf4ebdedb060fd43c37c1666410036724ec875fd08df187c73036",
+  "base": "e9bfc9be19e1d285204018ddf5c9895f471a5aca",
+  "junit": {
+    "red01": {
+      "found": 12,
+      "failed": 8,
+      "passed": 4,
+      "skipped": 0,
+      "aborted": 0,
+      "html": false,
+      "results": "a4e2fea53beb388e3d989b44dd9df6e184538ca4f6c1e7fc95c52a37f567e420",
+      "patch": "ebe366f7f9c422d2560ba6a33cfc3602ea1dabf4dc223dab9a375207c89ae0b3",
+      "files": {
+        "candidate.patch": "ebe366f7f9c422d2560ba6a33cfc3602ea1dabf4dc223dab9a375207c89ae0b3",
+        "inputs.json": "a3b32e4a2a31da6038cafe22c2bd908ec7220a7f09c9347b21ef8a8e72457ec8",
+        "junit.json": "a4e2fea53beb388e3d989b44dd9df6e184538ca4f6c1e7fc95c52a37f567e420",
+        "mockitoboot208917877647480701.jar": "b74c48e120817646af4ed9085f7309f6d6b3add04d680b2c4ed3c2914d6c6336",
+        "mongo-end.json": "98dbe11237e0675da3cbd28520e0d7263b5debc116b465351802903fb3fc69e7",
+        "mongo-start.json": "4afd1bfd2b48a8beef947ba48e04f215eb9e6d82d05b9fc411f4ce9e2353a61d",
+        "out.args": "0b92bdbcf801e37807ed9637ca7307295f1a53b80c78cf53d4fb9c1ad12f6e9e",
+        "out.json": "e6da47ce99fa83275c82c84beff22acdcc9636bfedc53cd0ed9f80f396525eee",
+        "out.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "patch.json": "86d2fc97f61ddaa4d63714c67b93bdd7735b1c9f81448e94b3ae36b1a4011b06",
+        "run.log": "36731ce1b954bc79931c046709ec76150feab21aeace40d07ef6c7e358b660f7",
+        "start.json": "a141a189664b108f252ebb21508a3f72fea5920780ed39ea7373d0b27622a26e"
+      },
+      "mongoClosed": true
+    },
+    "green01": {
+      "found": 23,
+      "failed": 0,
+      "passed": 23,
+      "skipped": 0,
+      "aborted": 0,
+      "html": false,
+      "results": "46af6f4f84f4181ef89e90771df7b577893c1699a4e151aaf1843da448a3a741",
+      "patch": "7352a8b373d34d1063eff9a8d8f696957b03f39a52e40ba3cdebab0eef0f6466",
+      "files": {
+        "B12_外围系统.md": "f4b1278cd72327adaae37e5a1afec8ee125774238ad606aebb020719f2fcdc3a",
+        "candidate.patch": "7352a8b373d34d1063eff9a8d8f696957b03f39a52e40ba3cdebab0eef0f6466",
+        "inputs.json": "a111123261ca7c93fb21eafc5355fd70f5a7cda81e531c842d90f522085f6d58",
+        "junit.json": "46af6f4f84f4181ef89e90771df7b577893c1699a4e151aaf1843da448a3a741",
+        "mockitoboot17005129232328836040.jar": "ab7215198efe93c9775d2c5f2455fa51edc5021a272219a8be4a9f82aac2684d",
+        "mongo-end.json": "d3b52249a4acbf71cb9d6cf1a718a27677591167d1db95629fd54543145628fb",
+        "mongo-start.json": "5e52eb9fc8925d95db093fb889bcaa163410b4128b2e2098807fc6b64699c4b6",
+        "out.args": "f9ac73b6eaa6dd800c39e89ed446b76fa6aa3fbed224e23473318495eb607018",
+        "out.json": "7d02391c3538fc3892c78384c1eabd11ae8a8a286af7c71baa3fc29ce480e1fa",
+        "out.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "patch.json": "6dbd5fa6c9120dd9a7b998143a0920b31f10793c22bf8df4be4372ba34a64044",
+        "run.log": "79eaf342a8ab721ff3f6676d826ebb66da3c8bef1924103f86d54c30214c172f",
+        "start.json": "c6a2f730f1edba7532220a21cc6968537ec9cbdf882d4a89fd41ce201c6fd3af"
+      },
+      "mongoClosed": true
+    }
+  },
+  "firstExpiry": 1762592000000,
+  "recreatedExpiry": 1765184000000,
+  "patch": "7352a8b373d34d1063eff9a8d8f696957b03f39a52e40ba3cdebab0eef0f6466",
+  "seasonCandidate": "b07993d1621b8f401c15581b0dd44c7491281a35d6c15c95b1861ba9404d1487",
+  "notes": [
+    "The two groups exercise memory and an isolated local Mongo 7 instance. The green suite includes 12 recovery cases and 11 repository cases.",
+    "The fixture interrupts after durable wallet acceptance and optionally after direct store claim, before wallet mail confirmation. The claim flag is not a second wallet payout.",
+    "Full original delivery records are kept by stable ID, kind and source. Existing deleted records cannot be reconstructed. Legacy cleanup, long-term storage, mixed deployments, actual users and platform acceptance remain unverified.",
+    "Unsent mail starts a lifetime on actual first send. Already delivered mail stays expired, hidden, unclaimable and unreadable by markRead."
+  ],
+  "integration": "4 source and test paths match the reviewed patch, B12 documentation integrated after #2881 and #2882."
+}

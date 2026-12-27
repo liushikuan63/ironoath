@@ -160,11 +160,15 @@ public final class MongoMailStore implements MailStore {
 
     @Override
     public int purgeExpired(long nowMillis) {
-        // 边界与内存版同一条：expireAt <= now 算过期
+        // 与 MailRecord.durableGrantReceipt 一致，保留原投递时间、已读和领取事实。
+        Criteria battlePass = Criteria.where("mail.kind").is("BATTLE_PASS")
+                .and("mail.sourceRef").regex("^battlePassRecovery:");
+        Criteria goldOverflow = Criteria.where("mail.kind").is("OVERFLOW")
+                .and("_id").regex(MailRecord.GOLD_OVERFLOW_ID)
+                .and("mail.sourceRef").regex(MailRecord.GOLD_OVERFLOW_SOURCE);
         return (int) mongo.remove(Query.query(
                         Criteria.where(MailDocument.FIELD_EXPIRE_AT).lte(nowMillis)
-                                .and("mail.acceptedPlan").is(null).norOperator(new Criteria().andOperator(Criteria.where("mail.kind").is("BATTLE_PASS"),
-                                        Criteria.where("mail.sourceRef").regex("^battlePassRecovery:")))),
+                                .and("mail.acceptedPlan").is(null).norOperator(battlePass, goldOverflow)),
                 MailDocument.COLLECTION).getDeletedCount();
     }
 
