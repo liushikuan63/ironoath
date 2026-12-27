@@ -10,6 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -158,6 +162,67 @@ class BattleShareEndpointTest {
         ((InMemoryPlayerStore) players).clear();
         ((InMemoryArmyStore) armies).clear();
         socialStore.clear();
+    }
+
+    @Test
+    @DisplayName("同一分享回执丢失后重放，频道只留首条，换请求号仍按聊天窗口计数")
+    void replayedShareKeepsOneMessageAndOneRateLimitSlot() throws Exception {
+        String leader = newPlayer(10);
+        post200("/alliance/create", leader, new AllianceCreateReq(newRequestId(), "铁誓同盟", "IRON"));
+        String reportId = challengeOnce(leader);
+        var request = new ReportShareReq(newRequestId(), reportId, ShareChannel.ALLIANCE);
+        JsonNode first = post200("/battle/share", leader, request);
+        JsonNode replay = postRaw("/battle/share", leader, request);
+        List<JsonNode> messages = messagesIn(leader, ChatChannel.ALLIANCE, null);
+        assertThat(messages).as("重放码 %s，聊天消息数", replay.get("code")).hasSize(1);
+        assertThat(messages.get(0).get("messageId")).isEqualTo(first.get("messageId"));
+        assertThat(replay.get("code").asInt()).isEqualTo(ErrorCode.REQUEST_DUPLICATED.code());
+
+        for (int i = 0; i < 2; i++) {
+            post200("/battle/share", leader, new ReportShareReq(newRequestId(), reportId, ShareChannel.ALLIANCE));
+        }
+        JsonNode limited = postRaw("/battle/share", leader,
+                new ReportShareReq(newRequestId(), reportId, ShareChannel.ALLIANCE));
+        assertThat(limited.get("code").asInt()).isEqualTo(ErrorCode.SOCIAL_CHAT_RATE_LIMITED.code());
+        assertThat(messagesIn(leader, ChatChannel.ALLIANCE, null)).hasSize(3);
+    }
+
+    @Test
+    @DisplayName("并发分享同一请求只发送一次，另一方收到重复提交")
+    void concurrentShareAppendsOnlyOnce() throws Exception {
+        String leader = newPlayer(10);
+        post200("/alliance/create", leader, new AllianceCreateReq(newRequestId(), "铁誓同盟", "IRON"));
+        var request = new ReportShareReq(newRequestId(), challengeOnce(leader), ShareChannel.ALLIANCE);
+        var barrier = new CyclicBarrier(2);
+        Callable<Integer> share = () -> {
+            barrier.await(10, TimeUnit.SECONDS);
+            return postRaw("/battle/share", leader, request).get("code").asInt();
+        };
+        var pool = Executors.newFixedThreadPool(2);
+        try {
+            var first = pool.submit(share);
+            var second = pool.submit(share);
+            List<Integer> codes = List.of(first.get(15, TimeUnit.SECONDS), second.get(15, TimeUnit.SECONDS));
+            assertThat(messagesIn(leader, ChatChannel.ALLIANCE, null)).as("并发码 %s，聊天消息数", codes).hasSize(1);
+            assertThat(codes).containsExactlyInAnyOrder(0, ErrorCode.REQUEST_DUPLICATED.code());
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    @DisplayName("尚未入盟的分享失败后，建盟可以用同一请求号重试，空请求号拒绝")
+    void shareCanRetryAfterChannelRejection() throws Exception {
+        String leader = newPlayer(10);
+        String reportId = challengeOnce(leader);
+        var request = new ReportShareReq(newRequestId(), reportId, ShareChannel.ALLIANCE);
+        JsonNode rejected = postRaw("/battle/share", leader, request);
+        assertThat(rejected.get("code").asInt()).isEqualTo(ErrorCode.SOCIAL_CHAT_CHANNEL_INVALID.code());
+        post200("/alliance/create", leader, new AllianceCreateReq(newRequestId(), "铁誓同盟", "IRON"));
+        post200("/battle/share", leader, request);
+        JsonNode missing = postRaw("/battle/share", leader, new ReportShareReq(" ", reportId, ShareChannel.ALLIANCE));
+        assertThat(missing.get("code").asInt()).isEqualTo(ErrorCode.REQUEST_ID_MISSING.code());
+        assertThat(messagesIn(leader, ChatChannel.ALLIANCE, null)).hasSize(1);
     }
 
     @Test

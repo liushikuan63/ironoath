@@ -1978,7 +1978,8 @@ public class SocialAppService {
      * <p>频道资格沿用 {@link #requireChannelKey}：未入盟的人分享到联盟频道拿到的错误码与
      * `/chat/send` 完全一致（{@code SOCIAL_CHAT_CHANNEL_INVALID}），而不是一句新造的"不能分享"。
      */
-    public SharedPost postSharedReport(String playerId, ChatChannel channel, String text, long now) {
+    public SharedPost postSharedReport(String playerId, ChatChannel channel, String text,
+                                       String requestId, long now) {
         if (channel == null) {
             throw new BizException(ErrorCode.PARAM_INVALID, "channel 不得为空");
         }
@@ -1986,19 +1987,30 @@ public class SocialAppService {
         if (content.isEmpty()) {
             throw new BizException(ErrorCode.SOCIAL_CHAT_CONTENT_INVALID, "分享内容不得为空");
         }
-        String channelKey = requireChannelKey(channel, playerId, null);
-        contentSecurity.requireClean(playerId,
-                com.ironoath.web.security.ContentSecurityClient.Scene.SOCIAL_LOG,
-                content, ErrorCode.SOCIAL_CHAT_CONTENT_INVALID, "分享的战报");
-        ChatRateLimiter.Verdict verdict = chatLimiter.check(playerId, content, now);
-        if (!verdict.allowed()) {
-            throw new BizException(ErrorCode.SOCIAL_CHAT_RATE_LIMITED,
-                    "同一句话 " + (verdict.retryAfterMillis() / 1000L + 1L) + " 秒后才能再发");
+        acquire(requestId, now);
+        String channelKey;
+        SocialStore.ChatMessage message;
+        int historyCap;
+        try {
+            channelKey = requireChannelKey(channel, playerId, null);
+            contentSecurity.requireClean(playerId,
+                    com.ironoath.web.security.ContentSecurityClient.Scene.SOCIAL_LOG,
+                    content, ErrorCode.SOCIAL_CHAT_CONTENT_INVALID, "分享的战报");
+            ChatRateLimiter.Verdict verdict = chatLimiter.check(playerId, content, now);
+            if (!verdict.allowed()) {
+                throw new BizException(ErrorCode.SOCIAL_CHAT_RATE_LIMITED,
+                        "同一句话 " + (verdict.retryAfterMillis() / 1000L + 1L) + " 秒后才能再发");
+            }
+            message = new SocialStore.ChatMessage(
+                    "msg_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 16),
+                    channel.name(), playerId, nickname(playerId), content, now);
+            historyCap = (int) configs.longParam("CHAT_LOCAL_HISTORY_MAX");
+        } catch (RuntimeException e) {
+            idempotency.release(requestId);
+            throw e;
         }
-        SocialStore.ChatMessage message = new SocialStore.ChatMessage(
-                "msg_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 16),
-                channel.name(), playerId, nickname(playerId), content, now);
-        store.appendChat(channelKey, message, (int) configs.longParam("CHAT_LOCAL_HISTORY_MAX"));
+        // 进入写入后即使抛错也可能已经落库，保留请求号，避免重试发出第二条。
+        store.appendChat(channelKey, message, historyCap);
         return new SharedPost(channelKey, message.messageId());
     }
 

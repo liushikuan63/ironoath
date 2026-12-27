@@ -303,7 +303,7 @@ public class BattleReportService {
         }
         ChatChannel channel = ChatChannel.valueOf(req.channel().name());
         SocialAppService.SharedPost post =
-                social.postSharedReport(playerId, channel, shareText(report), now);
+                social.postSharedReport(playerId, channel, shareText(report), req.requestId(), now);
         store.markShared(report.reportId(), post.channelKey());
         LOG.info("战报已分享 reportId={} 分享人={} 频道={} 消息={}",
                 report.reportId(), playerId, channel, post.messageId());
