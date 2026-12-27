@@ -3,6 +3,7 @@ package com.ironoath.web.battle;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.ironoath.battle.BattleResult;
 import com.ironoath.battle.BattleType;
+import com.ironoath.battle.BossMechanic;
 import com.ironoath.battle.RoundSnapshot;
 import com.ironoath.battle.SkillTrigger;
 import com.ironoath.battle.UnitType;
@@ -11,6 +12,7 @@ import com.ironoath.common.ErrorCode;
 import com.ironoath.common.Result;
 import com.ironoath.common.json.JsonUtils;
 import com.ironoath.common.log.TraceContext;
+import com.ironoath.common.num.FixedPoint;
 import com.ironoath.common.time.TimeService;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.ConfigException;
@@ -355,16 +357,7 @@ public class BattleReportService {
         for (RoundSnapshot round : result.rounds()) {
             List<SkillTriggerView> skills = new ArrayList<>(round.skills().size());
             for (SkillTrigger trigger : round.skills()) {
-                skills.add(new SkillTriggerView(
-                        com.ironoath.web.dto.generated.SkillPhase.valueOf(trigger.phase().name()),
-                        trigger.skillId(),
-                        skillName(trigger.skillId()),
-                        sideOf(trigger, report),
-                        trigger.heroId(),
-                        // 用 appliedFixed 而不是 valueFixed：HEAL 的实际回复量受「已损失兵力」上限约束，
-                        // DEBUFF 也可能被乘区上限截断。回放要显示的是「实际发生了什么」，
-                        // 显示名义值会让玩家算不出血量变化，进而怀疑回放是假的
-                        trigger.appliedFixed()));
+                skills.add(triggerView(trigger, report));
             }
             rounds.add(new RoundView(round.round(),
                     stacks(round.atkUnits()), stacks(round.defUnits()),
@@ -387,13 +380,37 @@ public class BattleReportService {
                 now);
     }
 
+    private SkillTriggerView triggerView(SkillTrigger trigger, BattleReport report) {
+        String side = sideOf(trigger, report);
+        String id = trigger.skillId();
+        // 治疗量和减益可能受上限截断，回放只投影实际生效值。
+        long applied = trigger.appliedFixed();
+        String mechanism = null;
+        if (BattleSide.DEFENDER.name().equals(side) && BossMechanic.TRIGGER_SOURCE.equals(trigger.heroId())) {
+            // 内核的增援、反击存人数，护盾存定点防御增量。只在输出时统一为协议定点值。
+            switch (id) {
+                case "boss_reinforcement" -> {
+                    mechanism = "增援";
+                    applied = FixedPoint.of(applied);
+                }
+                case "boss_shield_phase" -> mechanism = "护盾阶段";
+                case "boss_counter_strike" -> {
+                    mechanism = "反击";
+                    applied = FixedPoint.of(applied);
+                }
+            }
+        }
+        return new SkillTriggerView(com.ironoath.web.dto.generated.SkillPhase.valueOf(trigger.phase().name()),
+                id, mechanism != null ? mechanism : skillName(id), side, trigger.heroId(), applied);
+    }
+
     /** 技能是哪一方触发的。新记录使用内核固化的 side，旧记录才走名单回退。 */
     private static String sideOf(SkillTrigger trigger, BattleReport report) {
         if (trigger.side() != null) {
             return trigger.side().name();
         }
         String heroId = trigger.heroId();
-        if (com.ironoath.battle.BossMechanic.TRIGGER_SOURCE.equals(heroId)) {
+        if (BossMechanic.TRIGGER_SOURCE.equals(heroId)) {
             // BOSS 机制不是武将发出的，它永远属于守方。
             // 必须在「查上阵名单」之前拦下来，否则会掉进下面那个 IllegalStateException ——
             // 而这个异常会在玩家点开 BOSS 战报的那一刻抛出，战斗其实早就打完了
@@ -417,7 +434,7 @@ public class BattleReportService {
         try {
             return configs.get(SkillCfg.class, skillId).name();
         } catch (ConfigException e) {
-            // 内核能触发这个技能，说明它是从 skill 表来的；读不到只可能是表被热更删掉了。
+            // 历史技能可能已从配置移除，旧版本也可能遇到未知机制。
             // 回退成 id 而不是抛异常：战报是历史记录，不该因为今天的表变了就打不开
             LOG.warn("技能 {} 在 skill 表里已不存在，战报里用 id 代替中文名", skillId);
             return skillId;

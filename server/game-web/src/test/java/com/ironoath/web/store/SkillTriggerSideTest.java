@@ -2,12 +2,14 @@ package com.ironoath.web.store;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.groups.Tuple.tuple;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ironoath.battle.*;
+import com.ironoath.common.num.FixedPoint;
 import com.ironoath.common.time.TimeService;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.core.hero.HeroInstance;
@@ -118,6 +120,63 @@ class SkillTriggerSideTest {
         store.saveExact(old);
         assertThat(reports.open("left", old.reportId()).result().rounds().get(0).skills())
                 .extracting(SkillTriggerView::side).containsExactly("DEFENDER", "DEFENDER");
+    }
+
+    @Test
+    void bossTriggerViewsUseActualValuesAndKeepStoredUnits() {
+        var reinforcement = reinforce(6);
+        var shield = new SkillTrigger(1, SkillPhase.EVERY_ROUND, BossMechanic.TRIGGER_SOURCE, 0,
+                "boss_shield_phase", SkillEffect.BUFF_DEF, 5000L, 3_755_000L, SkillTriggerSide.DEFENDER);
+        // 旧记录没有 side，仍按来源认定为守方。
+        var counter = new SkillTrigger(1, SkillPhase.ON_HIT, BossMechanic.TRIGGER_SOURCE, 0,
+                "boss_counter_strike", SkillEffect.DAMAGE, 1500L, 3L);
+        var saved = report(reinforcement, shield, counter);
+        store.saveExact(saved);
+        var view = reports.open("left", saved.reportId());
+        assertThat(view.result().rounds().get(0).skills())
+                .extracting(SkillTriggerView::side, SkillTriggerView::skillName, SkillTriggerView::valueFixed)
+                .containsExactly(tuple("DEFENDER", "增援", 60_000L),
+                        tuple("DEFENDER", "护盾阶段", 3_755_000L), tuple("DEFENDER", "反击", 30_000L));
+        assertThat(reports.open("left", saved.reportId())).isEqualTo(view);
+        assertThat(store.findById(saved.reportId())).contains(saved);
+    }
+
+    @Test
+    void bossCountsRespectTheRepresentableRange() {
+        long limit = Long.MAX_VALUE / FixedPoint.SCALE;
+        var saved = report(reinforce(0), reinforce(limit));
+        store.saveExact(saved);
+        assertThat(reports.open("left", saved.reportId()).result().rounds().get(0).skills())
+                .extracting(SkillTriggerView::valueFixed).containsExactly(0L, limit * FixedPoint.SCALE);
+    }
+
+    @Test
+    void unrepresentableBossCountCannotWrapOrRewriteTheReport() {
+        var saved = report(reinforce(Long.MAX_VALUE / FixedPoint.SCALE + 1));
+        store.saveExact(saved);
+        assertThatThrownBy(() -> reports.open("left", saved.reportId())).isInstanceOf(ArithmeticException.class);
+        assertThat(store.findById(saved.reportId())).contains(saved);
+    }
+
+    private static SkillTrigger reinforce(long count) {
+        return new SkillTrigger(1, SkillPhase.ROUND_START, BossMechanic.TRIGGER_SOURCE, 0,
+                "boss_reinforcement", SkillEffect.BUFF_DEF, 2000L, count, SkillTriggerSide.DEFENDER);
+    }
+
+    @Test
+    void bossProjectionRequiresSourceDefenderAndExactMechanism() {
+        var fromHero = new SkillTrigger(1, SkillPhase.ROUND_START, HERO, 0,
+                "boss_reinforcement", SkillEffect.BUFF_DEF, 2000L, 6L, SkillTriggerSide.DEFENDER);
+        var fromAttacker = new SkillTrigger(1, SkillPhase.ON_HIT, BossMechanic.TRIGGER_SOURCE, 0,
+                "boss_counter_strike", SkillEffect.DAMAGE, 1500L, 3L, SkillTriggerSide.ATTACKER);
+        var unknown = new SkillTrigger(1, SkillPhase.ROUND_START, BossMechanic.TRIGGER_SOURCE, 0,
+                "boss_reinforcement_old", SkillEffect.BUFF_DEF, 2000L, 8L);
+        var saved = report(fromHero, fromAttacker, unknown, cast(HERO, SkillTriggerSide.DEFENDER));
+        store.saveExact(saved);
+        assertThat(reports.open("left", saved.reportId()).result().rounds().get(0).skills())
+                .extracting(SkillTriggerView::skillName, SkillTriggerView::valueFixed)
+                .containsExactly(tuple("boss_reinforcement", 6L), tuple("boss_counter_strike", 3L),
+                        tuple("boss_reinforcement_old", 8L), tuple("澜崩", 18000L));
     }
 
     @Test
