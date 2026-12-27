@@ -8,7 +8,7 @@
   "production": [
     "BattleController.report -> BattleReportService.open",
     "BattleReportService.triggerView -> sideOf / skillName / FixedPoint.of",
-    "BattleEngine -> BossMechanic.TRIGGER_SOURCE"
+    "BattleSimulator -> BossMechanic.TRIGGER_SOURCE"
   ],
   "sources": {
     "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportService.java": "1b9b7e606c5c44b3d1d91204a090e83dab24d87bd700330c4734f3da36581d99",
