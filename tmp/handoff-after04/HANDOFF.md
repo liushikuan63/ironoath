@@ -1,4 +1,19 @@
-[CURRENT] 铁誓全项目 #2908 已验证，接 #2909 请求号到期并发续占，再核 B25 建号及迟释放。
+[CURRENT] 铁誓全项目 #2909 B01 到期请求号并发续占只接受一次。下一格接新设备建号与全写端按凭据释放，再接关注和 B16。
+2026-12-28T02:51:15+08:00 唯一 writer 01a2b8cc-a3bd-7d60-ab4c-6ef9ccae7e57，原生轮 01a2b8cc-a486-7322-955e-512ff2e6573a，auto/gpt-6.3-astra / ultra，主 32、子 5、共享窗口 37、原生压缩 0、连续失败 0。第 1 批本地未推。
+[B01 到期请求号并发续占只接受一次](tmp/acceptance-2909-20261228/acceptance.json)。到期旧键先删再插导致双进程同时成功并写两条。条件 upsert 后两次独验均只写一条，重放 1002。独验 53 份哈希一致，7 过。当前树隔离 Mongo 7 与内存 MockMvc 联验 21 过，均零跳。
+旧调用跨期迟释放、新设备误释放另验。当前树未跑双进程、全套、真机或七日。 交接与队列沿 client\temp\qa-01a2b871/HANDOFF.md §4。01a2b871 原轮已结束，归档守卫 unexpected rollout path，保留原会话。
+
+[HISTORY] 铁誓全项目 #2909 到期同号并发续占，接新设备建号、迟释放、关注、B16 和全队列。
+2026-12-28T02:43:49+08:00 唯一 writer 01a2b8cc-a3bd-7d60-ab4c-6ef9ccae7e57，原生轮 01a2b8cc-a486-7322-955e-512ff2e6573a，auto/gpt-6.3-astra / ultra，主 15、子 5、共享窗口 20、原生压缩 0、连续失败 0。第 1 批本地未推。
+01a2b871-b048-7430-b81e-82677ce5f753 已停工程写入交权。e7125df0172f86f354ff3f72802e50afd3caea23，22/22 SHA 与补丁预检通过。桌面原生接手及首工具核验见 client\temp\qa-01a2b8cc/ownership.json。归档待旧轮结束后经守卫。
+沿 client\temp\qa-01a2b871/HANDOFF.md §4 和全项目目标。仅本地合成数据。
+
+[HISTORY] 铁誓全项目 #2909 请求号到期并发续占，接建号与迟释放及全队列。
+01a2b871-b048-7430-b81e-82677ce5f753 已停止工程写入并交出写权，待唯一原生接手。e7125df0172f86f354ff3f72802e50afd3caea23。
+读 client/temp/qa-01a2b871/HANDOFF.md §4、snapshot.json、source.json。核 desktop-handoff.json 与实时归属后接管。
+2026-12-28T02:34:14+08:00 交出前 writer 01a2b871-b048-7430-b81e-82677ce5f753，原生轮 01a2b8b8-c297-73b2-adf8-522cbc5d30b1，auto/gpt-6.3-astra / ultra，主 59、子 14、共享窗口 124、原生压缩 0、连续失败 0。第 1 批本地未推。 #2908 已本地提交。
+
+[HISTORY] 铁誓全项目 #2908 已验证，接 #2909 请求号到期并发续占，再核 B25 建号及迟释放。
 2026-12-28T02:20:25+08:00 唯一 writer 01a2b871-b048-7430-b81e-82677ce5f753，原生轮 01a2b8b8-c297-73b2-adf8-522cbc5d30b1，auto/gpt-6.3-astra / ultra，主 35、子 14、共享窗口 100、原生压缩 0、连续失败 0。第 1 批本地未推。
 前任 01a2b806-db3d-7e12-ae5f-971632d75586 已交权。原生验真轮 01a2b8b2-5419-7eb3-990e-d4f39f6550da，当前接手证据 client/temp/qa-01a2b871/ownership.json。旧 ID 归档守卫 unexpected rollout path，未归档。
 #2908 基于 bda00772f730c22c357ff59d9e8a58853f5a73a9，第 1 批本地。证据 tmp/acceptance-2908-20261228/acceptance.json。续 client/temp/qa-01a2b806/HANDOFF.md §4 与全队列。

@@ -8,8 +8,8 @@ import java.util.Date;
  * 职责：requestId 幂等键的 MongoDB 文档。
  * 依赖：Spring Data 注解。
  *
- * <p>{@code _id} 直接用 requestId —— 这样「占用」就是一次插入，
- * MongoDB 的主键唯一性天然提供了原子性，不需要额外的分布式锁。
+ * <p>{@code _id} 映射 requestId。首次占用由主键唯一性保证，
+ * 续占在同一次写入中检查旧键是否过期。
  *
  * <p>{@code expireAt} 上建 TTL 索引，让 MongoDB 自动回收过期键，
  * 避免幂等表无限膨胀（24 小时窗口 × 全服请求量，不清理会很快撑爆）。

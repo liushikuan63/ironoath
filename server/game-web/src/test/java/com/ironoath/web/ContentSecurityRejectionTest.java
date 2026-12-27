@@ -227,8 +227,9 @@ class ContentSecurityRejectionTest {
                 .anyMatch(entry -> entry.startsWith("SOCIAL_LOG:正常说明"));
 
         security.script(ContentSecurityClient.Verdict.RISKY);
+        String rejectedId = newRequestId();
         JsonNode rejected = postRaw("/social/report", reporter,
-                new com.ironoath.web.dto.generated.ReportReq(newRequestId(), target, null,
+                new com.ironoath.web.dto.generated.ReportReq(rejectedId, target, null,
                         com.ironoath.web.dto.generated.ReportReason.ABUSE, "这条会被拒"));
         assertThat(rejected.get("code").asInt())
                 .as("违规内容必须被拒，而不是静默替换成别的字")
@@ -238,6 +239,20 @@ class ContentSecurityRejectionTest {
         assertThat(ops.path("total").asLong())
                 .as("被拒的那条不许留痕：举报框同样是玩家自由输入，不能因为叫\"举报\"就免检")
                 .isEqualTo(1);
+
+        security.script(ContentSecurityClient.Verdict.ALLOWED);
+        var corrected = new com.ironoath.web.dto.generated.ReportReq(rejectedId, target, null,
+                com.ironoath.web.dto.generated.ReportReason.ABUSE, "更正后的说明");
+        String receipt = post200("/social/report", reporter, corrected).get("reportId").asText();
+        assertThat(postRaw("/social/report", reporter, corrected).get("code").asInt())
+                .isEqualTo(ErrorCode.REQUEST_DUPLICATED.code());
+        assertThat(security.seen()).containsOnlyOnce("SOCIAL_LOG:这条会被拒", "SOCIAL_LOG:更正后的说明");
+        JsonNode after = get200("/ops/report/recent", "test-ops-token", "X-Ops-Token");
+        assertThat(after.get("total").asLong()).isEqualTo(2);
+        assertThat(after.get("rows")).anySatisfy(entry -> {
+            assertThat(entry.get("reportId").asText()).isEqualTo(receipt);
+            assertThat(entry.get("detail").asText()).isEqualTo("更正后的说明");
+        });
     }
 
     @Test

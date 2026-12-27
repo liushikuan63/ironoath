@@ -1,0 +1,137 @@
+{
+  "issue": 2909,
+  "title": "B01 到期请求号并发续占只接受一次",
+  "parent": "e7125df0172f86f354ff3f72802e50afd3caea23",
+  "owner": "01a2b8cc-a3bd-7d60-ab4c-6ef9ccae7e57",
+  "turn": "01a2b8cc-a486-7322-955e-512ff2e6573a",
+  "time": "2026-12-28T02:51:15+08:00",
+  "production": [
+    "SocialAppService.report",
+    "MongoIdempotencyStore.tryAcquire",
+    "RequestIdDocument"
+  ],
+  "sources": {
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoIdempotencyStore.java": "03a892cce2bdf1c2ad91a37e6f2d6c334fdd4d33b847b4a8f97d99c8f0ca7bc8",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/RequestIdDocument.java": "0a33ca5651d88ef9180e5dff45d86261a49ba50f5087020fdf2311a198bc4634",
+    "server/game-web/src/test/java/com/ironoath/web/store/RequestIdExpiryTest.java": "939c58d7eda1d54593a9dd1b5fac09c7b6f5cf3a242f0d7b78af320e2accdfca",
+    "server/game-web/src/test/java/com/ironoath/web/ContentSecurityRejectionTest.java": "39c010b680ca86aa3ae756f4e54a890916a1ad66e3b0f94d5893a6df38c2decc"
+  },
+  "independent": {
+    "path": "client/temp/qa-01a2b381/season-2869/report210/renew",
+    "receipt": "09b7cd8b1f8ac4d6b1b0b80da5f4ffbfbaaf1128141eb83f24fa23feec46e308",
+    "checked": 53,
+    "patches": {
+      "report210/candidate/candidate.patch": "7595bcde83e9c5106fa506e0e7169836ac0a6dd1364d7ae3cf1530eeccfbed0f",
+      "report210/renew/v2/candidate.patch": "5ccb740f163091946534995af06f29eceecfbac4078567ef3301f27d6e5f4f5a",
+      "report210/renew/tests.patch": "cd21237aa7c1f644a92387221ec72ccad425d398b55740299b20f43dbb9e7f1f"
+    },
+    "http": {
+      "red01": {
+        "pids": [
+          67968,
+          67800
+        ],
+        "ports": [
+          58503,
+          58502
+        ],
+        "closed": true,
+        "httpRequests": 6,
+        "anchor": 1798351171569,
+        "codes": [
+          0,
+          0,
+          1002
+        ],
+        "opsAndMongo": 2,
+        "expireAt": 1798437571569,
+        "command": "delete+insert"
+      },
+      "green01": {
+        "pids": [
+          69152,
+          64852
+        ],
+        "ports": [
+          64913,
+          64914
+        ],
+        "closed": true,
+        "httpRequests": 6,
+        "anchor": 1798366833172,
+        "codes": [
+          1002,
+          0,
+          1002
+        ],
+        "opsAndMongo": 1,
+        "expireAt": 1798453233172,
+        "command": "upsert"
+      },
+      "green02": {
+        "pids": [
+          73752,
+          2444
+        ],
+        "ports": [
+          51056,
+          51055
+        ],
+        "closed": true,
+        "httpRequests": 6,
+        "anchor": 1798371065802,
+        "codes": [
+          0,
+          1002,
+          1002
+        ],
+        "opsAndMongo": 1,
+        "expireAt": 1798457465802,
+        "command": "upsert"
+      }
+    },
+    "junit": {
+      "legacy": "TOTAL 2 2 0 2 0 0 0",
+      "v1": "TOTAL 2 2 0 2 0 0 0",
+      "v2": "TOTAL 7 7 7 0 0 0 0"
+    },
+    "limits": [
+      "本机 test，合成账号，Mongo 7、Redis 与双 Java 进程。送检拒绝更正为 MockMvc 本地模拟。",
+      "物理删除由测试模拟，旧版举报无原请求号。旧占用方跨过 TTL 后的迟到释放和新设备建号释放另核。",
+      "举报候选是同号更正用例的依赖，当前交付仅通过联合应用检查。"
+    ]
+  },
+  "integration": {
+    "path": "client/temp/qa-01a2b8cc/2909/green",
+    "base": "73213521eec0ef2237576027f0dba916e5789d351fa463cd219113825372d4f2",
+    "prod": 1058,
+    "unchanged": 1053,
+    "verifiedClasses": 1604,
+    "input": "b02ffae893c25d684b9b3d9b2cefd80342ffe144d7ee8ae67e92bdadd68f4eea",
+    "result": {
+      "exit": 0,
+      "log": "a1ac25513726524d4e7e50d4342b2fba1bc8454fbc5375d138a5ba098b4ffe1a",
+      "time": "2026-12-28T02:48:38+08:00",
+      "summary": [
+        "[        21 tests found           ]",
+        "[         0 tests skipped         ]",
+        "[        21 tests started         ]",
+        "[         0 tests aborted         ]",
+        "[        21 tests successful      ]",
+        "[         0 tests failed          ]"
+      ]
+    },
+    "selected": [
+      "com.ironoath.web.store.RequestIdExpiryTest",
+      "com.ironoath.web.ContentSecurityRejectionTest",
+      "com.ironoath.web.ReportBlockEndpointTest"
+    ],
+    "mongo": {
+      "container": "a8d5b8bc9959d88721d59e3cc8b4443c91a35c02a1164ed9fb50a7dcf6bb536e",
+      "exit": 0,
+      "time": "2026-12-28T02:48:39+08:00"
+    }
+  },
+  "summary": "到期旧键先删再插导致双进程同时成功并写两条。条件 upsert 后两次独验均只写一条，重放 1002。独验 53 份哈希一致，7 过。当前树隔离 Mongo 7 与内存 MockMvc 联验 21 过，均零跳。",
+  "remaining": "旧调用跨期迟释放、新设备误释放另验。当前树未跑双进程、全套、真机或七日。"
+}

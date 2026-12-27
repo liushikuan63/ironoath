@@ -7,6 +7,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 
 import java.util.Date;
 
@@ -18,8 +19,8 @@ import java.util.Date;
  * 结果资源被扣两次。B00 陷阱 3 明确要求 requestId 幂等，实现必须是原子的。
  *
  * <p>TTL 索引每 60 秒才回收一次，所以过期键可能仍在表里。
- * {@link #tryAcquire} 在插入冲突后会显式检查 expireAt，过期就删掉重试一次，
- * 保证「客户端隔了一天重发同一 requestId」不会被误判为重复请求。
+ * {@link #tryAcquire} 以主键和到期时间为条件一次写入。未过期的键不匹配，
+ * 此时 upsert 的插入分支触发主键冲突，只有一个进程可以成功占用或续占。
  */
 public final class MongoIdempotencyStore implements IdempotencyStore {
 
@@ -39,24 +40,21 @@ public final class MongoIdempotencyStore implements IdempotencyStore {
         if (ttlMs <= 0L) {
             throw new IllegalArgumentException("ttlMs 必须为正数，实际=" + ttlMs);
         }
-        RequestIdDocument doc = new RequestIdDocument(
-                requestId, new Date(nowMs + ttlMs), new Date(nowMs));
-
-        if (insertQuietly(doc)) {
+        Query expired = Query.query(Criteria.where("_id").is(requestId)
+                .and("expireAt").lte(new Date(nowMs)));
+        Update claim = new Update().set("createdAt", new Date(nowMs))
+                .set("expireAt", new Date(nowMs + ttlMs));
+        try {
+            var result = mongo.upsert(expired, claim, RequestIdDocument.class, RequestIdDocument.COLLECTION);
+            if (!result.wasAcknowledged()
+                    || (result.getMatchedCount() != 1 && result.getUpsertedId() == null)) {
+                throw new IllegalStateException("MongoDB 未确认请求号占用");
+            }
             return true;
+        } catch (DuplicateKeyException duplicate) {
+            LOG.info("重复请求，已拒绝 requestId={}", requestId);
+            return false;
         }
-        // 冲突：可能是真的重复请求，也可能是 TTL 还没来得及回收的过期键
-        RequestIdDocument existing = mongo.findById(requestId, RequestIdDocument.class,
-                RequestIdDocument.COLLECTION);
-        if (existing != null && existing.expireAt() != null && existing.expireAt().getTime() <= nowMs) {
-            LOG.info("幂等键已过期，回收后重新占用 requestId={} expireAt={} now={}",
-                    requestId, existing.expireAt().getTime(), nowMs);
-            mongo.remove(Query.query(Criteria.where("_id").is(requestId)),
-                    RequestIdDocument.COLLECTION);
-            return insertQuietly(doc);
-        }
-        LOG.info("重复请求，已拒绝 requestId={}", requestId);
-        return false;
     }
 
     @Override
@@ -64,16 +62,7 @@ public final class MongoIdempotencyStore implements IdempotencyStore {
         if (requestId == null || requestId.isBlank()) {
             return;
         }
-        mongo.remove(Query.query(Criteria.where("_id").is(requestId)), RequestIdDocument.COLLECTION);
-    }
-
-    /** 插入并吞掉主键冲突，返回是否插入成功。 */
-    private boolean insertQuietly(RequestIdDocument doc) {
-        try {
-            mongo.insert(doc, RequestIdDocument.COLLECTION);
-            return true;
-        } catch (DuplicateKeyException e) {
-            return false;
-        }
+        mongo.remove(Query.query(Criteria.where("_id").is(requestId)),
+                RequestIdDocument.class, RequestIdDocument.COLLECTION);
     }
 }
