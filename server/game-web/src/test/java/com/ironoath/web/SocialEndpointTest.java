@@ -1787,6 +1787,13 @@ class SocialEndpointTest {
         assertThat(policy.get("alliance").get("reason").asText())
                 .as("解散保护期是三道门里最先的一道，顺序与写路径一致")
                 .contains("还需等待");
+        long deadline = socialStore.disbandProtectedUntil(player);
+        assertThat(deadline).isGreaterThan(policy.get("serverNow").asLong());
+        assertThat(policy.path("disbandProtectedUntil").asLong()).isEqualTo(deadline);
+        var lastMoment = social.createPolicy(player, deadline - 1);
+        assertThat(lastMoment.alliance().reason()).isEqualTo("还需等待 1 秒");
+        assertThat(lastMoment.disbandProtectedUntil()).isEqualTo(deadline);
+        assertThat(social.createPolicy(player, deadline).disbandProtectedUntil()).isNull();
     }
 
     // ---------- B26 S6：可申请联盟列表（GET /alliance/list） ----------

@@ -11,7 +11,16 @@
  * ③ 资源中文名走 `ui/ResourceNames.ts` 那唯一一份，不在这里再写一遍「金币」。
  */
 import type { SocialCreatePolicy, SocialCreatePolicyResp } from '../../net/generated/SocialProtocol'
+import { formatCountdown } from '../../core/Countdown'
 import { resourceName } from '../ui/ResourceNames'
+
+/** 只展示服务端已明确的保护期。旧服没有到期时间时按原文显示。 */
+export function withDisbandCountdown(resp: SocialCreatePolicyResp, remainingMs: number): SocialCreatePolicyResp {
+  if (resp.alliance.canCreate || !resp.disbandProtectedUntil) return resp
+  const remaining = Math.ceil(remainingMs / 1000) * 1000
+  const reason = remaining > 0 ? '解散保护还剩 ' + formatCountdown(remaining, '') : '正在确认创建条件'
+  return { ...resp, alliance: { ...resp.alliance, reason } }
+}
 
 /** 两个层级共用一份表单，差别只在要不要标签。 */
 export type CreateScope = 'squad' | 'alliance'

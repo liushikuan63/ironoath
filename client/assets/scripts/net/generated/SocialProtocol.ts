@@ -964,6 +964,8 @@ export interface SocialCreatePolicyResp {
   squad: SocialCreatePolicy
   /** 联盟创建政策 */
   alliance: SocialCreatePolicy
+  /** 仅当联盟解散保护期阻止创建时返回的服务端到期时间戳（毫秒）。倒计时结束后重新读取创建政策，其他门槛仍由服务端判断。 */
+  disbandProtectedUntil: number | null
   /** 服务端时间戳 */
   serverNow: number
 }

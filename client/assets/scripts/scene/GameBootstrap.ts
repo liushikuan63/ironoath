@@ -494,6 +494,7 @@ export class GameBootstrap extends Component {
       return
     }
     this.lastTickAt = now
+    if (this.nav?.current() === 'social') void this.root?.tickDisbandProtection()
     this.trackClient?.tick()
   }
 

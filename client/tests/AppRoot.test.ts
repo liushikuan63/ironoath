@@ -5043,6 +5043,98 @@ test('编队编辑：名册没读到时保存是空操作，并把理由说给�
   assert.deepEqual(h.errors.at(-1), ['hero', '武将列表还没读到'])
 })
 
+test('联盟解散保护：沿用服务端到期时间倒数，到点仅重读一次，仍按新政策决定是否放行', async t => {
+  let now = 1_000
+  t.mock.method(Date, 'now', () => now)
+  const h = harness()
+  h.http.overrides.set('/social/permissions', permissionBody())
+  h.http.overrides.set('/rally/policy', rallyPolicyBody())
+  const locked = { canCreate: false, costResource: 'GOLD', costGold: 500, reason: '还需等待 2 秒' }
+  h.http.overrides.set('/social/createPolicy', {
+    ...createPolicyBody(), alliance: locked, disbandProtectedUntil: SERVER_NOW + 1_001,
+  })
+  await h.root.start('dev-1', '君')
+  await h.root.loadSocialGates()
+  assert.equal(h.lastCreateEntries?.alliance.enabled, false)
+  assert.equal(h.lastCreateEntries?.alliance.detailText, '解散保护还剩 00分02秒')
+  assert.equal(h.lastCreateEntries?.squad.enabled, true)
+  now += 1_000
+  await h.root.tickDisbandProtection()
+  assert.equal(h.lastCreateEntries?.alliance.detailText, '解散保护还剩 00分01秒')
+  assert.equal(h.http.countOf('/social/createPolicy'), 1)
+  h.http.overrides.set('/social/createPolicy', {
+    ...createPolicyBody(), alliance: { ...locked, reason: '需要金币 500，当前 200' },
+  })
+  now++
+  const refreshing = h.root.tickDisbandProtection()
+  assert.equal(h.lastCreateEntries?.alliance.enabled, false)
+  await Promise.all([refreshing, h.root.tickDisbandProtection()])
+  assert.equal(h.lastCreateEntries?.alliance.enabled, false)
+  assert.equal(h.lastCreateEntries?.alliance.detailText, '需要金币 500，当前 200')
+  await h.root.tickDisbandProtection()
+  assert.equal(h.http.countOf('/social/createPolicy'), 2)
+  h.http.overrides.set('/social/createPolicy', createPolicyBody())
+  await h.root.loadSocialGates()
+  assert.equal(h.lastCreateEntries?.alliance.enabled, true)
+})
+
+test('联盟解散保护：旧服原句保留，到期读失败仍关闭按钮，重新进页恢复，切号丢弃旧倒计时', async t => {
+  let now = 1_000
+  t.mock.method(Date, 'now', () => now)
+  const h = harness()
+  h.http.overrides.set('/social/permissions', permissionBody())
+  h.http.overrides.set('/rally/policy', rallyPolicyBody())
+  const legacy = { ...createPolicyBody(), alliance: {
+    canCreate: false, costResource: 'GOLD', costGold: 500, reason: '还需等待 2 秒',
+  } }
+  h.http.overrides.set('/social/createPolicy', legacy)
+  await h.root.start('dev-1', '君')
+  await h.root.loadSocialGates()
+  await h.root.tickDisbandProtection()
+  assert.equal(h.lastCreateEntries?.alliance.detailText, '还需等待 2 秒')
+  assert.equal(h.http.countOf('/social/createPolicy'), 1)
+  h.http.overrides.set('/social/createPolicy', { ...legacy, disbandProtectedUntil: SERVER_NOW + 2_000 })
+  await h.root.loadSocialGates()
+  h.http.failPaths.add('/social/createPolicy')
+  now += 5_000
+  await h.root.tickDisbandProtection()
+  assert.equal(h.lastCreateEntries?.alliance.enabled, false)
+  assert.match(h.lastCreateEntries?.alliance.detailText ?? '', /重新打开社交页/)
+  const afterFailure = h.http.countOf('/social/createPolicy')
+  await h.root.tickDisbandProtection()
+  assert.equal(h.http.countOf('/social/createPolicy'), afterFailure)
+  h.http.failPaths.delete('/social/createPolicy')
+  h.http.overrides.set('/social/createPolicy', { ...legacy, disbandProtectedUntil: SERVER_NOW + 10_000 })
+  await h.root.loadSocialGates()
+  assert.equal(h.lastCreateEntries?.alliance.detailText, '解散保护还剩 00分05秒')
+  await h.root.start('dev-2', '新君')
+  now += 8_000
+  const afterLogin = h.http.countOf('/social/createPolicy')
+  await h.root.tickDisbandProtection()
+  assert.equal(h.http.countOf('/social/createPolicy'), afterLogin)
+  assert.doesNotMatch(h.lastCreateEntries?.alliance.detailText ?? '', /解散保护/)
+})
+
+test('联盟解散保护：时钟提前但服务端仍拒绝，不重复轮询也不放行', async t => {
+  let now = 1_000
+  t.mock.method(Date, 'now', () => now)
+  const h = harness()
+  h.http.overrides.set('/social/permissions', permissionBody())
+  h.http.overrides.set('/rally/policy', rallyPolicyBody())
+  h.http.overrides.set('/social/createPolicy', {
+    ...createPolicyBody(), disbandProtectedUntil: SERVER_NOW + 1_000,
+    alliance: { canCreate: false, costResource: 'GOLD', costGold: 500, reason: '还需等待 1 秒' },
+  })
+  await h.root.start('dev-1', '君')
+  await h.root.loadSocialGates()
+  now += 2_000
+  await h.root.tickDisbandProtection()
+  await h.root.tickDisbandProtection()
+  assert.equal(h.lastCreateEntries?.alliance.enabled, false)
+  assert.equal(h.lastCreateEntries?.alliance.detailText, '还需等待 1 秒')
+  assert.equal(h.http.countOf('/social/createPolicy'), 2)
+})
+
 test('社交四道门：两个 scope 各拉一次 + 创建政策 + 集结政策，两份权限都到齐才放开按钮，且首屏不占这几条请求', async () => {
   const h = harness()
   h.http.overrides.set('/social/permissions', permissionBody())

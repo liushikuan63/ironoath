@@ -82,7 +82,7 @@ import { buildLineupEdit, lineupBody } from '../hero/LineupEdit'
 import type { LineupEditView, LineupSlot } from '../hero/LineupEdit'
 import { EMPTY_PERMISSIONS, gate, withPermissionScope, withoutNationPermissions } from '../social/PermissionGates'
 import type { PermissionState } from '../social/PermissionGates'
-import { buildCreateForm, createEntries } from '../social/SocialCreate'
+import { buildCreateForm, createEntries, withDisbandCountdown } from '../social/SocialCreate'
 import type { CreateEntry, CreateForm, CreateScope } from '../social/SocialCreate'
 import { buildDiscovery, canApply, EMPTY_DISCOVERY } from '../social/AllianceDiscovery'
 import { buildSquadDiscovery, canJoin, EMPTY_SQUAD_DISCOVERY } from '../social/SquadDiscovery'
@@ -789,6 +789,7 @@ export class AppRoot {
   private gatesFlight: { session: number; callers: Array<() => boolean>; promise: Promise<void> } | null = null
   /** 创建小队/联盟的门槛与消耗（B26 S2），一份回两个层级；没读到就是 null（行上写「读取中」） */
   private createPolicy: SocialCreatePolicyResp | null = null
+  private checkedDisbandDeadline: number | null = null
   /** 创建表单开着时的输入态（null = 没开）。打字只改这里，一条请求都不发。 */
   private creating: { scope: CreateScope, name: string, tag: string } | null = null
   /** 退出/解散里已经按下第一下的那一行（第二下才真发请求，见 `SocialExit` 的那条不对称）。 */
@@ -959,6 +960,14 @@ export class AppRoot {
    */
   async start(deviceId: string, nickName: string, wxCode: string | null = null): Promise<boolean> {
     this.refillSession++
+    if (this.createPolicy !== null) {
+      this.createPolicy = null
+      this.checkedDisbandDeadline = null
+      this.creating = null
+      this.permissions = EMPTY_PERMISSIONS
+      this.permissionsLoaded = false
+      this.publishCreateGates()
+    }
     this.reportsReady = false
     this.reportListEpoch++
     this.reportDetailEpoch++
@@ -2528,7 +2537,7 @@ export class AppRoot {
    * 失败时保持原样并说一句"暂时拉不到"—— 灰着的按钮比一个点了会被拒的按钮诚实。
    */
   loadSocialGates(current: () => boolean = () => true): Promise<void> {
-    if (!current()) return Promise.resolve()
+    if (!current() || this.refillLoginPending) return Promise.resolve()
     const previous = this.gatesFlight
     if (previous !== null && previous.session === this.refillSession
       && previous.callers.some(isCurrent => isCurrent())) {
@@ -2566,7 +2575,15 @@ export class AppRoot {
       this.say('social', alliance)
     }
     if (create.kind === 'ok') {
-      this.createPolicy = create.data
+      const policy = create.data
+      const until = policy.disbandProtectedUntil
+      // 同一到期时刻刚核过，服务端仍在保护期内时沿用其原因，避免时钟偏差触发每秒重读。
+      if (until && until === this.checkedDisbandDeadline) {
+        this.createPolicy = { ...policy, disbandProtectedUntil: null }
+      } else {
+        this.checkedDisbandDeadline = null
+        this.createPolicy = until ? withDisbandCountdown(policy, this.timeSync.remainingMs(until)) : policy
+      }
     } else {
       this.say('social', create)
     }
@@ -2580,11 +2597,34 @@ export class AppRoot {
       this.say('social', rally)
     }
     this.permissions = state
+    this.publishCreateGates()
+    // 编成面板可能正停在联盟层等那两个数：政策晚到也要立刻补上那一屏
+    this.deliverCompose()
+  }
+
+  /** 仅社交页可见时逐秒更新。到点仍保持禁用，创建资格由下一份服务端政策决定。 */
+  tickDisbandProtection(): Promise<void> | void {
+    const policy = this.createPolicy
+    const until = policy?.disbandProtectedUntil
+    if (!policy || !until || this.refillLoginPending || policy.alliance.canCreate) return
+    const remaining = this.timeSync.remainingMs(until)
+    if (remaining > 0) {
+      this.createPolicy = withDisbandCountdown(policy, remaining)
+      this.publishCreateGates()
+      return
+    }
+    // 到点只重读一次。并发刷新沿用同一请求，断网时保留重进页的提示。
+    this.checkedDisbandDeadline = until
+    this.createPolicy = { ...policy, disbandProtectedUntil: null,
+      alliance: { ...policy.alliance, reason: '请重新打开社交页查看创建条件' } }
+    this.publishCreateGates()
+    return this.loadSocialGates()
+  }
+
+  private publishCreateGates(): void {
     this.targets.socialGates?.(this.permissions, createEntries(this.createPolicy,
       this.createBalance('squad'), this.createBalance('alliance')))
     this.deliverSocialCreate()
-    // 编成面板可能正停在联盟层等那两个数：政策晚到也要立刻补上那一屏
-    this.deliverCompose()
   }
 
   /**

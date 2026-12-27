@@ -1202,11 +1202,14 @@ public class SocialAppService {
                         squadBlocked == null ? null : squadBlocked.reason()),
                 new SocialCreatePolicy(allianceBlocked == null, cost, GOLD_RESOURCE_ID,
                         allianceBlocked == null ? null : allianceBlocked.reason()),
-                now);
+                allianceBlocked == null ? null : allianceBlocked.disbandProtectedUntil(), now);
     }
 
-    /** 一条创建门的结论：错误码留给写路径抛异常，读路径只取那句人话。 */
-    private record CreateBlock(ErrorCode code, String reason) {
+    /** 读写共用一次判断。仅解散保护带到期时刻，避免客户端从中文原因中反解秒数。 */
+    private record CreateBlock(ErrorCode code, String reason, Long disbandProtectedUntil) {
+        CreateBlock(ErrorCode code, String reason) {
+            this(code, reason, null);
+        }
     }
 
     private CreateBlock squadCreateBlock(String playerId, PlayerSave save, long now) {
@@ -1224,7 +1227,7 @@ public class SocialAppService {
         long protectedUntil = store.disbandProtectedUntil(playerId);
         if (now < protectedUntil) {
             return new CreateBlock(ErrorCode.ALLIANCE_DISBAND_PROTECTED,
-                    "还需等待 " + ((protectedUntil - now + 999L) / 1000L) + " 秒");
+                    "还需等待 " + ((protectedUntil - now + 999L) / 1000L) + " 秒", protectedUntil);
         }
         String locked = Alliance.checkUnlock(save.cityLevel(), dayOffset(now), rules.allianceRules());
         if (locked != null) {

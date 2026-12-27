@@ -1,0 +1,182 @@
+{
+  "issue": 2925,
+  "title": "B10 解散保护倒计时和到期复核",
+  "parent": "663dfa97bcd1496ddb12021e53b30ba3e22a77ce",
+  "owner": "01a2b9a0-dde1-7863-baa7-8e321b453072",
+  "turn": "01a2b9a0-de9e-7463-91b8-c73bc102d714",
+  "time": "2026-12-28T06:43:35+08:00",
+  "production": [
+    "GET /social/createPolicy",
+    "SocialAppService.createPolicy",
+    "AppRoot.tickDisbandProtection",
+    "GameBootstrap.update",
+    "SocialCreate.withDisbandCountdown"
+  ],
+  "sources": {
+    "contract/proto/social.schema.json": "b6ec4b4249b0c1890a400ec6d11f53d92c220c2e208923bd7ed394d3f90192e1",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/SocialCreatePolicyResp.java": "66194d643b969b7430f4d32bb4328aa06fa241ce43f672db8f1aa14c35b1917b",
+    "client/assets/scripts/net/generated/SocialProtocol.ts": "d0dbaa02ff5dda0fab18dc1d4dc74d69de23d06bcd72815e88de103f9854cedc",
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "da324088523cd7998d2f269e0c6c0430ad01c4ec05a943fc11680b0f69fb5002",
+    "server/game-web/src/test/java/com/ironoath/web/SocialEndpointTest.java": "715f000dd88209c82dc1a7e775297a1505e5a719ba8dfc141512d72318fe3609",
+    "client/assets/scripts/game/session/AppRoot.ts": "ed346f0cf20018d7ecd95bbe9f6e7b406a1b3261e79950ae4881e1627b9aa63b",
+    "client/assets/scripts/game/social/SocialCreate.ts": "4f50582b88d358aa66ace6e9eae5bab8b811d59b479b8d932e6a0c0734e174b8",
+    "client/assets/scripts/scene/GameBootstrap.ts": "7f1ee03b75608afb5c157739e290e1e324a29f50b9a0324e81d960dfb42fc9f1",
+    "client/tests/AppRoot.test.ts": "76204bdc74c6f15fb720efb6ed3bbc5d50bccbf6b27ac81d9782dd6714c7ef21"
+  },
+  "independent": {
+    "patch": "b0386351465beaadecf3143b0cc5ebe6d57b1ceee6340cb66410c3de26416ddc",
+    "adapted": "f1b60999adbd125816cb6b372540e70f152996f391cb6c78ee2ba0c67597aa22",
+    "base": "7f6a2cb3c69b558d82c9e92b9fe69da0f1712eb2",
+    "evidence": "client/temp/qa-01a2b3f4/time-copy/b10-deadline.json",
+    "receipt": "50f3055d3885e0c2da340a4c3d73f8bdf2406f638300d586bff50072e2282eb9",
+    "verified": 45,
+    "firstRed": "red-social-2 预期到期时间 1798436527962，实际 0，red-client 2 例失败。隔离旧树 Java 78/78，客户端 438/438。"
+  },
+  "integration": {
+    "parent": "663dfa97bcd1496ddb12021e53b30ba3e22a77ce",
+    "selected": [
+      "com.ironoath.web.SocialEndpointTest",
+      "com.ironoath.web.service.SocialCreatePolicySinglePlayerReadTest"
+    ],
+    "inputs": "60d28fa063382f8e8b208a975fa70c4b8c554deafcf56c66846178d8f515e531",
+    "verifiedClasses": 1604,
+    "commandFile": "client/temp/qa-01a2b9a0/2925/green/input.json",
+    "results": {
+      "javac-result": {
+        "exit": 0,
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "time": "2026-12-28T06:42:28+08:00",
+        "summary": []
+      },
+      "junit-result": {
+        "exit": 0,
+        "log": "eeacac4d8f741ebe7a272f6b3c27bd8d4786599034f47b5a804f89d07cd9bb9f",
+        "time": "2026-12-28T06:42:34+08:00",
+        "summary": [
+          "[        82 tests found           ]",
+          "[         0 tests skipped         ]",
+          "[        82 tests started         ]",
+          "[         0 tests aborted         ]",
+          "[        82 tests successful      ]",
+          "[         0 tests failed          ]"
+        ]
+      }
+    },
+    "count": 82,
+    "sources": {
+      "server/game-web/src/main/java/com/ironoath/web/dto/generated/SocialCreatePolicyResp.java": "66194d643b969b7430f4d32bb4328aa06fa241ce43f672db8f1aa14c35b1917b",
+      "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "da324088523cd7998d2f269e0c6c0430ad01c4ec05a943fc11680b0f69fb5002",
+      "server/game-web/src/test/java/com/ironoath/web/SocialEndpointTest.java": "715f000dd88209c82dc1a7e775297a1505e5a719ba8dfc141512d72318fe3609",
+      "contract/proto/social.schema.json": "b6ec4b4249b0c1890a400ec6d11f53d92c220c2e208923bd7ed394d3f90192e1",
+      "client/assets/scripts/net/generated/SocialProtocol.ts": "d0dbaa02ff5dda0fab18dc1d4dc74d69de23d06bcd72815e88de103f9854cedc",
+      "client/assets/scripts/game/session/AppRoot.ts": "ed346f0cf20018d7ecd95bbe9f6e7b406a1b3261e79950ae4881e1627b9aa63b",
+      "client/assets/scripts/game/social/SocialCreate.ts": "4f50582b88d358aa66ace6e9eae5bab8b811d59b479b8d932e6a0c0734e174b8",
+      "client/assets/scripts/scene/GameBootstrap.ts": "7f1ee03b75608afb5c157739e290e1e324a29f50b9a0324e81d960dfb42fc9f1",
+      "client/tests/AppRoot.test.ts": "76204bdc74c6f15fb720efb6ed3bbc5d50bccbf6b27ac81d9782dd6714c7ef21"
+    },
+    "client": {
+      "node": "v20.13.0",
+      "typescript": "5.4.5",
+      "parent": "663dfa97bcd1496ddb12021e53b30ba3e22a77ce",
+      "files": {
+        "D:/Java/nodejs/node20.13.0/node.exe": "46039bf12adab32ba5a2c335d46e7df503d7f70b6390e237048479fc8a539b3c",
+        "client/node_modules/typescript/bin/tsc": "8d5fa5bd883fec0979fc2004f1fe1d99aef40570155d550eadc0b03b55513bf0",
+        "client/assets/scripts/net/generated/SocialProtocol.ts": "d0dbaa02ff5dda0fab18dc1d4dc74d69de23d06bcd72815e88de103f9854cedc",
+        "client/assets/scripts/game/session/AppRoot.ts": "ed346f0cf20018d7ecd95bbe9f6e7b406a1b3261e79950ae4881e1627b9aa63b",
+        "client/assets/scripts/game/social/SocialCreate.ts": "4f50582b88d358aa66ace6e9eae5bab8b811d59b479b8d932e6a0c0734e174b8",
+        "client/assets/scripts/scene/GameBootstrap.ts": "7f1ee03b75608afb5c157739e290e1e324a29f50b9a0324e81d960dfb42fc9f1",
+        "client/tests/AppRoot.test.ts": "76204bdc74c6f15fb720efb6ed3bbc5d50bccbf6b27ac81d9782dd6714c7ef21",
+        "client/assets/scripts/scene/NationPanelView.ts": "b73551087df84db0b267f6a19d73e386745a04112d6f67d09303525346970385"
+      },
+      "checks": {
+        "headless": {
+          "cmd": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "client/node_modules/typescript/bin/tsc",
+            "-p",
+            "client/tsconfig.headless.json",
+            "--noEmit"
+          ],
+          "started": "2026-12-28T06:42:23+08:00",
+          "exit": 0,
+          "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "summary": [],
+          "ended": "2026-12-28T06:42:27+08:00"
+        },
+        "testcheck": {
+          "cmd": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "client/node_modules/typescript/bin/tsc",
+            "-p",
+            "client/tsconfig.testcheck.json"
+          ],
+          "started": "2026-12-28T06:42:27+08:00",
+          "exit": 0,
+          "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "summary": [],
+          "ended": "2026-12-28T06:42:31+08:00"
+        },
+        "emit": {
+          "cmd": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "client/node_modules/typescript/bin/tsc",
+            "-p",
+            "client/tsconfig.test.json",
+            "--outDir",
+            "client/temp/qa-01a2b9a0/2925/build-test"
+          ],
+          "started": "2026-12-28T06:42:31+08:00",
+          "exit": 0,
+          "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "summary": [],
+          "ended": "2026-12-28T06:42:35+08:00"
+        },
+        "node": {
+          "cmd": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "--test",
+            "--import",
+            "./client/temp/qa-01a2b9a0/2925/build-test/tests/_resourceNamesSetup.js",
+            "client/temp/qa-01a2b9a0/2925/build-test/tests/AppRoot.test.js",
+            "client/temp/qa-01a2b9a0/2925/build-test/tests/SocialPanel.test.js",
+            "client/temp/qa-01a2b9a0/2925/build-test/tests/SocialCreate.test.js",
+            "client/temp/qa-01a2b9a0/2925/build-test/tests/SocialExit.test.js"
+          ],
+          "started": "2026-12-28T06:42:35+08:00",
+          "exit": 0,
+          "log": "e4966c3664298317ddab0014c17f10824b8570808fb14d248a04df856077940d",
+          "summary": [
+            "# tests 482",
+            "# suites 0",
+            "# pass 482",
+            "# fail 0",
+            "# cancelled 0",
+            "# skipped 0",
+            "# todo 0"
+          ],
+          "ended": "2026-12-28T06:42:40+08:00"
+        }
+      }
+    },
+    "gen": {
+      "cmd": [
+        "D:\\Java\\nodejs\\node20.13.0\\npm.cmd",
+        "run",
+        "gen"
+      ],
+      "exit": 0,
+      "sha": "b97f67c2c0eb32bd94d20c9c8874a3f9590d815cd9404f1c6ae4ea787f77d643",
+      "sweeper": 53084,
+      "changed": {
+        "server/game-web/src/main/java/com/ironoath/web/dto/generated/SocialCreatePolicyResp.java": "66194d643b969b7430f4d32bb4328aa06fa241ce43f672db8f1aa14c35b1917b",
+        "client/assets/scripts/net/generated/SocialProtocol.ts": "d0dbaa02ff5dda0fab18dc1d4dc74d69de23d06bcd72815e88de103f9854cedc"
+      },
+      "swept": 0
+    },
+    "generatorReceipt": "92823633ddee7c46f21caf44b7d1d3473cc669b304ebaa14ac41645008bd7c6b",
+    "outputCompared": 504,
+    "scope": "按本树原始来源在本地隔离目录运行 npm run gen，JDK17 test memory MockMvc，Node 20.13.0 模拟网络及服务时钟。"
+  },
+  "summary": "旧响应缺失到期时刻。服务端按保护期末毫秒判断，社交页到点只复核一次，旧服、断网、同一时刻仍拒绝与切号有覆盖。生成 504 件比对差两件，Java 82/82、双类型检查及客户端 482/482，零跳过。",
+  "remaining": "Cocos 实际倒计时、社交共用件批探针及真机待验。"
+}

@@ -2088,6 +2088,11 @@
           "$ref": "#/$defs/SocialCreatePolicy",
           "description": "联盟创建政策"
         },
+        "disbandProtectedUntil": {
+          "type": "integer",
+          "format": "int64",
+          "description": "仅当联盟解散保护期阻止创建时返回的服务端到期时间戳（毫秒）。倒计时结束后重新读取创建政策，其他门槛仍由服务端判断。"
+        },
         "serverNow": {
           "type": "integer",
           "format": "int64",

@@ -8,6 +8,7 @@ package com.ironoath.web.dto.generated;
 public record SocialCreatePolicyResp(
         SocialCreatePolicy squad,   // 小队创建政策
         SocialCreatePolicy alliance,   // 联盟创建政策
+        Long disbandProtectedUntil,   // 仅当联盟解散保护期阻止创建时返回的服务端到期时间戳（毫秒）。倒计时结束后重新读取创建政策，其他门槛仍由服务端判断。
         long serverNow)   // 服务端时间戳
 {
 }
