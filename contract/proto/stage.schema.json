@@ -347,10 +347,14 @@
       "properties": {
         "reportId": {
           "type": "string",
-          "description": "战报 id，可用 GET /battle/report 取完整回放。战斗结果本身不在这里重复下发 —— 逐回合数据只在玩家点开回放时才需要"
+          "description": "战报 id，可用 GET /battle/report 取完整回放。逐回合数据在玩家点开回放时获取"
         },
         "stars": {
           "$ref": "#/$defs/StageStars"
+        },
+        "defeated": {
+          "type": "boolean",
+          "description": "本场仅守方胜为 true，攻方胜与平局均为 false。旧回执缺失时胜负未知，不能根据是否通关推算战败。"
         },
         "starsEarned": {
           "type": "integer",
@@ -464,7 +468,19 @@
           "type": "integer",
           "format": "int32",
           "minimum": 0,
-          "description": "实际执行次数。体力不够时会少于请求次数 —— **照实返回而不是报错**：已经扫了的几次必须给奖励，整批失败会让玩家损失已扣的体力"
+          "description": "实际执行次数，含未通关的场次。提前停止时逐场结算已执行的战斗，奖励以 totalRewards 为准。"
+        },
+        "stopReason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "INSUFFICIENT_STAMINA",
+            "NO_ELIGIBLE_TROOPS",
+            null
+          ],
+          "description": "提前停止原因。INSUFFICIENT_STAMINA 表示体力不足，NO_ELIGIBLE_TROOPS 表示无符合关卡要求的可出战兵力。足次为 null，旧响应可缺省。"
         },
         "progress": {
           "$ref": "#/$defs/StageProgressView"
@@ -492,6 +508,10 @@
         },
         "stars": {
           "$ref": "#/$defs/StageStars"
+        },
+        "defeated": {
+          "type": "boolean",
+          "description": "本场仅守方胜为 true，攻方胜与平局均为 false。旧回执缺失时胜负未知，不能根据是否通关推算战败。"
         },
         "rewards": {
           "type": "array",

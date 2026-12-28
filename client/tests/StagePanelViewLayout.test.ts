@@ -11,7 +11,7 @@ import { buildStaminaBoard } from '../assets/scripts/game/stage/StaminaBoard'
 import { dialogLayout, dialogBodyFlow } from '../assets/scripts/game/ui/DialogLayout'
 import { PANEL_IRON_INSET } from '../assets/scripts/game/art/ArtFamilies'
 import * as uiTokens from '../assets/scripts/game/ui/UiTokens'
-import type { ChallengeStageResp, StageListResp } from '../assets/scripts/net/generated/StageProtocol'
+import type { ChallengeStageResp, StageListResp, SweepResp } from '../assets/scripts/net/generated/StageProtocol'
 
 class Vec3 { constructor(public x = 0, public y = 0, public z = 0) {} }
 class Vec2 { constructor(public x = 0, public y = 0) {} }
@@ -27,6 +27,7 @@ class UITransform {
 class Graphics {
   enabled = true; fillColor: unknown; strokeColor: unknown; lineWidth = 0
   clear(): void {} rect(): void {} roundRect(): void {} fill(): void {} stroke(): void {}
+  moveTo(): void {} lineTo(): void {} close(): void {}
 }
 class Label {
   static HorizontalAlign = { LEFT: 0, CENTER: 1, RIGHT: 2 }; static VerticalAlign = { TOP: 0, CENTER: 1 }
@@ -70,7 +71,10 @@ class ScrollView {
   scrollToBottom(): void { this.scrollToOffset(new Vec2(0, this.content!.getComponent(UITransform)!.height - this.node.getComponent(UITransform)!.height)) }
 }
 class Component { node = new Node('stage') }
-class Color { constructor(..._values: number[]) {} }
+class Color {
+  readonly rgba: number[]
+  constructor(...values: number[]) { this.rgba = values }
+}
 function exportsFor(name: string, bindings: Record<string, unknown>): Record<string, unknown> {
   const source = fs.readFileSync(path.join(process.cwd(), 'assets/scripts/scene', name + '.ts'), 'utf8')
   const ast = ts.createSourceFile(name + '.ts', source, ts.ScriptTarget.ES2020, true)
@@ -81,14 +85,23 @@ function exportsFor(name: string, bindings: Record<string, unknown>): Record<str
     Node, Component, Color, Graphics, Label, UITransform, Vec2, Vec3, Size, Sprite, Mask, ScrollView, ...bindings })
   return exports
 }
-interface Harness { node: Node; onLoad(): void; attach(data: StageListResp): void; attachChallenge(data: ChallengeStageResp): void; showBlocked(text: string): void }
+interface Harness {
+  attachStamina(resp: Parameters<typeof buildStaminaBoard>[0], gold: number | null): void
+  showStaminaStatus(status: 'refreshing' | 'failed'): void
+  node: Node
+  onLoad(): void
+  attach(data: StageListResp): void
+  attachChallenge(data: ChallengeStageResp): void
+  attachSweep(data: SweepResp, requested: number): void
+  showBlocked(text: string): void
+}
 function setup(height: number): Harness {
   const view = { getVisibleSize: () => ({ width: 960, height }) }
   const art = (n: Node, _key: string, w: number, h: number): boolean => { n.getComponent(UITransform)!.setContentSize(w, h); return false }
   const dialog = exportsFor('DialogStyle', { view, PANEL_IRON_INSET, ...uiTokens, dialogLayout, dialogBodyFlow,
     applySlicedSprite: art, applyIronButton: art, applyCommandButton: art })
   const pool = exportsFor('NodePool', {})
-  const out = exportsFor('StagePanelView', { view, ...paging, ...stages, ...dialog, NodePool: pool.NodePool,
+  const out = exportsFor('StagePanelView', { view, ...uiTokens, ...paging, ...stages, ...dialog, NodePool: pool.NodePool,
     ChoiceOverlay: class { hide(): void {} }, applySystemUiFont: (l: Label) => l,
     oneLineFloorHeight: () => 26, buildStaminaBoard })
   const stage = new (out.StagePanelView as new () => Harness)(); stage.onLoad()
@@ -139,6 +152,7 @@ for (const result of [
     const stage = setup(640)
     stage.attachChallenge({
       reportId: 'fixture-stage-report',
+      defeated: null,
       stars: { cleared: result.currentStars > 0, noLoss: result.currentStars >= 2,
         withinRounds: result.currentStars >= 3, total: result.currentStars },
       starsEarned: result.earned,
@@ -159,3 +173,97 @@ for (const result of [
     assert.equal(summary.string.includes('本次未通关，体力已退回'), result.currentStars === 0)
   })
 }
+
+test('扫荡足次仅全胜显示成功色，平败和混合战果显示本次胜数，关闭后可继续操作', () => {
+  const stage = setup(360)
+  for (const victories of [0, 1, 2]) {
+    stage.attachSweep({
+      results: [0, 1].map(index => ({
+        defeated: null, reportId: 'battle_internal_' + index, rewards: [],
+        stars: { cleared: index < victories, noLoss: false, withinRounds: false, total: index < victories ? 1 : 0 },
+      })),
+      totalRewards: [], staminaCost: 2, staminaCharged: 2, executed: 2, stopReason: null,
+      progress: { stageId: 'stage_0', stars: 3, cleared: true, noLoss: true, withinRounds: true,
+        bestRounds: 1, clearedAt: 1, sweepCount: 2 },
+      serverNow: 1,
+    }, 2)
+    const label = find(stage.node, 'SummaryText')!.getComponent(Label)!
+    assert.equal(find(stage.node, 'SummaryPanel')!.active, true)
+    assert.ok(label.string.includes('胜利 ' + victories + ' 次'))
+    assert.doesNotMatch(label.string, /battle_internal|合计|少扫/)
+    assert.deepEqual((label.color as Color).rgba, uiTokens.TEXT_PRIMARY)
+    const heading = find(stage.node, 'SummaryTitle')!.getComponent(Label)!
+    assert.equal(heading.string, victories === 2 ? '扫荡全胜' : '扫荡战果')
+    assert.ok(heading.fontSize > label.fontSize && label.lineHeight >= label.fontSize + 8)
+    assert.deepEqual((heading.color as Color).rgba, victories === 2 ? [171, 218, 164, 255] : uiTokens.TEXT_ACCENT)
+    assert.ok(find(stage.node, 'SummaryLining')?.getComponent(Graphics))
+    const note = find(stage.node, 'SummaryNote')!.getComponent(Label)!
+    assert.equal(note.string, '战报 2 份 · 每场独立结算')
+    assert.deepEqual((note.color as Color).rgba, uiTokens.TEXT_SECONDARY)
+    find(stage.node, 'SummaryCloseButton')!.emit('touch-start')
+    assert.ok(stage.node.children.some(n => n.name === 'StageRow' && n.active))
+  }
+})
+
+test('结算复用时，缺体力、领奖和受阻各自只保留本次标题与明细', () => {
+  const stage = setup(360)
+  const text = (key: string) => find(stage.node, key)!.getComponent(Label)!
+  const progress = { stageId: 'stage_0', stars: 3, cleared: true, noLoss: true, withinRounds: true,
+    bestRounds: 1, clearedAt: 1, sweepCount: 1 }
+  stage.attachSweep({ results: [], executed: 0, totalRewards: [], progress, serverNow: 1,
+    staminaCost: 0, staminaCharged: 0, stopReason: 'INSUFFICIENT_STAMINA' }, 10)
+  assert.equal(text('SummaryTitle').string, '扫荡未开始')
+  assert.match(text('SummaryText').string, /少扫 10 次：体力不足/)
+  assert.deepEqual((text('SummaryText').color as Color).rgba, uiTokens.TEXT_PRIMARY)
+  assert.equal(text('SummaryReward').string, '')
+  assert.equal(text('SummaryNote').string, '战报 0 份')
+  stage.attachSweep({ results: [{ defeated: null, reportId: 'battle_1', rewards: [],
+    stars: { cleared: true, noLoss: true, withinRounds: true, total: 3 } }], executed: 1,
+    totalRewards: [{ type: 'RESOURCE', id: 'GOLD', name: '金币', count: 4 }], progress, serverNow: 2,
+    staminaCost: 1, staminaCharged: 1, stopReason: null }, 1)
+  assert.equal(text('SummaryReward').string, '合计 金币 ×4')
+  assert.deepEqual((text('SummaryReward').color as Color).rgba, uiTokens.TEXT_ACCENT)
+  stage.showBlocked('没有可出战兵力')
+  assert.equal(text('SummaryTitle').string, '暂时无法操作')
+  assert.equal(text('SummaryText').string, '没有可出战兵力')
+  assert.equal(text('SummaryReward').string, '')
+  assert.equal(text('SummaryNote').string, '')
+})
+
+for (const viewport of [184, 211, 212]) {
+  test(`矮屏净区 ${viewport} 时保留字号，十连战报在返回键上方完整显示`, () => {
+    const stage = setup(viewport + 116)
+    const stars = { cleared: true, noLoss: true, withinRounds: true, total: 3 }
+    const reward = { type: 'RESOURCE', id: 'GOLD', name: '金币', count: 4 }
+    stage.attachSweep({ results: Array.from({ length: 10 }, (_, i) => ({ defeated: null, reportId: 'r' + i, stars, rewards: [reward] })),
+      executed: 10, stopReason: null, staminaCost: 10, staminaCharged: 10, totalRewards: [{ ...reward, count: 40 }],
+      progress: { stageId: 'stage_0', stars: 3, cleared: true, noLoss: true, withinRounds: true,
+        bestRounds: 1, clearedAt: 1, sweepCount: 10 }, serverNow: 1 }, 10)
+    const mask = find(stage.node, 'DialogContent')!
+    const height = mask.getComponent(UITransform)!.height
+    const text = find(stage.node, 'SummaryText')!.getComponent(Label)!
+    assert.equal(height, viewport)
+    assert.equal(text.fontSize, 18)
+    assert.equal(text.lineHeight, viewport < 212 ? 22 : 27)
+    const content = mask.getComponent(ScrollView)!.content!
+    assert.equal(content.getComponent(UITransform)!.height, height)
+    const note = find(stage.node, 'SummaryNote')!
+    assert.ok(note.position.y - note.getComponent(UITransform)!.height / 2 >= -height)
+  })
+}
+test('立即关窗不重现过期余额，体力刷新失败时仍可辨识状态', () => {
+  const stage = setup(360)
+  const label = (name: string) => find(stage.node, name)!.getComponent(Label)!.string
+  const resp = { current: 84, cap: 120, nextPointAt: 4000, boughtToday: 1, recoverPerHour: 5, buyCostGold: 20, serverNow: 1 }
+  stage.attachStamina(resp, 200)
+  stage.showStaminaStatus('refreshing')
+  stage.showBlocked('没有可出战兵力')
+  find(stage.node, 'SummaryCloseButton')!.emit('touch-start')
+  assert.match(label('StaminaText'), /更新中/)
+  assert.doesNotMatch(label('Header') + label('BuyText'), /体力 110|金币 200/)
+  stage.showStaminaStatus('failed')
+  assert.match(label('StaminaText'), /刷新失败/)
+  stage.attachStamina({ ...resp, current: 78 }, 203)
+  assert.match(label('StaminaText'), /体力 78[/]120/)
+  assert.match(label('BuyText'), /金币 203/)
+})

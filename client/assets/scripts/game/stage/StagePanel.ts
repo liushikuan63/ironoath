@@ -77,6 +77,8 @@ export interface SweepSummary {
   /** 「实际扫荡 7 / 10 次」。少于请求次数时必须说明，否则玩家无法解释少了的奖励 */
   readonly executedText: string
   readonly shortfallText: string | null
+  readonly outcomeText: string | null
+  readonly allWon: boolean
   readonly rewardLines: readonly string[]
   readonly staminaText: string
   /** 每次扫荡都是一场独立战斗，各自的战报都要能点开 */
@@ -215,14 +217,15 @@ export function buildChallengeSummary(resp: ChallengeStageResp): ChallengeSummar
   }
 }
 
-/**
- * 组装一次批量扫荡的结算摘要。
- *
- * @param requested 客户端请求的次数。<b>必须由调用方给</b>：SweepResp 里没有这个字段，
- *                  而没有它就无法说明「为什么只扫了 7 次」—— 服务端在体力不足时
- *                  照实返回 executed 而不是报错（已经扫了的几次必须给奖励），
- *                  解释的责任就落在客户端
- */
+function sweepStopText(reason: SweepResp['stopReason']): string {
+  switch (reason) {
+    case 'INSUFFICIENT_STAMINA': return '体力不足'
+    case 'NO_ELIGIBLE_TROOPS': return '没有符合关卡要求的可出战兵力'
+    default: return '请检查体力和可出战兵力'
+  }
+}
+
+/** 请求次数由调用方保留，扫荡响应只返回实际执行次数。 */
 export function buildSweepSummary(resp: SweepResp, requested: number): SweepSummary {
   if (resp === undefined || resp === null) {
     throw new Error('resp 不得为空')
@@ -233,11 +236,15 @@ export function buildSweepSummary(resp: SweepResp, requested: number): SweepSumm
     throw new Error(`requested 必须是正整数，实际=${requested}`)
   }
   const short = requested - resp.executed
+  // progress 记录历史最佳。只有本批逐场战果齐全时才能显示胜场和全胜状态。
+  const hasResults = resp.executed > 0 && resp.results.length === resp.executed
+    && resp.results.every(result => typeof result.stars?.cleared === 'boolean')
+  const wins = hasResults ? resp.results.filter(result => result.stars.cleared).length : 0
   return {
     executedText: `实际扫荡 ${resp.executed} / ${requested} 次`,
-    shortfallText: short > 0
-      ? `少扫 ${short} 次：体力不足。已执行的 ${resp.executed} 次奖励照常发放`
-      : null,
+    shortfallText: short > 0 ? `少扫 ${short} 次：${sweepStopText(resp.stopReason)}` : null,
+    outcomeText: hasResults ? `胜利 ${wins} 次 · 未通关 ${resp.executed - wins} 次` : null,
+    allWon: hasResults && short === 0 && wins === resp.executed,
     rewardLines: resp.totalRewards.map((reward) => `${reward.name} ×${reward.count}`),
     staminaText: `体力 应扣 ${resp.staminaCost} / 实扣 ${resp.staminaCharged}`,
     reportIds: resp.results.map((result) => result.reportId),

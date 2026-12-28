@@ -1460,14 +1460,18 @@ export class GameBootstrap extends Component {
       },
       loginBlocked: message => this.showMinorCurfewNotice(message),
     }
+    out.staminaDetail = (view, receipt) => {
+      // 到账提示放在弹层正文里。买完已主动关闭时，回包不能把弹层再打开。
+      if (receipt && !staminaDetail.visible) return
+      staminaDetail.render(receipt ? { ...view, noteText: [receipt, view.noteText].filter(Boolean).join('\n') } : view)
+    }
+    staminaDetail.onBuy = () => { void this.root?.buyStamina('city') }
     if (giftPopup !== null) {
       giftPopup.onVisibilityChanged = visible => {
         if (!this.destroyed && this.guide?.isValid) this.guide.setOverlaySuppressed('giftPopup', visible)
       }
       out.giftPopup = resp => giftPopup.attach(resp)
       // 体力详情：弹层自己建节点，目标只负责把那一帧画上去
-      out.staminaDetail = view => staminaDetail.render(view)
-      staminaDetail.onBuy = () => { void this.root?.buyStamina() }
       out.payResult = view => giftPopup.renderResult(view)
       giftPopup.onBuy = productId => { void this.root?.buyGift(productId) }
       giftPopup.onClose = () => giftPopup.hide()
@@ -1743,6 +1747,8 @@ export class GameBootstrap extends Component {
       stage.onSweep = (stageId, count) => { void this.root?.sweep(stageId, count) }
       out.stamina = (resp, gold) => stage.attachStamina(resp, gold)
       out.staminaBought = resp => stage.attachStaminaBuy(resp)
+      out.staminaStatus = status => stage.showStaminaStatus(status)
+      stage.onRetryStamina = () => { void this.root?.refresh('resources', 'stamina') }
       // 两次结算也接到同一条摘要带上：视图里这两个方法一直存在，只是编排层从没给过它们响应
       out.challengeResult = resp => stage.attachChallenge(resp)
       out.sweepResult = (resp, requested) => stage.attachSweep(resp, requested)

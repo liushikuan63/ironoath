@@ -1,3 +1,16 @@
+[CURRENT] 铁誓 #2927 B09 联合候选、迁都回归与 #2846 全验。唯一工程 writer 01a2be6f-cd56-7cf3-b382-ccae50f17173，原生轮 01a2be6f-cdf6-76c0-aed2-1db334918949，实测 pirten2/gpt-6.3-astra / ultra。
+01a2be6f-cd56-7cf3-b382-ccae50f17173 原生轮 01a2be6f-cdf6-76c0-aed2-1db334918949，用户消息 01a2be6f-ce4a-7341-aa26-73ab900f4978，pirten2/gpt-6.3-astra / ultra。2026-12-29T05:10:33+08:00 主 57，原生压缩 0，连续失败 0。 运行中。
+起点 b48ec971，限 release 的 codex/actionable-main-20261205。客户端全量 2164/2164，单文件 AppRoot 478/478、城内布局 267/267，均无跳过。两项类型检查及编译退出 0。Cocos 退出 36，633 输入与 340 产物核同。四景严格落点、五档 HUD 50 点击 56 态过。102 批已返回 9，非零 0，独立六十景已读 60 过，文字量具 退出 0。以各自终态为准。 见 client/temp/qa-01a2be6f/2927/HANDOFF.md §4。仅本机合成，禁推送、外发、生产和真实玩家数据，保留旧产物。
+
+[HISTORY] 铁誓 #2927 B09 联合候选与 8 项城内铭牌布局，#2846 仍需全验。唯一工程 writer 01a2be44-a48e-73c0-88e3-c666f60c9e62，原生轮 01a2be44-a538-74a0-a448-2a33ee46e4d8，实测 pirten2/gpt-6.3-astra / ultra。
+2026-12-29T04:10:58+08:00 主 8，原生压缩 0，连续失败 0。原根 01a2b9b0-d419-7781-bdb0-48f860cb9d26 轮 01a2bdd5-a872-7112-b81f-06cccd9f420a HTTP 503 已失败，子代理 4 完成 1 失败，巡检无工程写权。当前根已接手。
+仅 D:/tmp/ironoath-release-20261205 的 codex/actionable-main-20261205，基线 b48ec97198838f40bfc152efebfa3cef8120744a。复用 client/temp/qa-01a2b9b0/2927/joint-review 和原子代理回执，army-read/final-all.log 2155/2163。新证据 client/temp/qa-01a2be44/2927。仅本机合成，第 1 批本地未推。共享 D:/Java/GitHub/ironoath 只读，禁推送、外发、生产和玩家数据。
+
+[HISTORY] 铁誓全项目 #2927 B09 关卡结算与体力。原线程 01a2b9b0-d419-7781-bdb0-48f860cb9d26 回收唯一工程写权，隔离候选验收中。
+2026-12-28T15:28:14+08:00 实际轮 01a2baef-2b41-7d40-8028-1c1ffcef8130，imported-4/gpt-6.3-astra / ultra，主 126，原生压缩 0、连续失败 0。原生入口曾选 6.3 Astra · routing group / Ultra，后台 type_text 拒绝 background_unavailable，发送禁用，查无接手。原生接续仍需核实。
+HEAD b48ec97198838f40bfc152efebfa3cef8120744a，client/temp/qa-01a2b9b0/2927/joint-review/handoff 40 项 SHA 已核，22 路径候选树 98b5fc447fbaf165d99d42aa18df30fa7d70a4d0。客户端 568/568，Java 报告 50/50，Tomcat 收尾 exit 4294967295。四件契约复生一致，复用 Cocos 340 件。
+下接候选内存后端、挑战 A、体力与广告 1004、迟到回执、分格提交和全队列。仅本机合成，禁推送、外发、生产、玩家数据。第 1 批本地未推。
+
 [CURRENT] 铁誓全项目 #2926 [联盟成员、申请人和关注玩家缺档显示与恢复](tmp/acceptance-2926-20261228/acceptance.json)。下一格 B09 stage2900 和 daily-extra，按交接 §4 继续全队列。
 2026-12-28T13:16:01+08:00 唯一 writer 01a2b9b0-d419-7781-bdb0-48f860cb9d26，原生接手轮 01a2b9b0-fbbb-7b83-9b6a-3e2a74d2c3e3，首轮 auto/gpt-6.3-astra / ultra，本轮 01a2baef-2b41-7d40-8028-1c1ffcef8130 实测 imported-4/gpt-6.3-astra / ultra，主 66，原生压缩 0，连续失败 0。第 1 批本地未推。
 联盟成员、申请人和关注对象缺档时显示“未知玩家”，保留操作 ID，兼容旧服以 ID 填名。补档后名单与私聊标题恢复昵称。Java 首红 3 例，修后 92/92，客户端 498/498，均零跳过。两项类型检查通过。Cocos Web 构建退出 36，340 份产物哈希匹配，4 组实绘与本机社交探针 10/10 通过。

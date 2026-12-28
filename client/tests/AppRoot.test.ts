@@ -180,8 +180,13 @@ interface MigrationSceneProbe {
 }
 
 function migrationScene(data: NationPanelData) {
-  const clientDir = existsSync(path.resolve(__dirname, '../assets/scripts/scene/NationPanelView.ts'))
-    ? path.resolve(__dirname, '..') : path.resolve(__dirname, '../..')
+  // 编译目录可以嵌套在 client/temp 下，始终从本次测试所属的客户端取真实场景。
+  let clientDir = __dirname
+  while (!existsSync(path.join(clientDir, 'tsconfig.test.json'))) {
+    const parent = path.dirname(clientDir)
+    if (parent === clientDir) throw new Error('找不到迁都测试所属的客户端目录：' + __dirname)
+    clientDir = parent
+  }
   const source = readFileSync(path.join(clientDir, 'assets/scripts/scene/NationPanelView.ts'), 'utf8')
   const output = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2020,
     module: ts.ModuleKind.CommonJS, experimentalDecorators: true } }).outputText
@@ -1043,7 +1048,8 @@ const ROUTES: Record<string, unknown> = {
   '/hero/lineup': { lineups: [], troopCap: 360, serverNow: SERVER_NOW },
   '/bag/list': { items: [] },
   '/resource/detail': { entries: [], serverNow: SERVER_NOW },
-  '/stage/list': { chapters: [], serverNow: SERVER_NOW },
+  '/stage/list': { stages: [{ stageId: 's1', unitRestriction: 'NONE', unlocked: true }], stamina: 0,
+    serverNow: SERVER_NOW },
   // 体力那一屏（B26 S22）。默认"恢复中、买得动"：满与买满是另外三条用例专门演的
   '/stamina': {
     current: 84, cap: 120, recoverPerHour: 5, nextPointAt: SERVER_NOW + 192_000,
@@ -1191,9 +1197,12 @@ const ROUTES: Record<string, unknown> = {
     overflow: [], mailId: null, seed: 7, serverNow: SERVER_NOW,
   },
   '/stage/sweep': {
-    results: [], totalRewards: [], staminaCost: 6, staminaCharged: 6,
-    // executed 故意小于请求的 10：视图那条「只扫了 7 次」的解释要靠它
-    executed: 3,
+    results: Array.from({ length: 3 }, (_, index) => ({
+      reportId: 'sweep-' + index, rewards: [],
+      stars: { cleared: false, noLoss: false, withinRounds: false, total: 0 },
+    })),
+    totalRewards: [], staminaCost: 6, staminaCharged: 6,
+    executed: 3, stopReason: 'NO_ELIGIBLE_TROOPS',
     progress: { stageId: 's1', stars: 3, cleared: true, noLoss: true, withinRounds: true,
       bestRounds: 2, clearedAt: 1, sweepCount: 3 },
     serverNow: SERVER_NOW,
@@ -1651,7 +1660,7 @@ interface Harness {
   /** 一次挑战的结算有没有送到面板。视图里那个渲染器长期零调用点，这条就是盯住投递 */
   readonly lastChallenge: { stageId: string, stars: number } | null
   /** 一次扫荡的结算 + 客户端请求的次数（缺次数就解释不了「要 10 次只扫了 3 次」） */
-  readonly lastSweep: { executed: number, requested: number } | null
+  readonly lastSweep: { executed: number, requested: number, stopReason: string | null } | null
   /** 最近一次落地给榜单面板的整块视图。 */
   readonly lastRank: RankBoardView | null
   readonly lastSeason: SeasonPanelView | null
@@ -1823,7 +1832,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
   let lastStamina: { current: number, cap: number, gold: number | null } | null = null
   let lastStaminaBought: { granted: number, costGold: number } | null = null
   let lastChallenge: { stageId: string, stars: number } | null = null
-  let lastSweep: { executed: number, requested: number } | null = null
+  let lastSweep: { executed: number, requested: number, stopReason: string | null } | null = null
   let lastRank: RankBoardView | null = null
   let lastSeason: SeasonPanelView | null = null
   let lastTech: TechPanelView | null = null
@@ -1902,7 +1911,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
     },
     sweepResult: (resp, requested) => {
       attached.push('sweepResult')
-      lastSweep = { executed: resp.executed, requested }
+      lastSweep = { executed: resp.executed, requested, stopReason: resp.stopReason }
     },
     social: (_resp, helps, members) => {
       attached.push('social')
@@ -2862,11 +2871,116 @@ test('领奖：没有候选的任务必须带 null 而不是空串（多传或�
   assert.equal(h.events.find(e => e.name === 'quest_claim')?.params.needsChoice, 'false')
 })
 
+function battleTrackingHarness() {
+  const h = harness()
+  h.http.overrides.set('/stage/list', {
+    stages: [{ stageId: 's1', unitRestriction: 'NONE', unlocked: true }], stamina: 99, serverNow: SERVER_NOW,
+  })
+  h.http.overrides.set('/hero/list', {
+    heroes: [{ heroId: 'h1', name: '卫无咎' }],
+    lineups: [{ presetIndex: 0, main: 'h1', sub1: null, sub2: null,
+      bonus: { commandValue: 120 }, activeBonds: [] }],
+    fragments: [], troopCap: 360, troopsInUse: 4, serverNow: SERVER_NOW,
+  })
+  h.http.overrides.set('/army/list', {
+    ...ROUTES['/army/list'] as object,
+    units: [{ unitId: 'unit_infantry_t1', type: 'INFANTRY', name: '步兵', count: 4 }],
+    troopCap: 360, troopsInUse: 4,
+  })
+  return h
+}
+
+const lostAttempt = {
+  reportId: 'lost-1', defeated: true,
+  stars: { cleared: false, noLoss: false, withinRounds: false, total: 0 }, rewards: [],
+}
+
+function battleLosses(h: Harness) {
+  return h.events.filter(event => event.name === 'battle_lost').map(event => event.params)
+}
+
+test('关卡战败只取本次权威结果，历史三星、平局、旧回执与失败请求不能误报', async () => {
+  const h = battleTrackingHarness()
+  await h.root.start('battle-stage', '甲')
+  const challenge = { ...ROUTES['/stage/challenge'] as object, ...lostAttempt,
+    starsEarned: 0, newBest: false, staminaCharged: 0 }
+  h.http.queueResponses('/stage/challenge',
+    { ...challenge, reportId: 'draw', defeated: false },
+    { ...challenge, reportId: 'old', defeated: undefined },
+    { ...challenge, reportId: 'unknown', defeated: null },
+    challenge, challenge)
+  for (let index = 0; index < 5; index++) {
+    h.root.challenge('s1')
+    h.pickLineup(0)
+    await settle()
+    assert.equal(h.http.countOf('/stage/challenge'), index + 1)
+    assert.equal(battleLosses(h).length, index < 3 ? 0 : 1)
+  }
+  h.http.failPaths.add('/stage/challenge')
+  h.root.challenge('s1')
+  h.pickLineup(0)
+  await settle()
+  assert.equal(h.http.countOf('/stage/challenge'), 6)
+  assert.deepEqual(battleLosses(h), [{ battleType: 'stage', stageId: 's1', powerRatio: '' }])
+  assert.deepEqual(h.lastChallenge, { stageId: 's1', stars: 0 })
+  assert.equal(h.http.countOf('/battle/report'), 0)
+})
+
+test('关卡战败扫荡按实际逐场结果计数，一次请求允许少做且重复战报只计一次', async () => {
+  const h = harness()
+  await h.root.start('battle-sweep', '甲')
+  const results = [lostAttempt, { ...lostAttempt, reportId: 'draw', defeated: false },
+    { ...lostAttempt, reportId: 'win', defeated: false, stars: { cleared: true, total: 1 } },
+    { ...lostAttempt, reportId: 'old', defeated: undefined }, { ...lostAttempt, reportId: 'lost-2' }]
+  const batch = { ...ROUTES['/stage/sweep'] as object, results, executed: results.length,
+    stopReason: 'INSUFFICIENT_STAMINA' }
+  h.http.queueResponses('/stage/sweep', batch, batch, { ...batch, results: [], executed: 0 })
+  await h.root.sweep('s1', 10)
+  assert.equal(h.http.countOf('/stage/sweep'), 1)
+  assert.deepEqual(h.lastSweep, { executed: 5, requested: 10, stopReason: 'INSUFFICIENT_STAMINA' })
+  const loss = { battleType: 'sweep', stageId: 's1', powerRatio: '' }
+  assert.deepEqual(battleLosses(h), [loss, loss])
+  await h.root.sweep('s1', 10)
+  await h.root.sweep('s1', 10)
+  assert.deepEqual(battleLosses(h), [loss, loss])
+  assert.equal(h.http.countOf('/battle/report'), 0)
+})
+
+test('关卡战败两条回执跨登录到达时都不能写进新会话', async () => {
+  const h = battleTrackingHarness()
+  await h.root.start('before', '甲')
+  h.http.queueResponses('/stage/challenge', { ...ROUTES['/stage/challenge'] as object, ...lostAttempt })
+  h.http.queueResponses('/stage/sweep', { ...ROUTES['/stage/sweep'] as object,
+    results: [{ ...lostAttempt, reportId: 'late' }], executed: 1 })
+  const releaseChallenge = h.http.hold('/stage/challenge')
+  const releaseSweep = h.http.hold('/stage/sweep')
+  h.root.challenge('s1')
+  h.pickLineup(0)
+  const sweeping = h.root.sweep('s1', 1)
+  await settle()
+  assert.equal(h.http.countOf('/stage/challenge'), 1)
+  assert.equal(h.http.countOf('/stage/sweep'), 1)
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: 'OTHER' })
+  await h.root.start('after', '乙')
+  releaseChallenge()
+  releaseSweep()
+  await sweeping
+  await settle()
+  assert.deepEqual(battleLosses(h), [])
+  assert.equal(h.attached.includes('challengeResult'), false)
+  assert.equal(h.attached.includes('sweepResult'), false)
+})
+
 test('×10 扫荡只发一个 count=10 的请求（拆成十个请求，弱网下会只成一半而红点剩一格）', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')
 
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 203 }], serverNow: SERVER_NOW })
+  h.http.overrides.set('/stamina', { current: 78, cap: 120, recoverPerHour: 5, nextPointAt: SERVER_NOW + 192_000,
+    boughtToday: 2, buyCostGold: 20, serverNow: SERVER_NOW })
   await h.root.sweep('s1', 10)
+  assert.deepEqual(h.lastStamina, { current: 78, cap: 120, gold: 203 })
+  assert.equal(h.http.countOf('/stage/list'), 2)
 
   const sweeps = h.http.calls.filter(c => c.path === '/stage/sweep')
   assert.equal(sweeps.length, 1)
@@ -2874,14 +2988,143 @@ test('×10 扫荡只发一个 count=10 的请求（拆成十个请求，弱网�
   // 结算必须送到面板，而且要把「客户端请求了几次」一起带过去：
   // 响应里只有 executed=3，不带 requested 就解释不了「我要 10 次为什么只扫了 3 次」
   // —— 视图里那个 `attachSweep` 一直存在，缺的就是这一投递
-  assert.deepEqual(h.lastSweep, { executed: 3, requested: 10 })
+  assert.deepEqual(h.lastSweep, { executed: 3, requested: 10, stopReason: 'NO_ELIGIBLE_TROOPS' })
+})
+
+test('同一登录内资源回读乱序，旧余额不能重新放行体力购买', async () => {
+  const h = harness()
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 200 }] })
+  await h.root.start('dev-1', '君')
+  const old = holdMigrationRead(h.http, '/resource/detail')
+  const first = h.root.refresh('resources')
+  await old.waiting
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 0 }] })
+  await h.root.refresh('resources')
+  old.release()
+  await first
+  await h.root.buyStamina()
+  assert.equal(h.http.countOf('/stamina/buy'), 0)
+  await h.root.refresh('stamina')
+  assert.equal(h.lastStamina?.gold, 0)
+})
+
+test('扫荡结算先失效旧体力与金币，晚到的旧读不覆盖本次余额', async () => {
+  const h = harness()
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 200 }] })
+  await h.root.start('dev-1', '君')
+  const oldWallet = holdMigrationRead(h.http, '/resource/detail')
+  const resources = h.root.refresh('resources')
+  await oldWallet.waiting
+  const old = holdMigrationRead(h.http, '/stamina')
+  const before = h.root.refresh('stamina')
+  await old.waiting
+  const updates: string[] = []
+  h.targets.staminaStatus = status => updates.push(status)
+  h.targets.sweepResult = () => updates.push('summary')
+  h.http.overrides.set('/stamina', { current: 78, cap: 120, recoverPerHour: 5, nextPointAt: SERVER_NOW + 192_000,
+    boughtToday: 2, buyCostGold: 20, serverNow: SERVER_NOW })
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 203 }] })
+  const wallet = holdMigrationRead(h.http, '/resource/detail')
+  const sweep = h.root.sweep('s1', 3)
+  await wallet.waiting
+  const during = updates.slice()
+  wallet.release()
+  await sweep
+  old.release()
+  oldWallet.release()
+  await Promise.all([before, resources])
+  assert.deepEqual(during, ['refreshing', 'summary'])
+  assert.deepEqual(h.lastStamina, { current: 78, cap: 120, gold: 203 })
+  await h.root.refresh('stamina')
+  assert.deepEqual(h.lastStamina, { current: 78, cap: 120, gold: 203 })
+})
+
+test('结算后读金币失败不复用旧余额，读体力失败不允许用旧体力买入，恢复后可重试', async () => {
+  const h = harness()
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 200 }] })
+  await h.root.start('dev-1', '君')
+  const updates: string[] = []
+  h.targets.staminaStatus = status => updates.push(status)
+  h.http.failPaths.add('/resource/detail')
+  await h.root.sweep('s1', 3)
+  assert.equal(h.lastStamina?.gold, null)
+  h.http.failPaths.delete('/resource/detail')
+  h.http.failPaths.add('/stamina')
+  await h.root.sweep('s1', 3)
+  assert.deepEqual(updates, ['refreshing', 'refreshing', 'failed'])
+  await h.root.buyStamina()
+  assert.equal(h.http.countOf('/stamina/buy'), 0)
+  h.http.failPaths.delete('/stamina')
+  await h.root.refresh('stamina')
+  await h.root.buyStamina()
+  assert.equal(h.http.countOf('/stamina/buy'), 1)
+})
+
+test('主城详情按最新体力购买，连按只扣一次，回执只更新仍可见的详情', async () => {
+  const h = harness()
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 200 }] })
+  h.http.queueResponses('/stamina', { current: 120, cap: 120, nextPointAt: null, boughtToday: 1,
+    recoverPerHour: 5, buyCostGold: 20, serverNow: SERVER_NOW })
+  await h.root.start('dev-1', '君')
+  const views: string[] = []
+  const receipts: string[] = []
+  h.targets.staminaDetail = (view, receipt) => {
+    if (receipt) receipts.push(receipt)
+    views.push([view.titleText, view.buyEnabled, !!receipt].join('/'))
+  }
+  await h.root.openStaminaDetail()
+  assert.equal(views[0], '体力 84/120/true/false')
+  h.http.overrides.set('/stamina', { current: 104, cap: 120, nextPointAt: SERVER_NOW + 192_000,
+    boughtToday: 3, recoverPerHour: 5, buyCostGold: 40, serverNow: SERVER_NOW })
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 30 }] })
+  await Promise.all([h.root.buyStamina('city'), h.root.buyStamina('city')])
+  assert.equal(h.http.countOf('/stamina/buy'), 1)
+  assert.equal(h.lastStaminaBought, null)
+  assert.equal(views[views.length - 1], '体力 104/120/false/true')
+  assert.equal(receipts[0], '到账 20 体力 · 扣 20 金币')
+  await h.root.openStaminaDetail()
+  assert.equal(views[views.length - 1], '体力 104/120/false/false')
+})
+
+test('B09 日限额：主城买体力 1004 的公开消息送入当前体力详情，保留原余额', async () => {
+  const h = harness()
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 200 }] })
+  await h.root.start('dev-1', '君')
+  const views: Array<[string, string | undefined]> = []
+  h.targets.staminaDetail = (view, receipt) => views.push([view.titleText, receipt])
+  await h.root.openStaminaDetail()
+  const msg = '今日体力购买次数已用完（10 次），今日北京时间 04:00 重置'
+  h.http.bizFailNext = { code: 1004, msg, detail: null }
+  await h.root.buyStamina('city')
+  assert.equal(h.http.countOf('/stamina/buy'), 1)
+  assert.deepEqual(h.errors.slice(-1), [['city', msg]])
+  assert.equal(h.lastStaminaBought, null)
+  assert.deepEqual(views, [['体力 84/120', undefined], ['体力 84/120', msg]])
+})
+
+test('B09 日限额：关卡买体力与城建广告加速的 1004 各投到发起面板', async () => {
+  const h = harness()
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 200 }] })
+  await h.root.start('dev-1', '君')
+  h.targets.staminaDetail = () => assert.fail('这两个入口没有打开体力详情')
+  const purchase = '今日体力购买次数已用完（10 次），明日北京时间 04:00 重置'
+  const speed = '广告加速今日已达上限 5 次，今日北京时间 04:00 重置'
+  h.http.bizFailNext = { code: 1004, msg: purchase, detail: null }
+  await h.root.buyStamina()
+  h.http.bizFailNext = { code: 1004, msg: speed, detail: null }
+  await h.root.speedUpBuilding('building-1', 'AD')
+  assert.equal(h.http.countOf('/stamina/buy'), 1)
+  assert.equal(h.http.countOf('/city/speedUp'), 1)
+  assert.deepEqual(h.errors.slice(-2), [['stage', purchase], ['city', speed]])
 })
 
 test('买体力：一次请求、回执照服务端说的念、买完重拉那三份账', async () => {
   const h = harness()
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 200 }], serverNow: SERVER_NOW })
   await h.root.start('dev-1', '君')
-
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 180 }], serverNow: SERVER_NOW })
   await h.root.buyStamina()
+  assert.equal(h.lastStamina?.gold, 180, '体力条要显示扣款后读回的金币')
 
   const buys = h.http.calls.filter(c => c.path === '/stamina/buy')
   assert.equal(buys.length, 1)
@@ -2979,6 +3222,158 @@ test('加速道具先展示真实队列，选中建筑后才带 targetId 发请�
   assert.deepEqual(h.attached.slice(-5), ['bag', 'city', 'army', 'resources', 'reddot'])
 })
 
+async function stageAccountHarness(delay?: NetDeps['delay']) {
+  const h = harness(delay ? { delay } : {})
+  h.http.overrides.set('/hero/list', {
+    heroes: [{ heroId: 'h1', name: '卫无咎' }],
+    lineups: [{ presetIndex: 0, main: 'h1', sub1: null, sub2: null,
+      bonus: { commandValue: 120 }, activeBonds: [] }],
+  })
+  h.http.overrides.set('/army/list', ARMY_FOR_MARCH)
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 200 }] })
+  assert.equal(await h.root.start('stage-a', '甲'), true)
+  h.http.overrides.set('/player/init', { ...(ROUTES['/player/init'] as object), playerId: 'stage-b' })
+  return h
+}
+
+async function stageAccountAction(h: Harness, path: string): Promise<void> {
+  if (path === '/stage/sweep') return h.root.sweep('s1', 10)
+  if (path === '/stamina/buy') return h.root.buyStamina('city')
+  h.root.challenge('s1')
+  assert.equal(h.lineupOptions.length, 1)
+  h.pickLineup(0)
+  // 阵容选择回调不返回 Promise。等当前轮的仿传输及其微任务全部排空。
+  await new Promise<void>(resolve => setImmediate(resolve))
+}
+
+for (const path of ['/stage/challenge', '/stage/sweep', '/stamina/buy']) {
+  test('B09 账户：' + path + ' 旧响应不向新号报错、结算或重读', async () => {
+    const h = await stageAccountHarness()
+    const release = h.http.hold(path)
+    const old = stageAccountAction(h, path)
+    assert.equal(h.http.countOf(path), 1)
+    await h.root.start('stage-b', '乙')
+    assert.equal(h.root.playerId, 'stage-b')
+    const calls = h.http.calls.length
+    const attached = h.attached.slice()
+    const errors = h.errors.slice()
+    release()
+    await old
+    assert.deepEqual(h.errors, errors)
+    assert.deepEqual(h.attached, attached)
+    assert.equal(h.http.calls.length, calls)
+  })
+
+  test('B09 账户：' + path + ' 退避期间重登，登录响应未到即停止重投', async () => {
+    let login: Promise<boolean> | undefined
+    const h = await stageAccountHarness(async () => { login ??= h.root.start('stage-b', '乙') })
+    const release = h.http.hold('/player/init')
+    const post = h.http.post.bind(h.http)
+    let attempts = 0
+    h.http.post = async (url, body, headers) => {
+      if (new URL(url).pathname === path && ++attempts === 1) throw new Error('首次请求失联')
+      return post(url, body, headers)
+    }
+    try {
+      await stageAccountAction(h, path)
+      assert.ok(login)
+      assert.notEqual(h.root.playerId, 'stage-b')
+      assert.equal(attempts, 1)
+      assert.deepEqual(h.errors, [])
+    } finally { release(); await login }
+  })
+}
+
+test('B09 账户：换号前打开的阵容选择不能替新号出战', async () => {
+  const h = await stageAccountHarness()
+  h.root.challenge('s1')
+  assert.equal(h.lineupOptions.length, 1)
+  await h.root.start('stage-b', '乙')
+  h.pickLineup(0)
+  assert.equal(h.http.countOf('/stage/challenge'), 0)
+  await stageAccountAction(h, '/stage/challenge')
+  assert.equal(h.http.countOf('/stage/challenge'), 1)
+  assert.equal(h.lastChallenge?.stageId, 's1')
+})
+
+test('B09 账户：换号后兵力读取失败，旧兵力不能搭配新号英雄', async () => {
+  const h = await stageAccountHarness()
+  h.http.failPaths.add('/army/list')
+  await h.root.start('stage-b', '乙')
+  h.root.challenge('s1')
+  assert.equal(h.lineupOptions.length, 0)
+})
+
+for (const state of ['等待', '失败']) {
+  test('B09 账户：换号登录' + state + '时禁用旧界面的挑战、扫荡、体力购买和重试', async () => {
+    const h = await stageAccountHarness()
+    const release = h.http.hold('/player/init')
+    if (state === '失败') h.http.failPaths.add('/player/init')
+    const login = h.root.start('stage-b', '乙')
+    if (state === '失败') { release(); assert.equal(await login, false) }
+    const count = h.http.calls.length
+    const errors = h.errors.slice()
+    const events = h.events.slice()
+    try {
+      h.root.challenge('s1')
+      await h.root.sweep('s1', 1)
+      await h.root.refresh('resources', 'stamina')
+      await h.root.openStaminaDetail()
+      await h.root.buyStamina('city')
+      await h.root.buyStamina()
+      assert.deepEqual(h.http.calls.slice(count).map(call => call.path), [])
+      assert.deepEqual(h.errors, errors)
+      assert.deepEqual(h.events, events)
+    } finally { release(); await login }
+  })
+}
+
+for (const path of ['/resource/detail', '/stage/list']) {
+  test('B09 账户：扫荡后 ' + path + ' 回读期间换号，不继续旧刷新链', async () => {
+    const h = await stageAccountHarness()
+    const gate = holdMigrationRead(h.http, path)
+    const sweep = h.root.sweep('s1', 3)
+    await gate.waiting
+    await h.root.start('stage-b', '乙')
+    const count = h.http.calls.length
+    const errors = h.errors.slice()
+    gate.release()
+    await sweep
+    assert.deepEqual(h.http.calls.slice(count).map(call => call.path), [])
+    assert.deepEqual(h.errors, errors)
+  })
+}
+
+test('B09 账户：体力重试在金币读取时换号，不再发旧体力请求', async () => {
+  const h = await stageAccountHarness()
+  const gate = holdMigrationRead(h.http, '/resource/detail')
+  const retry = h.root.refresh('resources', 'stamina')
+  await gate.waiting
+  await h.root.start('stage-b', '乙')
+  const count = h.http.countOf('/stamina')
+  gate.release()
+  await retry
+  assert.equal(h.http.countOf('/stamina'), count)
+})
+
+test('B09 账户：关卡读取退避期间换号，旧 GET 停止重试', async () => {
+  let login: Promise<boolean> | undefined
+  const h = await stageAccountHarness(async () => { login ??= h.root.start('stage-b', '乙') })
+  const release = h.http.hold('/player/init')
+  const get = h.http.get.bind(h.http)
+  let attempts = 0
+  h.http.get = async (url, headers) => {
+    if (new URL(url).pathname === '/stage/list' && ++attempts === 1) throw new Error('关卡读取失联')
+    return get(url, headers)
+  }
+  try {
+    await h.root.refresh('stage')
+    assert.ok(login)
+    assert.equal(attempts, 1)
+    assert.deepEqual(h.errors, [])
+  } finally { release(); await login }
+})
+
 test('挑战先展示已编成阵容，选中后才把英雄与全部可用兵力送进请求', async () => {
   const h = harness()
   h.http.overrides.set('/hero/list', {
@@ -2991,8 +3386,8 @@ test('挑战先展示已编成阵容，选中后才把英雄与全部可用兵�
   })
   h.http.overrides.set('/army/list', {
     units: [
-      { unitId: 'unit_infantry_t1', name: '步兵', count: 100 },
-      { unitId: 'unit_archer_t1', name: '弓兵', count: 25 },
+      { unitId: 'unit_infantry_t1', name: '步兵', type: 'INFANTRY', count: 100 },
+      { unitId: 'unit_archer_t1', name: '弓兵', type: 'ARCHER', count: 25 },
     ],
     troopCap: 360, troopsInUse: 125, trainingInUse: 0, queueSlots: 0, queueSlotsMax: 2,
     hospital: {}, serverNow: SERVER_NOW,
@@ -3003,6 +3398,9 @@ test('挑战先展示已编成阵容，选中后才把英雄与全部可用兵�
   assert.equal(h.http.countOf('/stage/challenge'), 0, '选阵容之前不能消耗体力与兵力')
   assert.equal(h.lineupOptions.length, 1)
 
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 203 }], serverNow: SERVER_NOW })
+  h.http.overrides.set('/stamina', { current: 78, cap: 120, recoverPerHour: 5, nextPointAt: SERVER_NOW + 192_000,
+    boughtToday: 2, buyCostGold: 20, serverNow: SERVER_NOW })
   h.pickLineup(0)
   await new Promise(resolve => setTimeout(resolve, 0))
   const call = h.http.calls.find(c => c.path === '/stage/challenge')
@@ -3011,11 +3409,283 @@ test('挑战先展示已编成阵容，选中后才把英雄与全部可用兵�
     { unitId: 'unit_infantry_t1', count: 100 },
     { unitId: 'unit_archer_t1', count: 25 },
   ])
-  assert.deepEqual(h.attached.slice(-3), ['stage', 'army', 'hero'])
-  // 挑战的结算同样要送到面板（星级、掉落、体力都在那份响应里），而且**排在三次重拉之前**：
-  // `write` 的口径是「回执先落地再刷新」，这条顺序另有四条用例钉着，这里把它连回执一起钉住
+  assert.deepEqual(h.lastStamina, { current: 78, cap: 120, gold: 203 })
+  // 挑战回执先到，体力条需要刷新后的钱包余额。
   assert.deepEqual(h.lastChallenge, { stageId: 's1', stars: 3 })
-  assert.deepEqual(h.attached.slice(-4), ['challengeResult', 'stage', 'army', 'hero'])
+  assert.deepEqual(h.attached.slice(-6), ['challengeResult', 'resources', 'stamina', 'stage', 'army', 'hero'])
+})
+
+function stageChallengeFixture() {
+  const h = harness()
+  h.http.overrides.set('/hero/list', {
+    heroes: [{ heroId: 'h1', name: '卫无咎' }],
+    lineups: [{ presetIndex: 0, main: 'h1', sub1: null, sub2: null,
+      bonus: { commandValue: 120 }, activeBonds: [] }],
+    fragments: [], troopCap: 360, troopsInUse: 331, serverNow: SERVER_NOW,
+  })
+  h.http.overrides.set('/army/list', {
+    units: [
+      { unitId: 'horse1', type: 'CAVALRY', count: 61, wounded: 5, training: 8 },
+      { unitId: 'horse2', type: 'CAVALRY', count: 31, unlocked: false },
+      { unitId: 'foot', type: 'INFANTRY', count: 239 },
+    ],
+    troopCap: 360, troopsInUse: 331, trainingInUse: 8, queueSlots: 0, queueSlotsMax: 2,
+    hospital: {}, serverNow: SERVER_NOW,
+  })
+  h.http.overrides.set('/stage/list', {
+    stages: [{ stageId: 's0', unitRestriction: 'NONE' }, { stageId: 's1', unitRestriction: 'CAVALRY_ONLY' }],
+    stamina: 99, serverNow: SERVER_NOW,
+  })
+  return h
+}
+
+test('关卡副一空位不能把副二移到第一副将位，确认框和请求保留原站位', async () => {
+  const h = stageChallengeFixture()
+  h.http.overrides.set('/hero/list', {
+    heroes: [{ heroId: 'h1', name: '卫无咎' }, { heroId: 'h3', name: '周平' }],
+    lineups: [{ presetIndex: 0, main: 'h1', sub1: null, sub2: 'h3',
+      bonus: { commandValue: 120 }, activeBonds: [] }],
+    serverNow: SERVER_NOW,
+  })
+  await h.root.start('dev-1', '测试')
+  h.root.challenge('s1')
+  assert.match(h.lineupOptions[0]?.detail ?? '', /^卫无咎 \/ 空位 \/ 周平 /)
+  assert.equal(h.http.countOf('/stage/challenge'), 0)
+  h.pickLineup(0)
+  await new Promise(resolve => setImmediate(resolve))
+  const post = h.http.calls.find(call => call.path === '/stage/challenge')
+  assert.deepEqual(post?.body.heroes, ['h1', '', 'h3'])
+  assert.deepEqual(h.lineupOptions[0]?.heroes, post?.body.heroes)
+})
+
+test('限兵关卡按关卡 ID 筛选各阶现役兵力，展示和确认请求一致且只能确认一次', async () => {
+  const h = stageChallengeFixture()
+  await h.root.start('dev-1', '测试')
+  h.root.challenge('s1')
+  const expected = [{ unitId: 'horse1', count: 61 }, { unitId: 'horse2', count: 31 }]
+  assert.equal(h.http.countOf('/stage/challenge'), 0)
+  assert.equal(h.lineupOptions[0]?.detail, '卫无咎 / 空位 / 空位 · 兵力 92 · 统帅 120')
+  assert.deepEqual(h.lineupOptions[0]?.units, expected)
+  h.pickLineup(0)
+  h.pickLineup(0)
+  await new Promise(resolve => setImmediate(resolve))
+  const posts = h.http.calls.filter(c => c.path === '/stage/challenge')
+  assert.equal(posts.length, 1)
+  assert.equal(posts[0]?.body.stageId, 's1')
+  assert.deepEqual(posts[0]?.body.units, expected)
+})
+
+test('限兵关卡没有可出战骑兵时提示限制，伤兵和在训兵不能填数', async () => {
+  const h = stageChallengeFixture()
+  h.http.overrides.set('/army/list', { units: [
+    { unitId: 'horse', type: 'CAVALRY', count: 0, wounded: 9, training: 17 },
+    { unitId: 'unit_cavalry_t1', type: 'INFANTRY', count: 40 },
+  ] })
+  await h.root.start('dev-1', '测试')
+  h.root.challenge('s1')
+  assert.equal(h.lineupOptions.length, 0)
+  assert.equal(h.http.countOf('/stage/challenge'), 0)
+  assert.match(h.errors.at(-1)?.[1] ?? '', /仅限骑兵/)
+})
+
+test('限兵关卡缺列表、缺目标或限制未知时说明原因，不能退回全军出战', async () => {
+  for (const list of [{}, { stages: [] }, { stages: [{ stageId: 's1', unitRestriction: 'FUTURE' }] }]) {
+    const h = stageChallengeFixture()
+    h.http.overrides.set('/stage/list', list)
+    await h.root.start('dev-1', '测试')
+    h.root.challenge('s1')
+    assert.equal(h.lineupOptions.length, 0)
+    assert.equal(h.http.countOf('/stage/challenge'), 0)
+    assert.match(h.errors.at(-1)?.[1] ?? '', /关卡|未知出战限制/)
+    assert.doesNotMatch(h.errors.at(-1)?.[1] ?? '', /FUTURE/)
+  }
+})
+
+test('限兵关卡刷新关卡、兵力、阵容或重新登录后，旧选择均不能提交', async () => {
+  for (const key of ['stage', 'army', 'hero', 'login'] as const) {
+    const h = stageChallengeFixture()
+    await h.root.start('dev-1', '测试')
+    h.root.challenge('s1')
+    assert.equal(h.lineupOptions.length, 1)
+    if (key === 'login') await h.root.start('dev-2', '换号')
+    else await h.root.refresh(key)
+    h.pickLineup(0)
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/stage/challenge'), 0, key)
+  }
+})
+
+test('限兵关卡列表旧响应迟到时沿用新限制，最新刷新失败后阻止出战', async () => {
+  const h = stageChallengeFixture()
+  await h.root.start('dev-1', '测试')
+  h.http.queueResponses('/stage/list',
+    { stages: [{ stageId: 's1', unitRestriction: 'NONE' }] },
+    { stages: [{ stageId: 's1', unitRestriction: 'CAVALRY_ONLY' }] })
+  const release = h.http.hold('/stage/list')
+  const earlier = h.root.refresh('stage')
+  await h.root.refresh('stage')
+  release()
+  await earlier
+  h.root.challenge('s1')
+  assert.match(h.lineupOptions[0]?.detail ?? '', /兵力 92 /)
+  h.http.failPaths.add('/stage/list')
+  await h.root.refresh('stage')
+  h.pickLineup(0)
+  h.root.challenge('s1')
+  assert.match(h.errors.at(-1)?.[1] ?? '', /关卡/)
+  assert.equal(h.http.countOf('/stage/challenge'), 0)
+})
+
+test('战前读兵晚于扫荡刷新返回，选择器和挑战请求只用战后兵力', async () => {
+  const h = stageChallengeFixture()
+  await h.root.start('dev-1', '测试')
+  const old = holdMigrationRead(h.http, '/army/list')
+  const stale = h.root.refresh('army')
+  await old.waiting
+  h.http.overrides.set('/army/list', {
+    units: [{ unitId: 'horse1', type: 'CAVALRY', count: 7 }], serverNow: SERVER_NOW,
+  })
+  await h.root.sweep('s1', 1)
+  old.release()
+  await stale
+  h.root.challenge('s1')
+  const expected = [{ unitId: 'horse1', count: 7 }]
+  assert.deepEqual(h.lineupOptions[0]?.units, expected)
+  h.pickLineup(0)
+  await new Promise(resolve => setImmediate(resolve))
+  const posts = h.http.calls.filter(call => call.path === '/stage/challenge')
+  assert.equal(posts.length, 1)
+  assert.deepEqual(posts[0]?.body.units, expected)
+})
+
+test('扫荡结算已到但资源还在回读，旧选择和新挑战都不得用战前兵力', async () => {
+  const h = stageChallengeFixture()
+  await h.root.start('dev-1', '测试')
+  h.root.challenge('s1')
+  const funds = holdMigrationRead(h.http, '/resource/detail')
+  const sweep = h.root.sweep('s1', 1)
+  await funds.waiting
+  try {
+    h.pickLineup(0)
+    h.root.challenge('s1')
+    h.pickLineup(0)
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/stage/challenge'), 0)
+  } finally {
+    funds.release()
+    await sweep
+  }
+})
+
+test('挑战后兵力回读失败，战前成功响应晚到也不能恢复旧编成', async () => {
+  const h = stageChallengeFixture()
+  await h.root.start('dev-1', '测试')
+  const old = holdMigrationRead(h.http, '/army/list')
+  const stale = h.root.refresh('army')
+  await old.waiting
+  h.http.failPaths.add('/army/list')
+  h.root.challenge('s1')
+  h.pickLineup(0)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(h.http.countOf('/army/list'), 3)
+  old.release()
+  await stale
+  h.root.challenge('s1')
+  assert.match(h.errors.at(-1)?.[1] ?? '', /军队信息尚未就绪/)
+  h.pickLineup(0)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(h.http.countOf('/stage/challenge'), 1)
+  h.http.failPaths.delete('/army/list')
+  h.http.overrides.set('/army/list', {
+    units: [{ unitId: 'horse1', type: 'CAVALRY', count: 8 }], serverNow: SERVER_NOW,
+  })
+  await h.root.refresh('army')
+  h.root.challenge('s1')
+  assert.deepEqual(h.lineupOptions[0]?.units, [{ unitId: 'horse1', count: 8 }])
+})
+
+test('同账号阵容更新后，较早的英雄回包不能把主将切回旧人', async () => {
+  const h = stageChallengeFixture()
+  await h.root.start('dev-1', '测试')
+  const old = holdMigrationRead(h.http, '/hero/list')
+  const stale = h.root.refresh('hero')
+  await old.waiting
+  h.http.overrides.set('/hero/list', {
+    heroes: [{ heroId: 'h2', name: '山岚' }],
+    lineups: [{ presetIndex: 0, main: 'h2', sub1: null, sub2: null,
+      bonus: { commandValue: 120 }, activeBonds: [] }],
+    serverNow: SERVER_NOW,
+  })
+  await h.root.refresh('hero')
+  old.release()
+  await stale
+  h.root.challenge('s1')
+  assert.deepEqual(h.lineupOptions[0]?.heroes, ['h2'])
+})
+
+test('集结补读返回较晚，入队编成使用随后刷新的可用人数', async () => {
+  const h = await manualFlowDraftHarness()
+  await h.root.refresh('rallies')
+  Object.assign(h.root, { armyResp: null })
+  const old = holdMigrationRead(h.http, '/army/list')
+  const pending = h.root.beginRallyCompose('r-1')
+  await old.waiting
+  h.http.overrides.set('/army/list', returnedInfantry(7))
+  await h.root.refresh('army')
+  old.release()
+  await pending
+  assert.equal(h.lastCompose?.targetName, '集结目标')
+  assert.equal(h.lastCompose?.compose.options.find(row => row.unitId === 'unit_infantry_t1')?.available, 7)
+})
+
+test('出征查回的旧兵力不能覆盖新读数，行军列表仍要核实', async () => {
+  const h = await repeatDraftHarness()
+  await h.root.repeatLastMarch()
+  const before = h.http.countOf('/world/marches')
+  const originalPost = h.http.post.bind(h.http)
+  h.http.post = async (url, body, headers) => {
+    if (new URL(url).pathname !== '/world/march') return originalPost(url, body, headers)
+    return { status: 200, bodyText: JSON.stringify({ code: 1002, msg: '请求重复提交',
+      data: null, serverNow: SERVER_NOW }) }
+  }
+  const old = holdMigrationRead(h.http, '/army/list')
+  const pending = repeatDraftControls(h.root).confirmRepeatMarch()
+  await old.waiting
+  h.http.overrides.set('/army/list', returnedInfantry(8))
+  await h.root.refresh('army')
+  old.release()
+  await pending
+  assert.ok(h.http.countOf('/world/marches') > before)
+  h.root.beginMarchCompose('P9')
+  assert.equal(h.lastCompose?.compose.options.find(row => row.unitId === 'unit_infantry_t1')?.available, 8)
+})
+
+test('兵力与英雄刷新成功后，旧失败回包不重复报错', async () => {
+  for (const key of ['army', 'hero'] as const) {
+    const h = stageChallengeFixture()
+    await h.root.start('dev-1', '测试')
+    const path = '/' + key + '/list'
+    h.http.failPaths.add(path)
+    const old = holdMigrationRead(h.http, path)
+    const pending = h.root.refresh(key)
+    await old.waiting
+    h.http.failPaths.delete(path)
+    await h.root.refresh(key)
+    const before = h.errors.length
+    old.release()
+    await pending
+    assert.equal(h.errors.length, before, key)
+  }
+})
+
+test('限兵关卡重新登录拉兵失败，不得带出上个账号的兵力', async () => {
+  const h = stageChallengeFixture()
+  await h.root.start('dev-1', '甲')
+  h.http.failPaths.add('/army/list')
+  await h.root.start('dev-2', '乙')
+  h.root.challenge('s1')
+  assert.equal(h.lineupOptions.length, 0)
+  assert.equal(h.http.countOf('/stage/challenge'), 0)
 })
 
 test('踢人按页签分流到不同端点：View 的回调不带组织，根必须带上', async () => {

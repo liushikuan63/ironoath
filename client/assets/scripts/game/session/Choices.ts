@@ -3,11 +3,11 @@
  * 这里不判断“能不能选”，最终请求仍由服务端校验。
  */
 
-import type { ArmyListResp } from '../../net/generated/ArmyProtocol'
+import type { ArmyListResp, UnitType } from '../../net/generated/ArmyProtocol'
 import type { BagListResp } from '../../net/generated/BagProtocol'
 import type { BuildOptionView, CityListResp } from '../../net/generated/CityProtocol'
 import type { HeroListResp } from '../../net/generated/HeroProtocol'
-import type { StageUnit } from '../../net/generated/StageProtocol'
+import type { StageUnit, UnitRestriction } from '../../net/generated/StageProtocol'
 import type { ShareChannel } from '../../net/generated/BattleProtocol'
 import type { ReportReason } from '../../net/generated/SocialProtocol'
 import { buildingTypeName } from '../ui/ResourceNames'
@@ -232,12 +232,10 @@ export function buildSpeedupChoices(city: CityListResp | null,
   return out
 }
 
-/**
- * 关卡出战候选：每个已编成的主将预设一项，携带当前全部可用兵力。
- * 兵种限制与体力仍由服务端裁定，客户端不在这里复制一份规则。
- */
+/** 按关卡响应中的入场门槛筛选现役兵力，保留各阶 unitId 交给服务端。 */
 export function buildLineupChoices(heroes: HeroListResp | null,
-                                   army: ArmyListResp | null): readonly LineupChoice[] {
+                                   army: ArmyListResp | null,
+                                   restriction: UnitRestriction | undefined): readonly LineupChoice[] {
   if (heroes === null) {
     return []
   }
@@ -245,11 +243,10 @@ export function buildLineupChoices(heroes: HeroListResp | null,
   for (const hero of heroes.heroes ?? []) {
     nameById.set(hero.heroId, hero.name)
   }
-  const units: StageUnit[] = army === null
-    ? []
-    : (army.units ?? [])
-      .filter((unit) => unit.count > 0)
-      .map((unit) => ({ unitId: unit.unitId, count: unit.count }))
+  const allowed = stageUnitTypes(restriction)
+  const units: StageUnit[] = (army?.units ?? [])
+    .filter(unit => unit.count > 0 && allowed.includes(unit.type))
+    .map(unit => ({ unitId: unit.unitId, count: unit.count }))
   const troopCount = units.reduce((sum, unit) => sum + unit.count, 0)
 
   const out: LineupChoice[] = []
@@ -257,9 +254,12 @@ export function buildLineupChoices(heroes: HeroListResp | null,
     if (lineup.main === null) {
       continue
     }
-    const heroIds = [lineup.main, lineup.sub1, lineup.sub2]
-      .filter((heroId): heroId is string => heroId !== null)
-    const names = [lineup.main, lineup.sub1, lineup.sub2].map((heroId) => {
+    // 挑战协议用数组下标表示站位。只省略末尾空槽，副二前面的空槽按服务端约定传空串。
+    const slots = [lineup.main, lineup.sub1, lineup.sub2]
+    const heroIds = [lineup.main]
+    if (lineup.sub1 !== null || lineup.sub2 !== null) heroIds.push(lineup.sub1 ?? '')
+    if (lineup.sub2 !== null) heroIds.push(lineup.sub2)
+    const names = slots.map((heroId) => {
       if (heroId === null) {
         return '空位'
       }
@@ -275,6 +275,17 @@ export function buildLineupChoices(heroes: HeroListResp | null,
     })
   }
   return out
+}
+
+/** 与服务端 StageUnitRule 一致。未知规则或兵种不能默认为无限制。 */
+function stageUnitTypes(restriction: UnitRestriction | undefined): readonly UnitType[] {
+  switch (restriction) {
+    case 'NONE': return ['INFANTRY', 'CAVALRY', 'ARCHER', 'SIEGE']
+    case 'NO_SIEGE': return ['INFANTRY', 'CAVALRY', 'ARCHER']
+    case 'CAVALRY_ONLY': return ['CAVALRY']
+    case 'RANGED_ONLY': return ['ARCHER', 'SIEGE']
+    default: return []
+  }
 }
 
 function buildOptionDetail(option: BuildOptionView): string {

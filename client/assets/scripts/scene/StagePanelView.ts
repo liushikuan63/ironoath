@@ -33,7 +33,8 @@ import type { ChallengeStageResp, StageListResp, SweepResp } from '../net/genera
 import { ChoiceOverlay } from './ChoiceOverlay'
 import { NodePool } from './NodePool'
 import { applySystemUiFont, oneLineFloorHeight } from './UiFont'
-import { applyDialogButton, DIALOG_SCRIM, fitExistingDialog } from './DialogStyle'
+import { TEXT_ACCENT, TEXT_PRIMARY, TEXT_SECONDARY, TITLE_FONT_SIZE } from '../game/ui/UiTokens'
+import { applyDialogButton, DIALOG_SCRIM, addDialogLining, fitExistingDialog } from './DialogStyle'
 
 const { ccclass } = _decorator
 
@@ -43,11 +44,13 @@ const COLOR_PANEL = new Color(40, 33, 27, 255)
 const COLOR_ROW = new Color(52, 43, 35, 255)
 const COLOR_ROW_LOCKED = new Color(32, 29, 27, 255)
 const COLOR_COPPER_GOLD = new Color(184, 134, 11, 255)
-const COLOR_TEXT = new Color(226, 214, 190, 255)
+const COLOR_TEXT = new Color(...TEXT_PRIMARY)
 const COLOR_TEXT_DIM = new Color(150, 140, 124, 255)
 const COLOR_STAR = new Color(232, 190, 92, 255)
 const COLOR_WARNING = new Color(200, 96, 64, 255)
-const COLOR_GOOD = new Color(120, 176, 96, 255)
+const SUMMARY_GOLD = new Color(...TEXT_ACCENT)
+const SUMMARY_WIN = new Color(171, 218, 164, 255)
+const SUMMARY_WARNING = new Color(244, 181, 135, 255)
 
 const PANEL_WIDTH = 680
 const ROW_HEIGHT = 74
@@ -106,12 +109,14 @@ export class StagePanelView extends Component {
   private nextPageCaption: Label | null = null
   private canPrev = false
   private canNext = false
-  private summaryLabel: Label | null = null
+  private summary: { title: Label; text: Label; reward: Label; note: Label } | null = null
   private summaryPanel: Node | null = null
   private summaryLayout: ((reset?: boolean) => void) | null = null
   private lineupPicker: ChoiceOverlay | null = null
   /** 体力那一屏。null = `/stamina` 还没到 —— 此时表头继续用它自己那份 `体力 N` */
   private stamina: StaminaBoardView | null = null
+  private staminaStatus: 'refreshing' | 'failed' | null = null
+  onRetryStamina: (() => void) | null = null
   private pendingStamina: StaminaResp | null = null
   private pendingStaminaGold: number | null = null
   private staminaLabel: Label | null = null
@@ -169,7 +174,7 @@ export class StagePanelView extends Component {
    * 原因文本由 `AppRoot` 的三条真分支给出，本场景只负责让它看得见。
    */
   showBlocked(message: string): void {
-    this.showSummary([message], COLOR_WARNING)
+    this.showSummary('暂时无法操作', SUMMARY_WARNING, [message])
   }
 
   /** 玩家重新进入这一页时清掉摘要带。
@@ -204,6 +209,7 @@ export class StagePanelView extends Component {
    * 屏幕上同一时刻只有一个「体力 N」。
    */
   attachStamina(resp: StaminaResp, gold: number | null): void {
+    this.staminaStatus = null
     if (this.rowPool === null) {
       this.pendingStamina = resp
       this.pendingStaminaGold = gold
@@ -215,12 +221,20 @@ export class StagePanelView extends Component {
     this.renderStamina()
   }
 
+  showStaminaStatus(status: 'refreshing' | 'failed'): void {
+    this.staminaStatus = status
+    this.stamina = null
+    this.pendingStamina = null
+    this.render()
+    this.renderStamina()
+  }
+
   /** 一次购买的回执。到账与扣币都照服务端说的念，本场景不算。 */
   attachStaminaBuy(resp: StaminaBuyResp): void {
-    this.showSummary([
+    this.showSummary('体力已到账', SUMMARY_GOLD, [
       `到账 ${resp.granted} 体力 · 扣 ${resp.costGold} 金币`,
       `今日已购 ${resp.boughtToday} 次`,
-    ], COLOR_GOOD)
+    ])
   }
 
   /** 装载一次挑战的结算。 */
@@ -238,14 +252,13 @@ export class StagePanelView extends Component {
     if (summary.newBest) {
       lines.push('★ 新纪录')
     }
-    if (summary.rewardLines.length > 0) {
-      lines.push(`获得 ${summary.rewardLines.join(' · ')}`)
-    }
     if (summary.lossLines.length > 0) {
       // 逐阶级列出：只给总数的话玩家看不出掉的是 T1 还是 T5，而两者代价差一个数量级
       lines.push(`损失 ${summary.lossLines.join(' · ')}`)
     }
-    this.showSummary(lines, summary.newBest ? COLOR_STAR : COLOR_TEXT)
+    const title = resp.stars.cleared ? '挑战成功' : '挑战未通关'
+    const reward = summary.rewardLines.length ? `获得 ${summary.rewardLines.join(' · ')}` : ''
+    this.showSummary(title, resp.stars.cleared ? SUMMARY_GOLD : SUMMARY_WARNING, lines, reward)
   }
 
   /**
@@ -256,15 +269,25 @@ export class StagePanelView extends Component {
    */
   attachSweep(resp: SweepResp, requested: number): void {
     const summary = buildSweepSummary(resp, requested)
-    const lines: string[] = [summary.executedText, summary.staminaText]
+    const shortfall = summary.shortfallText
+    const lines = [shortfall && resp.executed > 0
+      ? summary.executedText + ' · ' + shortfall : summary.executedText]
+    if (summary.outcomeText !== null) lines.push(summary.outcomeText)
+    lines.push(summary.staminaText)
+    if (shortfall && resp.executed === 0) lines.push(shortfall)
+    const reward = summary.rewardLines.length ? `合计 ${summary.rewardLines.join(' · ')}` : ''
+    const reports = summary.reportIds.length
+    const note = reports > 0 ? `战报 ${reports} 份 · 每场独立结算` : '战报 0 份'
+    let title = '扫荡战果'
+    let color = SUMMARY_GOLD
     if (summary.shortfallText !== null) {
-      lines.push(summary.shortfallText)
+      title = resp.executed === 0 ? '扫荡未开始' : '扫荡提前结束'
+      color = SUMMARY_WARNING
+    } else if (summary.allWon) {
+      title = '扫荡全胜'
+      color = SUMMARY_WIN
     }
-    if (summary.rewardLines.length > 0) {
-      lines.push(`合计 ${summary.rewardLines.join(' · ')}`)
-    }
-    lines.push(`战报 ${summary.reportIds.length} 份（每次扫荡都是一场独立战斗）`)
-    this.showSummary(lines, summary.shortfallText === null ? COLOR_GOOD : COLOR_WARNING)
+    this.showSummary(title, color, lines, reward, note)
   }
 
   /** AppRoot 选好阵容候选后交给本面板画出来；选择结果只回调一次。 */
@@ -383,9 +406,47 @@ export class StagePanelView extends Component {
     const caption = this.addLabel(this.buyButton, 'Caption', 0, 0, COLOR_TEXT, 15)
     caption.string = '买体力'
     this.buyCaption = caption
-    this.buyButton.on('touch-start', (_event: EventTouch) => this.onBuyStamina?.(), this)
+    this.buyButton.on('touch-start', () => {
+      if (this.staminaStatus === 'failed') {
+        this.showStaminaStatus('refreshing')
+        this.onRetryStamina?.()
+      } else if (this.staminaStatus === null) {
+        this.onBuyStamina?.()
+      }
+    }, this)
     this.staminaBand = band
     band.active = false
+  }
+
+  private buildTitleRules(title: Node): void {
+    const rules = new Node('SummaryRules')
+    title.addChild(rules)
+    const bounds = rules.addComponent(UITransform)
+    const g = rules.addComponent(Graphics)
+    const box = title.getComponent(UITransform)!
+    const paint = () => {
+      g.clear()
+      const span = Math.min(200, box.width / 2 - 18)
+      bounds.setContentSize(Math.max(1, span * 2), 8)
+      if (span < 110) return
+      g.strokeColor = new Color(218, 179, 107, 145)
+      g.fillColor = SUMMARY_GOLD
+      g.lineWidth = 1
+      for (const side of [-1, 1]) {
+        const x = side * 86
+        g.moveTo(side * 94, 0)
+        g.lineTo(side * span, 0)
+        g.stroke()
+        g.moveTo(x, 4)
+        g.lineTo(x + 4, 0)
+        g.lineTo(x, -4)
+        g.lineTo(x - 4, 0)
+        g.close()
+        g.fill()
+      }
+    }
+    title.on('size-changed', paint, this)
+    paint()
   }
 
   private buildSummary(width: number, height: number): void {
@@ -407,13 +468,14 @@ export class StagePanelView extends Component {
     card.on('touch-start', () => {}, this)
     this.summaryPanel = panel
 
-    this.summaryLabel = this.addLabel(panel, 'SummaryText', 0, 0, COLOR_TEXT, 17)
-    this.summaryLabel.node.getComponent(UITransform)?.setContentSize(PANEL_WIDTH - PADDING * 2, 1)
-    this.summaryLabel.horizontalAlign = Label.HorizontalAlign.LEFT
-    this.summaryLabel.verticalAlign = Label.VerticalAlign.TOP
-    this.summaryLabel.lineHeight = 23
-    this.summaryLabel.overflow = Label.Overflow.RESIZE_HEIGHT
-    this.summaryLabel.enableWrapText = true
+    addDialogLining(card, 'SummaryLining')
+    const title = this.addLabel(panel, 'SummaryTitle', 0, 0, SUMMARY_GOLD, TITLE_FONT_SIZE)
+    const text = this.addLabel(panel, 'SummaryText', 0, 0, COLOR_TEXT, 18)
+    const reward = this.addLabel(panel, 'SummaryReward', 0, 0, SUMMARY_GOLD, 19)
+    const note = this.addLabel(panel, 'SummaryNote', 0, 0, new Color(...TEXT_SECONDARY), 15)
+    this.summary = { title, text, reward, note }
+    const labels = [title, text, reward, note]
+    this.buildTitleRules(title.node)
     const close = new Node('SummaryCloseButton')
     panel.addChild(close)
     close.addComponent(UITransform).setContentSize(160, 36)
@@ -422,8 +484,15 @@ export class StagePanelView extends Component {
     const caption = this.addLabel(close, 'Caption', 0, 0, COLOR_TEXT, 18)
     caption.string = '返回关卡'
     caption.node.getComponent(UITransform)?.setContentSize(160, 36)
-    this.summaryLayout = fitExistingDialog(panel, card, [this.summaryLabel.node], [close],
-      'ui.panel.iron', PANEL_WIDTH, SUMMARY_HEIGHT, { flow: true })
+    this.summaryLayout = fitExistingDialog(panel, card, labels.map(label => label.node), [close],
+      'ui.panel.iron', PANEL_WIDTH, SUMMARY_HEIGHT, {
+        flow: 'center',
+        prepareBody: viewportHeight => {
+          // 360 高横屏扣去导航与返回键后净高 184，六行常规结算按原字号收紧行距。
+          const leading = viewportHeight < 212 ? 4 : 9
+          for (const label of labels) label.lineHeight = label.fontSize + leading
+        },
+      })
     this.summaryLayout()
     panel.active = false
   }
@@ -518,7 +587,7 @@ export class StagePanelView extends Component {
     if (this.headerLabel !== null) {
       // 体力那一条到手后，表头不再印自己那份 `体力 N`：同屏两个"体力"迟早有一个是旧的，
       // 而 `/stamina` 是会写库的读、比 `/stage/list` 那份新 —— 留新的那个。
-      const staminaText = this.stamina === null ? ` · ${list.staminaText}` : ''
+      const staminaText = this.stamina === null && this.staminaStatus === null ? ` · ${list.staminaText}` : ''
       this.headerLabel.string = list.lockedCountText === null
         ? `关卡 ${list.rows.length} 个${staminaText}`
         : `关卡 ${list.rows.length} 个${staminaText} · ${list.lockedCountText}`
@@ -594,9 +663,16 @@ export class StagePanelView extends Component {
   private renderStamina(): void {
     const board = this.stamina
     if (this.staminaBand !== null) {
-      this.staminaBand.active = board !== null
+      this.staminaBand.active = board !== null || this.staminaStatus !== null
     }
-    if (board === null || this.staminaLabel === null || this.buyLabel === null) {
+    if (this.staminaLabel === null || this.buyLabel === null || this.buyCaption === null) return
+    if (board === null) {
+      const retry = this.staminaStatus === 'failed'
+      this.staminaLabel.string = retry ? '体力刷新失败' : '体力与金币更新中…'
+      this.buyLabel.string = retry ? '请重新读取体力和金币余额' : ''
+      this.buyLabel.color = COLOR_TEXT_DIM
+      this.buyCaption.string = retry ? '重新读取' : '更新中'
+      this.buyCaption.color = retry ? COLOR_TEXT : COLOR_TEXT_DIM
       return
     }
     this.staminaLabel.string = `${board.valueText} · ${board.recoverText}`
@@ -604,10 +680,8 @@ export class StagePanelView extends Component {
       ? `${board.buyText} · ${board.buyBlockedReason ?? '现在买不了'}`
       : `${board.buyText} · ${board.goldText}`
     this.buyLabel.color = board.buyBlocked ? COLOR_TEXT_DIM : COLOR_COPPER_GOLD
-    const caption = this.buyCaption
-    if (caption !== null) {
-      caption.color = board.buyBlocked ? COLOR_TEXT_DIM : COLOR_TEXT
-    }
+    this.buyCaption.string = '买体力'
+    this.buyCaption.color = board.buyBlocked ? COLOR_TEXT_DIM : COLOR_TEXT
   }
 
   private renderRow(node: Node, row: StageRow): void {
@@ -690,12 +764,13 @@ export class StagePanelView extends Component {
     }
   }
 
-  private showSummary(lines: readonly string[], color: Color): void {
-    if (this.summaryLabel === null || this.summaryPanel === null) {
-      return
-    }
-    this.summaryLabel.string = lines.join('\n')
-    this.summaryLabel.color = color
+  private showSummary(title: string, color: Color, lines: readonly string[], reward = '', note = ''): void {
+    if (this.summary === null || this.summaryPanel === null) return
+    this.summary.title.string = title
+    this.summary.title.color = color
+    this.summary.text.string = lines.join('\n')
+    this.summary.reward.string = reward
+    this.summary.note.string = note
     this.summaryPanel.active = true
     this.summaryLayout?.()
     this.render()

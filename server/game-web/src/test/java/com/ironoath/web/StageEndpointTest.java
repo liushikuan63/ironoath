@@ -1,9 +1,11 @@
 package com.ironoath.web;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ironoath.battle.Winner;
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
 import com.ironoath.common.json.JsonUtils;
+import com.ironoath.common.time.TimeService;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.cfg.StageCfg;
 import com.ironoath.config.cfg.ItemCfg;
@@ -15,7 +17,9 @@ import org.springframework.test.util.ReflectionTestUtils;
 import com.ironoath.core.army.ArmyRepository;
 import com.ironoath.core.army.ArmyState;
 import com.ironoath.core.player.PlayerRepository;
+import com.ironoath.core.player.PlayerResourceState;
 import com.ironoath.core.player.PlayerSave;
+import com.ironoath.core.resource.ResourceIds;
 import com.ironoath.core.stage.StageProgressRepository;
 import com.ironoath.web.battle.BattleReportService;
 import com.ironoath.web.dto.generated.ChallengeStageReq;
@@ -26,12 +30,14 @@ import com.ironoath.web.dto.generated.StageProgressView;
 import com.ironoath.web.dto.generated.StageUnit;
 import com.ironoath.web.dto.generated.SweepReq;
 import com.ironoath.web.dto.generated.SweepResp;
+import com.ironoath.web.reward.ServerSeedSource;
 import com.ironoath.web.service.PlayerInitService;
 import com.ironoath.core.city.BuildingInstance;
 import com.ironoath.core.city.BuildingStatus;
 import com.ironoath.core.city.CityState;
 import com.ironoath.web.service.CityAppService;
 import com.ironoath.web.service.StageAppService;
+import com.ironoath.web.service.StaminaService;
 import com.ironoath.web.store.memory.InMemoryArmyStore;
 import com.ironoath.web.store.memory.InMemoryCityStore;
 import com.ironoath.web.store.memory.InMemoryPlayerStore;
@@ -40,12 +46,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -66,12 +76,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * 验收 10（三星条件判定）、以及线性解锁与 BOSS 机制的响亮拒绝。
  * 依赖：Spring Boot Test；test profile。
  *
- * <p><b>验收 2 是这一批最重要的一条</b>，而它的正确保证方式是结构性的：
- * 挑战与扫荡都调用 {@code StageAppService.execute}，全类只有那一个 simulate 调用点。
- * 本类的用例从两个方向钉住它 —— ① 同一个 seed 跑两次 execute，逐字段相同；
- * ② 挑战和扫荡各自落下的战报，用战报里的 seed 重跑 execute 能复现出同样的战果。
- * 第 ② 条才是真正的验收 2：它证明两条路径没有各自的结算逻辑，
- * 而不只是证明「同一个方法调用两次结果相同」。
+ * <p>验收 2 对照同一服务端时间和种子的两条 HTTP 链路，比较实际战报、兵力与余额。
+ * 另用战报里的 seed 复算，区分战斗内核和落档阶段的偏差。
  */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
@@ -257,6 +263,38 @@ class StageEndpointTest {
                 .as("重试打得更差不该扣星：扣星会让玩家因为怕掉星而不敢重试，"
                         + "而重试正是养成的动力")
                 .isEqualTo(3);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "false,1,DRAW", "false,4,DEFENDER", "false,5000,ATTACKER",
+            "true,1,DRAW", "true,4,DEFENDER", "true,5000,ATTACKER"
+    })
+    @DisplayName("关卡战败标记逐场对照持久战报，历史三星和本次扣体力都不能替代胜方")
+    void defeatMatchesReportWinner(boolean sweep, long troops, Winner expected) {
+        String playerId = newPlayer();
+        giveTroops(playerId, Map.of(UNIT, troops));
+        stageAppService.list(playerId);
+        forceThreeStars(playerId, STAGE_1);
+        if (sweep) {
+            JsonNode batch = postData("/stage/sweep", playerId, new SweepReq(newRequestId(), STAGE_1, 1));
+            JsonNode battles = batch.path("results");
+            assertThat(battles.size()).isEqualTo(1);
+            assertThat(batch.path("executed").asInt()).isEqualTo(battles.size());
+            assertDefeatMatchesReport(battles.get(0), expected);
+        } else {
+            JsonNode battle = postData("/stage/challenge", playerId, new ChallengeStageReq(
+                    newRequestId(), STAGE_1, List.of(new StageUnit(UNIT, troops)), List.of()));
+            assertThat(battle.path("progress").path("stars").asInt()).isEqualTo(3);
+            assertDefeatMatchesReport(battle, expected);
+        }
+    }
+
+    private void assertDefeatMatchesReport(JsonNode battle, Winner expected) {
+        var report = reportStore.findById(battle.path("reportId").asText()).orElseThrow();
+        assertThat(report.result().winner()).isEqualTo(expected);
+        assertThat(battle.path("defeated").isBoolean()).as("每场需返回明确战败标记").isTrue();
+        assertThat(battle.path("defeated").booleanValue()).isEqualTo(expected == Winner.DEFENDER);
     }
 
     @Test
@@ -580,6 +618,133 @@ class StageEndpointTest {
         assertHistoryConditions(listed.progress(), true, true, true);
     }
 
+    // 固定服务端时钟和种子，客户端请求仍走正常协议。
+    private static final long BATTLE_SEED = 19L;
+    private static final long BATTLE_TIME = 1_798_200_000_000L;
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class FixedBattleInputs {
+        @Bean @Primary
+        ServerSeedSource stageSeedSource() {
+            return () -> BATTLE_SEED;
+        }
+
+        @Bean @Primary
+        TimeService stageClock() {
+            return new TimeService(() -> BATTLE_TIME);
+        }
+    }
+
+    private record StageBalances(long troops, long wounded, long gold, long stamina) {}
+
+    private StageBalances balances(String playerId) {
+        ArmyState army = armies.findByPlayerId(playerId).orElseThrow();
+        PlayerSave save = players.findByPlayerId(playerId).orElseThrow();
+        return new StageBalances(army.totalTroops(), army.totalWounded(),
+                save.resource(ResourceIds.GOLD).current(), save.resource(StaminaService.RESOURCE_ID).current());
+    }
+
+    /** 两个新号都实际打到三星。只留同量的 T1 步兵，手动全派恰好等于扫荡自动选兵。 */
+    private String clearedWithTroops(long count) {
+        String playerId = newPlayer();
+        giveHospital(playerId, 5);
+        giveTroops(playerId, Map.of(UNIT, 5000L));
+        var clear = stageAppService.challenge(playerId, new ChallengeStageReq(newRequestId(), STAGE_1,
+                List.of(new StageUnit(UNIT, 5000L)), List.of()));
+        assertThat(clear.stars().total()).isEqualTo(3);
+        ArmyState army = armies.findByPlayerId(playerId).orElseThrow();
+        long version = armies.versionOf(playerId);
+        army.deduct(UNIT, army.countOf(UNIT) - count);
+        armies.save(playerId, army, version);
+        assertThat(armies.findByPlayerId(playerId).orElseThrow().troops()).isEqualTo(Map.of(UNIT, count));
+        return playerId;
+    }
+
+    private JsonNode reportFor(String playerId, JsonNode battle) {
+        String id = battle.required("reportId").asText();
+        assertThat(id).isNotBlank();
+        JsonNode report = getData("/battle/report?reportId=" + id, playerId);
+        assertThat(report.required("reportId").asText()).isEqualTo(id);
+        assertThat(report.required("createdAt").asLong()).isEqualTo(BATTLE_TIME);
+        return report;
+    }
+
+    @ParameterizedTest(name = "T1 步兵 {0} 人，预期 {1}")
+    @CsvSource({"200, ATTACKER", "5, DEFENDER", "1, DRAW"})
+    @DisplayName("验收2：同初态同种子，手动与单次扫荡的 HTTP 战报、战损、奖励一致，实扣各自对账")
+    void challengeAndSweepSettleTheSameSeed(long count, String winner) {
+        String manualId = clearedWithTroops(count);
+        String sweepId = clearedWithTroops(count);
+        StageBalances before = balances(manualId);
+        assertThat(balances(sweepId)).isEqualTo(before);
+
+        JsonNode manual = postData("/stage/challenge", manualId, new ChallengeStageReq(newRequestId(),
+                STAGE_1, List.of(new StageUnit(UNIT, count)), List.of()));
+        JsonNode sweep = postData("/stage/sweep", sweepId, new SweepReq(newRequestId(), STAGE_1, 1));
+        assertThat(sweep.required("executed").asInt()).isOne();
+        assertThat(sweep.required("results").size()).isOne();
+        JsonNode one = sweep.required("results").required(0);
+        assertThat(one.required("reportId")).isNotEqualTo(manual.required("reportId"));
+        JsonNode manualReport = reportFor(manualId, manual);
+        JsonNode sweepReport = reportFor(sweepId, one);
+        JsonNode result = manualReport.required("result");
+        assertThat(result.required("seed").asLong()).isEqualTo(BATTLE_SEED);
+        assertThat(result.required("winner").asText()).isEqualTo(winner);
+        assertThat(result.required("rounds").size()).isPositive().isEqualTo(result.required("totalRounds").asInt());
+        // 仅战报编号按场分配。包括时间、每回合快照、双方伤亡与播放参数在内的其余字段全部比较。
+        assertThat(sweepReport.required("result")).isEqualTo(result);
+        assertThat(sweepReport.required("playback")).isEqualTo(manualReport.required("playback"));
+        assertThat(sweepReport.required("expiresAt")).isEqualTo(manualReport.required("expiresAt"));
+        assertThat(sweepReport.required("serverNow")).isEqualTo(manualReport.required("serverNow"));
+        assertThat(one.required("stars")).isEqualTo(manual.required("stars"));
+        assertThat(one.required("rewards")).isEqualTo(manual.required("rewards"));
+        assertThat(sweep.required("totalRewards")).isEqualTo(one.required("rewards"));
+
+        StageBalances afterManual = balances(manualId);
+        StageBalances afterSweep = balances(sweepId);
+        long wounded = result.required("attackerWounded").asLong();
+        long losses = result.required("attackerDead").asLong() + wounded;
+        assertThat(result.required("attackerSurvivors").size()).isOne();
+        assertThat(result.required("attackerSurvivors").required(0).required("count").asLong())
+                .isEqualTo(afterManual.troops());
+        assertThat(manual.required("losses").size()).isEqualTo(losses == 0 ? 0 : 1);
+        if (losses > 0) {
+            JsonNode row = manual.required("losses").required(0);
+            assertThat(row.required("unitId").asText()).isEqualTo(UNIT);
+            assertThat(row.required("count").asLong()).isEqualTo(losses);
+        }
+        boolean won = winner.equals("ATTACKER");
+        assertThat(manual.required("stars").required("cleared").asBoolean()).isEqualTo(won);
+        StageCfg stage = stageOf(STAGE_1);
+        long reward = won ? stage.rewardGold() : 0L;
+        assertThat(manual.required("rewards").size()).isEqualTo(won ? 1 : 0);
+        if (won) {
+            JsonNode gold = manual.required("rewards").required(0);
+            assertThat(gold.required("id").asText()).isEqualTo(ResourceIds.GOLD);
+            assertThat(gold.required("count").asLong()).isEqualTo(reward);
+        }
+        for (StageBalances after : List.of(afterManual, afterSweep)) {
+            assertThat(before.troops() - after.troops()).isEqualTo(losses);
+            assertThat(after.wounded() - before.wounded()).isEqualTo(wounded);
+            assertThat(after.gold() - before.gold()).isEqualTo(reward);
+        }
+
+        // 败平时两条路径的扣费口径待裁决。校验每张回执与实际库存，分开核对标价和实扣。
+        assertThat(manual.required("staminaCost").asLong()).isEqualTo(stage.staminaCost());
+        assertThat(sweep.required("staminaCost")).isEqualTo(manual.required("staminaCost"));
+        long manualCost = before.stamina() - afterManual.stamina();
+        long sweepCost = before.stamina() - afterSweep.stamina();
+        assertThat(manual.required("staminaCharged").isIntegralNumber()).isTrue();
+        assertThat(sweep.required("staminaCharged").isIntegralNumber()).isTrue();
+        assertThat(manual.required("staminaCharged").asLong()).isEqualTo(manualCost);
+        assertThat(sweep.required("staminaCharged").asLong()).isEqualTo(sweepCost);
+        assertThat(manualCost).isEqualTo(won ? stage.staminaCost() : 0L);
+        assertThat(sweepCost).isBetween(0L, stage.staminaCost());
+        if (won) {
+            assertThat(sweep.required("staminaCharged")).isEqualTo(manual.required("staminaCharged"));
+        }
+    }
+
     @Test
     @DisplayName("验收2：同一 stageId + 同一 seed，两次执行逐字段一致")
     void theSameSeedReproducesTheSameBattle() {
@@ -631,7 +796,6 @@ class StageEndpointTest {
         assertThat(replayed.result().winner().name()).isEqualTo(manualReport.result().winner().name());
 
         // 扫荡留下的战报：同样能被 execute 复现。
-        // 这条才是验收 2 的本体 —— 它证明扫荡没有自己的一套结算（哪怕是期望值公式）
         SweepResp swept = stageAppService.sweep(playerId, new SweepReq(newRequestId(), STAGE_1, 3));
         assertThat(swept.results()).hasSize(3);
         for (var one : swept.results()) {
@@ -676,6 +840,60 @@ class StageEndpointTest {
     }
 
     @Test
+    @DisplayName("POST /stage/sweep：有兵但兵种不合规时，零场停止不能误报为体力不足")
+    void sweepReportsNoEligibleTroopsWithoutSpendingStamina() {
+        String playerId = newPlayer();
+        String stageId = "stage_03_03";
+        stageAppService.list(playerId);
+        forceThreeStars(playerId, stageId);
+        giveTroops(playerId, Map.of(UNIT, SENT));
+        long before = staminaOf(playerId);
+        assertThat(before).isGreaterThanOrEqualTo(stageOf(stageId).staminaCost());
+
+        JsonNode data = postData("/stage/sweep", playerId, new SweepReq(newRequestId(), stageId, 10));
+
+        assertThat(data.required("executed").isIntegralNumber()).isTrue();
+        assertThat(data.required("executed").asInt()).isZero();
+        assertThat(data.required("results").isArray()).isTrue();
+        assertThat(data.required("results").size()).isZero();
+        assertThat(data.required("totalRewards").isArray()).isTrue();
+        assertThat(data.required("totalRewards").size()).isZero();
+        assertThat(data.required("staminaCharged").isIntegralNumber()).isTrue();
+        assertThat(data.required("staminaCharged").asLong()).isZero();
+        assertThat(staminaOf(playerId)).isEqualTo(before);
+        assertThat(data.required("stopReason").asText()).isEqualTo("NO_ELIGIBLE_TROOPS");
+    }
+
+    @Test
+    @DisplayName("POST /stage/sweep：体力只够第一场时，保留战报、胜场奖励、进度与实际扣费")
+    void sweepReportsStaminaShortfallAfterOneVictory() {
+        String playerId = newPlayer();
+        stageAppService.list(playerId);
+        forceThreeStars(playerId, STAGE_1);
+        giveTroops(playerId, Map.of(UNIT, SENT));
+        long cost = stageOf(STAGE_1).staminaCost();
+        PlayerSave save = players.findByPlayerId(playerId).orElseThrow();
+        PlayerResourceState stamina = save.resource(StaminaService.RESOURCE_ID);
+        save.putResource(StaminaService.RESOURCE_ID, new PlayerResourceState(
+                cost, stamina.cap(), stamina.protectedAmount(), stamina.perHour(), System.currentTimeMillis()));
+        players.save(save);
+
+        JsonNode data = postData("/stage/sweep", playerId, new SweepReq(newRequestId(), STAGE_1, 10));
+
+        assertThat(data.required("executed").asInt()).isOne();
+        assertThat(data.required("results").size()).isOne();
+        JsonNode first = data.required("results").get(0);
+        assertThat(first.required("reportId").asText()).isNotBlank();
+        assertThat(first.required("stars").required("cleared").asBoolean()).isTrue();
+        assertThat(first.required("rewards").size()).isPositive();
+        assertThat(data.required("totalRewards")).isEqualTo(first.required("rewards"));
+        assertThat(data.required("progress").required("sweepCount").asLong()).isOne();
+        assertThat(data.required("staminaCharged").asLong()).isEqualTo(cost);
+        assertThat(staminaOf(playerId)).isZero();
+        assertThat(data.required("stopReason").asText()).isEqualTo("INSUFFICIENT_STAMINA");
+    }
+
+    @Test
     @DisplayName("POST /stage/sweep：一次 HTTP 请求逐场返回战报并回传已结算次数")
     void sweepRouteReturnsPerBattleJsonAndPersistsProgress() throws Exception {
         String playerId = newPlayer();
@@ -695,6 +913,7 @@ class StageEndpointTest {
         assertThat(data.path("results").get(0).path("reportId").asText()).isNotBlank();
         assertThat(data.path("results").get(1).path("reportId").asText()).isNotBlank();
         assertThat(data.path("progress").path("sweepCount").asLong()).isEqualTo(2L);
+        assertThat(data.required("stopReason").isNull()).isTrue();
         StageEntry entry = stageAppService.list(playerId).stages().stream()
                 .filter(row -> STAGE_1.equals(row.stageId()))
                 .findFirst()

@@ -161,7 +161,7 @@ export class GameApi {
 
   /** GET /stamina/view（B09 §5）。 */
   staminaView(): Promise<NetOutcome<StaminaResp>> {
-    return this.read<StaminaResp>('/stamina')
+    return this.read<StaminaResp>('/stamina', undefined, true)
   }
 
   /**
@@ -251,7 +251,7 @@ export class GameApi {
 
   /** POST /stamina/buy。扣金币与体力上限判定都在服务端。 */
   staminaBuy(req: Omit<StaminaBuyReq, 'requestId'>): Promise<NetOutcome<StaminaBuyResp>> {
-    return this.mutate<StaminaBuyReq, StaminaBuyResp>('/stamina/buy', req)
+    return this.mutate<StaminaBuyReq, StaminaBuyResp>('/stamina/buy', req, false, true)
   }
 
   // ---------- 国家（B13，V13-S1：入籍 + 国库） ----------
@@ -547,7 +547,7 @@ export class GameApi {
 
   /** GET /resource/detail。产出明细面板的数据源（Σ明细必须等于 perHour，验收 5）。 */
   resourceDetail(): Promise<NetOutcome<ResourceDetailResp>> {
-    return this.read<ResourceDetailResp>('/resource/detail')
+    return this.read<ResourceDetailResp>('/resource/detail', undefined, true)
   }
 
   /** GET /bag/list。type 为 null 时不带该参数（服务端 required=false，空串与缺参是两种语义）。 */
@@ -567,7 +567,7 @@ export class GameApi {
 
   /** GET /army/list。同样是「带副作用的读」：会顺带收割到点的训练与治疗。 */
   armyList(): Promise<NetOutcome<ArmyListResp>> {
-    return this.read<ArmyListResp>('/army/list')
+    return this.read<ArmyListResp>('/army/list', undefined, true)
   }
 
   armyTrain(req: Omit<TrainReq, 'requestId'>): Promise<NetOutcome<TrainResp>> {
@@ -608,7 +608,7 @@ export class GameApi {
   // ---------- 武将与抽卡（B06） ----------
 
   heroList(): Promise<NetOutcome<HeroListResp>> {
-    return this.read<HeroListResp>('/hero/list')
+    return this.read<HeroListResp>('/hero/list', undefined, true)
   }
 
   heroLevelUp(req: Omit<HeroLevelUpReq, 'requestId'>): Promise<NetOutcome<HeroGrowResp>> {
@@ -991,11 +991,11 @@ export class GameApi {
   // ---------- 关卡（B09） ----------
 
   stageList(): Promise<NetOutcome<StageListResp>> {
-    return this.read<StageListResp>('/stage/list')
+    return this.read<StageListResp>('/stage/list', undefined, true)
   }
 
   stageChallenge(req: Omit<ChallengeStageReq, 'requestId'>): Promise<NetOutcome<ChallengeStageResp>> {
-    return this.mutate<ChallengeStageReq, ChallengeStageResp>('/stage/challenge', req)
+    return this.mutate<ChallengeStageReq, ChallengeStageResp>('/stage/challenge', req, false, true)
   }
 
   /**
@@ -1006,7 +1006,7 @@ export class GameApi {
    * 玩家看到的是「扫荡了 7 次」这种无法解释的结果。
    */
   stageSweep(req: Omit<SweepReq, 'requestId'>): Promise<NetOutcome<SweepResp>> {
-    return this.mutate<SweepReq, SweepResp>('/stage/sweep', req)
+    return this.mutate<SweepReq, SweepResp>('/stage/sweep', req, false, true)
   }
 
   // ---------- 小队与联盟（B10） ----------

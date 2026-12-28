@@ -58,6 +58,7 @@ function reward(id: string, name: string, count: number): StageReward {
 function challengeResp(overrides: Partial<ChallengeStageResp> = {}): ChallengeStageResp {
   return {
     reportId: 'r1',
+    defeated: null,
     stars: { cleared: true, noLoss: false, withinRounds: true, total: 2 },
     starsEarned: 2,
     newBest: true,
@@ -75,6 +76,7 @@ function sweepResp(executed: number, overrides: Partial<SweepResp> = {}): SweepR
   return {
     results: Array.from({ length: executed }, (_, index) => ({
       reportId: `sr${index}`,
+      defeated: null,
       stars: { cleared: true, noLoss: false, withinRounds: true, total: 2 },
       rewards: [reward('GOLD', '金币', 10)],
     })),
@@ -82,6 +84,7 @@ function sweepResp(executed: number, overrides: Partial<SweepResp> = {}): SweepR
     staminaCost: 6 * executed,
     staminaCharged: 6 * executed,
     executed,
+    stopReason: null,
     progress: progress(3, 5, 1700000000000, { cleared: true, noLoss: true, withinRounds: true }),
     serverNow: 1700000000000,
     ...overrides,
@@ -291,18 +294,65 @@ test('损失逐阶级列出且用服务端下发的名字：只给总数的话�
 
 // ---------- 扫荡结算（验收 9） ----------
 
-test('实际执行次数少于请求次数时必须说明，且已执行的奖励照常发放', () => {
-  const summary = buildSweepSummary(sweepResp(7), 10)
+test('少扫时仅展示服务器实际返回的停因和合计奖励', () => {
+  const summary = buildSweepSummary(sweepResp(7, { stopReason: 'INSUFFICIENT_STAMINA' }), 10)
   assert.equal(summary.executedText, '实际扫荡 7 / 10 次')
-  assert.equal(summary.shortfallText, '少扫 3 次：体力不足。已执行的 7 次奖励照常发放')
+  assert.equal(summary.shortfallText, '少扫 3 次：体力不足')
   assert.deepEqual(summary.rewardLines, ['金币 ×70'])
   assert.equal(summary.reportIds.length, 7, '每次扫荡都是一场独立战斗，都要有战报可查')
+  const empty = buildSweepSummary(sweepResp(0, { stopReason: 'NO_ELIGIBLE_TROOPS', totalRewards: [] }), 10)
+  assert.equal(empty.shortfallText, '少扫 10 次：没有符合关卡要求的可出战兵力')
+  assert.deepEqual(empty.rewardLines, [])
+  assert.equal(empty.allWon, false)
+})
+
+test('缺停因、空值和未知停因都不猜原因或向玩家泄露原文', () => {
+  const legacy = sweepResp(1)
+  Reflect.deleteProperty(legacy, 'stopReason')
+  for (const resp of [legacy, sweepResp(1), sweepResp(1, { stopReason: 'UNKNOWN_STOP' })]) {
+    const summary = buildSweepSummary(resp, 10)
+    assert.equal(summary.shortfallText, '少扫 9 次：请检查体力和可出战兵力')
+    assert.equal(summary.allWon, false)
+  }
+})
+
+test('只按本次逐场通关判定统计胜场，历史三星、体力和奖励不能替代战果', () => {
+  const resp = sweepResp(2, { totalRewards: [reward('GOLD', '金币', 10)], staminaCharged: 6 })
+  resp.results[1] = { defeated: null, reportId: 'lost', rewards: [],
+    stars: { cleared: false, noLoss: false, withinRounds: false, total: 0 } }
+  const summary = buildSweepSummary(resp, 2)
+  assert.equal(summary.outcomeText, '胜利 1 次 · 未通关 1 次')
+  assert.equal(summary.allWon, false)
+  assert.deepEqual(summary.reportIds, ['sr0', 'lost'])
+  assert.deepEqual(summary.rewardLines, ['金币 ×10'])
+  assert.equal(summary.staminaText, '体力 应扣 12 / 实扣 6')
+  const paid = buildSweepSummary({ ...resp, totalRewards: [], staminaCharged: 12 }, 2)
+  assert.equal(paid.outcomeText, summary.outcomeText)
+  assert.equal(paid.staminaText, '体力 应扣 12 / 实扣 12')
+  assert.deepEqual(paid.rewardLines, [])
+})
+
+test('逐场数据缺失或通关标记类型错误时不报告胜场或全胜', () => {
+  const mismatch = sweepResp(2, { results: [] })
+  const missing = sweepResp(2)
+  assert.ok(missing.results[1])
+  Reflect.deleteProperty(missing.results[1], 'stars')
+  const malformed = sweepResp(2)
+  assert.ok(malformed.results[1])
+  Reflect.set(malformed.results[1].stars, 'cleared', 'false')
+  for (const resp of [mismatch, missing, malformed]) {
+    const summary = buildSweepSummary(resp, 2)
+    assert.equal(summary.outcomeText, null)
+    assert.equal(summary.allWon, false)
+  }
 })
 
 test('次数足额时不提「少扫」，免得玩家以为出了岔子', () => {
   const summary = buildSweepSummary(sweepResp(10), 10)
   assert.equal(summary.executedText, '实际扫荡 10 / 10 次')
   assert.equal(summary.shortfallText, null)
+  assert.equal(summary.outcomeText, '胜利 10 次 · 未通关 0 次')
+  assert.equal(summary.allWon, true)
   assert.equal(summary.reportIds.length, 10)
 })
 

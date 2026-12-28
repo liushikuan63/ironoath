@@ -17,7 +17,8 @@ import type { StaminaDetailView } from '../game/ui/StaminaDetail'
 import { applySystemUiFont } from './UiFont'
 import { applyIronButton, applySlicedSprite } from './ArtCatalog'
 import { PANEL_IRON_INSET } from '../game/art/ArtFamilies'
-import { DIALOG_SCRIM, applyDialogButton, fitExistingDialog } from './DialogStyle'
+import { TEXT_ACCENT, TEXT_SECONDARY, TITLE_FONT_SIZE } from '../game/ui/UiTokens'
+import { DIALOG_SCRIM, addDialogLining, applyDialogButton, fitExistingDialog } from './DialogStyle'
 
 // 360×260 → 440×360：border 抬到 80·72 后，260 高的净区只剩 116px，
 // 「已买次数」那一行被按钮盒压住（1:1 截图上是两行字叠在一起）。退路同礼包：抬高面板，
@@ -30,7 +31,7 @@ const COLOR_BACKDROP = DIALOG_SCRIM
 const COLOR_PANEL = new Color(38, 30, 22, 245)
 const COLOR_BORDER = new Color(184, 134, 11, 255)
 const COLOR_TEXT = new Color(226, 214, 190, 255)
-const COLOR_DIM = new Color(170, 158, 138, 255)
+const COLOR_DIM = new Color(...TEXT_SECONDARY)
 const COLOR_BUY = new Color(184, 134, 11, 255)
 /** 状态亮度来自确定性派生素材；Sprite 保持白 tint。 */
 const COLOR_TINT_ON = new Color(255, 255, 255, 255)
@@ -90,6 +91,7 @@ export class StaminaDetailOverlay {
     }
     // **面板要吞掉自己的触摸**：它没有别的监听者，不吞的话点在面板内部会落到背景板上把弹层关掉
     panel.on('touch-start', () => {}, this)
+    addDialogLining(panel, 'StaminaLining')
 
     // 内容必须落在九宫格的**净区**里：铜边占掉上下各 PANEL_IRON_INSET.top/bottom、左右各 .left/.right。
     // 首版沿用旧的 `PANEL_H / 2 - 34` 排版，真截图上的后果是标题压在铜边内线上、
@@ -98,10 +100,10 @@ export class StaminaDetailOverlay {
     const bottom = -PANEL_H / 2 + PANEL_IRON_INSET.bottom
     const innerW = PANEL_W - PANEL_IRON_INSET.left - PANEL_IRON_INSET.right
 
-    this.titleLabel = this.addLabel(panel, 'Title', 0, top - 22, COLOR_BORDER, 20, innerW)
-    this.recoverLabel = this.addLabel(panel, 'Recover', 0, top - 48, COLOR_DIM, 14, innerW)
-    this.nextLabel = this.addLabel(panel, 'Next', 0, top - 70, COLOR_DIM, 14, innerW)
-    this.boughtLabel = this.addLabel(panel, 'Bought', 0, top - 92, COLOR_DIM, 14, innerW)
+    this.titleLabel = this.addLabel(panel, 'Title', 0, top - 22, new Color(...TEXT_ACCENT), TITLE_FONT_SIZE, innerW)
+    this.recoverLabel = this.addLabel(panel, 'Recover', 0, top - 48, COLOR_TEXT, 16, innerW)
+    this.nextLabel = this.addLabel(panel, 'Next', 0, top - 70, COLOR_TEXT, 16, innerW)
+    this.boughtLabel = this.addLabel(panel, 'Bought', 0, top - 92, COLOR_TEXT, 16, innerW)
 
     const buy = new Node('BuyButton')
     buy.layer = panel.layer
@@ -127,7 +129,7 @@ export class StaminaDetailOverlay {
       }
     }, this)
 
-    this.noteLabel = this.addLabel(panel, 'Note', 0, bottom + 12, COLOR_DIM, 12, innerW)
+    this.noteLabel = this.addLabel(panel, 'Note', 0, bottom + 12, COLOR_DIM, 15, innerW)
 
     const close = new Node('CloseButton')
     close.layer = panel.layer
@@ -146,7 +148,7 @@ export class StaminaDetailOverlay {
     // BuyButton 的状态图与 Graphics 由本类统一持有，避免共用装饰器再建一份兜底。
     this.layoutDialog = fitExistingDialog(this.node, panel,
       [this.titleLabel.node, this.recoverLabel.node, this.nextLabel.node, this.boughtLabel.node, this.noteLabel.node],
-      [buy, close], 'ui.panel.iron', PANEL_W, PANEL_H)
+      [buy, close], 'ui.panel.iron', PANEL_W, PANEL_H, { flow: 'center' })
   }
 
   /** 画一帧。**不判定**：能不能买、该说什么，都是视图模型算好的。 */

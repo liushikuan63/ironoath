@@ -7,6 +7,7 @@ import {
 } from '../assets/scripts/game/session/Choices'
 import type { ArmyListResp } from '../assets/scripts/net/generated/ArmyProtocol'
 import type { CityListResp } from '../assets/scripts/net/generated/CityProtocol'
+import type { UnitRestriction } from '../assets/scripts/net/generated/StageProtocol'
 import type { HeroListResp } from '../assets/scripts/net/generated/HeroProtocol'
 
 test('建造候选的详情走中文类型名，不许把配置枚举原文印给玩家', () => {
@@ -64,12 +65,12 @@ test('出战阵容只列已编成的主将队，携带当前全部可用兵力',
   } as unknown as HeroListResp
   const army = {
     units: [
-      { unitId: 'unit_infantry_t1', name: '步兵', count: 100 },
-      { unitId: 'unit_archer_t1', name: '弓兵', count: 25 },
+      { unitId: 'unit_infantry_t1', name: '步兵', type: 'INFANTRY', count: 100 },
+      { unitId: 'unit_archer_t1', name: '弓兵', type: 'ARCHER', count: 25 },
     ],
   } as unknown as ArmyListResp
 
-  const choices = buildLineupChoices(heroes, army)
+  const choices = buildLineupChoices(heroes, army, 'NONE')
   assert.equal(choices.length, 1)
   assert.equal(choices[0]?.label, '编队 1 · 卫无咎')
   assert.deepEqual(choices[0]?.heroes, ['h1', 'h2'])
@@ -77,6 +78,27 @@ test('出战阵容只列已编成的主将队，携带当前全部可用兵力',
     { unitId: 'unit_infantry_t1', count: 100 },
     { unitId: 'unit_archer_t1', count: 25 },
   ])
+})
+
+test('关卡筛兵沿用服务端限制枚举与 UnitView.type，弓兵和攻城器均属于远程', () => {
+  const heroes = { heroes: [{ heroId: 'h1', name: '主将' }],
+    lineups: [{ presetIndex: 0, main: 'h1', sub1: null, sub2: null, bonus: { commandValue: 1 } }] } as unknown as HeroListResp
+  const army = { units: [
+    { unitId: 'infantry', type: 'INFANTRY', count: 11 },
+    { unitId: 'cavalry', type: 'CAVALRY', count: 12 },
+    { unitId: 'archer', type: 'ARCHER', count: 13 },
+    { unitId: 'siege', type: 'SIEGE', count: 14 },
+    { unitId: 'future-unit', type: 'FUTURE', count: 15 },
+    { unitId: 'empty-cavalry', type: 'CAVALRY', count: 0 },
+  ] } as unknown as ArmyListResp
+  const ids = (restriction: UnitRestriction) =>
+    buildLineupChoices(heroes, army, restriction)[0]?.units.map(unit => unit.unitId)
+
+  assert.deepEqual(ids('NONE'), ['infantry', 'cavalry', 'archer', 'siege'])
+  assert.deepEqual(ids('NO_SIEGE'), ['infantry', 'cavalry', 'archer'])
+  assert.deepEqual(ids('CAVALRY_ONLY'), ['cavalry'])
+  assert.deepEqual(ids('RANGED_ONLY'), ['archer', 'siege'])
+  assert.deepEqual(ids('FUTURE' as UnitRestriction), [])
 })
 
 test('首次建造候选保留配置门槛，未放置建筑按服务端顺序展示', () => {
@@ -273,8 +295,8 @@ test('出战候选缺少武将名时显示未知武将，选择请求保留原�
       { presetIndex: 3, main: 'hero_known', sub1: null, sub2: null, bonus: { commandValue: 44 } },
     ],
   } as unknown as HeroListResp
-  const army = { units: [{ unitId: 'unit_original', count: 25 }] } as unknown as ArmyListResp
-  const choices = buildLineupChoices(heroes, army)
+  const army = { units: [{ unitId: 'unit_original', type: 'ARCHER', count: 25 }] } as unknown as ArmyListResp
+  const choices = buildLineupChoices(heroes, army, 'NONE')
   assert.deepEqual(choices.map((choice) => choice.id), ['lineup:2', 'lineup:3'])
   assert.equal(choices[0]?.label, '编队 3 · 未知武将')
   assert.equal(choices[0]?.detail, '未知武将 /   服务端姓名   / 未知武将 · 兵力 25 · 统帅 123')
@@ -291,7 +313,7 @@ test('出战候选兼容旧名册缺少名称字段与空名称，主将槽位�
       heroes: [{ heroId: 'hero_legacy', name }],
       lineups: [{ presetIndex: 0, main: 'hero_legacy', sub1: null, sub2: null, bonus: { commandValue: 0 } }],
     } as unknown as HeroListResp
-    const choice = buildLineupChoices(heroes, null)[0]
+    const choice = buildLineupChoices(heroes, null, 'NONE')[0]
     assert.equal(choice?.label, '编队 1 · 未知武将')
     assert.equal(choice?.detail, '未知武将 / 空位 / 空位 · 兵力 0 · 统帅 0')
     assert.deepEqual(choice?.heroes, ['hero_legacy'])

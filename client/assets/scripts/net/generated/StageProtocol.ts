@@ -142,9 +142,11 @@ export interface ChallengeStageReq {
  * POST /stage/challenge 响应体。
  */
 export interface ChallengeStageResp {
-  /** 战报 id，可用 GET /battle/report 取完整回放。战斗结果本身不在这里重复下发 —— 逐回合数据只在玩家点开回放时才需要 */
+  /** 战报 id，可用 GET /battle/report 取完整回放。逐回合数据在玩家点开回放时获取 */
   reportId: string
   stars: StageStars
+  /** 本场仅守方胜为 true，攻方胜与平局均为 false。旧回执缺失时胜负未知，不能根据是否通关推算战败。 */
+  defeated: boolean | null
   /** 本次获得的星数（不是历史最好） */
   starsEarned: number
   /** 本次是否刷新了历史最好成绩。客户端据此播放「新纪录」动效 */
@@ -179,8 +181,10 @@ export interface SweepResp {
   totalRewards: StageReward[]
   staminaCost: number
   staminaCharged: number
-  /** 实际执行次数。体力不够时会少于请求次数 —— **照实返回而不是报错**：已经扫了的几次必须给奖励，整批失败会让玩家损失已扣的体力 */
+  /** 实际执行次数，含未通关的场次。提前停止时逐场结算已执行的战斗，奖励以 totalRewards 为准。 */
   executed: number
+  /** 提前停止原因。INSUFFICIENT_STAMINA 表示体力不足，NO_ELIGIBLE_TROOPS 表示无符合关卡要求的可出战兵力。足次为 null，旧响应可缺省。 */
+  stopReason: string | null
   progress: StageProgressView
   serverNow: number
 }
@@ -192,5 +196,7 @@ export interface SweepResult {
   /** 这一次的战斗战报 id。扫荡同样落战报 —— 「扫荡不播放动画」不等于「扫荡没有战斗」，少了战报就没法排查「我扫荡 10 次为什么只拿到 7 次的奖励」 */
   reportId: string
   stars: StageStars
+  /** 本场仅守方胜为 true，攻方胜与平局均为 false。旧回执缺失时胜负未知，不能根据是否通关推算战败。 */
+  defeated: boolean | null
   rewards: StageReward[]
 }

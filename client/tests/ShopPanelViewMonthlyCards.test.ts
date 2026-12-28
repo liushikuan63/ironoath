@@ -269,7 +269,7 @@ test('共用卡片材质加载失败和恢复切换不残留底画，复用节�
 test('stamina render selects disabled and normal iron materials while retaining disabled caption', () => {
   const states: string[] = []
   let loaded = true
-  const mod = exportsFor('StaminaDetailOverlay', { DIALOG_SCRIM: {}, applyIronButton: (node: Node, state: string) => { states.push(state); node.getComponent(Sprite)!.enabled = loaded; return loaded } })
+  const mod = exportsFor('StaminaDetailOverlay', { ...tokens, DIALOG_SCRIM: {}, applyIronButton: (node: Node, state: string) => { states.push(state); node.getComponent(Sprite)!.enabled = loaded; return loaded } })
   const cls = mod.StaminaDetailOverlay as { prototype: { render: (data: unknown) => void } }
   const button = new Node('BuyButton'); const sprite = button.addComponent(Sprite)
   const label = () => ({ string: '', color: new Color() })
@@ -293,7 +293,8 @@ test('stamina render selects disabled and normal iron materials while retaining 
 
 test('stamina constructor with missing art keeps exactly one visible disabled fallback', () => {
   const style = exportsFor('DialogStyle', { ...tokens, PANEL_IRON_INSET, applyIronButton: () => false, applyCommandButton: () => false })
-  const mod = exportsFor('StaminaDetailOverlay', { DIALOG_SCRIM: new Color(), PANEL_IRON_INSET,
+  const mod = exportsFor('StaminaDetailOverlay', { ...tokens, DIALOG_SCRIM: new Color(), PANEL_IRON_INSET,
+    addDialogLining: style.addDialogLining,
     applyDialogButton: style.applyDialogButton, fitExistingDialog: () => () => {}, applySystemUiFont: (label: Label) => label,
     applyIronButton: () => false, applySlicedSprite: () => false })
   const Overlay = mod.StaminaDetailOverlay as new (parent: Node) => { node: Node; render: (data: unknown) => void }

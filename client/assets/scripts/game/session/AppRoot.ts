@@ -46,6 +46,7 @@ import {
 import type { ChatPanelData } from '../social/ChatPanel'
 import { buildRankBoard, buildRankSnapshotView } from '../power/RankBoard'
 import { buildStaminaBoard } from '../stage/StaminaBoard'
+import { restrictionText } from '../stage/StagePanel'
 import {
   adjustRallyNumber, buildCompose, buildComposeHeroes, marchUnitsOf, rallyFormBlocked, rallyFormOf, rallyNumbersOf,
   rallySwitchBlocked, rallyTakesNumbers, rememberMarch, repeatBlockedReason, repeatConfirmation, setPick,
@@ -268,7 +269,7 @@ export interface PanelTargets {
   cityHarvestLearning?(resp: CityHarvestLearningResp): void
   cityCollect?(resp: CityCollectResp): void
   /** 体力详情弹层（B09 §5）。视图模型已经算好文案与置灰，表现层只负责画。 */
-  staminaDetail?(view: StaminaDetailView): void
+  staminaDetail?(view: StaminaDetailView, receipt?: string): void
   /** 一次取消建造的即时回执（退回来多少，照服务端给的数念）。 */
   cityCancelled?(resp: CityCancelResp): void
   /**
@@ -287,6 +288,7 @@ export interface PanelTargets {
    * 场景层不参与"够不够"的算账，它只把 `StaminaBoard` 给的字画出来。
    */
   stamina?(resp: StaminaResp, gold: number | null): void
+  staminaStatus?(status: 'refreshing' | 'failed'): void
   /** 一次购买的回执（到账 / 扣币 / 今日已购）。画在关卡面板那条摘要带上。 */
   staminaBought?(resp: StaminaBuyResp): void
   /**
@@ -607,6 +609,9 @@ export class AppRoot {
 
   /** 二级选择器的最近一次权威响应；不参与任何数值判断。 */
   private cityResp: CityListResp | null = null
+  private stageResp: StageListResp | null = null
+  private stageRead = 0
+  private stageChoice = 0
   /**
    * 服务端下发的「本地聊天历史留多少条」上限。
    *
@@ -617,6 +622,8 @@ export class AppRoot {
    */
   private chatHistoryCap: number = CHAT_LOCAL_HISTORY_FALLBACK_MAX
   private armyResp: ArmyListResp | null = null
+  private armyRead = 0
+  private heroRead = 0
   /** QUEST权威刷新使此前发出的其他族响应过期；同族只接受最后一次请求。 */
   private questGeneration: object = {}
   private readonly questRequestTokens = new Map<QuestScope, object>()
@@ -665,6 +672,7 @@ export class AppRoot {
   /** 每个玩家只保留最近展示的一批。切回原账号时也能识别重复明细。 */
   private readonly offlineShown = new Map<string, string>()
   private readonly buildingHistories = new Map<string, BuildingFinishHistory>()
+  private readonly reportedStageLosses = new Set<string>()
   private readonly buildingHistoryStorage: BuildingHistoryStorage | null
   /**
    * 客户端记住的「上一次成功训练」，自动续训要续的就是这一批（B25-S2d）。
@@ -675,6 +683,8 @@ export class AppRoot {
   private lastMarchOwner: string | null = null
   private refillSession = 0
   private refillLoginPending = false
+  // 重登失败时 Store 会保留旧 playerId。关卡只接受当前轮成功登录的身份。
+  private stageOwner: string | null = null
   private readonly refillInFlightOwners = new Set<string>()
   private refillIntent: {
     owner: string
@@ -813,6 +823,10 @@ export class AppRoot {
   private resourceResp: ResourceDetailResp | null = null
   /** 最近一次 `/stamina`：买不买得动由它决定，买完之后服务端回的那一份立刻覆盖它 */
   private staminaResp: StaminaResp | null = null
+  // 登录、结算和下一次资源读取都会使旧请求失效，防止迟到的金币余额重新放行购买。
+  private balanceVersion = 0
+  private staminaRead = 0
+  private buyingStamina = false
   /** 抽卡面板：选中哪个池、上一次抽取的结果、上一次失败的理由 */
   private gachaPoolId: string | null = null
   private gachaLast: GachaDrawResp | null = null
@@ -961,6 +975,8 @@ export class AppRoot {
    */
   async start(deviceId: string, nickName: string, wxCode: string | null = null): Promise<boolean> {
     this.refillSession++
+    this.stageOwner = null
+    this.reportedStageLosses.clear()
     if (this.createPolicy !== null) {
       this.createPolicy = null
       this.checkedDisbandDeadline = null
@@ -978,7 +994,15 @@ export class AppRoot {
     this.monthlyResp = null
     this.shopResp = null
     this.shopNotice = null
+    this.balanceVersion++
+    this.staminaRead++
+    this.staminaResp = null
+    this.resourceResp = null
+    this.buyingStamina = false
     this.cityResp = null
+    this.invalidateArmy()
+    this.stageResp = null
+    this.stageRead++
     this.visitingEvent = null
     this.cancelSocialVisit()
     this.worldRead++
@@ -1030,6 +1054,7 @@ export class AppRoot {
       return false
     }
     this.reportsReady = true
+    this.stageOwner = outcome.data.playerId
     this.track(TRACK_EVENTS.login, {
       playerId: outcome.data.playerId,
       mainLevel: trackParam(this.store.getState().cityLevel),
@@ -1138,19 +1163,43 @@ export class AppRoot {
 
   /** 逐个面板拉取。单个失败只让那个面板显示原因，不牵连其它面板。 */
   async refresh(...keys: PanelKey[]): Promise<void> {
+    if ((keys.includes('stage') || keys.includes('stamina')) && !this.stageReady()) return
+    const session = this.refillSession
     const worldRead = keys.includes('world') ? ++this.worldRead : null
     if (worldRead !== null) {
       // 回城和战损会改变可出征数量；地图入口不能继续拿上一次练兵时的快照编成。
       // 先失效旧快照，读取失败时仍由既有编成守卫阻止使用旧兵力；首屏并发预拉不走这里。
-      this.armyResp = null
+      this.invalidateArmy()
       if (!keys.includes('army')) {
         await this.refreshOne('army')
       }
     }
     for (const key of keys) {
+      if (session !== this.refillSession) return
       if (key === 'world' && worldRead !== this.worldRead) continue
       await this.refreshOne(key)
     }
+  }
+
+  /** 战损和回城都会改变可用兵力。在展示结算、等待其他面板之前撤销旧选择和在途读。 */
+  private invalidateArmy(): void {
+    this.armyRead++
+    this.armyResp = null
+    this.stageChoice++
+  }
+
+  /** 面板、集结补读和出征查回共用同一份兵力，只允许最新请求更新或报错。 */
+  private async refreshArmy(current: () => boolean, onFailure?: (result: NetOutcome<ArmyListResp>) => void): Promise<void> {
+    const session = this.refillSession
+    const read = ++this.armyRead
+    const result = await this.api.armyList()
+    if (read !== this.armyRead || session !== this.refillSession || !current()) return
+    if (result.kind !== 'ok') {
+      onFailure?.(result)
+      return
+    }
+    this.armyResp = result.data
+    this.targets.army?.(result.data, this.timeSync.offsetMs(), this.lastTrain)
   }
 
   private async refreshOne(key: PanelKey, current: () => boolean = () => true): Promise<void> {
@@ -1175,20 +1224,14 @@ export class AppRoot {
         }
         return
       }
-      case 'army': {
-        const outcome = await this.api.armyList()
-        if (!current()) return
-        this.deliver('army', outcome, r => {
-          this.armyResp = r
-          this.targets.army?.(r, offsetMs, this.lastTrain)
-        })
-        return
-      }
+      case 'army':
+        return this.refreshArmy(current, failure => this.say('army', failure))
       case 'hero': {
         const owner = this.playerId
         const session = this.refillSession
+        const read = ++this.heroRead
         const outcome = await this.api.heroList()
-        if (!current() || owner !== this.playerId || session !== this.refillSession) return
+        if (read !== this.heroRead || !current() || owner !== this.playerId || session !== this.refillSession) return
         this.deliver('hero', outcome, r => {
           this.heroResp = r
           this.targets.hero?.(r)
@@ -1207,8 +1250,9 @@ export class AppRoot {
         return
       }
       case 'resources': {
+        const version = ++this.balanceVersion
         const outcome = await this.api.resourceDetail()
-        if (!current()) return
+        if (!current() || version !== this.balanceVersion) return
         this.deliver('resources', outcome, r => {
           // 存一份给抽卡面板比余额（按资源计价的池）：与 bagResp 同一条做法，不额外发请求
           this.resourceResp = r
@@ -1216,17 +1260,31 @@ export class AppRoot {
         })
         return
       }
-      case 'stage':
-        this.deliver('stage', await this.api.stageList(), r => this.targets.stage?.(r))
-        return
-      case 'stamina':
-        // `GET /stamina` 是个会写库的读（惰性恢复与容量随主城等级变化都在这里推进），
-        // 所以它必须与 `/stage/list` 分开拉：关卡列表只带 current，不带 cap / 价格 / 今日已购。
-        this.deliver('stamina', await this.api.staminaView(), r => {
-          this.staminaResp = r
-          this.targets.stamina?.(r, this.goldBalance())
+      case 'stage': {
+        const read = ++this.stageRead
+        this.stageResp = null
+        const outcome = await this.api.stageList()
+        if (!current() || read !== this.stageRead) return
+        this.deliver('stage', outcome, r => {
+          this.stageResp = r
+          this.targets.stage?.(r)
         })
         return
+      }
+      case 'stamina': {
+        // /stage/list 只带 current，体力上限、恢复时间、下次买价要由 /stamina 刷新。
+        const read = ++this.staminaRead
+        const outcome = await this.api.staminaView()
+        if (!current() || read !== this.staminaRead) return
+        if (outcome.kind !== 'ok') {
+          if (this.staminaResp === null) this.targets.staminaStatus?.('failed')
+          else this.targets.stamina?.(this.staminaResp, this.goldBalance())
+          this.say('stamina', outcome)
+          return
+        }
+        this.showStamina(outcome.data)
+        return
+      }
       case 'social': {
         // 受击与已读都刷新同一份摘要。旧响应不得恢复已读事件或盖掉新提醒。
         const read = ++this.socialRead
@@ -1582,30 +1640,43 @@ export class AppRoot {
     return this.write('bag', this.api.itemOpenBatch({ itemId, count: capped }), ['bag', 'reddot'])
   }
 
-  /**
-   * 打开体力详情（B09 §5）：拉 `/stamina`，把读数翻成弹层要画的那一帧。
-   *
-   * <p>金币余额取自**资源条那一份**（`cityResp`）—— 它只用来决定买体力按钮置不置灰，
-   * 真正能不能买仍然由服务端裁定（铁律 2）。
-   */
-  openStaminaDetail(): Promise<void> {
+  /** 主城和关卡共用读数，购买前校验与弹层看到的价格、体力一致。 */
+  async openStaminaDetail(): Promise<void> {
+    if (!this.stageReady()) return
     this.track(TRACK_EVENTS.staminaView)
-    return this.write('city', this.api.staminaView(), [], r => {
-      this.targets.staminaDetail?.(buildStaminaDetail(r, this.goldOf()))
-    })
+    const session = this.refillSession
+    if (this.goldBalance() === null) await this.refresh('resources')
+    if (session !== this.refillSession) return
+    const read = ++this.staminaRead
+    const outcome = await this.api.staminaView()
+    if (read !== this.staminaRead) return
+    if (outcome.kind !== 'ok') {
+      if (this.staminaResp === null) this.targets.staminaStatus?.('failed')
+      this.say('city', outcome)
+      return
+    }
+    this.showStamina(outcome.data)
+    this.targets.staminaDetail?.(this.staminaDetailView(outcome.data))
   }
 
-  /**
-   * 买一次体力（`POST /stamina/buy`）。
-   *
-   * <p>**不叠二次确认**：价格就印在按钮上、弹层本身就是确认面，再叠一层只是噪音
-   * （与"解散组织"那类不可逆且没把代价写在按钮上的动作不同）。
-   * 买完**重新拉一次详情**再画：次数、下一次价格、余额都会变，靠本地推算会与服务端分家。
-   */
+  private staminaDetailView(resp: StaminaResp): StaminaDetailView {
+    const gold = this.goldBalance()
+    if (gold !== null) return buildStaminaDetail(resp, gold)
+    return { ...buildStaminaDetail(resp, 0), buyEnabled: false, noteText: '金币余额暂未读到' }
+  }
 
-  /** 当前金币（资源条那一份；读不到就当 0 —— 那只会让按钮置灰，不会让判定失真）。 */
-  private goldOf(): number {
-    return this.cityResp?.resources?.GOLD?.current ?? 0
+  private showStamina(resp: StaminaResp): void {
+    this.staminaResp = resp
+    this.targets.stamina?.(resp, this.goldBalance())
+  }
+
+  /** 先撤掉结算前的读数，立即关窗也不能把旧体力或金币当成新余额。 */
+  private invalidateBalances(): void {
+    this.balanceVersion++
+    this.staminaRead++
+    this.resourceResp = null
+    this.staminaResp = null
+    this.targets.staminaStatus?.('refreshing')
   }
 
   /** 登录成功先记本机观察起点。即使这次首屏失败，下次也有机会补回最近一次完成。 */
@@ -1665,7 +1736,6 @@ export class AppRoot {
     if (history.reported.size !== before) this.saveBuildingHistory(playerId, history)
   }
 
-  /** 顶栏的「一键收割」= `buildingId: null`，由服务端裁定收哪些；具体行则收那一格。 */
   collect(buildingId: string | null): Promise<void> {
     if (this.refillLoginPending) return Promise.resolve()
     this.track(TRACK_EVENTS.gatherCollect, { buildingId: trackParam(buildingId), all: trackParam(buildingId === null) })
@@ -1976,18 +2046,38 @@ export class AppRoot {
 
   // ---------- 关卡 ----------
 
-  /** 先选一套已编成的阵容，再把当前全部可用兵力交给服务端裁定。 */
+  private stageReady(): boolean {
+    return this.stageOwner !== null && this.stageOwner === this.playerId
+  }
+
+  /** 选择器与请求共用同一份合规兵力。关卡、阵容或军队更新后必须重新确认。 */
   challenge(stageId: string): void {
-    const options = buildLineupChoices(this.heroResp, this.armyResp)
+    if (!this.stageReady()) return
+    const picker = ++this.stageChoice
+    const { stageResp, heroResp, armyResp } = this
+    const restriction = stageResp?.stages?.find(entry => entry.stageId === stageId)?.unitRestriction
+    const options = buildLineupChoices(heroResp, armyResp, restriction)
     if (options.length === 0) {
       this.track(TRACK_EVENTS.battleStart, { battleType: 'stage', stageId, blocked: 'lineup_empty' })
       this.rejectNeeds('stage', '没有已编成的阵容，请先在武将面板设置主将')
       return
     }
+    if (restriction === undefined) {
+      this.track(TRACK_EVENTS.battleStart, { battleType: 'stage', stageId, blocked: 'stage_unavailable' })
+      this.rejectNeeds('stage', '关卡信息尚未就绪，请刷新关卡列表后重试')
+      return
+    }
+    if (armyResp === null) {
+      this.track(TRACK_EVENTS.battleStart, { battleType: 'stage', stageId, blocked: 'army_unavailable' })
+      this.rejectNeeds('stage', '军队信息尚未就绪，请稍后再试')
+      return
+    }
     const withTroops = options.filter((option) => option.units.length > 0)
     if (withTroops.length === 0) {
       this.track(TRACK_EVENTS.battleStart, { battleType: 'stage', stageId, blocked: 'troops_empty' })
-      this.rejectNeeds('stage', '没有可出战兵力，请先训练士兵')
+      const limit = restrictionText(restriction)
+      this.rejectNeeds('stage', limit === null ? '没有可出战兵力，请先训练士兵'
+        : '本关' + limit + '，没有符合条件的兵力')
       return
     }
     if (this.targets.lineupChoice === undefined) {
@@ -1997,7 +2087,14 @@ export class AppRoot {
     }
     this.track(TRACK_EVENTS.battleStart, { battleType: 'stage', stageId, blocked: 'lineup_picker' })
     this.targets.lineupChoice(withTroops, (choice) => {
-      void this.submitChallenge(stageId, choice)
+      if (picker !== this.stageChoice || !this.stageReady()) return
+      this.stageChoice++
+      if (this.stageResp !== stageResp || this.heroResp !== heroResp || this.armyResp !== armyResp) {
+        this.rejectNeeds('stage', '关卡或出战信息已更新，请重新选择阵容')
+        return
+      }
+      const currentChoice = withTroops.find((option) => option.id === choice.id)
+      if (currentChoice !== undefined) void this.submitChallenge(stageId, currentChoice)
     })
   }
 
@@ -2009,18 +2106,41 @@ export class AppRoot {
       units: String(choice.units.length),
       blocked: 'false',
     })
+    const session = this.refillSession
     return this.write('stage', this.api.stageChallenge({
       stageId,
       units: Array.from(choice.units),
       heroes: Array.from(choice.heroes),
-    }), ['stage', 'army', 'hero'], (resp) => this.targets.challengeResult?.(resp))
+    }), ['resources', 'stamina', 'stage', 'army', 'hero'], resp => {
+      this.invalidateArmy()
+      this.invalidateBalances()
+      this.trackStageLoss('stage', stageId, resp)
+      this.targets.challengeResult?.(resp)
+    }, () => session === this.refillSession && this.stageReady())
   }
 
   /** ×10 只发**一个** `count=10` 的请求（B09 验收 9：一次请求做完一件事，弱网下不会只成一半）。 */
   sweep(stageId: string, count: number): Promise<void> {
+    if (!this.stageReady()) return Promise.resolve()
     this.track(TRACK_EVENTS.battleStart, { battleType: 'sweep', stageId, count: trackParam(count) })
-    return this.write('stage', this.api.stageSweep({ stageId, count }), ['stage'],
-      (resp) => this.targets.sweepResult?.(resp, count))
+    const session = this.refillSession
+    return this.write('stage', this.api.stageSweep({ stageId, count }),
+      ['resources', 'stamina', 'stage', 'army'],
+      resp => {
+        this.invalidateArmy()
+        this.invalidateBalances()
+        for (const battle of resp.results) this.trackStageLoss('sweep', stageId, battle)
+        this.targets.sweepResult?.(resp, count)
+      }, () => session === this.refillSession && this.stageReady())
+  }
+
+  /** 按本次登录收到的战报去重。旧服没有胜负标记，平局与战败都可能是零星。 */
+  private trackStageLoss(battleType: 'stage' | 'sweep', stageId: string,
+                         battle: Pick<ChallengeStageResp, 'reportId' | 'defeated'>): void {
+    if (battle.defeated !== true || !battle.reportId || this.reportedStageLosses.has(battle.reportId)) return
+    this.reportedStageLosses.add(battle.reportId)
+    // 回执没有双方参战战力，按埋点缺值约定留空。
+    this.track(TRACK_EVENTS.battleLost, { battleType, stageId, powerRatio: trackParam(null) })
   }
 
   // ---------- 体力（B09 §5） ----------
@@ -2031,24 +2151,56 @@ export class AppRoot {
    * 「到账 0、金币照扣、溢出永久损失」，协议注释点名要客户端先提示）；② 买完把响应里
    * 的 {@code granted / costGold / boughtToday} 照实念出来，不自己算。
    */
-  buyStamina(): Promise<void> {
+  async buyStamina(panel: 'city' | 'stage' = 'stage'): Promise<void> {
+    if (this.buyingStamina || !this.stageReady()) return
     const resp = this.staminaResp
     if (resp === null) {
-      // 「还没读到」与「买不了」是两件事：把读侧故障写成玩家没金币，他会去做一件不必要的事
-      this.rejectNeeds('stage', '体力信息还没读到，稍后再试')
-      return Promise.resolve()
+      this.rejectNeeds(panel, '体力信息还没读到，稍后再试')
+      return
     }
     const board = buildStaminaBoard(resp, this.goldBalance())
     if (board.buyBlocked) {
-      this.rejectNeeds('stage', board.buyBlockedReason ?? '现在买不了')
-      return Promise.resolve()
+      this.rejectNeeds(panel, board.buyBlockedReason ?? '现在买不了')
+      return
     }
     this.track(TRACK_EVENTS.staminaBuy, { priceGold: trackParam(resp.buyCostGold) })
-    return this.write('stage', this.api.staminaBuy({ times: 1 }), ['stamina', 'resources', 'stage'],
-      (outcome) => this.targets.staminaBought?.(outcome))
+    const session = this.refillSession
+    const current = () => session === this.refillSession
+    this.buyingStamina = true
+    try {
+      const result = await this.api.staminaBuy({ times: 1 })
+      if (!current()) return
+      if (result.kind !== 'ok') {
+        this.say(panel, result)
+        // 主城的底层消息条被详情遮住，借用回执通道只更新仍打开的弹层。
+        if (panel === 'city' && this.staminaResp !== null) {
+          this.targets.staminaDetail?.(this.staminaDetailView(this.staminaResp), AppRoot.reason(result))
+        }
+        return
+      }
+      this.invalidateBalances()
+      const bought = result.data
+      this.showStamina(bought.stamina)
+      const receipt = `到账 ${bought.granted} 体力 · 扣 ${bought.costGold} 金币`
+      if (panel === 'city') {
+        const pending = { ...this.staminaDetailView(bought.stamina), noteText: '金币余额更新中' }
+        this.targets.staminaDetail?.(pending, receipt)
+      } else {
+        this.targets.staminaBought?.(bought)
+      }
+      await this.refreshOne('resources', current)
+      await this.refreshOne('stamina', current)
+      if (!current()) return
+      if (panel === 'city' && this.staminaResp !== null) {
+        this.targets.staminaDetail?.(this.staminaDetailView(this.staminaResp), receipt)
+        await this.refresh('city')
+      }
+      if (current()) await this.refresh('stage')
+    } finally {
+      if (current()) this.buyingStamina = false
+    }
   }
 
-  /** 金币余额：资源明细里那一行。读不到返回 null，<b>不当 0 用</b>（那会把有钱的玩家灰掉）。 */
   private goldBalance(): number | null {
     // `?? []` 与 `gachaBalances` 同一条：协议类型写着 resources 必有，但一份缺字段的响应
     // 不该把整个体力那条炸掉（实测：桩里给的是 entries 时这里直接 TypeError）
@@ -2301,15 +2453,11 @@ export class AppRoot {
     this.clearComposeDraft()
     this.deliverCompose()
     if (this.armyResp === null) {
-      const army = await this.api.armyList()
-      if (!current()) return
-      if (army.kind !== 'ok') {
-        this.say('army', army)
+      await this.refreshArmy(current, failure => {
+        this.say('army', failure)
         this.rejectNeeds('rallies', '军队信息尚未就绪，请稍后再试')
-        return
-      }
-      this.armyResp = army.data
-      this.targets.army?.(army.data, this.timeSync.offsetMs(), this.lastTrain)
+      })
+      if (this.armyResp === null) return
     }
     if (!current()) return
     const rally = findRally()
@@ -2994,7 +3142,7 @@ export class AppRoot {
       // 和普通地图入口一样先补兵力，再由行军列表建立地图并记住真正的回城位置。
       const read = ++this.worldRead
       const inMap = () => current() && read === this.worldRead
-      this.armyResp = null
+      this.invalidateArmy()
       await this.refreshOne('army', inMap)
       if (!inMap()) return
       if (!await this.loadWorld(inMap)) {
@@ -5726,13 +5874,8 @@ export class AppRoot {
   /** 结果不明只读查回，不按相同编成猜测某个 requestId 的成败。每次 await 后重核归属。 */
   private async refreshMarchState(current: () => boolean): Promise<void> {
     if (!current()) return
-    this.armyResp = null
-    const army = await this.api.armyList()
-    if (!current()) return
-    if (army.kind === 'ok') {
-      this.armyResp = army.data
-      this.targets.army?.(army.data, this.timeSync.offsetMs(), this.lastTrain)
-    }
+    this.invalidateArmy()
+    await this.refreshArmy(current)
     if (!current()) return
     await this.api.marches()
   }
@@ -5827,7 +5970,7 @@ export class AppRoot {
       return
     }
     onOk?.(outcome.data)
-    if (refresh.length > 0) {
+    if (refresh.length > 0 && (isCurrent === undefined || isCurrent())) {
       await this.refresh(...refresh)
     }
   }

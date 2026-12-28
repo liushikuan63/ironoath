@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 职责：关卡面板两件事的运行判据 —— ①「结算摘要与行标签的版式不再靠默认 100×100 盒子」；
- *       ②「体力那一条真的画得出来，点「买体力」真的发一次带幂等键的请求」。
+ * 职责：检查关卡行与结算版式、体力购买、挑战回执，以及 960×360 下扫荡奖励的首屏可见性。
+ * 短屏在当前页切换真实视口，通过 attachChallenge 和 attachSweep 展示固定战果，布局夹具与 HTTP 回执分别留证。
  * 依赖：node、playwright、**已启动的后端**、已构建的 `client/build/web-mobile`。
  *
  * 用法：
@@ -254,9 +254,11 @@ const BOX = `(() => {
   const panel = game?.getChildByName('stage')
   if (panel === undefined || panel === null) return { found: false }
   let label = null
+  let title = null
   let summaryPanel = null
   const walk = (node) => {
     if (node.name === 'SummaryText') label = node
+    if (node.name === 'SummaryTitle') title = node
     if (node.name === 'SummaryPanel') summaryPanel = node
     for (const child of node.children) walk(child)
   }
@@ -285,6 +287,7 @@ const BOX = `(() => {
     found: true, hasLabel: true, hasPanel: true,
     w: box.width, h: box.height, panelW: frame.width, panelH: frame.height,
     active: summaryPanel.active, rows, rowsOver,
+    title: title?.getComponent('cc.Label')?.string,
     text: label.getComponent('cc.Label').string,
   }
 })()`
@@ -364,14 +367,14 @@ const shown = await page.evaluate(`(() => {
   const panel = game?.getChildByName('stage')
   const view = panel?.getComponent('StagePanelView')
   if (view === undefined || view === null) return false
-  view.showSummary([
-    '扫荡 10 次 · 全部通关',
-    '体力 -120（每次 12）',
-    '本次未通关，体力已退回',
+  view.showBlocked([
+    '本次无法出战',
+    '请在军营检查可用兵力',
+    '上次出战记录',
     '获得 木材 ×12,400 · 石料 ×8,600 · 金币 ×2,300 · 经验 ×41,000 · 加速道具（1 小时） ×2',
     '损失 T1 重步 ×1,240 · T2 弓手 ×380 · T3 骑兵 ×55（按阶级列，只给总数看不出掉的是哪档）',
     ...Array.from({ length: 15 }, (_, i) => '附加明细第' + (i + 1) + '行：金币与战损来源分别列示'),
-  ], new window.cc.Color(226, 214, 190, 255))
+  ].join('\\n'))
   return true
 })()`)
 checkTrue('摘要能画出来（真实组件喂入二十段长文案）', shown)
@@ -382,21 +385,35 @@ check('喂进去的摘要有二十段（无截断）',
 check('摘要面板显示中', after?.active, true)
 check('摘要独立展示时关卡行全部收起', after?.rows, 0)
 check('没有一行压在摘要面板上（两层半透明文字叠在一起就是这坨）', after?.rowsOver, 0)
-const dialog = await page.evaluate(() => {
+// getBoundingBoxToWorld 会把滚动内容和子节点算进遮罩。只转换各节点自身的四角，保持世界坐标口径一致。
+function readSummaryDialog() {
   const c = window.cc, game = c.director.getScene().getChildByName('Canvas').getChildByName('Game')
   const panel = game.getChildByName('stage').getChildByName('SummaryPanel'), card = panel.getChildByName('SummaryCard')
-  const mask = panel.getChildByName('DialogContent'), scroll = mask?.getComponent('cc.ScrollView')
+  const mask = panel.getChildByName('DialogContent'), scroll = mask.getComponent('cc.ScrollView')
   const close = panel.getChildByName('SummaryCloseButton'), nav = game.getChildByName('NavBar')
-  const box = card.getComponent('cc.UITransform').getBoundingBoxToWorld(), navBox = nav.getComponent('cc.UITransform').getBoundingBoxToWorld()
-  const u = close.getComponent('cc.UITransform'), world = u.convertToWorldSpaceAR(new c.Vec3()), size = c.view.getVisibleSize()
-  const rect = document.querySelector('canvas').getBoundingClientRect()
-  return { cardBottom: box.y, cardTop: box.y + box.height, navTop: navBox.y + navBox.height, viewportTop: size.height,
-    bodyHeight: scroll.content.getComponent('cc.UITransform').height, maskHeight: mask.getComponent('cc.UITransform').height,
-    close: close.hasEventListener('touch-start'), x: rect.left + world.x / size.width * rect.width,
-    y: rect.top + (1 - world.y / size.height) * rect.height }
-})
-checkTrue('结算卡片位于真实可视区并让开导航', dialog.cardBottom >= dialog.navTop && dialog.cardTop <= dialog.viewportTop)
-checkTrue('长结算正文保留完整高度，可通过ScrollView读取', dialog.bodyHeight > dialog.maskHeight)
+  const bounds = node => {
+    const t = node.getComponent('cc.UITransform')
+    const corners = [0, 1].flatMap(x => [0, 1].map(y => t.convertToWorldSpaceAR(
+      new c.Vec3((x - t.anchorX) * t.width, (y - t.anchorY) * t.height, 0))))
+    const xs = corners.map(p => p.x), ys = corners.map(p => p.y)
+    return { left: Math.min(...xs), right: Math.max(...xs), bottom: Math.min(...ys), top: Math.max(...ys) }
+  }
+  const labels = ['SummaryTitle', 'SummaryText', 'SummaryReward', 'SummaryNote'].map(name => {
+    const node = scroll.content.getChildByName(name)
+    const label = node.getComponent('cc.Label')
+    const { r, g, b, a } = label.color
+    return { name, active: node.activeInHierarchy && label.enabled, text: label.string,
+      font: label.fontSize, color: [r, g, b, a], box: bounds(node) }
+  })
+  const { width, height } = c.view.getVisibleSize()
+  return { width, height, card: bounds(card), mask: bounds(mask), nav: bounds(nav), back: bounds(close), labels,
+    bodyHeight: scroll.content.getComponent('cc.UITransform').height,
+    masked: mask.activeInHierarchy && mask.getComponent('cc.Mask')?.enabled && scroll.enabled,
+    close: close.activeInHierarchy && close.hasEventListener('touch-start') }
+}
+const dialog = await page.evaluate(readSummaryDialog)
+checkTrue('结算卡片位于真实可视区并让开导航', dialog.card.bottom >= dialog.nav.top && dialog.card.top <= dialog.height)
+checkTrue('长结算正文保留完整高度，可通过ScrollView读取', dialog.masked && dialog.bodyHeight > dialog.mask.top - dialog.mask.bottom)
 checkTrue('返回关卡按钮有生产触摸监听', dialog.close)
 await hideGuideOverlay(page)
 await page.screenshot({ path: path.join(OUT, 'stage-summary.png') })
@@ -606,6 +623,7 @@ checkTrue('买完那一条按重读到的响应更新（104/120、今日已购 3
   after2 !== null && after2.staminaText.includes('104/120')
     && after2.buyText.includes('今日已购 3 次') && after2.buyText.includes('40 金币'))
 const receipt = await page.evaluate(BOX)
+check('买体力回执标题', receipt?.title, '体力已到账')
 checkTrue('回执写在摘要带上：到账与扣币都照服务端说的念',
   (receipt?.text ?? '').includes('到账 20 体力 · 扣 20 金币'))
 // 反空转的另一半：**字在 ≠ 看得见**。`attach()` 里那句 hideSummary() 只把面板关掉、不清字，
@@ -687,6 +705,7 @@ if (heroFlip.mainSet) {
     (CHALLENGE_CALLS[0]?.units?.length ?? 0) > 0 || (CHALLENGE_CALLS[0]?.heroes?.length ?? 0) > 0)
 
   const settled = await page.evaluate(BOX)
+  check('挑战标题对应本次战果', settled?.title, CHALLENGE_RECEIPTS[0]?.data?.stars?.cleared ? '挑战成功' : '挑战未通关')
   checkTrue('结算摘要**亮着**（不是字留在树里而面板已 hide —— #354 那条假绿的教训）',
     settled?.active === true)
   checkTrue('摘要里念的是这次结算（星级与体力都在服务端那份响应里）',
@@ -706,6 +725,7 @@ if (heroFlip.mainSet) {
   // #356 撤掉的那两条断言现在**还回来了**，而且是带防假绿形状的：先快照、再断"变了"，
   // 因为摘要带是跨相复用的同一块（上一相买体力的字会一直留在那儿）。
   const blocked = await page.evaluate(BOX)
+  check('未能发起挑战时显示受阻标题', blocked?.title, '暂时无法操作')
   const reason = blocked?.text ?? ''
   console.log(`  被挡下时带上写的字：${reason.slice(0, 60)}`)
   checkTrue('带上那句话**变了**（不是读到上一相残留的字）',
@@ -730,6 +750,81 @@ const challengeEvidence = {
 }
 writeFileSync(path.join(OUT, 'stage-challenge-receipt-evidence.json'), JSON.stringify(challengeEvidence, null, 2))
 console.log('STAGE_A8_RECEIPT=' + JSON.stringify(challengeEvidence))
+
+// 先收完真实挑战回执，再复用当前场景检查短屏。新纪录的奖励、十连全胜的战报说明都曾在首屏被裁。
+checkTrue('挑战结算或受阻提示能正常返回', await closeStageSummary())
+await page.setViewportSize({ width: 1152, height: 432 })
+await page.waitForFunction(() => Math.abs(window.cc.view.getVisibleSize().height - 360) < 1)
+function showShortResult(kind) {
+  const game = window.cc.director.getScene().getChildByName('Canvas').getChildByName('Game')
+  const view = game.getChildByName('stage').getComponent('StagePanelView')
+  const reward = { type: 'RESOURCE', id: 'GOLD', name: '金币', count: 4 }
+  const stars = { cleared: true, noLoss: true, withinRounds: true, total: 3 }
+  const progress = { stageId: 'stage_01_01', stars: 3, cleared: true, noLoss: true, withinRounds: true,
+    bestRounds: 1, clearedAt: 1, sweepCount: 0 }
+  if (kind === 'challenge') {
+    view.attachChallenge({
+      reportId: 'fixture-best', stars, starsEarned: 3, newBest: true, losses: [],
+      rewards: [{ ...reward, count: 40 }, { type: 'RESOURCE', id: 'WOOD', name: '木材', count: 220 }],
+      staminaCost: 6, staminaCharged: 6, serverNow: 1, progress,
+    })
+    return
+  }
+  view.attachSweep({
+    results: Array.from({ length: 10 }, (_, i) => ({ reportId: 'fixture-' + i, stars, rewards: [reward] })),
+    totalRewards: [{ ...reward, count: 40 }], executed: 10, stopReason: null,
+    staminaCost: 10, staminaCharged: 10, serverNow: 1,
+    progress: { ...progress, sweepCount: 10 },
+  }, 10)
+}
+const expectedChallenge = [
+  ['挑战成功', 22, [218, 179, 107, 255]],
+  ['3 星（历史最好） · 本次新得 3 星\n✓通关 ✓无损 ✓限时\n体力 应扣 6 / 实扣 6\n★ 新纪录', 18, [226, 214, 190, 255]],
+  ['获得 金币 ×40 · 木材 ×220', 19, [218, 179, 107, 255]],
+]
+const expectedSweep = [
+  ['扫荡全胜', 22, [171, 218, 164, 255]],
+  ['实际扫荡 10 / 10 次\n胜利 10 次 · 未通关 0 次\n体力 应扣 10 / 实扣 10', 18, [226, 214, 190, 255]],
+  ['合计 金币 ×40', 19, [218, 179, 107, 255]],
+  ['战报 10 份 · 每场独立结算', 15, [185, 174, 151, 255]],
+]
+function insideMask(box, mask) {
+  // 容差只吸收坐标变换的小数误差，裁切一整像素也要报错。
+  return box.left < box.right && box.bottom < box.top
+    && box.left >= mask.left - 0.1 && box.right <= mask.right + 0.1
+    && box.bottom >= mask.bottom - 0.1 && box.top <= mask.top + 0.1
+}
+function checkShortResult(short, expected) {
+  checkTrue('夹具命中 960×360 逻辑短屏', Math.abs(short.width - 960) < 1 && Math.abs(short.height - 360) < 1)
+  checkTrue('短屏卡片、遮罩和返回键在导航上方依次分开', short.masked && short.close
+    && short.card.left >= 0 && short.card.right <= short.width && short.card.top <= short.height
+    && short.card.bottom >= short.nav.top && insideMask(short.back, short.card) && short.back.top <= short.mask.bottom
+    && insideMask(short.mask, short.card))
+  const labels = short.labels.filter(label => label.text.length > 0)
+  check('结算各段非空且没有上次残留', labels.length, expected.length)
+  if (labels.length !== expected.length) return
+  for (const [i, label] of labels.entries()) {
+    const [text, font, color] = expected[i]
+    check(label.name + ' 短屏内容', label.text, text)
+    checkTrue(label.name + ' 字号与颜色', label.font === font && color.every((value, index) => label.color[index] === value))
+    checkTrue(label.name + ' 首屏完整可见且与上一段分离', label.active && insideMask(label.box, short.mask)
+      && (i === 0 || label.box.top < labels[i - 1].box.bottom - 1))
+  }
+  const topGap = short.mask.top - labels[0].box.top
+  const bottomGap = labels.at(-1).box.bottom - short.mask.bottom
+  checkTrue('短屏正文组在遮罩内垂直居中', Math.abs(topGap - bottomGap) < 2)
+}
+for (const [kind, expected] of [['challenge', expectedChallenge], ['sweep', expectedSweep]]) {
+  await page.evaluate(showShortResult, kind)
+  await hideGuideOverlay(page)
+  await page.waitForTimeout(400)
+  const short = await page.evaluate(readSummaryDialog)
+  const shot = path.join(OUT, `stage-${kind}-short`)
+  await page.screenshot({ path: shot + '.png' })
+  writeFileSync(shot + '.json', JSON.stringify({ fixture: kind, ...short }, null, 2))
+  checkShortResult(short, expected)
+  checkTrue('短屏正常点击返回关卡并恢复行', await closeStageSummary() && (await page.evaluate(BOX)).rows > 0)
+}
 check('运行期零 error（页面级报错）', errors.length, 0)
 if (errors.length > 0) {
   for (const message of errors.slice(0, 3)) console.log(`    error: ${message.slice(0, 160)}`)

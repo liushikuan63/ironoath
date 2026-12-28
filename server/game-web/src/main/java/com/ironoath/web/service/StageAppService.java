@@ -75,7 +75,7 @@ import java.util.Map;
  * <p><b>扫荡消耗真实兵力与体力</b>。既然走同一个 simulate，战损就是真的；
  * 想让它不消耗兵力就得在 execute 之外再包一层「不落地」的分支，那又回到了独立结算。
  * 扫荡的价值是省时间，不是省代价 —— 而且它被三星门槛挡着，
- * 能扫荡的关卡本来就是压倒性胜利，战损很小。
+ * 此前已三星的关卡仍可能因当前兵力变化而未能通关。
  *
  * <p><b>BOSS 机制由内核执行，本类只负责把类型传进去</b>（B09 验收 5）：
  * stage 表声明这一关用哪种机制，{@code BattleRulesAssembler.bossMechanic} 从 global 表取参数，
@@ -164,6 +164,11 @@ public class StageAppService {
             lossesByUnitId = Map.copyOf(lossesByUnitId);
             deadByUnitId = Map.copyOf(deadByUnitId);
             woundedByUnitId = Map.copyOf(woundedByUnitId);
+        }
+
+        /** 玩家固定在攻方。平局不通关，也不计为战败。 */
+        boolean defeated() {
+            return result.winner() == Winner.DEFENDER;
         }
     }
 
@@ -287,7 +292,7 @@ public class StageAppService {
                 charged, stage.staminaCost());
         return new ChallengeStageResp(reportId,
                 stars(attempt.won(), attempt.noLoss(), attempt.withinRounds()),
-                earned, newBest, toRewardViews(rewards),
+                attempt.defeated(), earned, newBest, toRewardViews(rewards),
                 toStageLosses(attempt.lossesByUnitId()), stage.staminaCost(), charged,
                 view(stage.id(), progress.of(stage.id())), now);
     }
@@ -332,10 +337,12 @@ public class StageAppService {
         long staminaCost = 0L;
         long staminaCharged = 0L;
         int executed = 0;
+        String stopReason = null;
         for (int i = 0; i < req.count(); i++) {
             // 体力或兵力不够时提前停下，把已经扫的几次照实结算：
             // 整批失败会让玩家损失已扣的体力，而「扫荡了 7 次」是他能理解的结果
             if (wallet.available(playerId, StaminaService.RESOURCE_ID, now) < stage.staminaCost()) {
+                stopReason = "INSUFFICIENT_STAMINA";
                 LOG.info("扫荡因体力不足提前结束 playerId={} stage={} 已执行={}/{}",
                         playerId, stage.id(), executed, req.count());
                 break;
@@ -344,6 +351,7 @@ public class StageAppService {
             boolean healed = !army.collectTreated(now).isEmpty();
             Map<String, Long> units = sweepArmy(army, stage);
             if (units.isEmpty()) {
+                stopReason = "NO_ELIGIBLE_TROOPS";
                 LOG.info("扫荡因兵力不足提前结束 playerId={} stage={} 已执行={}/{}",
                         playerId, stage.id(), executed, req.count());
                 break;
@@ -367,7 +375,7 @@ public class StageAppService {
                     stage.id(), 1L, now, "pve:stage:" + reportId);
             results.add(new SweepResult(reportId,
                     stars(attempt.won(), attempt.noLoss(), attempt.withinRounds()),
-                    toRewardViews(rewards)));
+                    attempt.defeated(), toRewardViews(rewards)));
             executed++;
         }
         progress.addSweeps(stage.id(), executed);
@@ -375,7 +383,7 @@ public class StageAppService {
         LOG.info("关卡扫荡 playerId={} stage={} 请求={} 实际执行={} 体力={}/{}",
                 playerId, stage.id(), req.count(), executed, staminaCharged, staminaCost);
         return new SweepResp(results, aggregated(totalRewards), staminaCost, staminaCharged,
-                executed, view(stage.id(), progress.of(stage.id())), now);
+                executed, stopReason, view(stage.id(), progress.of(stage.id())), now);
     }
 
     // ---------- 战斗执行（挑战与扫荡共用） ----------
