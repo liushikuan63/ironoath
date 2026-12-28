@@ -1,0 +1,95 @@
+{
+  "at": "2026-12-29T06:26:06+08:00",
+  "owner": "01a2beb8-5dd4-7762-be89-aab0e32a9708",
+  "parent": "27d341970ddad2292cee458cf889046177240681",
+  "branch": "codex/actionable-main-20261205",
+  "scope": "Isolated loopback memory, synthetic users, local only",
+  "summary": "普通1倍合成号以邮件武将和加速道具建营练一兵，在目标同块相邻格实侦察、召回、归队各3次。王城、关卡、要塞均指针点中，选中前后名牌与图标零重叠，无裸标识、页面错误或地图警告。",
+  "limits": "调用生产 focusCoord 定位。未验玩家自行寻路、攻占、真机或截图目视。",
+  "source": {
+    "baseline": "922559475d2a99ddc592a4f6e89e301d8b4e6318",
+    "web": "250f1c285153747ce2bb3fca5deebc6e6a26c48707a8ffc89c71bef02f65a573",
+    "jar": "fb82f80b5b32502c68214f5699855b27c6a1076e4a497b6fc0f1cfbf7d55606a",
+    "inputs": "ac931e52ab22eb00cc05dbcca39dfc24718663e39df124388d9b5688a734e643",
+    "batch": "4f5d5b147af23eee1eb26ce45caa1676c009ca304f12603550bc3a721c149fb4"
+  },
+  "original": [
+    "PREREQ verify-world-target-runtime.mjs (WORLD_TARGET_BACKEND, port 37692)"
+  ],
+  "results": [
+    {
+      "folder": "client/temp/qa-01a2beb8/2927/world-01",
+      "probe": "verify-world-target-runtime.mjs",
+      "source": "3fc5324f32b178b5dbc9dba74e376c837bb4be72fe3af49c180c0310b1bc5e12",
+      "city": 1,
+      "speed": 1,
+      "start": "2026-12-29T06:23:21+08:00",
+      "end": "2026-12-29T06:23:26+08:00",
+      "exit": 0,
+      "probeLog": "076ce59b69402bd54ca097698a3ce8f283a5f2d5abe296fe856a3fec740c202e",
+      "evidence": {
+        "capital_center.png": "9c0b24a3912fd1c9c51e117b1c17a424d957e0d29f50d49ced9ec8197edb2526",
+        "fortress_ne_1.png": "2743918a63098087424592a290d3027c30a57e153f827e6fc0e968cde3777532",
+        "gate_north.png": "db055133c5824856d05cc35a6531240617ab6b621711010b685861f082caa37c",
+        "report.json": "b45f7361dc63c85f88044a6d34c7f88357da61eb2d451717a8170eda2db3a03f"
+      },
+      "config": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+      "ports": [
+        39700,
+        39701
+      ],
+      "released": [
+        true,
+        true
+      ]
+    }
+  ],
+  "review": {
+    "scout": [
+      {
+        "kind": "CAPITAL",
+        "x": 257,
+        "y": 256,
+        "scout": "MARCHING",
+        "recall": "RETURNING",
+        "trainedReturned": 1
+      },
+      {
+        "kind": "GATE",
+        "x": 257,
+        "y": 216,
+        "scout": "MARCHING",
+        "recall": "RETURNING",
+        "trainedReturned": 1
+      },
+      {
+        "kind": "FORTRESS",
+        "x": 321,
+        "y": 192,
+        "scout": "MARCHING",
+        "recall": "RETURNING",
+        "trainedReturned": 1
+      }
+    ],
+    "views": [
+      {
+        "name": "中央王城",
+        "icons": 348,
+        "labels": 25,
+        "pointer": true
+      },
+      {
+        "name": "北境关卡",
+        "icons": 246,
+        "labels": 11,
+        "pointer": true
+      },
+      {
+        "name": "东北第一要塞",
+        "icons": 147,
+        "labels": 13,
+        "pointer": true
+      }
+    ]
+  }
+}
