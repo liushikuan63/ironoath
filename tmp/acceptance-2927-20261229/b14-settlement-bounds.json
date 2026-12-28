@@ -1,0 +1,108 @@
+{
+  "at": "2026-12-29T06:41:18+08:00",
+  "owner": "01a2bec5-c17d-76e0-8c28-0025416800d4",
+  "parent": "b7865b6a0d9b6ddab226d85eb1937a3d6a3f143e",
+  "branch": "codex/actionable-main-20261205",
+  "scope": "JDK 17, isolated javac, Spring test memory and synthetic fixtures only",
+  "summary": "校验五项参数和全榜赛季币上限，整次结算共用快照。跨季补发与当季金币共享响应容量，超限前保留未付账及快照，原请求可续。隔离全源 javac，7 类同组 145 项旧版 25 红，候选与落盘版各 145 过、零跳过。",
+  "limits": "仅 JDK 17、内存服合成数据。未重建原批 JAR，未跑全仓、真实存储或真机。永久缺档、67 击杀及分母等产品项仍待裁。",
+  "source": {
+    "baseline": "e4189575dd0322d6c1e8765052ba683a9b6622af",
+    "inputs": "272956437b21e1e2b4cf92fc9703f8b8b6cf52ad88fd4e8feebb22bf1fc7558d"
+  },
+  "results": [],
+  "review": {
+    "baseline": {
+      "summary": "RESULT found=145 passed=120 failed=25 skipped=0 aborted=0 errors=25",
+      "sha": "cf88560d4d09bcfd524655ce8b2da2a2b8058217dc2cb0dbb0e24a65b1db2332",
+      "compiled": "de76afffcc5a9ffb0c0256c29f6e4e6a364fef3a75352be4ba1d407da53f3347",
+      "classesVerified": 12,
+      "tests": {
+        "com.ironoath.config.ConfigRegistryReloadTest": 24,
+        "com.ironoath.web.SeasonSettlementTest": 58,
+        "com.ironoath.web.SeasonRulesAssemblerTest": 13,
+        "com.ironoath.config.ConfigValidatorTest": 13,
+        "com.ironoath.core.season.SeasonSystemTest": 22,
+        "com.ironoath.web.SeasonSettleAuthTest": 3,
+        "com.ironoath.web.SeasonStatusTest": 12
+      }
+    },
+    "candidate": {
+      "summary": "RESULT found=145 passed=145 failed=0 skipped=0 aborted=0 errors=0",
+      "sha": "76bdffcb31b875f6583409b48050203a5874be9533299899ae89371f291942c1",
+      "compiled": "4ae4e2af4233a774a1be045cbd40c4a283ba27085793fdc2d53d52ca444cd79f",
+      "classesVerified": 12,
+      "tests": {
+        "com.ironoath.config.ConfigRegistryReloadTest": 24,
+        "com.ironoath.web.SeasonSettlementTest": 58,
+        "com.ironoath.web.SeasonRulesAssemblerTest": 13,
+        "com.ironoath.config.ConfigValidatorTest": 13,
+        "com.ironoath.core.season.SeasonSystemTest": 22,
+        "com.ironoath.web.SeasonSettleAuthTest": 3,
+        "com.ironoath.web.SeasonStatusTest": 12
+      }
+    },
+    "applied": {
+      "summary": "RESULT found=145 passed=145 failed=0 skipped=0 aborted=0 errors=0",
+      "sha": "18f3848eb1e2137bbcd71eed33e029747f60bd0cffb180cc2193dde84f06e5cb",
+      "compiled": "4ae4e2af4233a774a1be045cbd40c4a283ba27085793fdc2d53d52ca444cd79f",
+      "classesVerified": 12,
+      "tests": {
+        "com.ironoath.config.ConfigRegistryReloadTest": 24,
+        "com.ironoath.web.SeasonSettlementTest": 58,
+        "com.ironoath.web.SeasonRulesAssemblerTest": 13,
+        "com.ironoath.config.ConfigValidatorTest": 13,
+        "com.ironoath.core.season.SeasonSystemTest": 22,
+        "com.ironoath.web.SeasonSettleAuthTest": 3,
+        "com.ironoath.web.SeasonStatusTest": 12
+      }
+    },
+    "proof": {
+      "server/game-web/src/main/java/com/ironoath/web/season/SeasonRulesAssembler.java": {
+        "before": "cc48be3b4339039900e661a3af692e045deeba1ac0372babc4fae9d691d4cac1",
+        "after": "92f9f9591e90aa8c92df784d2d53c61e751693998071af213bfe3766b87575a3"
+      },
+      "server/game-web/src/main/java/com/ironoath/web/season/SeasonSettlementService.java": {
+        "before": "3ee3a9e4e8f52cb977a716e75928b8a15090f3f012602ca557e8557098619f20",
+        "after": "1b69eb0012b1451d08a3d92fe2cb24d9ea16d599c82a521792c47a1309f8f8b9"
+      },
+      "server/game-core/src/main/java/com/ironoath/core/season/SeasonSettlement.java": {
+        "before": "48a1d7ff13f9cf5e13dfe32a32134bafc870fe978eb3a4c5104392f8d9daf763",
+        "after": "de0ca49d8da903c4266391b1e69d172cbe25fc7aa61aa815e245aeca1479485f"
+      },
+      "server/game-config/src/main/java/com/ironoath/config/ConfigRegistry.java": {
+        "before": "621c8001585cacae8ad1fef44eafe4e623993e6988b02278c834811a21831445",
+        "after": "eba8c37325b7506b6d0901ce77f4092f9237c34af0b510fd0c26599365babdbf"
+      },
+      "server/game-config/src/main/java/com/ironoath/config/ConfigValidator.java": {
+        "before": "d9be573816da5ba3bee28a3e9f6633f69ec300214f33971625cf92c23d8f58e0",
+        "after": "2fb50a1aa875f18569619f8ab7157607d242f8e2a1dda75822b28b28a69cbe9a"
+      },
+      "server/game-web/src/test/java/com/ironoath/web/SeasonSettlementTest.java": {
+        "before": "aa14e1e1a80cfcfd8d5d8a77fae5c25d25697da1fe6141e9b80858b2ce237c8a",
+        "after": "98eacf57cd6cec6196aac357bcb44970f8634f86591a981a7d1ea7a07578b349"
+      },
+      "server/game-core/src/test/java/com/ironoath/core/season/SeasonSystemTest.java": {
+        "before": "8dd64e5df7ca4583f98bca8ae36a686cff76f931e484985ff07d115a1814f7e0",
+        "after": "29e3ffcd5a2708658ceee0aeb72f3c3242894b19e169c22623736464a23efee4"
+      },
+      "server/game-config/src/test/java/com/ironoath/config/ConfigRegistryReloadTest.java": {
+        "before": "5e013d279b30e726052fc725dbaf649b66d421116b71b25ffeda3264b711ec20",
+        "after": "4179b0caf71a85d3eaee3592a7729e5e2dd77cf2f4757f8f0a774b7547ac6387"
+      }
+    },
+    "commands": [
+      "python -B -X utf8 run.py build baseline2-classes spec2",
+      "python -B -X utf8 run.py test baseline2-junit baseline2-classes",
+      "python -B -X utf8 run.py build fixed2-classes spec2 fix",
+      "python -B -X utf8 run.py test fixed2-junit fixed2-classes",
+      "python -B -X utf8 run.py build actual-classes actual",
+      "python -B -X utf8 run.py test actual-junit actual-classes"
+    ],
+    "folder": "client/temp/qa-01a2bec5/2927/b14",
+    "dependencies": 97,
+    "productionSources": 1072,
+    "prior": "首轮增补榜单测试误按 LONG 读 STRING。改用 getGlobal 原对象核查，补首次加回 season 反例后以同版测试重跑旧实现及候选。",
+    "coverage": "初载、单表与整表发布前拒绝坏值。名额读取中途热更，只按原版发放 200 赛季币和 100 金币。跨季总额恰达上界可发，超出一时未受理笔保留，原请求重试一次。混合统计仅作诊断，溢出显式抛错。"
+  }
+}

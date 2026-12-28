@@ -212,7 +212,7 @@ public final class ConfigRegistry implements CurveSource, GlobalParamSource {
         }
         // 单表校验：全部跑完再判失败，绝不 fail-fast
         for (Map.Entry<String, JsonNode> e : roots.entrySet()) {
-            issues.addAll(ConfigValidator.validateTable(e.getKey(), e.getValue()));
+            issues.addAll(ConfigValidator.validateTable(e.getKey(), e.getValue(), roots.containsKey("season")));
         }
         // 跨表外键校验：必须在所有表解析完成后进行
         issues.addAll(ConfigValidator.validateReferences(roots));
@@ -308,7 +308,11 @@ public final class ConfigRegistry implements CurveSource, GlobalParamSource {
         List<ConfigValidator.Issue> issues = new ArrayList<>();
         JsonNode root = ConfigValidator.parseOrCollect(name, json, issues);
         if (root != null) {
-            issues.addAll(ConfigValidator.validateTable(name, root));
+            issues.addAll(ConfigValidator.validateTable(name, root, rawTables.containsKey("season")));
+            // 精简配置可先不带赛季。单独加回赛季表时，也必须在发布前核对旧 global。
+            if ("season".equals(name)) {
+                ConfigValidator.validateSettlement(rawTables.get(TABLE_GLOBAL).rows(), true, issues);
+            }
         }
         if (!issues.isEmpty()) {
             throw new ConfigException("配置表[" + name + "]热更校验失败，已保留旧版本",

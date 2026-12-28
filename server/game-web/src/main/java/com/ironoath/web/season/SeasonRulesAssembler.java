@@ -231,11 +231,20 @@ public class SeasonRulesAssembler {
      * 赛季策略（前者鼓励养成，后者鼓励开战），那是运营决策，不该由代码替运营做。
      */
     public SeasonSettlement.Rules settlementRules() {
+        return settlementRules(configs.readOnlySnapshot());
+    }
+
+    /** 实时上榜与查询仅读一个字段，无须为每次上报复制全部配置。 */
+    SeasonSettlement.Board settlementBoard() {
+        return boardOf(configs.stringParam("SEASON_SETTLE_BOARD"));
+    }
+
+    static SeasonSettlement.Rules settlementRules(ConfigRegistry snapshot) {
         return new SeasonSettlement.Rules(
-                boardOf(configs.stringParam("SEASON_SETTLE_BOARD")),
-                (int) configs.longParam("SEASON_REWARDED_TOP_N"),
-                configs.longParam("SEASON_COIN_PER_RANK"),
-                (int) configs.longParam("SEASON_ARCHIVE_RETENTION"));
+                boardOf(snapshot.stringParam("SEASON_SETTLE_BOARD")),
+                Math.toIntExact(snapshot.longParam("SEASON_REWARDED_TOP_N")),
+                snapshot.longParam("SEASON_COIN_PER_RANK"),
+                Math.toIntExact(snapshot.longParam("SEASON_ARCHIVE_RETENTION")));
     }
 
     /**

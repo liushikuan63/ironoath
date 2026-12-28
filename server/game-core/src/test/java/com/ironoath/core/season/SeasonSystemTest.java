@@ -467,4 +467,17 @@ class SeasonSystemTest {
         assertThatThrownBy(() -> new SeasonSettlement.Entry("a", "x", -1))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("分数不得为负");
     }
+
+    @Test
+    @DisplayName("单币种能表示最大值，旧的混合总额查询必须显式报溢出")
+    void combinedTotalDoesNotWrapAround() {
+        var board = SeasonSettlement.Board.POWER;
+        var settlement = new SeasonSettlement("max", new SeasonSettlement.Rules(board, 1, Long.MAX_VALUE, 1));
+        settlement.restoreSnapshot(new SeasonSettlement.Snapshot(board, 1L,
+                List.of(new SeasonSettlement.Entry("p", "甲", 1))));
+        var award = settlement.settlePage(List.of("p"), id -> SeasonTier.Tier.GOLD).get(0);
+        assertThat(award.seasonCoin()).isEqualTo(Long.MAX_VALUE);
+        assertThat(award.gold()).isEqualTo(Long.MAX_VALUE / 2);
+        assertThatThrownBy(settlement::distributedRewards).isInstanceOf(ArithmeticException.class);
+    }
 }

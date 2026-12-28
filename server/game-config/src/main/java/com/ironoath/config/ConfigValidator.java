@@ -72,6 +72,10 @@ public final class ConfigValidator {
      * @return 全部错误项；空列表表示通过
      */
     public static List<Issue> validateTable(String tableName, JsonNode root) {
+        return validateTable(tableName, root, false);
+    }
+
+    static List<Issue> validateTable(String tableName, JsonNode root, boolean hasSeason) {
         List<Issue> issues = new ArrayList<>();
 
         if (root == null || !root.isObject()) {
@@ -145,7 +149,60 @@ public final class ConfigValidator {
                 validateGachaUpParameters(locationPrefix, row, issues);
             }
         }
+        if ("global".equals(tableName)) {
+            validateSettlement(rowsNode, hasSeason, issues);
+        }
         return issues;
+    }
+
+    private static final List<String> SETTLEMENT_KEYS = List.of("SEASON_SETTLE_PAGE_SIZE",
+            "SEASON_ARCHIVE_RETENTION", "SEASON_REWARDED_TOP_N", "SEASON_COIN_PER_RANK", "SEASON_SETTLE_BOARD");
+    private static final Set<String> SETTLEMENT_BOARDS = Set.of("POWER", "KILL", "ALLIANCE", "NATION", "WAR");
+
+    /** 按消费端的类型与总额校验。先检查 JSON 整数范围，再取值，避免超长数字被截断。 */
+    static void validateSettlement(Iterable<JsonNode> rows, boolean required, List<Issue> issues) {
+        Map<String, JsonNode> params = new HashMap<>();
+        for (JsonNode row : rows) {
+            String key = row.path("id").asText();
+            if (SETTLEMENT_KEYS.contains(key)) {
+                params.put(key, row);
+            }
+        }
+        long top = 0;
+        long price = 0;
+        for (String key : SETTLEMENT_KEYS) {
+            JsonNode row = params.get(key);
+            String location = "global#" + key + ".value";
+            if (row == null) {
+                if (required) {
+                    issues.add(new Issue(location, "已配置赛季表，缺少结算参数"));
+                }
+                continue;
+            }
+            String type = row.path("valueType").asText();
+            JsonNode value = row.path("value");
+            if ("SEASON_SETTLE_BOARD".equals(key)) {
+                if (!"STRING".equals(type) || !value.isTextual() || !SETTLEMENT_BOARDS.contains(value.asText().trim())) {
+                    issues.add(new Issue(location, "必须是有效的结算榜单，取值为 " + SETTLEMENT_BOARDS));
+                }
+                continue;
+            }
+            boolean isPrice = "SEASON_COIN_PER_RANK".equals(key);
+            if (!"LONG".equals(type) || !value.isIntegralNumber() || !value.canConvertToLong()
+                    || (isPrice ? value.longValue() < 0 : !value.canConvertToInt() || value.intValue() < 1)) {
+                issues.add(new Issue(location, isPrice ? "必须是非负 LONG" : "必须是 1 到 2147483647 的 LONG 整数"));
+            } else if (isPrice) {
+                price = value.longValue();
+            } else if ("SEASON_REWARDED_TOP_N".equals(key)) {
+                top = value.longValue();
+            }
+        }
+        // top 在 int 正数范围内，乘积可由 long 表示。响应记录全榜总额，只验榜首会漏检。
+        long shares = top * (top + 1) / 2;
+        if (shares > 0 && price > Long.MAX_VALUE / shares) {
+            issues.add(new Issue("global#SEASON_COIN_PER_RANK.value",
+                    "按 SEASON_REWARDED_TOP_N 计算的全榜赛季币总额超过 long 上限"));
+        }
     }
 
     /**

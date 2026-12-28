@@ -95,7 +95,7 @@ public final class SeasonSettlement {
     /**
      * @param snapshotBoard      结算依据哪个榜
      * @param rewardedTopN       前 N 名有奖
-     * @param coinPerRank        每名次的基础赛季币（第 1 名拿 coinPerRank × 1，第 2 名 × 2 递减）
+     * @param coinPerRank        每名次的基础赛季币（榜首拿 N 份，最后一名拿 1 份）
      * @param archiveCollections 归档保留几个赛季。来源 global.SEASON_ARCHIVE_RETENTION
      */
     public record Rules(Board snapshotBoard, int rewardedTopN, long coinPerRank, int archiveCollections) {
@@ -108,6 +108,11 @@ public final class SeasonSettlement {
             }
             if (coinPerRank < 0) {
                 throw new IllegalArgumentException("coinPerRank 不得为负，实际=" + coinPerRank);
+            }
+            // 外部可直接构造 Rules。按全榜的三角数约束分币种响应，榜首乘法也在此范围内。
+            long shares = rewardedTopN * (rewardedTopN + 1L) / 2;
+            if (coinPerRank > Long.MAX_VALUE / shares) {
+                throw new IllegalArgumentException("coinPerRank 与 rewardedTopN 导致全榜赛季币总额溢出");
             }
             if (archiveCollections < 1) {
                 throw new IllegalArgumentException("archiveCollections 必须 >= 1，实际=" + archiveCollections
@@ -288,11 +293,11 @@ public final class SeasonSettlement {
         return settled.size();
     }
 
-    /** 已发放的赛季币总额。供 SeasonSettleResp.distributedRewards 使用。 */
+    /** 历史混合统计，仅用于对账。生产响应分别统计两种货币，二者之和可能超出 long。 */
     public long distributedRewards() {
         long total = 0L;
         for (Award award : settled.values()) {
-            total += award.seasonCoin() + award.gold();
+            total = Math.addExact(Math.addExact(total, award.seasonCoin()), award.gold());
         }
         return total;
     }
