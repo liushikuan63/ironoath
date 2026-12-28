@@ -1,0 +1,67 @@
+{
+  "at": "2026-12-29T06:25:53+08:00",
+  "owner": "01a2beb8-5dd4-7762-be89-aab0e32a9708",
+  "parent": "922559475d2a99ddc592a4f6e89e301d8b4e6318",
+  "branch": "codex/actionable-main-20261205",
+  "scope": "Isolated loopback memory, synthetic users, local only",
+  "summary": "主城16、100倍合成号，七将邮件夹具，365 条通过。短屏末页第七人可达，携10兵采集和再次派兵保留主副顺序，请求与行军编号各自不同，页面与控制台零错误。",
+  "limits": "原批空日志仍记未运行。未验真机和微信。",
+  "source": {
+    "baseline": "922559475d2a99ddc592a4f6e89e301d8b4e6318",
+    "web": "250f1c285153747ce2bb3fca5deebc6e6a26c48707a8ffc89c71bef02f65a573",
+    "jar": "fb82f80b5b32502c68214f5699855b27c6a1076e4a497b6fc0f1cfbf7d55606a",
+    "inputs": "ac931e52ab22eb00cc05dbcca39dfc24718663e39df124388d9b5688a734e643",
+    "batch": "4f5d5b147af23eee1eb26ce45caa1676c009ca304f12603550bc3a721c149fb4"
+  },
+  "original": [
+    "NO-RUN verify-manual-heroes-runtime.mjs (MANUAL_HEROES_BACKEND, port 37693)"
+  ],
+  "results": [
+    {
+      "folder": "client/temp/qa-01a2beb8/2927/heroes-01",
+      "probe": "verify-manual-heroes-runtime.mjs",
+      "source": "cda82931c0bacf4a5da28bc24324aa0c4f4771e52041ead03b1561fadec85e1b",
+      "city": 16,
+      "speed": 100,
+      "start": "2026-12-29T06:19:58+08:00",
+      "end": "2026-12-29T06:20:32+08:00",
+      "exit": 0,
+      "probeLog": "954caf80f4a65a163627292bbeeba2a6b17d587030bee45dd266780245928178",
+      "evidence": {
+        "first-compose.png": "18efdb25d0879462dfca60a5deb0c7fb616521585181db37ee4581221308dbf8",
+        "gather-heroes-selected.png": "14097902c2317edfa1967352ef9d693d20a2fb93036285bbbc5c509acc40990d",
+        "map-prepared.png": "f9de6c8c9e0a62f007529ef315378b917d67ccb76d136350ff45b152d46a4948",
+        "owner.json": "43f8f721240c8ee4cc4944502253e4a09d23e461b87dd686a4809c8c19056a95",
+        "player-heroes-selected.png": "847ad34e929dcbd8b28e8e090965bab8aa22dcf18131847c2c233bf904b8db8e",
+        "repeat-heroes-confirm.png": "35fef84efb4d4f93d4e626c3b257a07e3d4ee45f1dff507cf2210b075dcb40b0",
+        "repeat-heroes-sent.png": "e4fd48d75c681cdc044b16e1d1616b44c3db2cb0760d6077f77539f33944b41c",
+        "result.actual.json": "0bc132e51cc303d265d3085012895d62cb3d55c68b1583170c95b81b79eb785c",
+        "scout-heroes-retained.png": "f4b52efe68e2341ae6e2a474be215dd096f9fe08577a59fabd3bb340fc96f140",
+        "short-heroes-last-page.png": "63d91861ecf466e5e3318e34174d19c7c85bd1d2c987c2e80d9ef336dcfc5a70",
+        "short-heroes-scrolled.png": "935b10f66c94428c58d2a081d4ec08d6fb854077cc86036d20ecde7ae8a93775"
+      },
+      "config": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+      "ports": [
+        39702,
+        39703
+      ],
+      "released": [
+        true,
+        true
+      ]
+    }
+  ],
+  "review": {
+    "passed": 365,
+    "order": [
+      "hero_r_01",
+      "hero_ssr_01",
+      "hero_sr_01"
+    ],
+    "cleanup": {
+      "browserClosed": true,
+      "previewClosed": true,
+      "errors": []
+    }
+  }
+}
