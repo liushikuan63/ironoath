@@ -1,0 +1,784 @@
+{
+  "scope": "Local synthetic web-mobile and JUnit only. No native devices, production, user data or publication.",
+  "owner": "01a2bea5-ddf6-7911-bdc6-2168b173d2c5",
+  "turn": "01a2bea5-de95-7b43-8a3b-4280cef6f6f8",
+  "parent": "76fcd01b0b9e9182c6d34896e0529f021e29cb31",
+  "base": "b73b1b8bfe913bd031878242fa1d40a6febbddd4",
+  "at": "2026-12-29T06:12:51+08:00",
+  "summary": "原批退出 1，102 项内 87 项退出 0、3 项失败、3 项超时、8 项前提不足、1 项未运行。三台后端均已释放。单独编译同版生产模块，长连接 11 条通过，含自动绑定、拒绝错配及错误路径对照。",
+  "limits": "补验不改原判。仍需核世界目标、手动英雄、国战、两份节点池、两份流亡界面和赛季商店。真实跨周、跨月、真机和微信未验。",
+  "identity": {
+    "sources": 23,
+    "inputs": 633,
+    "assets": 340,
+    "main": "9c289825ece1a65763be0b0f38403af17a15b0f1fbd6f0ffb3903d1449cd4821",
+    "web": "250f1c285153747ce2bb3fca5deebc6e6a26c48707a8ffc89c71bef02f65a573",
+    "jar": "fb82f80b5b32502c68214f5699855b27c6a1076e4a497b6fc0f1cfbf7d55606a"
+  },
+  "batchAtRead": {
+    "returned": 102,
+    "counts": {
+      "0": 87,
+      "TIMEOUT": 3,
+      "1": 3,
+      "PREREQ": 8,
+      "NO-RUN": 1
+    },
+    "original": {
+      "verify-stamina.mjs": {
+        "exit": "0",
+        "log": "01df01f863c0329e88bbeaab7ee71bb255d67496bfea0bf95f97ee8a20dbd1ba",
+        "retry": false,
+        "probe": "839dc1fd03d3a6171d477f5dd5578aab43687626e8bcd0d63b21cc857203bcc4"
+      },
+      "verify-lineup-runtime.mjs": {
+        "exit": "0",
+        "log": "a5f232cdb492204e8e699f38b7166102bc11b9fc7bbbd27330fb05649b1b21b8",
+        "retry": false,
+        "probe": "6d44151c61f9decbaa0d5b6a27af86df3d7372502ec6d31a8c925def9ca80e55"
+      },
+      "verify-army-queue.mjs": {
+        "exit": "0",
+        "log": "ef9d16319ab8effce4d30fd665b41772918c171e750d938dfdb95115442383f5",
+        "retry": false,
+        "probe": "415ef06365281023158215b51603e56b2660cbc9f940fbfb7eb4de2e6844c6a0"
+      },
+      "verify-dialog-style-runtime.mjs": {
+        "exit": "0",
+        "log": "ab2df06c6094d46cf60f25700233f6695f668ca5cf5f9a1822bd5f8a1e9878c0",
+        "retry": false,
+        "probe": "ddbe93cedc21ba3866df6a6f8edfdfeb307753030a85ad5eb9db6dc3aa3550f7"
+      },
+      "verify-city-queue-clock-runtime.mjs": {
+        "exit": "0",
+        "log": "fa93f8445eeb91d61c945df0bb78d49462c63d3a7bebf4dc5bbdfb0b96b3149d",
+        "retry": false,
+        "probe": "1c1fd026a76fadd2ce064351598a68c97ef29389910f8eff270ae04ae5add0eb"
+      },
+      "verify-social-permission-runtime.mjs": {
+        "exit": "0",
+        "log": "19bd674f5682130e8eed8667e02e1478491e0f3ee23458f2e1e605adc83f8f9f",
+        "retry": false,
+        "probe": "28469171dc4b4c661d837396fbb8e893bc74443b064df30091fc03f987d553bc"
+      },
+      "verify-social-create-runtime.mjs": {
+        "exit": "0",
+        "log": "1b356defd93b25feb7a1f6dc4b2f642b231241cdec8a24af488f16aaf7d9efe7",
+        "retry": false,
+        "probe": "9ff38f431e0f99c1ee1561919b317634b0cd9af8405d9dc0257a3922d96a70c4"
+      },
+      "verify-rank-runtime.mjs": {
+        "exit": "0",
+        "log": "064a7ecc351c8499370614768af658d00e291744b3c8a0a3c03c6e92ebac680f",
+        "retry": false,
+        "probe": "f351a29630d2c0e4aa8999c84efa969744d26d7381c03b59335518a052334816"
+      },
+      "verify-battlepass-runtime.mjs": {
+        "exit": "0",
+        "log": "4fe194bf7488ad21905d33a0d13c3b581b648b3f86bd09fd8641f92ddbeab94e",
+        "retry": false,
+        "probe": "c288a39c540e12117803b6afa41f25d28be10929e5d0294538c1da8d6846d039"
+      },
+      "verify-city-zoom-runtime.mjs": {
+        "exit": "TIMEOUT",
+        "log": "15fa7c6ed94a3708478223b20695d058d7e63455ec24be1caea6d34b6111e7b6",
+        "retry": false,
+        "probe": "c27633c6ad7a03cb871652cdfd4076e7698ae220976e59713f8f6f44f0ed7a6a"
+      },
+      "verify-stage-summary-runtime.mjs": {
+        "exit": "1",
+        "log": "d14e9ac5cf96cd7a51fcb859b64d5893b96ac3177797f3128f2327206635c16e",
+        "retry": true,
+        "probe": "84e1f681d80b5aa7da33829ca6a8ee7dac69c694fcc605f5417bd48b880616ca"
+      },
+      "verify-march-runtime.mjs": {
+        "exit": "0",
+        "log": "d096362e91d7ba590233095a76e7bb99449ec56fbcab50575d8c5eda2188130a",
+        "retry": false,
+        "probe": "86cc95f3548cabec45a0c8a4a3adcb5df0a4ebd9f7f72c3fa262db1c8f00a0a8"
+      },
+      "verify-nation-rally-runtime.mjs": {
+        "exit": "TIMEOUT",
+        "log": "fbc42a1801df394cf32a7daec0d1c26f765952e8e34262d6a1955b737c87eb14",
+        "retry": false,
+        "probe": "dd545d87a6b0ce9c9f163b42dd895043aa7fd72401510fb5cd9d26acfd3f813a"
+      },
+      "verify-city-full-city.mjs": {
+        "exit": "TIMEOUT",
+        "log": "2e3c24ee161d76df39438d158f9d159e28baa57d99b3381ea1dbd4edbada8604",
+        "retry": false,
+        "probe": "7d44dfe8a12a8b5b3f6de0d40cf9e621445813e158b68a79b754b7e9e8ebb80c"
+      },
+      "verify-city-multi-types.mjs": {
+        "exit": "0",
+        "log": "ae7ebf31f4f5456b8b532b796908fb32a0a8129f4e2c03e996aacb248f2d435b",
+        "retry": false,
+        "probe": "ee82dc37d01fdb6cd1427bb8c518981c94833dcb2bcba5a35b05463879876ee5"
+      },
+      "verify-city-states.mjs": {
+        "exit": "0",
+        "log": "a2b906f33cd5fa000fc0363e5f4c5965c1dab5fa48165254ca5898851eb4b4cd",
+        "retry": false,
+        "probe": "fdef8bb60da28334e9d669f62c1a552b41fefda31d0d28da2fdba3147a34f939"
+      },
+      "verify-city-phone.mjs": {
+        "exit": "0",
+        "log": "2802ac69ae47440fca218471abbeb218bf48f4b85a37e3b53b0b7203eaf783ed",
+        "retry": false,
+        "probe": "045c693a713af5762df44a7a4f338e4408a174c5c43b1e08081f32505dbe9809"
+      },
+      "verify-guide-player-runtime.mjs": {
+        "exit": "0",
+        "log": "f4ac0199c62ea5ee1880b37455a95976b004a0f8701e7885ffc40378354abd5f",
+        "retry": false,
+        "probe": "362b6fd9150669ef774898ff0ee03ccf78b69f4fdaedf8b472ed217e059f781d"
+      },
+      "verify-tech-research-runtime.mjs": {
+        "exit": "0",
+        "log": "173f76d4dd7bdb7e6e7fcf1efa1ca8ba3dd9562ff6fdd5f9d748752e9ab3d094",
+        "retry": false,
+        "probe": "0ae75553519b76227aeee513187026bb127c21405bdf895881e9d30d371e456c"
+      },
+      "verify-city-build-many.mjs": {
+        "exit": "0",
+        "log": "85176147c4b10f213ce782c4e515058ea7f40ccb1130bd5047f38fa08c18dfcb",
+        "retry": false,
+        "probe": "c4e3eb5c2f1e977237ef5bd8b3611aef5cb86a1ffea77de26d7fca0af057f3ae"
+      },
+      "verify-guide-buttons-runtime.mjs": {
+        "exit": "0",
+        "log": "5a8cdd6cb47bb0341260ddf03e8ca4d9d7ca753e5b4584b2d5f2ae25431a14ce",
+        "retry": false,
+        "probe": "376de75df3d503693ab152040adb2c6aee67c4d066b320daacf0586972c95934"
+      },
+      "verify-tech-runtime.mjs": {
+        "exit": "0",
+        "log": "1715beff856059f3db2f6b84687366ebd41d42b3c5273ee63f3c94f6dc8bc569",
+        "retry": false,
+        "probe": "836e163ce3257f7c270d0e92eee43161ba42239e22dbb68dcd0464dada138bcb"
+      },
+      "verify-art-runtime.mjs": {
+        "exit": "0",
+        "log": "fd0ec58b8a09eddf2c96847f9fef8e99b03902617fec90ab75225afa07b9ca92",
+        "retry": false,
+        "probe": "7d108665471303f64cce11c2978bd0c83d9cc56f598b473c9232abd60b60c021"
+      },
+      "verify-alliance-membership-runtime.mjs": {
+        "exit": "0",
+        "log": "6b89de0adb297ccb04cbcc862680c2ea7755a7d75b5ab697ba2d4d7fb6d9410d",
+        "retry": false,
+        "probe": "b871e80cdbace455010bfc25845200f917654ea577a1659da7bffffc01b20144"
+      },
+      "verify-audio-runtime.mjs": {
+        "exit": "0",
+        "log": "b5040a66399518e832a1804e0783df57010def65a22c230810689fe42cfd9e6e",
+        "retry": true,
+        "probe": "f4937605759307d6fcb84e8eedc150b68f9b8d89d721911dbed5de1e30439156"
+      },
+      "verify-autotrain-runtime.mjs": {
+        "exit": "0",
+        "log": "ef70ec1f2596703122abb75696b39d828d46e189f43cd0150cd81162fd6fa0c4",
+        "retry": false,
+        "probe": "bc1a15485cbf9f57275e0793ec94a4ed1f6ee9f59fa98fe40ec48cce51ba679e"
+      },
+      "verify-awaken-runtime.mjs": {
+        "exit": "0",
+        "log": "cbab198a74043afe2c1ed0f00aab790bb37506f00b563120145c3579873feab7",
+        "retry": false,
+        "probe": "806164457c25f8a549827c465220e3575bba9cb266d6d635a8fe3513fcec4448"
+      },
+      "verify-bag-open-batch.mjs": {
+        "exit": "0",
+        "log": "843fe1410e35b59c23454f996844856b840c3642977f98a8815c60aae25ff0af",
+        "retry": false,
+        "probe": "6927e88148349bce0999dbc4a6f638eead4c1389c0d0581d0aa3064c9d558329"
+      },
+      "verify-battlepass-empty-runtime.mjs": {
+        "exit": "0",
+        "log": "52de546d722b64022dfee268f620887c160d4c39bfc52b8319e7330cf4eb707d",
+        "retry": false,
+        "probe": "c0c48b623c082ae0ed342ea400742c2520d4a9a691c470c78bb81032b6559299"
+      },
+      "verify-chat-paging.mjs": {
+        "exit": "0",
+        "log": "5b3c6ce462d1dd479d0be1d6c7f7eef1404f2b7f0bbcd5aaf210229b9f14084e",
+        "retry": false,
+        "probe": "68c5058733f5e3e63b1a153b8b410271eae63b5b8b0196676f274d453cf33fc7"
+      },
+      "verify-chat-rate-limit-runtime.mjs": {
+        "exit": "0",
+        "log": "ed9c6b18ca6706f0a42bda2b6936ee4abf3423d20c3ab27a8bd4aff7446a03c8",
+        "retry": false,
+        "probe": "44f7ff2a42f5b964c315602a93ac8050c6f2b1a6b3bfd652ec44e8c6ef4dcdcd"
+      },
+      "verify-chat-runtime.mjs": {
+        "exit": "0",
+        "log": "0604e338e347458e947df5d319ff196d02821fd3efa6cddbe67fa04f0eaaefeb",
+        "retry": false,
+        "probe": "cef3d5f859fbe80ff8d6f15d422934e360885b75d9ed656e74e876566072ce88"
+      },
+      "verify-compose-runtime.mjs": {
+        "exit": "0",
+        "log": "45f76cc8a8268385bacbe8abf5bcae2f7650bbb9300aa2fec7dadae337f9d79b",
+        "retry": false,
+        "probe": "d5d2f4f0d1debef9d802235b684e14ee7d3e98310316658c9b15f7a04574e08f"
+      },
+      "verify-credits.mjs": {
+        "exit": "1",
+        "log": "cfcf687e7269c4624d69d051cc9187041d1e2ab51595a08fad5d6690d3106750",
+        "retry": true,
+        "probe": "ba27a6926e00110c6e9ab879b5b9f1dbf527316983e23147d1b95d7c72d207b6"
+      },
+      "verify-devtools-guide.mjs": {
+        "exit": "0",
+        "log": "78fc5b66cf4f698ca2fada9a07af4a167900eee6f5a069db9f14c64018ff7fa7",
+        "retry": false,
+        "probe": "90e07d85f696ea978ae2bc23a8603b2f978bc6dbf0a1ca9248d7eec6d937a996"
+      },
+      "verify-devtools-panels.mjs": {
+        "exit": "0",
+        "log": "85ad1a757c4e62bf73ad8bac84e88e902ee9410d543c90c2f02c3d701fdec721",
+        "retry": false,
+        "probe": "2392e11888666c4ea00c9234a58b5365c22e3432d61b07214970837d08853c4b"
+      },
+      "verify-equip-runtime.mjs": {
+        "exit": "0",
+        "log": "99a38bbd38faaf6081c1024e4ddba8e80439ebe406579826930ec3f3bff185f2",
+        "retry": false,
+        "probe": "a2d47b7fb1a6b7d09e6a71609fe75ce46c0c0bf191144ae1b092c521918cbcbd"
+      },
+      "verify-frame-runtime.mjs": {
+        "exit": "0",
+        "log": "5e78e2ea5d694b5758d4f4ed4041a4fcfb0e58d77c6e4ed02096d6028f7b0cf1",
+        "retry": false,
+        "probe": "8423dddb4d70cd9d0cfd12787fb16c7d9931516d75c20f84a5d3fca43e2f900f"
+      },
+      "verify-gacha-history.mjs": {
+        "exit": "0",
+        "log": "37a47de8867db7ca4c60a25213b304dd4b0b1bdc0c5a969b9736546be3fbe07c",
+        "retry": false,
+        "probe": "23140b85b8cc25f8d9117ae6fe89c34b74e0c965de63d713202a2dc680fc35ae"
+      },
+      "verify-gacha-runtime.mjs": {
+        "exit": "0",
+        "log": "d580992005bc9bcc73f18ed06c280c1bb4e4275bc246175d510570f7cc3c4b81",
+        "retry": false,
+        "probe": "a942c9968ce40e737d4338f8d04514bc608612a653b41afdbdabd757dc90c496"
+      },
+      "verify-gift-popup.mjs": {
+        "exit": "0",
+        "log": "f00eceb26eb0afacf9cdb412ac77b392482c1910852f6449d8479d3c1ed2181b",
+        "retry": false,
+        "probe": "c2785baf068d78cbfc8527acd1fade2d8f53d5d9f8b185a45a188cd4ea243d22"
+      },
+      "verify-gift-support-runtime.mjs": {
+        "exit": "0",
+        "log": "420d00db5e7230d3663077fb27206718e35ef112e315f1260dd73508a3452308",
+        "retry": false,
+        "probe": "950a6fbeb9f100def84c982c78fdddd74bbd7411ab2dc8d01f1fd56efd33094b"
+      },
+      "verify-hero-empty-runtime.mjs": {
+        "exit": "0",
+        "log": "552d42cc0c7b52517e36900f7730baee7b3cf0c6aecc727703eb25e3f7a18705",
+        "retry": false,
+        "probe": "3bfe0f12ea218272dd25797fbcccb9460fa38ba490000ee3420fa146dd0ab73d"
+      },
+      "verify-hero-grow-runtime.mjs": {
+        "exit": "0",
+        "log": "d802de1b78355703ce56b9c1e1d5f535e07c539aecb791201ede2990a695da93",
+        "retry": false,
+        "probe": "6758d59b54fdb6b9e9fd2558c17a82bfc78f5ff1503156d8fcfced966c5ff097"
+      },
+      "verify-hint-queue.mjs": {
+        "exit": "0",
+        "log": "9b4916bc5cdbf1057a2ef47e7cb27cc4062a0e589068aed8c45aa2e9fea56eb4",
+        "retry": false,
+        "probe": "fcaefa1e80e508353063bac3886dc2148b84519c171e9c4241c9d3e890d4176c"
+      },
+      "verify-ink-height-runtime.mjs": {
+        "exit": "0",
+        "log": "406a4e439483e89345c81507f39e4719dd41f7bedf9740e110554e20c88085dc",
+        "retry": false,
+        "probe": "5339df2e6b650fbc058b4714233a4d6c0c20bf53ea9ef155cf7f44b61fd5f101"
+      },
+      "verify-level-reward-runtime.mjs": {
+        "exit": "0",
+        "log": "55af81cdca0b4b6a9dd5dd330dc8283c0c07d3da3c57c8c2fcf3007e760ee88d",
+        "retry": false,
+        "probe": "ae71932d2d83cc54fddd940c767fcb44e745636bd50a4815f4258a8d58913814"
+      },
+      "verify-mail-read-runtime.mjs": {
+        "exit": "0",
+        "log": "ac1507c81bce29e2b55a2740b04e3b3a1d9e28d3439842e74de08f5c0d107f2f",
+        "retry": false,
+        "probe": "ecf1b636c97281f532dfe4af6f71f775684e36494db38359e686fcb7b51803d4"
+      },
+      "verify-memory-residency-runtime.mjs": {
+        "exit": "0",
+        "log": "d45378087593f57a0eeab309ea7c1fe166473a59b50088fd9feab917728861a1",
+        "retry": false,
+        "probe": "ec64e67856c8ecea19ba6561a3978e9e57a696186d2a401def679acb9807d6a1"
+      },
+      "verify-nation.mjs": {
+        "exit": "0",
+        "log": "51f9fef26eff9f943fa381e89a56d0c600fc1da6f45c39f2a0b740bb1ef4d03d",
+        "retry": false,
+        "probe": "87c3023e5ee9e7857774d36b131a250ca70ebcac617811853435d0a547c6c827"
+      },
+      "verify-nation-capital-ui.mjs": {
+        "exit": "0",
+        "log": "e58752b35cb728ce20fc65bda2c955df8d8415093d73d552f191dc48220ee426",
+        "retry": false,
+        "probe": "f7ea7b6d87de4da45df778fb641d8ec24fa9c1e9b8e4839b50552b9fe9453490"
+      },
+      "verify-nation-live.mjs": {
+        "exit": "0",
+        "log": "1cf8fb8e2f0f74a221ab1e780b60f971e9c109d5c3c42883ac4e53e99c8e96ac",
+        "retry": false,
+        "probe": "07d21527916b907bc9c4f4d37da4ac8a1f96216ae96300276a5e86d6af9725d4"
+      },
+      "verify-nation-policy-ui.mjs": {
+        "exit": "0",
+        "log": "2ff86c2e1660e98616cb0d6fd7b2118571bda955249cfe3437a98d69199cb173",
+        "retry": false,
+        "probe": "751a337efb6d3706950b72d7607ffd9b153de95196560944ab9a752ae7aba762"
+      },
+      "verify-nation-s2.mjs": {
+        "exit": "0",
+        "log": "082eb92d746c06ca4571698a4a60f7df69c42a37c7f4837625a884703289cccd",
+        "retry": false,
+        "probe": "4bb34114248416ccd329962a88b3e75cacf4e1cad00afe230cf18cbe57b28b84"
+      },
+      "verify-notice-runtime.mjs": {
+        "exit": "0",
+        "log": "d37528b32cf1773d1f3cbadb840999eabd0fb3c7729d6d1c1e9a9c9e5d5b72f4",
+        "retry": false,
+        "probe": "05ff983ce7deff3f39e1dab2fea6a8e421efe7e1b9360a295f75e8722592c16a"
+      },
+      "verify-offline-runtime.mjs": {
+        "exit": "0",
+        "log": "ab73f81bfb5a613af5386f1afa8e4465049efce8642b6b2f322ae13763cd8d18",
+        "retry": false,
+        "probe": "344a81c94204fed86d5a872316eff15023639c4c7c18c1b698343290174d893d"
+      },
+      "verify-panel-paging-runtime.mjs": {
+        "exit": "0",
+        "log": "b1428105bc231ad11c5e5c55fa9d835469fa8a4728a0867fea11a01e19e2c95a",
+        "retry": false,
+        "probe": "fee0c2dd8a3519a86c8234dffa4802ac2f7db7017dc46a5699ff6c2c4eca70b1"
+      },
+      "verify-panel-reachability.mjs": {
+        "exit": "0",
+        "log": "d57bf8371956a3aa60b9b152c4b101564152027b7c2924d978370d5e69deaa40",
+        "retry": false,
+        "probe": "38255cb0cfcf6ace7777b4ca16a64f463da8324d18277f0b4576aa7dc0b7d967"
+      },
+      "verify-perf-runtime.mjs": {
+        "exit": "1",
+        "log": "9f3feb774ac58139446c69facfc306a3c1e0cb982a26e2f15882da5740a704b9",
+        "retry": true,
+        "probe": "2096407517c14953021e355cc2a7263ede9e51fc91574de2ae02920f399d5ed5"
+      },
+      "verify-plate-plant.mjs": {
+        "exit": "0",
+        "log": "d7fa58c09ad6797be9a8fa66b674ae4f8f4f86d9ddbf18fe116b50586c6847ca",
+        "retry": false,
+        "probe": "73b6a55b6829ea94430f1f4aeb9a62e967e49c131337496c0050ceacbada86fa"
+      },
+      "verify-player-baseline-runtime.mjs": {
+        "exit": "0",
+        "log": "5332d9ad41868604b2217b8c2d601a7bd1cc1f07e93265598798439a1a078cf5",
+        "retry": false,
+        "probe": "c64669faaa044034e947ac4dcc9ce193ac7383bdf44a1987057b3d6d8bf022f5"
+      },
+      "verify-rally-runtime.mjs": {
+        "exit": "0",
+        "log": "a3beb9042ddb57e84e41fd19b368d90147888d06ff022873baac2cbfeff97a94",
+        "retry": false,
+        "probe": "64ed9f0fc73dd30be3fd7a61db5fce8425d7b23ec1c5dc05d74d5253ff985219"
+      },
+      "verify-rally-squad-runtime.mjs": {
+        "exit": "0",
+        "log": "ac632837f9c9bacbe303ae2869f516e019c9058d4e0c9fa72c864662d7146df9",
+        "retry": false,
+        "probe": "39139f2a6b83e14afb2da7f898e99af32c06264b04405bc750d9efb8759a4632"
+      },
+      "verify-resource-gather-entry-runtime.mjs": {
+        "exit": "0",
+        "log": "24389892514a7e7d2038dc4864e747c187ba4e894b513fac4810a6128c88ac1d",
+        "retry": false,
+        "probe": "30380905548af0c2495a3c74bccf829760431c12a79b19e95741a0e9205a85e9"
+      },
+      "verify-resource-order-roundtrip.mjs": {
+        "exit": "0",
+        "log": "f8077067b57c386b1fc8f1a781de9c96d7b4591fd7cd927d8f6bceb05eb3d56f",
+        "retry": false,
+        "probe": "b7e744bcd826ede1f79634e87324d7bb4064fcb2ceade3fc984751a5b898b1cc"
+      },
+      "verify-scout-intel-runtime.mjs": {
+        "exit": "0",
+        "log": "ab941e8343c055b312cf89c0c331b4a894c4d1be202c0a869866833fede5f0be",
+        "retry": false,
+        "probe": "be32808824d18f3c3355dc59fc2f5185e6249c7ebf155625571f78b50530670c"
+      },
+      "verify-season-runtime.mjs": {
+        "exit": "0",
+        "log": "f91f9ea7bfac327d7410e5792675f373c63aace5011c4054e2530699491e18a1",
+        "retry": false,
+        "probe": "0df20330bc42e2d08f6ec7502705aabe607c15884272d09a61f1f8c302b9492d"
+      },
+      "verify-shop-runtime.mjs": {
+        "exit": "0",
+        "log": "3b8393e3a8187438e581e3c97970beec71162511e3efa37782c8d7738fb0a6ff",
+        "retry": false,
+        "probe": "e4a904fbe4e1e0d76226f3e5229eebe45fa0f1c75e2222fbfa9c1dacf7781452"
+      },
+      "verify-signin-runtime.mjs": {
+        "exit": "0",
+        "log": "182ca9cf8bc8d51c945860bec253d4feba9cf1f42ef813355c38ccefd4efbfce",
+        "retry": false,
+        "probe": "708ab9860ae69b269ad37a114719f23f84df2732858581443a7764ee279a9f04"
+      },
+      "verify-skill-runtime.mjs": {
+        "exit": "0",
+        "log": "cb353663160212ad96aa51d057d72e241e510f431a9a3754584097ff91e9892a",
+        "retry": false,
+        "probe": "54cd4be2782e38a68e60aac5052e27555dad0f14a7a54fe1b56287cbd81c509e"
+      },
+      "verify-social-help-runtime.mjs": {
+        "exit": "0",
+        "log": "c95d9ef3264a99ffd4ff8e4babf6d64d5e59fc23661104ec3654c32d33bc9561",
+        "retry": false,
+        "probe": "e32a64b01a3255de0953cc1652903fe6ffb5e70e18d981df7502134eb7b81ecc"
+      },
+      "verify-social-relations-runtime.mjs": {
+        "exit": "0",
+        "log": "66bd1824f50b41193b6d1476497213c2c7c502ebdcbf4a3d179ea39e2b6dbfb8",
+        "retry": false,
+        "probe": "398698140b791478327489ddbbc75ec4405e310fd3574604c70e679e747b318e"
+      },
+      "verify-social-report-runtime.mjs": {
+        "exit": "0",
+        "log": "c3a8be4be9d13166df34818e0425aa9c555b67bc586f2afb2d8538199b75ddf3",
+        "retry": false,
+        "probe": "6c317132f8f71bec949e50b42cda3bfe430398b170b1dd3ac2b04a7e77038d79"
+      },
+      "verify-speedup-picker-runtime.mjs": {
+        "exit": "0",
+        "log": "5849067fbe0ede228f78b96a8c731c642a777dec5f36bcfca7dbd2f41062a6fc",
+        "retry": false,
+        "probe": "50fac97bd64484a2e6c19c27c0610878fac0409d7836669d9b3f224a35ed4eed"
+      },
+      "verify-squad-management-runtime.mjs": {
+        "exit": "0",
+        "log": "cee52fa8c17165a04e9d62d248c0d870e5815a1b221acad65afb8c6b8538417d",
+        "retry": false,
+        "probe": "8128ea6fa44d58afb80a09e794797acfd2ea028673eb1a0a85d2ff11a50f7287"
+      },
+      "verify-targets-notice.mjs": {
+        "exit": "0",
+        "log": "3f3851ffa07b7a670b862ca9ef1d10fea1cc584592aad09a62cd3efb4de1b8a4",
+        "retry": false,
+        "probe": "6eaad15cde0480ff7025727922ea6f01ed8027689b6ad44799ace65e452a3712"
+      },
+      "verify-treat-speedup.mjs": {
+        "exit": "0",
+        "log": "589c2a2d6320d19d7c81923898a5729acd3d2bdf97d4935ebff0aa99e4e7170f",
+        "retry": false,
+        "probe": "28ff8158fe0a039ff6be7466d7cd4e4ef864b314a6e122b2e0f773f9de9b39f4"
+      },
+      "verify-ui-v25-runtime.mjs": {
+        "exit": "0",
+        "log": "41bd9be8afe96f713db3091df55efb737020211859e28f620b13de4aa2ff7fe6",
+        "retry": false,
+        "probe": "7af288e408cb1c3939a8b34982d6bfde6a38717578f77d693a6bb79a1d90db1a"
+      },
+      "verify-weak-network-runtime.mjs": {
+        "exit": "0",
+        "log": "5633be1a36dc5a6964a110690a9f9be2c4aef74a3ce280c2a2957de5b310d92c",
+        "retry": false,
+        "probe": "4607d6721769a1fdaeb715df42c53908b53b28d6bdf246d5dd00554939543613"
+      },
+      "verify-world-exile-away-runtime.mjs": {
+        "exit": "0",
+        "log": "c633c5aa68f1290638dae1a3d5f742796a873cf287c49420c5fbd7c5aa0bc80b",
+        "retry": false,
+        "probe": "04c2f2925605d8a460288c0a0477eb14539cfa46fb1c18e1459b904a1604ede3"
+      },
+      "verify-world-exile-runtime.mjs": {
+        "exit": "0",
+        "log": "ec86f50f58d784cb98ce8f88b8668b29c6b0744ec1cbf78bb22a7a5899d66983",
+        "retry": false,
+        "probe": "c5aef868e3a27ac0d3e9f169c58207865a7989b1dce2d4f1be8edfa63da5af18"
+      },
+      "verify-world-leave.mjs": {
+        "exit": "0",
+        "log": "d85a2e23a27e72b747d733771059de52519b4508e5deac2e2999ff9cfcd5d26b",
+        "retry": false,
+        "probe": "0a9974f7d0160e07bd6f937d5e72e536a83abce12158b186ab91352fd76e1b90"
+      },
+      "verify-write-guards-runtime.mjs": {
+        "exit": "0",
+        "log": "9d49208286847e809e6eb4c7910464c8fbe893b6a40fbda752773033df4283e2",
+        "retry": false,
+        "probe": "4c70b4cdf3e156b20f2af8243fb4cb14367778840f4952429b7ae1fbce88476a"
+      },
+      "verify-send-paths-indirect.mjs": {
+        "exit": "0",
+        "log": "8f5b03fc02ca301fd2eb350f084fe82b41a5b937c989d1717dc08208846af01d",
+        "retry": false,
+        "probe": "e6b28893eaacc875ab358eb4f754151de64ebaa86e664128f35e1cdd938c9950"
+      },
+      "verify-privacy-gate-runtime.mjs": {
+        "exit": "0",
+        "log": "eed7d97c16eed4ea55f919433b7e8684447f1de7ef212fd524463d3834169eff",
+        "retry": false,
+        "probe": "1ca2c391cc48fa72f4a06a6845d692bda0e7cd216af6ccd87ab64e793f0faaec"
+      },
+      "verify-choice-row-bottom.mjs": {
+        "exit": "0",
+        "log": "d615370022b6ba83ac1b2cbea171f6f73bc32c4364dc6ba07d413cac6a99fe75",
+        "retry": false,
+        "probe": "98dc4af1a5d549f96c2aeca6bf20a038f73ce316ccd3932aec8e9af0bbdebe4d"
+      },
+      "verify-iron-disabled-material.mjs": {
+        "exit": "0",
+        "log": "0c00247fc87495499146d39c40403d0578cc5b82b7de822389bc6631328a67e3",
+        "retry": false,
+        "probe": "8a8a7625ab74d6784b391a06df589edd4bfb2247a228902fb7dc252ce11031ba"
+      },
+      "verify-march-row-bottom-visual.mjs": {
+        "exit": "0",
+        "log": "0e8863ef1398ebdeb671be2f6456bbefbaa8ee40a6a17a35ab1728ab70f4264b",
+        "retry": false,
+        "probe": "dd219484b37b1dd81a498b4453d248781a9943da85819954a1416579b6e6f0fe"
+      },
+      "verify-minor-curfew-runtime.mjs": {
+        "exit": "0",
+        "log": "3442f92f79b7627b7590e37ac4051c421198b0d184baf1ae0882bf6b7e752ba0",
+        "retry": false,
+        "probe": "3d91244cf641107d9500c58a80071e9957a2d74df064b1cd7df50f07b4c88fea"
+      },
+      "verify-hint-clearance.mjs": {
+        "exit": "0",
+        "log": "27a4890d71018a911e10d1dd37332849fd212d32fba740fa999206a232cc1cf4",
+        "retry": false,
+        "probe": "6f6a8743c85e6bcf7b8d1a2d05678efd091b0697f3f08844408889a61a89355f"
+      },
+      "verify-ws-runtime.mjs": {
+        "exit": "PREREQ",
+        "log": "f5452ff63dd2cb2f240c2caabde84ecbcc6e3199126d11c36652f91a21d89035",
+        "retry": false,
+        "probe": "9efdf0820147825cb2456857dcca4d484759e4b89436c01e9dd9e5c7f229fa6f"
+      },
+      "verify-world-target-runtime.mjs": {
+        "exit": "PREREQ",
+        "log": "3b2c2201e908af8962cbccc4989c5faf501bed7dffa7946ec249ae27803bb209",
+        "retry": false,
+        "probe": "3fc5324f32b178b5dbc9dba74e376c837bb4be72fe3af49c180c0310b1bc5e12"
+      },
+      "verify-manual-heroes-runtime.mjs": {
+        "exit": "NO-RUN",
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "retry": false,
+        "probe": "cda82931c0bacf4a5da28bc24324aa0c4f4771e52041ead03b1561fadec85e1b"
+      },
+      "verify-war-real-battle.mjs": {
+        "exit": "PREREQ",
+        "log": "6f29a23a33d6b25c624b5c97a8428a189e0446fe2d3c705a3f7ff38faebdd228",
+        "retry": false,
+        "probe": "74e5bf075c691cfe8e0d507a1037115e3ad48b0c21752d7fef3606e8bbde6f06"
+      },
+      "verify-node-pool-ab-runtime.mjs": {
+        "exit": "PREREQ",
+        "log": "5aca6824d70ec01d1209e19c28b1896a37bc6f6daeeccf3e001746d21ab2f148",
+        "retry": false,
+        "probe": "2ca0308c48bbec9f9f1cfbaf8a82f5d16e7b0f301ff58883169bb48a1a8d78eb"
+      },
+      "verify-node-pool-consumers-runtime.mjs": {
+        "exit": "PREREQ",
+        "log": "8dcec9e0aeece139bdde95ef3205a3f5aca1b413b1888c0e97a203db5b08263b",
+        "retry": false,
+        "probe": "ce6daecc6c06af6663d7a72d74360de4b06e3e5e8ce09b303a71a25af9510a09"
+      },
+      "verify-world-exile-ui-runtime.mjs": {
+        "exit": "PREREQ",
+        "log": "ca3a988a78d9e21e57ac61dd33b06cddf546b20e85bd7c837a63ee987b1ddc45",
+        "retry": false,
+        "probe": "9bc93b1b28bd3f6abb791621fb4f9cb9a242346b26e7578b9c8286a18cb58ae2"
+      },
+      "verify-world-exile-viewport-runtime.mjs": {
+        "exit": "PREREQ",
+        "log": "0e07e98c82d1847cd920dc61b7500a3363ae67cdfc08f0de4ddbd4b27f262ffb",
+        "retry": false,
+        "probe": "22fa7de00a6df31bc264c7c4289ed5cbe9886f7c8eebffa2649fe1bf093c4ebd"
+      },
+      "verify-minor-notice.mjs": {
+        "exit": "0",
+        "log": "26ac7cf3baff09c467d027124a5560e7725d7d3bdc5f5f71dfa71479b3b9422c",
+        "retry": false,
+        "probe": "f0017a070805836787b9fa33d4d27b91e3eb2a65388d4331182a5f4f90111983"
+      },
+      "verify-monthly-card-runtime.mjs": {
+        "exit": "0",
+        "log": "7baecb983435be6d2d5f7a3c701f65d7674f0da669797711c35a5d54d59a2980",
+        "retry": false,
+        "probe": "d0f9d7d5b6659a4125342c133130d8d93a35bb1fcb89efff779b6f26cc774eca"
+      },
+      "verify-notice-hotupdate.mjs": {
+        "exit": "0",
+        "log": "308f50277250b5598d4217b1748497891173aa61f208aa639ef31365895a6679",
+        "retry": false,
+        "probe": "e1b4e409b9935b270f239d270df3232ac22272a952a2c8c3c7d5ee721b0aef9f"
+      },
+      "verify-season-coin-purchase-runtime.mjs": {
+        "exit": "PREREQ",
+        "log": "679c66f04c15bb48da01e76582ce5173e2c4b44d867cb1bb8be65bf2919f99a2",
+        "retry": false,
+        "probe": "e4ee1d08d34bb414c24169120d8e413d9617b5ba7fc25d688e69288b83d05b5d"
+      }
+    },
+    "firstLogs": {
+      "verify-stage-summary-runtime.mjs": "c126bef7db4621e0c6a378a7f813106796e35e0a5b2fcdc319e70535ffb1d4a8",
+      "verify-audio-runtime.mjs": "38bb3c01b941ae3f7a0cea0f16ef7f96349ef7af0f2ec73994e632af54b02cf8",
+      "verify-credits.mjs": "cfcf687e7269c4624d69d051cc9187041d1e2ab51595a08fad5d6690d3106750",
+      "verify-perf-runtime.mjs": "9f3feb774ac58139446c69facfc306a3c1e0cb982a26e2f15882da5740a704b9"
+    }
+  },
+  "results": {
+    "probes": [
+      "verify-stamina.mjs",
+      "verify-lineup-runtime.mjs",
+      "verify-army-queue.mjs",
+      "verify-dialog-style-runtime.mjs",
+      "verify-city-queue-clock-runtime.mjs",
+      "verify-social-permission-runtime.mjs",
+      "verify-social-create-runtime.mjs",
+      "verify-rank-runtime.mjs",
+      "verify-battlepass-runtime.mjs",
+      "verify-city-zoom-runtime.mjs",
+      "verify-stage-summary-runtime.mjs",
+      "verify-march-runtime.mjs",
+      "verify-nation-rally-runtime.mjs",
+      "verify-city-full-city.mjs",
+      "verify-city-multi-types.mjs",
+      "verify-city-states.mjs",
+      "verify-city-phone.mjs",
+      "verify-guide-player-runtime.mjs",
+      "verify-tech-research-runtime.mjs",
+      "verify-city-build-many.mjs",
+      "verify-guide-buttons-runtime.mjs",
+      "verify-tech-runtime.mjs",
+      "verify-art-runtime.mjs",
+      "verify-alliance-membership-runtime.mjs",
+      "verify-audio-runtime.mjs",
+      "verify-autotrain-runtime.mjs",
+      "verify-awaken-runtime.mjs",
+      "verify-bag-open-batch.mjs",
+      "verify-battlepass-empty-runtime.mjs",
+      "verify-chat-paging.mjs",
+      "verify-chat-rate-limit-runtime.mjs",
+      "verify-chat-runtime.mjs",
+      "verify-compose-runtime.mjs",
+      "verify-credits.mjs",
+      "verify-devtools-guide.mjs",
+      "verify-devtools-panels.mjs",
+      "verify-equip-runtime.mjs",
+      "verify-frame-runtime.mjs",
+      "verify-gacha-history.mjs",
+      "verify-gacha-runtime.mjs",
+      "verify-gift-popup.mjs",
+      "verify-gift-support-runtime.mjs",
+      "verify-hero-empty-runtime.mjs",
+      "verify-hero-grow-runtime.mjs",
+      "verify-hint-queue.mjs",
+      "verify-ink-height-runtime.mjs",
+      "verify-level-reward-runtime.mjs",
+      "verify-mail-read-runtime.mjs",
+      "verify-memory-residency-runtime.mjs",
+      "verify-nation.mjs",
+      "verify-nation-capital-ui.mjs",
+      "verify-nation-live.mjs",
+      "verify-nation-policy-ui.mjs",
+      "verify-nation-s2.mjs",
+      "verify-notice-runtime.mjs",
+      "verify-offline-runtime.mjs",
+      "verify-panel-paging-runtime.mjs",
+      "verify-panel-reachability.mjs",
+      "verify-perf-runtime.mjs",
+      "verify-plate-plant.mjs",
+      "verify-player-baseline-runtime.mjs",
+      "verify-rally-runtime.mjs",
+      "verify-rally-squad-runtime.mjs",
+      "verify-resource-gather-entry-runtime.mjs",
+      "verify-resource-order-roundtrip.mjs",
+      "verify-scout-intel-runtime.mjs",
+      "verify-season-runtime.mjs",
+      "verify-shop-runtime.mjs",
+      "verify-signin-runtime.mjs",
+      "verify-skill-runtime.mjs",
+      "verify-social-help-runtime.mjs",
+      "verify-social-relations-runtime.mjs",
+      "verify-social-report-runtime.mjs",
+      "verify-speedup-picker-runtime.mjs",
+      "verify-squad-management-runtime.mjs",
+      "verify-targets-notice.mjs",
+      "verify-treat-speedup.mjs",
+      "verify-ui-v25-runtime.mjs",
+      "verify-weak-network-runtime.mjs",
+      "verify-world-exile-away-runtime.mjs",
+      "verify-world-exile-runtime.mjs",
+      "verify-world-leave.mjs",
+      "verify-write-guards-runtime.mjs",
+      "verify-send-paths-indirect.mjs",
+      "verify-privacy-gate-runtime.mjs",
+      "verify-choice-row-bottom.mjs",
+      "verify-iron-disabled-material.mjs",
+      "verify-march-row-bottom-visual.mjs",
+      "verify-minor-curfew-runtime.mjs",
+      "verify-hint-clearance.mjs",
+      "verify-ws-runtime.mjs",
+      "verify-world-target-runtime.mjs",
+      "verify-manual-heroes-runtime.mjs",
+      "verify-war-real-battle.mjs",
+      "verify-node-pool-ab-runtime.mjs",
+      "verify-node-pool-consumers-runtime.mjs",
+      "verify-world-exile-ui-runtime.mjs",
+      "verify-world-exile-viewport-runtime.mjs",
+      "verify-minor-notice.mjs",
+      "verify-monthly-card-runtime.mjs",
+      "verify-notice-hotupdate.mjs",
+      "verify-season-coin-purchase-runtime.mjs"
+    ],
+    "end": {
+      "exit": 1,
+      "end": 1798495507.5021143
+    },
+    "manifest": "df4bb1c9e868418fb29617d603375ec45e6092dfd19329518c5147775c27b131",
+    "results": "4f5d5b147af23eee1eb26ce45caa1676c009ca304f12603550bc3a721c149fb4",
+    "batchLog": "b79b80286efcbdbc6c84d3d04c5db9a19aa1fe74a476524095ef78d43cb43699",
+    "unresolved": [
+      "verify-world-target-runtime.mjs",
+      "verify-manual-heroes-runtime.mjs",
+      "verify-war-real-battle.mjs",
+      "verify-node-pool-ab-runtime.mjs",
+      "verify-node-pool-consumers-runtime.mjs",
+      "verify-world-exile-ui-runtime.mjs",
+      "verify-world-exile-viewport-runtime.mjs",
+      "verify-season-coin-purchase-runtime.mjs"
+    ],
+    "ws": {
+      "checks": 11,
+      "compiled": {
+        "net/NetModule.js": "1cd28256d15ca9f1d643d158a0be64a75c59e5bba035aa1e3b9966d9f58163aa",
+        "game/session/GameSession.js": "e42ae925610be466ff98c9fff22ccd2ea4e7e839fe3280ff06fb2238687c38de",
+        "game/store/Store.js": "57ffb4ca70321fa24dd7b96288a9e11aad6270bf78a8bbda5e1f7b150d5fe973",
+        "core/TimeSync.js": "ff38524c08839810a4022bee70fab26357d4d3fe3a915334559a93dfd4cb2b18",
+        "core/Prng.js": "e8aa119ccde1799a61b8e5731f145d77a101c9f97fa8a45f7ecc2167bc389976"
+      },
+      "log": "8471a98d214b80a6ae67f56c9f7228aed77252e0b6e3be0741de352c7fc1174d",
+      "inputs": "073eb22004154ef3dad0901a8e1c0a3b5ae82d358a0e657e9334dee5194618f0",
+      "probe": "9efdf0820147825cb2456857dcca4d484759e4b89436c01e9dd9e5c7f229fa6f"
+    }
+  }
+}
