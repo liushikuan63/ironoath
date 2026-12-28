@@ -178,7 +178,7 @@ class InitClaimOwnershipTest {
         var failure = new IllegalStateException("lost login acknowledgement");
         long loginAt = START + 3_600_000L;
         clock.now = loginAt;
-        onFirstLookup(login.deviceId(), call -> {
+        onLoginWrite(login.deviceId(), call -> {
             assertThat(call.callRealMethod()).isInstanceOf(Optional.class);
             throw failure;
         });
@@ -195,11 +195,13 @@ class InitClaimOwnershipTest {
 
     @Test
     void unconfirmedLoginOutcomeKeepsClaimAndOriginalFailure() throws Exception {
-        var request = newAccount();
+        var fresh = newAccount();
+        playerId(init(fresh));
+        var request = new PlayerInitReq("login-" + UUID.randomUUID(), fresh.deviceId(),
+                fresh.nickName(), START, "");
         var failure = new IllegalStateException("unknown login outcome");
-        onFirstLookup(request.deviceId(), call -> { throw failure; });
-        doThrow(new IllegalStateException("unable to read back player")).doCallRealMethod()
-                .when(players).findByDeviceId(request.deviceId());
+        // 已进入可能写入的仓储调用。即使没有收到结果，也不能让其他设备复用这次占用。
+        onLoginWrite(request.deviceId(), call -> { throw failure; });
         expectFailure(init(request), failure);
         assertOtherDeviceRejected(request);
     }
@@ -217,6 +219,10 @@ class InitClaimOwnershipTest {
     }
 
     private void onFirstLookup(String deviceId, Answer<?> answer) {
+        doAnswer(answer).doCallRealMethod().when(players).findByDeviceId(deviceId);
+    }
+
+    private void onLoginWrite(String deviceId, Answer<?> answer) {
         doAnswer(answer).doCallRealMethod().when(players)
                 .findAndTouchLoginByDeviceId(eq(deviceId), anyLong());
     }

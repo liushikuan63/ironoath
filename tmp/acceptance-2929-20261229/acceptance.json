@@ -1,0 +1,67 @@
+{
+  "workspace": "codex/actionable-main-20261205",
+  "at": "2026-12-29T06:54:43+08:00",
+  "parent": "7332cabad4da6125a3be123858cf403e1269ed65",
+  "source": {
+    "server/game-web/src/main/java/com/ironoath/web/compliance/MinorPlayGate.java": "65065063ad1ef3957c8495ea5b7f2c56c695ad804de6d87c787b15342983b3fc",
+    "server/game-web/src/main/java/com/ironoath/web/service/PlayerInitService.java": "b31deb2a034abde7f6e8b4b2cb24251cc83cea75c19f1f3ac812cb0f4d871b22",
+    "server/game-web/src/test/java/com/ironoath/web/InitClaimOwnershipTest.java": "9ab99902dc4b2f67eac051e94df6c1738d1e8a3a7fdb4f11b54387db0928737e",
+    "server/game-web/src/test/java/com/ironoath/web/LoginCurfewWindowTest.java": "5f5b27fc979ea01a51db93615b5b455d123f2109c36eeb3342c1bc44137d6f11"
+  },
+  "owner": "01a2bed4-e65d-7403-8136-f31f49fd953c",
+  "scope": "JDK 17, local synthetic JUnit, Spring test memory, MockMvc. Both edits compiled together at 6ca00ac1e6293d2395430a345d1fb5a506d6c7e2",
+  "details": "旧版登录时段 11 项中 9 红。修后含跨开关时刻、并发建档、同号重试、分享占用及原子推进共九类 75/75，零跳过。",
+  "limits": "本机内存 MockMvc，年龄源为合成数据。未验实名、Mongo、外部网络或真机。离线资源估算等式待裁。",
+  "red": {
+    "exit": 1,
+    "log": "70a963666f8566620a76bad41a5bc8b1aaa3ee36b065ffc62ea8349202fa7a9b",
+    "at": "2026-12-29T06:51:23+08:00",
+    "inputs": "701c938a0c7380e9a6ac055699007eeb9f4ff0bb482c214cdea3f315630bf75f",
+    "summary": [
+      "STATS found=11 passed=2 failed=9 skipped=0 aborted=0 totalFailures=9"
+    ],
+    "failed": [
+      "FAIL deniedFirstLoginDoesNotCreateAnAccountOrAnOfflineWindow() java.lang.AssertionError",
+      "FAIL preflightCrossingOpeningUsesTheAdmittedInstantForANewAccount() org.opentest4j.AssertionFailedError",
+      "FAIL ageLookupCrossingClosingTimeCannotConsumeAnExistingWindow() org.opentest4j.AssertionFailedError",
+      "FAIL preflightCrossingClosingTimeMustStillReject() java.lang.AssertionError",
+      "FAIL losingInsertRechecksTheActualWinnerBeforeTouchingItsLoginTime() org.opentest4j.AssertionFailedError",
+      "FAIL deniedLoginLeavesThePreviousWindowForTheSameRequestAtOpening() org.opentest4j.AssertionFailedError",
+      "FAIL deniedReplayOfExistingAccountKeepsTheOriginalReservation() org.opentest4j.AssertionFailedError",
+      "FAIL denialCannotReleaseAReservationReacquiredAfterExpiry() java.lang.AssertionError",
+      "FAIL losingInsertCrossingClosingTimeRechecksTheWinnerAtTheNewTime() org.opentest4j.AssertionFailedError"
+    ],
+    "path": "client/temp/qa-01a2bed4/2927/red2",
+    "tests": [
+      "com.ironoath.web.LoginCurfewWindowTest"
+    ]
+  },
+  "green": {
+    "exit": 0,
+    "log": "e41a14eb5f9db27d04e46c4a55f8d224a7419b4b6c3db11da98c626a8ce05b5b",
+    "at": "2026-12-29T06:53:31+08:00",
+    "inputs": "215283d6fef6db4e9d6dda63086eaa36e0cf5ef26abd1fa8781865c311700ffb",
+    "summary": [
+      "STATS found=75 passed=75 failed=0 skipped=0 aborted=0 totalFailures=0"
+    ],
+    "failed": [],
+    "path": "client/temp/qa-01a2bed4/2927/green1",
+    "tests": [
+      "com.ironoath.web.LoginCurfewWindowTest",
+      "com.ironoath.web.InitClaimOwnershipTest",
+      "com.ironoath.web.LoginWindowHttpProbeTest",
+      "com.ironoath.web.PlayerInitTest",
+      "com.ironoath.web.WeChatLoginTest",
+      "com.ironoath.web.compliance.MinorPlayGateTest",
+      "com.ironoath.web.web.MinorCurfewResponseTest",
+      "com.ironoath.web.BattleShareEndpointTest",
+      "com.ironoath.core.policy.MinorCurfewTest"
+    ]
+  },
+  "tooling": {
+    "launcher": "36e3a460796ed3c534cc7934fa92ed1ccab1fbd4d9bb6ec0d0721401aa0bd217",
+    "runner": "47638e88188fd725e24c8439cc31cf2867acaa429323275962fe7dd7c23e6c3f",
+    "compile": "2b649eae96e36c2911a709b80c0f99892f191e64f4428f8875846344770c3369",
+    "preflight": "red1 launcher compilation failed on two JUnit counter names. red2 power contained only 28 old tests and was discarded. red3 power used 32 with four new cases."
+  }
+}

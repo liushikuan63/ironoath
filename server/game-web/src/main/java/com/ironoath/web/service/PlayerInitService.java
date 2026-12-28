@@ -114,9 +114,6 @@ public class PlayerInitService {
     public PlayerInitResp init(PlayerInitReq req) {
         InitResult result = doInit(req);
         PlayerInitResp resp = result.response();
-        // 未成年时段闸（B15 §合规）：拦在"登录成功"之后 —— 新号此刻才拿到 playerId，而年龄源的键是它。
-        // 放在这里而不是 doInit 之前：拦截一个还没有身份的请求，只能按设备判，而那会与"按账号判"两套口径
-        minorPlay.requirePlayable(resp.playerId(), timeService.serverNow());
         // 登录事件（B17 连续签到）：这里发一次"我登录了"，"同一自然日只算一天"由活动域负责 ——
         // 幂等重投也会再发一次，而那正是那条规则要处理的形状（把它在这里判掉等于把口径搬出活动域）。
         // 建档走同一个出口（doInit 建号成功也返回），所以新号第一天就算上了。
@@ -141,7 +138,6 @@ public class PlayerInitService {
 
     private InitResult doInit(PlayerInitReq req) {
         validate(req);
-        long now = timeService.serverNow();
         // 正式微信登录由 code2session 返回的 openid 建档；本地兑换器没有真实身份，
         // 使用持久设备号维持同机存档，不能把每次变化的临时 code 当账号键。
         AccountIdentity identity = weChatIdentity(req);
@@ -153,64 +149,62 @@ public class PlayerInitService {
                 req.nickName(), ErrorCode.PLAYER_NICKNAME_INVALID, "昵称");
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
 
-        var claim = idempotency.tryClaim(req.requestId(), now, ttlMs);
-        // 已有存档的重复 init 仍是登录。无档且未占到号时，其他调用可能正在建号或写入别的业务。
-        Optional<PlayerSave> existing;
+        var claim = idempotency.tryClaim(req.requestId(), timeService.serverNow(), ttlMs);
+        // 进入可能落库的调用前就置位。只有确认插入未生效才能重新允许退还占用。
+        boolean mayHaveWritten = false;
         try {
-            existing = players.findAndTouchLoginByDeviceId(accountKey, now);
-        } catch (RuntimeException failure) {
-            claim.ifPresent(owned -> releaseIfNoPlayer(accountKey, owned, failure));
-            throw failure;
-        }
-        if (existing.isPresent()) {
-            PlayerSave save = existing.get();
-            LOG.info("玩家登录成功 playerId={} cityLevel={} 重复requestId={}",
-                    save.playerId(), save.cityLevel(), claim.isEmpty());
-            return new InitResult(existingLogin(save, now), identity.sessionKey());
-        }
+            // 先查身份，拒登不能创建存档、签发会话或推进离线窗口。重复请求仍可重登已有账号。
+            Optional<PlayerSave> account = players.findByDeviceId(accountKey);
+            if (account.isEmpty()) {
+                if (claim.isEmpty()) {
+                    throw new BizException(ErrorCode.REQUEST_DUPLICATED, "请求已占用且暂无对应存档，请稍后重试");
+                }
+                String playerId = newPlayerId();
+                long now = minorPlay.requirePlayable(playerId, timeService::serverNow);
+                PlayerSave save = createNewPlayer(req, accountKey, playerId, now);
+                mayHaveWritten = true;
+                if (players.insertIfAbsent(save)) {
+                    return new InitResult(newPlayerLogin(save, now), identity.sessionKey());
+                }
+                // 已确认此次插入没有写入。并发建号的赢家有自己的年龄和登录时刻。
+                mayHaveWritten = false;
+                account = players.findByDeviceId(accountKey);
+            }
 
-        var reservation = claim.orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED,
-                "requestId=" + req.requestId() + " 已占用且无对应存档"));
-        PlayerSave save;
-        boolean inserted;
-        try {
-            save = createNewPlayer(req, accountKey, now);
-            inserted = players.insertIfAbsent(save);
+            PlayerSave current = account.orElseThrow(() -> new BizException(ErrorCode.SYSTEM_ERROR,
+                    "并发建号后找不到存档"));
+            long now = minorPlay.requirePlayable(current.playerId(), timeService::serverNow);
+            // 两次请求可能同时通过校验，必须使用原子推进返回的旧值计算各自的汇总。
+            mayHaveWritten = true;
+            PlayerSave previous = players.findAndTouchLoginByDeviceId(accountKey, now)
+                    .orElseThrow(() -> new BizException(ErrorCode.SYSTEM_ERROR, "登录时找不到存档"));
+            LOG.info("玩家登录成功 playerId={} cityLevel={} 重复requestId={}",
+                    previous.playerId(), previous.cityLevel(), claim.isEmpty());
+            return new InitResult(existingLogin(previous, now), identity.sessionKey());
         } catch (RuntimeException failure) {
-            releaseIfNoPlayer(accountKey, reservation, failure);
+            // 回执丢失时写入可能已经生效，保留请求号。写前失败也只能释放本次占用。
+            if (!mayHaveWritten && claim.isPresent()) {
+                try {
+                    idempotency.releaseClaim(claim.get());
+                } catch (RuntimeException releaseFailure) {
+                    if (releaseFailure != failure) {
+                        failure.addSuppressed(releaseFailure);
+                    }
+                }
+            }
             throw failure;
         }
-        // 第三道防线：原子插入。返回 false 说明并发请求已用同一 deviceId 建号
-        if (!inserted) {
-            PlayerSave winner = players.findAndTouchLoginByDeviceId(accountKey, now)
-                    .orElseThrow(() -> new BizException(ErrorCode.SYSTEM_ERROR,
-                            "deviceId 唯一索引冲突但读不到存档，deviceId=" + accountKey));
-            LOG.info("并发建号竞态，改用已存在的存档 playerId={} deviceId={}",
-                    winner.playerId(), accountKey);
-            return new InitResult(existingLogin(winner, now), identity.sessionKey());
-        }
+    }
+
+    private PlayerInitResp newPlayerLogin(PlayerSave save, long now) {
         TraceContext.bindPlayer(save.playerId());
         LOG.info("新玩家创建成功 playerId={} nickName={} 资源种类={} 保护到期={}",
                 save.playerId(), save.nickName(), save.resources().size(), save.protectUntil());
-        // 新号没有「上一次登录」可言：previousLoginAt 传 null，客户端据此不弹汇总。
-        // 资源用存档里那一份（刚建档算出来的，与 now 同源），不走结算
-        return new InitResult(PlayerDtoMapper.toInitResp(save, now, null, save.resources(),
+        // 新号没有上次登录，初始资源与准入时刻同源。
+        return PlayerDtoMapper.toInitResp(save, now, null, save.resources(),
                 sessions.issue(save.playerId(), now), offlineMinIdleMinutes(),
                 configs.longParam("OFFLINE_REPORT_MIN_ITEMS"), toastTuning(), resourceNames(),
-                        autoTrainDefaultBatches()), identity.sessionKey());
-    }
-
-    // 登录时间或新档可能已经写入，只是回执丢失。查回失败也保留占用，并向上抛出最初的异常。
-    private void releaseIfNoPlayer(String accountKey, IdempotencyStore.Claim claim, RuntimeException failure) {
-        try {
-            if (players.findByDeviceId(accountKey).isEmpty()) {
-                idempotency.releaseClaim(claim);
-            }
-        } catch (RuntimeException cleanupFailure) {
-            if (cleanupFailure != failure) {
-                failure.addSuppressed(cleanupFailure);
-            }
-        }
+                autoTrainDefaultBatches());
     }
 
     private PlayerInitResp existingLogin(PlayerSave save, long now) {
@@ -329,8 +323,8 @@ public class PlayerInitService {
      * 玩家会看到资源条数字凭空跳变（例如保护量从 0 跳到 4000）。
      * 传入空城建状态是准确的 —— 新号还没有任何产出建筑，算出来就是配置表的初始值。
      */
-    private PlayerSave createNewPlayer(PlayerInitReq req, String accountKey, long now) {
-        // playerId 传 null 是准确的：这一刻存档还没有 id，而新号必然没有联盟、没有国家，
+    private PlayerSave createNewPlayer(PlayerInitReq req, String accountKey, String playerId, long now) {
+        // 新号虽已分配身份用于准入，但尚无存档、联盟和国家。产率查询仍传 null，
         // 国家科技那一份就是 0。塞一个占位 id 反而会让"读不到国家"与"没有国家"两种情况混成一谈
         ResourceRateService.Rates rates = resourceRates.compute(new com.ironoath.core.city.CityState(),
                 com.ironoath.core.player.PlayerTech.empty(), null);
@@ -353,7 +347,7 @@ public class PlayerInitService {
         Long protectUntil = protectSeconds > 0L ? now + protectSeconds * 1000L : null;
 
         return PlayerSave.createNew(
-                newPlayerId(),
+                playerId,
                 // 账号键而不是原始 deviceId：走微信登录时唯一索引列必须存 openid 派生的键，
                 // 否则同一个微信第二次登录会在库里找不到自己刚才建的那份存档（每次都是新号）
                 accountKey,
