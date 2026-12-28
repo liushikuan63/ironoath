@@ -1,0 +1,479 @@
+{
+  "title": "B16 同版成功响应覆盖 89 个操作",
+  "at": "2026-12-29T07:16:48+08:00",
+  "parent": "45ab46049684bc2feb94fd8dfc78218e19caf992",
+  "base": "25f1f3b7f68a655ff31ee5fd40a2438b6ec57b3c",
+  "owner": "01a2bee1-2afa-7802-8298-526bb6296e27",
+  "summary": "同一 JVM 的 22 类 MockMvc 用例 398/398，零跳过。1400 条中成功 1187、绑定内未成功 166、绑定外 47。最大 GET /stage/list 为 20314 字节，上限 20480。",
+  "limits": "现版 89/150，另 61 个操作缺成功样本。非真实网络、冻结包或真机结论。",
+  "local": "client/temp/qa-01a2bee1/2927",
+  "manifest": "fe65ba35d836a09a51feaf75cdec408c47f96297b0601b1c9b16cd91448b470a",
+  "changes": {},
+  "evidence": {
+    "at": "2026-12-29T07:12:33+08:00",
+    "exit": 0,
+    "tests": [
+      "RESULT 398 398 0 0 0 0 0 0"
+    ],
+    "suites": [
+      "PerfPayloadBudgetHttpTest",
+      "SocialEndpointTest",
+      "NationEndpointTest",
+      "RallyEndpointTest",
+      "AvatarFrameEndpointTest",
+      "FollowEndpointTest",
+      "ActivityEndpointTest",
+      "BagHttpTest",
+      "AutoTrainEndpointTest",
+      "CityEndpointTest",
+      "GachaComplianceEndpointTest",
+      "GiftPopupEndpointTest",
+      "MailEndpointTest",
+      "MonsterHuntEndpointTest",
+      "NationTechEndpointTest",
+      "NoticeAndHotUpdateEndpointTest",
+      "PlayerInitTest",
+      "QuestEndpointTest",
+      "RankEndpointTest",
+      "ShopEndpointTest",
+      "StaminaEndpointTest",
+      "TechEndpointTest"
+    ],
+    "hookSha": "627453cfd4c51f3c546d87fec9c2239b9362da593106bbaa9310f3f0532e41eb",
+    "manifest": "fe65ba35d836a09a51feaf75cdec408c47f96297b0601b1c9b16cd91448b470a",
+    "log": "ec047f3150d466a8529f86b94b07c1976c1c1a264e13e4e41f6e21640b0d66ed",
+    "gameApi": "16bfacf384eb1da44fc365170ddecb45bb54b5de426f32870ac25705c1045b29",
+    "budget": 20480,
+    "samples": 1400,
+    "ok": 1187,
+    "rejected": 166,
+    "other": 47,
+    "covered": 89,
+    "maximum": [
+      20314,
+      "GET /stage/list"
+    ],
+    "excess": [],
+    "countsAndMax": {
+      "GET /stage/list": [
+        12,
+        20314
+      ],
+      "GET /activity/list": [
+        20,
+        6029
+      ],
+      "GET /alliance/list": [
+        6,
+        504
+      ],
+      "GET /army/list": [
+        15,
+        6827
+      ],
+      "GET /bag/list": [
+        4,
+        688
+      ],
+      "GET /battle/reports": [
+        1,
+        173
+      ],
+      "GET /battlePass/status": [
+        1,
+        5792
+      ],
+      "GET /city/harvest-learning": [
+        1,
+        1678
+      ],
+      "GET /city/list": [
+        2,
+        2905
+      ],
+      "GET /equip/instances": [
+        1,
+        175
+      ],
+      "GET /gacha/history": [
+        6,
+        4590
+      ],
+      "GET /gacha/pools": [
+        1,
+        774
+      ],
+      "GET /gift/popup": [
+        6,
+        326
+      ],
+      "GET /guide/script": [
+        2,
+        2077
+      ],
+      "GET /hero/list": [
+        1,
+        1682
+      ],
+      "GET /level-reward/list": [
+        1,
+        11596
+      ],
+      "GET /mail/list": [
+        1,
+        178
+      ],
+      "GET /nation/war": [
+        1,
+        504
+      ],
+      "GET /notice/list": [
+        2,
+        318
+      ],
+      "GET /pay/card": [
+        1,
+        1229
+      ],
+      "GET /player/frames": [
+        2,
+        417
+      ],
+      "GET /player/power": [
+        3,
+        336
+      ],
+      "GET /rally/list": [
+        3,
+        647
+      ],
+      "GET /rally/policy": [
+        5,
+        787
+      ],
+      "GET /resource/detail": [
+        3,
+        2819
+      ],
+      "GET /season/status": [
+        1,
+        360
+      ],
+      "GET /social/blocks": [
+        1,
+        147
+      ],
+      "GET /social/createPolicy": [
+        6,
+        420
+      ],
+      "GET /social/follows": [
+        6,
+        5586
+      ],
+      "GET /social/helpRequests": [
+        3,
+        643
+      ],
+      "GET /social/permissions": [
+        8,
+        377
+      ],
+      "GET /social/reddot": [
+        15,
+        752
+      ],
+      "GET /social/summary": [
+        47,
+        2926
+      ],
+      "GET /squad/list": [
+        8,
+        434
+      ],
+      "GET /stamina": [
+        26,
+        265
+      ],
+      "GET /tech/list": [
+        1,
+        4145
+      ],
+      "GET /world/marches": [
+        1,
+        298
+      ],
+      "GET /world/reports": [
+        1,
+        173
+      ],
+      "POST /social/helpAll": [
+        4,
+        245
+      ],
+      "POST /alliance/create": [
+        159,
+        2624
+      ],
+      "POST /alliance/sync": [
+        16,
+        999
+      ],
+      "POST /squad/create": [
+        33,
+        2546
+      ],
+      "POST /alliance/apply": [
+        169,
+        1078
+      ],
+      "POST /alliance/review": [
+        167,
+        3001
+      ],
+      "POST /alliance/setRole": [
+        6,
+        2695
+      ],
+      "POST /squad/join": [
+        31,
+        1279
+      ],
+      "POST /squad/disband": [
+        2,
+        489
+      ],
+      "POST /alliance/disband": [
+        3,
+        578
+      ],
+      "POST /alliance/donate": [
+        23,
+        269
+      ],
+      "POST /alliance/leave": [
+        3,
+        915
+      ],
+      "POST /chat/send": [
+        14,
+        357
+      ],
+      "POST /chat/list": [
+        7,
+        731
+      ],
+      "POST /alliance/tech": [
+        4,
+        251
+      ],
+      "POST /alliance/transfer": [
+        2,
+        3003
+      ],
+      "POST /alliance/kick": [
+        3,
+        2695
+      ],
+      "POST /social/ackEvents": [
+        5,
+        2103
+      ],
+      "POST /squad/transfer": [
+        1,
+        1075
+      ],
+      "POST /squad/kick": [
+        2,
+        934
+      ],
+      "POST /nation/found": [
+        97,
+        454
+      ],
+      "POST /nation/appoint": [
+        3,
+        448
+      ],
+      "POST /nation/leave": [
+        6,
+        272
+      ],
+      "GET /alliance/applications": [
+        3,
+        289
+      ],
+      "POST /social/help": [
+        1,
+        245
+      ],
+      "POST /nation/join": [
+        11,
+        458
+      ],
+      "POST /nation/diplomacy": [
+        6,
+        572
+      ],
+      "POST /nation/disband": [
+        3,
+        293
+      ],
+      "GET /nation": [
+        12,
+        458
+      ],
+      "GET /nation/treasury": [
+        25,
+        541
+      ],
+      "POST /nation/treasury/spend": [
+        5,
+        520
+      ],
+      "POST /nation/war/declare": [
+        1,
+        890
+      ],
+      "GET /nation/relations": [
+        1,
+        282
+      ],
+      "POST /rally/squad": [
+        9,
+        643
+      ],
+      "POST /rally/join": [
+        5,
+        679
+      ],
+      "POST /rally/cancel": [
+        2,
+        679
+      ],
+      "POST /rally/quit": [
+        2,
+        678
+      ],
+      "POST /player/frame": [
+        3,
+        416
+      ],
+      "POST /social/follow": [
+        53,
+        5586
+      ],
+      "POST /social/unfollow": [
+        2,
+        147
+      ],
+      "POST /activity/claim": [
+        7,
+        337
+      ],
+      "POST /item/openBatch": [
+        2,
+        904
+      ],
+      "POST /item/use": [
+        2,
+        333
+      ],
+      "POST /army/autoTrain": [
+        7,
+        286
+      ],
+      "GET /nation/tech": [
+        6,
+        1283
+      ],
+      "POST /nation/tech/research": [
+        3,
+        210
+      ],
+      "GET /rank/list": [
+        21,
+        368
+      ],
+      "GET /rank/snapshot": [
+        1,
+        225
+      ],
+      "GET /shop/list": [
+        3,
+        2614
+      ],
+      "POST /stamina/buy": [
+        5,
+        321
+      ],
+      "POST /tech/speedUp": [
+        1,
+        223
+      ]
+    },
+    "missing": [
+      "GET /battle/report",
+      "GET /gacha/probability",
+      "GET /nation/policy",
+      "GET /nation/war/cooldowns",
+      "GET /pay/order",
+      "POST /alliance/expand",
+      "POST /army/cancel",
+      "POST /army/collectTreated",
+      "POST /army/speedUp",
+      "POST /army/train",
+      "POST /army/treat",
+      "POST /army/treatSpeedUp",
+      "POST /battle/share",
+      "POST /battlePass/claim",
+      "POST /city/cancel",
+      "POST /city/collect",
+      "POST /city/pause",
+      "POST /city/resume",
+      "POST /city/speedUp",
+      "POST /city/upgrade",
+      "POST /equip/forge",
+      "POST /gacha/draw",
+      "POST /guide/progress",
+      "POST /hero/awaken",
+      "POST /hero/compose",
+      "POST /hero/equip",
+      "POST /hero/levelUp",
+      "POST /hero/lineup",
+      "POST /hero/skillUp",
+      "POST /hero/starUp",
+      "POST /level-reward/claim",
+      "POST /mail/claimAll",
+      "POST /mail/read",
+      "POST /nation/capital/migrate",
+      "POST /nation/policy/propose",
+      "POST /nation/policy/vote",
+      "POST /nation/war/goal/claim",
+      "POST /ops/app/version",
+      "POST /ops/crash",
+      "POST /ops/track/batch",
+      "POST /pay/card/claim",
+      "POST /pay/order",
+      "POST /quest/claim",
+      "POST /rally/alliance",
+      "POST /rally/nation",
+      "POST /shop/buy",
+      "POST /social/block",
+      "POST /social/report",
+      "POST /social/unblock",
+      "POST /squad/leave",
+      "POST /stage/challenge",
+      "POST /stage/sweep",
+      "POST /tech/cancel",
+      "POST /tech/research",
+      "POST /world/collectGather",
+      "POST /world/exile",
+      "POST /world/march",
+      "POST /world/recall",
+      "POST /world/scout",
+      "POST /world/searchTargets",
+      "POST /world/viewport"
+    ]
+  }
+}
