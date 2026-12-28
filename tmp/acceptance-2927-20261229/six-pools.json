@@ -1,0 +1,165 @@
+{
+  "at": "2026-12-29T06:44:33+08:00",
+  "owner": "01a2bec5-c17d-76e0-8c28-0025416800d4",
+  "parent": "0399ba5ac3a7ad8916fa86020be28c68c1a68ea0",
+  "branch": "codex/actionable-main-20261205",
+  "scope": "Isolated loopback memory, synthetic users, local only",
+  "summary": "原普通空号 82/120，背包缺非空页并阻断错误上报，英雄等待超时。独立 1 级 1 倍内存服先读回两空，经邮件领取物品与武将各一，再读回非空。同设备同号五面板十臂各预热 2 轮计量 6 轮，120/120，业务写和页面、接口错误均为零。",
+  "limits": "原失败独立保留，未单独证明原英雄超时根因。冻结包未含后续 B14，未测堆、垃圾回收、帧率、真机。",
+  "source": {
+    "baseline": "e4189575dd0322d6c1e8765052ba683a9b6622af",
+    "web": "250f1c285153747ce2bb3fca5deebc6e6a26c48707a8ffc89c71bef02f65a573",
+    "jar": "fb82f80b5b32502c68214f5699855b27c6a1076e4a497b6fc0f1cfbf7d55606a",
+    "inputs": "ac931e52ab22eb00cc05dbcca39dfc24718663e39df124388d9b5688a734e643",
+    "batch": "4f5d5b147af23eee1eb26ce45caa1676c009ca304f12603550bc3a721c149fb4"
+  },
+  "original": [
+    "PREREQ verify-node-pool-consumers-runtime.mjs (BACKEND_ORIGIN, port 37696)"
+  ],
+  "results": [
+    {
+      "folder": "client/temp/qa-01a2beb8/2927/consumers-01",
+      "probe": "verify-node-pool-consumers-runtime.mjs",
+      "source": "ce6daecc6c06af6663d7a72d74360de4b06e3e5e8ce09b303a71a25af9510a09",
+      "city": 1,
+      "speed": 1,
+      "start": "2026-12-29T06:21:14+08:00",
+      "end": "2026-12-29T06:31:32+08:00",
+      "exit": 1,
+      "probeLog": "2b9a6faf5ae76bad055e340239e18dbecdec67ec2599e1bced84823f705cc16a",
+      "evidence": {
+        "bag-disabled-failure.png": "41135160fcc4d7ca70faf7929c74bdf5168d7225139f50fa9fdafa377302dcb6",
+        "bag-normal-failure.png": "41135160fcc4d7ca70faf7929c74bdf5168d7225139f50fa9fdafa377302dcb6",
+        "hero-disabled-failure.png": "35f65c3b455cdc51bff63cc4a34c58378acd658ab60eaaf237fbfe807a7a5af7",
+        "hero-normal-failure.png": "35f65c3b455cdc51bff63cc4a34c58378acd658ab60eaaf237fbfe807a7a5af7",
+        "node-pool-consumers.json": "81b4c6536acdb721353c17f5ad841be2d481f31f16d9ed2848fac996fb01d4a5",
+        "quest-disabled.png": "0a9f17b291ea526e17323a91031ecf726d1f7202d13fef1c9eeb5216ccdc5903",
+        "quest-normal.png": "0a9f17b291ea526e17323a91031ecf726d1f7202d13fef1c9eeb5216ccdc5903",
+        "social-disabled.png": "646e70dbee684dd21383711441324f4b0b15094798460c43bdeda76f193dfe99",
+        "social-normal.png": "646e70dbee684dd21383711441324f4b0b15094798460c43bdeda76f193dfe99",
+        "stage-disabled.png": "7936617cc1aa78da24a93332d3f0af2ec8a801b0e625e936715b675fd4a938f4",
+        "stage-normal.png": "7936617cc1aa78da24a93332d3f0af2ec8a801b0e625e936715b675fd4a938f4"
+      },
+      "config": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+      "ports": [
+        39708,
+        39709
+      ],
+      "released": [
+        true,
+        true
+      ]
+    },
+    {
+      "folder": "client/temp/qa-01a2bec5/2927/nonempty-01",
+      "probe": "verify-node-pool-consumers-runtime.mjs",
+      "source": "ce6daecc6c06af6663d7a72d74360de4b06e3e5e8ce09b303a71a25af9510a09",
+      "city": 1,
+      "speed": 1,
+      "start": "2026-12-29T06:33:37+08:00",
+      "end": "2026-12-29T06:44:16+08:00",
+      "exit": 0,
+      "probeLog": "85b89e1968710c7816603e4500caeda3e506424f403142adce51b4e0be7016de",
+      "evidence": {
+        "bag-disabled.png": "e7c9eeafa42d583ab550b2c4eaf36068279c0c9ef7d50124392bc9da4fc6f73d",
+        "bag-normal.png": "e7c9eeafa42d583ab550b2c4eaf36068279c0c9ef7d50124392bc9da4fc6f73d",
+        "hero-disabled.png": "2dd7fbec001cc815212022b06411d98d361097c0f8856e971ca32f8069b3b864",
+        "hero-normal.png": "2dd7fbec001cc815212022b06411d98d361097c0f8856e971ca32f8069b3b864",
+        "node-pool-consumers.json": "05ea9cd4326776b5036e2a98bf245730b55e45f4e0628e31710d1e0aadc2babb",
+        "quest-disabled.png": "59401307cf637615c2956455e7e59f2e1aebf2addeddeb275b76f903ea7b647e",
+        "quest-normal.png": "59401307cf637615c2956455e7e59f2e1aebf2addeddeb275b76f903ea7b647e",
+        "social-disabled.png": "3e8a61addb5621b6f0840f07d6d4f8309bea414544ba77c72c6c913a13195b77",
+        "social-normal.png": "3e8a61addb5621b6f0840f07d6d4f8309bea414544ba77c72c6c913a13195b77",
+        "stage-disabled.png": "8577d3c41e73a4ec7d7cfb3c0adadd1647c3df5709b2d531e738c86b1a8e4241",
+        "stage-normal.png": "8577d3c41e73a4ec7d7cfb3c0adadd1647c3df5709b2d531e738c86b1a8e4241"
+      },
+      "config": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+      "ports": [
+        39846,
+        39847
+      ],
+      "released": [
+        true,
+        true
+      ]
+    }
+  ],
+  "review": {
+    "before": [
+      0,
+      0
+    ],
+    "after": [
+      1,
+      1
+    ],
+    "failedClaims": 0,
+    "sameUid": true,
+    "sameDevice": true,
+    "firstPassed": 82,
+    "passed": 120,
+    "blockedWrites": 0,
+    "arms": [
+      {
+        "panel": "bag",
+        "mode": "normal",
+        "cycles": 6,
+        "warmups": 2
+      },
+      {
+        "panel": "bag",
+        "mode": "disabled",
+        "cycles": 6,
+        "warmups": 2
+      },
+      {
+        "panel": "hero",
+        "mode": "normal",
+        "cycles": 6,
+        "warmups": 2
+      },
+      {
+        "panel": "hero",
+        "mode": "disabled",
+        "cycles": 6,
+        "warmups": 2
+      },
+      {
+        "panel": "quest",
+        "mode": "normal",
+        "cycles": 6,
+        "warmups": 2
+      },
+      {
+        "panel": "quest",
+        "mode": "disabled",
+        "cycles": 6,
+        "warmups": 2
+      },
+      {
+        "panel": "stage",
+        "mode": "normal",
+        "cycles": 6,
+        "warmups": 2
+      },
+      {
+        "panel": "stage",
+        "mode": "disabled",
+        "cycles": 6,
+        "warmups": 2
+      },
+      {
+        "panel": "social",
+        "mode": "normal",
+        "cycles": 6,
+        "warmups": 2
+      },
+      {
+        "panel": "social",
+        "mode": "disabled",
+        "cycles": 6,
+        "warmups": 2
+      }
+    ]
+  }
+}
