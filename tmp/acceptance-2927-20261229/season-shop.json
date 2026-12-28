@@ -1,0 +1,87 @@
+{
+  "at": "2026-12-29T06:26:00+08:00",
+  "owner": "01a2beb8-5dd4-7762-be89-aab0e32a9708",
+  "parent": "e1d1669481e5f844d0b111d7b73710d911c573fb",
+  "branch": "codex/actionable-main-20261205",
+  "scope": "Isolated loopback memory, synthetic users, local only",
+  "summary": "首跑仅查状态，未设开季时间，退出1。仅隔离副本增加 SEASON_START_AT，按首季结算期中点起服。普通1倍、单号实结算与重复结算、画布兑换和背包读回共47条通过，赛季币10000→9900，一件到账，限购后点击无第二单。",
+  "limits": "保留首红。部署锚点为合成输入，未验 B14 极值、跨季或线上结算。",
+  "source": {
+    "baseline": "922559475d2a99ddc592a4f6e89e301d8b4e6318",
+    "web": "250f1c285153747ce2bb3fca5deebc6e6a26c48707a8ffc89c71bef02f65a573",
+    "jar": "fb82f80b5b32502c68214f5699855b27c6a1076e4a497b6fc0f1cfbf7d55606a",
+    "inputs": "ac931e52ab22eb00cc05dbcca39dfc24718663e39df124388d9b5688a734e643",
+    "batch": "4f5d5b147af23eee1eb26ce45caa1676c009ca304f12603550bc3a721c149fb4"
+  },
+  "original": [
+    "PREREQ verify-season-coin-purchase-runtime.mjs (SEASON_SHOP_BACKEND, port 37702)"
+  ],
+  "results": [
+    {
+      "folder": "client/temp/qa-01a2beb8/2927/shop-01",
+      "probe": "verify-season-coin-purchase-runtime.mjs",
+      "source": "e4ee1d08d34bb414c24169120d8e413d9617b5ba7fc25d688e69288b83d05b5d",
+      "city": 1,
+      "speed": 1,
+      "start": "2026-12-29T06:20:41+08:00",
+      "end": "2026-12-29T06:20:42+08:00",
+      "exit": 1,
+      "probeLog": "271297a5ee60e8158ac71c291760ceb0eec73a02f4db76fca363abf3299b8d18",
+      "evidence": {
+        "result.actual.json": "37fbc3cf947c16f62c680fde27389f364d7d78eafe1569aefa35b489a92f8726"
+      },
+      "config": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+      "ports": [
+        39714,
+        39715
+      ],
+      "released": [
+        true,
+        true
+      ]
+    },
+    {
+      "folder": "client/temp/qa-01a2beb8/2927/shop-02",
+      "probe": "verify-season-coin-purchase-runtime.mjs",
+      "source": "e4ee1d08d34bb414c24169120d8e413d9617b5ba7fc25d688e69288b83d05b5d",
+      "city": 1,
+      "speed": 1,
+      "start": "2026-12-29T06:23:07+08:00",
+      "end": "2026-12-29T06:23:11+08:00",
+      "exit": 0,
+      "probeLog": "fbce17c412413ee56ff2f8cee33d90dcdd9a09cd8b418db08601e6d928e86671",
+      "evidence": {
+        "earned.png": "34f84f738ab0f0ae70d40694ebc170f768003257aa1cbfb506b0e153260b996f",
+        "result.actual.json": "24bb1f67fb29d617471d5f79d6d3a829e80754a38df07ba84833032c70a38263",
+        "spent.png": "66be9745ed4821234f38d448e2e9bc71367dbd1c1523f66c63f2acae65c5cb59"
+      },
+      "config": "fae52a0958dd4fe0ed503ac6ddb0501443b3764db9ce6dd04fd0edffe6332106",
+      "ports": [
+        39734,
+        39735
+      ],
+      "released": [
+        true,
+        true
+      ]
+    }
+  ],
+  "review": {
+    "anchor": {
+      "row": {
+        "id": "SEASON_START_AT",
+        "valueType": "LONG",
+        "value": 1794738183454,
+        "unit": "ms",
+        "source": "isolated local test clock anchor"
+      },
+      "base": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+      "after": "fae52a0958dd4fe0ed503ac6ddb0501443b3764db9ce6dd04fd0edffe6332106",
+      "phase": "season_01_phase_5"
+    },
+    "passed": 47,
+    "before": 10000,
+    "after": 9900,
+    "item": "item_speedup_build_8h"
+  }
+}
