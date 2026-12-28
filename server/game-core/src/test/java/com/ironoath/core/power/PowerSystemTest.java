@@ -358,6 +358,48 @@ class PowerSystemTest {
     }
 
     @Test
+    @DisplayName("验收6：圈层允许的两倍大额战力，普通与击溃分别累积 100、200")
+    void tyrannyHandlesLargeMatchPowersAtBandEdge() {
+        long defender = Long.MAX_VALUE / 4;
+        long attacker = defender * 2;
+        assertAllowed(attacker, defender);
+        assertThat(Tyranny.accumulate(attacker, defender, false, tyrannyRules())).isEqualTo(100L);
+        assertThat(Tyranny.accumulate(attacker, defender, true, tyrannyRules())).isEqualTo(200L);
+    }
+
+    @Test
+    @DisplayName("验收6：大额战力比先按四位小数 HALF_UP，再与 1.5 严格比较")
+    void tyrannyRoundsLargeRatioBeforeThreshold() {
+        long defender = 2_000_000_000_000_000_000L;
+        long halfStep = defender / (2 * FixedPoint.SCALE);
+        long midpoint = defender + defender / 2 + halfStep; // R = 1.50005
+        assertThat(Tyranny.accumulate(midpoint - 1, defender, false, tyrannyRules())).isZero();
+        assertThat(Tyranny.accumulate(midpoint, defender, false, tyrannyRules())).isEqualTo(50L);
+    }
+
+    @Test
+    @DisplayName("定点战力比或击溃后的暴虐增量超出 long 时抛出异常")
+    void tyrannyRejectsRatioAndCrushOverflow() {
+        assertThatThrownBy(() -> Tyranny.accumulate(Long.MAX_VALUE, 1L, false, tyrannyRules()))
+                .isInstanceOf(ArithmeticException.class);
+        Tyranny.Rules rules = new Tyranny.Rules(FixedPoint.parse("1.5"), 100L, Long.MAX_VALUE / 100 + 1,
+                FixedPoint.parse("0.20"), 100L, 300L, 600L);
+        assertThat(Tyranny.accumulate(2L, 1L, false, rules)).isEqualTo(100L);
+        assertThatThrownBy(() -> Tyranny.accumulate(2L, 1L, true, rules))
+                .isInstanceOf(ArithmeticException.class);
+    }
+
+    @Test
+    @DisplayName("每单位点数按整数结算，最终增量超出 long 时抛出异常")
+    void tyrannyPreservesLongPerUnitUntilFinalRounding() {
+        Tyranny.Rules rules = new Tyranny.Rules(FixedPoint.parse("1.5"), Long.MAX_VALUE, 2L,
+                FixedPoint.parse("0.20"), 100L, 300L, 600L);
+        assertThat(Tyranny.accumulate(2L, 1L, false, rules)).isEqualTo(Long.MAX_VALUE);
+        assertThatThrownBy(() -> Tyranny.accumulate(3L, 1L, false, rules))
+                .isInstanceOf(ArithmeticException.class);
+    }
+
+    @Test
     @DisplayName("验收7：每日衰减 20%，100 → 80 → 64")
     void tyrannyDecaysTwentyPercentPerDay() {
         Tyranny.Rules rules = tyrannyRules();

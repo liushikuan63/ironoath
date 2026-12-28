@@ -117,13 +117,14 @@ public final class Tyranny {
             throw new IllegalArgumentException("目标战力为 0，无法计算战力比。"
                     + "这通常意味着调用方绕过了目标搜索的候选池过滤");
         }
-        long ratio = FixedPoint.div(FixedPoint.of(attackerMatchPower), FixedPoint.of(targetMatchPower));
+        // 两边战力同单位，div 直接得到定点战力比，避免两边预先放大时溢出。
+        long ratio = FixedPoint.div(attackerMatchPower, targetMatchPower);
         if (ratio <= rules.thresholdFixed()) {
             return 0L;
         }
         long excess = FixedPoint.sub(ratio, FixedPoint.ONE);
-        long delta = FixedPoint.round(FixedPoint.mul(excess, FixedPoint.of(rules.perUnit())));
-        return crushed ? delta * rules.crushMultiplier() : delta;
+        long delta = FixedPoint.percent(rules.perUnit(), excess);
+        return crushed ? Math.multiplyExact(delta, rules.crushMultiplier()) : delta;
     }
 
     /**
