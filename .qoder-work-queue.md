@@ -1,5 +1,5 @@
 [CURRENT] 铁誓 #2927 B09 联合候选、迁都回归与 #2846 全验。唯一工程 writer 01a2be6f-cd56-7cf3-b382-ccae50f17173，原生轮 01a2be6f-cdf6-76c0-aed2-1db334918949，实测 pirten2/gpt-6.3-astra / ultra。
-01a2be6f-cd56-7cf3-b382-ccae50f17173 原生轮 01a2be6f-cdf6-76c0-aed2-1db334918949，用户消息 01a2be6f-ce4a-7341-aa26-73ab900f4978，pirten2/gpt-6.3-astra / ultra。2026-12-29T05:10:33+08:00 主 57，原生压缩 0，连续失败 0。 运行中。
+01a2be6f-cd56-7cf3-b382-ccae50f17173 原生轮 01a2be6f-cdf6-76c0-aed2-1db334918949，用户消息 01a2be6f-ce4a-7341-aa26-73ab900f4978，pirten2/gpt-6.3-astra / ultra。2026-12-29T05:10:46+08:00 主 57，原生压缩 0，连续失败 0。 本地已提交 261ce311d67d748cea626ae9a8f7b4f4cb4d99e6，102 项在途。
 起点 b48ec971，限 release 的 codex/actionable-main-20261205。客户端全量 2164/2164，单文件 AppRoot 478/478、城内布局 267/267，均无跳过。两项类型检查及编译退出 0。Cocos 退出 36，633 输入与 340 产物核同。四景严格落点、五档 HUD 50 点击 56 态过。102 批已返回 9，非零 0，独立六十景已读 60 过，文字量具 退出 0。以各自终态为准。 见 client/temp/qa-01a2be6f/2927/HANDOFF.md §4。仅本机合成，禁推送、外发、生产和真实玩家数据，保留旧产物。
 
 [HISTORY] 铁誓 #2927 B09 联合候选与 8 项城内铭牌布局，#2846 仍需全验。唯一工程 writer 01a2be44-a48e-73c0-88e3-c666f60c9e62，原生轮 01a2be44-a538-74a0-a448-2a33ee46e4d8，实测 pirten2/gpt-6.3-astra / ultra。

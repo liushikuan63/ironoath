@@ -1,0 +1,56 @@
+{
+  "parent": "261ce311d67d748cea626ae9a8f7b4f4cb4d99e6",
+  "scope": "local synthetic partial",
+  "city": "8d851fe8dd2b07582c7ee1b545013a985175972d5b466f87018ce63e69c1bad1",
+  "web": "250f1c285153747ce2bb3fca5deebc6e6a26c48707a8ffc89c71bef02f65a573",
+  "checks": 267,
+  "detail": "8b904dfe0841e4c50341aafe2dc390ba88a584a079909c1f9971fda1ddebf951",
+  "legal": {
+    "scenes": 60,
+    "controls": 120,
+    "frames": 180,
+    "writes": 0,
+    "sha": "f8b624e298cd28ed3b00cbc495008731e55fa85c1ba4ab1fe68b4644023891a6"
+  },
+  "hud": {
+    "900x360": {
+      "clicks": 10,
+      "states": 12,
+      "hash": "2cc3f80a24cc9fe46090c406cdee5be29f8d8cfda29d19b3639180a7c865da54"
+    },
+    "960x360": {
+      "clicks": 10,
+      "states": 11,
+      "hash": "49dee2affde03cdf2ecc2e33c7af2781663510e5cbd5a485e3b18b2a52c8ff9f"
+    },
+    "960x540": {
+      "clicks": 10,
+      "states": 11,
+      "hash": "6a94d5886e6c8886555587abb479865fd9f464cd36751b282f281f570d459010"
+    },
+    "960x600": {
+      "clicks": 10,
+      "states": 11,
+      "hash": "30459bf265deeab7d07efbbeeb91d31f93fe7451ad1ce6b6fd9823757a9b42d5"
+    },
+    "960x640": {
+      "clicks": 10,
+      "states": 11,
+      "hash": "a64627070b0a849fb3008c49120e469d5588dd4e85049337a7c293f09dfe5f66"
+    }
+  },
+  "label": {
+    "passed": 48,
+    "failed": 0,
+    "phases": 25,
+    "reportedGachaPairs": 3,
+    "log": "aebb89768a02839c6b7d6695c8f080221e1ba1a2633983c00c7dfb456be4075a"
+  },
+  "pending": [
+    "visual review",
+    "15 layouts",
+    "zoom",
+    "102 batch",
+    "devices"
+  ]
+}

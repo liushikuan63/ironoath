@@ -3612,9 +3612,9 @@ export class CityPanelView extends Component {
     for (let y = -96; y <= 96; y += 8) {
       for (let x = -96; x <= 96; x += 8) offsets.push({ x, y })
     }
-    // 牌顶距楼脚约 4.17 个舞台单位。最小倍率下也须留出屏幕坐标取整的半像素。
+    // 最小倍率下为楼脚取整预留半像素。舞台坐标保留小数，避免额外下移后挤进道路或详情栏。
     const footGap = -(NAMEPLATE_Y + NAMEPLATE_HEIGHT / 2) * NAMEPLATE_BASE_SCALE
-    const footLift = Math.floor(footGap - 0.5 / CITY_ZOOM_MIN)
+    const footLift = footGap - 0.5 / CITY_ZOOM_MIN
     for (let x = -30; x <= 30; x += 2) offsets.push({ x, y: footLift })
     offsets.sort((a, b) => a.x * a.x + a.y * a.y - b.x * b.x - b.y * b.y
       || Math.abs(a.x) - Math.abs(b.x) || b.y - a.y || a.x - b.x)
@@ -4062,15 +4062,17 @@ export class CityPanelView extends Component {
     tile.levelLabel.lineHeight = tile.levelLabel.fontSize + 6
     const letters = Math.max(2, Math.min(4, tile.nameLabel.string.length))
     const levelWidth = shortView ? (row.level >= 10 || !built ? 36 : 32) : 30
-    const levelSlot = levelWidth + (shortView ? 4 : 5)
-    const nameSlot = letters * tile.nameLabel.fontSize + 5
+    // 矮屏只收窄槽边，文字盒仍保留楼名描边和完整等级宽度，牌面与点击范围同步避让道路。
+    const namePadding = shortView ? 1 : 3
+    const levelSlot = levelWidth + (shortView ? 2 : 5)
+    const nameSlot = letters * tile.nameLabel.fontSize + 2 + namePadding
     const width = Math.max(row.configId === 'main_city' ? NAMEPLATE_WIDTH : 0, nameSlot + levelSlot)
     const divider = width / 2 - levelSlot
     tile.nameplate.active = true
     tile.nameplate.getComponent(UITransform)!.setContentSize(width, NAMEPLATE_HEIGHT)
     tile.labelAnchor.getComponent(UITransform)!.setContentSize(width, NAMEPLATE_HEIGHT)
     // 预留左右各 1 像素描边，否则 Cocos 会把 18 号楼名缩到 17 号。
-    capWidth(tile.nameLabel, width - levelSlot - 3)
+    capWidth(tile.nameLabel, width - levelSlot - namePadding)
     capWidth(tile.levelLabel, levelWidth)
     tile.nameLabel.node.setPosition(new Vec3(-levelSlot / 2, NAMEPLATE_Y, 0))
     tile.levelLabel.node.setPosition(new Vec3(divider + levelSlot / 2, NAMEPLATE_Y, 0))
