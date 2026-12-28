@@ -1,0 +1,70 @@
+{
+  "title": "B06 十连记录跨窗口保留末抽",
+  "at": "2026-12-29T07:16:40+08:00",
+  "parent": "26a5a83a4486abdcfc6d268375f5effe5ca30473",
+  "base": "25f1f3b7f68a655ff31ee5fd40a2438b6ec57b3c",
+  "owner": "01a2bee1-2afa-7802-8298-526bb6296e27",
+  "summary": "旧版截掉十连最后一抽，保底标记从真变假。新增窗口切入十连用例后，五类抽卡 95、内存与独立 Mongo 仓储 10，共 105/105，零跳过。",
+  "limits": "本机合成，与 #2930 联合编译。跨请求同毫秒不推断真实先后，未验真机。",
+  "local": "client/temp/qa-01a2bee1/2927",
+  "manifest": "fe65ba35d836a09a51feaf75cdec408c47f96297b0601b1c9b16cd91448b470a",
+  "changes": {
+    "server/game-web/src/test/java/com/ironoath/web/GachaComplianceEndpointTest.java": "5b9592c0241a7ad965fba7129f7b2e1088d1148471c255925d679ba6249e6bd5",
+    "server/game-web/src/main/java/com/ironoath/web/service/GachaAppService.java": "234ee61383a292d6802d9d25451a72f7eeae5b70303f5fee40393311fb4d011b"
+  },
+  "evidence": {
+    "red": "47fb11db60e458814ca3b7f15654feb456f2641fd49b0967789c8856bd9fad5f",
+    "tests": {
+      "exit": 0,
+      "at": "2026-12-29T07:07:13+08:00",
+      "log": "c216ba85b40b17e7bb1b8c43099941a49d7f5d9688e645983d304cb54999c054",
+      "counts": [
+        [
+          95,
+          95,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "failures": [],
+      "manifest": "fe65ba35d836a09a51feaf75cdec408c47f96297b0601b1c9b16cd91448b470a",
+      "cases": 95,
+      "classes": {
+        "GachaComplianceEndpointTest": 5,
+        "HeroGachaEndpointTest": 36,
+        "GachaConfigConsistencyTest": 1,
+        "GachaProbabilityAcceptanceTest": 8,
+        "GachaUpConfigContractTest": 45
+      }
+    },
+    "store": {
+      "exit": 0,
+      "at": "2026-12-29T07:07:12+08:00",
+      "log": "542b53f1015825b960046835384f052fb8301cbe9344e7adb75ea674ee58f5e4",
+      "counts": [
+        [
+          46,
+          46,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "failures": [],
+      "manifest": "fe65ba35d836a09a51feaf75cdec408c47f96297b0601b1c9b16cd91448b470a",
+      "cases": 46,
+      "classes": {
+        "store.ArmySpeedUpConflictEquivalenceTest": 36,
+        "store.GachaStoreEquivalenceTest": 10
+      }
+    },
+    "mongoScope": "10 GachaStoreEquivalenceTest. Other 36 counted under #2930."
+  }
+}

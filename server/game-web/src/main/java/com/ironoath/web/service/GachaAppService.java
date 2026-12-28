@@ -418,9 +418,24 @@ public class GachaAppService {
         int limit = (int) configs.longParam("GACHA_HISTORY_LIMIT");
         long since = now - retentionDays * 86_400_000L;
         List<GachaLogStore.Entry> entries = new ArrayList<>(gachaLogs.query(playerId, since));
-        // 按抽取时刻倒序（最新的在前）：存储的返回顺序不该被当成契约，
-        // 一旦它改成倒序返回，这里不排序就会把最旧的 50 条当成「最近 50 条」下发
-        entries.sort((a, b) -> Long.compare(b.drawnAt(), a.drawnAt()));
+        // 同一十连共用毫秒时间戳。先排批次，再在批内倒排抽次，最后截取窗口。
+        // 同毫秒的不同请求沿用仓储首次返回的次序，不能用抽次推断两个请求的先后。
+        record Batch(long time, String requestId) {}
+        Map<Batch, Integer> batchOrder = new LinkedHashMap<>();
+        for (var entry : entries) {
+            batchOrder.putIfAbsent(new Batch(entry.drawnAt(), entry.requestId()), batchOrder.size());
+        }
+        entries.sort((a, b) -> {
+            int time = Long.compare(b.drawnAt(), a.drawnAt());
+            if (time != 0) {
+                return time;
+            }
+            if (a.requestId().equals(b.requestId())) {
+                return Integer.compare(b.drawIndex(), a.drawIndex());
+            }
+            return Integer.compare(batchOrder.get(new Batch(a.drawnAt(), a.requestId())),
+                    batchOrder.get(new Batch(b.drawnAt(), b.requestId())));
+        });
         List<com.ironoath.web.dto.generated.GachaRecord> records = new ArrayList<>(Math.min(limit, entries.size()));
         for (GachaLogStore.Entry entry : entries) {
             if (records.size() >= limit) {
