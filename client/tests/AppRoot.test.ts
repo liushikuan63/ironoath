@@ -3603,6 +3603,20 @@ test('举报与拉黑：一层选择器里给出原因与拉黑；拉黑后本�
   assert.equal(h.lastChat?.hintText, '已取消拉黑')
 })
 
+test('旧服关注对象缺档时私聊沿用操作编号，标题使用未知玩家', async () => {
+  const h = harness()
+  assert.equal(await h.root.start('dev-1', '君'), true)
+  h.http.overrides.set('/social/follow', {
+    friends: [{ playerId: 'P_MISSING', name: 'P_MISSING', online: false, lastSeenAt: 0 }],
+  })
+  await h.root.followPlayer('P_MISSING')
+  h.http.overrides.set('/chat/list', { messages: [], hasMore: false, serverNow: SERVER_NOW })
+  await h.root.openConversation('P_MISSING')
+  assert.equal(h.lastChat?.peerId, 'P_MISSING')
+  assert.equal(h.lastChat?.peerLabel, '未知玩家')
+  assert.equal(h.http.calls.find(c => c.path === '/chat/list')?.body.toPlayerId, 'P_MISSING')
+})
+
 test('关注与私聊发起：菜单里关注他 → 私聊页出现他 → 点开就是一段空会话（名字来自关注列表）', async () => {
   const h = harness()
   assert.equal(await h.root.start('dev-1', '君'), true)

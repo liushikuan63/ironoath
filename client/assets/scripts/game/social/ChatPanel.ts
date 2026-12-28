@@ -17,7 +17,7 @@
  * 正文的家是 `/chat/list`。所以本模块只拿事件做未读账，一个字的正文都不从事件里取。
  */
 
-import { channelText } from './SocialPanel'
+import { channelText, socialPlayerName } from './SocialPanel'
 import { contentPerPage, pageCount } from '../ui/PanelPaging'
 import type {
   ChatChannel, ChatMessageView, FriendView, SocialEventView,
@@ -464,7 +464,7 @@ export function buildChatPanel(input: ChatViewInput): ChatPanelData {
     blockedCount: input.blockedCount,
     friends: input.friends.map((friend): FriendRow => ({
       peerId: friend.playerId,
-      name: friend.name,
+      name: socialPlayerName(friend.playerId, friend.name),
       online: friend.online,
       // 在线状态就是"现在能不能聊上"：绿点说在线，离线说多久没来
       presenceText: friend.online ? '在线' : agoTextOf(friend.lastSeenAt, input.localNow + input.offsetMs),
@@ -483,6 +483,7 @@ export function buildChatPanel(input: ChatViewInput): ChatPanelData {
 }
 
 function agoTextOf(at: number, nowServer: number): string {
+  if (at === 0) return '活跃时间未知'
   const ago = Math.max(0, nowServer - at)
   if (ago < 60_000) {
     return '刚刚来过'

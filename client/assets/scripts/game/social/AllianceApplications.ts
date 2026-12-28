@@ -10,6 +10,7 @@
  * <p>能不能审**不在这里判**：那一格由 `permissions` 里的 `APPROVE_APPLICATION` 决定，
  * 编排层据此决定拉不拉这一份、画不画这一段（客户端不自己按职位推权限）。
  */
+import { socialPlayerName } from './SocialPanel'
 import type { AllianceApplicationListResp, ApplicantView } from '../../net/generated/SocialProtocol'
 
 /** 一行申请。两颗按钮一按就发，不做"两下才算数"（那套留给不可逆的组织去留）。 */
@@ -35,8 +36,8 @@ export function buildApplications(resp: AllianceApplicationListResp | null): App
   }
   const rows = resp.applicants.map((a: ApplicantView): ApplicantRow => ({
     id: a.playerId,
-    titleText: a.nickname,
-    detailText: `主城 ${a.mainCityLevel} 级`,
+    titleText: socialPlayerName(a.playerId, a.nickname),
+    detailText: a.mainCityLevel === 0 ? '主城等级未知' : `主城 ${a.mainCityLevel} 级`,
   }))
   return {
     rows,

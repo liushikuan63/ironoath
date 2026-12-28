@@ -225,6 +225,22 @@ test('未加入联盟时给完整空区块，不返回 null', () => {
   assert.deepEqual(section.donateTiersAvailable, [])
 })
 
+test('联盟缺档的零时间戳不折算天数，兼容旧服以编号填名，保留有效离线时长', () => {
+  const now = 1_700_000_060_000
+  const day = 24 * 60 * MINUTE
+  const rows = buildAllianceSection(alliance({ serverNow: now }), [
+    allianceMember('P_MISSING', { name: 'P_MISSING', lastActiveAt: 0 }),
+    allianceMember('P_KNOWN', { name: '山岚', lastActiveAt: 0 }),
+    allianceMember('P_LIMIT', { lastActiveAt: now - 3 * day }),
+    allianceMember('P_OLD', { lastActiveAt: now - 4 * day }),
+  ]).members
+  assert.deepEqual(rows.map(row => row.activeText), ['活跃时间未知', '活跃时间未知', '3 天前', '4 天前'])
+  assert.deepEqual(rows.map(row => row.inactive), [false, false, false, true])
+  assert.equal(rows[0]?.id, 'P_MISSING')
+  assert.equal(rows[0]?.name, '未知玩家')
+  assert.equal(rows[1]?.name, '山岚')
+})
+
 test('三天没上线的成员标记为不活跃：挂名不上线的人提供不了庇护（B10 关键设计点 2）', () => {
   const members = [
     allianceMember('active', { lastActiveAt: 10_000 }),

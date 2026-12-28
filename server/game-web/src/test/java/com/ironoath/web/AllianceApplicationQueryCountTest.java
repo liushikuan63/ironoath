@@ -204,7 +204,7 @@ class AllianceApplicationQueryCountTest {
     }
 
     @Test
-    @DisplayName("申请还挂着但查不到那个人：昵称回 id、城等回 0 —— 与改之前那两个助手逐字同口径")
+    @DisplayName("缺档申请保留审核编号，昵称显示未知玩家，城级为 0")
     void anApplicantWithoutSaveStillFallsBackOnBothFields() {
         String leader = newPlayer("盟主甲", 16);
         String mate = newPlayer("元老乙", 16);
@@ -216,9 +216,9 @@ class AllianceApplicationQueryCountTest {
         var resp = social.allianceApplications(leader, NOW);
 
         assertThat(resp.applicants()).hasSize(1);
-        assertThat(resp.applicants().get(0).nickname())
-                .as("读不到档就回 id，而不是回 null 把这一行整个画没")
-                .isEqualTo("P-gone");
+        assertThat(resp.applicants().get(0).playerId()).isEqualTo("P-gone");
+        assertThat(resp.applicants().get(0).nickname()).isEqualTo("未知玩家");
+        assertThat(counter.readsOf("findByPlayerId", "P-gone")).isZero();
         assertThat(resp.applicants().get(0).mainCityLevel()).isZero();
         assertThat(counter.countOf("findBriefs"))
                 .as("缺失口径不是多点查一遍的理由：仍然只有那一次批量")

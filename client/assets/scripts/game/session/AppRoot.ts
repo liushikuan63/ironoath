@@ -88,6 +88,7 @@ import { buildDiscovery, canApply, EMPTY_DISCOVERY } from '../social/AllianceDis
 import { buildSquadDiscovery, canJoin, EMPTY_SQUAD_DISCOVERY } from '../social/SquadDiscovery'
 import type { DiscoveryView } from '../social/AllianceDiscovery'
 import type { SquadListView } from '../social/SquadDiscovery'
+import { socialPlayerName } from '../social/SocialPanel'
 import { buildApplications, EMPTY_APPLICATIONS } from '../social/AllianceApplications'
 import type { ApplicationView } from '../social/AllianceApplications'
 
@@ -5073,7 +5074,7 @@ export class AppRoot {
     this.myFriends = [...friends]
     this.friendsLoaded = true
     for (const friend of friends) {
-      this.chatPeerNames.set(friend.playerId, friend.name)
+      this.chatPeerNames.set(friend.playerId, socialPlayerName(friend.playerId, friend.name))
     }
   }
 

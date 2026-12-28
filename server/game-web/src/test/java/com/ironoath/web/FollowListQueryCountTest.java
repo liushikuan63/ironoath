@@ -176,8 +176,8 @@ class FollowListQueryCountTest {
     }
 
     @Test
-    @DisplayName("关注名单里有个已经查不到存档的人：昵称退回 id、活跃时刻 0，与改之前同一条兜底")
-    void aFolloweeWithoutSaveStillFallsBackToIdOnBothFields() {
+    @DisplayName("缺档关注对象保留私聊编号，昵称显示未知玩家，离线活跃时刻为 0")
+    void missingFolloweeKeepsActionIdAndUsesUnknownName() {
         String me = newPlayer("我自己");
         // 直接写进存储：服务层那条关注口会校验目标存在，而"有关系没档案"是删号之后才会出现的状态
         socialStore.follow(me, "P-gone");
@@ -187,9 +187,9 @@ class FollowListQueryCountTest {
 
         assertThat(view.friends()).hasSize(1);
         assertThat(view.friends().get(0).playerId()).isEqualTo("P-gone");
-        assertThat(view.friends().get(0).name())
-                .as("读不到存档就回 id，而不是回 null 把面板画成空行")
-                .isEqualTo("P-gone");
+        assertThat(view.friends().get(0).name()).isEqualTo("未知玩家");
+        assertThat(view.friends().get(0).online()).isFalse();
+        assertThat(counter.countOf("findBriefs")).isEqualTo(1);
         assertThat(view.friends().get(0).lastSeenAt()).isZero();
         assertThat(counter.countOf("findByPlayerId"))
                 .as("缺失口径不是多点查一遍的理由")

@@ -1,5 +1,22 @@
-[CURRENT] 铁誓全项目 #2925 B10 解散保护倒计时和到期复核。下格 B09 关卡逐场结算与体力详情，复核 B16 边界。
-2026-12-28T06:43:35+08:00 唯一 writer 01a2b9a0-dde1-7863-baa7-8e321b453072，原生轮 01a2b9a0-de9e-7463-91b8-c73bc102d714，auto/gpt-6.3-astra / ultra，主 38、子 4、共享窗口 42、原生压缩 0、连续失败 0。第 1 批本地未推。
+[CURRENT] 铁誓全项目 #2926 [联盟成员、申请人和关注玩家缺档显示与恢复](tmp/acceptance-2926-20261228/acceptance.json)。下一格 B09 stage2900 和 daily-extra，按交接 §4 继续全队列。
+2026-12-28T13:16:01+08:00 唯一 writer 01a2b9b0-d419-7781-bdb0-48f860cb9d26，原生接手轮 01a2b9b0-fbbb-7b83-9b6a-3e2a74d2c3e3，首轮 auto/gpt-6.3-astra / ultra，本轮 01a2baef-2b41-7d40-8028-1c1ffcef8130 实测 imported-4/gpt-6.3-astra / ultra，主 66，原生压缩 0，连续失败 0。第 1 批本地未推。
+联盟成员、申请人和关注对象缺档时显示“未知玩家”，保留操作 ID，兼容旧服以 ID 填名。补档后名单与私聊标题恢复昵称。Java 首红 3 例，修后 92/92，客户端 498/498，均零跳过。两项类型检查通过。Cocos Web 构建退出 36，340 份产物哈希匹配，4 组实绘与本机社交探针 10/10 通过。
+实绘采用合成响应，权限和创建探针部分阶段使用桩。全量回归、真机和线上环境未验。 核实无接手方，原 writer 收本格。beauty3 仅隔离。沿 client/temp/qa-01a2b9b0/HANDOFF.md §4，社交批验收已完成，复用 client/temp/qa-01a2b9b0/2926/batch-acceptance.json。
+
+[HISTORY] 铁誓全项目 #2926 B10 缺档修复与实绘已做，待社交批探针和分格提交。01a2b9b0-d419-7781-bdb0-48f860cb9d26 已停工程及台账写入交权。
+2026-12-28T10:24:01+08:00 已交权 writer 01a2b9b0-d419-7781-bdb0-48f860cb9d26，原生轮 01a2ba6a-f624-7c61-9333-73e2ccb28b07，auto/gpt-6.3-astra / ultra，主 55、子 5、共享窗口 72、原生压缩 0、连续失败 0。第 1 批本地未推。
+10d3e074a7c2d42f440b98decc40c1bac3db04b3，14 路径均属本格，见 client/temp/qa-01a2b9b0/HANDOFF.md §4 和 snapshot.json。仅原生唯一接手方核验后接管。
+
+[HISTORY] 铁誓全项目 #2926 B10 联盟成员、申请人及关注缺档，接续原线程 01a2b9a0-dde1-7863-baa7-8e321b453072。
+2026-12-28T06:51:40+08:00 唯一 writer 01a2b9b0-d419-7781-bdb0-48f860cb9d26，原生轮 01a2b9b0-fbbb-7b83-9b6a-3e2a74d2c3e3，auto/gpt-6.3-astra / ultra，主 11、子 4、共享窗口 16、原生压缩 0、连续失败 0。第 1 批本地未推。
+10d3e074a7c2d42f440b98decc40c1bac3db04b3 已核 245 项，原生首轮命令通过。见 client\temp\qa-01a2b9b0/ownership.json、client\temp\qa-01a2b9a0/HANDOFF.md §4，原线程已交权，01a2b98f、01a2b905 仅隔离 QA。
+
+[HISTORY] 铁誓全项目 #2926 B10 联盟成员、申请人及关注缺档，#2923–2925 已本地提交。01a2b9a0-dde1-7863-baa7-8e321b453072 已交权，待唯一原生接手。
+2026-12-28T06:46:21+08:00 已交权 writer 01a2b9a0-dde1-7863-baa7-8e321b453072，原生轮 01a2b9a0-de9e-7463-91b8-c73bc102d714，auto/gpt-6.3-astra / ultra，主 45、子 4、共享窗口 49、原生压缩 0、连续失败 0。第 1 批本地未推。
+10d3e074a7c2d42f440b98decc40c1bac3db04b3。见 client/temp/qa-01a2b9a0/HANDOFF.md §4 与 snapshot.json。原线程只出桌面核验。
+
+[HISTORY] 铁誓全项目 #2925 B10 解散保护倒计时和到期复核。下格 B09 关卡逐场结算与体力详情，复核 B16 边界。
+2026-12-28T06:43:46+08:00 唯一 writer 01a2b9a0-dde1-7863-baa7-8e321b453072，原生轮 01a2b9a0-de9e-7463-91b8-c73bc102d714，auto/gpt-6.3-astra / ultra，主 39、子 4、共享窗口 44、原生压缩 0、连续失败 0。第 1 批本地未推。 #2925 10d3e074a7c2d42f440b98decc40c1bac3db04b3 已本地提交。
 [B10 解散保护倒计时和到期复核](tmp/acceptance-2925-20261228/acceptance.json)。旧响应缺失到期时刻。服务端按保护期末毫秒判断，社交页到点只复核一次，旧服、断网、同一时刻仍拒绝与切号有覆盖。生成 504 件比对差两件，Java 82/82、双类型检查及客户端 482/482，零跳过。
 Cocos 实际倒计时、社交共用件批探针及真机待验。 交接与队列沿 client\temp\qa-01a2b98f/HANDOFF.md §4。
 

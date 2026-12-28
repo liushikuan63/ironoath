@@ -1,0 +1,235 @@
+{
+  "issue": 2926,
+  "title": "联盟成员、申请人和关注玩家缺档显示与恢复",
+  "parent": "10d3e074a7c2d42f440b98decc40c1bac3db04b3",
+  "owner": "01a2b9b0-d419-7781-bdb0-48f860cb9d26",
+  "turn": "01a2baef-2b41-7d40-8028-1c1ffcef8130",
+  "time": "2026-12-28T13:16:01+08:00",
+  "production": [
+    "client/assets/scripts/game/session/AppRoot.ts",
+    "client/assets/scripts/game/social/AllianceApplications.ts",
+    "client/assets/scripts/game/social/ChatPanel.ts",
+    "client/assets/scripts/game/social/SocialPanel.ts",
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java"
+  ],
+  "sources": {
+    "client/assets/scripts/game/session/AppRoot.ts": "1ddad2ae967f5a2b1a827cecd73adf356b977a3ffd80f58160e180e78a80c303",
+    "client/assets/scripts/game/social/AllianceApplications.ts": "84081dd7112f7b5c0fc9ae51b34466a063837bc3258e3a24104a6d91b38e5dc0",
+    "client/assets/scripts/game/social/ChatPanel.ts": "bc8e125df3dceacf52ddcc7e8a6ef8aa03bf21ef301abcd828a522e3efb99abb",
+    "client/assets/scripts/game/social/SocialPanel.ts": "28e66c3dee8b9353adf178c3b927cca5c762c67464fc1ba733ffa9aa4c221199",
+    "client/tests/AllianceApplications.test.ts": "1ecc0513706eeb168c6b6249db676c8ed619bf5c6d34a24b00e9a0269335114c",
+    "client/tests/AppRoot.test.ts": "2c9c849a8f10332b2fc5fbafc429c17e8c1f5e10e3218d3b541fafa75bc4076b",
+    "client/tests/ChatPanel.test.ts": "5a6d2fa6dbdd405e813e85c02ee94c3b18480a713c8451d06841689cf22fbfc4",
+    "client/tests/SocialPanel.test.ts": "27b358080b624db11646a96b6aef820c4729bc752fa221392d7d99d8102884f7",
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "e937537666342768c354cac7f23dfe0da0ac9035f939f292717443d583252e31",
+    "server/game-web/src/test/java/com/ironoath/web/AllianceApplicationQueryCountTest.java": "7831e0171269807a7a3ed549fd7d688c395af806b584b61c21801fc080c8fd65",
+    "server/game-web/src/test/java/com/ironoath/web/AllianceMemberQueryCountTest.java": "def37826bfa730facd53f8a4f7475127551902be5a03dff97d120ae9bedb6b2d",
+    "server/game-web/src/test/java/com/ironoath/web/FollowListQueryCountTest.java": "39d8996a2d0da84dbde830840c188793c312ba570148ad79fb9bb582b9fff2c0"
+  },
+  "independent": {
+    "scope": "本格复核冻结产物和 63 份回执。独立候选记录沿前序交接。"
+  },
+  "integration": {
+    "parent": "10d3e074a7c2d42f440b98decc40c1bac3db04b3",
+    "sources": {
+      "client/assets/scripts/game/session/AppRoot.ts": "1ddad2ae967f5a2b1a827cecd73adf356b977a3ffd80f58160e180e78a80c303",
+      "client/assets/scripts/game/social/AllianceApplications.ts": "84081dd7112f7b5c0fc9ae51b34466a063837bc3258e3a24104a6d91b38e5dc0",
+      "client/assets/scripts/game/social/ChatPanel.ts": "bc8e125df3dceacf52ddcc7e8a6ef8aa03bf21ef301abcd828a522e3efb99abb",
+      "client/assets/scripts/game/social/SocialPanel.ts": "28e66c3dee8b9353adf178c3b927cca5c762c67464fc1ba733ffa9aa4c221199",
+      "client/tests/AllianceApplications.test.ts": "1ecc0513706eeb168c6b6249db676c8ed619bf5c6d34a24b00e9a0269335114c",
+      "client/tests/AppRoot.test.ts": "2c9c849a8f10332b2fc5fbafc429c17e8c1f5e10e3218d3b541fafa75bc4076b",
+      "client/tests/ChatPanel.test.ts": "5a6d2fa6dbdd405e813e85c02ee94c3b18480a713c8451d06841689cf22fbfc4",
+      "client/tests/SocialPanel.test.ts": "27b358080b624db11646a96b6aef820c4729bc752fa221392d7d99d8102884f7",
+      "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "e937537666342768c354cac7f23dfe0da0ac9035f939f292717443d583252e31",
+      "server/game-web/src/test/java/com/ironoath/web/AllianceApplicationQueryCountTest.java": "7831e0171269807a7a3ed549fd7d688c395af806b584b61c21801fc080c8fd65",
+      "server/game-web/src/test/java/com/ironoath/web/AllianceMemberQueryCountTest.java": "def37826bfa730facd53f8a4f7475127551902be5a03dff97d120ae9bedb6b2d",
+      "server/game-web/src/test/java/com/ironoath/web/FollowListQueryCountTest.java": "39d8996a2d0da84dbde830840c188793c312ba570148ad79fb9bb582b9fff2c0"
+    },
+    "receipts": {
+      "client/temp/qa-01a2b9b0/2926/red/junit-result.json": "cc83e879e8b50eddc73ead4581a07867bc60faea1b46b652e3498251eaeb398c",
+      "client/temp/qa-01a2b9b0/2926/green/junit-result.json": "1d67a0203d23e4e6fd937d37ae5751fea52a618d9fd1fddb0ea76061a4be6992",
+      "client/temp/qa-01a2b9b0/2926/client.json": "c8ba0271b9a5d6885319665a69be4f84e5c1592745a401b9f8a103e1d2c4f3e7",
+      "client/temp/qa-01a2b9b0/2926/client-red.json": "ec7cdb00c69b3085928d8e5c5f486d37e9ab45f9d58ec526c58eb4d730bd729b",
+      "client/temp/qa-01a2b9b0/2926/render/joint/cocos.json": "21301ba9c099d93982e12c5944a1791a101b178c1f51a515a23fd427ed2ee40e",
+      "client/temp/qa-01a2b9b0/2926/render/joint/old2/run.json": "c385b4231a83bad1a74333d9f7e66dbd22252db13ad05f64da9a52cbe3d90b78",
+      "client/temp/qa-01a2b9b0/2926/render/joint/new2/run.json": "52cd2b1fffcd2b467eacac89b88ba9b642cfd3739d14d2e6fbac77342593a88e",
+      "client/temp/qa-01a2b9b0/2926/render/joint/restored2/run.json": "d5a2ac444f5a64e07524e2da15a0211893bcb81999dfdbb6bb4fc2d4a8569555",
+      "client/temp/qa-01a2b9b0/2926/render/joint/clock2/run.json": "4972fb1bdb7d16d15cc8c62d977c5721b61848f0d711659ed7ac2960953d2a79"
+    },
+    "server": {
+      "firstFailures": 3,
+      "passed": 92,
+      "skipped": 0,
+      "firstResult": {
+        "exit": 1,
+        "log": "622996918d9eb154c632b5669c6a203ec6b4002c5790663461db149bf9b37d35",
+        "time": "2026-12-28T06:53:48+08:00",
+        "summary": [
+          "[         3 tests found           ]",
+          "[         0 tests skipped         ]",
+          "[         3 tests started         ]",
+          "[         0 tests aborted         ]",
+          "[         0 tests successful      ]",
+          "[         3 tests failed          ]"
+        ]
+      },
+      "result": {
+        "exit": 0,
+        "log": "52fdff126635831ffb1c2ef7487371100492cca54b649f4126a3ab6a6368c9d2",
+        "time": "2026-12-28T06:55:29+08:00",
+        "summary": [
+          "[        92 tests found           ]",
+          "[         0 tests skipped         ]",
+          "[        92 tests started         ]",
+          "[         0 tests aborted         ]",
+          "[        92 tests successful      ]",
+          "[         0 tests failed          ]"
+        ]
+      }
+    },
+    "client": {
+      "passed": 498,
+      "skipped": 0,
+      "headless": 0,
+      "testcheck": 0,
+      "emit": 0,
+      "summary": [
+        "# tests 498",
+        "# suites 0",
+        "# pass 498",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ]
+    },
+    "cocos": {
+      "exit": 36,
+      "missing": 0,
+      "verifiedAssets": 340
+    },
+    "localBatch": {
+      "path": "client/temp/qa-01a2b9b0/2926/batch-acceptance.json",
+      "sha256": "da1fea0cf2c641cc6507d9c91544f98fc5351b4aa7ab4e5b90114046c9e92f48",
+      "result": "3f3a37d5024de2b3772feb33dee27a1e33fa131f2fd50639c18568b241fe020f",
+      "results": "b669f5dd810a35f9135d4e2d428b61bbe20779ae37a2649a8387c84f7e57fdf9",
+      "artifacts": 63,
+      "jar": "eff3751ee651562b316e881b46d76ee5a7decab5aab4c8e7b2737404b65fab4c",
+      "checks": {
+        "verify-social-permission-runtime.mjs": {
+          "exit": 0,
+          "log": "944bc0c2f0e297bca350da861836e9808791a7c1494eaa801e838cab0c5a4837",
+          "summary": "=== 判定：69 PASS / 0 FAIL（夹具读口 summary+sync+permissions，写请求 donate 打桩；相位 A 全走真后端）==="
+        },
+        "verify-social-create-runtime.mjs": {
+          "exit": 0,
+          "log": "0c69ccec9f4d146abfa177364c1ca8f39008de84ff2b7162eba6b219abb42b36",
+          "summary": "=== 判定：116 PASS / 0 FAIL（A 相全走真后端；B/C 相只把 /social/createPolicy 换成\"能建\"、/squad/create 打桩，服务端存档未动）==="
+        },
+        "verify-rank-runtime.mjs": {
+          "exit": 0,
+          "log": "5977466dc6ed31d709c055badc90f381c92a949673c16fa708549ffbd59e2c3c",
+          "summary": "=== 通过 58 项，失败 0 项 ==="
+        },
+        "verify-social-relations-runtime.mjs": {
+          "exit": 0,
+          "log": "a8564fa0e98a1c916c39da5bab3d5634d93ca6a30f1ee2bac7cbc9240770ed1b",
+          "summary": "=== 社交关系：306 通过 / 0 失败 / 0 前提不足 ==="
+        },
+        "verify-social-report-runtime.mjs": {
+          "exit": 0,
+          "log": "331b833be4d42dab5536fb377346004573d9010386778fc92b7e602b1b33d868",
+          "summary": "=== 举报留痕：7 通过 / 0 失败 ==="
+        },
+        "verify-alliance-membership-runtime.mjs": {
+          "exit": 0,
+          "log": "e3d57bc8d095fdde77bbec9bec3824ebde5c12fdf2852b7e6c4d9db137ba2496",
+          "summary": "=== 联盟成员管理面：16 通过 / 0 失败 ==="
+        },
+        "verify-social-help-runtime.mjs": {
+          "exit": 0,
+          "log": "de64cb8cfe85435aa3a0ae25a9c9161cc327b0bb7dafb90a7bdde280f2a495d9",
+          "summary": "=== 一键帮助：126 通过 / 0 失败 ==="
+        },
+        "verify-squad-management-runtime.mjs": {
+          "exit": 0,
+          "log": "ab224614b93fbc07a3734817bf0933002a130799028100ed8aa3c116606b060d",
+          "summary": "=== 小队管理面：17 通过 / 0 失败 ==="
+        },
+        "verify-chat-runtime.mjs": {
+          "exit": 0,
+          "log": "d96da3e82106ec5ea76b56a1f15c1ebc21f084912f947c28b1ba0dc730eff44c",
+          "summary": "全部通过。"
+        },
+        "verify-chat-rate-limit-runtime.mjs": {
+          "exit": 0,
+          "log": "ed9c6b18ca6706f0a42bda2b6936ee4abf3423d20c3ab27a8bd4aff7446a03c8",
+          "summary": "{\"exit\":0,\"passed\":30,\"failed\":0,\"pageErrors\":[],\"consoleErrors\":[],\"browserClosed\":true,\"previewClosed\":true}"
+        }
+      },
+      "listening": [],
+      "scope": "local synthetic QA. isolated memory dev servers. social-permission and social-create include fixtures and stubbed writes. offline rendered scenes use fixtures.",
+      "verifiedArtifacts": 63,
+      "manifest": "fdb021c1ee1b689d1ba24f88c30ec90b0178be4a67a7b166414aa72a0dddbfaa",
+      "classSha": "8386fa707c14c4bd0e0772af0a9cba8c10404a5d0c0c5145bddb256d7cb6a634",
+      "resultPath": "client/temp/qa-01a2b9b0/2926/batch/result.json",
+      "resultsPath": "client/temp/qa-01a2b9b0/2926/batch/results.tsv"
+    },
+    "render": {
+      "source": "local synthetic HTTP and WebSocket fixtures",
+      "screens": {
+        "client/temp/qa-01a2b9b0/2926/render/joint/old2/friends.png": "57f4b102ef3cc147b4736eaeb166dbfaefa40533f656be814350c0a4eb348f4f",
+        "client/temp/qa-01a2b9b0/2926/render/joint/old2/conversation.png": "20080ace87f70b9f3570eb208d4c93228eb57821dc0a5b4dbe1bb7d906e88760",
+        "client/temp/qa-01a2b9b0/2926/render/joint/new2/alliance.png": "cf417234d376379b94ab9ae2494be10137a4e24a8db9349191a098ced0d658b2",
+        "client/temp/qa-01a2b9b0/2926/render/joint/new2/members2.png": "56a7a1f8ea56199d78ccebebf65e3ddbcc1e37717188c8507a0589e426975271",
+        "client/temp/qa-01a2b9b0/2926/render/joint/new2/friends.png": "57f4b102ef3cc147b4736eaeb166dbfaefa40533f656be814350c0a4eb348f4f",
+        "client/temp/qa-01a2b9b0/2926/render/joint/restored2/friends.png": "2acbea8f2b94015b859f84f6a19d7729e609e800c0e6bcc23ae5016a8ccd440d",
+        "client/temp/qa-01a2b9b0/2926/render/joint/restored2/conversation.png": "f649261238ac83778d49a431ad580d09b17fd8ef0e86e16e488c199625ce4d02",
+        "client/temp/qa-01a2b9b0/2926/render/joint/restored2/alliance.png": "d2947599be2f62fec9c27e39b0d1d5d064d7eb865605283e0ac02c715e1c59b1",
+        "client/temp/qa-01a2b9b0/2926/render/joint/clock2/alliance.png": "2bc9adb7c58c927af318fae871b30c63015447fef232ba94dfcb556325321c91",
+        "client/temp/qa-01a2b9b0/2926/render/joint/clock2/tick.png": "c386c87145d114a9507e2a4c8df7ef36d06b7dbfe87db0880160e04e8a540921",
+        "client/temp/qa-01a2b9b0/2926/render/joint/clock2/refreshed.png": "9e37b37cf16c6eee731819063de97e5bb60659d81872b8f680bdbd1c8d5bf92f"
+      },
+      "labels": {
+        "old2/friends": [
+          "未知玩家"
+        ],
+        "old2/conversation": [
+          "与 未知玩家 私聊中"
+        ],
+        "new2/alliance": [
+          "未知玩家",
+          "主城等级未知"
+        ],
+        "new2/members2": [
+          "未知玩家 · 成员"
+        ],
+        "new2/friends": [
+          "未知玩家"
+        ],
+        "restored2/friends": [
+          "山岚"
+        ],
+        "restored2/conversation": [
+          "与 山岚 私聊中"
+        ],
+        "restored2/alliance": [
+          "山岚",
+          "主城 9 级",
+          "山岚 · 成员"
+        ],
+        "clock2/alliance": [
+          "解散保护还剩 00分06秒"
+        ],
+        "clock2/tick": [
+          "解散保护还剩 00分05秒"
+        ],
+        "clock2/refreshed": [
+          "需要金币 500，当前 200"
+        ]
+      }
+    }
+  },
+  "summary": "联盟成员、申请人和关注对象缺档时显示“未知玩家”，保留操作 ID，兼容旧服以 ID 填名。补档后名单与私聊标题恢复昵称。Java 首红 3 例，修后 92/92，客户端 498/498，均零跳过。两项类型检查通过。Cocos Web 构建退出 36，340 份产物哈希匹配，4 组实绘与本机社交探针 10/10 通过。",
+  "remaining": "实绘采用合成响应，权限和创建探针部分阶段使用桩。全量回归、真机和线上环境未验。"
+}

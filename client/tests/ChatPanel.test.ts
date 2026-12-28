@@ -372,3 +372,21 @@ test('本地缓存上限用服务端下发的那个数，不是客户端写死�
   const fallback = mergeChatHistory([], incoming)
   assert.equal(fallback.length, 12, '兜底上限 200 大于这批 12 条 ⇒ 全部保留')
 })
+
+test('旧服缺档关注行隐藏编号，零时间不换算天数，在线优先于活跃时刻', () => {
+  const data = buildChatPanel({
+    channel: 'PRIVATE', peerId: null, messages: [], events: [], myPlayerId: 'me',
+    peerNames: new Map(), offsetMs: 0, localNow: 1_700_000_060_000, sentSeq: 0, notice: null,
+    blockedCount: 0, page: 0, hasMoreOlder: false,
+    friends: [
+      { playerId: 'P_MISSING', name: 'P_MISSING', online: false, lastSeenAt: 0 },
+      { playerId: 'P_KNOWN', name: '山岚', online: false, lastSeenAt: 0 },
+      { playerId: 'P_ONLINE', name: 'P_ONLINE', online: true, lastSeenAt: 1_700_000_060_000 },
+    ],
+  })
+  assert.deepEqual(data.friends.map(f => [f.peerId, f.name, f.presenceText]), [
+    ['P_MISSING', '未知玩家', '活跃时间未知'],
+    ['P_KNOWN', '山岚', '活跃时间未知'],
+    ['P_ONLINE', '未知玩家', '在线'],
+  ])
+})

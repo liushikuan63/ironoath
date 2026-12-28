@@ -51,3 +51,14 @@ test('EMPTY_APPLICATIONS 既不画行也不写说明（用于"没权限、这一
   assert.deepEqual(EMPTY_APPLICATIONS.rows, [])
   assert.equal(EMPTY_APPLICATIONS.notice, '')
 })
+
+test('缺档申请保留审核编号，旧服以编号填名和新服的未知玩家显示一致', () => {
+  const view = buildApplications(resp({ applicants: [
+    { playerId: 'P_MISSING', nickname: 'P_MISSING', mainCityLevel: 0 },
+    { playerId: 'P_OTHER', nickname: '未知玩家', mainCityLevel: 0 },
+  ] }))
+  assert.deepEqual(view.rows, [
+    { id: 'P_MISSING', titleText: '未知玩家', detailText: '主城等级未知' },
+    { id: 'P_OTHER', titleText: '未知玩家', detailText: '主城等级未知' },
+  ])
+})

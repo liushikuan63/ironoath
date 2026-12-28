@@ -38,6 +38,7 @@ import com.ironoath.web.dto.generated.AllianceIdReq;
 import com.ironoath.web.dto.generated.AllianceMember;
 import com.ironoath.web.dto.generated.AllianceReviewReq;
 import com.ironoath.web.dto.generated.AllianceRole;
+import com.ironoath.web.dto.generated.AllianceSyncReq;
 import com.ironoath.web.dto.generated.PlayerInitReq;
 import com.ironoath.web.dto.generated.SquadCreateReq;
 import com.ironoath.web.dto.generated.SquadIdReq;
@@ -187,11 +188,58 @@ class AllianceMemberQueryCountTest {
 
         for (AllianceMember row : rows) {
             PlayerSave save = before.get(row.id());
-            assertThat(row.name()).as("%s 的昵称不许退回 id（那是存档没读到的兜底）", row.id())
+            assertThat(row.name()).as("%s 的昵称不能泄露内部编号", row.id())
                     .isNotEqualTo(row.id());
             assertThat(row.power()).isEqualTo(save.power().displayPower());
             assertThat(row.lastActiveAt()).isEqualTo(save.lastLoginAt());
         }
+    }
+
+    @Test
+    @DisplayName("同步仅推送缺档和恢复的成员，持续缺档时游标稳定，保留操作编号")
+    void missingProfileAndRecoveryEachAdvanceTheCursorOnce() {
+        String leader = newPlayer("盟主甲");
+        String mate = newPlayer("山岚");
+        post200("/alliance/create", leader, new AllianceCreateReq(newRequestId(), "山海盟", "SEA"));
+        String allianceId = socialStore.allianceOf(leader).orElseThrow().id();
+        post200("/alliance/apply", mate, new AllianceIdReq(newRequestId(), allianceId));
+        post200("/alliance/review", leader, new AllianceReviewReq(newRequestId(), mate, true));
+        JsonNode first = post200("/alliance/sync", leader, new AllianceSyncReq(0L, true));
+        long cursor = first.get("version").asLong();
+        assertThat(first.get("changedMembers").size()).isEqualTo(2);
+
+        // 只移除内存里的成员档案，保留联盟和已经下发的同步快照。
+        PlayerSave owner = players.findByPlayerId(leader).orElseThrow();
+        PlayerSave saved = players.findByPlayerId(mate).orElseThrow();
+        counter.playerStore().clear();
+        assertThat(players.insertIfAbsent(owner)).isTrue();
+        counter.reset();
+        JsonNode missing = post200("/alliance/sync", leader, new AllianceSyncReq(cursor, true));
+        assertThat(counter.countOf("findBriefs")).isEqualTo(1);
+        assertThat(counter.countOf("squadsOf")).isEqualTo(1);
+        assertThat(counter.countOf("findByPlayerIds")).isZero();
+        assertThat(missing.get("version").asLong()).isEqualTo(cursor + 1);
+        assertThat(missing.get("changedMembers").size()).isEqualTo(1);
+        JsonNode row = missing.get("changedMembers").get(0);
+        assertThat(row.get("id").asText()).isEqualTo(mate);
+        assertThat(row.get("name").asText()).isEqualTo("未知玩家");
+        assertThat(row.get("lastActiveAt").asLong()).isZero();
+        assertThat(row.get("power").asLong()).isZero();
+        assertThat(missing.get("removedMemberIds").size()).isZero();
+
+        JsonNode same = post200("/alliance/sync", leader, new AllianceSyncReq(cursor + 1, true));
+        assertThat(same.get("version").asLong()).isEqualTo(cursor + 1);
+        assertThat(same.get("unchanged").asBoolean()).isTrue();
+        assertThat(same.get("changedMembers").size()).isZero();
+
+        assertThat(players.insertIfAbsent(saved)).isTrue();
+        JsonNode restored = post200("/alliance/sync", leader, new AllianceSyncReq(cursor + 1, true));
+        assertThat(restored.get("version").asLong()).isEqualTo(cursor + 2);
+        assertThat(restored.get("changedMembers").size()).isEqualTo(1);
+        JsonNode recovered = restored.get("changedMembers").get(0);
+        assertThat(recovered.get("id").asText()).isEqualTo(mate);
+        assertThat(recovered.get("name").asText()).isEqualTo(saved.nickName());
+        assertThat(recovered.get("lastActiveAt").asLong()).isEqualTo(saved.lastLoginAt());
     }
 
     @Test

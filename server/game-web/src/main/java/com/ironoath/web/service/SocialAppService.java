@@ -566,10 +566,9 @@ public class SocialAppService {
         for (String applicantId : page) {
             // 昵称与城等都走服务端那一份：客户端没有玩家表，拿 id 猜出来的名字就是第二真源
             PlayerBrief brief = briefs.get(applicantId);
-            // 读不到档的两条兜底与改之前那两个助手逐字同口径（昵称回 id、城等回 0）：
-            // "申请还挂着但人已消失"是删号后的正常状态，客户端要靠它画出一行而不是少一行
+            // 删号后申请可能仍在。编号供审核使用，缺档时保留这一行并标明昵称和城级未知。
             rows.add(new ApplicantView(applicantId,
-                    brief == null ? applicantId : brief.nickName(),
+                    brief == null ? PlayerDtoMapper.UNKNOWN_PLAYER_NAME : brief.nickName(),
                     brief == null ? 0 : brief.cityLevel()));
         }
         return new AllianceApplicationListResp(rows, applicantIds.size(), limit, now);
@@ -1783,7 +1782,7 @@ public class SocialAppService {
             PlayerBrief brief = briefs.get(id);
             boolean online = pushGateway.isOnline(id);
             out.add(new FriendView(id,
-                    brief == null ? id : brief.nickName(),
+                    brief == null ? PlayerDtoMapper.UNKNOWN_PLAYER_NAME : brief.nickName(),
                     online,
                     online ? now : (brief == null ? 0L : brief.lastLoginAt())));
         }
@@ -2279,7 +2278,7 @@ public class SocialAppService {
             PlayerBrief brief = briefs.get(memberId);
             Squad squad = squads.get(memberId);
             out.add(new AllianceMember(memberId,
-                    brief == null ? memberId : brief.nickName(),
+                    brief == null ? PlayerDtoMapper.UNKNOWN_PLAYER_NAME : brief.nickName(),
                     brief == null ? 0L : brief.displayPower(),
                     com.ironoath.web.dto.generated.AllianceRole.valueOf(
                             String.valueOf(alliance.roleOf(memberId))),
