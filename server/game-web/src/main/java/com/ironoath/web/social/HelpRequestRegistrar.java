@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 import com.ironoath.core.player.PlayerRepository;
 import com.ironoath.web.dto.generated.HelpTargetKind;
-import com.ironoath.web.social.SocialStore;
+import com.ironoath.web.service.PlayerDtoMapper;
 
 /**
  * 职责：登记一条「求助请求」并通知同组织的人（B10 验收 6 的生产者侧接线）。
@@ -64,9 +64,10 @@ public class HelpRequestRegistrar {
                     playerId, targetDesc);
             return;
         }
+        String name = PlayerDtoMapper.displayName(players.findByPlayerId(playerId).orElse(null));
         store.putHelpRequest(new SocialStore.HelpRequest(requestId, playerId,
-                nickname(playerId), kind.name(), targetKey, targetDesc, finishAt, 0));
-        String title = nickname(playerId) + " 请求帮助：" + targetDesc;
+                name, kind.name(), targetKey, targetDesc, finishAt, 0));
+        String title = name + " 请求帮助：" + targetDesc;
         for (String peer : store.peerPlayerIds(playerId)) {
             store.pushEvent(peer, new SocialStore.SocialEvent(
                     SocialEventIds.of("evt_HELP_REQUESTED_" + requestId + "_" + now), "HELP_REQUESTED", title, null,
@@ -81,8 +82,24 @@ public class HelpRequestRegistrar {
                 com.ironoath.core.bot.BotChatBook.Scene.HELP_REQUEST, now));
     }
 
-    private String nickname(String playerId) {
-        return players.findByPlayerId(playerId).map(save -> save.nickName()).orElse(playerId);
+    /** 军队已保存，求助登记或通知失败也要让外层继续保存资源扣减。 */
+    public void registerSavedArmy(String requestId, String playerId, HelpTargetKind kind,
+                                  String targetKey, String targetDesc, long finishAt, long now) {
+        try {
+            register(requestId, playerId, kind, targetKey, targetDesc, finishAt, now);
+        } catch (RuntimeException failure) {
+            // 请求已写、广播失败时重发会重复通知，保留现有登记结果。
+            LOG.warn("军队求助登记或通知失败 requestId={}", requestId, failure);
+        }
+    }
+
+    /** 军队已落库。撤回失败保留原操作结果，帮助入口会再次核对批次。 */
+    public void withdrawRequest(String requestId) {
+        try {
+            store.removeHelpRequest(requestId);
+        } catch (RuntimeException failure) {
+            LOG.warn("撤回军队求助失败 requestId={}", requestId, failure);
+        }
     }
 
     /**

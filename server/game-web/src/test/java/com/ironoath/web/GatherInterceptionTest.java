@@ -79,6 +79,7 @@ class GatherInterceptionTest {
     @Autowired private CityRepository cities;
     @Autowired private com.ironoath.core.bag.InventoryRepository inventories;
     @Autowired private ArmyRepository armies;
+    @Autowired private com.ironoath.web.social.SocialStore social;
     @Autowired private com.ironoath.web.service.ArmyAppService armyAppService;
     @Autowired private com.ironoath.web.battle.BattleRulesAssembler battleRules;
     @Autowired private com.ironoath.core.hero.HeroRepository heroes;
@@ -94,6 +95,7 @@ class GatherInterceptionTest {
 
     @BeforeEach
     void resetStores() {
+        social.clear();
         org.mockito.Mockito.reset(marches,dueQueue,battle);
         ((InMemoryPlayerStore) players).clear();
         ((InMemoryCityStore) cities).clear();
@@ -415,8 +417,8 @@ class GatherInterceptionTest {
         Pair p = pairWithGatherer(1_200L, 1_200L, 300L, 400L);
         var attack = BattleHospitalFixture.prepare(p.attacker, 0L, cities, armies, armyAppService);
         var gather = BattleHospitalFixture.prepare(p.gatherer, 0L, cities, armies, armyAppService);
-        attack.startDueTreatment(armies);
-        gather.startDueTreatment(armies);
+        String attackHelp = attack.dueTreatmentWithHelp(players, armies, armyAppService, social);
+        String gatherHelp = gather.dueTreatmentWithHelp(players, armies, armyAppService, social);
         arriveAndProcess(p.attackerMarchId);
 
         var brief = battleReportService.list(p.attacker).reports().get(0);
@@ -429,5 +431,7 @@ class GatherInterceptionTest {
         assertThat(defender.totalTroops()).isEqualTo(400L + gather.occupied());
         assertThat(attacker.totalWounded()).isEqualTo(result.attackerWounded());
         assertThat(defender.totalWounded()).isEqualTo(result.defenderWounded());
+        assertThat(social.helpRequest(attackHelp)).as("归队后应撤回本批求助").isEmpty();
+        assertThat(social.helpRequest(gatherHelp)).as("归队后应撤回本批求助").isEmpty();
     }
 }

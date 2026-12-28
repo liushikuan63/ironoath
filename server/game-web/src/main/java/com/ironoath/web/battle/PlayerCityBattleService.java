@@ -743,6 +743,7 @@ public class PlayerCityBattleService {
         if(source==CasualtySource.CITY)losses.forEach(army::deduct);
         long overflowDead = wounded.isEmpty() ? 0L : army.admitWounded(wounded, hospitalCapacity);
         armies.save(playerId, army, version);
+        armyAppService.withdrawCollectedTreatment(playerId, army);
         if (overflowDead > 0L) {
             LOG.info("医院装不下，{} 名伤兵死亡 playerId={} 容量={}", overflowDead, playerId, hospitalCapacity);
         }

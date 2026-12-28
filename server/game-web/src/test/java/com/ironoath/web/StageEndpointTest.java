@@ -30,7 +30,10 @@ import com.ironoath.web.dto.generated.StageProgressView;
 import com.ironoath.web.dto.generated.StageUnit;
 import com.ironoath.web.dto.generated.SweepReq;
 import com.ironoath.web.dto.generated.SweepResp;
+import com.ironoath.web.dto.generated.TreatReq;
 import com.ironoath.web.reward.ServerSeedSource;
+import com.ironoath.web.social.SocialStore;
+import com.ironoath.web.social.TestSquads;
 import com.ironoath.web.service.PlayerInitService;
 import com.ironoath.core.city.BuildingInstance;
 import com.ironoath.core.city.BuildingStatus;
@@ -104,6 +107,7 @@ class StageEndpointTest {
     @Autowired private PlayerRepository players;
     @Autowired private com.ironoath.core.city.CityRepository cities;
     @Autowired private ArmyRepository armies;
+    @Autowired private SocialStore socialStore;
     @Autowired private StageProgressRepository progressRepo;
     @Autowired private com.ironoath.core.bag.InventoryRepository inventories;
     @Autowired private com.ironoath.core.hero.HeroRepository heroes;
@@ -1414,5 +1418,89 @@ class StageEndpointTest {
         assertThat(after.treatFinishAt()).isNull();
         assertThat(after.totalTroops()).isEqualTo(hospital.occupied() - 1L);
         assertThat(after.totalWounded()).isEqualTo(1L);
+    }
+
+    private record DueArmy(String owner, String requestId, long wounded, long version, long stamina) {}
+
+    private DueArmy prepareDueArmy() {
+        String owner = newPlayer();
+        TestSquads.leaderOf(socialStore, owner);
+        giveTroops(owner, Map.of());
+        cityAppService.list(owner);
+        var hospital = BattleHospitalFixture.prepare(owner, 0L, cities, armies, armyAppService);
+        var save = players.findByPlayerId(owner).orElseThrow();
+        for (String id : List.of(ResourceIds.WOOD, ResourceIds.STONE, ResourceIds.IRON, ResourceIds.GRAIN)) {
+            var resource = save.resource(id);
+            save.putResource(id, new PlayerResourceState(resource.cap(), resource.cap(), resource.protectedAmount(),
+                    resource.perHour(), resource.lastSettle()));
+        }
+        players.save(save);
+        armyAppService.treat(owner, new TreatReq(newRequestId()));
+        var request = socialStore.helpRequests().stream()
+                .filter(r -> owner.equals(r.fromPlayerId()) && "TREATING".equals(r.kind()))
+                .findFirst().orElseThrow();
+        var army = armies.findByPlayerId(owner).orElseThrow();
+        assertThat(army.totalTroops()).isZero();
+        assertThat(request.finishAt()).isGreaterThan(BATTLE_TIME);
+        // 模拟治疗提前到期但尚未领取，保留原始批次和未过期的求助记录。
+        assertThat(army.speedUpTreatment(army.treatTotalSeconds() + 1L, BATTLE_TIME)).isPositive();
+        assertThat(army.treatFinishAt()).isEqualTo(BATTLE_TIME);
+        long version = armies.save(owner, army, armies.versionOf(owner));
+        assertThat(socialStore.helpRequest(request.requestId())).contains(request);
+        return new DueArmy(owner, request.requestId(), hospital.occupied(), version, staminaOf(owner));
+    }
+
+    private void assertTreatmentConsumed(DueArmy due, String reportId, long charged) {
+        var army = armies.findByPlayerId(due.owner()).orElseThrow();
+        assertThat(army.treatFinishAt()).isNull();
+        var report = battleReports.open(due.owner(), reportId).result();
+        assertThat(report.attackerDead()).isZero();
+        assertThat(report.attackerWounded()).isPositive();
+        assertThat(army.totalTroops()).isEqualTo(due.wounded() - report.attackerWounded());
+        assertThat(army.totalWounded()).isEqualTo(report.attackerWounded());
+        assertThat(charged).isEqualTo(stageOf(STAGE_1).staminaCost());
+        assertThat(staminaOf(due.owner())).isEqualTo(due.stamina() - charged);
+        assertThat(socialStore.helpRequest(due.requestId())).as("关卡保存归队后应撤回本批求助").isEmpty();
+    }
+
+    @Test
+    void challengeConsumesRecoveredArmyAndWithdrawsItsHelp() {
+        var due = prepareDueArmy();
+        var result = stageAppService.challenge(due.owner(), new ChallengeStageReq(newRequestId(), STAGE_1,
+                List.of(new StageUnit(UNIT, due.wounded())), List.of()));
+        assertThat(result.stars().total()).isEqualTo(3);
+        assertThat(result.defeated()).isFalse();
+        assertTreatmentConsumed(due, result.reportId(), result.staminaCharged());
+    }
+
+    @Test
+    void sweepConsumesRecoveredArmyAndWithdrawsItsHelp() {
+        var due = prepareDueArmy();
+        stageAppService.list(due.owner());
+        forceThreeStars(due.owner(), STAGE_1);
+        var result = stageAppService.sweep(due.owner(), new SweepReq(newRequestId(), STAGE_1, 1));
+        assertThat(result.executed()).isOne();
+        assertThat(result.results()).singleElement().satisfies(battle -> {
+            assertThat(battle.defeated()).isFalse();
+            assertThat(battle.stars().total()).isEqualTo(3);
+        });
+        assertTreatmentConsumed(due, result.results().get(0).reportId(), result.staminaCharged());
+    }
+
+    @Test
+    void rejectedChallengeKeepsUncollectedTreatmentAndHelp() {
+        var due = prepareDueArmy();
+        var request = new ChallengeStageReq(newRequestId(), STAGE_1,
+                List.of(new StageUnit(UNIT, due.wounded() + 1L)), List.of());
+        assertThatThrownBy(() -> stageAppService.challenge(due.owner(), request))
+                .isInstanceOf(BizException.class)
+                .extracting(e -> ((BizException) e).errorCode()).isEqualTo(ErrorCode.UNIT_NOT_ENOUGH);
+        assertThat(armies.versionOf(due.owner())).isEqualTo(due.version());
+        var army = armies.findByPlayerId(due.owner()).orElseThrow();
+        assertThat(army.totalTroops()).isZero();
+        assertThat(army.totalWounded()).isEqualTo(due.wounded());
+        assertThat(army.treatFinishAt()).isEqualTo(BATTLE_TIME);
+        assertThat(staminaOf(due.owner())).isEqualTo(due.stamina());
+        assertThat(socialStore.helpRequest(due.requestId())).isPresent();
     }
 }

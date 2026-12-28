@@ -768,8 +768,8 @@ class PlayerCityAttackEndpointTest {
         String march = sendAttack(f.attacker, f.defenderCoord, Map.of("unit_infantry_t1", 1_700L));
         var attack = BattleHospitalFixture.prepare(f.attacker, 0L, cities, armies, armyAppService);
         var defense = BattleHospitalFixture.prepare(f.defender, 0L, cities, armies, armyAppService);
-        attack.startDueTreatment(armies);
-        defense.startDueTreatment(armies);
+        String attackHelp = attack.dueTreatmentWithHelp(players, armies, armyAppService, social);
+        String defenseHelp = defense.dueTreatmentWithHelp(players, armies, armyAppService, social);
         arriveAndProcess(march);
 
         var brief = battleReportService.list(f.attacker).reports().get(0);
@@ -782,6 +782,8 @@ class PlayerCityAttackEndpointTest {
                 .isEqualTo(result.attackerWounded());
         assertThat(armies.findByPlayerId(f.defender).orElseThrow().totalWounded())
                 .isEqualTo(result.defenderWounded());
+        assertThat(social.helpRequest(attackHelp)).as("归队后应撤回本批求助").isEmpty();
+        assertThat(social.helpRequest(defenseHelp)).as("归队后应撤回本批求助").isEmpty();
     }
 
     @Test

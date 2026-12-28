@@ -4,8 +4,10 @@ import com.ironoath.core.army.ArmyRepository;
 import com.ironoath.core.army.ArmyState;
 import com.ironoath.core.army.ArmyVersionConflictException;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -35,6 +37,19 @@ public final class InMemoryArmyStore implements ArmyRepository {
 
     @Override
     public Optional<ArmyState> findByPlayerId(String playerId) {
+        return snapshotOf(playerId);
+    }
+
+    @Override
+    public Map<String, ArmyState> findByPlayerIds(Set<String> playerIds) {
+        Map<String, ArmyState> result = new LinkedHashMap<>();
+        for (String id : playerIds) {
+            snapshotOf(id).ifPresent(army -> result.put(id, army));
+        }
+        return result;
+    }
+
+    private Optional<ArmyState> snapshotOf(String playerId) {
         Entry entry = playerId == null ? null : byPlayer.get(playerId);
         if (entry == null) { return Optional.empty(); }
         synchronized (entry) {

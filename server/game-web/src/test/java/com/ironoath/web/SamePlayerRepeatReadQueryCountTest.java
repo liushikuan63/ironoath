@@ -35,6 +35,7 @@ import com.ironoath.web.dto.generated.AllianceIdReq;
 import com.ironoath.web.dto.generated.AllianceReviewReq;
 import com.ironoath.web.dto.generated.AllianceRole;
 import com.ironoath.web.dto.generated.AllianceRoleReq;
+import com.ironoath.web.dto.generated.HelpRequestView;
 import com.ironoath.web.dto.generated.HelpResp;
 import com.ironoath.web.dto.generated.PlayerInitReq;
 import com.ironoath.web.service.PlayerInitService;
@@ -178,6 +179,74 @@ class SamePlayerRepeatReadQueryCountTest {
         assertThat(counter.readsOf("findByPlayerId", helper))
                 .as("全部跳过的批次不该为了拼一句没人收到的文案去读整份存档")
                 .isZero();
+    }
+
+    @Test
+    void missingHelperDoesNotExposeTheIdInReceivedNotifications() {
+        String owner = newPlayer("求助者");
+        String helper = newPlayer("支援者");
+        seedHelp(owner, "missing_helper");
+        counter.playerStore().clear();
+        counter.reset();
+
+        assertThat(social.help(helper, "H-missing_helper", NOW).helped()).isOne();
+        assertThat(titleOf(owner)).contains("未知玩家 帮助了你：兵营").doesNotContain(helper);
+        assertThat(counter.readsOf("findByPlayerId", helper)).isOne();
+    }
+
+    @Test
+    void helpListRestoresMissingAndLegacyNamesWithoutRewritingTheRequest() {
+        String owner = newPlayer("求助者甲");
+        var save = players.findByPlayerId(owner).orElseThrow();
+        counter.playerStore().clear();
+        for (String name : List.of(owner, "未知玩家", " ")) {
+            socialStore.putHelpRequest(new SocialStore.HelpRequest("legacy-" + name, owner, name,
+                    "BUILDING", "hall", "主城", NOW + 60_000L, 2));
+        }
+        seedHelp("P-known", "known");
+        counter.reset();
+        var missing = social.helpList("P-peer", NOW);
+        assertThat(missing.requests()).extracting(HelpRequestView::fromPlayerName)
+                .containsExactly("未知玩家", "未知玩家", "未知玩家", "被帮的人");
+        assertThat(missing.requests()).extracting(HelpRequestView::fromPlayerId)
+                .containsExactly(owner, owner, owner, "P-known");
+        assertThat(counter.readsOf("findBriefs", List.of(owner).toString())).isOne();
+        assertThat(counter.readsOf("findByPlayerId", owner)).isZero();
+        assertThat(players.insertIfAbsent(save)).isTrue();
+        counter.reset();
+
+        var restored = social.helpList("P-peer", NOW);
+        assertThat(restored.requests()).extracting(HelpRequestView::fromPlayerName)
+                .containsExactly("求助者甲", "求助者甲", "求助者甲", "被帮的人");
+        assertThat(restored.requests()).usingRecursiveComparison().ignoringFields("fromPlayerName")
+                .isEqualTo(missing.requests());
+        assertThat(restored.pendingHelps()).isEqualTo(missing.pendingHelps());
+        assertThat(restored.helpRemainingToday()).isEqualTo(missing.helpRemainingToday());
+        assertThat(counter.readsOf("findBriefs", List.of(owner).toString())).isOne();
+        assertThat(socialStore.helpRequest("legacy-" + owner).orElseThrow().fromPlayerName()).isEqualTo(owner);
+    }
+
+    @Test
+    void requesterNamesOnlyLoadOnceAndOnlyForVisibleRowsInTheList() {
+        String owner = newPlayer("求助者乙");
+        String helper = newPlayer("帮助者乙");
+        socialStore.putHelpRequest(new SocialStore.HelpRequest("self", helper, helper,
+                "BUILDING", "b1", "兵营", NOW + 60_000L, 0));
+        socialStore.putHelpRequest(new SocialStore.HelpRequest("ended", "P-ended", "P-ended",
+                "BUILDING", "b2", "兵营", NOW - 1_000L, 0));
+        socialStore.putHelpRequest(new SocialStore.HelpRequest("visible", owner, owner,
+                "BUILDING", "b3", "兵营", NOW + 60_000L, 0));
+        counter.reset();
+
+        assertThat(social.helpAll(helper, NOW).helped()).isOne();
+        assertThat(counter.readsOf("findBriefs", List.of(owner).toString())).isZero();
+        assertThat(titleOf(owner)).contains("帮助者乙 帮助了你：兵营");
+        assertThat(social.helpList(helper, NOW).requests()).singleElement().satisfies(row -> {
+            assertThat(row.alreadyHelped()).isTrue();
+            assertThat(row.fromPlayerName()).isEqualTo("求助者乙");
+            assertThat(row.helpedCount()).isOne();
+        });
+        assertThat(counter.readsOf("findBriefs", List.of(owner).toString())).isOne();
     }
 
     // ---------- 夹具 ----------

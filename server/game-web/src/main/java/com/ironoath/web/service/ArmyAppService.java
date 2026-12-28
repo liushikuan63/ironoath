@@ -28,6 +28,7 @@ import com.ironoath.web.dto.generated.ArmyUnitReq;
 import com.ironoath.web.dto.generated.AutoTrainReq;
 import com.ironoath.web.dto.generated.AutoTrainResp;
 import com.ironoath.web.dto.generated.AutoTrainView;
+import com.ironoath.web.dto.generated.HelpTargetKind;
 import com.ironoath.web.dto.generated.HospitalView;
 import com.ironoath.web.dto.generated.ResourceAmount;
 import com.ironoath.web.dto.generated.ResourceType;
@@ -48,6 +49,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -76,8 +78,8 @@ public class ArmyAppService {
      * 而兵种 id（{@code unit_infantry_t1}）不含玩家 —— 两个玩家同时训同一个兵种时，
      * 只用兵种 + 完成时刻拼出来的 id 会撞成一条，其中一个人的求助会静默消失。
      */
-    private static final String TRAIN_HELP_PREFIX = "help_train_";
-    private static final String TREAT_HELP_PREFIX = "help_treat_";
+    static final String TRAIN_HELP_PREFIX = "help_train_";
+    static final String TREAT_HELP_PREFIX = "help_treat_";
     /** 求助登记和加速落点按同一治疗批次匹配。 */
     private static final String TREAT_TARGET_PREFIX = "treat_";
 
@@ -134,8 +136,46 @@ public class ArmyAppService {
      * 高并发下这会让正常请求排队等一个注定失败的请求。
      * 加速失败时，只有确认未扣令或已足额返还，才可释放幂等键。
      */
-    private <T> T guarded(String requestId, Supplier<T> action) {
-        return guarded(requestId, () -> true, action);
+    private <T> T guarded(String requestId, Function<ArmyWrite, T> action) {
+        var write = new ArmyWrite();
+        return guarded(requestId, () -> write.retryable, () -> action.apply(write));
+    }
+
+    /** 操作提交后，迟到的重放可能作用于下一批兵。只有确定首次写入未生效才释放凭据。 */
+    private final class ArmyWrite {
+        private boolean retryable = true;
+        private RuntimeException lostReceipt;
+
+        <T> T withSettledCity(String playerId, Function<CityAppService.CitySnapshot, T> action) {
+            T result = cityAppService.withSettledCity(playerId, action);
+            // 军队已提交时，先让城建保存同一快照的实扣或返还，再向调用方报告原错误。
+            rethrowLostReceipt();
+            return result;
+        }
+
+        void rethrowLostReceipt() {
+            if (lostReceipt != null) {
+                throw lostReceipt;
+            }
+        }
+
+        void save(String playerId, ArmyState army, long version) {
+            army.requireRepositoryVersion(version);
+            boolean firstWrite = retryable;
+            retryable = false;
+            try {
+                armies.save(playerId, army, version);
+            } catch (ArmyVersionConflictException conflict) {
+                retryable = firstWrite;
+                throw conflict;
+            } catch (RuntimeException failure) {
+                // 只认仓储成功后写回本对象的版本。另一请求可写出相同的队列和版本。
+                if (!army.hasRepositoryVersion(version + 1L)) {
+                    throw failure;
+                }
+                lostReceipt = failure;
+            }
+        }
     }
 
     private <T> T guarded(String requestId, BooleanSupplier canRetry, Supplier<T> action) {
@@ -162,9 +202,10 @@ public class ArmyAppService {
      * 排下一批（B25 裁决③(a) 的惰性执行）。服务端不跑定时器，状态只能在有人读的时候被推进（B00 陷阱 2）。
      */
     public ArmyListResp list(String playerId) {
-        return cityAppService.withSettledCity(playerId, snap -> {
+        var write = new ArmyWrite();
+        return write.withSettledCity(playerId, snap -> {
             ArmyState army = settledArmy(playerId, snap.now());
-            runAutoTrainIfDue(playerId, army, snap);
+            runAutoTrainIfDue(playerId, army, snap, write);
             return toListResp(playerId, army, snap);
         });
     }
@@ -203,10 +244,10 @@ public class ArmyAppService {
             }
         }
 
-        return guarded(req.requestId(), () -> cityAppService.withSettledCity(playerId, snap -> {
+        return guarded(req.requestId(), write -> write.withSettledCity(playerId, snap -> {
             ArmyState army = loadOrCreate(playerId);
             long version = armies.versionOf(playerId);
-            army.collectFinished(snap.now());
+            var completed = army.collectFinishedTasks(snap.now());
             if (req.enabled()) {
                 UnitCfg unit = requireUnit(req.unitId());
                 requireUnlocked(unit, snap.city());
@@ -217,8 +258,12 @@ public class ArmyAppService {
             } else {
                 army.setAutoTrain(AutoTrainPolicy.off());
             }
-            armies.save(playerId, army, version);
-            runAutoTrainIfDue(playerId, army, snap);
+            write.save(playerId, army, version);
+            finishTraining(playerId, completed, snap.now());
+            // 开关保存回执丢失时只收尾，下一次读取会按已保存的策略排队。
+            if (write.lostReceipt == null) {
+                runAutoTrainIfDue(playerId, army, snap, write);
+            }
             LOG.info("自动续训开关 playerId={} enabled={} 策略={}", playerId, req.enabled(),
                     army.autoTrain());
             return new AutoTrainResp(toAutoTrainView(army.autoTrain()), snap.now());
@@ -245,12 +290,14 @@ public class ArmyAppService {
      *
      * @return 有没有改动军队状态（决定要不要再落一次库）
      */
-    private boolean runAutoTrainIfDue(String playerId, ArmyState army, CityAppService.CitySnapshot snap) {
+    private boolean runAutoTrainIfDue(String playerId, ArmyState army,
+                                      CityAppService.CitySnapshot snap, ArmyWrite write) {
         AutoTrainPolicy policy = army.autoTrain();
         if (!policy.enabled()) {
             return false;   // 绝大多数玩家走这条：没开开关就没有任何额外开销
         }
         AutoTrainPolicy.Outcome outcome;
+        UnitCfg queued = null;
         try {
             UnitCfg unit = requireUnit(policy.unitId());
             ArmyState.TrainingTask task = army.queue().get(policy.unitId());
@@ -260,6 +307,7 @@ public class ArmyAppService {
                     want > 0L && affordable(snap.player(), trainCost(unit, want)));
             if (outcome.decision() == AutoTrainPolicy.AutoTrainDecision.QUEUE_NEXT) {
                 long finishAt = queueBatch(snap, army, unit, outcome.count(), snap.now());
+                queued = unit;
                 LOG.info("自动续训排下一批 playerId={} unit={} 数量={} 完成于={} 剩余预算={}批",
                         playerId, unit.id(), outcome.count(), finishAt, outcome.next().batchBudget());
             }
@@ -273,7 +321,10 @@ public class ArmyAppService {
             return false;
         }
         army.setAutoTrain(outcome.next());
-        armies.save(playerId, army, armies.versionOf(playerId));
+        write.save(playerId, army, armies.versionOf(playerId));
+        if (queued != null) {
+            registerTraining(playerId, army, queued, snap.now());
+        }
         return true;
     }
 
@@ -293,26 +344,15 @@ public class ArmyAppService {
     public ArmyState settledArmy(String playerId, long now) {
         ArmyState army = loadOrCreate(playerId);
         long version = armies.versionOf(playerId);
-        // 先记下这一批到点的训练（兵种 → 数量），再收割：任务进度要的是「真的训好了多少兵」，
-        // 而 TrainingTask 自带 count。判定与 collectFinished 用的是同一条（finishAt <= now），
-        // 由 QuestEndpointTest 的「训练完成推进任务进度」把两者钉在一起（漂了就会红）
-        Map<String, Long> dueCounts = new LinkedHashMap<>();
-        for (ArmyState.TrainingTask task : army.queue().values()) {
-            if (task.finishAt() <= now) {
-                dueCounts.merge(task.unitId(), task.count(), Long::sum);
-            }
-        }
-        List<String> trained = army.collectFinished(now);
+        var trained = army.collectFinishedTasks(now);
         Map<String, Long> healed = army.collectTreated(now);
         if (!trained.isEmpty() || !healed.isEmpty()) {
-            armies.save(playerId, army, version);
-            LOG.info("军队结算触发收割 playerId={} 训练完成={} 治疗归队={}", playerId, trained, healed);
-        }
-        // 训练完成才算「训过兵」（B12 §1）：在入队时就记的话，取消训练的人也会拿到进度，
-        // 而任务链的下一条偏偏要用这批兵去打怪
-        for (Map.Entry<String, Long> entry : dueCounts.entrySet()) {
-            questEvents.progress(playerId, com.ironoath.core.quest.GoalType.TRAIN_UNIT,
-                    entry.getKey(), entry.getValue(), now);
+            var write = new ArmyWrite();
+            write.save(playerId, army, version);
+            finishTraining(playerId, trained, now);
+            withdrawCollectedTreatment(playerId, army);
+            write.rethrowLostReceipt();
+            LOG.info("军队结算触发收割 playerId={} 训练完成={} 治疗归队={}", playerId, trained.size(), healed);
         }
         return army;
     }
@@ -330,14 +370,16 @@ public class ArmyAppService {
         }
         UnitCfg unit = requireUnit(req.unitId());
 
-        return guarded(req.requestId(), () -> cityAppService.withSettledCity(playerId, snap -> {
+        return guarded(req.requestId(), write -> write.withSettledCity(playerId, snap -> {
             ArmyState army = loadOrCreate(playerId);
             long version = armies.versionOf(playerId);
-            army.collectFinished(snap.now());
+            var completed = army.collectFinishedTasks(snap.now());
 
             long finishAt = queueBatch(snap, army, unit, req.count(), snap.now());
-            armies.save(playerId, army, version);
+            write.save(playerId, army, version);
 
+            finishTraining(playerId, completed, snap.now());
+            registerTraining(playerId, army, unit, snap.now());
             long baseSeconds = unit.trainTimeSec() * req.count();
             long remaining = Math.max(0L, (finishAt - snap.now()) / 1000L);
             Map<String, Long> cost = trainCost(unit, req.count());
@@ -352,7 +394,7 @@ public class ArmyAppService {
     }
 
     /**
-     * 真正把一批兵排进队列：阶级解锁 → 队列/带兵上限 → 扣资源 → 入队 → 登记求助。
+     * 真正把一批兵排进队列：阶级解锁 → 队列/带兵上限 → 扣资源 → 入队。求助在调用方保存成功后登记。
      *
      * <p><b>真人那条 {@link #train} 与自动续训共用这一份</b>（B25 裁决③(a) 的红线：自动续训
      * 不得变成免资源或免冷却）。两条路径的差别只有"谁按的确认键"，其余一律相同：同一条资源校验
@@ -389,14 +431,31 @@ public class ArmyAppService {
             throw e;
         }
 
-        // 训练一开始就登记求助请求（B10 §2）：别人帮一次就真的缩短这批训练的完成时刻。
-        // targetKey 用 unitId —— 训练队列就是按兵种主键的，它就是这个目标的身份
-        if (finishAt > now) {
-            helpRequests.register(TRAIN_HELP_PREFIX + playerId + "_" + unit.id() + "_" + finishAt,
-                    playerId, com.ironoath.web.dto.generated.HelpTargetKind.TRAINING,
-                    unit.id(), unit.name() + " ×" + count, finishAt, now);
-        }
         return finishAt;
+    }
+
+    /** 手动训练与自动续训都在军队保存成功后登记，避免冲突时留下无效请求。 */
+    private void registerTraining(String playerId, ArmyState army, UnitCfg unit, long now) {
+        var task = army.queue().get(unit.id());
+        if (task.finishAt() > now) {
+            helpRequests.registerSavedArmy(trainingHelpId(playerId, task), playerId, HelpTargetKind.TRAINING,
+                    unit.id(), unit.name() + " ×" + task.count(), task.finishAt(), now);
+        }
+    }
+
+    static String trainingHelpId(String playerId, ArmyState.TrainingTask task) {
+        long deadline = task.startedAt() + task.originalSeconds() * 1000L;
+        String base = TRAIN_HELP_PREFIX + playerId + "_" + task.unitId() + "_" + deadline;
+        return task.startVersion() == null ? base : base + "_" + task.startVersion();
+    }
+
+    /** 各入口只在军队保存成功后处理本次收割的批次。 */
+    private void finishTraining(String playerId, List<ArmyState.TrainingTask> tasks, long now) {
+        for (var task : tasks) {
+            helpRequests.withdrawRequest(trainingHelpId(playerId, task));
+            questEvents.progress(playerId, com.ironoath.core.quest.GoalType.TRAIN_UNIT,
+                    task.unitId(), task.count(), now);
+        }
     }
 
     /** 取消一批训练，按比例返还资源（与城建取消同一口径，比例来自 city_rule）。 */
@@ -407,7 +466,7 @@ public class ArmyAppService {
         }
         UnitCfg unit = requireUnit(req.unitId());
 
-        return guarded(req.requestId(), () -> cityAppService.withSettledCity(playerId, snap -> {
+        return guarded(req.requestId(), write -> write.withSettledCity(playerId, snap -> {
             ArmyState army = loadOrCreate(playerId);
             long version = armies.versionOf(playerId);
             ArmyState.TrainingTask task = army.cancel(req.unitId(), snap.now());
@@ -425,10 +484,8 @@ public class ArmyAppService {
                 }
             });
             grant(snap, refund);
-            armies.save(playerId, army, version);
-            // 目标没了，请求也不能留着：留着就会有人帮一个不存在的目标 ——
-            // 额度真的扣掉、事件真的发出，而训练早就取消了
-            helpRequests.withdraw(playerId, req.unitId());
+            write.save(playerId, army, version);
+            helpRequests.withdrawRequest(trainingHelpId(playerId, task));
             LOG.info("取消训练 playerId={} unit={} 数量={} 返还={}",
                     playerId, req.unitId(), task.count(), refund);
             return new TrainCancelResp(req.unitId(), task.count(), toAmounts(refund), snap.now());
@@ -448,10 +505,10 @@ public class ArmyAppService {
             throw new BizException(ErrorCode.PARAM_INVALID, "unitId 不得为空");
         }
         SpeedUpDebit debit = new SpeedUpDebit(playerId, req.itemId());
-        return guarded(req.requestId(), debit::canRetry, () -> cityAppService.withSettledCity(playerId, snap -> {
+        return guarded(req.requestId(), debit::canRetry, () -> debit.write.withSettledCity(playerId, snap -> {
             ArmyState army = loadOrCreate(playerId);
             long version = armies.versionOf(playerId);
-            army.collectFinished(snap.now());
+            var completed = army.collectFinishedTasks(snap.now());
 
             // 选择器打开后训练可能到期或被取消；同一玩家锁与同一次时钟下先验目标再扣令。
             ArmyState.TrainingTask activeTask = army.queue().get(req.unitId());
@@ -479,7 +536,11 @@ public class ArmyAppService {
             debit.saveArmy(army, version);
 
             ArmyState.TrainingTask task = army.queue().get(req.unitId());
+            finishTraining(playerId, completed, snap.now());
             long finishAt = task == null ? snap.now() : task.finishAt();
+            if (finishAt <= snap.now()) {
+                helpRequests.withdrawRequest(trainingHelpId(playerId, activeTask));
+            }
             long remaining = task == null ? 0L : task.remainingSeconds(snap.now());
             LOG.info("训练加速 playerId={} unit={} 提前={}秒 剩余={}秒 道具={}",
                     playerId, req.unitId(), reduced, remaining, req.itemId());
@@ -513,6 +574,17 @@ public class ArmyAppService {
 
     // ---------- 医院与治疗 ----------
 
+    static String treatmentHelpId(String playerId, String treatmentId) {
+        return TREAT_HELP_PREFIX + playerId + "_" + treatmentId;
+    }
+
+    /** 军队提交成功才撤回本批求助，不能按玩家扫描删除新一批。 */
+    public void withdrawCollectedTreatment(String playerId, ArmyState army) {
+        if (army.collectedTreatmentId() != null) {
+            helpRequests.withdrawRequest(treatmentHelpId(playerId, army.collectedTreatmentId()));
+        }
+    }
+
     static String treatmentTargetKey(String treatmentId) {
         return TREAT_TARGET_PREFIX + treatmentId;
     }
@@ -520,7 +592,7 @@ public class ArmyAppService {
     /** 开始治疗全部伤兵。耗时与资源都来自配置，客户端不参与计算。 */
     public TreatResp treat(String playerId, TreatReq req) {
         validateRequest(playerId, req == null ? null : req.requestId());
-        return guarded(req.requestId(), () -> cityAppService.withSettledCity(playerId, snap -> {
+        return guarded(req.requestId(), write -> write.withSettledCity(playerId, snap -> {
             ArmyState army = loadOrCreate(playerId);
             long version = armies.versionOf(playerId);
             army.collectTreated(snap.now());
@@ -541,15 +613,15 @@ public class ArmyAppService {
                 refund(snap, cost);
                 throw e;
             }
-            armies.save(playerId, army, version);
+            write.save(playerId, army, version);
 
+            withdrawCollectedTreatment(playerId, army);
             // 与训练同理：治疗开始即求助（B10 §2 明写"升级／治疗可请求帮助"）。
             // 帮助账本按请求去重，实际加速按目标匹配。两处都要区分原截止相同的批次。
             if (finishAt > snap.now()) {
                 String treatmentId = army.treatmentId();
-                helpRequests.register(TREAT_HELP_PREFIX + playerId + "_" + treatmentId, playerId,
-                        com.ironoath.web.dto.generated.HelpTargetKind.TREATING,
-                        treatmentTargetKey(treatmentId),
+                helpRequests.registerSavedArmy(treatmentHelpId(playerId, treatmentId), playerId,
+                        HelpTargetKind.TREATING, treatmentTargetKey(treatmentId),
                         "治疗 " + woundedTotal + " 名伤兵", finishAt, snap.now());
             }
 
@@ -561,6 +633,7 @@ public class ArmyAppService {
 
     /** 每次加速独享。即使军队已保存，外层城建结算仍可能抛错。 */
     private final class SpeedUpDebit {
+        private final ArmyWrite write = new ArmyWrite();
         private final String playerId;
         private final String itemId;
         private boolean retryable = true;
@@ -590,7 +663,7 @@ public class ArmyAppService {
 
         void saveArmy(ArmyState army, long version) {
             try {
-                armies.save(playerId, army, version);
+                write.save(playerId, army, version);
             } catch (ArmyVersionConflictException conflict) {
                 // 仅版本冲突能确认军队未写入。其他异常保持扣令状态，避免重复加速。
                 refund();
@@ -603,7 +676,7 @@ public class ArmyAppService {
     public TreatResp treatSpeedUp(String playerId, ArmyTreatSpeedUpReq req) {
         validateRequest(playerId, req == null ? null : req.requestId());
         SpeedUpDebit debit = new SpeedUpDebit(playerId, req.itemId());
-        return guarded(req.requestId(), debit::canRetry, () -> cityAppService.withSettledCity(playerId, snap -> {
+        return guarded(req.requestId(), debit::canRetry, () -> debit.write.withSettledCity(playerId, snap -> {
             ArmyState army = loadOrCreate(playerId);
             long version = armies.versionOf(playerId);
             if (req.itemId() == null || req.itemId().isBlank()) {
@@ -615,6 +688,12 @@ public class ArmyAppService {
                 // 再开一种 REDUCE_TREAT_SECONDS 只会让玩家背包里多两种功能重复的道具
                 throw new BizException(ErrorCode.ITEM_CANNOT_USE,
                         "道具 " + item.name() + " 的效果是 " + item.effectKind() + "，不能加速治疗");
+            }
+            if (army.treatFinishAt() == null) {
+                throw new BizException(ErrorCode.PARAM_INVALID, "当前没有在治疗");
+            }
+            if (army.treatRemainingSeconds(snap.now()) <= 0L) {
+                throw new BizException(ErrorCode.PARAM_INVALID, "治疗已完成，请领取而不是加速");
             }
             debit.consume(item);
             long reduced;
@@ -629,6 +708,9 @@ public class ArmyAppService {
                 throw new BizException(ErrorCode.PARAM_INVALID, "治疗已完成，请领取而不是加速");
             }
             debit.saveArmy(army, version);
+            if (army.treatFinishAt() <= snap.now()) {
+                helpRequests.withdrawRequest(treatmentHelpId(playerId, army.treatmentId()));
+            }
             LOG.info("治疗加速 playerId={} 提前={}秒 剩余={}秒 道具={}",
                     playerId, reduced, army.treatRemainingSeconds(snap.now()), req.itemId());
             return toTreatResp(army, Map.of(), List.of(), snap.now());
@@ -638,12 +720,13 @@ public class ArmyAppService {
     /** 收割已完成的治疗：伤兵归队。归队不受带兵上限约束（这些兵本来就是玩家的）。 */
     public TreatResp collectTreated(String playerId, TreatReq req) {
         validateRequest(playerId, req == null ? null : req.requestId());
-        return guarded(req.requestId(), () -> cityAppService.withSettledCity(playerId, snap -> {
+        return guarded(req.requestId(), write -> write.withSettledCity(playerId, snap -> {
             ArmyState army = loadOrCreate(playerId);
             long version = armies.versionOf(playerId);
             Map<String, Long> returned = army.collectTreated(snap.now());
             if (!returned.isEmpty()) {
-                armies.save(playerId, army, version);
+                write.save(playerId, army, version);
+                withdrawCollectedTreatment(playerId, army);
                 LOG.info("伤兵归队 playerId={} 归队={}", playerId, returned);
             }
             List<UnitReturned> views = new ArrayList<>(returned.size());

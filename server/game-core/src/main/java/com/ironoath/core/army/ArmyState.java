@@ -45,6 +45,10 @@ public final class ArmyState {
         repositoryVersion = version;
     }
 
+    public boolean hasRepositoryVersion(long version) {
+        return repositoryVersion >= 0L && repositoryVersion == version;
+    }
+
     public void requireRepositoryVersion(long expectedVersion) {
         if (repositoryVersion >= 0L && repositoryVersion != expectedVersion) {
             throw new ArmyVersionConflictException("军队快照版本与提交版本不符：快照=" + repositoryVersion
@@ -61,6 +65,12 @@ public final class ArmyState {
     /** 治疗完成时刻；null 表示没有在治疗。 */
     private Long treatFinishAt;
     private TreatmentBatch treatmentBatch;
+    // 只随此次军队副本传给提交方，未保存的预检和模拟不能撤销求助。
+    private transient String collectedTreatmentId;
+
+    public String collectedTreatmentId() {
+        return collectedTreatmentId;
+    }
 
     /** 费用、倒计时和求助都属于开治时的这批兵。后入院的兵继续占床，等待下一次治疗。 */
     public record TreatmentBatch(long originalFinishAt, Map<String, Long> units, Long startVersion) {
@@ -398,7 +408,8 @@ public final class ArmyState {
         // （6 秒减 2% = 5.88 秒，ceil 回 6 秒），而这是每次训练都发生的系统性偏差。
         totalSeconds = Rates.shortenSeconds(totalSeconds, speedPercentFixed);
         long finishAt = now + totalSeconds * 1000L;
-        queue.put(unitId, new TrainingTask(unitId, count, now, finishAt, totalSeconds, totalSeconds));
+        queue.put(unitId, new TrainingTask(unitId, count, now, finishAt, totalSeconds, totalSeconds,
+                repositoryVersion >= 0L ? repositoryVersion : null));
         return finishAt;
     }
 
@@ -410,19 +421,21 @@ public final class ArmyState {
      * @return 本次完成的兵种 id 列表，顺序与入队顺序一致
      */
     public java.util.List<String> collectFinished(long now) {
-        java.util.List<String> finished = new java.util.ArrayList<>();
-        java.util.List<String> due = new java.util.ArrayList<>();
-        for (TrainingTask task : queue.values()) {
-            if (task.finishAt() <= now) {
-                due.add(task.unitId());
-            }
-        }
-        for (String unitId : due) {
-            TrainingTask task = queue.remove(unitId);
-            troops.merge(unitId, task.count(), Long::sum);
-            finished.add(unitId);
+        List<String> finished = new java.util.ArrayList<>();
+        for (TrainingTask task : collectFinishedTasks(now)) {
+            finished.add(task.unitId());
         }
         return finished;
+    }
+
+    /** 保留完成批次的数量和原求助编号，便于提交成功后推进任务、精确撤回。 */
+    public List<TrainingTask> collectFinishedTasks(long now) {
+        List<TrainingTask> due = queue.values().stream().filter(task -> task.finishAt() <= now).toList();
+        for (TrainingTask task : due) {
+            queue.remove(task.unitId());
+            troops.merge(task.unitId(), task.count(), Long::sum);
+        }
+        return due;
     }
 
     /**
@@ -477,6 +490,31 @@ public final class ArmyState {
         long seconds = FixedPoint.round(FixedPoint.mul(
                 FixedPoint.of(task.originalSeconds()), ratioFixed));
         return speedUp(unitId, Math.max(1L, seconds), now);
+    }
+
+    /** 账本中的累计比例包含本次授予。返回本批训练实际提前的毫秒数。 */
+    public long applyTrainingHelpMillis(String unitId, long grantedFixed, long totalFixed, long now) {
+        TrainingTask task = queue.get(unitId);
+        if (task == null || task.remainingSeconds(now) <= 0L) {
+            return 0L;
+        }
+        long reduced = Math.min(task.finishAt() - now, helpMillis(task.originalSeconds(), grantedFixed, totalFixed));
+        if (reduced > 0L) {
+            queue.put(unitId, task.withFinishAt(task.finishAt() - reduced));
+        }
+        return reduced;
+    }
+
+    // 整秒取整只对账本累计值做一次，取前后之差，不把道具加速和自然流逝算入互助。
+    // 单次不足一秒时保留毫秒精度，60 秒的 50 次 1% 帮助每次减 600 毫秒。
+    private static long helpMillis(long originalSeconds, long grantedFixed, long totalFixed) {
+        long duration = FixedPoint.of(originalSeconds);
+        if (FixedPoint.mul(duration, grantedFixed) < FixedPoint.ONE) {
+            return FixedPoint.mul(Math.multiplyExact(originalSeconds, 1000L), grantedFixed);
+        }
+        long before = FixedPoint.round(FixedPoint.mul(duration, totalFixed - grantedFixed));
+        long after = FixedPoint.round(FixedPoint.mul(duration, totalFixed));
+        return Math.multiplyExact(after - before, 1000L);
     }
 
     /**
@@ -609,6 +647,16 @@ public final class ArmyState {
         return speedUpTreatment(Math.max(1L, seconds), now);
     }
 
+    /** 与训练按同一账本口径提前治疗截止时间，返回实际提前的毫秒数。 */
+    public long applyTreatmentHelpMillis(long grantedFixed, long totalFixed, long now) {
+        if (treatFinishAt == null || treatRemainingSeconds(now) <= 0L) {
+            return 0L;
+        }
+        long reduced = Math.min(treatFinishAt - now, helpMillis(treatOriginalSeconds, grantedFixed, totalFixed));
+        treatFinishAt -= reduced;
+        return reduced;
+    }
+
     /**
      * 收割已完成的治疗：伤兵归队。
      *
@@ -635,6 +683,7 @@ public final class ArmyState {
             }
         });
         troops.putAll(after);
+        collectedTreatmentId = treatmentId();
         clearTreatment();
         return returned;
     }
@@ -746,6 +795,7 @@ public final class ArmyState {
             }
         });
         // 旧格式没有治疗批次。首次恢复时只接受当时在院的正数伤兵，随后新增的伤兵另计。
+        collectedTreatmentId = null;
         treatFinishAt = restoredTreatFinishAt;
         treatmentBatch = treatFinishAt == null ? null : new TreatmentBatch(treatFinishAt, wounded, null);
         treatTotalSeconds = restoredTreatTotalSeconds;
@@ -875,11 +925,17 @@ public final class ArmyState {
     /**
      * 一批训练任务。
      *
+     * @param startVersion 开训时的仓库版本，区分原定完成时间相同的两批训练。旧档为空。
      * @param originalSeconds 原始总时长，加速不会改变它 —— 帮助加速的百分比必须以原始时长为基数，
      *                        否则减少量会逐次复利缩水（与城建的 upgradeOriginalSeconds 同理）
      */
     public record TrainingTask(String unitId, long count, long startedAt,
-                               long finishAt, long totalSeconds, long originalSeconds) {
+                               long finishAt, long totalSeconds, long originalSeconds, Long startVersion) {
+
+        public TrainingTask(String unitId, long count, long startedAt,
+                            long finishAt, long totalSeconds, long originalSeconds) {
+            this(unitId, count, startedAt, finishAt, totalSeconds, originalSeconds, null);
+        }
 
         public TrainingTask {
             requireText(unitId, "unitId");
@@ -918,7 +974,8 @@ public final class ArmyState {
         }
 
         public TrainingTask withFinishAt(long newFinishAt) {
-            return new TrainingTask(unitId, count, startedAt, newFinishAt, totalSeconds, originalSeconds);
+            return new TrainingTask(unitId, count, startedAt, newFinishAt, totalSeconds, originalSeconds,
+                    startVersion);
         }
     }
 }

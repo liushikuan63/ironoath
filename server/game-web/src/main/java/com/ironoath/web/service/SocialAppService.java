@@ -4,6 +4,8 @@ import com.ironoath.core.resource.ResourceIds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.slf4j.Logger;
@@ -15,6 +17,8 @@ import com.ironoath.common.ErrorCode;
 import com.ironoath.common.time.DayKey;
 import com.ironoath.common.time.TimeService;
 import com.ironoath.config.ConfigRegistry;
+import com.ironoath.core.army.ArmyState;
+import com.ironoath.core.army.ArmyVersionConflictException;
 import com.ironoath.core.idempotency.IdempotencyStore;
 import com.ironoath.core.lock.PlayerLock;
 import com.ironoath.core.nation.Nation;
@@ -1312,7 +1316,7 @@ public class SocialAppService {
 
     /** 帮助一条请求。 */
     public HelpResp help(String playerId, String helpRequestId, long now) {
-        return doHelp(playerId, List.of(helpRequestId), now);
+        return doHelp(playerId, List.of(helpRequestId), now, false);
     }
 
     /**
@@ -1329,10 +1333,10 @@ public class SocialAppService {
                 candidates.add(row.requestId());
             }
         }
-        return doHelp(playerId, candidates, now);
+        return doHelp(playerId, candidates, now, true);
     }
 
-    private HelpResp doHelp(String playerId, List<String> requestIds, long now) {
+    private HelpResp doHelp(String playerId, List<String> requestIds, long now, boolean helpAll) {
         // 本人的昵称只读一次：它原来落在下面的循环里，乘数 = 本次真正帮到的条数（一键帮助能一次
         // 帮满当天的额度），而每次读的都是同一个人的整份存档。
         // 刻意"用到才读"而不是提到循环外：全部跳过的批次本来一次存档都不该读。
@@ -1341,35 +1345,77 @@ public class SocialAppService {
         int skipped = 0;
         long speedup = 0L;
         for (String requestId : requestIds) {
-            Optional<SocialStore.HelpRequest> found = store.helpRequest(requestId);
+            Optional<SocialStore.HelpRequest> found;
+            try {
+                found = store.helpRequest(requestId);
+            } catch (RuntimeException failure) {
+                if (!helpAll) {
+                    throw failure;
+                }
+                // 尚未记账。保留该请求供下次帮助，继续处理余项。
+                LOG.warn("一键帮助读取求助单失败 request={}", requestId, failure);
+                skipped++;
+                continue;
+            }
             if (found.isEmpty()) {
                 skipped++;
                 continue;
             }
             SocialStore.HelpRequest request = found.get();
-            if (request.fromPlayerId().equals(playerId)) {
+            if (request.fromPlayerId().equals(playerId) || expired(request, now)) {
                 skipped++;
                 continue;
             }
             String targetKey = helpKey(request);
-            if (helpLedger.alreadyHelped(playerId, targetKey, now)) {
-                skipped++;
-                continue;
+            ArmyState army = null;
+            if (armyRequest(request)) {
+                if (helpLedger.alreadyHelped(playerId, targetKey, now)) {
+                    skipped++;
+                    continue;
+                }
+                if (helpLedger.remainingToday(playerId, now) == 0) {
+                    break;
+                }
+                try {
+                    army = currentArmy(request, now);
+                    // 读军队期间可能已取消。记账前再核一次请求，不能用旧快照扣额。
+                    if (army == null || store.helpRequest(requestId).isEmpty()) {
+                        skipped++;
+                        continue;
+                    }
+                } catch (RuntimeException ex) {
+                    // 读取失败时保留请求，允许下一次再帮，继续处理本批其他玩家。
+                    LOG.warn("军队互助读取失败 request={}", requestId, ex);
+                    skipped++;
+                    continue;
+                }
             }
-            HelpLedger.Outcome outcome = helpLedger.help(playerId, targetKey, now);
+            HelpLedger.Outcome outcome;
+            // 检查与扣额共用一把锁，读写玩家存档和处理事件都在锁外。
+            synchronized (helpLedger) {
+                if (helpLedger.alreadyHelped(playerId, targetKey, now)) {
+                    skipped++;
+                    continue;
+                }
+                outcome = helpLedger.help(playerId, targetKey, now);
+            }
             if (outcome == null) {
                 // 额度用完了：照实返回已帮到的数量，而不是报错 ——
                 // 已经帮上的那几次是有效的，整批失败会让玩家以为自己白点了
                 break;
             }
+            if (!applyHelpToTarget(request, army, outcome, now)) {
+                // 已扣额度沿用原账本。确定没有写入时，跳过这一条的计数、任务和通知。
+                skipped++;
+                continue;
+            }
             helped++;
             speedup += outcome.grantedFixed();
-            applyHelpToTarget(request, outcome.grantedFixed(), now);
             store.markHelped(requestId);
             // 帮一次算一次（目标不细分）：B12 §1 的 HELP_SQUAD
             questEvents.progress(playerId, com.ironoath.core.quest.GoalType.HELP_SQUAD, null, 1L, now);
             if (helperName == null) {
-                helperName = nickname(playerId);
+                helperName = PlayerDtoMapper.displayName(players.findByPlayerId(playerId).orElse(null));
             }
             store.pushEvent(request.fromPlayerId(), event("HELP_RECEIVED",
                     helperName + " 帮助了你：" + request.targetDesc(), null, requestId, now));
@@ -1394,25 +1440,24 @@ public class SocialAppService {
      * <p><b>只落库、不碰账本</b>：这次实际授予多少比例由 {@code HelpLedger} 说了算，
      * 本方法只负责把它乘到目标的原始总时长上（那才是"目标自己的属性"）。
      */
-    private void applyHelpToTarget(SocialStore.HelpRequest request, long grantedFixed, long now) {
-        if (request.targetKey() == null || request.targetKey().isBlank()) {
-            return;
+    private boolean applyHelpToTarget(SocialStore.HelpRequest request, ArmyState army,
+                                      HelpLedger.Outcome outcome, long now) {
+        long grantedFixed = outcome.grantedFixed();
+        if (grantedFixed <= 0L || request.targetKey() == null || request.targetKey().isBlank()) {
+            return true;
         }
-        String ownerId = request.fromPlayerId();
-        try {
-            if (HelpTargetKind.BUILDING.name().equals(request.kind())) {
-                applyToBuilding(ownerId, request.targetKey(), grantedFixed, now);
-            } else if (HelpTargetKind.TRAINING.name().equals(request.kind())) {
-                applyToArmy(ownerId, true, request.targetKey(), grantedFixed, now);
-            } else if (HelpTargetKind.TREATING.name().equals(request.kind())) {
-                applyToArmy(ownerId, false, request.targetKey(), grantedFixed, now);
+        if (army != null) {
+            return applyToArmy(request, army, outcome, now);
+        }
+        if (HelpTargetKind.BUILDING.name().equals(request.kind())) {
+            try {
+                applyToBuilding(request.fromPlayerId(), request.targetKey(), grantedFixed, now);
+            } catch (RuntimeException e) {
+                LOG.info("建筑帮助加速没有落点 owner={} target={} 原因={}",
+                        request.fromPlayerId(), request.targetKey(), e.getMessage());
             }
-        } catch (RuntimeException e) {
-            // 目标已经完成、或被取消/移除：这次帮助在账上算数（额度与事件都已发生），
-            // 但没有可加速的对象。记一条而不是抛，理由见方法注释
-            LOG.info("帮助加速没有落点（目标可能已完成或被移除）owner={} kind={} target={} 原因={}",
-                    ownerId, request.kind(), request.targetKey(), e.getMessage());
         }
+        return true;
     }
 
     /**
@@ -1436,40 +1481,116 @@ public class SocialAppService {
         }
     }
 
-    /**
-     * 落到军队上：训练按兵种定位到队列里的那一批，治疗是玩家全局唯一的那份倒计时。
-     *
-     * <p>同样只写回「真的提前了」的情况：训练已完成、治疗已收割时领域方法返回 0。
-     */
-    private void applyToArmy(String ownerId, boolean training, String targetKey,
-                             long grantedFixed, long now) {
-        com.ironoath.core.army.ArmyState army = armies.findByPlayerId(ownerId).orElse(null);
+    private static boolean expired(SocialStore.HelpRequest request, long now) {
+        return request.finishAt() > 0L && request.finishAt() <= now;
+    }
+
+    private static boolean armyRequest(SocialStore.HelpRequest request) {
+        return (HelpTargetKind.TRAINING.name().equals(request.kind())
+                && request.requestId().startsWith(ArmyAppService.TRAIN_HELP_PREFIX))
+                || (HelpTargetKind.TREATING.name().equals(request.kind())
+                && request.requestId().startsWith(ArmyAppService.TREAT_HELP_PREFIX));
+    }
+
+    /** 原截止时间相同的下一批也有自己的编号。道具加速改变截止时间，不改变编号。 */
+    private ArmyState currentArmy(SocialStore.HelpRequest request, long now) {
+        String owner = request.fromPlayerId();
+        ArmyState army = armies.findByPlayerId(owner).orElse(null);
+        if (armyRemainingSeconds(request, army, now) > 0L) {
+            return army;
+        }
+        helpRequests.withdrawRequest(request.requestId());
+        return null;
+    }
+
+    private static long armyRemainingSeconds(SocialStore.HelpRequest request, ArmyState army, long now) {
         if (army == null) {
-            return;
+            return 0L;
         }
-        // 上一批可能已被道具提前治愈，旧求助仍在有效期内。加速只认开治时冻结的批次。
-        if (!training) {
-            String treatmentId = army.treatmentId();
-            if (treatmentId == null || !ArmyAppService.treatmentTargetKey(treatmentId).equals(targetKey)) {
-                return;
+        String owner = request.fromPlayerId();
+        if (HelpTargetKind.TRAINING.name().equals(request.kind())) {
+            var task = army.queue().get(request.targetKey());
+            if (task == null || !request.requestId().equals(ArmyAppService.trainingHelpId(owner, task))) {
+                return 0L;
             }
+            return task.remainingSeconds(now);
         }
-        long version = armies.versionOf(ownerId);
-        long applied = training
-                ? army.speedUpTrainingByRatio(targetKey, grantedFixed, now)
-                : army.speedUpTreatmentByRatio(grantedFixed, now);
-        if (applied > 0L) {
-            armies.save(ownerId, army, version);
-            LOG.info("帮助加速已落到军队 owner={} 类型={} 目标={} 提前={}秒",
-                    ownerId, training ? HelpTargetKind.TRAINING : HelpTargetKind.TREATING,
-                    targetKey, applied);
+        String treatmentId = army.treatmentId();
+        if (treatmentId == null || !ArmyAppService.treatmentTargetKey(treatmentId).equals(request.targetKey())
+                || !ArmyAppService.treatmentHelpId(owner, treatmentId).equals(request.requestId())) {
+            return 0L;
         }
+        return army.treatRemainingSeconds(now);
+    }
+
+    /** 仅重试确定未写的冲突。换批和保存回执未知沿用原记账规则，避免把一次帮助写到两批。 */
+    private boolean applyToArmy(SocialStore.HelpRequest request, ArmyState army,
+                                HelpLedger.Outcome outcome, long now) {
+        String owner = request.fromPlayerId();
+        boolean training = HelpTargetKind.TRAINING.name().equals(request.kind());
+        for (int attempt = 0; attempt < 3; attempt++) {
+            long version;
+            long applied;
+            try {
+                if (attempt > 0) {
+                    army = currentArmy(request, now);
+                    if (army == null) {
+                        return true;
+                    }
+                }
+                version = armies.versionOf(owner);
+                applied = training
+                        ? army.applyTrainingHelpMillis(request.targetKey(), outcome.grantedFixed(), outcome.totalFixed(), now)
+                        : army.applyTreatmentHelpMillis(outcome.grantedFixed(), outcome.totalFixed(), now);
+            } catch (RuntimeException failure) {
+                LOG.warn("军队互助写入前失败 request={}", request.requestId(), failure);
+                return false;
+            }
+            if (applied <= 0L) {
+                return true;
+            }
+            try {
+                armies.save(owner, army, version);
+            } catch (ArmyVersionConflictException conflict) {
+                continue;
+            } catch (RuntimeException uncertain) {
+                LOG.warn("军队互助保存结果未知 request={}", request.requestId(), uncertain);
+                return true;
+            }
+            long finishAt = training ? army.queue().get(request.targetKey()).finishAt() : army.treatFinishAt();
+            if (finishAt <= now) {
+                helpRequests.withdrawRequest(request.requestId());
+            }
+            LOG.info("帮助加速已落到军队 owner={} 类型={} 目标={} 提前={}毫秒",
+                    owner, request.kind(), request.targetKey(), applied);
+            return true;
+        }
+        LOG.warn("军队互助连续版本冲突，加速未写入 request={}", request.requestId());
+        return false;
     }
 
     private static String helpKey(SocialStore.HelpRequest request) {
         // 目标键要能唯一标识「谁的哪一件事」：只用 playerId 的话，
         // 同一个人同时升级两个建筑就只能被帮一次
         return request.fromPlayerId() + ":" + request.requestId();
+    }
+
+    /** 军队求助登记的是初始截止时间。列表只读现有批次，真正扣额前另取最新快照。 */
+    private Map<String, ArmyState> helpArmies(List<SocialStore.HelpRequest> requests) {
+        Set<String> owners = requests.stream()
+                .filter(SocialAppService::armyRequest)
+                .map(SocialStore.HelpRequest::fromPlayerId)
+                .collect(Collectors.toSet());
+        if (owners.isEmpty()) {
+            return Map.of();
+        }
+        try {
+            return armies.findByPlayerIds(owners);
+        } catch (RuntimeException failure) {
+            // 军队读取失败时仍可帮助建筑，保留原求助供下次刷新。
+            LOG.warn("互助列表批读军队失败，涉及玩家数={}", owners.size(), failure);
+            return Map.of();
+        }
     }
 
     /**
@@ -1484,21 +1605,27 @@ public class SocialAppService {
      */
     private HelpBoard helpBoard(String playerId, long now) {
         int remaining = Math.max(0, helpLedger.remainingToday(playerId, now));
+        List<SocialStore.HelpRequest> requests = store.helpRequests().stream()
+                .filter(request -> !request.fromPlayerId().equals(playerId) && !expired(request, now))
+                .toList();
+        Map<String, ArmyState> snapshots = helpArmies(requests);
         List<HelpRequestView> rows = new ArrayList<>();
         int pending = 0;
-        for (SocialStore.HelpRequest request : store.helpRequests()) {
-            if (request.fromPlayerId().equals(playerId)) {
-                continue;   // 不能帮自己
-            }
-            if (request.finishAt() > 0L && request.finishAt() <= now) {
-                continue;   // 已经完成了，帮它没有意义
+        for (SocialStore.HelpRequest request : requests) {
+            long remainingSeconds;
+            if (armyRequest(request)) {
+                remainingSeconds = armyRemainingSeconds(request, snapshots.get(request.fromPlayerId()), now);
+                if (remainingSeconds <= 0L) {
+                    continue;
+                }
+            } else {
+                remainingSeconds = request.finishAt() > 0L
+                        ? Math.max(0L, (request.finishAt() - now) / 1000L) : 0L;
             }
             boolean helped = helpLedger.alreadyHelped(playerId, helpKey(request), now);
             if (!helped) {
                 pending++;
             }
-            long remainingSeconds = request.finishAt() > 0L
-                    ? Math.max(0L, (request.finishAt() - now) / 1000L) : 0L;
             rows.add(new HelpRequestView(request.requestId(), request.fromPlayerId(),
                     request.fromPlayerName(), HelpTargetKind.valueOf(request.kind()),
                     request.targetDesc(), remainingSeconds, request.helpedCount(), helped));
@@ -1518,7 +1645,32 @@ public class SocialAppService {
     /** GET /social/helpRequests（B10 验收 6 的数据源）。 */
     public SocialHelpListResp helpList(String playerId, long now) {
         HelpBoard board = helpBoard(playerId, now);
-        return new SocialHelpListResp(board.rows(), board.pending(), board.remainingToday(), now);
+        return new SocialHelpListResp(requesterNames(board.rows()), board.pending(), board.remainingToday(), now);
+    }
+
+    /** 旧请求曾以编号代替昵称。只为列表上缺名的行补一次批读，红点与一键帮助无需昵称。 */
+    private List<HelpRequestView> requesterNames(List<HelpRequestView> rows) {
+        List<String> owners = rows.stream().filter(SocialAppService::needsRequesterName)
+                .map(HelpRequestView::fromPlayerId).distinct().toList();
+        if (owners.isEmpty()) {
+            return rows;
+        }
+        Map<String, PlayerBrief> briefs = players.findBriefs(owners);
+        return rows.stream().map(row -> {
+            if (!needsRequesterName(row)) {
+                return row;
+            }
+            PlayerBrief brief = briefs.get(row.fromPlayerId());
+            String name = brief == null ? PlayerDtoMapper.UNKNOWN_PLAYER_NAME : brief.nickName();
+            return new HelpRequestView(row.requestId(), row.fromPlayerId(), name, row.kind(),
+                    row.targetDesc(), row.remainingSeconds(), row.helpedCount(), row.alreadyHelped());
+        }).toList();
+    }
+
+    private static boolean needsRequesterName(HelpRequestView row) {
+        String name = row.fromPlayerName();
+        return name == null || name.isBlank() || name.equals(row.fromPlayerId())
+                || name.equals(PlayerDtoMapper.UNKNOWN_PLAYER_NAME);
     }
 
     /** 同组织的成员（小队 + 联盟），用于帮助请求与被攻击通知的推送范围。 */
@@ -3290,6 +3442,9 @@ public class SocialAppService {
         long version = armies.versionOf(playerId);
         troops.forEach(army::deduct);
         armies.save(playerId, army, version);
+        if (army.collectedTreatmentId() != null) {
+            helpRequests.withdrawRequest(ArmyAppService.treatmentHelpId(playerId, army.collectedTreatmentId()));
+        }
     }
 
     /** 退回承诺的兵力（退出 / 取消 / 到点未出发）。 */

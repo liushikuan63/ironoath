@@ -503,6 +503,7 @@ public class StageAppService {
             }
         }
         armies.save(playerId, army, version);
+        armyAppService.withdrawCollectedTreatment(playerId, army);
     }
 
     /**

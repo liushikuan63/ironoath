@@ -105,6 +105,7 @@ class MonsterHuntEndpointTest {
     @Autowired private com.ironoath.web.service.CityAppService cityAppService;
     @Autowired private com.ironoath.core.bag.InventoryRepository inventories;
     @Autowired private ArmyRepository armies;
+    @Autowired private com.ironoath.web.social.SocialStore social;
     @Autowired private com.ironoath.web.service.ArmyAppService armyAppService;
     @Autowired private com.ironoath.web.battle.BattleRulesAssembler battleRules;
     @Autowired private com.ironoath.core.hero.HeroRepository heroes;
@@ -125,6 +126,7 @@ class MonsterHuntEndpointTest {
 
     @BeforeEach
     void resetStores() {
+        social.clear();
         ((InMemoryPlayerStore) players).clear();
         ((InMemoryCityStore) cities).clear();
         ((InMemoryInventoryStore) inventories).clear();
@@ -820,7 +822,7 @@ class MonsterHuntEndpointTest {
         String march = sendAttack(hunter);
         cityAppService.list(hunter.playerId);
         var hospital = BattleHospitalFixture.prepare(hunter.playerId, 0L, cities, armies, armyAppService);
-        hospital.startDueTreatment(armies);
+        String hospitalHelp = hospital.dueTreatmentWithHelp(players, armies, armyAppService, social);
         arriveAndProcess(march);
 
         var brief = battleReportService.list(hunter.playerId).reports().get(0);
@@ -832,5 +834,6 @@ class MonsterHuntEndpointTest {
         assertThat(army.totalTroops()).isEqualTo(hospital.occupied());
         assertThat(army.totalWounded()).isEqualTo(6L);
         assertThat(army.treatFinishAt()).isNull();
+        assertThat(social.helpRequest(hospitalHelp)).as("归队后应撤回本批求助").isEmpty();
     }
 }

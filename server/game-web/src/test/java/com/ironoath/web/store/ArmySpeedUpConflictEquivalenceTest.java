@@ -7,6 +7,7 @@ import static org.mockito.Mockito.spy;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
@@ -390,6 +391,9 @@ class ArmySpeedUpConflictEquivalenceTest {
         DelegatingArmy(ArmyRepository delegate) { this.delegate = delegate; }
         @Override public Optional<ArmyState> findByPlayerId(String playerId) {
             return delegate.findByPlayerId(playerId);
+        }
+        @Override public Map<String, ArmyState> findByPlayerIds(Set<String> playerIds) {
+            return delegate.findByPlayerIds(playerIds);
         }
         @Override public boolean insertIfAbsent(String playerId, ArmyState army) {
             return delegate.insertIfAbsent(playerId, army);

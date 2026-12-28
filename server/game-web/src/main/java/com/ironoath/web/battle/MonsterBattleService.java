@@ -365,6 +365,7 @@ public class MonsterBattleService {
             long armyVersion = armies.versionOf(playerId);
             army.admitWounded(woundedByUnitId, hospitalCapacity);
             armies.save(playerId, army, armyVersion);
+            armyAppService.withdrawCollectedTreatment(playerId, army);
         }
 
         // 七、行军带走的是幸存者
