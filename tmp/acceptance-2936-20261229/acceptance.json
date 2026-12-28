@@ -1,0 +1,285 @@
+{
+  "title": "B08 在外队伍撤销迁城确认",
+  "at": "2026-12-29T07:59:49+08:00",
+  "owner": "01a2bf04-2f1d-73a0-a947-98d6625d269b",
+  "turn": "01a2bf04-2fb8-7952-a6a7-0ee743602a1f",
+  "parent": "ce473b89f31743c18c4700ff211e3b612ed71255",
+  "summary": "旧版在确认期内派兵再归队，首次点击直接迁城。修后在外提示先召回队伍且零发单，归队首击确认、次击仅发一单，HTTP 200、业务码 0。",
+  "limits": "新增单测 2 过，按名称过滤 8。浏览器仅验冻结包加载新转译方法，未验完整重建、场景退出、截图目视及微信真机。",
+  "local": "client/temp/qa-01a2bf04/2927",
+  "evidence": {
+    "source": {
+      "client/assets/scripts/scene/WorldMap.ts": "4b7d7c295b9b0503a4eb34ca11a662ff1e81a5985eb16f8e89e71cfde2b7af91",
+      "client/assets/scripts/game/world/ExileAction.ts": "b47ab1dc9cee12c7513e3de9756becc973b5e493bac3fe1ba10c9d1f3b1ee98e",
+      "client/tests/ExileAction.test.ts": "55dbe9ae75171abcfab6bb25e481c53756d071eda89fe59cb38d86a7d3e4c3e2"
+    },
+    "clientBaseline": "e4189575d",
+    "javaClasses": "cfb1dd5dab6f787cfbc854b912ed155586cf49af422ebafb98f8e30d47149860",
+    "mode": "本机冻结 web-mobile，mapD 原行为。mapE 将工作树 refreshExileCaption 与 requestExile 原文、常量和 validExileConfirmation 经 TypeScript 转译，仅在预览响应中装入，未改旧包。",
+    "limits": "onDisable 只查源码。新驱动用内存合成兵，隐藏引导，点关礼包。独立 HTTP 派兵召回，手动调生产 marches 刷新，等待真实返程。未覆盖自动刷新、整包构建、画质及微信。",
+    "compile": {
+      "tsconfig.headless": 0,
+      "tsconfig.test": 0
+    },
+    "unit": {
+      "pass": 2,
+      "filterSkipped": 8,
+      "fail": 0,
+      "log": "56cf6037d5859def392436d3d20dd2bedf7c4c676a86cf52c319d82b228d99d8"
+    },
+    "blocked": [
+      "mapA 虚拟页面回环权限",
+      "mapB 开发预览跨端口 CORS",
+      "mapC 礼包启动未就绪，触摸等待超时"
+    ],
+    "runs": {
+      "mapA": {
+        "pid": 46860,
+        "exitHost": 0,
+        "ui": "8b270ed76b14848b5425002160414cd908ff13d3df9f632c57664938389c23e4",
+        "driver": "95bbd7a7eebcb6ac70a059d22a036ee2b9e04c6c3d23a5e403823dab375433f3",
+        "main": "9c289825ece1a65763be0b0f38403af17a15b0f1fbd6f0ffb3903d1449cd4821",
+        "screenshots": {}
+      },
+      "mapB": {
+        "pid": 18456,
+        "exitHost": 0,
+        "ui": "967368578d9d5f6d464c7a8b1fc27b1083d9cf1353afbcddabe068e20b53a9fd",
+        "driver": "bd601e0d5b2f87310ea3c630d33c8f4072ec443f5dab7eb1b2fee845c3bee0ce",
+        "main": "9c289825ece1a65763be0b0f38403af17a15b0f1fbd6f0ffb3903d1449cd4821",
+        "screenshots": {}
+      },
+      "mapC": {
+        "pid": 54572,
+        "exitHost": 0,
+        "ui": "d9714dce5f1631bebfbc21dd68377eac4c12ebd6bcaa00b22a303032faa7f0dd",
+        "driver": "cd8e1d33a6e623da82b87bb362e2800dfd77166863e0ff19fc1ab4e4a99c6ccc",
+        "main": "9c289825ece1a65763be0b0f38403af17a15b0f1fbd6f0ffb3903d1449cd4821",
+        "screenshots": {
+          "base.png": "1bde4733642dfda218d0c1d531d63803c8365edf8a0febfb6d05a242b1f9db79"
+        }
+      },
+      "mapD": {
+        "pid": 55212,
+        "exitHost": 0,
+        "ui": "7c9d0850a193e84e1e1a77182fe348552712e2a57a4975fc5bd3754085b3a386",
+        "driver": "d67700630c312b58ecab1ce7cc99586499a08f4de46170f090f9985f6ad44cd7",
+        "main": "9c289825ece1a65763be0b0f38403af17a15b0f1fbd6f0ffb3903d1449cd4821",
+        "screenshots": {
+          "again.png": "4713aec27c5c20ec31d2ace611ea922c43ebfbe59854545949fa6c92f50668cd",
+          "armed.png": "e4ded1d10b3caf842c04ef4b3077140841cf4d9f0f82ae9d81d864f84937a677",
+          "away.png": "1ed8800354b4223baf2a3caa3237c3983379d858b11d226f52a46b089663339b",
+          "base.png": "24c0736c6bf0ee084bd4f039b5b83d29ea980ab2b7dfc0ccb15a617e13b6e24c",
+          "blocked.png": "1ed8800354b4223baf2a3caa3237c3983379d858b11d226f52a46b089663339b",
+          "returned.png": "e4ded1d10b3caf842c04ef4b3077140841cf4d9f0f82ae9d81d864f84937a677"
+        },
+        "browser": "153.0.8010.12",
+        "screens": {
+          "base": {
+            "caption": "流亡迁城",
+            "away": 0,
+            "deadline": 0,
+            "now": 1798502210744,
+            "requesting": false,
+            "sent": 0
+          },
+          "armed": {
+            "caption": "确认迁城?",
+            "away": 0,
+            "deadline": 1798502215966,
+            "now": 1798502211052,
+            "requesting": false,
+            "sent": 0
+          },
+          "away": {
+            "caption": "确认迁城?",
+            "away": 1,
+            "deadline": 1798502215966,
+            "now": 1798502211411,
+            "requesting": false,
+            "sent": 0
+          },
+          "blocked": {
+            "caption": "确认迁城?",
+            "away": 1,
+            "deadline": 1798502215966,
+            "now": 1798502211588,
+            "requesting": false,
+            "sent": 0
+          },
+          "returned": {
+            "caption": "确认迁城?",
+            "away": 0,
+            "deadline": 1798502215966,
+            "now": 1798502212452,
+            "requesting": false,
+            "sent": 0
+          },
+          "again": {
+            "caption": "迁城中…",
+            "away": 0,
+            "deadline": 0,
+            "now": 1798502212682,
+            "requesting": true,
+            "sent": 1
+          }
+        },
+        "posts": 1,
+        "responses": [
+          [
+            200,
+            0
+          ]
+        ],
+        "motion": "MARCHING",
+        "returnMs": 622,
+        "errors": [],
+        "external": [],
+        "points": [
+          {
+            "x": 903,
+            "y": 606,
+            "name": "close",
+            "hits": 0
+          },
+          {
+            "x": 477,
+            "y": 43.5,
+            "name": "ExileButton",
+            "hits": 1
+          },
+          {
+            "x": 477,
+            "y": 43.5,
+            "name": "ExileButton",
+            "hits": 2
+          },
+          {
+            "x": 477,
+            "y": 43.5,
+            "name": "ExileButton",
+            "hits": 3
+          }
+        ]
+      },
+      "mapE": {
+        "pid": 45260,
+        "exitHost": 0,
+        "ui": "44718f29a379e3fb56b32302963b691499354511ad5f5486beb870bc146655df",
+        "driver": "1344b6f4d8fc762d816348cb3ac1245cbec5d085b7b5a5691d79510f49ea9ff5",
+        "main": "9c289825ece1a65763be0b0f38403af17a15b0f1fbd6f0ffb3903d1449cd4821",
+        "screenshots": {
+          "again.png": "a57d559463aac418a4f0931ecf8354eff565243d279ac8bd69e7168589aee2cf",
+          "armed.png": "a57d559463aac418a4f0931ecf8354eff565243d279ac8bd69e7168589aee2cf",
+          "away.png": "3a481c0c20d564719bf61cd5883b46095b528432282273887587982e16f32373",
+          "base.png": "1a94fdf736df125be2063f506da18fa5569a3000b76bbaf1f447341a6d709731",
+          "blocked.png": "3a481c0c20d564719bf61cd5883b46095b528432282273887587982e16f32373",
+          "cooldown.png": "e21e4ea96459fad6d66ff9e4dbde2136491459e1599322d5249c6d2d4e984e93",
+          "returned.png": "1a94fdf736df125be2063f506da18fa5569a3000b76bbaf1f447341a6d709731"
+        },
+        "browser": "153.0.8010.12",
+        "screens": {
+          "base": {
+            "caption": "流亡迁城",
+            "away": 0,
+            "deadline": 0,
+            "now": 1798502323667,
+            "requesting": false,
+            "sent": 0
+          },
+          "armed": {
+            "caption": "确认迁城?",
+            "away": 0,
+            "deadline": 1798502328925,
+            "now": 1798502324038,
+            "requesting": false,
+            "sent": 0
+          },
+          "away": {
+            "caption": "先召回队伍",
+            "away": 1,
+            "deadline": 0,
+            "now": 1798502324449,
+            "requesting": false,
+            "sent": 0
+          },
+          "blocked": {
+            "caption": "先召回队伍",
+            "away": 1,
+            "deadline": 0,
+            "now": 1798502324775,
+            "requesting": false,
+            "sent": 0
+          },
+          "returned": {
+            "caption": "流亡迁城",
+            "away": 0,
+            "deadline": 0,
+            "now": 1798502325974,
+            "requesting": false,
+            "sent": 0
+          },
+          "again": {
+            "caption": "确认迁城?",
+            "away": 0,
+            "deadline": 1798502331183,
+            "now": 1798502326283,
+            "requesting": false,
+            "sent": 0
+          },
+          "cooldown": {
+            "caption": "冷却 3 天 0 小时",
+            "away": 0,
+            "deadline": 0,
+            "now": 1798502326732,
+            "requesting": false,
+            "sent": 1
+          }
+        },
+        "posts": 1,
+        "responses": [
+          [
+            200,
+            0
+          ]
+        ],
+        "motion": "MARCHING",
+        "returnMs": 791,
+        "errors": [],
+        "external": [],
+        "points": [
+          {
+            "x": 903,
+            "y": 606,
+            "name": "close",
+            "hits": 0
+          },
+          {
+            "x": 477,
+            "y": 43.5,
+            "name": "ExileButton",
+            "hits": 1
+          },
+          {
+            "x": 477,
+            "y": 43.5,
+            "name": "ExileButton",
+            "hits": 2
+          },
+          {
+            "x": 477,
+            "y": 43.5,
+            "name": "ExileButton",
+            "hits": 3
+          },
+          {
+            "x": 477,
+            "y": 43.5,
+            "name": "ExileButton",
+            "hits": 4
+          }
+        ]
+      }
+    }
+  }
+}

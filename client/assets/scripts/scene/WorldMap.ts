@@ -23,7 +23,7 @@
 import { _decorator, Color, Component, EventTouch, Graphics, Label, Node, Size, UITransform, Vec3, sys, view } from 'cc'
 import { exileSnapshot, worldModel, worldRequester } from '../game/world/WorldContext'
 import type { ExileSnapshot } from '../game/world/WorldContext'
-import { exileCanRequest, exileLabel } from '../game/world/ExileAction'
+import { exileCanRequest, exileLabel, validExileConfirmation } from '../game/world/ExileAction'
 import { baseCellPixels, cellPixels } from '../game/world/WorldZoom'
 import {
   WORLD_BUTTON_HEIGHT, worldCaptionViewport, worldMapInputAllowed,
@@ -300,6 +300,7 @@ export class WorldMap extends Component {
   }
 
   override onDisable(): void {
+    this.exileConfirmUntil = 0
     this.resetGesture()
   }
 
@@ -1350,9 +1351,7 @@ export class WorldMap extends Component {
       requesting: this.exileRequesting,
       serverNow: snap.serverNow + (sys.now() - this.exileSnapshotAt),
     }
-    if (this.exileConfirmUntil !== 0 && sys.now() >= this.exileConfirmUntil) {
-      this.exileConfirmUntil = 0   // 确认窗口过期：按钮自己回到常态，不需要玩家去取消
-    }
+    this.exileConfirmUntil = validExileConfirmation(facts, this.exileConfirmUntil, sys.now())
     const text = this.exileConfirmUntil !== 0 ? '确认迁城?' : exileLabel(facts)
     if (text !== this.lastExileCaption) {
       this.lastExileCaption = text
@@ -1379,6 +1378,8 @@ export class WorldMap extends Component {
       requesting: this.exileRequesting,
       serverNow: snap.serverNow + (sys.now() - this.exileSnapshotAt),
     }
+    // 触摸可能先于下一帧刷新，发单前也要检查原确认是否仍然有效。
+    this.exileConfirmUntil = validExileConfirmation(facts, this.exileConfirmUntil, sys.now())
     if (!exileCanRequest(facts)) {
       // 灰态下按它，按钮文字本身就是原因（「冷却 2 天 3 小时」「先召回队伍」），不另弹提示
       return
