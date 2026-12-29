@@ -1,0 +1,304 @@
+{
+  "issue": 3006,
+  "task": "#2927 验收台账引用",
+  "parent": "1d9d703706ed2950c1db216bfbdc797df023233f",
+  "branch": "codex/actionable-main-20261205",
+  "owner": "01a2c3f8-c23d-7aa2-8ef1-e7c08436070b",
+  "turn": "01a2c3f8-c2bb-71b1-8c5a-21d9621aa4b6",
+  "checked": "2026-12-30T07:00:44+08:00",
+  "scope": "本地文档与合成夹具。主树只读，未使用生产或真实玩家数据，未外发、未推送。",
+  "node": "v20.13.0",
+  "cause": "原解析器只认表格和粗体编号。勾选框后的直接编号、首个同号验收链接标题均为登记。勾选状态只反映进度。正文提号不能补号。",
+  "previous": "tmp/acceptance-3005-20261230/acceptance.json",
+  "reusedFailure": {
+    "refs-parent": {
+      "path": "client/temp/qa-01a2c3dc/2927/refs-parent.log",
+      "sha256": "2aa1792e855a5c48a83c9ecaeae064250bff413c8f35f17493e92e366ef66451",
+      "exit": 1,
+      "output": "[ledger-refs][FAIL] 引用了台账里不存在的编号（改正引用，或把那条登记补进 收口清单.md）：\n  - 验收矩阵.md #2931\n  - 验收矩阵.md #2907\n"
+    },
+    "refs-final": {
+      "path": "client/temp/qa-01a2c3dc/2927/refs-final.log",
+      "sha256": "2aa1792e855a5c48a83c9ecaeae064250bff413c8f35f17493e92e366ef66451",
+      "exit": 1,
+      "output": "[ledger-refs][FAIL] 引用了台账里不存在的编号（改正引用，或把那条登记补进 收口清单.md）：\n  - 验收矩阵.md #2931\n  - 验收矩阵.md #2907\n"
+    }
+  },
+  "registeredAtParent": {
+    "2931": {
+      "line": 7421,
+      "path": "tmp/acceptance-2931-20261229/acceptance.json",
+      "sha256": "5ba7063e9c8bfc7646d34ecb5c4b3c2609633c4b4b2067ce52a49645e9ef1800",
+      "gitBlob": "6449e2d041f0d1cac986ef1d0fe92cacc288bc6d"
+    },
+    "2907": {
+      "line": 7397,
+      "path": "tmp/acceptance-2907-20261228/acceptance.json",
+      "sha256": "a7213ec0b59c5e3a95af3b9f60f85f99567a224b52bad313dc1a52e3f1ae71f3",
+      "gitBlob": "b43e289f52c12d30b604e123c9c1bfeeca1952d3"
+    }
+  },
+  "comparison": {
+    "before": {
+      "rows": 1048,
+      "bullets": 899,
+      "ids": 1927
+    },
+    "after": {
+      "rows": 1048,
+      "bullets": 1193,
+      "ids": 2150
+    },
+    "tasks": {
+      "direct": 234,
+      "linked": 60,
+      "unnumbered": 12
+    },
+    "newDistinctIds": [
+      2782,
+      3004,
+      223
+    ],
+    "perDoc": {
+      "验收矩阵.md": {
+        "liveRefs": 27,
+        "missingBefore": [
+          2931,
+          2907
+        ],
+        "missingAfter": []
+      },
+      "上线检查清单.md": {
+        "liveRefs": 29,
+        "missingBefore": [],
+        "missingAfter": []
+      },
+      "待完善收口_VibeCoding开发包.md": {
+        "liveRefs": 20,
+        "missingBefore": [],
+        "missingAfter": []
+      },
+      "CC开发全流程.md": {
+        "liveRefs": 20,
+        "missingBefore": [],
+        "missingAfter": []
+      }
+    }
+  },
+  "guards": {
+    "minRefs": 60,
+    "minLedgerIds": 800,
+    "ledgerRefsFunctionUnchanged": true,
+    "liveIdsAndOrderUnchanged": true
+  },
+  "files": {
+    "收口清单.md": {
+      "parentBytes": 4306133,
+      "parentSha256": "e93cbd36127ab71c684e9cb345ff5726ed09bb2bb4499f3d36006c4e1332e8a8",
+      "bytes": 4306133,
+      "sha256": "e93cbd36127ab71c684e9cb345ff5726ed09bb2bb4499f3d36006c4e1332e8a8"
+    },
+    "验收矩阵.md": {
+      "parentBytes": 397712,
+      "parentSha256": "efe2a17207d41eedd51fcb9bab1bc3cc1d238a10756abb359396da9658210544",
+      "bytes": 397712,
+      "sha256": "efe2a17207d41eedd51fcb9bab1bc3cc1d238a10756abb359396da9658210544"
+    },
+    "待完善收口_VibeCoding开发包.md": {
+      "parentBytes": 2288671,
+      "parentSha256": "6a0435349acc3f18cfd286ad3f984befe9b3a034dac306d6ae6f0a33f4977e43",
+      "bytes": 2289454,
+      "sha256": "9d0afc4990758ecf975db1b3553ce2aae198fbdfec0f214fe999a465b66c812e",
+      "originalPrefixIdentical": true,
+      "appendedRows": 1
+    },
+    "上线检查清单.md": {
+      "parentBytes": 98937,
+      "parentSha256": "1bbb2a217fc57ab611f7ba18c14e34aad7b7d238bb9555b1458879cad57319d7",
+      "bytes": 98937,
+      "sha256": "1bbb2a217fc57ab611f7ba18c14e34aad7b7d238bb9555b1458879cad57319d7"
+    },
+    "CC开发全流程.md": {
+      "parentBytes": 88967,
+      "parentSha256": "d722e7db9cdab4386b4fbf281a0a6b0e764b6959365657c3840aab2c13d72d83",
+      "bytes": 88967,
+      "sha256": "d722e7db9cdab4386b4fbf281a0a6b0e764b6959365657c3840aab2c13d72d83"
+    },
+    "scripts/check-ledger-refs.sh": {
+      "parentBytes": 3614,
+      "parentSha256": "0e393720b1d936397c1e9b62c53c3d39446782dd76aec465591f80647477898f",
+      "bytes": 3614,
+      "sha256": "0e393720b1d936397c1e9b62c53c3d39446782dd76aec465591f80647477898f"
+    },
+    "scripts/lib/ledger-refs.js": {
+      "parentBytes": 2508,
+      "parentSha256": "15031a3984e8c5fc37099c71e44d4ffaa7f749709060111c93d9bbcf0a42fb8f",
+      "bytes": 2904,
+      "sha256": "11ce6d2aa294f1408dc417cb66ea1c523306903ba05f635403b6557e91c7ac3b"
+    },
+    "scripts/check.sh": {
+      "parentBytes": 16151,
+      "parentSha256": "a692f40ec72e96b1c58d28c093a7f2bdedbbcc38908bb1c95dfbc4257cd01555",
+      "bytes": 16198,
+      "sha256": "bda6dc2b01971ff7834d6b4cd8379e57442c2c5296ea943c1aac238ed39aac0f"
+    },
+    "scripts/check-ledger-refs.test.mjs": {
+      "parentBytes": 0,
+      "parentSha256": null,
+      "bytes": 2584,
+      "sha256": "0a49c75e3d7a94f9b029d8f9bdb8484f311699ce0f7d5d046a3cbf6bf4b402c7"
+    }
+  },
+  "checks": [
+    {
+      "command": "node --test scripts/check-ledger-refs.test.mjs (父版解析器)",
+      "exit": 1,
+      "summary": [
+        "not ok 1 - 勾选框后的编号是登记，完成状态不影响引用",
+        "not ok 2 - 首个验收链接以编号起题时登记一次，正文链接不增加编号",
+        "not ok 4 - 删掉登记或把编号写错时，其他登记中出现的同号仍然悬空",
+        "# tests 5",
+        "# pass 2",
+        "# fail 3",
+        "# cancelled 0",
+        "# skipped 0"
+      ],
+      "log": "client/temp/qa-01a2c3f8/2927/regression-red.log",
+      "sha256": "5f4304461b4420bee9efce8fc618a42e70c0de102dbc4f80718967c983691cfd"
+    },
+    {
+      "command": "node --test scripts/check-ledger-refs.test.mjs",
+      "exit": 0,
+      "summary": [
+        "# tests 5",
+        "# pass 5",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0"
+      ],
+      "log": "client/temp/qa-01a2c3f8/2927/regression-green.log",
+      "sha256": "023febc9caf5922714375a48b48fa21d08a2e208306240dc6906fed950689328"
+    },
+    {
+      "command": "bash scripts/check-ledger-refs.sh",
+      "exit": 0,
+      "summary": [
+        "[ledger-refs] ✓ 4 份文档共 96 处「收口清单 #N」活引用全部命中；台账现有编号 2150 个（表格行 1048 + 编号段 1193）"
+      ],
+      "log": "client/temp/qa-01a2c3f8/2927/refs-final.log",
+      "sha256": "7fb6b96684ea547027f6bf3e9a7cf8e7ffe3ac7a5bf04dd475d8a4d8a4847da6"
+    },
+    {
+      "command": "bash scripts/check-checklist-append-only.sh",
+      "exit": 0,
+      "summary": [
+        "[check-checklist-append-only] HEAD 的 6263 个非空行全部仍在 收口清单.md（前 60 字符逐行匹配）⇒ 只增未删 ✓"
+      ],
+      "log": "client/temp/qa-01a2c3f8/2927/append-final.log",
+      "sha256": "d943bc70a60b4b06953db895d49e306f6d344dcb509015a32707a1f323e41797"
+    },
+    {
+      "command": "TABLE_SHAPE_BASE_SHA=1d9d703706ed2950c1db216bfbdc797df023233f bash scripts/check-checklist-table.sh",
+      "exit": 0,
+      "summary": [
+        "[check-checklist-table] 收口清单.md 每一行的单元格数都不多于所在表头，无内容会被丢掉。",
+        "# tests 10",
+        "# pass 10",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "[new-table-rows] 6 份文档相对 1d9d703706ed2950c1db216bfbdc797df023233f 新增或改写 1 行，格数均与表头一致；历史短行未回填。"
+      ],
+      "log": "client/temp/qa-01a2c3f8/2927/shape-final.log",
+      "sha256": "9011119618cc099992f227c22afc74ddb5039c9c8a89171b108745d013c6232a"
+    },
+    {
+      "command": "bash scripts/check-dangling-test-refs.sh",
+      "exit": 0,
+      "summary": [
+        "[dangling-test-refs] 命中 1 处（白名单 1、待修 0），未登记 0 处"
+      ],
+      "log": "client/temp/qa-01a2c3f8/2927/dangling-final.log",
+      "sha256": "f8130a6c0210d5baf7945aa9cda2d57c49472a7f5378f3a491965fc06bda5a75"
+    },
+    {
+      "command": "bash -n scripts/check.sh",
+      "exit": 0,
+      "summary": [],
+      "log": "client/temp/qa-01a2c3f8/2927/syntax-check.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "node --check scripts/lib/ledger-refs.js",
+      "exit": 0,
+      "summary": [],
+      "log": "client/temp/qa-01a2c3f8/2927/syntax-refs.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "fixtureCommand": "bash scripts/check-ledger-refs.sh",
+  "fixtureNotes": "仅通过 LEDGER_REF_LEDGER 或 LEDGER_REF_DOCS 指定隔离副本。下限和默认门脚本不变。分别删除 2931 登记、仅留正文、改成 9999、改成 29310、链接标题与路径不符、双删，再用同号验收链接替换。另测 799 个不同编号加重复、59 处引用、仅划掉编号、60 处引用及恢复原台账。",
+  "fixtures": {
+    "missing": {
+      "sha256": "5b570f23eeff6e5ee7adfda8592555a4ea4d17779d127af2f655818799ba2706",
+      "exit": 1,
+      "output": "[ledger-refs][FAIL] 引用了台账里不存在的编号（改正引用，或把那条登记补进 收口清单.md）：\n  - 验收矩阵.md #2931\n"
+    },
+    "body": {
+      "sha256": "08d50fa20a4eed1998e4c9af23afc3c904f2eac3af32236d80d1d5f9b1815a85",
+      "exit": 1,
+      "output": "[ledger-refs][FAIL] 引用了台账里不存在的编号（改正引用，或把那条登记补进 收口清单.md）：\n  - 验收矩阵.md #2931\n"
+    },
+    "wrong": {
+      "sha256": "26c30d52ed9ce0c49a0108c06ff8aa27358d6a167f910d93bbd16602e8bd44ec",
+      "exit": 1,
+      "output": "[ledger-refs][FAIL] 引用了台账里不存在的编号（改正引用，或把那条登记补进 收口清单.md）：\n  - 验收矩阵.md #2931\n"
+    },
+    "extra-digit": {
+      "sha256": "d6fa2a14b4c8063ae4d11abc4ac6eeb17b951a694ba13cffa5ab6712e9873036",
+      "exit": 1,
+      "output": "[ledger-refs][FAIL] 引用了台账里不存在的编号（改正引用，或把那条登记补进 收口清单.md）：\n  - 验收矩阵.md #2931\n"
+    },
+    "wrong-link": {
+      "sha256": "ef79bacde4d796144407935f86ca36dc38b08bdfe2946ce044027529f34fc8fb",
+      "exit": 1,
+      "output": "[ledger-refs][FAIL] 引用了台账里不存在的编号（改正引用，或把那条登记补进 收口清单.md）：\n  - 验收矩阵.md #2931\n"
+    },
+    "missing-both": {
+      "sha256": "17795d174e088a013898f1f21f4b2e1b92783c8dac6ded6408183b537d06686a",
+      "exit": 1,
+      "output": "[ledger-refs][FAIL] 引用了台账里不存在的编号（改正引用，或把那条登记补进 收口清单.md）：\n  - 验收矩阵.md #2931\n  - 验收矩阵.md #2907\n"
+    },
+    "link-green": {
+      "sha256": "73e1d8e55845edd786c9513150c185b4d8450deb213c3016255be446c97f5e52",
+      "exit": 0,
+      "output": "[ledger-refs] ✓ 4 份文档共 96 处「收口清单 #N」活引用全部命中；台账现有编号 2150 个（表格行 1048 + 编号段 1193）\n"
+    },
+    "floor-ids": {
+      "sha256": "0fe6f61cc17144aba566096ebbe17ee2a25bcac331249ab5c79de432385969fa",
+      "exit": 1,
+      "output": "[ledger-refs][FAIL] 台账编号数低于下限：799 < 800（台账被截断或解析规则失效）\n"
+    },
+    "floor-refs": {
+      "sha256": "39aa99c4a8c790d6180d3fdcd6cc8f83f0bef516661cc6f84d1c51a6c77e0fb3",
+      "exit": 1,
+      "output": "[ledger-refs][FAIL] 「收口清单 #N」引用总数低于下限：59 < 60\n"
+    },
+    "empty-doc": {
+      "sha256": "028d882ebaa2fa0140cc174c026be293810619e884688c1c5fa87b61b190b938",
+      "exit": 1,
+      "output": "[ledger-refs][FAIL] client/temp/qa-01a2c3f8/2927/synthetic-input.md 里一处「收口清单 #N」都没扫到（文档结构变了或引用被整体删掉）\n"
+    },
+    "floor-equal": {
+      "sha256": "9b7bfdea9bb5787b9bd91a644bb935924c004cca3785b2b5034925cd930ffa79",
+      "exit": 0,
+      "output": "[ledger-refs] ✓ 1 份文档共 60 处「收口清单 #N」活引用全部命中；台账现有编号 2150 个（表格行 1048 + 编号段 1193）\n"
+    },
+    "restored": {
+      "sha256": "e93cbd36127ab71c684e9cb345ff5726ed09bb2bb4499f3d36006c4e1332e8a8",
+      "exit": 0,
+      "output": "[ledger-refs] ✓ 4 份文档共 96 处「收口清单 #N」活引用全部命中；台账现有编号 2150 个（表格行 1048 + 编号段 1193）\n"
+    }
+  },
+  "remaining": "只验引用门、回归与文档纪律。未跑全量构建和玩家流程。#2846 第26段独立道路掩码缺口保留。"
+}

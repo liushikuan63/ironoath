@@ -6,20 +6,28 @@
 //
 // 实测（2026-11-13）：第一版判据只认表格行 `| N |`，于是把 7 条实际以编号段
 // （`- **#2207 …**`）登记的条目误判成"悬空"——所以本库必须同时认两种形状。
-// 台账现有形状：表格行 784 + 编号段 899。
+// 后续的勾选项也属于编号段，同一编号可在不同进度行出现。
 //
 // 被删改的历史引用用 `~~…~~` 标出来（就地补注的写法），这类引用**不算活引用**：
 // 它记录的是"曾经写错过"，不是当前主张。
 
 'use strict'
 
-/** 台账里的编号：表格行 `| 2304 | …` 与编号段 `- **#2207 …**` 两种形状。 */
+// 勾选只表示进度。编号须紧跟勾选框，或位于首个验收链接的标题开头。
+// 后一种写法还要核对链接中的编号。正文里的“B16 续 #2858”不能补号。
+function numberedBullet(line) {
+  return /^-\s*\*\*#(\d{1,4})(?!\d)/.exec(line) ||
+    /^- \[[ xX]\] #(\d{1,4})[ \t]+\S/.exec(line) ||
+    /^- \[[ xX]\] \[#(\d{1,4})[ \t]+[^\s\]][^\]]*\]\(tmp\/acceptance-\1-\d{8}\/acceptance\.json\)/.exec(line)
+}
+
+/** 表格行和编号段按编号去重。 */
 function ledgerIds(text) {
   const ids = new Set()
   for (const line of text.split('\n')) {
     const row = /^\|\s*(\d{1,4})\s*\|/.exec(line)
     if (row !== null) ids.add(Number(row[1]))
-    const bullet = /^-\s*\*\*#(\d{1,4})(?!\d)/.exec(line)
+    const bullet = numberedBullet(line)
     if (bullet !== null) ids.add(Number(bullet[1]))
   }
   return ids
@@ -52,7 +60,7 @@ function ledgerShape(text) {
   let bullets = 0
   for (const line of text.split('\n')) {
     if (/^\|\s*\d{1,4}\s*\|/.test(line)) rows += 1
-    if (/^-\s*\*\*#\d{1,4}(?!\d)/.test(line)) bullets += 1
+    if (numberedBullet(line) !== null) bullets += 1
   }
   return { rows, bullets }
 }
