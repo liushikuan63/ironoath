@@ -1,0 +1,197 @@
+{
+  "base": "fe23b93b0ad5eefc82d2e587b09ebc9f26a14266",
+  "title": "旧申请按钮、回执与重试反例",
+  "result": "登录等待或失败仍可提交，同盟连点重复发单，已申请、满员和入盟结论未及时停用旧行，旧回执补读和退避跨登录。red01 4 失败、9 取消，成员同步实为 POST，修正拦截后只补取消项，red02 9 失败。panel01 同号重登、换号、刷新、切页、返回五项旧回调各误发 1 笔。",
+  "limits": "仅新增合成反例，未修复，取消不计通过。未验真实引擎、设备和 3G。",
+  "method": "Node 20.13.0、TypeScript 5.4.5。独立输出目录，AST 只注册申请新增用例，内存传输、每轮独立 UUID。另提取 SocialPanelView 六个方法与 GameBootstrap 两处原接线，节点及行池替身。",
+  "tags": [
+    "red01",
+    "red02",
+    "panel01"
+  ],
+  "fixed": false,
+  "files": [
+    "client/tests/AppRoot.test.ts"
+  ],
+  "at": "2026-12-29T22:26:59.309702+08:00",
+  "sha256": {
+    "client/tests/AppRoot.test.ts": "8c59954375a630058a0bae21a5f8a023db830459a00061beb561607f2c6ad729"
+  },
+  "evidence": [
+    {
+      "file": "client/temp/qa-01a2c224/2927/red01/proof.json",
+      "sha256": "0a2eb62402ed25ba7de9c17b9926d5e67a0cd972b9071bc21ace60229b55320f",
+      "tag": "red01",
+      "uuid": "50349720-ef7f-40e0-8af9-a3068aa8cc7c",
+      "hashes": {
+        "client/assets/scripts/game/session/AppRoot.ts": "131c5f7e405a9f7001ef519aa3b9d1844740f8fbb7c33e61ca7ec81be19302b1",
+        "client/assets/scripts/game/session/GameApi.ts": "130dbef53a26137c08c5f15cbc59c979feb6fe9c59542f1b1b2ebcff60737812",
+        "client/assets/scripts/game/social/AllianceDiscovery.ts": "3f46014e588c11f1492a5c216f583c2d193434b713837eb2743cb18836336f01",
+        "client/assets/scripts/scene/SocialPanelView.ts": "a948a5864cc03ee4887b95108a9b7a2219d914635aed20e7abcd92523ff516fc",
+        "client/assets/scripts/scene/GameBootstrap.ts": "0edb04b15fc13d909542eae12e3637d116edad2c82f6bee254d00bf4968b6081",
+        "client/tests/AppRoot.test.ts": "19402b152aeae6b69bbe54e144333dbde463eaca01ab806dab550d26682342f0"
+      },
+      "names": [
+        "申请防重：登录等待及失败都撤销可申请行",
+        "申请防重：同盟连点合并，异盟可同时申请",
+        "申请防重：申请成功但摘要补读失败时只停用目标行",
+        "申请防重：申请前已发出的名单迟回不能恢复已申请行",
+        "申请防重：已入盟摘要返回后不等成员同步就要撤行",
+        "申请防重：旧申请成功迟回不能给新账号发起补读",
+        "申请防重：明确已申请只停用本盟",
+        "申请防重：明确满员只停用本盟",
+        "申请防重：明确已经入盟撤销全部申请行",
+        "申请防重：名单断连同号重登不重发",
+        "申请防重：名单断连切号不重发",
+        "申请防重：申请退避同号重登不重发",
+        "申请防重：申请退避切号不重发"
+      ],
+      "omit": 534,
+      "counts": {
+        "tests": 13,
+        "pass": 0,
+        "fail": 4,
+        "cancelled": 9,
+        "skipped": 0,
+        "todo": 0
+      },
+      "failures": [
+        "not ok 1 - 申请防重：登录等待及失败都撤销可申请行",
+        "not ok 2 - 申请防重：同盟连点合并，异盟可同时申请",
+        "not ok 3 - 申请防重：申请成功但摘要补读失败时只停用目标行",
+        "not ok 4 - 申请防重：申请前已发出的名单迟回不能恢复已申请行",
+        "not ok 5 - 申请防重：已入盟摘要返回后不等成员同步就要撤行",
+        "not ok 6 - 申请防重：旧申请成功迟回不能给新账号发起补读",
+        "not ok 7 - 申请防重：明确已申请只停用本盟",
+        "not ok 8 - 申请防重：明确满员只停用本盟",
+        "not ok 9 - 申请防重：明确已经入盟撤销全部申请行",
+        "not ok 10 - 申请防重：名单断连同号重登不重发",
+        "not ok 11 - 申请防重：名单断连切号不重发",
+        "not ok 12 - 申请防重：申请退避同号重登不重发",
+        "not ok 13 - 申请防重：申请退避切号不重发"
+      ],
+      "compile": 0,
+      "exit": 1,
+      "node": "v20.13.0",
+      "ts": "5.4.5",
+      "runnerSha": "fc8b8101fa8ea2dfca6ce3c6949cdf090b166ec235c9bac1d27a24af130772a3",
+      "tapSha": "921b5c44ad96c92dce2789f7672839bdb9a799473762c8bd213cce82b8495f3b"
+    },
+    {
+      "file": "client/temp/qa-01a2c224/2927/red02/proof.json",
+      "sha256": "0885c7693a846c9bce3e44ac938f2ef15fd874da6ca8e36af6f2f5b6ab0bbfc9",
+      "tag": "red02",
+      "uuid": "1d13677d-e654-4b28-933b-6366cff8a248",
+      "hashes": {
+        "client/assets/scripts/game/session/AppRoot.ts": "131c5f7e405a9f7001ef519aa3b9d1844740f8fbb7c33e61ca7ec81be19302b1",
+        "client/assets/scripts/game/session/GameApi.ts": "130dbef53a26137c08c5f15cbc59c979feb6fe9c59542f1b1b2ebcff60737812",
+        "client/assets/scripts/game/social/AllianceDiscovery.ts": "3f46014e588c11f1492a5c216f583c2d193434b713837eb2743cb18836336f01",
+        "client/assets/scripts/scene/SocialPanelView.ts": "a948a5864cc03ee4887b95108a9b7a2219d914635aed20e7abcd92523ff516fc",
+        "client/assets/scripts/scene/GameBootstrap.ts": "0edb04b15fc13d909542eae12e3637d116edad2c82f6bee254d00bf4968b6081",
+        "client/tests/AppRoot.test.ts": "8c59954375a630058a0bae21a5f8a023db830459a00061beb561607f2c6ad729"
+      },
+      "names": [
+        "申请复核：已入盟摘要返回后不等成员同步就要撤行",
+        "申请复核：旧申请成功迟回不能给新账号发起补读",
+        "申请复核：明确已申请只停用本盟",
+        "申请复核：明确满员只停用本盟",
+        "申请复核：明确已经入盟撤销全部申请行",
+        "申请复核：名单断连同号重登不重发",
+        "申请复核：名单断连切号不重发",
+        "申请复核：申请退避同号重登不重发",
+        "申请复核：申请退避切号不重发"
+      ],
+      "omit": 538,
+      "counts": {
+        "tests": 9,
+        "pass": 0,
+        "fail": 9,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "failures": [
+        "not ok 1 - 申请复核：已入盟摘要返回后不等成员同步就要撤行",
+        "not ok 2 - 申请复核：旧申请成功迟回不能给新账号发起补读",
+        "not ok 3 - 申请复核：明确已申请只停用本盟",
+        "not ok 4 - 申请复核：明确满员只停用本盟",
+        "not ok 5 - 申请复核：明确已经入盟撤销全部申请行",
+        "not ok 6 - 申请复核：名单断连同号重登不重发",
+        "not ok 7 - 申请复核：名单断连切号不重发",
+        "not ok 8 - 申请复核：申请退避同号重登不重发",
+        "not ok 9 - 申请复核：申请退避切号不重发"
+      ],
+      "compile": 0,
+      "exit": 1,
+      "node": "v20.13.0",
+      "ts": "5.4.5",
+      "runnerSha": "fc8b8101fa8ea2dfca6ce3c6949cdf090b166ec235c9bac1d27a24af130772a3",
+      "tapSha": "bc21ab539e6df0d1f8b22bebcb1c8ff2c313114b0590f40d789feaafc7fa28f4"
+    },
+    {
+      "file": "client/temp/qa-01a2c224/2927/panel01/proof.json",
+      "sha256": "a9e50400cfea3a85f79e77d9ec79ac643e5f8fcf4dda0327dc0a8378cf382218",
+      "tag": "panel01",
+      "uuid": "c3aeb2bc-443e-4444-beb9-97bb15877558",
+      "hashes": {
+        "client/assets/scripts/game/session/AppRoot.ts": "131c5f7e405a9f7001ef519aa3b9d1844740f8fbb7c33e61ca7ec81be19302b1",
+        "client/assets/scripts/game/session/GameApi.ts": "130dbef53a26137c08c5f15cbc59c979feb6fe9c59542f1b1b2ebcff60737812",
+        "client/assets/scripts/game/social/AllianceDiscovery.ts": "3f46014e588c11f1492a5c216f583c2d193434b713837eb2743cb18836336f01",
+        "client/assets/scripts/scene/SocialPanelView.ts": "a948a5864cc03ee4887b95108a9b7a2219d914635aed20e7abcd92523ff516fc",
+        "client/assets/scripts/scene/GameBootstrap.ts": "0edb04b15fc13d909542eae12e3637d116edad2c82f6bee254d00bf4968b6081",
+        "client/tests/AppRoot.test.ts": "8c59954375a630058a0bae21a5f8a023db830459a00061beb561607f2c6ad729"
+      },
+      "built": "red02",
+      "methods": [
+        "renderRow",
+        "drawRows",
+        "dispatchRow",
+        "attachDiscovery",
+        "discoveryRows",
+        "switchTab"
+      ],
+      "rows": [
+        {
+          "change": "relogin",
+          "dispatch": 1,
+          "requests": 1,
+          "current": false
+        },
+        {
+          "change": "switch",
+          "dispatch": 1,
+          "requests": 1,
+          "current": false
+        },
+        {
+          "change": "refresh",
+          "dispatch": 1,
+          "requests": 1,
+          "current": false
+        },
+        {
+          "change": "leave",
+          "dispatch": 1,
+          "requests": 1,
+          "current": false
+        },
+        {
+          "change": "return",
+          "dispatch": 1,
+          "requests": 1,
+          "current": false
+        }
+      ],
+      "counts": {
+        "tests": 5,
+        "pass": 0,
+        "fail": 5,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "runnerSha": "f60785d58b08a9db9fd48248e5684957dbe030d4d285efbe715e1fad13dbdc01",
+      "sourceSha": "9670cb7b4790297125ee6e90a447ece0c46bb8596ef096b0cbf0051a99f65d53",
+      "exit": 1
+    }
+  ]
+}

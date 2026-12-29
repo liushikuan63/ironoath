@@ -12838,3 +12838,166 @@ test('小队补验：新名单读取失败时不恢复旧可加入行，重读�
   await h.root.joinSquad(id)
   assert.equal(h.http.countOf(join), 1)
 })
+
+// 申请成功不代表入盟。两行分属不同联盟，用来区分目标防重和整页锁定。
+async function allianceApplyFixture(delay?: NetDeps['delay']) {
+  const h = harness(delay ? { delay } : {})
+  const me = String(randomUUID()), first = String(randomUUID()), other = String(randomUUID())
+  const path = '/alliance/list', apply = '/alliance/apply'
+  const list = (applied = false) => ({
+    alliances: [first, other].map((id, i) => ({
+      id, name: i === 0 ? '松山' : '青峰', tag: i === 0 ? '松' : '峰', level: 1,
+      memberCount: 2, memberCap: 20, full: false, applied: i === 0 && applied,
+    })),
+    total: 2, limit: 20, serverNow: SERVER_NOW,
+  })
+  const joined = { ...summaryBody(), alliance: { id: other, name: '青峰', tag: '峰', memberCount: 3 } }
+  h.http.overrides.set('/social/summary', summaryBody())
+  h.http.overrides.set('/social/permissions', permissionBody())
+  h.http.overrides.set('/social/createPolicy', createPolicyBody())
+  h.http.overrides.set(path, list())
+  h.http.overrides.set(apply, summaryBody())
+  assert.equal(await powerSessionLogin(h, me), true)
+  await h.root.loadSocialDiscovery()
+  const buttons = () => h.lastDiscovery?.rows.map(r => r.actionText)
+  const sends = () => h.http.calls.filter(c => c.path === apply)
+  assert.deepEqual(buttons(), ['申请加入', '申请加入'])
+  assert.deepEqual(h.errors, [])
+  h.http.calls.length = 0
+  return { h, me, first, other, path, apply, joined, list, buttons, sends }
+}
+
+test('申请防重：登录等待及失败都撤销可申请行', async () => {
+  const { h, first, sends, buttons } = await allianceApplyFixture()
+  const next = String(randomUUID())
+  const hold = holdConcurrentLogin(h, next, concurrentLoginReply('biz', next, 3))
+  const pending = powerSessionLogin(h, next)
+  await hold.waiting
+  const during = buttons()
+  await h.root.applyToAlliance(first)
+  hold.release()
+  assert.equal(await pending, false)
+  await h.root.applyToAlliance(first)
+  assert.deepEqual([during, buttons(), sends().length], [[], [], 0])
+})
+
+test('申请防重：同盟连点合并，异盟可同时申请', async () => {
+  const { h, first, other, apply, sends } = await allianceApplyFixture()
+  const release = h.http.hold(apply)
+  const requests = [first, first, other].map(id => h.root.applyToAlliance(id))
+  const sent = sends().map(call => call.body.allianceId)
+  release()
+  await Promise.all(requests)
+  assert.deepEqual(sent, [first, other])
+})
+
+test('申请防重：申请成功但摘要补读失败时只停用目标行', async () => {
+  const { h, first, sends, buttons } = await allianceApplyFixture()
+  h.http.failPaths.add('/social/summary')
+  await h.root.applyToAlliance(first)
+  const after = buttons()
+  await h.root.applyToAlliance(first)
+  assert.deepEqual([after, sends().length], [['已申请', '申请加入'], 1])
+})
+
+test('申请防重：申请前已发出的名单迟回不能恢复已申请行', async () => {
+  const { h, first, path, sends, buttons } = await allianceApplyFixture()
+  const wait = holdMigrationRead(h.http, path)
+  const read = h.root.loadSocialDiscovery()
+  await wait.waiting
+  h.http.failPaths.add('/social/summary')
+  await h.root.applyToAlliance(first)
+  wait.release()
+  await read
+  await h.root.applyToAlliance(first)
+  assert.deepEqual([buttons(), sends().length], [['已申请', '申请加入'], 1])
+})
+
+test('申请复核：已入盟摘要返回后不等成员同步就要撤行', async () => {
+  const { h, first, joined, sends, buttons } = await allianceApplyFixture()
+  h.http.overrides.set('/social/summary', joined)
+  const post = h.http.post.bind(h.http)
+  const release = h.http.hold('/alliance/sync')
+  let signal!: () => void
+  const syncing = new Promise<void>(resolve => { signal = resolve })
+  h.http.post = (url, body, headers) => {
+    if (new URL(url).pathname === '/alliance/sync') signal()
+    return post(url, body, headers)
+  }
+  const refresh = h.root.refresh('social')
+  await syncing
+  const shown = buttons()
+  const attempt = h.root.applyToAlliance(first)
+  release()
+  await Promise.all([attempt, refresh])
+  assert.deepEqual([shown, buttons(), sends().length], [[], [], 0])
+})
+
+test('申请复核：旧申请成功迟回不能给新账号发起补读', async () => {
+  const { h, first, apply } = await allianceApplyFixture()
+  const release = h.http.hold(apply)
+  const old = h.root.applyToAlliance(first)
+  assert.equal(await powerSessionLogin(h), true)
+  const status = () => [h.http.calls.length, h.errors.length, h.events.length]
+  const before = status()
+  release()
+  await old
+  assert.deepEqual(status(), before)
+})
+
+async function allianceApplyRefusal(code: number, expected: string[]) {
+  const { h, first, buttons, sends } = await allianceApplyFixture()
+  h.http.bizFailNext = { code, msg: '申请受限', detail: null }
+  await h.root.applyToAlliance(first)
+  const after = buttons()
+  await h.root.applyToAlliance(first)
+  assert.deepEqual([after, sends().length, h.errors.length], [expected, 1, 1])
+}
+
+test('申请复核：明确已申请只停用本盟', () => allianceApplyRefusal(10022, ['已申请', '申请加入']))
+test('申请复核：明确满员只停用本盟', () => allianceApplyRefusal(10012, ['已满', '申请加入']))
+test('申请复核：明确已经入盟撤销全部申请行', () => allianceApplyRefusal(10011, []))
+
+async function allianceApplyBackoff(action: 'list' | 'apply', change: 'same' | 'other' | 'none') {
+  let signal!: () => void, resume!: () => void
+  const paused = new Promise<void>(resolve => { signal = resolve })
+  const gate = new Promise<void>(resolve => { resume = resolve })
+  const { h, me, first, path, apply, joined, list } = await allianceApplyFixture(async () => { signal(); await gate })
+  const get = h.http.get.bind(h.http), post = h.http.post.bind(h.http)
+  const owners: (string | undefined)[] = [], keys: string[] = []
+  h.http.get = async (url, headers = {}) => {
+    if (action === 'list' && new URL(url).pathname === path) {
+      owners.push(headers['X-Player-Id'])
+      if (owners.length === 1) throw new Error('合成联盟列表断连')
+    }
+    return get(url, headers)
+  }
+  h.http.post = async (url, body, headers = {}) => {
+    if (new URL(url).pathname === apply) {
+      owners.push(headers['X-Player-Id'])
+      keys.push((JSON.parse(body) as { requestId: string }).requestId)
+      if (owners.length === 1) return { status: 503, bodyText: '' }
+    }
+    return post(url, body, headers)
+  }
+  const pending = action === 'list' ? h.root.loadSocialDiscovery() : h.root.applyToAlliance(first)
+  await paused
+  if (change !== 'none') {
+    h.http.overrides.set('/social/summary', joined)
+    assert.equal(await powerSessionLogin(h, change === 'same' ? me : randomUUID()), true)
+  } else h.http.overrides.set(path, list(true))
+  const before = h.errors.length
+  resume()
+  await pending
+  assert.deepEqual(owners, change === 'none' ? [me, me] : [me])
+  assert.equal(h.errors.length, before)
+  if (change === 'none' && action === 'apply') {
+    assert.ok(keys[0])
+    assert.equal(keys[0], keys[1])
+  }
+}
+
+test('申请复核：名单断连同号重登不重发', () => allianceApplyBackoff('list', 'same'))
+test('申请复核：名单断连切号不重发', () => allianceApplyBackoff('list', 'other'))
+test('申请复核：申请退避同号重登不重发', () => allianceApplyBackoff('apply', 'same'))
+test('申请复核：申请退避切号不重发', () => allianceApplyBackoff('apply', 'other'))
