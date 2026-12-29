@@ -1,0 +1,920 @@
+{
+  "issue": 2950,
+  "owner": "01a2bfba-e7d5-7990-92b8-719a332e9821",
+  "turn": "01a2bfba-e852-7231-8984-fb8841eeee1a",
+  "parent": "2dd8b0c0fd6dc3299fd8692f93989f04da33527a",
+  "checked": "2026-12-29T11:10:39+08:00",
+  "scope": "client/temp/qa-01a2bfba/2927/mail02",
+  "summary": "合成 13 场，8 个重试、耗尽和拒绝对照符合预期。其余 5 场旧回包均影响新状态。旧列表使未读数从 0 回到 1，领取后又显示可领取，主动刷新恢复。旧拒绝仍报错，旧断连耗尽还留下全局提示。",
+  "remaining": "仅 Node 面板模型。未证明重复发奖，未验真机 3G、实际显示或跨会话。提示范围及 #139 待裁。",
+  "runtime": "Node 20.13.0, RoutingHttp, maxRetryAttempts=2, virtual delay, no server",
+  "origin": "a6670ee08be11668b668ea0307025e1af646cb15",
+  "inputCount": 129,
+  "artifacts": {
+    "inputs.json": "edf22250c36c3b7efefdc2cd0bc0d89aafc4fdf79d05a05c21190443a9021449",
+    "observe.cjs": "63cea3ca580755c0a423d7754347f12ff9ee1308578f732a231c9ce960b09657",
+    "observations.jsonl": "d442c912ab9cebf7620ec301a8cba5cdabd6211ed6f894d84a913379a899868a",
+    "run.id": "b3cd52a00794ef953cd59262dc883fcb429de633d1f969ede4b57610a03d9b54",
+    "run.log": "e3921c26a846e76ad7c3daeedb1fe2aadd2786ab2a982ff14837c527ee3111ce"
+  },
+  "firstFailure": "mail01 assumed mail was preloaded. Startup had zero mailbox calls. mail02 explicitly opens via refresh after fresh login.",
+  "paths": [
+    "GameBootstrap.ts:332,2011-2013",
+    "AppRoot.ts:1165,1441,2294,2645,5964",
+    "GameApi.ts:1476-1490",
+    "NetModule.ts:399-440",
+    "MailPanel.ts:51"
+  ],
+  "columns": {
+    "sent": [
+      "path",
+      "synthetic write key ordinal, 0 for GET"
+    ],
+    "views": [
+      "unreadCount",
+      "rowUnread",
+      "claimEnabled",
+      "rowStatus",
+      "header"
+    ],
+    "signals": [
+      "path",
+      "kind",
+      "retry ordinal or count",
+      "notice"
+    ],
+    "checkpoints": "t after fresh success, end after previous response. Final explicit refresh in race-read and race-claim."
+  },
+  "expected": "Old responses must not revert a fresh mail snapshot or produce stale mail errors. Scope of global notice remains open.",
+  "late": [
+    "race-list",
+    "race-read",
+    "race-claim",
+    "race-late-denial",
+    "race-late-drop"
+  ],
+  "observations": [
+    {
+      "name": "list-retry",
+      "sent": [
+        [
+          "/mail/list",
+          0
+        ],
+        [
+          "/mail/list",
+          0
+        ],
+        [
+          "/mail/list",
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "/mail/list",
+          "retry",
+          1,
+          "网络不稳定，正在重试（第 1 次）"
+        ],
+        [
+          "/mail/list",
+          "retry",
+          2,
+          "网络不稳定，正在重试（第 2 次）"
+        ],
+        [
+          "/mail/list",
+          "recovered",
+          0,
+          null
+        ]
+      ],
+      "delays": [
+        11,
+        22
+      ],
+      "views": [
+        [
+          0,
+          false,
+          true,
+          "可领取",
+          "1 封 · 未读 0 · 可领 1"
+        ]
+      ],
+      "events": [
+        "view"
+      ],
+      "receipts": [],
+      "errors": [],
+      "finalNotice": null
+    },
+    {
+      "name": "list-exhaust-recover",
+      "sent": [
+        [
+          "/mail/list",
+          0
+        ],
+        [
+          "/mail/list",
+          0
+        ],
+        [
+          "/mail/list",
+          0
+        ],
+        [
+          "/mail/list",
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "/mail/list",
+          "retry",
+          1,
+          "网络不稳定，正在重试（第 1 次）"
+        ],
+        [
+          "/mail/list",
+          "retry",
+          2,
+          "网络不稳定，正在重试（第 2 次）"
+        ],
+        [
+          "/mail/list",
+          "givenUp",
+          2,
+          "网络不稳定，重试 2 次仍未接通，请检查网络"
+        ],
+        [
+          "/mail/list",
+          "recovered",
+          0,
+          null
+        ]
+      ],
+      "delays": [
+        11,
+        22
+      ],
+      "views": [
+        [
+          0,
+          false,
+          true,
+          "可领取",
+          "1 封 · 未读 0 · 可领 1"
+        ]
+      ],
+      "events": [
+        "view"
+      ],
+      "receipts": [],
+      "errors": [
+        [
+          "mail",
+          "网络不通：连接中断"
+        ]
+      ],
+      "finalNotice": null,
+      "checkpoints": {
+        "views": 0,
+        "errors": 1,
+        "notice": "网络不稳定，重试 2 次仍未接通，请检查网络"
+      }
+    },
+    {
+      "name": "list-business",
+      "sent": [
+        [
+          "/mail/list",
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "/mail/list",
+          "recovered",
+          0,
+          null
+        ]
+      ],
+      "delays": [],
+      "views": [],
+      "events": [],
+      "receipts": [],
+      "errors": [
+        [
+          "mail",
+          "邮件状态已变更"
+        ]
+      ],
+      "finalNotice": null
+    },
+    {
+      "name": "read-retry",
+      "sent": [
+        [
+          "/mail/read",
+          1
+        ],
+        [
+          "/mail/read",
+          1
+        ],
+        [
+          "/mail/read",
+          1
+        ],
+        [
+          "/mail/list",
+          0
+        ],
+        [
+          "/mail/list",
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "/mail/read",
+          "retry",
+          1,
+          "网络不稳定，正在重试（第 1 次）"
+        ],
+        [
+          "/mail/read",
+          "retry",
+          2,
+          "网络不稳定，正在重试（第 2 次）"
+        ],
+        [
+          "/mail/read",
+          "recovered",
+          0,
+          null
+        ],
+        [
+          "/mail/list",
+          "retry",
+          1,
+          "网络不稳定，正在重试（第 1 次）"
+        ],
+        [
+          "/mail/list",
+          "recovered",
+          0,
+          null
+        ]
+      ],
+      "delays": [
+        11,
+        22,
+        9
+      ],
+      "views": [
+        [
+          0,
+          false,
+          true,
+          "可领取",
+          "1 封 · 未读 0 · 可领 1"
+        ]
+      ],
+      "events": [
+        "view"
+      ],
+      "receipts": [],
+      "errors": [],
+      "finalNotice": null
+    },
+    {
+      "name": "claim-retry",
+      "sent": [
+        [
+          "/mail/claimAll",
+          1
+        ],
+        [
+          "/mail/claimAll",
+          1
+        ],
+        [
+          "/mail/claimAll",
+          1
+        ],
+        [
+          "/mail/list",
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "/mail/claimAll",
+          "retry",
+          1,
+          "网络不稳定，正在重试（第 1 次）"
+        ],
+        [
+          "/mail/claimAll",
+          "retry",
+          2,
+          "网络不稳定，正在重试（第 2 次）"
+        ],
+        [
+          "/mail/claimAll",
+          "recovered",
+          0,
+          null
+        ],
+        [
+          "/mail/list",
+          "recovered",
+          0,
+          null
+        ]
+      ],
+      "delays": [
+        11,
+        22
+      ],
+      "views": [
+        [
+          1,
+          true,
+          false,
+          "已领取",
+          "1 封 · 未读 1 · 可领 0"
+        ]
+      ],
+      "events": [
+        "claim",
+        "view"
+      ],
+      "receipts": [
+        "已领取 1 封：金币 ×7"
+      ],
+      "errors": [],
+      "finalNotice": null
+    },
+    {
+      "name": "read-business",
+      "sent": [
+        [
+          "/mail/read",
+          1
+        ]
+      ],
+      "signals": [
+        [
+          "/mail/read",
+          "recovered",
+          0,
+          null
+        ]
+      ],
+      "delays": [],
+      "views": [],
+      "events": [],
+      "receipts": [],
+      "errors": [
+        [
+          "mail",
+          "邮件状态已变更"
+        ]
+      ],
+      "finalNotice": null
+    },
+    {
+      "name": "claim-exhaust",
+      "sent": [
+        [
+          "/mail/claimAll",
+          1
+        ],
+        [
+          "/mail/claimAll",
+          1
+        ],
+        [
+          "/mail/claimAll",
+          1
+        ]
+      ],
+      "signals": [
+        [
+          "/mail/claimAll",
+          "retry",
+          1,
+          "网络不稳定，正在重试（第 1 次）"
+        ],
+        [
+          "/mail/claimAll",
+          "retry",
+          2,
+          "网络不稳定，正在重试（第 2 次）"
+        ],
+        [
+          "/mail/claimAll",
+          "givenUp",
+          2,
+          "网络不稳定，重试 2 次仍未接通，请检查网络"
+        ]
+      ],
+      "delays": [
+        11,
+        22
+      ],
+      "views": [],
+      "events": [],
+      "receipts": [],
+      "errors": [
+        [
+          "mail",
+          "网络不通：服务端故障 HTTP 503"
+        ]
+      ],
+      "finalNotice": "网络不稳定，重试 2 次仍未接通，请检查网络"
+    },
+    {
+      "name": "read-refill-exhaust",
+      "sent": [
+        [
+          "/mail/read",
+          1
+        ],
+        [
+          "/mail/list",
+          0
+        ],
+        [
+          "/mail/list",
+          0
+        ],
+        [
+          "/mail/list",
+          0
+        ],
+        [
+          "/mail/list",
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "/mail/read",
+          "recovered",
+          0,
+          null
+        ],
+        [
+          "/mail/list",
+          "retry",
+          1,
+          "网络不稳定，正在重试（第 1 次）"
+        ],
+        [
+          "/mail/list",
+          "retry",
+          2,
+          "网络不稳定，正在重试（第 2 次）"
+        ],
+        [
+          "/mail/list",
+          "givenUp",
+          2,
+          "网络不稳定，重试 2 次仍未接通，请检查网络"
+        ],
+        [
+          "/mail/list",
+          "recovered",
+          0,
+          null
+        ]
+      ],
+      "delays": [
+        11,
+        22
+      ],
+      "views": [
+        [
+          0,
+          false,
+          true,
+          "可领取",
+          "1 封 · 未读 0 · 可领 1"
+        ]
+      ],
+      "events": [
+        "view"
+      ],
+      "receipts": [],
+      "errors": [
+        [
+          "mail",
+          "网络不通：连接中断"
+        ]
+      ],
+      "finalNotice": null,
+      "checkpoints": {
+        "views": 0,
+        "errors": 1,
+        "notice": "网络不稳定，重试 2 次仍未接通，请检查网络"
+      }
+    },
+    {
+      "name": "race-list",
+      "sent": [
+        [
+          "/mail/list",
+          0
+        ],
+        [
+          "/mail/list",
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "/mail/list",
+          "recovered",
+          0,
+          null
+        ],
+        [
+          "/mail/list",
+          "recovered",
+          0,
+          null
+        ]
+      ],
+      "delays": [],
+      "views": [
+        [
+          0,
+          false,
+          true,
+          "可领取",
+          "1 封 · 未读 0 · 可领 1"
+        ],
+        [
+          1,
+          true,
+          true,
+          "可领取",
+          "1 封 · 未读 1 · 可领 1"
+        ]
+      ],
+      "events": [
+        "view",
+        "view"
+      ],
+      "receipts": [],
+      "errors": [],
+      "finalNotice": null,
+      "checkpoints": {
+        "t": {
+          "views": 1,
+          "errors": 0,
+          "notice": null
+        },
+        "end": {
+          "views": 2,
+          "errors": 0,
+          "notice": null
+        }
+      }
+    },
+    {
+      "name": "race-read",
+      "sent": [
+        [
+          "/mail/list",
+          0
+        ],
+        [
+          "/mail/read",
+          1
+        ],
+        [
+          "/mail/list",
+          0
+        ],
+        [
+          "/mail/list",
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "/mail/read",
+          "recovered",
+          0,
+          null
+        ],
+        [
+          "/mail/list",
+          "recovered",
+          0,
+          null
+        ],
+        [
+          "/mail/list",
+          "recovered",
+          0,
+          null
+        ],
+        [
+          "/mail/list",
+          "recovered",
+          0,
+          null
+        ]
+      ],
+      "delays": [],
+      "views": [
+        [
+          0,
+          false,
+          true,
+          "可领取",
+          "1 封 · 未读 0 · 可领 1"
+        ],
+        [
+          1,
+          true,
+          true,
+          "可领取",
+          "1 封 · 未读 1 · 可领 1"
+        ],
+        [
+          0,
+          false,
+          true,
+          "可领取",
+          "1 封 · 未读 0 · 可领 1"
+        ]
+      ],
+      "events": [
+        "view",
+        "view",
+        "view"
+      ],
+      "receipts": [],
+      "errors": [],
+      "finalNotice": null,
+      "checkpoints": {
+        "t": {
+          "views": 1,
+          "errors": 0,
+          "notice": null
+        },
+        "end": {
+          "views": 2,
+          "errors": 0,
+          "notice": null
+        }
+      }
+    },
+    {
+      "name": "race-claim",
+      "sent": [
+        [
+          "/mail/list",
+          0
+        ],
+        [
+          "/mail/claimAll",
+          1
+        ],
+        [
+          "/mail/list",
+          0
+        ],
+        [
+          "/mail/list",
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "/mail/claimAll",
+          "recovered",
+          0,
+          null
+        ],
+        [
+          "/mail/list",
+          "recovered",
+          0,
+          null
+        ],
+        [
+          "/mail/list",
+          "recovered",
+          0,
+          null
+        ],
+        [
+          "/mail/list",
+          "recovered",
+          0,
+          null
+        ]
+      ],
+      "delays": [],
+      "views": [
+        [
+          1,
+          true,
+          false,
+          "已领取",
+          "1 封 · 未读 1 · 可领 0"
+        ],
+        [
+          1,
+          true,
+          true,
+          "可领取",
+          "1 封 · 未读 1 · 可领 1"
+        ],
+        [
+          1,
+          true,
+          false,
+          "已领取",
+          "1 封 · 未读 1 · 可领 0"
+        ]
+      ],
+      "events": [
+        "claim",
+        "view",
+        "view",
+        "view"
+      ],
+      "receipts": [
+        "已领取 1 封：金币 ×7"
+      ],
+      "errors": [],
+      "finalNotice": null,
+      "checkpoints": {
+        "t": {
+          "views": 1,
+          "errors": 0,
+          "notice": null
+        },
+        "end": {
+          "views": 2,
+          "errors": 0,
+          "notice": null
+        }
+      }
+    },
+    {
+      "name": "race-late-denial",
+      "sent": [
+        [
+          "/mail/list",
+          0
+        ],
+        [
+          "/mail/list",
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "/mail/list",
+          "recovered",
+          0,
+          null
+        ],
+        [
+          "/mail/list",
+          "recovered",
+          0,
+          null
+        ]
+      ],
+      "delays": [],
+      "views": [
+        [
+          0,
+          false,
+          true,
+          "可领取",
+          "1 封 · 未读 0 · 可领 1"
+        ]
+      ],
+      "events": [
+        "view"
+      ],
+      "receipts": [],
+      "errors": [
+        [
+          "mail",
+          "邮件状态已变更"
+        ]
+      ],
+      "finalNotice": null,
+      "checkpoints": {
+        "t": {
+          "views": 1,
+          "errors": 0,
+          "notice": null
+        },
+        "end": {
+          "views": 1,
+          "errors": 1,
+          "notice": null
+        }
+      }
+    },
+    {
+      "name": "race-late-drop",
+      "sent": [
+        [
+          "/mail/list",
+          0
+        ],
+        [
+          "/mail/list",
+          0
+        ],
+        [
+          "/mail/list",
+          0
+        ],
+        [
+          "/mail/list",
+          0
+        ]
+      ],
+      "signals": [
+        [
+          "/mail/list",
+          "recovered",
+          0,
+          null
+        ],
+        [
+          "/mail/list",
+          "retry",
+          1,
+          "网络不稳定，正在重试（第 1 次）"
+        ],
+        [
+          "/mail/list",
+          "retry",
+          2,
+          "网络不稳定，正在重试（第 2 次）"
+        ],
+        [
+          "/mail/list",
+          "givenUp",
+          2,
+          "网络不稳定，重试 2 次仍未接通，请检查网络"
+        ]
+      ],
+      "delays": [
+        11,
+        22
+      ],
+      "views": [
+        [
+          0,
+          false,
+          true,
+          "可领取",
+          "1 封 · 未读 0 · 可领 1"
+        ]
+      ],
+      "events": [
+        "view"
+      ],
+      "receipts": [],
+      "errors": [
+        [
+          "mail",
+          "网络不通：连接中断"
+        ]
+      ],
+      "finalNotice": "网络不稳定，重试 2 次仍未接通，请检查网络",
+      "checkpoints": {
+        "t": {
+          "views": 1,
+          "errors": 0,
+          "notice": null
+        },
+        "end": {
+          "views": 1,
+          "errors": 1,
+          "notice": "网络不稳定，重试 2 次仍未接通，请检查网络"
+        }
+      }
+    }
+  ]
+}
