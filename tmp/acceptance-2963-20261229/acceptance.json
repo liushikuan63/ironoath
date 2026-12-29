@@ -1,0 +1,106 @@
+{
+  "issue": 2963,
+  "owner": "01a2c02a-bc04-70b3-97c1-c2ee1e35c27f",
+  "turn": "01a2c02a-bc9b-79f0-be36-03749e2f79f4",
+  "parent": "dc0f004778e6b3ea2899e4ec84b65af055fbee39",
+  "checked": "2026-12-29T13:15:03+08:00",
+  "scope": "client/temp/qa-01a2c02a/2927/road01",
+  "summary": "#2846 离线新证据。生产铺石函数输出 110、35、21 个多边形，最左横坐标 818。第 26 段含半宽的横向范围为 303 至 409，和这 166 个多边形的包围盒均不相交。运行底图为 1536×1024，解码后全图透明通道恒为 255。",
+  "remaining": "这些补画图层无法提取该路段。避让线不能代替独立道路掩码，仍缺对应分层原稿或可归因的道路层。未重投旧图，未判视觉分离、遮挡、当前包或真机。",
+  "status": "OFFLINE_NO_INDEPENDENT_ROAD_MASK",
+  "sources": {
+    "client/assets/resources/ui/generated/city/city-base-v2.png": "2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf",
+    "art-src/generated/accepted/iron-unified-v3/city-ground-v3.png": "2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf",
+    "client/assets/scripts/game/city/CitySceneAnchors.ts": "198910b9f5dcc8e758d8b1e816feafad9c2521e17a883810f2d1e89179ee5fe3",
+    "client/assets/scripts/scene/CityPanelView.ts": "8d851fe8dd2b07582c7ee1b545013a985175972d5b466f87018ce63e69c1bad1",
+    "client/assets/scripts/game/art/ArtFamilies.ts": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4"
+  },
+  "artifacts": {
+    "asset.json": "06f65061d6aee6d04565c805f150430433c38277ba1f5918ff3ec45d85627d80",
+    "paving.cjs": "b27d2c9026d76f2103ff32121e1b0d24562fb57d75362052291f2c8efef1719c",
+    "ranges.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "ranges.json": "315b90150290538767cf7968f9c5fb700272d43f1fb096a942b79658c68f46c3",
+    "trace.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "command": "node client/temp/qa-01a2c02a/2927/road01/paving.cjs",
+  "exit": 0,
+  "oldSource": "b73b1b8bfe913bd031878242fa1d40a6febbddd4",
+  "matched": 5,
+  "acceptedPngIdentical": true,
+  "acceptedDecodedAlpha": [
+    255,
+    255
+  ],
+  "runtimeImage": {
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "P",
+    "chunks": [
+      "IDAT",
+      "IEND",
+      "IHDR",
+      "PLTE",
+      "tRNS"
+    ],
+    "alphaRange": [
+      255,
+      255
+    ],
+    "alphaRange26": [
+      255,
+      255
+    ]
+  },
+  "result": {
+    "target": {
+      "x0": 311,
+      "y0": 545,
+      "dx": 90,
+      "dy": 40,
+      "radius": 8,
+      "lengthSquared": 9700,
+      "clearance": 787.9086241436884,
+      "left": 303,
+      "right": 409,
+      "top": 537,
+      "bottom": 593
+    },
+    "paths": [
+      {
+        "key": "plaza",
+        "polygons": 110,
+        "minX": 818,
+        "maxX": 955.5,
+        "minY": 293,
+        "maxY": 674.9506632511647,
+        "aabbIntersections": 0,
+        "lowerBoundX": 409
+      },
+      {
+        "key": "lane",
+        "polygons": 35,
+        "minX": 889.0031193139617,
+        "maxX": 916,
+        "minY": 647.4050632911392,
+        "maxY": 724.3742360023533,
+        "aabbIntersections": 0,
+        "lowerBoundX": 480.00311931396175
+      },
+      {
+        "key": "terrace",
+        "polygons": 21,
+        "minX": 1275.933237190347,
+        "maxX": 1305.2094588527468,
+        "minY": 467.023166369859,
+        "maxY": 497.2499767332636,
+        "aabbIntersections": 0,
+        "lowerBoundX": 866.933237190347
+      }
+    ],
+    "total": 166
+  },
+  "method": "提取 CitySceneAnchors.ts:171–207 与 CityPanelView.ts:160–247、303–333、2463–2471 的生产函数和调用，Graphics 替身记录闭合路径。原图左上为原点，纵轴向下，单位为像素，使用第 26 段外扩半宽 8 的轴对齐包围盒，仅判三组补画路径是否覆盖该区域。底图路径见 ArtFamilies.ts:22–35 和 CityPanelView.ts:1177–1185。最小横向差 409 是绘制候选范围的排除证据，不是仓库离路距离。",
+  "limits": "不使用旧版安装脚本作为此底图的来源证明，不分析历史截图像素，不用几何拟合代替语义分层。"
+}
