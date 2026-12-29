@@ -1,0 +1,90 @@
+{
+  "n": 2979,
+  "prev": 2978,
+  "base": "73f81ae2d79affdd07fd279f489f31c016c23497",
+  "tags": [
+    "green01",
+    "wire02"
+  ],
+  "files": [
+    "client/assets/scripts/game/session/AppRoot.ts",
+    "client/assets/scripts/game/session/GameApi.ts",
+    "client/tests/AppRoot.test.ts"
+  ],
+  "fixed": true,
+  "title": "外观列表与佩戴回执按会话和操作顺序交付",
+  "results": "接 #2978。佩戴作废早先列表，重进页等待写回，重复意图不转卸下。重登清行、提示与写入状态，读取和佩戴绑定身份。12 项首红加 7 对照通过，跳过 0。控件替身验进页、双击、重登和显式卸下。两套类型检查退出 0。",
+  "limits": "仅本地合成。接线首测控件替身缺 position，补齐后用新请求验证。未验 Cocos 真机、3G 或全量门。",
+  "method": "Node 20 下 tsc -p client/tsconfig.test.json --outDir 独立目录。按 TypeScript AST 仅注册本批外观时序与外观正控，调用 node --test 运行该文件。只取 GameBootstrap 的两处外观分支及面板源码与新合成请求做接线检查。",
+  "typeChecks": {
+    "client/tsconfig.headless.json": 0,
+    "client/tsconfig.testcheck.json": 0
+  },
+  "message": "#2979 佩戴不再被旧列表覆盖，重登撤旧行并停止补发，显式卸下与同会话重试仍有效",
+  "parent": "73f81ae2d79affdd07fd279f489f31c016c23497",
+  "at": "2026-12-29T21:24:55.140458+08:00",
+  "evidence": [
+    {
+      "tag": "green01",
+      "uuid": "7c5b9ef9-c7d0-46b6-8178-7fde503cf652",
+      "ts": "5.4.5",
+      "node": "v20.13.0",
+      "compile": 0,
+      "names": [
+        "外观时序：旧列表晚于佩戴成功返回时不能把预览与按钮回滚",
+        "外观时序：两次进页先返回的新名单不会被旧名单覆盖",
+        "外观时序：迟到的失败不再给新列表报错或记失败事件",
+        "外观时序：佩戴未决时连点只发一次，重进页等待佩戴落定再取新名单",
+        "外观时序：已戴上的旧佩戴意图不能转成卸下",
+        "外观时序：重登立即清空旧行和佩戴提示，新号加载前不能再卸下旧框",
+        "外观时序：重登未决或失败时不能沿用残留身份读写",
+        "外观时序：切号后旧佩戴回执静默失效",
+        "外观时序：同号重登后旧列表回执静默失效",
+        "外观时序：列表断连退避中切号不再补发",
+        "外观时序：佩戴退避中切号不借新号补发",
+        "外观时序：同号重登也会中止上一轮佩戴重试",
+        "外观正控：同会话可重试列表",
+        "外观正控：同会话重试佩戴复用请求号",
+        "外观正控：正常佩戴和显式卸下只采信两份回执，不额外读列表",
+        "外观正控：当前佩戴失败保留原画面，等待的两次刷新合成一次，之后能再点",
+        "外观正控：旧写结束不放开新写的门，也不补发旧会话等候中的读取",
+        "外观正控：首登前不发请求，未拥有或已撤下的行不发佩戴",
+        "外观正控：刷新获得不同佩戴状态时清理已失效的提示"
+      ],
+      "excluded": 467,
+      "exit": 0,
+      "summary": [
+        "# tests 19",
+        "# pass 19",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0"
+      ],
+      "tapSha256": "e6ea314c5a25f85bfccf59698ed5dbb3b38c8923ebe54521270792f1787b7de9"
+    },
+    {
+      "tag": "wire02",
+      "uuid": "1132ef95-8669-4c41-9877-ee651e3bf295",
+      "files": {
+        "client/assets/scripts/scene/GameBootstrap.ts": "0edb04b15fc13d909542eae12e3637d116edad2c82f6bee254d00bf4968b6081",
+        "client/assets/scripts/scene/AvatarFramePanelView.ts": "05d4a517589ca513f443a6400f0396890c861efa7ffc7c5df41064840f272939",
+        "client/assets/scripts/scene/UiFont.ts": "c8f21e8dd6970950b169c55caa3633800371754f2e56eebda22503f454df2a22"
+      },
+      "exit": 0,
+      "env": "Node 内存传输及 Cocos 控件替身，执行生产 AvatarFramePanelView、UiFont 与 GameBootstrap 的两处外观分支，未启动引擎。",
+      "steps": [
+        "挂起旧列表后双击只发一次，释放后仍为卸下且框色与提示一致",
+        "重登等待时行隐藏且动作与 ID 清空，旧触摸和进页不发请求",
+        "新身份进页显示新框，明确卸下只发一次 null"
+      ],
+      "get": 3,
+      "post": 2,
+      "errors": 0
+    }
+  ],
+  "sha256": {
+    "client/assets/scripts/game/session/AppRoot.ts": "1982537ee65827e5454975007b633ec8f09f2f804597d7fcac7b4dad524fca19",
+    "client/assets/scripts/game/session/GameApi.ts": "c15b1a044d37c43eb1d0382fc2091a5a88642d6352b12b6de3fdc9dc4665f61e",
+    "client/tests/AppRoot.test.ts": "776eb9de1c3af9de5385821c12b1e354dd0cc9ab58bb0068197b92efab1bff42"
+  }
+}

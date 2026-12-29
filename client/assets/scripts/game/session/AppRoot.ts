@@ -664,6 +664,9 @@ export class AppRoot {
   private reportListEpoch = 0
   private reportDetailEpoch = 0
   /** 外观：最近一次框列表与上一次操作的结果。拥有/佩戴两位都取自响应，本地不改。 */
+  private frameOwner: string | null = null
+  private frameRead = 0
+  private frameWrite: Promise<void> | null = null
   private frameResp: AvatarFrameListResp | null = null
   private frameNotice: string | null = null
   /** 预览头像上那个字用的昵称（登录时玩家填的那个） */
@@ -1008,6 +1011,15 @@ export class AppRoot {
   async start(deviceId: string, nickName: string, wxCode: string | null = null): Promise<boolean> {
     this.refillSession++
     this.shopOwner = null
+    // 即使同号重登，也必须撤掉旧行和闭包里的操作资格，不能沿用 Store 残留的身份。
+    this.frameOwner = null
+    this.frameRead++
+    this.frameWrite = null
+    this.frameNotice = null
+    if (this.frameResp !== null) {
+      this.frameResp = null
+      this.targets.avatarFrames?.({ ...buildAvatarFramePanel(null), notice: null })
+    }
     // 登录失败仍可能留有旧 playerId。同号重登也撤销明细、榜单和已绘制的名次。
     this.powerOwner = null
     this.powerRead++
@@ -1130,6 +1142,7 @@ export class AppRoot {
     this.questOwner = outcome.data.playerId
     this.powerOwner = outcome.data.playerId
     this.shopOwner = outcome.data.playerId
+    this.frameOwner = outcome.data.playerId
     this.track(TRACK_EVENTS.login, {
       playerId: outcome.data.playerId,
       mainLevel: trackParam(this.store.getState().cityLevel),
@@ -1556,12 +1569,21 @@ export class AppRoot {
         })
         return
       }
-      case 'avatarFrames':
-        this.deliver('avatarFrames', await this.api.playerFrames(), r => {
+      case 'avatarFrames': {
+        if (!this.framesReady()) return
+        // 佩戴回执也带完整快照。重进页等它落定再读，多次重进只保留最后一次。
+        const read = ++this.frameRead
+        if (this.frameWrite !== null) await this.frameWrite
+        if (read !== this.frameRead || !this.framesReady()) return
+        const result = await this.api.playerFrames()
+        if (read !== this.frameRead || !this.framesReady()) return
+        this.deliver('avatarFrames', result, r => {
+          if (this.frameNotice !== null && this.frameNotice !== wearResultText(r.frames)) this.frameNotice = null
           this.frameResp = r
           this.deliverAvatarFrames()
         })
         return
+      }
       case 'mail': {
         const session = this.refillSession
         const version = ++this.mailReadVersion
@@ -2785,6 +2807,10 @@ export class AppRoot {
     if (session === this.refillSession) await this.refresh('bag', 'resources', 'levelReward', 'reddot')
   }
 
+  private framesReady(): boolean {
+    return this.frameOwner !== null && this.frameOwner === this.playerId
+  }
+
   /** 组装并递一次外观视图。`notice` 是**上一次操作的结果**，进面板时一并带上（面板只画一次）。 */
   private deliverAvatarFrames(): void {
     const resp = this.frameResp
@@ -2808,6 +2834,7 @@ export class AppRoot {
    * 客户端一处都不在本地翻状态 —— 本地翻法在「服务端拒了但界面已经翻过去了」时会骗人。
    */
   wearFrame(frameId: string | null): Promise<void> {
+    if (!this.framesReady() || this.frameWrite !== null) return Promise.resolve()
     const resp = this.frameResp
     if (resp === null) {
       this.rejectNeeds('avatarFrames', '外观列表还没拉回来，稍后再试')
@@ -2824,13 +2851,20 @@ export class AppRoot {
         : '这一枚还没有拿到 —— 先在商店里兑换')
       return Promise.resolve()
     }
+    // 行可能已经由另一份回执切到“卸下”。旧佩戴意图不能反向发出 null。
+    if (body.frameId !== frameId) return Promise.resolve()
+    const session = this.refillSession
+    this.frameRead++
     this.track(TRACK_EVENTS.frameWear, { frameId: frameId ?? 'none' })
-    return this.write('avatarFrames', this.api.wearFrame(body), [], r => {
+    this.frameWrite = this.write('avatarFrames', this.api.wearFrame(body), [], r => {
       // 回执就是操作之后的完整列表：直接落进缓存并重画，不再多发一次 GET
       this.frameResp = { frames: r.frames, serverNow: r.serverNow }
       this.frameNotice = wearResultText(r.frames)
       this.deliverAvatarFrames()
+    }, () => session === this.refillSession && this.framesReady()).finally(() => {
+      if (session === this.refillSession) this.frameWrite = null
     })
+    return this.frameWrite
   }
 
   /**

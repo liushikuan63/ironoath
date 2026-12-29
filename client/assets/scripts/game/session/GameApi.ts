@@ -1338,7 +1338,7 @@ export class GameApi {
    * 等级不够的货列出来同一条口径）。
    */
   playerFrames(): Promise<NetOutcome<AvatarFrameListResp>> {
-    return this.read<AvatarFrameListResp>('/player/frames')
+    return this.read<AvatarFrameListResp>('/player/frames', undefined, true)
   }
 
   /**
@@ -1348,7 +1348,7 @@ export class GameApi {
    * 本地改法在「服务端拒了但界面已经翻过去了」时会让玩家以为戴上了。
    */
   wearFrame(req: Omit<WearFrameReq, 'requestId'>): Promise<NetOutcome<WearFrameResp>> {
-    return this.mutate<WearFrameReq, WearFrameResp>('/player/frame', req)
+    return this.mutate<WearFrameReq, WearFrameResp>('/player/frame', req, false, true)
   }
 
   /**

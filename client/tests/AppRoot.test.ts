@@ -34,7 +34,7 @@ import { applyAutoTrainDefaultBatches, autoTrainDefaultBatchBudget } from '../as
 import type { QuestScope } from '../assets/scripts/game/quest/QuestScope'
 import type { QuestListResp } from '../assets/scripts/net/generated/QuestProtocol'
 import type { RallyPanelData } from '../assets/scripts/game/session/AppRoot'
-import type { OfflineReportPopup, PanelTargets, ShopView } from '../assets/scripts/game/session/AppRoot'
+import type { AvatarFramesView, OfflineReportPopup, PanelTargets, ShopView } from '../assets/scripts/game/session/AppRoot'
 import type {
   ChatActionChoice, LineupChoice, ResearchSpeedupChoice, ShareChannelChoice, SpeedupChoice,
 } from '../assets/scripts/game/session/Choices'
@@ -11956,4 +11956,246 @@ test('常驻任务重登只通知成功的当前会话，迟到的同号登录�
   assert.equal(await first, false)
   assert.deepEqual(changes, ['reset', 'reset', 'ready'])
   assert.equal(h.http.countOf('/activity/list'), 0)
+})
+
+// 外观的列表与佩戴回执都含完整快照。扣住单个合成响应，默认时间相同，不能靠比较时间戳蒙混过关。
+function frameSnapshot(id: string, worn: boolean, name = '云纹框') {
+  return { frames: [{ frameId: id, name, rarity: 'N', placeholderColor: '#457181', owned: true, worn }],
+    serverNow: SERVER_NOW }
+}
+
+async function frameHarness(delay?: NetDeps['delay']) {
+  const h = harness(delay ? { delay } : {})
+  const id = String(randomUUID())
+  const views: AvatarFramesView[] = []
+  h.targets.avatarFrames = view => views.push(view)
+  assert.equal(await powerSessionLogin(h), true)
+  h.http.overrides.set('/player/frames', frameSnapshot(id, false))
+  h.http.overrides.set('/player/frame', frameSnapshot(id, true))
+  await h.root.refresh('avatarFrames')
+  assert.equal(views[views.length - 1]?.rows[0]?.frameId, id)
+  h.http.calls.length = 0
+  return { h, views, id }
+}
+
+test('外观时序：旧列表晚于佩戴成功返回时不能把预览与按钮回滚', async () => {
+  const { h, views, id } = await frameHarness()
+  const release = h.http.hold('/player/frames')
+  const read = h.root.refresh('avatarFrames')
+  await h.root.wearFrame(id)
+  const applied = views[views.length - 1]
+  release()
+  await read
+  assert.equal(applied?.wornFrameId, id)
+  assert.equal(views[views.length - 1], applied)
+  assert.equal(views[views.length - 1]?.rows[0]?.action, 'unwear')
+  assert.equal(h.http.countOf('/player/frames'), 1)
+})
+
+test('外观时序：两次进页先返回的新名单不会被旧名单覆盖', async () => {
+  const { h, views, id } = await frameHarness()
+  const path = '/player/frames'
+  h.http.queueResponses(path, frameSnapshot(id, false), frameSnapshot(id, true))
+  const release = h.http.hold(path)
+  const old = h.root.refresh('avatarFrames')
+  await h.root.refresh('avatarFrames')
+  release()
+  await old
+  assert.equal(views[views.length - 1]?.wornFrameId, id)
+})
+
+test('外观时序：迟到的失败不再给新列表报错或记失败事件', async () => {
+  const { h } = await frameHarness()
+  const release = h.http.hold('/player/frames')
+  const old = h.root.refresh('avatarFrames')
+  await h.root.refresh('avatarFrames')
+  h.http.failPaths.add('/player/frames')
+  const before = [h.errors.length, h.events.length]
+  release()
+  await old
+  assert.deepEqual([h.errors.length, h.events.length], before)
+})
+
+test('外观时序：佩戴未决时连点只发一次，重进页等待佩戴落定再取新名单', async () => {
+  const { h, id, views } = await frameHarness()
+  const release = h.http.hold('/player/frame')
+  const write = h.root.wearFrame(id)
+  const twice = h.root.wearFrame(id)
+  const reopen = h.root.refresh('avatarFrames')
+  const sent = h.http.calls.map(c => c.path)
+  h.http.overrides.set('/player/frames', frameSnapshot(id, true, '新云纹框'))
+  release()
+  await Promise.all([write, twice, reopen])
+  assert.deepEqual(sent, ['/player/frame'])
+  assert.deepEqual(h.http.calls.map(c => c.path), ['/player/frame', '/player/frames'])
+  assert.equal(views[views.length - 1]?.rows[0]?.name, '新云纹框')
+})
+
+test('外观时序：已戴上的旧佩戴意图不能转成卸下', async () => {
+  const { h, id } = await frameHarness()
+  await h.root.wearFrame(id)
+  await h.root.wearFrame(id)
+  assert.deepEqual(h.http.calls.map(c => c.body.frameId), [id])
+  assert.equal(h.events.filter(e => e.name === 'frame_wear').length, 1)
+})
+
+test('外观时序：重登立即清空旧行和佩戴提示，新号加载前不能再卸下旧框', async () => {
+  const { h, id, views } = await frameHarness()
+  await h.root.wearFrame(id)
+  const login = powerSessionLogin(h)
+  const reset = views[views.length - 1]
+  assert.equal(await login, true)
+  await h.root.wearFrame(null)
+  h.http.overrides.set('/player/frames', frameSnapshot(randomUUID(), false, '星纹框'))
+  await h.root.refresh('avatarFrames')
+  assert.deepEqual([reset?.rows.length, reset?.notice, h.http.countOf('/player/frame'),
+    views[views.length - 1]?.notice], [0, null, 1, null])
+})
+
+test('外观时序：重登未决或失败时不能沿用残留身份读写', async () => {
+  const { h, id } = await frameHarness()
+  const release = h.http.hold('/player/init')
+  h.http.failPaths.add('/player/init')
+  const login = powerSessionLogin(h)
+  await h.root.refresh('avatarFrames')
+  await h.root.wearFrame(id)
+  release()
+  assert.equal(await login, false)
+  await h.root.refresh('avatarFrames')
+  await h.root.wearFrame(id)
+  assert.deepEqual(h.http.calls.map(c => c.path).filter(path => path.startsWith('/player/frame')), [])
+})
+
+async function delayedFrameSession(path: '/player/frames' | '/player/frame', same: boolean) {
+  const { h, id, views } = await frameHarness()
+  const release = h.http.hold(path)
+  const pending = path === '/player/frames' ? h.root.refresh('avatarFrames') : h.root.wearFrame(id)
+  assert.equal(h.http.countOf(path), 1)
+  assert.equal(await powerSessionLogin(h, same ? h.root.playerId! : randomUUID()), true)
+  await h.root.refresh('avatarFrames')
+  const before = [views.length, h.errors.length, h.events.length]
+  release()
+  await pending
+  assert.deepEqual([views.length, h.errors.length, h.events.length], before)
+}
+
+test('外观时序：切号后旧佩戴回执静默失效', () => delayedFrameSession('/player/frame', false))
+test('外观时序：同号重登后旧列表回执静默失效', () => delayedFrameSession('/player/frames', true))
+
+async function frameBackoff(path: '/player/frames' | '/player/frame', change: 'other' | 'same' | 'none') {
+  let entered!: () => void, resume!: () => void
+  const waiting = new Promise<void>(resolve => { entered = resolve })
+  const gate = new Promise<void>(resolve => { resume = resolve })
+  const { h, id, views } = await frameHarness(async () => { entered(); await gate })
+  const get = h.http.get.bind(h.http), post = h.http.post.bind(h.http)
+  let attempts = 0
+  const keys: unknown[] = []
+  h.http.get = async (url, headers) => {
+    if (new URL(url).pathname === path && ++attempts === 1) throw new Error('外观列表合成断连')
+    return get(url, headers)
+  }
+  h.http.post = async (url, body, headers) => {
+    if (new URL(url).pathname === path) {
+      keys.push((JSON.parse(body) as { requestId: unknown }).requestId)
+      if (++attempts === 1) return { status: 503, bodyText: '' }
+    }
+    return post(url, body, headers)
+  }
+  const pending = path === '/player/frame' ? h.root.wearFrame(id) : h.root.refresh('avatarFrames')
+  await waiting
+  if (change !== 'none') assert.equal(await powerSessionLogin(h, change === 'same' ? h.root.playerId! : randomUUID()), true)
+  const before = [views.length, h.errors.length, h.events.length]
+  resume()
+  await pending
+  if (change !== 'none') {
+    assert.deepEqual([attempts, views.length, h.errors.length, h.events.length], [1, ...before])
+  } else {
+    assert.equal(attempts, 2)
+    assert.equal(h.errors.length, 0)
+    if (path === '/player/frame') {
+      assert.ok(typeof keys[0] === 'string' && keys[0].length > 0 && keys[0] === keys[1])
+      assert.equal(views[views.length - 1]?.wornFrameId, id)
+    }
+  }
+}
+
+test('外观时序：列表断连退避中切号不再补发', () => frameBackoff('/player/frames', 'other'))
+test('外观时序：佩戴退避中切号不借新号补发', () => frameBackoff('/player/frame', 'other'))
+test('外观时序：同号重登也会中止上一轮佩戴重试', () => frameBackoff('/player/frame', 'same'))
+
+test('外观正控：同会话可重试列表', () => frameBackoff('/player/frames', 'none'))
+test('外观正控：同会话重试佩戴复用请求号', () => frameBackoff('/player/frame', 'none'))
+
+test('外观正控：正常佩戴和显式卸下只采信两份回执，不额外读列表', async () => {
+  const { h, views, id } = await frameHarness()
+  await h.root.wearFrame(id)
+  assert.equal(views[views.length - 1]?.notice, '已戴上「云纹框」')
+  h.http.overrides.set('/player/frame', frameSnapshot(id, false))
+  await h.root.wearFrame(null)
+  assert.deepEqual(h.http.calls.map(c => [c.path, c.body.frameId]), [
+    ['/player/frame', id], ['/player/frame', null],
+  ])
+  assert.equal(views[views.length - 1]?.notice, '已卸下头像框')
+  assert.equal(views[views.length - 1]?.rows[0]?.action, 'wear')
+})
+
+test('外观正控：当前佩戴失败保留原画面，等待的两次刷新合成一次，之后能再点', async () => {
+  const { h, id, views } = await frameHarness()
+  const release = h.http.hold('/player/frame')
+  h.http.failPaths.add('/player/frame')
+  const first = h.root.wearFrame(id)
+  const refresh = [h.root.refresh('avatarFrames'), h.root.refresh('avatarFrames')]
+  release()
+  await Promise.all([first, ...refresh])
+  assert.deepEqual(h.http.calls.map(c => c.path), ['/player/frame', '/player/frames'])
+  assert.deepEqual(h.errors.map(([panel]) => panel), ['avatarFrames'])
+  assert.equal(views[views.length - 1]?.wornFrameId, null)
+  h.http.failPaths.delete('/player/frame')
+  await h.root.wearFrame(id)
+  assert.equal(views[views.length - 1]?.wornFrameId, id)
+})
+
+test('外观正控：旧写结束不放开新写的门，也不补发旧会话等候中的读取', async () => {
+  const { h, views, id } = await frameHarness()
+  const path = '/player/frame'
+  const releaseOld = h.http.hold(path)
+  const old = h.root.wearFrame(id)
+  const waiting = h.root.refresh('avatarFrames')
+  assert.equal(await powerSessionLogin(h), true)
+  await h.root.refresh('avatarFrames')
+  const releaseNew = h.http.hold(path)
+  const current = h.root.wearFrame(id)
+  const before = views.length
+  releaseOld()
+  await Promise.all([old, waiting])
+  await h.root.wearFrame(id)
+  assert.equal(views.length, before)
+  releaseNew()
+  await current
+  assert.equal(h.http.countOf(path), 2)
+  assert.equal(h.http.countOf('/player/frames'), 1)
+  assert.equal(views[views.length - 1]?.wornFrameId, id)
+})
+
+test('外观正控：首登前不发请求，未拥有或已撤下的行不发佩戴', async () => {
+  const before = harness()
+  await before.root.refresh('avatarFrames')
+  await before.root.wearFrame(null)
+  assert.equal(before.http.calls.length, 0)
+  const { h, id } = await frameHarness()
+  const locked = frameSnapshot(id, false)
+  locked.frames[0]!.owned = false
+  h.http.overrides.set('/player/frames', locked)
+  await h.root.refresh('avatarFrames')
+  await h.root.wearFrame(id)
+  await h.root.wearFrame(randomUUID())
+  assert.equal(h.http.countOf('/player/frame'), 0)
+  assert.equal(h.errors.length, 2)
+})
+
+test('外观正控：刷新获得不同佩戴状态时清理已失效的提示', async () => {
+  const { h, id, views } = await frameHarness()
+  await h.root.wearFrame(id)
+  await h.root.refresh('avatarFrames')
+  assert.deepEqual([views[views.length - 1]?.wornFrameId, views[views.length - 1]?.notice], [null, null])
 })
