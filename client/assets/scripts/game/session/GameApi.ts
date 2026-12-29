@@ -1104,8 +1104,8 @@ export class GameApi {
   }
 
   /** POST /social/ackEvents。离线补偿的事件必须能标记已读，否则每次上线都会重收同一批（验收 12）。 */
-  socialAckEvents(req: Omit<SocialEventAckReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<SocialEventAckReq, SocialSummaryResp>('/social/ackEvents', req)
+  socialAckEvents(req: Omit<SocialEventAckReq, 'requestId'>, current?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<SocialEventAckReq, SocialSummaryResp>('/social/ackEvents', req, false, true, undefined, current)
   }
 
   squadCreate(req: Omit<SquadCreateReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
@@ -1268,47 +1268,47 @@ export class GameApi {
    * 被限流时服务端返回 SOCIAL_CHAT_RATE_LIMITED，客户端必须如实显示 ——
    * 假装发成功会让玩家以为对方收到了（验收 9）。
    */
-  chatSend(req: Omit<ChatSendReq, 'requestId'>): Promise<NetOutcome<ChatSendResp>> {
-    return this.mutate<ChatSendReq, ChatSendResp>('/chat/send', req)
+  chatSend(req: Omit<ChatSendReq, 'requestId'>, current?: () => boolean): Promise<NetOutcome<ChatSendResp>> {
+    return this.mutate<ChatSendReq, ChatSendResp>('/chat/send', req, false, true, undefined, current)
   }
 
   /** 举报一个玩家 / 一条消息（B22 §一 3）。 */
   socialReport(req: Omit<ReportReq, 'requestId'>): Promise<NetOutcome<ReportResp>> {
-    return this.mutate<ReportReq, ReportResp>('/social/report', req)
+    return this.mutate<ReportReq, ReportResp>('/social/report', req, false, true)
   }
 
   /** 拉黑（幂等）。回的是更新后的名单，界面直接照着画。 */
   socialBlock(req: Omit<BlockReq, 'requestId'>): Promise<NetOutcome<BlockListView>> {
-    return this.mutate<BlockReq, BlockListView>('/social/block', req)
+    return this.mutate<BlockReq, BlockListView>('/social/block', req, false, true)
   }
 
   /** 取消拉黑。 */
   socialUnblock(req: Omit<BlockReq, 'requestId'>): Promise<NetOutcome<BlockListView>> {
-    return this.mutate<BlockReq, BlockListView>('/social/unblock', req)
+    return this.mutate<BlockReq, BlockListView>('/social/unblock', req, false, true)
   }
 
   /** 我拉黑了谁。 */
   socialBlocks(): Promise<NetOutcome<BlockListView>> {
-    return this.read<BlockListView>('/social/blocks')
+    return this.read<BlockListView>('/social/blocks', undefined, true)
   }
 
   /** 关注一个人（单向，B22 §一 4）。对方不会收到通知。 */
   socialFollow(req: Omit<FollowReq, 'requestId'>): Promise<NetOutcome<FriendListView>> {
-    return this.mutate<FollowReq, FriendListView>('/social/follow', req)
+    return this.mutate<FollowReq, FriendListView>('/social/follow', req, false, true)
   }
 
   /** 取消关注。 */
   socialUnfollow(req: Omit<FollowReq, 'requestId'>): Promise<NetOutcome<FriendListView>> {
-    return this.mutate<FollowReq, FriendListView>('/social/unfollow', req)
+    return this.mutate<FollowReq, FriendListView>('/social/unfollow', req, false, true)
   }
 
   /** 我关注的人（带在线状态）。 */
   socialFollows(): Promise<NetOutcome<FriendListView>> {
-    return this.read<FriendListView>('/social/follows')
+    return this.read<FriendListView>('/social/follows', undefined, true)
   }
 
-  chatList(req: ChatListReq): Promise<NetOutcome<ChatListResp>> {
-    return this.postRead<ChatListReq, ChatListResp>('/chat/list', req)
+  chatList(req: ChatListReq, current?: () => boolean): Promise<NetOutcome<ChatListResp>> {
+    return this.postRead<ChatListReq, ChatListResp>('/chat/list', req, current)
   }
 
   /**
@@ -1397,11 +1397,13 @@ export class GameApi {
    * 白白多存一条记录。但仍然要过一次时钟校准。
    */
   private async postRead<TReq extends object, TResp>(
-    path: string, req: TReq,
+    path: string, req: TReq, isCurrent?: () => boolean,
   ): Promise<NetOutcome<TResp>> {
     const session = this.sessionGeneration
     const sentAt = this.deps.now()
-    const outcome = await this.deps.net.post<TReq, TResp>(path, req)
+    const outcome = await this.deps.net.post<TReq, TResp>(path, req,
+      isCurrent ? { bindPlayerIdentity: true, isCurrent } : {})
+    if (isCurrent && !isCurrent()) return this.staleOutcome()
     return this.calibrate(outcome, sentAt, session)
   }
 

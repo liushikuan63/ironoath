@@ -16,6 +16,7 @@ import com.ironoath.web.service.CityAppService;
 import com.ironoath.web.service.PlayerInitService;
 import com.ironoath.web.store.memory.InMemoryCityStore;
 import com.ironoath.web.store.memory.InMemoryPlayerStore;
+import com.ironoath.web.web.ChatResponseBudget;
 import com.ironoath.web.web.CrashResponseBudget;
 import com.ironoath.web.web.GlobalExceptionHandler;
 import com.ironoath.web.web.ResultBodyAdvice;
@@ -56,6 +57,7 @@ class CityUpgradePublicMessageTest {
     @Autowired private CityRepository cities;
     @Autowired private TimeService time;
     @Autowired private CrashResponseBudget crashBudget;
+    @Autowired private ChatResponseBudget chatBudget;
     private final ObjectMapper json = new ObjectMapper();
     private MockMvc mvc;
 
@@ -121,7 +123,7 @@ class CityUpgradePublicMessageTest {
         return MockMvcBuilders.standaloneSetup(new CityController(service))
                 .setControllerAdvice(new GlobalExceptionHandler(),
                         new ResultBodyAdvice(time, new GameProperties("contract/config", "memory", false),
-                                crashBudget))
+                                crashBudget, chatBudget))
                 .build();
     }
 

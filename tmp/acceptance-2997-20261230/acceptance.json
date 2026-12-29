@@ -1,0 +1,209 @@
+{
+  "ticket": "#2997",
+  "queue": "#2927 B22",
+  "status": "PASS_LOCAL_TARGETED_SYNTHETIC",
+  "base": "8af7c33433051c1e58eab6fdb4a1941da0d663bc",
+  "date": "2026-12-30",
+  "sourceSHA256_LF": {
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "f337a078e6b87d59c150b4ebdf5ad7d9fd66b392d25873d74be5f7811a9af03b",
+    "server/game-web/src/main/java/com/ironoath/web/web/ChatResponseBudget.java": "9481c79c9f52e6c90da0f364563866f8be88a4e7e63d7360af29aafae9d2dd9b",
+    "server/game-web/src/main/java/com/ironoath/web/web/ResultBodyAdvice.java": "47e343f83f63ad6e9441e093b69788d02eb402a654f150c153de1e1c5bc75681",
+    "server/game-web/src/test/java/com/ironoath/web/ChatListBudgetEndpointTest.java": "a5bbf4369b1cf0aeeed741113eb85c656072b3c1255f6b729556ee3a7d92cf5d",
+    "server/game-web/src/test/java/com/ironoath/web/CityUpgradePublicMessageTest.java": "8dfc49aace37022bf7837bf3ddabf7fc7591455186b4226181cce1481e629b7a",
+    "server/game-web/src/test/java/com/ironoath/web/service/SocialChatSenderBoundaryTest.java": "e2015c0a56f44dddc628dd2dcddaa7006e6f8e0212dadeaf10d161f79ac53c7b",
+    "server/game-web/src/test/java/com/ironoath/web/service/SocialChatSinglePlayerReadTest.java": "10069aaae3020b99cd8c7d5e0f67f40c96ad9412f8978424d6c3ae81a2777cc9",
+    "server/game-web/src/test/java/com/ironoath/web/service/SocialSummaryProjectionReadTest.java": "a9a9fd852eafbd370f595afb03e61e916e67f2cddd7fdb7d77bb3fd314a1eacb",
+    "server/game-web/src/test/java/com/ironoath/web/web/ChatResponseBudgetTest.java": "00b8b4085460a74572fc2a5b76d18fa69cc7dca64053fcbb8df4119d3f0fcbf0",
+    "client/assets/scripts/game/session/AppRoot.ts": "8f6a4b946faac2d1c5787344c022c42cf6f03e690230a1df682d23f53a9ce8cb",
+    "client/assets/scripts/game/social/ChatPanel.ts": "16fb71a0f1be8481b43ba97f3f9c39d112a4e5913909c33b3f9d26145902a988",
+    "client/tests/AppRoot.test.ts": "6d00d91913683cbad3445691757bcaa96f16b42f9e741651017d404dea25164d",
+    "client/assets/scripts/game/session/GameApi.ts": "0f834ced4d18668058b6de57be5f20770d88958be949834e87ab656d143a73fb"
+  },
+  "reuse": {
+    "dir": "joint-2330",
+    "patch": "B22-joint.patch",
+    "sha256": "2ae7e694529653634a6d5d280678ca02669e22fa29156fbdd7759009741e7ddb",
+    "checksumsMatched": 189,
+    "snapshotInputs": 2120,
+    "differencesAfterContextAdaptation": [
+      "client/tests/AppRoot.test.ts",
+      "client/assets/scripts/net/NetModule.ts",
+      "client/assets/scripts/scene/ChoiceOverlay.ts",
+      "client/assets/scripts/scene/GameBootstrap.ts",
+      "client/assets/scripts/scene/SocialPanelView.ts",
+      "client/assets/scripts/game/session/AppRoot.ts",
+      "client/assets/scripts/game/session/GameApi.ts",
+      "client/assets/scripts/game/social/AllianceApplications.ts"
+    ],
+    "receiptSha256": "994160de2bfc5a52b1511e7f2e584f6e49e4cc5174a642aad462be8262eb3880",
+    "note": "复用原联合回执和已比对的运行依赖。旧 65 次 HTTP、137 项 JUnit 和 785 项客户端测试均未重跑，不计入本轮。"
+  },
+  "adaptation": [
+    "AppRoot.ts:1102 原补丁上下文冲突。保留当前登录和组织保护，按频道撤销缓存和游标。",
+    "新登录、旧组织和过期请求不可更新界面或在退避后跨身份投递。",
+    "首拉只衔接有交集的前缀。读取失败和已撤销的私信加载不得消账。"
+  ],
+  "java": {
+    "runtime": "JDK 17, javac --release 17 -proc:none, JUnit Platform 1.10.2",
+    "freshCompiledPaths": 9,
+    "compileExit": 0,
+    "reusedClassesChecked": 1614,
+    "reusedJarsChecked": 96,
+    "launcherSha256": "aed4f42fb90ada9b347c231f13656fc09121ba20dab6dc646a6bd9d4da31e4aa",
+    "firstFailure": "本地选择器用了不存在的 getTestsFound() 和 getTestsSucceeded()，未执行用例。改用带 Count 的方法。",
+    "testClass": "com.ironoath.web.service.SocialChatSenderBoundaryTest",
+    "methods": [
+      "filteredWindowsLeaveEveryReadableRowReachableOnTheWire",
+      "privateBudgetRejectsOneExtraByteWithoutChangingEitherSide"
+    ],
+    "attempt": "java02",
+    "exit": 0,
+    "found": 2,
+    "passed": 2,
+    "skipped": 0,
+    "aborted": 0,
+    "logSha256": "094f2168b43ec3073009fd981f8697846351fb8ee83022ce196026f10b0dc16f",
+    "checks": [
+      "内存存储 195 条，尾部 45 条连续三窗被过滤，另过滤 14 条。实际 ResultBodyAdvice 和 Jackson 最终信封逐包不超 20480 字节，按首条 ID 续取 136 条同毫秒消息，逐条比对。全过滤时空列表且 hasMore=false，存储未删。",
+      "私信按 64 个反斜线 trace 与两处最大时钟计算，20481 字节拒绝，存储、双方未读、投递序号、限流、审核、推送和接受事件均未改变。新合成请求 20480 字节可写，双方完整读回。"
+    ]
+  },
+  "client": {
+    "runtime": "Node 20.13.0 / TypeScript 5.4.5",
+    "commands": [
+      "tsc -p client/tsconfig.test.json --outDir <isolated>",
+      "node --test --import <isolated>/tests/_resourceNamesSetup.js <isolated>/tests/B22.cjs",
+      "tsc -p client/tsconfig.headless.json --noEmit"
+    ],
+    "headlessExit": 0,
+    "testCompileExit": [
+      0,
+      0,
+      0
+    ],
+    "testExit": [
+      1,
+      0,
+      0
+    ],
+    "scope": "AST 只保留夹具声明与本轮新 B22 注册。新 UUID，内存传输，排除已通过的用例名。11 个首轮失败逐名复验。两个修复后批次的三个客户端生产文件编译产物一致。",
+    "uniquePassedAcrossPhases": 51,
+    "postFixPassed": 29,
+    "targeted": [
+      {
+        "group": "before01",
+        "counts": {
+          "tests": 33,
+          "pass": 22,
+          "fail": 11,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "passNames": [
+          "B22 当前组织 squad/list/independent",
+          "B22 当前组织 squad/list/same",
+          "B22 当前组织 squad/list/other",
+          "B22 当前组织 squad/send/independent",
+          "B22 当前组织 squad/send/same",
+          "B22 当前组织 squad/send/other",
+          "B22 当前组织 squad/page/independent",
+          "B22 当前组织 squad/page/same",
+          "B22 当前组织 squad/page/other",
+          "B22 当前组织 alliance/list/independent",
+          "B22 当前组织 alliance/list/same",
+          "B22 当前组织 alliance/list/other",
+          "B22 当前组织 alliance/send/independent",
+          "B22 当前组织 alliance/send/same",
+          "B22 当前组织 alliance/send/other",
+          "B22 当前组织 alliance/page/independent",
+          "B22 当前组织 alliance/page/same",
+          "B22 当前组织 alliance/page/other",
+          "B22 新游标 136 条同毫秒短包，翻回和再向前不追加请求",
+          "B22 私信消账 换号",
+          "B22 私信消账 成功",
+          "B22 私信超长业务拒绝保留历史、页码及输入确认序号"
+        ],
+        "failNames": [
+          "B22 当前组织 squad/list/back",
+          "B22 当前组织 squad/send/back",
+          "B22 当前组织 squad/page/back",
+          "B22 后台频道换组织 squad",
+          "B22 当前组织 alliance/list/back",
+          "B22 当前组织 alliance/send/back",
+          "B22 当前组织 alliance/page/back",
+          "B22 后台频道换组织 alliance",
+          "B22 新游标 拦截后全空的刷新不能保留旧内容",
+          "B22 私信消账 失败",
+          "B22 私信消账 重开"
+        ],
+        "sha256": "0c033c86e9b1fdf737d9bd075b972465df3b0645d36ffda6ca219ff0488b9655"
+      },
+      {
+        "group": "after01",
+        "counts": {
+          "tests": 17,
+          "pass": 17,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "passNames": [
+          "B22 当前组织 squad/list/back",
+          "B22 当前组织 squad/send/back",
+          "B22 当前组织 squad/page/back",
+          "B22 后台频道换组织 squad",
+          "B22 当前组织 alliance/list/back",
+          "B22 当前组织 alliance/send/back",
+          "B22 当前组织 alliance/page/back",
+          "B22 后台频道换组织 alliance",
+          "B22 新游标 拦截后全空的刷新不能保留旧内容",
+          "B22 私信消账 失败",
+          "B22 私信消账 重开",
+          "B22 合成退避 squad 原组织失效不二次投递",
+          "B22 合成退避 alliance 原组织失效不二次投递",
+          "B22 合成私信 10045 拒绝不能清输入或挪动历史页",
+          "B22 合成私信 切换对象后迟回不清另一方的输入",
+          "B22 合成名单 换号期间的拉黑迟回不能清空新号世界历史",
+          "B22 合成短包 136 条跨游标续页，每屏四条且向回不再拉取"
+        ],
+        "failNames": [],
+        "sha256": "3e67ec135fef50c8d311e6d5e9c58c966bb98562c7c6740efc96ffca4018cdb2"
+      },
+      {
+        "group": "after02",
+        "counts": {
+          "tests": 12,
+          "pass": 12,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "passNames": [
+          "B22 最终回执 relogin/list",
+          "B22 最终回执 relogin/send",
+          "B22 最终回执 relogin/page",
+          "B22 最终回执 independent/list",
+          "B22 最终回执 independent/send",
+          "B22 最终回执 independent/page",
+          "B22 最终回执 active/list",
+          "B22 最终回执 active/send",
+          "B22 最终回执 active/page",
+          "B22 最终回执 登录挂起或失败期间不发出频道操作",
+          "B22 最终回执 新登录只消本次私信事件",
+          "B22 最终回执 回翻撤销未收齐的旧页，不改变已展示的顺序"
+        ],
+        "failNames": [],
+        "sha256": "53683a55622b41fad5843b8321f4a12abe80027a3bf6c01ab78ec58c6664ed20"
+      }
+    ],
+    "pagination": "第二组合成历史 136 条，10 包，34 屏。按 ID 逐屏核对，回翻没有追加请求。另验短首包、同毫秒及回翻取消。"
+  },
+  "limits": [
+    "原始 UTF-8 仍放不下的旧消息保留在存储中，跳过展示。",
+    "本轮未启动 HTTP 服务，未跑旧批、全量门、Cocos、微信、实机、真实数据库、外部审核推送、CI 或发布。",
+    "#2846 第 26 段独立道路掩码仍缺。"
+  ]
+}

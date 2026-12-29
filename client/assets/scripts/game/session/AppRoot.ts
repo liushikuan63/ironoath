@@ -40,7 +40,7 @@ import type {
   SocialEventView, SocialSummaryResp,
 } from '../../net/generated/SocialProtocol'
 import {
-  ackablePrivateEventIds, buildChatPanel, chatFailureText, chatKey, chatPageCount,
+  ackablePrivateEventIds, buildChatPanel, chatContentPerPage, chatFailureText, chatKey, chatPageCount,
   CHAT_FETCH_OLDER, CHAT_LOCAL_HISTORY_FALLBACK_MAX, CHAT_PAGE_ROWS, mergeChatHistory,
 } from '../social/ChatPanel'
 import type { ChatPanelData } from '../social/ChatPanel'
@@ -952,11 +952,15 @@ export class AppRoot {
    * 而视图只会重画、不该发请求。
    */
   private chatPage = 0
+  /** 重开、换会话或回翻都撤销在途的翻页。 */
+  private chatRead = 0
   /**
    * 服务端说"还有更早的"（`/chat/list` 的 `hasMore`）。V15 之前这一位**下发了但客户端零读取** ——
    * 于是历史消息在面板里没有入口。现在它决定最旧那一页的「更早」键还亮不亮。
    */
-  private chatHasMoreOlder = false
+  private readonly chatMore = new Set<string>()
+  /** 首包很短时也先交付。后续页从实际展示过的行数接着算。 */
+  private chatFirstRows = 0
   /** 已学到的昵称（打开过会话就从消息里学到）。会话列表没有它时只能显示事件标题 */
   private readonly chatPeerNames = new Map<string, string>()
   /**
@@ -1030,8 +1034,6 @@ export class AppRoot {
    */
   async start(deviceId: string, nickName: string, wxCode: string | null = null): Promise<boolean> {
     this.refillSession++
-    this.resetMembership('squad')
-    this.resetMembership('alliance')
     this.shopOwner = null
     // 即使同号重登，也必须撤掉旧行和闭包里的操作资格，不能沿用 Store 残留的身份。
     this.rallyOwner = null
@@ -1114,13 +1116,34 @@ export class AppRoot {
     this.cancelSocialVisit()
     this.worldRead++
     this.socialRead++
+    // 同一会话键可由不同账号复用，登录开始即作废旧回包并移除已绘制的历史。
+    const hadChat = this.socialOwner !== null
     this.socialOwner = null
+    this.chatRead++
+    this.chatHistory.clear()
+    this.chatPeerNames.clear()
+    this.chatHistoryCap = CHAT_LOCAL_HISTORY_FALLBACK_MAX
+    this.chatChannel = 'WORLD'
+    this.chatPeerId = null
+    this.chatPage = 0
+    this.chatMore.clear()
+    this.chatFirstRows = 0
+    this.chatNotice = null
+    this.chatSentSeq = 0
+    this.resetMembership('squad')
+    this.resetMembership('alliance')
+    this.myFriends = []
+    this.friendsLoaded = false
+    this.myBlocked = []
+    this.myBlockedNames = new Map()
+    this.blocksLoaded = false
     this.joiningSquad = false
     this.applyingAlliances.clear()
     this.joinedAtSocialRead = null
     this.invalidateAllianceDiscovery()
     this.invalidateSquadDiscovery()
     this.unreadEvents = []
+    if (hadChat) this.deliverChat()
     this.lastSocialSummary = null
     this.clearMemberSync()
     this.clearAttackNotice()
@@ -3190,6 +3213,16 @@ export class AppRoot {
 
   private resetMembership(scope: ExitScope): void {
     this.membershipRevision[scope]++
+    // 同一账号离开再加入，即使组织 ID 相同，也不能沿用旧频道的内容和游标。
+    const channel = scope === 'alliance' ? 'ALLIANCE' : 'SQUAD'
+    this.chatHistory.delete(channel)
+    this.chatMore.delete(channel)
+    if (this.chatChannel === channel) {
+      this.chatRead++
+      this.chatNotice = null
+      this.resetChatFirstPage()
+      this.deliverChat()
+    }
     this.membershipWrites.delete(scope)
     this.targets.socialMembershipReset?.(scope)
     if (this.armedExit?.scope === scope || this.armedTransfer?.scope === scope) {
@@ -3680,13 +3713,27 @@ export class AppRoot {
   }
 
   /** 事件已读（红点与离线补偿都挂在这本账上）。 */
-  ackEvents(eventIds: readonly string[]): Promise<void> {
+  ackEvents(eventIds: readonly string[], current?: () => boolean): Promise<void> {
     this.track(TRACK_EVENTS.eventsAck, { kind: 'ack', count: trackParam(eventIds.length) })
-    return this.write('social', this.api.socialAckEvents({ eventIds: [...eventIds] }),
-      ['social', 'reddot'])
+    return this.write('social', this.api.socialAckEvents({ eventIds: [...eventIds] }, current),
+      ['social', 'reddot'], undefined, current)
   }
 
   // ---------- 聊天（B22 §一 1） ----------
+
+  /** 名单属于本次登录。频道请求还要检查会话对象与组织版本，包括退避后的重试。 */
+  private chatLoginCurrent(): () => boolean {
+    const session = this.refillSession
+    return () => session === this.refillSession && this.socialReady()
+  }
+
+  private chatChannelCurrent(): () => boolean {
+    const channel = this.chatChannel
+    const peer = this.chatPeerId
+    const current = channel === 'ALLIANCE' ? this.memberCommandCurrent('alliance')
+      : channel === 'SQUAD' ? this.memberCommandCurrent('squad') : this.chatLoginCurrent()
+    return () => current() && this.chatChannel === channel && this.chatPeerId === peer
+  }
 
   /**
    * 进聊天页签：拉当前这条会话/频道的历史。
@@ -3696,7 +3743,7 @@ export class AppRoot {
    * 不带正文（C23 的刻意设计），正文同样得从这里拉。
    */
   async openChat(): Promise<void> {
-    await this.loadChat(this.chatChannel, this.chatPeerId)
+    await this.loadChat()
   }
 
   /**
@@ -3704,10 +3751,11 @@ export class AppRoot {
    * 留着上一个对象就等于在联盟频道里悄悄带着别人的 id 发消息。
    */
   async selectChatChannel(channel: ChatChannel): Promise<void> {
+    if (!this.socialReady()) return
     this.chatChannel = channel
     this.chatPeerId = null
     this.chatNotice = null
-    await this.loadChat(channel, null)
+    await this.loadChat()
   }
 
   /**
@@ -3718,13 +3766,17 @@ export class AppRoot {
    * 而红点亮着、计数为零正是这条的典型症状。
    */
   async openConversation(peerId: string): Promise<void> {
+    if (!this.socialReady()) return
     this.chatChannel = 'PRIVATE'
     this.chatPeerId = peerId
     this.chatNotice = null
-    await this.loadChat('PRIVATE', peerId)
+    const current = this.chatChannelCurrent()
+    const delivered = await this.loadChat()
+    // 失败、同一对象重开或切页时，旧读没有把消息交给玩家，不能代为消账。
+    if (delivered !== this.chatRead || !current()) return
     const eventIds = ackablePrivateEventIds(this.unreadEvents, peerId)
     if (eventIds.length > 0) {
-      await this.ackEvents(eventIds)
+      await this.ackEvents(eventIds, current)
     }
   }
 
@@ -3739,11 +3791,15 @@ export class AppRoot {
     if (content === '' || (this.chatChannel === 'PRIVATE' && this.chatPeerId === null)) {
       return
     }
+    if (!this.socialReady()) return
+    const current = this.chatChannelCurrent()
+    const key = chatKey(this.chatChannel, this.chatPeerId)
     const outcome = await this.api.chatSend({
       channel: this.chatChannel,
       content,
       toPlayerId: this.chatChannel === 'PRIVATE' ? this.chatPeerId : null,
-    })
+    }, current)
+    if (!current()) return
     if (outcome.kind !== 'ok') {
       this.chatNotice = outcome.kind === 'biz'
         ? chatFailureText(outcome.code, outcome.detail, outcome.msg)
@@ -3754,7 +3810,7 @@ export class AppRoot {
       this.deliverChat()
       return
     }
-    const key = chatKey(this.chatChannel, this.chatPeerId)
+    this.chatRead++
     // 用服务端回执里的那条消息，而不是本地拼一条：id 与时刻都是权威的，
     // 本地拼的那条会在下一次拉取时与本尊撞成两条
     this.chatHistory.set(key,
@@ -3763,7 +3819,7 @@ export class AppRoot {
     this.chatSentSeq += 1
     // **发完一条回到最新那一页**：停在"更早"那一页时，自己刚发的话落在最新页上，
     // 屏上什么都不动 —— 玩家会以为没发出去（这正是 V15 之前那个 slice(-5) 在补的坑）
-    this.chatPage = 0
+    this.resetChatFirstPage()
     this.deliverChat()
   }
 
@@ -3825,41 +3881,15 @@ export class AppRoot {
   }
 
   /** 拉一段历史并并进本地缓存。`PRIVATE` 且没有对象时只画会话列表，不发请求。 */
-  private async loadChat(channel: ChatChannel, peerId: string | null): Promise<void> {
+  private async loadChat(): Promise<number | null> {
+    if (!this.socialReady()) return null
+    this.resetChatFirstPage()
     this.deliverChat()
-    if (channel === 'PRIVATE' && peerId === null) {
-      return
+    if (this.chatChannel === 'PRIVATE' && this.chatPeerId === null) {
+      this.chatRead++
+      return null
     }
-    const outcome = await this.api.chatList({
-      channel,
-      toPlayerId: channel === 'PRIVATE' ? peerId : null,
-      beforeMessageId: null,
-      // 请求里的 limit **照旧发**：服务端会夹到同一个表值（发大了也越不过去），
-      // 所以这里用兜底值无害 —— 真正必须用服务端那份的是**本地缓存上限**（上面那几处）。
-      limit: this.chatHistoryCap,
-    })
-    if (outcome.kind !== 'ok') {
-      // 没资格看这个频道（未入盟看联盟频道）走的就是这一支：服务端的 detail
-      // 比一句"加载失败"有用得多，直接摆在提示行上
-      this.chatNotice = outcome.kind === 'biz'
-        ? chatFailureText(outcome.code, outcome.detail, outcome.msg)
-        : AppRoot.reason(outcome)
-      this.say('chat', outcome)
-      this.deliverChat()
-      return
-    }
-    const key = chatKey(channel, peerId)
-    // 服务端下发的本地历史上限：本地缓存留多少条**没有服务端兜底**（请求里的 limit 有），
-    // 所以这一处必须用服务端那份 —— 客户端写死一份的话，表一改它就静默留着旧上限。
-    this.chatHistoryCap = outcome.data.historyCap
-    this.chatHistory.set(key,
-      mergeChatHistory(this.chatHistory.get(key) ?? [], outcome.data.messages, this.chatHistoryCap))
-    // 打开/切频道/换会话一律回到最新那一页，并把服务端的 `hasMore` 收下来（V15）
-    this.chatPage = 0
-    this.chatHasMoreOlder = outcome.data.hasMore
-    this.learnPeerNames(outcome.data.messages)
-    this.chatNotice = null
-    this.deliverChat()
+    return this.readChatPage(0)
   }
 
   /** 从拉到的人消息里学昵称。会话列表在没学到之前只能显示事件标题（「X 给你发来一条私信」）。 */
@@ -5665,10 +5695,11 @@ export class AppRoot {
 
   /** 组装并递一次聊天页签的数据。任何一处状态变了都走这里，面板因此永远只有一份输入。 */
   private deliverChat(): void {
+    const key = chatKey(this.chatChannel, this.chatPeerId)
     this.targets.chat?.(buildChatPanel({
       channel: this.chatChannel,
       peerId: this.chatPeerId,
-      messages: this.chatHistory.get(chatKey(this.chatChannel, this.chatPeerId)) ?? [],
+      messages: this.chatHistory.get(key) ?? [],
       events: this.unreadEvents,
       myPlayerId: this.playerId,
       peerNames: this.chatPeerNames,
@@ -5679,7 +5710,8 @@ export class AppRoot {
       blockedCount: this.myBlocked.length,
       friends: this.myFriends,
       page: this.chatPage,
-      hasMoreOlder: this.chatHasMoreOlder,
+      hasMoreOlder: this.chatMore.has(key),
+      firstRows: this.chatFirstRows,
     }))
   }
 
@@ -5697,54 +5729,81 @@ export class AppRoot {
    * <p>拉不到就**不动页码**：往前翻一格显示一片空白，比"停在原地说一句拉不到"更让人以为记录丢了。
    */
   async turnChatPage(step: number): Promise<void> {
-    if (this.chatChannel === 'PRIVATE' && this.chatPeerId === null) {
-      return
-    }
+    if (!this.socialReady() || (this.chatChannel === 'PRIVATE' && this.chatPeerId === null)) return
     const key = chatKey(this.chatChannel, this.chatPeerId)
-    const loaded = this.chatHistory.get(key) ?? []
-    const pages = chatPageCount(loaded.length, CHAT_PAGE_ROWS)
+    const total = this.chatHistory.get(key)?.length ?? 0
     const target = this.chatPage + step
-    if (step < 0) {
-      // 往**更新**翻：只是在本地窗口里往回走，**不发请求**
-      this.chatPage = Math.max(0, Math.min(target, pages - 1))
-      this.deliverChat()
+    // 还有更早消息时，即使当前包很短也要为翻页按钮预留一行。
+    const size = chatContentPerPage(CHAT_PAGE_ROWS + 1)
+    const needed = (this.chatFirstRows || size) + target * size
+    if (step > 0 && this.chatMore.has(key) && total > 0 && total < needed) {
+      await this.readChatPage(target, needed)
       return
     }
-    if (target < pages) {
-      this.chatPage = Math.max(0, target)
-      this.deliverChat()
-      return
-    }
-    // 已经翻到本地最旧那一页：服务端说还有，就去补一段
-    if (!this.chatHasMoreOlder) {
-      return
-    }
-    const oldest = loaded[0] ?? null
-    if (oldest === null) {
-      return
-    }
-    const outcome = await this.api.chatList({
-      channel: this.chatChannel,
-      toPlayerId: this.chatChannel === 'PRIVATE' ? this.chatPeerId : null,
-      beforeMessageId: oldest.messageId,
-      limit: CHAT_FETCH_OLDER,
-    })
-    if (outcome.kind !== 'ok') {
-      this.chatNotice = outcome.kind === 'biz'
-        ? chatFailureText(outcome.code, outcome.detail, outcome.msg)
-        : AppRoot.reason(outcome)
-      this.say('chat', outcome)
-      this.deliverChat()
-      return
-    }
-    this.chatHistoryCap = outcome.data.historyCap
-    this.chatHistory.set(key, mergeChatHistory(loaded, outcome.data.messages, this.chatHistoryCap))
-    this.chatHasMoreOlder = outcome.data.hasMore
-    this.learnPeerNames(outcome.data.messages)
-    // 补到的这一段正好接在旧窗口之前，所以页码只前进一格
-    const grown = this.chatHistory.get(key) ?? []
-    this.chatPage = Math.min(target, chatPageCount(grown.length, CHAT_PAGE_ROWS) - 1)
+    this.chatRead++
+    this.chatPage = Math.max(0, Math.min(target, chatPageCount(total, CHAT_PAGE_ROWS, this.chatFirstRows) - 1))
     this.deliverChat()
+  }
+
+  private resetChatFirstPage(): void {
+    const key = chatKey(this.chatChannel, this.chatPeerId)
+    const total = this.chatHistory.get(key)?.length ?? 0
+    this.chatPage = 0
+    this.chatFirstRows = this.chatMore.has(key) && total <= CHAT_PAGE_ROWS
+      ? Math.min(total, chatContentPerPage(CHAT_PAGE_ROWS + 1)) : 0
+  }
+
+  private async readChatPage(target: number, needed = 0): Promise<number | null> {
+    const read = ++this.chatRead
+    const ownsChannel = this.chatChannelCurrent()
+    const current = () => read === this.chatRead && ownsChannel()
+    const key = chatKey(this.chatChannel, this.chatPeerId)
+    let loaded = this.chatHistory.get(key) ?? []
+    let before: string | null = target === 0 ? null : loaded[0]!.messageId
+    // 先补齐再展示。已展示的残页若被后来的旧包填满，直接翻到下一页会跳过补入的行。
+    for (;;) {
+      const outcome = await this.api.chatList({
+        channel: this.chatChannel,
+        toPlayerId: this.chatChannel === 'PRIVATE' ? this.chatPeerId : null,
+        beforeMessageId: before,
+        limit: before === null ? this.chatHistoryCap : CHAT_FETCH_OLDER,
+      }, current)
+      if (!current()) return null
+      if (outcome.kind !== 'ok') {
+        this.chatNotice = outcome.kind === 'biz'
+          ? chatFailureText(outcome.code, outcome.detail, outcome.msg)
+          : AppRoot.reason(outcome)
+        this.say('chat', outcome)
+        this.deliverChat()
+        return null
+      }
+      const { messages, historyCap, hasMore } = outcome.data
+      const cap = historyCap ?? this.chatHistoryCap
+      // 首拉是最新窗口的权威快照。只保留有交集的旧前缀，整页被过滤时也能清掉旧内容。
+      if (before === null) {
+        const overlap = hasMore && messages.length > 0
+          ? loaded.findIndex(m => m.messageId === messages[0]!.messageId) : -1
+        loaded = overlap > 0 ? loaded.slice(0, overlap) : []
+      }
+      const grown = mergeChatHistory(loaded, messages, cap, before !== null)
+      // 空包没有续拉游标，重复包或触顶也不能再推进。禁止对同一窗口循环请求。
+      const more = hasMore && messages.length > 0 && grown.length < cap
+        && (before === null || grown.length > loaded.length)
+      loaded = grown
+      if (!more || loaded.length >= needed) {
+        this.chatHistoryCap = cap
+        this.chatHistory.set(key, loaded)
+        if (more) this.chatMore.add(key)
+        else this.chatMore.delete(key)
+        this.learnPeerNames(loaded)
+        if (target === 0) this.resetChatFirstPage()
+        else this.chatPage = Math.min(target, chatPageCount(loaded.length, CHAT_PAGE_ROWS, this.chatFirstRows) - 1)
+        this.chatNotice = null
+        this.deliverChat()
+        return read
+      }
+      before = loaded[0]!.messageId
+    }
   }
 
   // ---------- 举报与拉黑（B22 §一 3） ----------
@@ -5756,7 +5815,7 @@ export class AppRoot {
    * <p>名单是懒取的（第一次点才拉）：它只在生成选项时需要，而首屏那 13 次拉取每一次都要钱。
    */
   async openChatActions(senderId: string, messageId: string): Promise<void> {
-    if (senderId === this.playerId) {
+    if (!this.socialReady() || senderId === this.playerId) {
       // 自己的消息没有可举报/拉黑的：按钮本来就不该出现在那一行（面板已按 mine 过滤）
       return
     }
@@ -5764,10 +5823,13 @@ export class AppRoot {
       this.rejectNeeds('chat', actionUnavailable('举报或拉黑'))
       return
     }
-    await this.ensureChatLists()
+    const current = this.chatChannelCurrent()
+    await this.ensureChatLists(current)
+    if (!current()) return
     const following = this.myFriends.some((friend) => friend.playerId === senderId)
     this.targets.chatActionChoice(buildChatActionChoices(this.myBlocked.includes(senderId), following),
       (choice) => {
+        if (!current()) return
         if (choice.kind === 'REPORT' && choice.reason !== null) {
           void this.reportMessage(senderId, messageId, choice.reason)
         } else if (choice.kind === 'BLOCK') {
@@ -5787,8 +5849,11 @@ export class AppRoot {
    * 通知就成了请求，而请求那套流程联盟入盟已经有一份了。
    */
   async followPlayer(targetId: string): Promise<void> {
+    if (!this.socialReady()) return
+    const current = this.chatLoginCurrent()
     this.track(TRACK_EVENTS.followChanged, { action: 'add' })
     const outcome = await this.api.socialFollow({ targetPlayerId: targetId })
+    if (!current()) return
     if (outcome.kind !== 'ok') {
       this.say('chat', outcome)
       this.chatNotice = AppRoot.reason(outcome)
@@ -5802,8 +5867,11 @@ export class AppRoot {
 
   /** 取消关注（幂等）。 */
   async unfollowPlayer(targetId: string): Promise<void> {
+    if (!this.socialReady()) return
+    const current = this.chatLoginCurrent()
     this.track(TRACK_EVENTS.followChanged, { action: 'remove' })
     const outcome = await this.api.socialUnfollow({ targetPlayerId: targetId })
+    if (!current()) return
     if (outcome.kind !== 'ok') {
       this.say('chat', outcome)
       this.chatNotice = AppRoot.reason(outcome)
@@ -5834,16 +5902,11 @@ export class AppRoot {
    * 动作菜单要知道两件事：我拉黑过谁（决定显示"拉黑"还是"取消拉黑"）与我关注过谁（同理）。
    * 两份都懒取 —— 首屏那十几次拉取每一次都要钱，而这两份只有点开消息菜单时才用得上。
    */
-  private async ensureChatLists(): Promise<void> {
-    if (!this.blocksLoaded) {
-      const blocks = await this.api.socialBlocks()
-      if (blocks.kind === 'ok') {
-        this.applyBlockList(blocks.data.blocked)
-      }
-    }
-    if (!this.friendsLoaded) {
+  private async ensureChatLists(current: () => boolean): Promise<void> {
+    await this.ensureBlocks(current)
+    if (current() && !this.friendsLoaded) {
       const follows = await this.api.socialFollows()
-      if (follows.kind === 'ok') {
+      if (current() && !this.friendsLoaded && follows.kind === 'ok') {
         this.applyFriends(follows.data.friends)
       }
     }
@@ -5854,10 +5917,13 @@ export class AppRoot {
    * （说成"报了就封"会让举报变成一种攻击工具）。
    */
   async reportMessage(senderId: string, messageId: string, reason: ReportReason): Promise<void> {
+    if (!this.socialReady()) return
+    const current = this.chatLoginCurrent()
     this.track(TRACK_EVENTS.reportSubmit, { reason })
     const outcome = await this.api.socialReport({
       targetPlayerId: senderId, messageId, reason, detail: null,
     })
+    if (!current()) return
     if (outcome.kind !== 'ok') {
       this.say('chat', outcome)
       this.chatNotice = AppRoot.reason(outcome)
@@ -5870,8 +5936,11 @@ export class AppRoot {
 
   /** 拉黑（幂等）。拉黑之后他的消息在我的频道里立刻消失 —— 本地那份缓存也要一起丢。 */
   async blockPlayer(targetId: string): Promise<void> {
+    if (!this.socialReady()) return
+    const current = this.chatLoginCurrent()
     this.track(TRACK_EVENTS.blockChanged, { action: 'add' })
     const outcome = await this.api.socialBlock({ targetPlayerId: targetId })
+    if (!current()) return
     if (outcome.kind !== 'ok') {
       this.say('chat', outcome)
       this.chatNotice = AppRoot.reason(outcome)
@@ -5882,14 +5951,18 @@ export class AppRoot {
     // 先重拉再写提示：loadChat 成功时会把提示行清空（它自己的规矩），
     // 顺序反了的话玩家看不到"已拉黑"这一句
     await this.reloadChatAfterFilterChange()
+    if (!current()) return
     this.chatNotice = '已拉黑，他的消息不再显示（不影响战斗）'
     this.deliverChat()
   }
 
   /** 取消拉黑（幂等）。 */
   async unblockPlayer(targetId: string): Promise<void> {
+    if (!this.socialReady()) return
+    const current = this.chatLoginCurrent()
     this.track(TRACK_EVENTS.blockChanged, { action: 'remove' })
     const outcome = await this.api.socialUnblock({ targetPlayerId: targetId })
+    if (!current()) return
     if (outcome.kind !== 'ok') {
       this.say('chat', outcome)
       this.chatNotice = AppRoot.reason(outcome)
@@ -5898,6 +5971,7 @@ export class AppRoot {
     }
     this.applyBlockList(outcome.data.blocked)
     await this.reloadChatAfterFilterChange()
+    if (!current()) return
     this.chatNotice = '已取消拉黑'
     this.deliverChat()
   }
@@ -5908,7 +5982,10 @@ export class AppRoot {
    * <p>为什么不复用消息行：拉黑之后那个人的消息就看不见了，"再点他一条消息"根本够不着。
    */
   async manageBlocks(): Promise<void> {
-    await this.ensureBlocks()
+    if (!this.socialReady()) return
+    const current = this.chatLoginCurrent()
+    await this.ensureBlocks(current)
+    if (!current()) return
     if (this.targets.chatActionChoice === undefined) {
       this.rejectNeeds('chat', actionUnavailable('解除拉黑'))
       return
@@ -5927,7 +6004,7 @@ export class AppRoot {
       detail: '恢复与他的私聊与频道可见',
     }))
     this.targets.chatActionChoice(options, (choice) => {
-      void this.unblockPlayer(choice.id)
+      if (current()) void this.unblockPlayer(choice.id)
     })
   }
 
@@ -5938,12 +6015,12 @@ export class AppRoot {
     this.blocksLoaded = true
   }
 
-  private async ensureBlocks(): Promise<void> {
+  private async ensureBlocks(current: () => boolean): Promise<void> {
     if (this.blocksLoaded) {
       return
     }
     const outcome = await this.api.socialBlocks()
-    if (outcome.kind === 'ok') {
+    if (current() && !this.blocksLoaded && outcome.kind === 'ok') {
       this.applyBlockList(outcome.data.blocked)
     }
     // 拉不到就按"没拉黑过任何人"生成选项：点在"拉黑"上仍然会被服务端受理（幂等），
@@ -5959,7 +6036,8 @@ export class AppRoot {
    */
   private async reloadChatAfterFilterChange(): Promise<void> {
     this.chatHistory.clear()
-    await this.loadChat(this.chatChannel, this.chatPeerId)
+    this.chatMore.clear()
+    await this.loadChat()
   }
 
   /** 同一场可先后分享到两个频道，面板只有一行提示，归最近一次提交。 */

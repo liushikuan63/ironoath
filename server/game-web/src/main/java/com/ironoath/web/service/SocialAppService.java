@@ -195,6 +195,7 @@ public class SocialAppService {
     private final com.ironoath.web.security.ContentSecurityGuard contentSecurity;
     /** 关注列表的"在线"来自它（WS 网关的在线快照，见 {@link #follows}）。 */
     private final com.ironoath.web.ws.PushGateway pushGateway;
+    private final com.ironoath.web.web.ChatResponseBudget chatBudget;
 
     public SocialAppService(SocialStore store, SocialRulesAssembler rules, PlayerRepository players,
                             PlayerLock playerLock, IdempotencyStore idempotency, TimeService timeService,
@@ -213,7 +214,9 @@ public class SocialAppService {
                             com.ironoath.web.quest.QuestEvents questEvents,
                             org.springframework.context.ApplicationEventPublisher events,
                             com.ironoath.web.security.ContentSecurityGuard contentSecurity,
-                            com.ironoath.web.ws.PushGateway pushGateway) {
+                            com.ironoath.web.ws.PushGateway pushGateway,
+                            com.ironoath.web.web.ChatResponseBudget chatBudget) {
+        this.chatBudget = chatBudget;
         this.store = store;
         this.rules = rules;
         this.players = players;
@@ -1754,13 +1757,18 @@ public class SocialAppService {
         if (content.isEmpty()) {
             throw new BizException(ErrorCode.SOCIAL_CHAT_CONTENT_INVALID, "消息内容不得为空");
         }
-        // 送检排在限流之后：限流是"你发太快"，送检是"这句能不能发"，
-        // 顺序反了会让被限流的消息也白跑一次外部调用（而外部调用是这四处里最贵的一步）。
-        // 送检排在限流之后：限流是"你发太快"，送检是"这句能不能发"，
-        // 顺序反了会让被限流的消息也白跑一次外部调用（而外部调用是这四处里最贵的一步）。
-        // 这一次读取供三处复用：送检要的 deviceId、消息里的昵称、玩家不存在时的回退。
-        // 原来这三处各读一次整份存档（资源表 / PVP 账本 / 科技 / 礼包弹窗账本 / 头像框集合）。
+        // 复用同一份档案。先按落库消息预检字节，再送检、限流和发布，超限重试不留下状态。
         PlayerSave self = players.findByPlayerId(playerId).orElse(null);
+        SocialStore.ChatMessage message = new SocialStore.ChatMessage(
+                // 不与内容、时刻、发送者挂钩：原先那串（playerId + now + content.hashCode）里，
+                // hashCode 不是单射（"Aa" 与 "BB" 同码是 Java 的经典例子），所以"同一毫秒 + 不同内容
+                // 但同码"的两条会得到同一个 id —— 而 /chat/list 的游标就是按 id 定位的，
+                // 撞上的表现不是报错，是翻页时静默少一条，客户端无从发现。
+                // 与 march_ / battle_ 同一套随机 id 约定：id 只负责唯一，可读性靠前缀。
+                "msg_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 16),
+                channel.name(), playerId, (self == null ? playerId : self.nickName()), content, now);
+        int historyCap = (int) configs.longParam("CHAT_LOCAL_HISTORY_MAX");
+        chatBudget.requireReadable(toMessageView(message), historyCap);
         contentSecurity.requireCleanForAccount(self == null ? null : self.deviceId(),
                 com.ironoath.web.security.ContentSecurityClient.Scene.SOCIAL_LOG,
                 content, ErrorCode.SOCIAL_CHAT_CONTENT_INVALID, "消息内容");
@@ -1779,15 +1787,6 @@ public class SocialAppService {
             throw new BizException(ErrorCode.SOCIAL_CHAT_RATE_LIMITED,
                     "同一句话 " + (verdict.retryAfterMillis() / 1000L + 1L) + " 秒后才能再发");
         }
-        SocialStore.ChatMessage message = new SocialStore.ChatMessage(
-                // 不与内容、时刻、发送者挂钩：原先那串（playerId + now + content.hashCode）里，
-                // hashCode 不是单射（"Aa" 与 "BB" 同码是 Java 的经典例子），所以"同一毫秒 + 不同内容
-                // 但同码"的两条会得到同一个 id —— 而 /chat/list 的游标就是按 id 定位的，
-                // 撞上的表现不是报错，是翻页时静默少一条，客户端无从发现。
-                // 与 march_ / battle_ 同一套随机 id 约定：id 只负责唯一，可读性靠前缀。
-                "msg_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 16),
-                channel.name(), playerId, (self == null ? playerId : self.nickName()), content, now);
-        int historyCap = (int) configs.longParam("CHAT_LOCAL_HISTORY_MAX");
         if (sequence > 0) requireConversationChannel(playerId, expectedPeer, channel, expectedChannelKey,
                 requireChannelKey(channel, playerId, req.toPlayerId()));
         boolean appended = sequence == 0;
@@ -1856,14 +1855,26 @@ public class SocialAppService {
         events.publishEvent(new com.ironoath.web.social.ChatReadEvent(now));
         int historyCap = (int) configs.longParam("CHAT_LOCAL_HISTORY_MAX");
         int limit = (int) Math.min(Math.max(1, req.limit()), historyCap);
-        List<SocialStore.ChatMessage> page = store.chat(channelKey, req.beforeMessageId(), limit + 1);
-        boolean hasMore = page.size() > limit;
-        // 多取的一条只判游标，拉黑过滤仍在截取原始页之后进行。
-        List<SocialStore.ChatMessage> messages = withoutBlocked(
-                page.subList(Math.max(0, page.size() - limit), page.size()), playerId);
-        List<ChatMessageView> views = new ArrayList<>(messages.size());
-        for (SocialStore.ChatMessage message : messages) {
-            views.add(toMessageView(message));
+        // 同一次频道快照覆盖整个保留范围。只取 limit + 1 时，整窗被屏蔽便失去续页 ID。
+        List<SocialStore.ChatMessage> history = store.chat(channelKey, req.beforeMessageId(), historyCap);
+        Set<String> blocked = Set.copyOf(store.blockedPlayers(playerId));
+        var readable = chatBudget.readableRows(historyCap, now);
+        List<ChatMessageView> views = new ArrayList<>();
+        boolean hasMore = false;
+        // 仍以原始窗口为界，不用更早的消息填补部分屏蔽的页。跳过空窗，向前多找一条可读消息。
+        for (int end = history.size(); end > 0 && !hasMore; end -= limit) {
+            boolean lookingAhead = !views.isEmpty();
+            for (int i = Math.max(0, end - limit); i < end; i++) {
+                var row = history.get(i);
+                if (blocked.contains(row.senderId())) continue;
+                ChatMessageView view = toMessageView(row);
+                if (!readable.test(view)) continue;
+                if (lookingAhead) {
+                    hasMore = true;
+                    break;
+                }
+                views.add(view);
+            }
         }
         // 本地缓存上限随响应下发：客户端没有配置表加载器，拿不到这张表；
         // 而**本地缓存留多少条没有服务端兜底**（请求里的 limit 有 —— 上面那行 Math.min）。
@@ -2113,31 +2124,6 @@ public class SocialAppService {
         }
     }
 
-    /**
-     * 频道消息过滤：我拉黑的人说的话，我看不到（B22 §一 3 的"频道过滤"）。
-     *
-     * <p><b>按观察者过滤，而不是从存储里删</b>：拉黑是"我不想看见"，不是"这句话不存在"——
-     * 别人（以及运营）仍然看得到原话，而"举报后消息消失"会让举报变成一种删除工具。
-     *
-     * <p>代价说清楚：过滤发生在取到窗口之后，所以被拉黑的人一多，这一屏能看到的条数会少于 limit
-     * （而 `hasMore` 说的是存储里还有没有）。这是可接受的：窗口本来就是"最近 200 条"的近似，
-     * 想要精确条数就得在存储层做过滤，那会让"某人看到的历史"变成一份需要物化的东西。
-     */
-    private List<SocialStore.ChatMessage> withoutBlocked(List<SocialStore.ChatMessage> messages,
-                                                         String viewerId) {
-        List<String> blocked = store.blockedPlayers(viewerId);
-        if (blocked.isEmpty()) {
-            return messages;
-        }
-        List<SocialStore.ChatMessage> out = new ArrayList<>(messages.size());
-        for (SocialStore.ChatMessage message : messages) {
-            if (!blocked.contains(message.senderId())) {
-                out.add(message);
-            }
-        }
-        return out;
-    }
-
     /** 举报的限频窗口：24 小时（契约 `SOCIAL_REPORT_DAILY_LIMIT` 的 why 里写着"同一目标 24h 内"）。 */
     private static final long REPORT_WINDOW_MILLIS = 24L * 3_600_000L;
 
@@ -2168,15 +2154,16 @@ public class SocialAppService {
         int historyCap;
         try {
             channelKey = requireChannelKey(channel, playerId, null);
-            contentSecurity.requireClean(playerId,
-                    com.ironoath.web.security.ContentSecurityClient.Scene.SOCIAL_LOG,
-                    content, ErrorCode.SOCIAL_CHAT_CONTENT_INVALID, "分享的战报");
             message = new SocialStore.ChatMessage(
                     "msg_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 16),
                     channel.name(), playerId, nickname(playerId), content, now);
             historyCap = Math.toIntExact(configs.longParam("CHAT_LOCAL_HISTORY_MAX"));
             share = new SocialStore.PendingShare(reportId, playerId, requestId, message.messageId(), expiresAt);
             share.validate(channelKey, message, historyCap);
+            chatBudget.requireReadable(toMessageView(message), historyCap);
+            contentSecurity.requireClean(playerId,
+                    com.ironoath.web.security.ContentSecurityClient.Scene.SOCIAL_LOG,
+                    content, ErrorCode.SOCIAL_CHAT_CONTENT_INVALID, "分享的战报");
             if (!channelKey.equals(channelKey(channel, playerId, null))) {
                 throw new BizException(ErrorCode.SOCIAL_CHAT_CHANNEL_INVALID, "分享期间所属组织已变化");
             }

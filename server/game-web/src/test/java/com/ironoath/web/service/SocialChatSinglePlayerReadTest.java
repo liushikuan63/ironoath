@@ -52,6 +52,7 @@ import com.ironoath.web.social.SocialStore;
 @ActiveProfiles("test")
 class SocialChatSinglePlayerReadTest {
 
+    @Autowired private com.ironoath.config.ConfigRegistry configs;
     @Autowired private SocialAppService social;
     @Autowired private PlayerInitService init;
     @Autowired private TimeService time;
@@ -95,7 +96,7 @@ class SocialChatSinglePlayerReadTest {
         assertThat(result.messages()).extracting(ChatMessageView::messageId)
                 .containsExactlyElementsOf(f.messageIds().subList(3, 5));
         assertThat(result.hasMore()).isTrue();
-        assertSingleChannelRead(f, null, 3);
+        assertSingleChannelRead(f, null);
     }
 
     @Test
@@ -104,7 +105,7 @@ class SocialChatSinglePlayerReadTest {
         var result = social.chatList(f.playerId(), new ChatListReq(ChatChannel.PRIVATE, f.otherId(), null, 2), f.now());
         assertThat(result.messages()).extracting(ChatMessageView::messageId).containsExactlyElementsOf(f.messageIds());
         assertThat(result.hasMore()).isFalse();
-        assertSingleChannelRead(f, null, 3);
+        assertSingleChannelRead(f, null);
     }
 
     @Test
@@ -115,7 +116,7 @@ class SocialChatSinglePlayerReadTest {
         assertThat(page.messages()).extracting(ChatMessageView::messageId)
                 .containsExactlyElementsOf(f.messageIds().subList(2, 4));
         assertThat(page.hasMore()).isTrue();
-        assertSingleChannelRead(f, cursor, 3);
+        assertSingleChannelRead(f, cursor);
 
         clearInvocations(store);
         cursor = f.messageIds().get(2);
@@ -123,14 +124,14 @@ class SocialChatSinglePlayerReadTest {
         assertThat(oldest.messages()).extracting(ChatMessageView::messageId)
                 .containsExactlyElementsOf(f.messageIds().subList(0, 2));
         assertThat(oldest.hasMore()).isFalse();
-        assertSingleChannelRead(f, cursor, 3);
+        assertSingleChannelRead(f, cursor);
 
         clearInvocations(store);
         cursor = f.messageIds().get(0);
         var empty = social.chatList(f.playerId(), new ChatListReq(ChatChannel.PRIVATE, f.otherId(), cursor, 2), f.now());
         assertThat(empty.messages()).isEmpty();
         assertThat(empty.hasMore()).isFalse();
-        assertSingleChannelRead(f, cursor, 3);
+        assertSingleChannelRead(f, cursor);
     }
 
     @Test
@@ -140,7 +141,7 @@ class SocialChatSinglePlayerReadTest {
                 new ChatListReq(ChatChannel.PRIVATE, f.otherId(), "unknown-cursor", 2), f.now());
         assertThat(result.messages()).isEmpty();
         assertThat(result.hasMore()).isFalse();
-        assertSingleChannelRead(f, "unknown-cursor", 3);
+        assertSingleChannelRead(f, "unknown-cursor");
     }
 
     @Test
@@ -151,23 +152,23 @@ class SocialChatSinglePlayerReadTest {
         var result = social.chatList(f.playerId(), new ChatListReq(ChatChannel.PRIVATE, f.otherId(), null, 2), f.now());
         assertThat(result.messages()).extracting(ChatMessageView::messageId).containsExactly(f.messageIds().get(4));
         assertThat(result.hasMore()).isTrue();
-        assertSingleChannelRead(f, null, 3);
+        assertSingleChannelRead(f, null);
     }
 
     @Test
-    void chatListClampsBothLimitBoundariesBeforeReading() {
+    void chatListClampsBothLimitBoundariesOnOneSnapshot() {
         ChatFixture f = chatFixture(5);
         var minimum = social.chatList(f.playerId(), new ChatListReq(ChatChannel.PRIVATE, f.otherId(), null, 0), f.now());
         assertThat(minimum.messages()).extracting(ChatMessageView::messageId).containsExactly(f.messageIds().get(4));
         assertThat(minimum.hasMore()).isTrue();
-        assertSingleChannelRead(f, null, 2);
+        assertSingleChannelRead(f, null);
 
         clearInvocations(store);
         var maximum = social.chatList(f.playerId(),
                 new ChatListReq(ChatChannel.PRIVATE, f.otherId(), null, Integer.MAX_VALUE), f.now());
         assertThat(maximum.messages()).extracting(ChatMessageView::messageId).containsExactlyElementsOf(f.messageIds());
         assertThat(maximum.hasMore()).isFalse();
-        assertSingleChannelRead(f, null, maximum.historyCap() + 1);
+        assertSingleChannelRead(f, null);
     }
 
     @Test
@@ -176,7 +177,7 @@ class SocialChatSinglePlayerReadTest {
         var result = social.chatList(f.playerId(), new ChatListReq(ChatChannel.PRIVATE, f.otherId(), null, 2), f.now());
         assertThat(result.messages()).isEmpty();
         assertThat(result.hasMore()).isFalse();
-        assertSingleChannelRead(f, null, 3);
+        assertSingleChannelRead(f, null);
     }
 
     private record ChatFixture(String playerId, String otherId, String channelKey, List<String> messageIds, long now) { }
@@ -204,8 +205,8 @@ class SocialChatSinglePlayerReadTest {
                 "聊天读数", time.serverNow(), "")).playerId();
     }
 
-    private void assertSingleChannelRead(ChatFixture fixture, String cursor, int requestedLimit) {
-        verify(store, times(1)).chat(fixture.channelKey(), cursor, requestedLimit);
+    private void assertSingleChannelRead(ChatFixture fixture, String cursor) {
+        verify(store, times(1)).chat(fixture.channelKey(), cursor, Math.toIntExact(configs.longParam("CHAT_LOCAL_HISTORY_MAX")));
         verify(store, times(1)).chat(anyString(), any(), anyInt());
         verify(store, never()).hasMore(anyString(), any(), anyInt());
     }

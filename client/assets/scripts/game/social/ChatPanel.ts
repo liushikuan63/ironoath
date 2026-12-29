@@ -176,6 +176,8 @@ export interface ChatViewInput {
   readonly page: number
   /** 服务端上一次回的 `hasMore`（还能不能往更早翻）。 */
   readonly hasMoreOlder: boolean
+  /** 首屏不足一页时记录已经看过的条数，补包后不移动这条分界。 */
+  readonly firstRows?: number
 }
 
 /** 聊天页签的展示数据。 */
@@ -223,8 +225,13 @@ export interface ChatPanelData {
 /** 合并一段历史：按 messageId 去重、按时间升序、超出上限丢最旧。 */
 export function mergeChatHistory(existing: readonly ChatMessageView[],
                                  incoming: readonly ChatMessageView[],
-                                 cap: number = CHAT_LOCAL_HISTORY_FALLBACK_MAX): ChatMessageView[] {
+                                 cap: number = CHAT_LOCAL_HISTORY_FALLBACK_MAX,
+                                 older = false): ChatMessageView[] {
   const byId = new Map<string, ChatMessageView>()
+  // 同毫秒不能按 ID 重排，首条还要用作下一次请求的游标。旧包先占位，再由新回包覆盖内容。
+  if (older) {
+    for (const message of incoming) byId.set(message.messageId, message)
+  }
   for (const message of existing) {
     byId.set(message.messageId, message)
   }
@@ -236,8 +243,7 @@ export function mergeChatHistory(existing: readonly ChatMessageView[],
   // `[].concat(map.values())`，运行时得到的是"装着迭代器的一元数组" —— 于是排序/映射全都对着
   // 迭代器做，症状是面板整个画不出来（而 node:test 用 tsc 编译、真展开，测试全绿）。
   // 同一条纪律见 `game/store/Store.ts`（那里踩过一次 Set 的同一个坑）
-  const all = Array.from(byId.values()).sort((a, b) =>
-    a.sentAt - b.sentAt || a.messageId.localeCompare(b.messageId))
+  const all = Array.from(byId.values()).sort((a, b) => a.sentAt - b.sentAt)
   return all.length <= cap ? all : all.slice(all.length - cap)
 }
 
@@ -330,8 +336,9 @@ export function chatContentPerPage(total: number, capacity: number = CHAT_PAGE_R
 }
 
 /** 一段本地历史共几页。**与 {@link chatPageOf} 用同一个 perPage**，抄一份就会分叉。 */
-export function chatPageCount(total: number, capacity: number = CHAT_PAGE_ROWS): number {
-  return pageCount(total, chatContentPerPage(total, capacity))
+export function chatPageCount(total: number, capacity: number = CHAT_PAGE_ROWS, firstRows = 0): number {
+  const size = chatContentPerPage(firstRows ? capacity + 1 : total, capacity)
+  return firstRows ? pageCount(total + size - firstRows, size) : pageCount(total, size)
 }
 
 /** 聊天的一页。 */
@@ -365,15 +372,15 @@ export interface ChatPageView {
  */
 export function chatPageOf(messages: readonly ChatMessageView[], myPlayerId: string | null,
                            nowServer: number, page: number, hasMoreOlder: boolean,
-                           capacity: number = CHAT_PAGE_ROWS): ChatPageView {
+                           capacity: number = CHAT_PAGE_ROWS, firstRows = 0): ChatPageView {
   const total = messages.length
   // 每页几条由**容量**现算：装不下时为翻页行让出一格（见 CHAT_PAGE_ROWS 的说明）
-  const size = chatContentPerPage(total, capacity)
-  const pages = pageCount(total, size)
+  const size = chatContentPerPage(firstRows ? capacity + 1 : total, capacity)
+  const pages = chatPageCount(total, capacity, firstRows)
   const safe = Math.max(0, Math.min(page, pages - 1))
-  // 第 0 页 = 最后 size 条。倒着数：end 从末尾往回收
-  const end = Math.max(0, total - safe * size)
-  const start = Math.max(0, end - size)
+  // 只给首屏的空位留空间。用实际首屏宽度倒推后续页，不让新消息行挤进已经读过的页。
+  const end = safe === 0 ? total : total - (firstRows || size) - (safe - 1) * size
+  const start = Math.max(0, end - (safe === 0 && firstRows ? firstRows : size))
   // 一句话说不清"第几页"与"还剩多少"：行数会被那一格让位改掉，所以每页几条也报出来
   const perPageText = pages > 1 ? ` · 每页 ${size} 条` : ''
   return {
@@ -446,7 +453,7 @@ export function buildChatPanel(input: ChatViewInput): ChatPanelData {
   const pageView = conversationsMode
     ? null
     : chatPageOf(input.messages, input.myPlayerId, input.localNow + input.offsetMs,
-      input.page, input.hasMoreOlder)
+      input.page, input.hasMoreOlder, CHAT_PAGE_ROWS, input.firstRows)
   return {
     channel: input.channel,
     channelTabs,

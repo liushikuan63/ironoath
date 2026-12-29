@@ -4713,6 +4713,76 @@ async function settle(): Promise<void> {
   }
 }
 
+function chatBatch(first: number, count: number, hasMore: boolean, sameTime = false) {
+  return {
+    messages: Array.from({ length: count }, (_, i) => ({
+      messageId: 'row-' + (100 - first - i), channel: 'WORLD', senderId: 'P3', senderName: '丙',
+      content: String(first + i), sentAt: SERVER_NOW - 100 + (sameTime ? 0 : first + i),
+    })),
+    hasMore, historyCap: 200, serverNow: SERVER_NOW,
+  }
+}
+
+test('聊天分页：9 条首包的残页与数个短包连续衔接，更新和再次向旧都只读缓存', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.http.queueResponses('/chat/list', chatBatch(5, 9, true), chatBatch(4, 1, true),
+    chatBatch(3, 1, true), chatBatch(0, 3, false))
+  await h.root.openChat()
+  const page = () => h.lastChat!.messages.map(m => Number(m.content))
+  const pages = [page()]
+  while (h.lastChat?.canOlder) {
+    assert.ok(pages.length < 14)
+    await h.root.turnChatPage(1)
+    pages.push(page())
+  }
+  assert.deepEqual(pages.slice().reverse().flat(), Array.from({ length: 14 }, (_, n) => n))
+  for (let i = pages.length - 2; i >= 0; --i) {
+    await h.root.turnChatPage(-1)
+    assert.deepEqual(page(), pages[i])
+  }
+  for (let i = 1; i < pages.length; ++i) {
+    await h.root.turnChatPage(1)
+    assert.deepEqual(page(), pages[i])
+  }
+  assert.equal(h.http.countOf('/chat/list'), 4)
+})
+
+test('聊天分页：同毫秒沿用服务端顺序，整页翻完才从首条游标续读', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.http.queueResponses('/chat/list', chatBatch(5, 8, true, true), chatBatch(0, 5, false, true))
+  await h.root.openChat()
+  await h.root.turnChatPage(1)
+  assert.equal(h.http.countOf('/chat/list'), 1)
+  await h.root.turnChatPage(1)
+  const request = h.http.calls.filter(c => c.path === '/chat/list')[1]!.body
+  assert.equal(request.beforeMessageId, 'row-95')
+  assert.equal(request.limit, 20)
+  assert.deepEqual(h.lastChat?.messages.map(m => m.content), ['1', '2', '3', '4'])
+  assert.equal(h.lastChat?.pages, 4)
+})
+
+test('聊天分页：换号清空历史，迟到的续页不能改写新号的首屏和游标', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.http.queueResponses('/chat/list', chatBatch(5, 8, true), chatBatch(0, 5, false), chatBatch(20, 1, false))
+  await h.root.openChat()
+  await h.root.turnChatPage(1)
+  const release = h.http.hold('/chat/list')
+  const pending = h.root.turnChatPage(1)
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: 'P2' })
+  await h.root.start('dev-2', '乙')
+  const afterLogin = h.lastChat?.totalMessages
+  await h.root.openChat()
+  release()
+  await pending
+  assert.equal(afterLogin, 0)
+  assert.equal(h.lastChat?.totalMessages, 1)
+  assert.deepEqual(h.lastChat?.messages.map(m => m.content), ['20'])
+  assert.equal(h.lastChat?.canOlder, false)
+})
+
 test('聊天：进页签拉当前频道历史，画成消息行；切到私聊未选会话时改画会话列表且不发请求', async () => {
   const h = harness()
   h.http.overrides.set('/chat/list', {
@@ -13943,3 +14013,338 @@ for (const command of ['squadKick', 'allianceKick', 'setRole'] as const) {
     }
   }
 }
+
+/** B22 只用本次登录和新生成的消息标识。跨组织时同一个频道键也不能继承旧历史。 */
+function b22Rows(channel: string, count: number, hasMore = false) {
+  const senderId = randomUUID()
+  const messages = Array.from({ length: count }, (_, i) => ({
+    messageId: randomUUID(), channel, senderId, senderName: '渡口', content: '消息' + i, sentAt: SERVER_NOW,
+  }))
+  return { messages, hasMore, historyCap: 200, serverNow: SERVER_NOW }
+}
+
+for (const scope of ['squad', 'alliance'] as const) {
+  for (const action of ['list', 'send', 'page'] as const) {
+    for (const change of ['back', 'independent', 'same', 'other'] as const) {
+      test('B22 当前组织 ' + scope + '/' + action + '/' + change, async () => {
+        const f = await memberCommandFixture(scope === 'squad' ? 'squadKick' : 'setRole')
+        const { h } = f
+        const channel = scope === 'squad' ? 'SQUAD' : 'ALLIANCE'
+        h.http.overrides.set('/chat/list', b22Rows(channel, 3, true))
+        await h.root.selectChatChannel(channel)
+        const later = b22Rows(channel, 1)
+        const path = action === 'send' ? '/chat/send' : '/chat/list'
+        h.http.overrides.set(path, action === 'send'
+          ? { message: later.messages[0], serverNow: SERVER_NOW } : later)
+        const release = h.http.hold(path)
+        const pending = action === 'list' ? h.root.openChat() : action === 'page'
+          ? h.root.turnChatPage(1) : h.root.sendChat('晚潮')
+        await f.change(change)
+        const before = h.lastChat
+        release()
+        await pending
+        if (change === 'independent') {
+          assert.ok(h.lastChat!.totalMessages > 0)
+          assert.equal(h.lastChat?.sentSeq, action === 'send' ? 1 : 0)
+          assert.ok(h.lastChat!.messages.some(m => m.messageId === later.messages[0]!.messageId))
+        } else {
+          assert.equal(before?.totalMessages, 0)
+          assert.equal(before?.canOlder, false)
+          assert.deepEqual(h.lastChat, before)
+        }
+      })
+    }
+  }
+  test('B22 后台频道换组织 ' + scope, async () => {
+    const { h, change } = await memberCommandFixture(scope === 'squad' ? 'squadKick' : 'setRole')
+    const channel = scope === 'squad' ? 'SQUAD' : 'ALLIANCE'
+    h.http.overrides.set('/chat/list', b22Rows(channel, 7, true))
+    await h.root.selectChatChannel(channel)
+    h.http.overrides.set('/chat/list', b22Rows('WORLD', 2))
+    await h.root.selectChatChannel('WORLD')
+    const world = h.lastChat
+    await change('back')
+    assert.deepEqual(h.lastChat, world)
+    const release = h.http.hold('/chat/list')
+    h.http.overrides.set('/chat/list', b22Rows(channel, 0))
+    const pending = h.root.selectChatChannel(channel)
+    const before = h.lastChat
+    release()
+    await pending
+    assert.equal(before?.totalMessages, 0)
+    assert.equal(before?.canOlder, false)
+    assert.equal(h.lastChat?.totalMessages, 0)
+  })
+}
+
+test('B22 新游标 136 条同毫秒短包，翻回和再向前不追加请求', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  const { messages } = b22Rows('WORLD', 136)
+  const packets = []
+  let end = messages.length
+  while (end > 0) {
+    const start = Math.max(0, end - [2, 3, 12, 1, 8, 7][packets.length % 6]!)
+    packets.push({ messages: messages.slice(start, end), hasMore: start > 0, historyCap: 200, serverNow: SERVER_NOW })
+    end = start
+  }
+  h.http.queueResponses('/chat/list', ...packets)
+  await h.root.openChat()
+  const read = () => h.lastChat!.messages.map(m => m.messageId)
+  const pages = [read()]
+  while (h.lastChat!.canOlder) {
+    assert.ok(pages.length < 40)
+    await h.root.turnChatPage(1)
+    pages.push(read())
+  }
+  assert.deepEqual([...pages].reverse().flat(), messages.map(m => m.messageId))
+  for (let i = pages.length - 2; i >= 0; i--) {
+    await h.root.turnChatPage(-1)
+    assert.deepEqual(read(), pages[i])
+  }
+  for (const expected of pages.slice(1)) {
+    await h.root.turnChatPage(1)
+    assert.deepEqual(read(), expected)
+  }
+  const cursors = h.http.calls.filter(c => c.path === '/chat/list').map(c => c.body.beforeMessageId)
+  assert.deepEqual(cursors, [null, ...packets.slice(0, -1).map(p => p.messages[0]!.messageId)])
+})
+
+test('B22 新游标 拦截后全空的刷新不能保留旧内容', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  h.http.queueResponses('/chat/list', b22Rows('WORLD', 2, true), b22Rows('WORLD', 0))
+  await h.root.openChat()
+  await h.root.openChat()
+  assert.equal(h.lastChat?.totalMessages, 0)
+  assert.equal(h.lastChat?.canOlder, false)
+})
+
+for (const state of ['失败', '换号', '重开', '成功'] as const) {
+  test('B22 私信消账 ' + state, async () => {
+    const h = harness()
+    const peer = randomUUID()
+    h.http.overrides.set('/social/summary', summaryWithEvents([privateEvent(randomUUID(), peer, SERVER_NOW)]))
+    await powerSessionLogin(h)
+    h.http.overrides.set('/chat/list', b22Rows('PRIVATE', 1))
+    const release = h.http.hold('/chat/list')
+    if (state === '失败') h.http.failPaths.add('/chat/list')
+    const first = h.root.openConversation(peer)
+    if (state === '换号') await powerSessionLogin(h)
+    const next = state === '重开' ? h.root.openConversation(peer) : undefined
+    release()
+    await Promise.all([first, next])
+    assert.equal(h.http.countOf('/social/ackEvents'), state === '成功' || state === '重开' ? 1 : 0)
+  })
+}
+
+test('B22 私信超长业务拒绝保留历史、页码及输入确认序号', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  h.http.overrides.set('/chat/list', b22Rows('PRIVATE', 10))
+  await h.root.openConversation(randomUUID())
+  await h.root.turnChatPage(1)
+  const before = h.lastChat!
+  h.http.failPaths.add('/chat/send')
+  await h.root.sendChat('长🌊'.repeat(2100))
+  assert.equal(h.http.countOf('/chat/send'), 1)
+  assert.deepEqual(h.lastChat?.messages, before.messages)
+  assert.deepEqual([h.lastChat?.sentSeq, h.lastChat?.page, h.lastChat?.totalMessages], [0, before.page, 10])
+  assert.ok(h.lastChat?.hintText)
+})
+
+for (const scope of ['squad', 'alliance'] as const) {
+  test('B22 合成退避 ' + scope + ' 原组织失效不二次投递', async () => {
+    let start!: () => void, release!: () => void
+    const waiting = new Promise<void>(resolve => { start = resolve })
+    const blocked = new Promise<void>(resolve => { release = resolve })
+    const { h, change } = await memberCommandFixture(scope === 'squad' ? 'squadKick' : 'setRole',
+      async () => { start(); await blocked })
+    const channel = scope === 'squad' ? 'SQUAD' : 'ALLIANCE'
+    h.http.overrides.set('/chat/list', b22Rows(channel, 1))
+    await h.root.selectChatChannel(channel)
+    const post = h.http.post.bind(h.http)
+    let attempts = 0
+    h.http.post = async (url, body, headers) => {
+      if (new URL(url).pathname === '/chat/send') {
+        attempts++
+        return { status: 503, bodyText: '' }
+      }
+      return post(url, body, headers)
+    }
+    const pending = h.root.sendChat('待确认的潮汐')
+    await waiting
+    await change('back')
+    release()
+    await pending
+    assert.equal(attempts, 1)
+    assert.equal(h.lastChat?.totalMessages, 0)
+    assert.equal(h.lastChat?.sentSeq, 0)
+    assert.equal(h.net.pendingCount(), 0)
+  })
+}
+
+test('B22 合成私信 10045 拒绝不能清输入或挪动历史页', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  h.http.overrides.set('/chat/list', b22Rows('PRIVATE', 9))
+  await h.root.openConversation(randomUUID())
+  await h.root.turnChatPage(1)
+  const before = h.lastChat!
+  h.http.bizFailNext = { code: 10045, msg: '消息内容不合法', detail: null }
+  await h.root.sendChat('浪🌊'.repeat(2300))
+  assert.deepEqual(h.lastChat?.messages, before.messages)
+  assert.equal(h.lastChat?.hintText, '消息内容不合法')
+  assert.equal(h.lastChat?.sentSeq, 0)
+  assert.equal(h.lastChat?.page, 1)
+  assert.equal(h.http.countOf('/chat/send'), 1)
+})
+
+test('B22 合成私信 切换对象后迟回不清另一方的输入', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  h.http.overrides.set('/chat/list', b22Rows('PRIVATE', 3))
+  await h.root.openConversation(randomUUID())
+  h.http.overrides.set('/chat/send', { message: b22Rows('PRIVATE', 1).messages[0], serverNow: SERVER_NOW })
+  const release = h.http.hold('/chat/send')
+  const pending = h.root.sendChat('第一位收件人')
+  h.http.overrides.set('/chat/list', b22Rows('PRIVATE', 1))
+  await h.root.openConversation(randomUUID())
+  const before = h.lastChat
+  release()
+  await pending
+  assert.deepEqual(h.lastChat, before)
+})
+
+test('B22 合成名单 换号期间的拉黑迟回不能清空新号世界历史', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  const id = randomUUID()
+  h.http.overrides.set('/social/block', { blocked: [{ playerId: id, name: '白帆' }], serverNow: SERVER_NOW })
+  const release = h.http.hold('/social/block')
+  const pending = h.root.blockPlayer(id)
+  await powerSessionLogin(h)
+  h.http.overrides.set('/chat/list', b22Rows('WORLD', 7))
+  await h.root.openChat()
+  const before = h.lastChat
+  release()
+  await pending
+  assert.deepEqual(h.lastChat, before)
+  assert.equal(h.http.countOf('/chat/list'), 1)
+})
+
+test('B22 合成短包 136 条跨游标续页，每屏四条且向回不再拉取', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  const all = b22Rows('WORLD', 136)
+  const packets = []
+  let to = all.messages.length
+  for (const width of [15, 13, 6, 20, 3, 18, 11, 17, 13, 20]) {
+    const start = to - width
+    packets.push({ ...all, messages: all.messages.slice(start, to), hasMore: start > 0 })
+    to = start
+  }
+  assert.equal(to, 0)
+  h.http.queueResponses('/chat/list', ...packets)
+  await h.root.openChat()
+  for (let i = 0; i < 34; ++i) {
+    if (i) await h.root.turnChatPage(1)
+    const end = 136 - 4 * i
+    assert.deepEqual(h.lastChat?.messages.map(m => m.messageId),
+      all.messages.slice(end - 4, end).map(m => m.messageId))
+  }
+  assert.equal(h.lastChat?.canOlder, false)
+  assert.equal(h.lastChat?.totalMessages, 136)
+  for (let i = 0; i < 33; ++i) await h.root.turnChatPage(-1)
+  assert.equal(h.lastChat?.page, 0)
+  assert.deepEqual(h.http.calls.filter(c => c.path === '/chat/list').map(c => c.body.beforeMessageId),
+    [null, ...packets.slice(0, -1).map(p => p.messages[0]!.messageId)])
+})
+
+for (const state of ['relogin', 'independent', 'active'] as const) {
+  for (const action of ['list', 'send', 'page'] as const) {
+    test('B22 最终回执 ' + state + '/' + action, async () => {
+      const { h, change } = await memberCommandFixture('squadKick')
+      h.http.overrides.set('/chat/list', b22Rows('SQUAD', 4, true))
+      await h.root.selectChatChannel('SQUAD')
+      const path = action === 'send' ? '/chat/send' : '/chat/list'
+      const release = h.http.hold(path)
+      const next = b22Rows('SQUAD', 4)
+      h.http.queueResponses(path, action === 'send' ? { message: next.messages[0], serverNow: SERVER_NOW } : next)
+      const pending = action === 'list' ? h.root.openChat()
+        : action === 'send' ? h.root.sendChat('守望') : h.root.turnChatPage(1)
+      if (state === 'relogin') {
+        await change('same')
+        h.http.overrides.set('/chat/list', b22Rows('WORLD', 6))
+        await h.root.openChat()
+        await h.root.turnChatPage(1)
+      } else if (state === 'independent') await change('independent')
+      const before = h.lastChat
+      release()
+      await pending
+      if (state === 'relogin') {
+        assert.deepEqual(h.lastChat, before)
+        assert.equal(h.lastChat?.page, 1)
+      } else {
+        assert.equal(h.lastChat?.channel, 'SQUAD')
+        assert.equal(h.lastChat?.sentSeq, action === 'send' ? 1 : 0)
+        assert.equal(h.lastChat?.totalMessages, action === 'list' ? 4 : action === 'send' ? 5 : 8)
+        assert.equal(h.lastChat?.page, action === 'page' ? 1 : 0)
+        assert.ok(h.lastChat?.messages.some(m => m.messageId === next.messages[0]!.messageId))
+      }
+    })
+  }
+}
+
+test('B22 最终回执 登录挂起或失败期间不发出频道操作', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  h.http.overrides.set('/chat/list', b22Rows('WORLD', 5, true))
+  await h.root.openChat()
+  const release = h.http.hold('/player/init')
+  h.http.failPaths.add('/player/init')
+  const login = powerSessionLogin(h)
+  const attempt = async () => {
+    await h.root.selectChatChannel('ALLIANCE')
+    await h.root.openConversation(randomUUID())
+    await h.root.sendChat('冬夜')
+    await h.root.turnChatPage(1)
+    assert.equal(h.lastChat?.totalMessages, 0)
+    assert.equal(h.http.countOf('/chat/send'), 0)
+    assert.equal(h.http.countOf('/chat/list'), 1)
+  }
+  await attempt()
+  release()
+  assert.equal(await login, false)
+  await attempt()
+})
+
+test('B22 最终回执 新登录只消本次私信事件', async () => {
+  const h = harness()
+  const peer = randomUUID()
+  const id = randomUUID()
+  h.http.overrides.set('/social/summary', summaryWithEvents([
+    privateEvent(id, peer, SERVER_NOW), privateEvent(randomUUID(), randomUUID(), SERVER_NOW),
+  ]))
+  await powerSessionLogin(h)
+  h.http.overrides.set('/chat/list', b22Rows('PRIVATE', 4))
+  await h.root.openConversation(peer)
+  const acks = h.http.calls.filter(c => c.path === '/social/ackEvents')
+  assert.deepEqual(acks.map(c => c.body.eventIds), [[id]])
+})
+
+test('B22 最终回执 回翻撤销未收齐的旧页，不改变已展示的顺序', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  h.http.queueResponses('/chat/list', b22Rows('WORLD', 8, true), b22Rows('WORLD', 1, true))
+  await h.root.openChat()
+  const first = h.lastChat
+  await h.root.turnChatPage(1)
+  const release = h.http.hold('/chat/list')
+  const pending = h.root.turnChatPage(1)
+  await h.root.turnChatPage(-1)
+  release()
+  await pending
+  assert.deepEqual(h.lastChat, first)
+  assert.equal(h.http.countOf('/chat/list'), 2)
+})

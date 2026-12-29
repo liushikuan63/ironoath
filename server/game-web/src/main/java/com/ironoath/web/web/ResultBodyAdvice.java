@@ -4,6 +4,7 @@ import com.ironoath.common.Result;
 import com.ironoath.common.log.TraceContext;
 import com.ironoath.common.time.TimeService;
 import com.ironoath.web.config.GameProperties;
+import com.ironoath.web.dto.generated.ChatListResp;
 import com.ironoath.web.dto.generated.CrashDetailResp;
 import com.ironoath.web.dto.generated.CrashListResp;
 import org.springframework.core.MethodParameter;
@@ -31,8 +32,11 @@ public class ResultBodyAdvice implements ResponseBodyAdvice<Object> {
     private final TimeService timeService;
     private final GameProperties properties;
     private final CrashResponseBudget crashBudget;
+    private final ChatResponseBudget chatBudget;
 
-    public ResultBodyAdvice(TimeService timeService, GameProperties properties, CrashResponseBudget crashBudget) {
+    public ResultBodyAdvice(TimeService timeService, GameProperties properties,
+                            CrashResponseBudget crashBudget, ChatResponseBudget chatBudget) {
+        this.chatBudget = chatBudget;
         this.crashBudget = crashBudget;
         this.timeService = timeService;
         this.properties = properties;
@@ -55,6 +59,9 @@ public class ResultBodyAdvice implements ResponseBodyAdvice<Object> {
                 .withServerNow(timeService.serverNow());
         // 生产环境剥离 detail：里面常带内部字段名与配置 id，泄漏出去等于给外挂作者送地图
         Result<?> visible = properties.exposeDetail() ? enriched : enriched.withoutDetail();
+        if (visible.data() instanceof ChatListResp page) {
+            return chatBudget.fit(visible, page);
+        }
         if (visible.data() instanceof CrashListResp page) {
             return crashBudget.fit(visible, page);
         }
