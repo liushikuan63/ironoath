@@ -13205,3 +13205,36 @@ test('入盟决策补充：切换账号后旧审批迟回不报错、不记失�
   await old
   assert.deepEqual(state(), before)
 })
+
+async function rosterReadBackoff(change: 'relogin' | 'switch' | 'stay') {
+  let asleep!: () => void, wake!: () => void
+  const delayed = new Promise<void>(resolve => { asleep = resolve })
+  const wait = new Promise<void>(resolve => { wake = resolve })
+  const { h, path, me } = await reviewDecisionFixture(async () => { asleep(); await wait })
+  const get = h.http.get.bind(h.http)
+  const attempts: Array<string | undefined> = []
+  let duringLogin = false
+  h.http.get = async (url, headers = {}) => {
+    if (!duringLogin && new URL(url).pathname === path) {
+      attempts.push(headers['X-Player-Id'])
+      if (attempts.length === 1) return { status: 503, bodyText: '' }
+    }
+    return get(url, headers)
+  }
+  const reading = h.root.loadSocialDiscovery()
+  await delayed
+  if (change !== 'stay') {
+    duringLogin = true
+    assert.equal(await powerSessionLogin(h, change === 'relogin' ? me : randomUUID()), true)
+    duringLogin = false
+  }
+  const before = h.errors.length
+  wake()
+  await reading
+  assert.deepEqual(attempts, change === 'stay' ? [me, me] : [me])
+  assert.equal(h.errors.length, before)
+}
+
+test('审批名单退避：同号重登后不再读取旧名单', () => rosterReadBackoff('relogin'))
+test('审批名单退避：换号后不借用新身份补发旧读取', () => rosterReadBackoff('switch'))
+test('审批名单退避：同一登录可用原身份补读', () => rosterReadBackoff('stay'))

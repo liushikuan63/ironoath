@@ -1,0 +1,38 @@
+{
+  "firstToolError": "pair.py SyntaxError: invalid syntax at pass keyword before any writes. Corrected to a dictionary literal.",
+  "base": "6bad08febd2318d19f67f8ec8cd97e44589b5d5c",
+  "title": "#2992 B16 #2 名单退避越过重登，换号后旧 GET 携新身份重发",
+  "result": "首次 503 后，同号和换号各观测 2 次尝试，预期各 1 次。同一登录保留原身份重试通过。red01 1 通过、2 失败，跳过取消 0。",
+  "limits": "仅新增合成，尚未修复。",
+  "method": "仅新增合成 UUID，内存 GET 首次 503，退避期间登录的独立请求剔除。AST 只注册审批名单退避三例。",
+  "localEvidence": "client/temp/qa-01a2c23c/2927/red01",
+  "proof": {
+    "tag": "red01",
+    "uuid": "592f47f5-9181-45bf-874d-10ca4048e3fe",
+    "hashes": {
+      "client/tests/AppRoot.test.ts": "2cab5f8bb7acdb49d0ab5029560a560bd4452b7b06550f4853662746af08b92d",
+      "client/assets/scripts/game/session/AppRoot.ts": "155f529c5e68e0269585a9815eb8fe83d919b75b1c6761e30e2eb29289b787d3",
+      "client/assets/scripts/game/session/GameApi.ts": "24992911e88694c99131d49f72dfb5f97e3a701dc5316d91f91916979c19036f",
+      "client/assets/scripts/net/NetModule.ts": "7bc7eee609b0d9045364c7e4172b2c3af56f486c7f57a62bbf3c349b12927481"
+    },
+    "names": [
+      "审批名单退避：同号重登后不再读取旧名单",
+      "审批名单退避：换号后不借用新身份补发旧读取",
+      "审批名单退避：同一登录可用原身份补读"
+    ],
+    "counts": {
+      "tests": 3,
+      "pass": 1,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "exit": 1,
+    "compile": 0,
+    "runner": "4e9f47155a486de6fa4b09bc1186d098042e70a631491a46c32681db8dec95bb",
+    "tap": "8b03681d91adf77e6d157640f81608839538c85aa6f439f277707c853c56a9e3",
+    "node": "v20.13.0",
+    "ts": "5.4.5"
+  }
+}
