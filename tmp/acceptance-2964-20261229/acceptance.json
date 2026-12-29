@@ -1,0 +1,35 @@
+{
+  "issue": 2964,
+  "owner": "01a2c04b-9522-75a1-8ac4-1a4dc3be1cfc",
+  "turn": "01a2c04b-95a5-7d31-8120-12f3ea8ecd20",
+  "parent": "145d0bdd1046677f6ddc69f160e266a5ac72e5c1",
+  "checked": "2026-12-29T13:43:00+08:00",
+  "scope": "client/temp/qa-01a2c04b/2927/pass01",
+  "summary": "前任未提交候选上新建 3 项合成，3 项均失败，0 跳过。领取后迟到的列表把已领恢复成可领，旧列表失败仍报服务繁忙。双线回执倒序还会撤回已领的付费线。",
+  "remaining": "仅合成传输，待修复。父提交不含前任四份源码，回执记录候选哈希。",
+  "status": "FAIL_FOCUSED_SYNTHETIC",
+  "sources": {
+    "client/assets/scripts/game/session/AppRoot.ts": "343ad7850295e88036aa4de12bd68c9545e4fb6ffe92b292104686eebd78564c",
+    "client/assets/scripts/game/session/GameApi.ts": "e0165ca2136175472625be183921f845013c09c8f44c64b3fbb1e38d3e85fe2d",
+    "client/assets/scripts/scene/BattlePassPanelView.ts": "adf74db0344c2d6259fbf8763c3bf25f08fe02747b5cdb809412237e6137a853",
+    "client/assets/scripts/scene/GameBootstrap.ts": "1e74989c6d2e3eb9dac3fcc130c92ff3a182ff84aa6f3267681f4715b25ff3db",
+    "client/tests/AppRoot.test.ts": "9ae7f6b791cbd839f43a9a2e049c72ae4de595cd08a349073c28bb3f96b83691"
+  },
+  "artifacts": {
+    "2964-checklist-append-only.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "2964-checklist-append-only.log": "ee5cb4fb0306b6a4ffb1e78310a5917ab3a7b19e5cf7ebd96db96556f989d607",
+    "2964-checklist-table.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "2964-checklist-table.log": "1f8e77aea38f112abb10d0d3b172d0133547eb4b43e55c8059b56d769c9e7069",
+    "AppRoot.ts.inherited": "343ad7850295e88036aa4de12bd68c9545e4fb6ffe92b292104686eebd78564c",
+    "BattlePassPanelView.ts.inherited": "adf74db0344c2d6259fbf8763c3bf25f08fe02747b5cdb809412237e6137a853",
+    "GameApi.ts.inherited": "e0165ca2136175472625be183921f845013c09c8f44c64b3fbb1e38d3e85fe2d",
+    "GameBootstrap.ts.inherited": "1e74989c6d2e3eb9dac3fcc130c92ff3a182ff84aa6f3267681f4715b25ff3db",
+    "inherited01-selection.json": "dbc3764f541db204209fe0976e80ab8a045f02f969ec7f8466e82f7e3fe7ab6a",
+    "inherited01-tap.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "inherited01-tap.log": "61b990e3328d722a688fa892d4239bd4ae465d02e88031f431242c43ecc6bb14",
+    "inherited01-tsc.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "inherited01-tsc.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "isolate.cjs": "48ba01b39cba418a7a1b1514ba9ba5f5df7d5d64628efa67b9e0fd0e4d50b66a",
+    "race.ts.txt": "9755590078794094568329d0fa13f79bed806b062828fab97c253102ab040d96"
+  }
+}
