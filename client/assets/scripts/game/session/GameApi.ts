@@ -109,7 +109,7 @@ import type {
   TechCancelReq, TechCancelResp, TechListView, TechResearchReq, TechResearchResp,
   TechSpeedUpReq, TechSpeedUpResp,
 } from '../../net/generated/TechProtocol'
-import type { EquipForgeReq, EquipForgeResp, EquipInstanceListView } from '../../net/generated/EquipProtocol'
+import type { EquipForgeReq, EquipForgeResp, EquipInstanceListView, EquipInstancePageView, EquipInstanceView } from '../../net/generated/EquipProtocol'
 import type { NoticeListResp } from '../../net/generated/NoticeProtocol'
 import type {
   NationAppointReq, NationCapitalMigrationReq, NationCapitalMigrationResp,
@@ -239,8 +239,60 @@ export class GameApi {
    *
    * <p>响应里已经带了 `canForge` / `blockReason` / `nextCostIron` —— 客户端不再自己判前置、不重算铁耗曲线。
    */
-  equipInstances(): Promise<NetOutcome<EquipInstanceListView>> {
-    return this.read<EquipInstanceListView>('/equip/instances')
+  async equipInstances(isCurrent?: () => boolean): Promise<NetOutcome<EquipInstanceListView>> {
+    const session = this.sessionGeneration
+    const player = this.deps.net.currentPlayerId
+    const instances: EquipInstanceView[] = []
+    const seen = new Set<string>()
+    const invalid = (): NetOutcome<EquipInstanceListView> => ({
+      kind: 'network', message: '装备清单已变化，请重新查看', queued: false, requestId: null,
+    })
+    let first: EquipInstancePageView | undefined
+    let serverNow = 0
+    // 只在同一玩家的完整快照收齐后交付。中途失败不能用部分列表覆盖穿戴和强化状态。
+    while (true) {
+      const query = { paged: true, offset: first ? instances.length : undefined, snapshot: first?.snapshot }
+      const page = await this.read<EquipInstancePageView | EquipInstanceListView>('/equip/instances', query, true, isCurrent)
+      if (session !== this.sessionGeneration || player !== this.deps.net.currentPlayerId ||
+          isCurrent?.() === false) return this.staleOutcome()
+      if (page.kind !== 'ok') return page
+      const data = page.data
+      if (!Array.isArray(data?.instances) || !Number.isSafeInteger(data.serverNow) ||
+          data.serverNow < serverNow) return invalid()
+      serverNow = data.serverNow
+      if ('snapshot' in data) {
+        if (typeof data.snapshot !== 'string' || !/^[a-f0-9]{64}$/.test(data.snapshot) ||
+            !Number.isSafeInteger(data.totalCount) || data.totalCount < 0 ||
+            data.offset !== instances.length || instances.length + data.instances.length > data.totalCount ||
+            (!data.instances.length && data.totalCount !== 0)) return invalid()
+        if (!first) first = data
+        if (data.snapshot !== first.snapshot || data.totalCount !== first.totalCount) return invalid()
+      } else if (first || 'offset' in data || 'totalCount' in data) {
+        return invalid()
+      }
+      for (const row of data.instances) {
+        if (!GameApi.validEquipRow(row) || seen.has(row.uid)) return invalid()
+        seen.add(row.uid)
+        instances.push(row)
+      }
+      // 旧服忽略查询参数，只有首次请求允许直接接收无分页字段的完整结果。
+      if (!first || instances.length === first.totalCount) return { ...page, data: { instances, serverNow } }
+    }
+  }
+
+  /** 只检查清单契约，强化资格和价格仍由服务端判定。旧服可能省略未穿戴的归属字段。 */
+  private static validEquipRow(row: EquipInstanceView): boolean {
+    return typeof row?.uid === 'string' && row.uid.trim() !== '' && row.uid.length <= 32
+      && typeof row.equipId === 'string' && row.equipId.trim() !== ''
+      && typeof row.name === 'string' && row.name.trim() !== ''
+      && ['WEAPON', 'ARMOR', 'MOUNT', 'ACCESSORY'].includes(row.slot)
+      && ['N', 'R', 'SR', 'SSR'].includes(row.rarity)
+      && Number.isSafeInteger(row.forgeMax) && row.forgeMax >= 1
+      && [row.forgeLevel, row.mightFixed, row.commandFixed, row.wisdomFixed, row.nextCostIron]
+        .every(n => Number.isSafeInteger(n) && n >= 0)
+      && typeof row.canForge === 'boolean'
+      && ['NONE', 'MAX_LEVEL', 'IRON_LOW'].includes(row.blockReason)
+      && (row.wornByHeroId == null || (typeof row.wornByHeroId === 'string' && row.wornByHeroId.trim() !== ''))
   }
 
   /**
@@ -252,7 +304,7 @@ export class GameApi {
    * <p>入参要 **uid（实例号）不是配置行 id**：传行 id 服务端回 `PARAM_INVALID`。
    */
   forgeEquip(req: Omit<EquipForgeReq, 'requestId'>): Promise<NetOutcome<EquipForgeResp>> {
-    return this.mutate<EquipForgeReq, EquipForgeResp>('/equip/forge', req)
+    return this.mutate<EquipForgeReq, EquipForgeResp>('/equip/forge', req, false, true)
   }
 
   /** POST /stamina/buy。扣金币与体力上限判定都在服务端。 */
@@ -638,7 +690,7 @@ export class GameApi {
   }
 
   heroEquip(req: Omit<HeroEquipReq, 'requestId'>): Promise<NetOutcome<HeroGrowResp>> {
-    return this.mutate<HeroEquipReq, HeroGrowResp>('/hero/equip', req)
+    return this.mutate<HeroEquipReq, HeroGrowResp>('/hero/equip', req, false, true)
   }
 
   heroSetLineup(req: Omit<SetLineupReq, 'requestId'>): Promise<NetOutcome<SetLineupResp>> {

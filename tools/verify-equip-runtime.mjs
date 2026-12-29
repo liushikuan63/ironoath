@@ -163,7 +163,17 @@ url.searchParams.set('panel', 'hero')
 if (STUB) {
   // 必须挂在 goto **之前**（深链一进去就发请求，晚挂等于那一格读到空态 —— route-stub 头注释里那条坑）
   const stubRead = makeStubRead(context)
-  stubRead('**/equip/instances', { instances: STUB_INSTANCES })
+  const snapshot = 'ab'.repeat(32)
+  await stubRead(/\/equip\/instances(?:\?.*)?$/, url => {
+    const query = new URL(url).searchParams
+    const serverNow = Date.now()
+    if (query.get('paged') !== 'true') return { instances: STUB_INSTANCES, serverNow }
+    const offset = query.has('offset') ? Number(query.get('offset')) : 0
+    if (offset !== 0 && (offset !== 1 || query.get('snapshot') !== snapshot)) {
+      throw Error('装备夹具收到错误的续页游标')
+    }
+    return { instances: [STUB_INSTANCES[offset]], serverNow, offset, snapshot, totalCount: STUB_INSTANCES.length }
+  })
   console.log('  （夹具模式：/equip/instances 由桩提供两件 —— 一件能强化、一件满级）')
 }
 // 登录后异步挂载礼包，先绑定同次回执，再判断遮罩是否已经出现。

@@ -152,6 +152,20 @@ for (const action of ['train', 'march', 'refill'] as const) {
   })
 }
 
+for (const action of ['read', 'wear', 'takeOff', 'forge'] as const) {
+  test('装备分页：' + action + ' 退避时换号，不能以新身份重发', async () => {
+    const h = createHarness({ delay: async () => { h.net.setPlayer('next') } })
+    h.net.setPlayer('original')
+    h.http.script = [new Error('temporary disconnect'), envelope({})]
+    const outcome = action === 'read' ? await h.api.equipInstances()
+      : action === 'forge' ? await h.api.forgeEquip({ equipUid: 'e1' })
+        : await h.api.heroEquip({ heroId: 'hero_ssr_01', slot: 'WEAPON', equipUid: action === 'wear' ? 'e1' : null })
+    assert.equal(h.net.currentPlayerId, 'next')
+    assert.equal(outcome.kind, 'network')
+    assert.equal(h.http.calls.length, 1)
+  })
+}
+
 test('每个 ok 响应都喂一次 TimeSync，rtt 与 rawOffset 都用本次请求的实测值', async () => {
   const { api, http, timeSync } = createHarness()
   assert.equal(timeSync.acceptedSamples(), 0)

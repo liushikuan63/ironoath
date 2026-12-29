@@ -365,6 +365,8 @@ export interface PanelTargets {
    * 装备实例页（V03-b-S1）。入口在武将页：装备穿在武将身上，需要它的人就在那一页。
    */
   equip?(view: EquipPanelView): void
+  /** 登录开始时隐藏旧账号的装备行，避免把旧实例号交给新账号。 */
+  equipReset?(): void
   /**
    * 升级喂道具的弹层（V03-d）。**每次都带一份完整视图**：加减之后编排层会重发一次，
    * 视图不认识计数规则（夹取/全 0 能不能发都在纯逻辑里）。
@@ -707,6 +709,7 @@ export class AppRoot {
   private readonly offlineShown = new Map<string, string>()
   private readonly buildingHistories = new Map<string, BuildingFinishHistory>()
   private readonly reportedStageLosses = new Set<string>()
+  private readonly sweepsInFlight = new Set<string>()
   private readonly buildingHistoryStorage: BuildingHistoryStorage | null
   /**
    * 客户端记住的「上一次成功训练」，自动续训要续的就是这一批（B25-S2d）。
@@ -807,7 +810,9 @@ export class AppRoot {
   /** 最近一次 `/tech/list` 的响应与失败原因（V03-a-S1）。同样：失败只加一行理由，不清空 */
   private techResp: TechListView | null = null
   private techNotice: string | null = null
-  /** 最近一次 `/equip/instances` 的响应与失败原因（V03-b-S1）。同样：失败只加一行理由，不清空 */
+  private equipOwner: string | null = null
+  private equipRead = 0
+  /** 仅在同一登录内保留上次完整清单。失败不能用半份新清单替换它。 */
   private equipResp: EquipInstanceListView | null = null
   private equipNotice: string | null = null
   /** 换装目标（V03-d 第一批）：从武将行进装备库时带上的那个武将；null = 只读浏览 */
@@ -1034,6 +1039,11 @@ export class AppRoot {
    */
   async start(deviceId: string, nickName: string, wxCode: string | null = null): Promise<boolean> {
     this.refillSession++
+    this.equipOwner = null
+    this.equipResp = null
+    this.equipNotice = null
+    this.equipTarget = null
+    this.targets.equipReset?.()
     this.shopOwner = null
     // 即使同号重登，也必须撤掉旧行和闭包里的操作资格，不能沿用 Store 残留的身份。
     this.rallyOwner = null
@@ -1199,6 +1209,7 @@ export class AppRoot {
       return false
     }
     this.reportsReady = true
+    this.equipOwner = outcome.data.playerId
     this.stageOwner = outcome.data.playerId
     this.questOwner = outcome.data.playerId
     this.powerOwner = outcome.data.playerId
@@ -1540,7 +1551,7 @@ export class AppRoot {
         await this.loadTech(undefined, false, current)
         return
       case 'equip':
-        await this.loadEquip()
+        await this.loadEquip(current)
         return
       case 'quest':
         // 任务列表**按族下发**：服务端一次全发 76 行 ⇒ 响应体 28513B ⇒
@@ -2357,19 +2368,40 @@ export class AppRoot {
     }, () => session === this.refillSession && this.stageReady())
   }
 
-  /** ×10 只发**一个** `count=10` 的请求（B09 验收 9：一次请求做完一件事，弱网下不会只成一半）。 */
-  sweep(stageId: string, count: number): Promise<void> {
-    if (!this.stageReady()) return Promise.resolve()
-    this.track(TRACK_EVENTS.battleStart, { battleType: 'sweep', stageId, count: trackParam(count) })
+  /** B09 验收 9：×10 只发一次 count=10，同一按钮连点也不另开请求号。 */
+  async sweep(stageId: string, count: number): Promise<void> {
+    if (!this.stageReady()) return
     const session = this.refillSession
-    return this.write('stage', this.api.stageSweep({ stageId, count }),
-      ['resources', 'stamina', 'stage', 'army'],
-      resp => {
-        this.invalidateArmy()
-        this.invalidateBalances()
-        for (const battle of resp.results) this.trackStageLoss('sweep', stageId, battle)
-        this.targets.sweepResult?.(resp, count)
-      }, () => session === this.refillSession && this.stageReady())
+    // 旧登录的回执只能释放自己的请求，其他关卡或次数仍可独立操作。
+    const key = `${session}:${count}:${stageId}`
+    if (this.sweepsInFlight.has(key)) return
+    this.sweepsInFlight.add(key)
+    try {
+      this.track(TRACK_EVENTS.battleStart, { battleType: 'sweep', stageId, count: trackParam(count) })
+      const outcome = await this.api.stageSweep({ stageId, count })
+      if (session !== this.refillSession || !this.stageReady()) return
+      if (outcome.kind === 'biz' && outcome.code !== 1002) {
+        this.say('stage', outcome)
+        return
+      }
+      // 同键重投可能只收到 1002。撤掉战前快照，查回现状，战果只能取本次回执。
+      // 金币回读期间也不能让迟到的关卡或军队响应恢复战前选择。
+      this.invalidateArmy()
+      this.stageRead++
+      this.stageResp = null
+      this.invalidateBalances()
+      if (outcome.kind === 'ok') {
+        for (const battle of outcome.data.results) this.trackStageLoss('sweep', stageId, battle)
+        this.targets.sweepResult?.(outcome.data, count)
+      } else {
+        this.say('stage', outcome, '扫荡结果暂未确认，请核对体力和关卡进度后再操作')
+      }
+      if (session === this.refillSession && this.stageReady()) {
+        await this.refresh('resources', 'stamina', 'stage', 'army')
+      }
+    } finally {
+      this.sweepsInFlight.delete(key)
+    }
   }
 
   /** 按本次登录收到的战报去重。旧服没有胜负标记，平局与战败都可能是零星。 */
@@ -4260,6 +4292,7 @@ export class AppRoot {
    * 穿戴与强化都会改这里的数据（`wornByHeroId` / `forgeLevel`），复用旧值会显示一件已经被换下的装备。
    */
   async openEquip(heroId?: string): Promise<void> {
+    if (!this.equipReady()) return
     this.track(TRACK_EVENTS.equipView)
     this.equipTarget = heroId === undefined
       ? null
@@ -4286,7 +4319,8 @@ export class AppRoot {
       return Promise.resolve()
     }
     this.track(TRACK_EVENTS.heroEquip, { heroId, slot: trackParam(slot), action: 'wear' })
-    return this.write('equip', this.api.heroEquip({ heroId, slot, equipUid: uid }), ['hero', 'equip'])
+    return this.write('equip', this.api.heroEquip({ heroId, slot, equipUid: uid }), ['hero', 'equip'],
+      undefined, this.inventorySession())
   }
 
   /**
@@ -4298,7 +4332,8 @@ export class AppRoot {
       return Promise.resolve()
     }
     this.track(TRACK_EVENTS.heroEquip, { heroId, slot: trackParam(slot), action: 'takeOff' })
-    return this.write('equip', this.api.heroEquip({ heroId, slot, equipUid: null }), ['hero', 'equip'])
+    return this.write('equip', this.api.heroEquip({ heroId, slot, equipUid: null }), ['hero', 'equip'],
+      undefined, this.inventorySession())
   }
 
   /**
@@ -4313,8 +4348,10 @@ export class AppRoot {
    * （契约注释写明：两份判定的分叉不报错，症状是"按钮亮着却按失败"）。
    */
   forgeEquip(uid: string): Promise<void> {
+    if (!this.equipReady()) return Promise.resolve()
     this.track(TRACK_EVENTS.equipForge)
-    return this.write('equip', this.api.forgeEquip({ equipUid: uid }), ['equip', 'resources', 'hero'])
+    return this.write('equip', this.api.forgeEquip({ equipUid: uid }), ['equip', 'resources', 'hero'],
+      undefined, this.inventorySession())
   }
 
   // ---------- 武将升级（V03-d：口径＝逐件选数量） ----------
@@ -5677,8 +5714,14 @@ export class AppRoot {
    * 拉一次装备实例并下发整块视图。失败时理由原样进说明行、**不清空手里那份**（与科技/榜/赛季同一条纪律）。
    * "能不能强化"的判定全部来自响应的 `canForge`/`blockReason`，本方法不自己判。
    */
-  private async loadEquip(): Promise<void> {
-    const outcome = await this.api.equipInstances()
+  private async loadEquip(current: () => boolean = () => true): Promise<void> {
+    if (!current() || !this.equipReady()) return
+    const session = this.refillSession
+    const read = ++this.equipRead
+    // 后发读取替换整份清单。失效的中间页也不能再发下一页，或在退避后重试。
+    const active = () => session === this.refillSession && read === this.equipRead && current() && this.equipReady()
+    const outcome = await this.api.equipInstances(active)
+    if (!active()) return
     if (outcome.kind === 'ok') {
       this.equipResp = outcome.data
       this.equipNotice = null
@@ -5689,6 +5732,10 @@ export class AppRoot {
       this.say('equip', outcome)
     }
     this.targets.equip?.(buildEquipPanel(this.equipResp, this.equipNotice, this.equipTarget))
+  }
+
+  private equipReady(): boolean {
+    return !this.refillLoginPending && this.equipOwner !== null && this.equipOwner === this.playerId
   }
 
   // ---------- 聊天（B22 §一 1） ----------

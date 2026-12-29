@@ -72,10 +72,22 @@ export interface EquipInstanceView {
 }
 
 /**
- * GET /equip/instances 响应：这个玩家的全部装备实例。整份下发而不分页 —— 与科技树同一条理由：
- * 装备上限是「16 行 × 少量件数」这个量级，而服务端替客户端决定该看哪几件会造出第二个真相。
- * 包里的与穿着的都在这一个数组里（靠 `wornByHeroId` 区分），因为强化对两者都开放：
- * 「穿着的不能强化」这种规则从来没被写进任何文档，而它一旦被客户端猜出来就再也收不掉了。
+ * GET /equip/instances?paged=true 按字节分段。首页不传游标，续页须带首段 snapshot 与已收条数 offset。状态变化时整份重新读取。
+ */
+export interface EquipInstancePageView {
+  instances: EquipInstanceView[]
+  /** 服务端时钟（epoch 毫秒）。本机制没有任何到期时间，带上它只为与其他列表响应同形，省掉客户端一处特例。 */
+  serverNow: number
+  /** 含穿戴的完整件数。 */
+  totalCount: number
+  /** 本段在完整清单中的起始位置。 */
+  offset: number
+  /** 玩家及有序实例的快照，包含强化条件与穿戴归属。续页原样回传这 64 位小写十六进制串，每次请求仍需玩家身份。 */
+  snapshot: string
+}
+
+/**
+ * GET /equip/instances 无参响应及客户端合并后的完整清单。包含穿戴和在包中的全部实例。
  */
 export interface EquipInstanceListView {
   instances: EquipInstanceView[]
