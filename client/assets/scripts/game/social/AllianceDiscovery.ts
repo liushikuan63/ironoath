@@ -33,6 +33,24 @@ export interface DiscoveryView {
 
 export const EMPTY_DISCOVERY: DiscoveryView = { rows: [], notice: '' }
 
+function applicationButton(applied: boolean, full: boolean) {
+  return {
+    actionText: applied ? '已申请' : full ? '已满' : '申请加入',
+    enabled: !applied && !full,
+    reason: applied ? '等盟主或官员审核' : full ? '位置满了，等他们扩容或有人离开' : '',
+  }
+}
+
+/** 只采纳服务端明确给出的申请结果，保留其他联盟和分页提示。 */
+export function markAllianceUnavailable(view: DiscoveryView, id: string, status: 'applied' | 'full'): DiscoveryView {
+  return {
+    ...view,
+    rows: view.rows.map(row => row.id === id
+      ? { ...row, ...applicationButton(status === 'applied', status === 'full') }
+      : row),
+  }
+}
+
 export function buildDiscovery(resp: AllianceListResp | null): DiscoveryView {
   if (resp === null) {
     return { rows: [], notice: '可申请联盟读取中' }
@@ -42,9 +60,7 @@ export function buildDiscovery(resp: AllianceListResp | null): DiscoveryView {
     titleText: `[${a.tag}] ${a.name}`,
     memberText: `Lv${a.level} · ${a.memberCount}/${a.memberCap} 人`,
     // 三种状态各有各的按钮文字：只把「申请加入」灰掉而不说原因，玩家会以为是网络或按钮坏了
-    actionText: a.applied ? '已申请' : a.full ? '已满' : '申请加入',
-    enabled: !a.applied && !a.full,
-    reason: a.applied ? '等盟主或官员审核' : a.full ? '位置满了，等他们扩容或有人离开' : '',
+    ...applicationButton(a.applied, a.full),
   }))
   return {
     rows,

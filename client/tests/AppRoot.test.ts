@@ -13001,3 +13001,94 @@ test('申请复核：名单断连同号重登不重发', () => allianceApplyBack
 test('申请复核：名单断连切号不重发', () => allianceApplyBackoff('list', 'other'))
 test('申请复核：申请退避同号重登不重发', () => allianceApplyBackoff('apply', 'same'))
 test('申请复核：申请退避切号不重发', () => allianceApplyBackoff('apply', 'other'))
+
+test('申请补充：同会话名单断连仍能重试', () => allianceApplyBackoff('list', 'none'))
+test('申请补充：同会话申请遇到 503 沿用请求号', () => allianceApplyBackoff('apply', 'none'))
+
+test('申请补充：通用幂等冲突不推断已申请，显式重试换请求号', async () => {
+  const { h, first, buttons, sends, path, list } = await allianceApplyFixture()
+  h.http.bizFailNext = { code: 1002, msg: '请求重复提交', detail: null }
+  await h.root.applyToAlliance(first)
+  assert.deepEqual(buttons(), ['申请加入', '申请加入'])
+  assert.equal(h.errors.length, 1)
+  h.http.overrides.set(path, list(true))
+  await h.root.applyToAlliance(first)
+  assert.equal(sends().length, 2)
+  const [firstRequest, retry] = sends()
+  assert.ok(firstRequest && retry)
+  assert.notEqual(firstRequest.body.requestId, retry.body.requestId)
+  assert.deepEqual(buttons(), ['已申请', '申请加入'])
+})
+
+test('申请补充：重登后旧回执不能解锁新申请或触发补读', async () => {
+  const { h, me, first, apply, sends, path, list } = await allianceApplyFixture()
+  const releaseOld = h.http.hold(apply)
+  const old = h.root.applyToAlliance(first)
+  assert.equal(await powerSessionLogin(h, me), true)
+  await h.root.loadSocialDiscovery()
+  const releaseNew = h.http.hold(apply)
+  const current = h.root.applyToAlliance(first)
+  const before = h.http.countOf('/social/summary')
+  releaseOld()
+  await old
+  const duplicate = h.root.applyToAlliance(first)
+  const status = [sends().length, h.http.countOf('/social/summary')]
+  h.http.overrides.set(path, list(true))
+  releaseNew()
+  await Promise.all([current, duplicate])
+  assert.deepEqual(status, [2, before])
+  assert.equal(h.http.countOf('/social/summary'), before + 1)
+})
+
+test('申请补充：已入盟拒绝后旧摘要和进页不能解锁，新摘要可恢复', async () => {
+  const { h, first, buttons, path } = await allianceApplyFixture()
+  const wait = holdMigrationRead(h.http, '/social/summary')
+  const pending = h.root.refresh('social')
+  await wait.waiting
+  h.http.bizFailNext = { code: 10011, msg: '已经入盟', detail: null }
+  await h.root.applyToAlliance(first)
+  wait.release()
+  await pending
+  await h.root.loadSocialDiscovery()
+  assert.deepEqual([buttons(), h.http.countOf(path)], [[], 0])
+  await h.root.refresh('social')
+  assert.deepEqual([buttons(), h.http.countOf(path)], [['申请加入', '申请加入'], 1])
+})
+
+test('申请补充：补读列表失败不能重新发单，恢复后按新名单开放', async () => {
+  const { h, first, path, buttons, sends } = await allianceApplyFixture()
+  h.http.failPaths.add(path)
+  await h.root.applyToAlliance(first)
+  await h.root.applyToAlliance(first)
+  assert.deepEqual([buttons(), sends().length], [[], 1])
+  h.http.failPaths.delete(path)
+  await h.root.loadSocialDiscovery()
+  assert.deepEqual(buttons(), ['申请加入', '申请加入'])
+})
+
+test('申请补充：两盟回执逆序并且补读失败时保留两条申请结论', async () => {
+  const { h, first, other, apply, buttons, sends } = await allianceApplyFixture()
+  h.http.failPaths.add('/social/summary')
+  const release = h.http.hold(apply)
+  const pending = h.root.applyToAlliance(first)
+  await h.root.applyToAlliance(other)
+  const during = buttons()
+  release()
+  await pending
+  assert.deepEqual(during, ['申请加入', '已申请'])
+  assert.deepEqual(buttons(), ['已申请', '已申请'])
+  assert.deepEqual(sends().map(c => c.body.allianceId), [first, other])
+})
+
+test('申请补充：旧申请被拒时新账号不报错也不改行', async () => {
+  const { h, first, apply, buttons } = await allianceApplyFixture()
+  const release = h.http.hold(apply)
+  const pending = h.root.applyToAlliance(first)
+  assert.equal(await powerSessionLogin(h), true)
+  await h.root.loadSocialDiscovery()
+  h.http.bizFailNext = { code: 10022, msg: '已申请', detail: null }
+  const before = [buttons(), h.errors.length, h.events.length]
+  release()
+  await pending
+  assert.deepEqual([buttons(), h.errors.length, h.events.length], before)
+})

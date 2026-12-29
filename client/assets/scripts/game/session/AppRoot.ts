@@ -85,7 +85,7 @@ import { EMPTY_PERMISSIONS, gate, withPermissionScope, withoutNationPermissions 
 import type { PermissionState } from '../social/PermissionGates'
 import { buildCreateForm, createEntries, withDisbandCountdown } from '../social/SocialCreate'
 import type { CreateEntry, CreateForm, CreateScope } from '../social/SocialCreate'
-import { buildDiscovery, canApply, EMPTY_DISCOVERY } from '../social/AllianceDiscovery'
+import { buildDiscovery, canApply, EMPTY_DISCOVERY, markAllianceUnavailable } from '../social/AllianceDiscovery'
 import { buildSquadDiscovery, canJoin, EMPTY_SQUAD_DISCOVERY } from '../social/SquadDiscovery'
 import type { DiscoveryView } from '../social/AllianceDiscovery'
 import type { SquadListView } from '../social/SquadDiscovery'
@@ -847,6 +847,9 @@ export class AppRoot {
   private discoveryRead = 0
   private socialOwner: string | null = null
   private joiningSquad = false
+  private readonly applyingAlliances = new Set<string>()
+  /** 已入盟拒绝没有附摘要，只有此后发起的摘要查询才能重新开放申请。 */
+  private joinedAtSocialRead: number | null = null
   /** 入盟申请名单（B26 S8）。没权限时恒为空 —— 这一段根本不该出现。 */
   private applications: ApplicationView = EMPTY_APPLICATIONS
 
@@ -1100,6 +1103,9 @@ export class AppRoot {
     this.socialRead++
     this.socialOwner = null
     this.joiningSquad = false
+    this.applyingAlliances.clear()
+    this.joinedAtSocialRead = null
+    this.invalidateAllianceDiscovery()
     this.invalidateSquadDiscovery()
     this.unreadEvents = []
     this.lastSocialSummary = null
@@ -1420,8 +1426,10 @@ export class AppRoot {
           this.say('social', summary)
           return
         }
-        // 已入队是摘要的明确结论，不能让旧按钮等到成员、互助或联盟列表返回才失效。
+        // 成员同步、互助和列表都可能慢回，已入盟或入队的摘要一到就撤下旧入口。
         this.lastSocialSummary = summary.data
+        if (this.joinedAtSocialRead !== null && read > this.joinedAtSocialRead) this.joinedAtSocialRead = null
+        if (summary.data.alliance !== null) this.invalidateAllianceDiscovery()
         if (summary.data.squad !== null) this.invalidateSquadDiscovery()
         const degraded: string[] = []
         // 成员走 diff 通道（B10 验收 10）：首次 version=0 拿全量，之后带上服务端给的版本号
@@ -3221,6 +3229,13 @@ export class AppRoot {
     return this.socialOwner !== null && this.socialOwner === this.playerId && !this.refillLoginPending
   }
 
+  private invalidateAllianceDiscovery(): void {
+    this.discoveryRead++
+    if (this.discovery === EMPTY_DISCOVERY) return
+    this.discovery = EMPTY_DISCOVERY
+    this.targets.allianceDiscovery?.(this.discovery)
+  }
+
   private invalidateSquadDiscovery(): void {
     this.discoveryRead++
     if (this.squadDiscoveryView === EMPTY_SQUAD_DISCOVERY) return
@@ -3256,7 +3271,7 @@ export class AppRoot {
       // 摘要还没落地（首屏还在飞）：先记下"玩家进来了"，等这一轮刷完自然带上
       return
     }
-    if (summary.alliance === null) {
+    if (summary.alliance === null && this.joinedAtSocialRead === null) {
       await this.loadAllianceDiscovery(current)
       if (!current()) return
     } else {
@@ -3375,12 +3390,35 @@ export class AppRoot {
    * 申请加入某个联盟（B26 S6）。灰态（已满 / 已申请）由服务端那两个布尔决定，
    * 客户端只在"这一行现在能点"时发请求；其余判断（是否还在人数上限内）由服务端裁决。
    */
-  applyToAlliance(allianceId: string): Promise<void> {
-    if (!canApply(this.discovery, allianceId)) {
-      return Promise.resolve()
+  async applyToAlliance(allianceId: string): Promise<void> {
+    if (!this.socialReady() || this.lastSocialSummary?.alliance !== null || this.joinedAtSocialRead !== null
+      || this.applyingAlliances.has(allianceId) || !canApply(this.discovery, allianceId)) return
+    const session = this.refillSession
+    // 玩家可同时向多个联盟申请。只合并同一登录、同一目标的未决操作。
+    this.applyingAlliances.add(allianceId)
+    try {
+      this.track(TRACK_EVENTS.allianceApply, { allianceId: trackParam(allianceId) })
+      const result = await this.api.allianceApply({ allianceId })
+      if (session !== this.refillSession || !this.socialReady()) return
+      const code = result.kind === 'biz' ? result.code : null
+      if (code === 10011 || (result.kind === 'ok' && result.data.alliance !== null)) {
+        this.joinedAtSocialRead = this.socialRead
+        this.invalidateAllianceDiscovery()
+      } else if (result.kind === 'ok' || code === 10022 || code === 10012) {
+        // 申请成功时通常仍未入盟。先更新目标行并作废在途旧名单，补读失败也不能再发。
+        // 通用幂等冲突不证明已申请，只有明确的业务结论才能改变行状态。
+        this.discoveryRead++
+        this.discovery = markAllianceUnavailable(this.discovery, allianceId, code === 10012 ? 'full' : 'applied')
+        this.targets.allianceDiscovery?.(this.discovery)
+      }
+      if (result.kind !== 'ok') {
+        this.say('social', result)
+        return
+      }
+      if (session === this.refillSession && this.socialReady()) await this.refresh('social', 'reddot')
+    } finally {
+      if (session === this.refillSession) this.applyingAlliances.delete(allianceId)
     }
-    this.track(TRACK_EVENTS.allianceApply, { allianceId: trackParam(allianceId) })
-    return this.write('social', this.api.allianceApply({ allianceId }), ['social', 'reddot'])
   }
 
   /** 表单没开着就不发视图（开着才画，避免每次刷新都弹人一脸表单）。 */

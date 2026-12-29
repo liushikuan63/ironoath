@@ -907,7 +907,7 @@ export class SocialPanelView extends Component {
     }
     const size = view.getVisibleSize()
     const topY = size.height / 2 - PADDING - HEADER_HEIGHT - ROW_HEIGHT / 2 - topOffset
-    // 切页再回来可能复用同一节点和小队 ID，释放前先撤销上一轮的入队回调。
+    // 切页再回来可能复用同一节点和目标 ID，释放前先撤销上一轮的入队和申请回调。
     this.rowRevision++
     pool.releaseAll(this.drawnRows)
     this.drawnRows.length = 0
@@ -1373,6 +1373,7 @@ export class SocialPanelView extends Component {
     const revision = this.rowRevision
     button.on('touch-start', () => {
       if (kind === 'socialJoin' && (this.tab !== 'squad' || revision !== this.rowRevision)) return
+      if (kind === 'socialApply' && (this.tab !== 'alliance' || revision !== this.rowRevision)) return
       if (roster !== undefined && (this.tab !== 'rally' || roster !== this.rallyData)) return
       this.dispatchRow(kind, id)
     }, this)

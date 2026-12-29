@@ -1072,7 +1072,7 @@ export class GameApi {
    * 只能自己花金币建一个，或者根本不知道联盟玩法能进。
    */
   allianceList(): Promise<NetOutcome<AllianceListResp>> {
-    return this.read<AllianceListResp>('/alliance/list')
+    return this.read<AllianceListResp>('/alliance/list', undefined, true)
   }
 
   /**
@@ -1166,7 +1166,7 @@ export class GameApi {
   }
 
   allianceApply(req: Omit<AllianceIdReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<AllianceIdReq, SocialSummaryResp>('/alliance/apply', req)
+    return this.mutate<AllianceIdReq, SocialSummaryResp>('/alliance/apply', req, false, true)
   }
 
   allianceReview(req: Omit<AllianceReviewReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
