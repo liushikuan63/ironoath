@@ -12567,3 +12567,274 @@ test('集结边界：同号重登可操作原队，旧操作结束不得放开�
   assert.equal(h.http.countOf(path), 2)
   assert.equal(h.lastRallies?.source.rallies.length, 0)
 })
+
+// 小队发现的入口和社交刷新可以同时等待同一份名单。用传输闸门决定回包次序。
+async function squadDiscoveryFixture(delay?: NetDeps['delay']) {
+  const h = harness(delay ? { delay } : {})
+  const id = String(randomUUID()), me = String(randomUUID())
+  const path = '/squad/list', join = '/squad/join'
+  const summary = { ...summaryBody(), squad: { id, name: '青松队', memberCount: 3 } }
+  const list = (full: boolean) => ({
+    squads: [{ id, name: '青松队', level: 1, memberCount: full ? 4 : 2, memberCap: 4, full }],
+    total: 1, limit: 20, serverNow: SERVER_NOW,
+  })
+  h.http.overrides.set('/social/summary', summaryBody())
+  h.http.overrides.set('/social/permissions', permissionBody())
+  h.http.overrides.set('/social/createPolicy', createPolicyBody())
+  h.http.overrides.set(path, list(false))
+  h.http.overrides.set(join, summary)
+  assert.equal(await powerSessionLogin(h, me), true)
+  assert.equal(h.http.countOf(path), 0)
+  await h.root.loadSocialDiscovery()
+  assert.deepEqual(h.errors, [])
+  assert.equal(h.lastSquadDiscovery?.rows[0]?.id, id)
+  h.http.calls.length = 0
+  const buttons = () => h.lastSquadDiscovery?.rows.map(r => r.actionText)
+  return { h, me, id, path, join, summary, list, buttons }
+}
+
+test('小队发现：进页慢回不能把社交刷新后的满员队改回可加入', async () => {
+  const { h, path, list, id, join, buttons } = await squadDiscoveryFixture()
+  const hold = holdMigrationRead(h.http, path)
+  const old = h.root.loadSocialDiscovery()
+  await hold.waiting
+  h.http.overrides.set(path, list(true))
+  await h.root.refresh('social')
+  assert.deepEqual(buttons(), ['已满'])
+  hold.release()
+  await old
+  const visible = buttons()
+  await h.root.joinSquad(id)
+  assert.deepEqual([visible, h.http.countOf(join)], [['已满'], 0])
+})
+
+test('小队发现：社交刷新先读到的旧行不能覆盖再次进页的满员行', async () => {
+  const { h, path, list, buttons } = await squadDiscoveryFixture()
+  const hold = holdMigrationRead(h.http, path)
+  const old = h.root.refresh('social')
+  await hold.waiting
+  h.http.overrides.set(path, list(true))
+  await h.root.loadSocialDiscovery()
+  hold.release()
+  await old
+  assert.deepEqual(buttons(), ['已满'])
+})
+
+test('小队发现：旧进页名单晚于已入队摘要时不能重绘或再发加入', async () => {
+  const { h, path, summary, id, join, buttons } = await squadDiscoveryFixture()
+  const hold = holdMigrationRead(h.http, path)
+  const old = h.root.loadSocialDiscovery()
+  await hold.waiting
+  h.http.overrides.set('/social/summary', summary)
+  await h.root.refresh('social')
+  assert.deepEqual(buttons(), [])
+  hold.release()
+  await old
+  const visible = buttons()
+  await h.root.joinSquad(id)
+  assert.deepEqual([visible, h.http.countOf(join), h.http.countOf(path)], [[], 0, 1])
+})
+
+test('小队发现：联盟发现仍在等待时已入队，旧流程不得继续发小队查询', async () => {
+  const { h, path, summary, buttons } = await squadDiscoveryFixture()
+  const hold = holdMigrationRead(h.http, '/alliance/list')
+  const old = h.root.loadSocialDiscovery()
+  await hold.waiting
+  h.http.overrides.set('/social/summary', summary)
+  await h.root.refresh('social')
+  hold.release()
+  await old
+  assert.deepEqual([buttons(), h.http.countOf(path)], [[], 0])
+})
+
+test('小队发现：进页失败晚到不能清除新名单或上报过时错误', async () => {
+  const { h, path, list, buttons } = await squadDiscoveryFixture()
+  h.http.failPaths.add(path)
+  const hold = holdMigrationRead(h.http, path)
+  const old = h.root.loadSocialDiscovery()
+  await hold.waiting
+  h.http.failPaths.delete(path)
+  h.http.overrides.set(path, list(true))
+  await h.root.refresh('social')
+  const before = [h.errors.length, h.events.length]
+  hold.release()
+  await old
+  assert.deepEqual([buttons(), h.errors.length, h.events.length], [['已满'], ...before])
+})
+
+test('小队发现：同号重登后新名单不受旧进页失效回执干扰', async () => {
+  const { h, path, me, list, buttons } = await squadDiscoveryFixture()
+  const hold = holdMigrationRead(h.http, path)
+  const old = h.root.loadSocialDiscovery()
+  await hold.waiting
+  h.http.overrides.set(path, list(true))
+  assert.equal(await powerSessionLogin(h, me), true)
+  await h.root.loadSocialDiscovery()
+  const before = [h.errors.length, h.events.length]
+  hold.release()
+  await old
+  assert.deepEqual([buttons(), h.errors.length, h.events.length], [['已满'], ...before])
+})
+
+test('小队发现：登录未决和被拒都应撤销旧行及其点击资格', async () => {
+  const { h, id, join, buttons } = await squadDiscoveryFixture()
+  const next = String(randomUUID())
+  const hold = holdConcurrentLogin(h, next, concurrentLoginReply('biz', next, 3))
+  const login = powerSessionLogin(h, next)
+  await hold.waiting
+  const pending = buttons()
+  await h.root.joinSquad(id)
+  hold.release()
+  assert.equal(await login, false)
+  await h.root.joinSquad(id)
+  assert.deepEqual([pending, buttons(), h.http.countOf(join)], [[], [], 0])
+})
+
+test('小队发现：旧账号加入成功迟回不向新账号报错或触发补读', async () => {
+  const { h, id, join } = await squadDiscoveryFixture()
+  const release = h.http.hold(join)
+  const pending = h.root.joinSquad(id)
+  assert.equal(h.http.countOf(join), 1)
+  assert.equal(await powerSessionLogin(h), true)
+  const status = () => [h.http.countOf('/social/summary'), h.errors.length, h.events.length]
+  const before = status()
+  release()
+  await pending
+  assert.deepEqual(status(), before)
+})
+
+test('小队发现：加入成功后补读摘要失败也不能继续用旧行入队', async () => {
+  const { h, id, join, buttons } = await squadDiscoveryFixture()
+  h.http.failPaths.add('/social/summary')
+  await h.root.joinSquad(id)
+  const after = buttons()
+  await h.root.loadSocialDiscovery()
+  await h.root.joinSquad(id)
+  assert.deepEqual([after, buttons(), h.http.countOf(join)], [[], [], 1])
+})
+
+test('小队发现：加入未决时连点不能发出两个独立请求', async () => {
+  const { h, id, join, summary } = await squadDiscoveryFixture()
+  const release = h.http.hold(join)
+  const first = h.root.joinSquad(id)
+  const second = h.root.joinSquad(id)
+  h.http.overrides.set('/social/summary', summary)
+  release()
+  await Promise.all([first, second])
+  assert.equal(h.http.countOf(join), 1)
+})
+
+async function squadDiscoveryRetry(action: 'list' | 'join', change: 'same' | 'other' | 'none') {
+  let start!: () => void, resume!: () => void
+  const paused = new Promise<void>(resolve => { start = resolve })
+  const gate = new Promise<void>(resolve => { resume = resolve })
+  const { h, id, me, path, join, summary } = await squadDiscoveryFixture(async () => { start(); await gate })
+  const get = h.http.get.bind(h.http), post = h.http.post.bind(h.http)
+  const owners: Array<string | undefined> = [], keys: string[] = []
+  h.http.get = async (url, headers = {}) => {
+    if (action === 'list' && new URL(url).pathname === path) {
+      owners.push(headers['X-Player-Id'])
+      if (owners.length === 1) throw new Error('小队名单合成断连')
+    }
+    return get(url, headers)
+  }
+  h.http.post = async (url, body, headers = {}) => {
+    if (new URL(url).pathname === join) {
+      owners.push(headers['X-Player-Id'])
+      keys.push((JSON.parse(body) as { requestId: string }).requestId)
+      if (owners.length === 1) return { status: 503, bodyText: '' }
+    }
+    return post(url, body, headers)
+  }
+  const pending = action === 'list' ? h.root.loadSocialDiscovery() : h.root.joinSquad(id)
+  await paused
+  // 新会话已有队，预取不发名单。观测到的第二次请求只能是旧操作重试。
+  h.http.overrides.set('/social/summary', summary)
+  if (change !== 'none') assert.equal(await powerSessionLogin(h, change === 'same' ? me : randomUUID()), true)
+  const before = h.errors.length
+  resume()
+  await pending
+  assert.deepEqual(owners, change === 'none' ? [me, me] : [me])
+  assert.equal(h.errors.length, before)
+  if (action === 'join' && change === 'none') {
+    assert.ok(keys[0])
+    assert.equal(keys[0], keys[1])
+  }
+}
+
+test('小队退避：名单断连退避中换号不重发', () => squadDiscoveryRetry('list', 'other'))
+test('小队退避：名单断连退避中同号重登不重发', () => squadDiscoveryRetry('list', 'same'))
+test('小队退避：加入退避中换号不重发', () => squadDiscoveryRetry('join', 'other'))
+test('小队退避：加入退避中同号重登不重发', () => squadDiscoveryRetry('join', 'same'))
+
+test('小队补验：同会话名单断连可按原身份重试', () => squadDiscoveryRetry('list', 'none'))
+test('小队补验：同会话加入遇到 503 沿用同一个请求号', () => squadDiscoveryRetry('join', 'none'))
+
+test('小队补验：业务拒绝后显式重试使用新请求号，成功回执先于补读撤行', async () => {
+  const { h, id, join, buttons, summary } = await squadDiscoveryFixture()
+  h.http.failPaths.add(join)
+  await h.root.joinSquad(id)
+  assert.equal(h.errors.length, 1)
+  h.http.failPaths.delete(join)
+  h.http.overrides.set('/social/summary', summary)
+  const hold = holdMigrationRead(h.http, '/social/summary')
+  const again = h.root.joinSquad(id)
+  await hold.waiting
+  const pending = buttons()
+  hold.release()
+  await again
+  const keys = h.http.calls.filter(c => c.path === join).map(c => c.body.requestId)
+  assert.equal(keys.length, 2)
+  assert.notEqual(keys[0], keys[1])
+  assert.deepEqual([pending, buttons()], [[], []])
+})
+
+test('小队补验：重登可重新加入，旧回执不能解除新操作的连点保护', async () => {
+  const { h, id, me, join, summary } = await squadDiscoveryFixture()
+  const releaseOld = h.http.hold(join)
+  const old = h.root.joinSquad(id)
+  assert.equal(await powerSessionLogin(h, me), true)
+  await h.root.loadSocialDiscovery()
+  const releaseNew = h.http.hold(join)
+  const current = h.root.joinSquad(id)
+  assert.equal(h.http.countOf(join), 2)
+  releaseOld()
+  await old
+  await h.root.joinSquad(id)
+  h.http.overrides.set('/social/summary', summary)
+  releaseNew()
+  await current
+  assert.deepEqual([h.http.countOf(join), h.errors.length], [2, 0])
+})
+
+test('小队补验：已入队摘要先到，互助仍未返回时就撤下旧行', async () => {
+  const { h, id, join, summary, buttons } = await squadDiscoveryFixture()
+  h.http.overrides.set('/social/summary', summary)
+  const hold = holdMigrationRead(h.http, '/social/helpRequests')
+  const pending = h.root.refresh('social')
+  await hold.waiting
+  const shown = buttons()
+  await h.root.joinSquad(id)
+  hold.release()
+  await pending
+  assert.deepEqual([shown, h.http.countOf(join)], [[], 0])
+})
+
+test('小队补验：新名单读取失败时不恢复旧可加入行，重读正常后可加入', async () => {
+  const { h, path, join, id, summary, buttons } = await squadDiscoveryFixture()
+  const hold = holdMigrationRead(h.http, path)
+  const old = h.root.loadSocialDiscovery()
+  await hold.waiting
+  h.http.failPaths.add(path)
+  await h.root.refresh('social')
+  hold.release()
+  await old
+  await h.root.joinSquad(id)
+  assert.deepEqual([buttons(), h.lastSquadDiscovery?.notice, h.http.countOf(join), h.errors.length],
+    [[], '可加入小队读取中', 0, 1])
+  h.http.failPaths.delete(path)
+  await h.root.loadSocialDiscovery()
+  h.http.overrides.set('/social/summary', summary)
+  await h.root.joinSquad(id)
+  assert.equal(h.http.countOf(join), 1)
+})

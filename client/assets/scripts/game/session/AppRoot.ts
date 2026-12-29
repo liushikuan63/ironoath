@@ -844,6 +844,9 @@ export class AppRoot {
   private discovery: DiscoveryView = EMPTY_DISCOVERY
   /** 可加入小队那一屏（B26 S7）。同样只在没有小队的时候拉。 */
   private squadDiscoveryView: SquadListView = EMPTY_SQUAD_DISCOVERY
+  private discoveryRead = 0
+  private socialOwner: string | null = null
+  private joiningSquad = false
   /** 入盟申请名单（B26 S8）。没权限时恒为空 —— 这一段根本不该出现。 */
   private applications: ApplicationView = EMPTY_APPLICATIONS
 
@@ -1095,6 +1098,9 @@ export class AppRoot {
     this.cancelSocialVisit()
     this.worldRead++
     this.socialRead++
+    this.socialOwner = null
+    this.joiningSquad = false
+    this.invalidateSquadDiscovery()
     this.unreadEvents = []
     this.lastSocialSummary = null
     this.clearMemberSync()
@@ -1156,6 +1162,7 @@ export class AppRoot {
     this.powerOwner = outcome.data.playerId
     this.shopOwner = outcome.data.playerId
     this.rallyOwner = outcome.data.playerId
+    this.socialOwner = outcome.data.playerId
     this.frameOwner = outcome.data.playerId
     this.track(TRACK_EVENTS.login, {
       playerId: outcome.data.playerId,
@@ -1402,6 +1409,7 @@ export class AppRoot {
         return
       }
       case 'social': {
+        if (!this.socialReady()) return
         // 受击与已读都刷新同一份摘要。旧响应不得恢复已读事件或盖掉新提醒。
         const read = ++this.socialRead
         const callerCurrent = current
@@ -1412,6 +1420,9 @@ export class AppRoot {
           this.say('social', summary)
           return
         }
+        // 已入队是摘要的明确结论，不能让旧按钮等到成员、互助或联盟列表返回才失效。
+        this.lastSocialSummary = summary.data
+        if (summary.data.squad !== null) this.invalidateSquadDiscovery()
         const degraded: string[] = []
         // 成员走 diff 通道（B10 验收 10）：首次 version=0 拿全量，之后带上服务端给的版本号
         // 只取变化的那几个。每次全量拉 150 人既是浪费，也让"谁刚刚变了"这件事看不出来。
@@ -1448,7 +1459,6 @@ export class AppRoot {
         // 同一份摘要也是聊天页签的未读账本（不另发一次请求）：两处读同一份数据，
         // 就不会出现"事件页签说 3 条、聊天徽标说 2 条"
         this.unreadEvents = summary.data.events
-        this.lastSocialSummary = summary.data
         // 两份发现型列表（可申请联盟 B26 S6 / 可加入小队 B26 S7）都**不在这里拉**：
         // 这一支是首屏预取批次的一员，而「没队又没盟」恰好是新号的默认状态 ——
         // 挂在这里等于给每一个新玩家的首屏多加两条他还没点开的请求（实测：那条预算门从 14 变 15）。
@@ -3207,10 +3217,17 @@ export class AppRoot {
     this.discovery = buildDiscovery(null)
   }
 
-  /**
-   * 拉可加入小队列表（B26 S7）。与联盟那一条同样的分工：读不到写「读取中」，
-   * 不把空表当成「没人建队」。
-   */
+  private socialReady(): boolean {
+    return this.socialOwner !== null && this.socialOwner === this.playerId && !this.refillLoginPending
+  }
+
+  private invalidateSquadDiscovery(): void {
+    this.discoveryRead++
+    if (this.squadDiscoveryView === EMPTY_SQUAD_DISCOVERY) return
+    this.squadDiscoveryView = EMPTY_SQUAD_DISCOVERY
+    this.targets.squadDiscovery?.(this.squadDiscoveryView)
+  }
+
   /**
    * 拉那两份发现型列表（B26 S6 + S7），由「玩家打开社交页」触发。
    *
@@ -3221,6 +3238,12 @@ export class AppRoot {
   async loadSocialDiscovery(current: () => boolean = () => true): Promise<void> {
     if (!current()) return
     this.socialVisited = true
+    if (!this.socialReady()) return
+    // 进页与社交刷新共用顺序。权限、联盟列表也可能慢回，必须在第一次等待前取号。
+    // 单独进页只替换发现列表，不能取消刷新方尚未投递的社交摘要和聊天徽标。
+    const read = ++this.discoveryRead
+    const callerCurrent = current
+    current = () => read === this.discoveryRead && this.socialReady() && callerCurrent()
     // 门要先于名单：社交页打开时 loadSocialGates 与这一条是并发跑的，权限还没回来就把
     // APPROVE_APPLICATION 判成"不能"，结果是那一问一次都不发、而屏上安静得像"没人申过"。
     // 实测踩过：探针 G 相六条全红，而三条"不该出现"的断言反而全绿 —— 那是空转，不是通过。
@@ -3314,7 +3337,7 @@ export class AppRoot {
     this.targets.squadDiscovery?.(squad)
   }
 
-  private async loadSquadDiscovery(current: () => boolean = () => true): Promise<void> {
+  private async loadSquadDiscovery(current: () => boolean): Promise<void> {
     const outcome = await this.api.squadList()
     if (!current()) return
     if (outcome.kind === 'ok') {
@@ -3329,12 +3352,23 @@ export class AppRoot {
    * 加入某一支小队（B26 S7）。满不满由服务端那个布尔决定，客户端只判断
    * 「这一行现在能不能发」；进了队之后能不能用，是摘要里那一份 squad 说话。
    */
-  joinSquad(squadId: string): Promise<void> {
-    if (!canJoin(this.squadDiscoveryView, squadId)) {
-      return Promise.resolve()
+  async joinSquad(squadId: string): Promise<void> {
+    if (!this.socialReady() || this.joiningSquad || this.lastSocialSummary?.squad !== null
+      || !canJoin(this.squadDiscoveryView, squadId)) return
+    const session = this.refillSession
+    const current = () => session === this.refillSession && this.socialReady()
+    // 一个玩家只能在一支小队。相同操作的网络重试由传输层沿用原请求号。
+    this.joiningSquad = true
+    try {
+      this.track(TRACK_EVENTS.squadJoin, { squadId: trackParam(squadId) })
+      await this.write('social', this.api.squadJoin({ squadId }), ['social', 'reddot'], summary => {
+        // 成功回执本身就是摘要。即使随后的补读失败，也不能再凭入队前的名单发请求。
+        this.lastSocialSummary = summary
+        this.invalidateSquadDiscovery()
+      }, current)
+    } finally {
+      if (session === this.refillSession) this.joiningSquad = false
     }
-    this.track(TRACK_EVENTS.squadJoin, { squadId: trackParam(squadId) })
-    return this.write('social', this.api.squadJoin({ squadId }), ['social', 'reddot'])
   }
 
   /**

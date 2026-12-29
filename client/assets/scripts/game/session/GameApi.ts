@@ -1118,11 +1118,11 @@ export class GameApi {
    * 因为没有发现口的时候，那一屏只有一句「未加入小队」。
    */
   squadList(): Promise<NetOutcome<SquadListResp>> {
-    return this.read<SquadListResp>('/squad/list')
+    return this.read<SquadListResp>('/squad/list', undefined, true)
   }
 
   squadJoin(req: Omit<SquadIdReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<SquadIdReq, SocialSummaryResp>('/squad/join', req)
+    return this.mutate<SquadIdReq, SocialSummaryResp>('/squad/join', req, false, true)
   }
 
   squadLeave(req: Omit<SquadSelfReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
