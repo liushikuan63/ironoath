@@ -195,6 +195,7 @@ export class SocialPanelView extends Component {
   private rowPool: NodePool | null = null
   private readonly drawnRows: Node[] = []
   private readonly rowActionIds = new Map<Node, string>()
+  private rowRevision = 0
   private readonly tabLabels = new Map<Tab, Label>()
   private readonly tabButtons = new Map<Tab, Node>()
   private readonly tabDots = new Map<Tab, Graphics>()
@@ -298,6 +299,7 @@ export class SocialPanelView extends Component {
   }
 
   override onDestroy(): void {
+    this.rowRevision++
     this.rowPool?.destroy()
     this.rowPool = null
     this.drawnRows.length = 0
@@ -905,6 +907,8 @@ export class SocialPanelView extends Component {
     }
     const size = view.getVisibleSize()
     const topY = size.height / 2 - PADDING - HEADER_HEIGHT - ROW_HEIGHT / 2 - topOffset
+    // 切页再回来可能复用同一节点和小队 ID，释放前先撤销上一轮的入队回调。
+    this.rowRevision++
     pool.releaseAll(this.drawnRows)
     this.drawnRows.length = 0
     this.rowActionIds.clear()
@@ -1366,7 +1370,9 @@ export class SocialPanelView extends Component {
     this.rowActionIds.set(node, id)
     // 行池复用时，同一支集结在重登后仍可能有相同 id，旧按钮只能操作绘制时的名单。
     const roster = kind === 'rallyJoin' || kind === 'rallyQuit' || kind === 'rallyCancel' ? this.rallyData : undefined
+    const revision = this.rowRevision
     button.on('touch-start', () => {
+      if (kind === 'socialJoin' && (this.tab !== 'squad' || revision !== this.rowRevision)) return
       if (roster !== undefined && (this.tab !== 'rally' || roster !== this.rallyData)) return
       this.dispatchRow(kind, id)
     }, this)
