@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # B16 验收 3。AppRoot 公开面板动作缺少埋点时阻断构建，字典中尚无调用的事件仅提示。
-# Node 20 与根项目锁定的 TypeScript。允许指定 AppRoot.ts、TrackEvents.ts 做反例。
+# Node 20 与根项目锁定的 TypeScript。允许指定 AppRoot.ts、TrackEvents.ts、SocialPanelView.ts、GameBootstrap.ts 做反例。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -180,7 +180,7 @@ function fail(message) {
 }
 
 function parse(file, text = fs.readFileSync(file, 'utf8')) {
-  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest)
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
   const error = source.parseDiagnostics[0]
   if (error) {
     const { line } = source.getLineAndCharacterOfPosition(error.start)
@@ -235,9 +235,26 @@ const app = root.statements.find(node => ts.isClassDeclaration(node) && node.nam
 if (!app) fail(rootFile + ' 未找到 AppRoot 类')
 const methods = app.members.filter(isAction)
 if (!methods.length) fail('AppRoot 未识别到可检查的公开面板动作')
-const actions = methods.map(method => method.name.text)
-const missing = methods.filter(method => !tracksAction(method.body)).map(method => method.name.text)
+const { checkRallies, checkCleanup } = require('./scripts/lib/track-delegation')
 const names = readEvents()
+const all = methods.map(method => method.name.text)
+const delegates = new Set(['quitRally', 'cancelRally'])
+const production = path.resolve(rootFile) === path.resolve(productionRoot)
+const panel = path.join(scripts, 'scene/SocialPanelView.ts')
+const bootstrap = path.join(scripts, 'scene/GameBootstrap.ts')
+const rallies = production || all.some(name => delegates.has(name)) || app.members.some(m => m.name?.text === 'leaveRally')
+const social = production || all.includes('cancelSocialConfirmation')
+let cleanup
+if (rallies || social) {
+  const view = parse(process.argv[4] || panel)
+  const bindings = parse(process.argv[5] || bootstrap)
+  if (rallies) checkRallies(app, all, names, view, bindings, fail)
+  if (social) cleanup = checkCleanup(root, view, bindings, fail)
+}
+const checked = methods.filter(m => !(cleanup && m.name.text === 'cancelSocialConfirmation'))
+const actions = checked.map(m => m.name.text)
+const missing = checked.filter(m => !delegates.has(m.name.text) && !tracksAction(m.body)).map(m => m.name.text)
+if (cleanup) console.log('[check-track-coverage] 已核社交确认清理，未计作独立按钮。')
 
 // 字典只按 track 的第一个参数精确匹配。启动、流失与支付点击在 AppRoot 以外。
 const emitted = new Set()
@@ -265,6 +282,8 @@ function walk(dir) {
       if (entry.name !== 'generated' && entry.name !== 'test') walk(file)
     } else if (entry.name.endsWith('.ts') && file !== productionRoot) {
       const text = fs.readFileSync(file, 'utf8')
+      if (cleanup && file !== panel && file !== bootstrap && /onCancelConfirmation|cancelSocialConfirmation/.test(text)
+          && cleanup(parse(file, text))) fail(file + ' 新增社交撤销入口，显式按钮没有事件定义')
       if (text.includes('TRACK_EVENTS')) collectEvents(parse(file, text))
     }
   }
