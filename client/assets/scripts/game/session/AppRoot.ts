@@ -672,6 +672,7 @@ export class AppRoot {
   private battlePassResp: BattlePassStatusResp | null = null
   private battlePassNotice: string | null = null
   /** 等级奖励（收口清单 #829）：**已领/待领/未达三位全部取自服务端，本地一位都不改**。 */
+  private levelRewardReadVersion = 0
   private levelRewardResp: LevelRewardListResp | null = null
   private levelRewardNotice: string | null = null
   /** 每个玩家只保留最近展示的一批。切回原账号时也能识别重复明细。 */
@@ -980,6 +981,9 @@ export class AppRoot {
    */
   async start(deviceId: string, nickName: string, wxCode: string | null = null): Promise<boolean> {
     this.refillSession++
+    // 领取资格和到账提示都来自原账号，重新登录时立即撤销，不能等新列表回来。
+    this.levelRewardResp = null
+    this.levelRewardNotice = null
     this.stageOwner = null
     this.reportedStageLosses.clear()
     if (this.createPolicy !== null) {
@@ -1429,14 +1433,19 @@ export class AppRoot {
           this.deliverBattlePass()
         })
         return
-      case 'levelReward':
+      case 'levelReward': {
         // 打开时才拉（不进首屏批次）：40 行是面板自己的数据，玩家没点开就等于白发一次请求。
         // 每次打开都重拉 —— 「刚升的那两级能不能领」必须以服务端为准，缓存会让它迟到。
-        this.deliver('levelReward', await this.api.levelRewardList(), r => {
+        const session = this.refillSession
+        const version = ++this.levelRewardReadVersion
+        const result = await this.api.levelRewardList()
+        if (!current() || session !== this.refillSession || version !== this.levelRewardReadVersion) return
+        this.deliver('levelReward', result, r => {
           this.levelRewardResp = r
           this.deliverLevelReward()
         })
         return
+      }
       case 'avatarFrames':
         this.deliver('avatarFrames', await this.api.playerFrames(), r => {
           this.frameResp = r
@@ -2575,7 +2584,7 @@ export class AppRoot {
    * 战令那条路能省一次 GET 是因为它的回执自带全量状态，这里省不了。
    * 「已领」这一位由服务端那份列表翻，客户端不本地改（改了就会出现"界面说领过而服务端说没有"）。
    */
-  claimLevelReward(level: number): Promise<void> {
+  async claimLevelReward(level: number): Promise<void> {
     const resp = this.levelRewardResp
     if (resp === null) {
       this.rejectNeeds('levelReward', '等级奖励还没拉回来，稍后再试')
@@ -2588,11 +2597,19 @@ export class AppRoot {
       this.rejectNeeds('levelReward', '这一级现在还领不了 —— 要么主城还没升到这一级，要么已经领过了')
       return Promise.resolve()
     }
+    const session = this.refillSession
     this.track(TRACK_EVENTS.levelRewardClaim, { level: String(level) })
-    return this.write('levelReward', this.api.levelRewardClaim(body),
-      ['bag', 'resources', 'levelReward', 'reddot'], r => {
-        this.levelRewardNotice = levelRewardClaimResultText(r)
-      })
+    const outcome = await this.api.levelRewardClaim(body)
+    if (session !== this.refillSession) return
+    if (outcome.kind === 'ok') {
+      this.levelRewardNotice = levelRewardClaimResultText(outcome.data)
+    } else {
+      this.say('levelReward', outcome)
+      // 丢包、重复请求或已领都可能意味着已到账。只核对状态，不从预览奖励拼回执。
+      if (outcome.kind === 'biz' && outcome.code !== 1002 && outcome.code !== 3016) return
+      this.levelRewardNotice = null
+    }
+    if (session === this.refillSession) await this.refresh('bag', 'resources', 'levelReward', 'reddot')
   }
 
   /** 组装并递一次外观视图。`notice` 是**上一次操作的结果**，进面板时一并带上（面板只画一次）。 */

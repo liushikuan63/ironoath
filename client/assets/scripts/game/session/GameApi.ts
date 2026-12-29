@@ -1368,7 +1368,7 @@ export class GameApi {
 
   /** GET /level-reward/list：逐级奖励与三态。纯读，服务端不推进任何状态。 */
   levelRewardList(): Promise<NetOutcome<LevelRewardListResp>> {
-    return this.read<LevelRewardListResp>('/level-reward/list')
+    return this.read<LevelRewardListResp>('/level-reward/list', undefined, true)
   }
 
   /**
@@ -1379,7 +1379,7 @@ export class GameApi {
    * 所以飘字照回执念，不照本地那一行念。
    */
   levelRewardClaim(req: Omit<LevelRewardClaimReq, 'requestId'>): Promise<NetOutcome<LevelRewardClaimResp>> {
-    return this.mutate<LevelRewardClaimReq, LevelRewardClaimResp>('/level-reward/claim', req)
+    return this.mutate<LevelRewardClaimReq, LevelRewardClaimResp>('/level-reward/claim', req, false, true)
   }
 
   // ---------- 内部 ----------

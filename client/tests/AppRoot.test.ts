@@ -9980,3 +9980,133 @@ for (const delta of [-1, 0, 1, 599, 600]) {
     assert.deepEqual(seen, delta > 0 ? [[], ids, []] : [ids, [], []])
   })
 }
+
+function levelSnapshot(claimed: boolean) {
+  return {
+    mainLevel: 3, claimableCount: claimed ? 0 : 1, serverNow: SERVER_NOW + (claimed ? 1 : 0),
+    rows: [{ level: 3, name: '主城三级', locked: false, claimed, claimable: !claimed,
+      rewards: [{ type: 'RESOURCE', id: 'GOLD', count: 7, name: '金币' }] }],
+  }
+}
+
+async function levelSetup(h: ReturnType<typeof harness>) {
+  const snapshots: [boolean, string | null][] = []
+  h.targets.levelReward = data => snapshots.push([data.source.rows[0]!.claimed, data.notice ?? null])
+  h.http.overrides.set('/level-reward/list', levelSnapshot(false))
+  h.http.overrides.set('/level-reward/claim', {
+    level: 3, rewards: levelSnapshot(false).rows[0]!.rewards, claimableCount: 0, serverNow: SERVER_NOW,
+  })
+  assert.equal(await h.root.start('lvl-first', '甲'), true)
+  await h.root.refresh('levelReward')
+  assert.deepEqual(snapshots, [[false, null]])
+  snapshots.length = 0
+  return snapshots
+}
+
+async function levelSwitch(h: ReturnType<typeof harness>) {
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: 'lvl-second' })
+  assert.equal(await h.root.start('lvl-second', '乙'), true)
+}
+
+test('等级奖励并发：领取成功后旧列表不能恢复领取资格', async () => {
+  const h = harness()
+  const snapshots = await levelSetup(h)
+  h.http.queueResponses('/level-reward/list', levelSnapshot(false), levelSnapshot(true))
+  const release = h.http.hold('/level-reward/list')
+  const pending = h.root.refresh('levelReward')
+  await h.root.claimLevelReward(3)
+  release()
+  await pending
+  assert.equal(snapshots.length, 1)
+  assert.equal(snapshots[0]![0], true)
+  assert.match(snapshots[0]![1]!, /已领取.*金币.*7/)
+  await h.root.claimLevelReward(3)
+  assert.equal(h.http.calls.filter(c => c.path === '/level-reward/claim').length, 1)
+})
+
+test('等级奖励换号：未拉乙的列表不能沿用甲的领取资格', async () => {
+  const h = harness()
+  const snapshots = await levelSetup(h)
+  await levelSwitch(h)
+  await h.root.claimLevelReward(3)
+  assert.equal(h.http.calls.some(c => c.path === '/level-reward/claim'), false)
+  assert.deepEqual(snapshots, [])
+  await h.root.refresh('levelReward')
+  await h.root.claimLevelReward(3)
+  assert.equal(h.http.calls.filter(c => c.path === '/level-reward/claim').length, 1)
+})
+
+test('等级奖励换号：新账号拉回列表不展示上个账号的到账提示', async () => {
+  const h = harness()
+  const snapshots = await levelSetup(h)
+  h.http.overrides.set('/level-reward/list', levelSnapshot(true))
+  await h.root.claimLevelReward(3)
+  assert.match(snapshots[0]![1]!, /已领取/)
+  await levelSwitch(h)
+  h.http.overrides.set('/level-reward/list', levelSnapshot(false))
+  await h.root.refresh('levelReward')
+  assert.deepEqual(snapshots[1], [false, null])
+})
+
+for (const path of ['/level-reward/list', '/level-reward/claim'] as const) {
+  test('等级奖励换号：晚到应答不报错不补拉 ' + path, async () => {
+    const h = harness()
+    const snapshots = await levelSetup(h)
+    const release = h.http.hold(path)
+    const pending = path.endsWith('/claim') ? h.root.claimLevelReward(3) : h.root.refresh('levelReward')
+    await levelSwitch(h)
+    const count = h.http.calls.length
+    release()
+    await pending
+    assert.deepEqual(h.http.calls.slice(count).map(c => c.path), [])
+    assert.deepEqual(snapshots, [])
+    assert.deepEqual(h.errors, [])
+  })
+
+  test('等级奖励换号：503 退避期间登录不以新身份重投 ' + path, async () => {
+    let release!: () => void
+    let entered!: () => void
+    const paused = new Promise<void>(resolve => { entered = resolve })
+    const gate = new Promise<void>(resolve => { release = resolve })
+    const h = harness({ delay: async () => { entered(); await gate } })
+    const snapshots = await levelSetup(h)
+    const get = h.http.get.bind(h.http)
+    const post = h.http.post.bind(h.http)
+    let attempts = 0
+    const interrupt = (url: string) => new URL(url).pathname === path && ++attempts === 1
+    h.http.get = async (url, headers) => interrupt(url) ? { status: 503, bodyText: '' } : get(url, headers)
+    h.http.post = async (url, body, headers) => interrupt(url) ? { status: 503, bodyText: '' } : post(url, body, headers)
+    const pending = path.endsWith('/claim') ? h.root.claimLevelReward(3) : h.root.refresh('levelReward')
+    await paused
+    await levelSwitch(h)
+    release()
+    await pending
+    assert.equal(attempts, 1)
+    assert.deepEqual(h.errors, [])
+    assert.deepEqual(snapshots, [])
+  })
+}
+
+test('等级奖励弱网：丢包后同键遇重复请求，按服务端状态核对四处且不编造成功回执', async () => {
+  const h = harness()
+  const snapshots = await levelSetup(h)
+  h.attached.length = 0
+  const post = h.http.post.bind(h.http)
+  const bodies: string[] = []
+  h.http.post = async (url, body, headers) => {
+    if (new URL(url).pathname === '/level-reward/claim') {
+      bodies.push(body)
+      if (bodies.length === 1) throw new Error('连接中断')
+    }
+    return post(url, body, headers)
+  }
+  h.http.bizFailNext = { code: 1002, msg: '重复请求', detail: null }
+  h.http.overrides.set('/level-reward/list', levelSnapshot(true))
+  await h.root.claimLevelReward(3)
+  assert.equal(bodies.length, 2)
+  assert.ok(JSON.parse(bodies[0]!).requestId)
+  assert.equal(bodies[0], bodies[1])
+  assert.deepEqual(h.errors.map(([key]) => key), ['levelReward'])
+  assert.deepEqual(snapshots, [[true, null]])
+  assert.deepEqual(h.attached, ['bag', 'resources', 'reddot'])
+})
