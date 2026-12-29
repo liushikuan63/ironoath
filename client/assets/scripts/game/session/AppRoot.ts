@@ -478,6 +478,8 @@ export interface PanelTargets {
   avatarFrames?(view: AvatarFramesView): void
   /** 战令面板（B24 S-d-e）：原始响应 + 上一次领取的结果。 */
   battlePass?(data: BattlePassPanelData): void
+  /** 登录开始即撤下战令状态、领取资格和提示。 */
+  battlePassReset?(): void
   /** 等级奖励面板（收口清单 #829）：同形 —— 原始响应 + 上一次领取的结果，判定全在服务端那一份里。 */
   levelReward?(data: LevelRewardPanelData): void
   /** 集结面板（V02-S1）。 */
@@ -674,6 +676,7 @@ export class AppRoot {
   /** 战令：最近一次状态与上一次领取的结果（临时提示）。**进度两位都取自响应，本地不改**。 */
   private battlePassResp: BattlePassStatusResp | null = null
   private battlePassNotice: string | null = null
+  private battlePassReadVersion = 0
   /** 等级奖励（收口清单 #829）：**已领/待领/未达三位全部取自服务端，本地一位都不改**。 */
   private levelRewardReadVersion = 0
   private levelRewardResp: LevelRewardListResp | null = null
@@ -1001,6 +1004,10 @@ export class AppRoot {
     // 领取资格和到账提示都来自原账号，重新登录时立即撤销，不能等新列表回来。
     this.levelRewardResp = null
     this.levelRewardNotice = null
+    this.battlePassReadVersion++
+    this.battlePassResp = null
+    this.battlePassNotice = null
+    this.targets.battlePassReset?.()
     this.stageOwner = null
     this.reportedStageLosses.clear()
     if (this.createPolicy !== null) {
@@ -1480,12 +1487,18 @@ export class AppRoot {
           this.deliverRallies()
         })
         return
-      case 'battlePass':
-        this.deliver('battlePass', await this.api.battlePassStatus(), r => {
+      case 'battlePass': {
+        if (this.refillLoginPending) return
+        const session = this.refillSession
+        const version = ++this.battlePassReadVersion
+        const outcome = await this.api.battlePassStatus()
+        if (!current() || session !== this.refillSession || version !== this.battlePassReadVersion) return
+        this.deliver('battlePass', outcome, r => {
           this.battlePassResp = r
           this.deliverBattlePass()
         })
         return
+      }
       case 'levelReward': {
         // 打开时才拉（不进首屏批次）：40 行是面板自己的数据，玩家没点开就等于白发一次请求。
         // 每次打开都重拉 —— 「刚升的那两级能不能领」必须以服务端为准，缓存会让它迟到。
@@ -2610,6 +2623,8 @@ export class AppRoot {
    * 奖励进的是那两个地方，不刷会让玩家在背包里看不见刚到的东西。
    */
   claimBattlePassTier(tier: number, track: BattlePassTrack): Promise<void> {
+    if (this.refillLoginPending) return Promise.resolve()
+    const session = this.refillSession
     const resp = this.battlePassResp
     if (resp === null) {
       this.rejectNeeds('battlePass', '战令进度还没拉回来，稍后再试')
@@ -2626,11 +2641,21 @@ export class AppRoot {
     }
     this.track(TRACK_EVENTS.battlePassClaim, { tier: String(tier), track })
     return this.write('battlePass', this.api.battlePassClaim(body), ['bag', 'resources'], r => {
-      // 回执里的 status 就是领取之后的全量状态：直接落进缓存并重画，不再多发一次 GET
+      // 双线可并发领取。若另一份同季快照已经确认了本次领取，保留它及其提示，
+      // 避免迟到的单线快照把另一条线重新点亮。两份响应的 serverNow 可以相同。
+      const current = this.battlePassResp
+      if (current !== null && current !== resp) {
+        if (current.seasonId !== resp.seasonId && r.status.seasonId === resp.seasonId) return
+        const confirmed = current.seasonId === r.status.seasonId
+          ? current.tiers.find(item => item.tier === tier) : undefined
+        if (track === 'PAID' ? confirmed?.paidClaimed : confirmed?.freeClaimed) return
+      }
+      // 领取回执带全量状态。此前在途的列表无论成功还是失败，都不能再改写面板。
+      this.battlePassReadVersion++
       this.battlePassResp = r.status
       this.battlePassNotice = claimResultText(r.reward)
       this.deliverBattlePass()
-    })
+    }, () => session === this.refillSession && !this.refillLoginPending)
   }
 
   /** 组装并递一次等级奖励视图（窗口由视图按实测高度现算，这里只递原始响应与提示行）。 */

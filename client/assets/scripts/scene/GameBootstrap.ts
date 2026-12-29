@@ -2012,6 +2012,9 @@ export class GameBootstrap extends Component {
     }
     if (battlePass !== null) {
       out.battlePass = data => battlePass.attach(data)
+      out.battlePassReset = () => {
+        if (!this.destroyed) battlePass.resetSession()
+      }
       battlePass.onClaim = (tier, track) => { void this.root?.claimBattlePassTier(tier, track) }
     }
     if (levelReward !== null) {

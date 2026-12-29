@@ -10772,3 +10772,289 @@ test('招募公示：同池刷新保留请求，当前失败仍反馈并可重�
   await h.root.openGachaProbability()
   assert.deepEqual(h.disclosures.map(v => v.poolId), [id])
 })
+
+const passStatusPath = '/battlePass/status'
+const passClaimPath = '/battlePass/claim'
+
+function passState(seasonId: string, freeClaimed = false, paidClaimed = false) {
+  const reward = { rewardType: 'RESOURCE' as const, rewardId: 'GOLD', name: '金币', count: 13 }
+  return {
+    seasonId, name: '合成赛季', points: 102, paidUnlocked: true, seasonEndAt: SERVER_NOW + 50000,
+    serverNow: SERVER_NOW, tiers: [{
+      tier: 1, requiredPoints: 100, reached: true, freeClaimed, paidClaimed,
+      freeReward: reward, paidReward: { ...reward, count: 29 },
+    }],
+  }
+}
+
+function passLogin(h: Harness, playerId: string) {
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId })
+  return h.root.start(playerId, '合成玩家')
+}
+
+async function passSetup(h: Harness) {
+  const owner = randomUUID()
+  const season = randomUUID()
+  const frames: [boolean, boolean, string | null][] = []
+  h.targets.battlePass = ({ source, notice }) => {
+    const tier = source.tiers[0]!
+    frames.push([tier.freeClaimed, tier.paidClaimed, notice])
+  }
+  const status = passState(season)
+  const free = { tier: 1, track: 'FREE', reward: status.tiers[0]!.freeReward, status: passState(season, true) }
+  h.http.overrides.set(passStatusPath, status)
+  h.http.overrides.set(passClaimPath, free)
+  assert.equal(await passLogin(h, owner), true)
+  await h.root.refresh('battlePass')
+  assert.deepEqual(frames, [[false, false, null]])
+  frames.length = 0
+  h.attached.length = 0
+  return { owner, season, free, frames }
+}
+
+for (const failure of [false, true]) {
+  test('战令乱序：领取后忽略在途列表的' + (failure ? '失败' : '成功'), async () => {
+    const h = harness()
+    const { frames } = await passSetup(h)
+    const release = h.http.hold(passStatusPath)
+    const pending = h.root.refresh('battlePass')
+    await h.root.claimBattlePassTier(1, 'FREE')
+    if (failure) h.http.failPaths.add(passStatusPath)
+    release()
+    await pending
+    assert.deepEqual(h.errors, [])
+    assert.deepEqual(frames, [[true, false, '已领取 金币 ×13']])
+    assert.equal(h.http.countOf(passStatusPath), 2)
+    assert.deepEqual(h.attached, ['bag', 'resources'])
+    await h.root.claimBattlePassTier(1, 'FREE')
+    assert.equal(h.http.countOf(passClaimPath), 1)
+  })
+}
+
+test('战令乱序：两条线同时领取，后到的旧回执不能撤销已领状态', async () => {
+  const h = harness()
+  const { season, free, frames } = await passSetup(h)
+  const both = passState(season, true, true)
+  const paid = { tier: 1, track: 'PAID', reward: both.tiers[0]!.paidReward, status: both }
+  h.http.queueResponses(passClaimPath, free, paid)
+  const release = h.http.hold(passClaimPath)
+  const pending = h.root.claimBattlePassTier(1, 'FREE')
+  h.http.overrides.set(passStatusPath, both)
+  await h.root.claimBattlePassTier(1, 'PAID')
+  assert.deepEqual(frames, [[true, true, '已领取 金币 ×29']])
+  release()
+  await pending
+  assert.ok(frames.every(([a, b]) => a && b))
+  assert.equal(frames.at(-1)![2], '已领取 金币 ×29')
+  await h.root.claimBattlePassTier(1, 'PAID')
+  assert.equal(h.http.countOf(passClaimPath), 2)
+})
+
+for (const path of [passStatusPath, passClaimPath]) {
+  for (const failure of [false, true]) {
+    test('战令会话：换号后丢弃' + path + (failure ? '旧失败' : '旧成功'), async () => {
+      const h = harness()
+      const { frames } = await passSetup(h)
+      const release = h.http.hold(path)
+      const pending = path === passStatusPath ? h.root.refresh('battlePass') : h.root.claimBattlePassTier(1, 'FREE')
+      assert.equal(await passLogin(h, randomUUID()), true)
+      const count = h.http.calls.length
+      if (failure) h.http.failPaths.add(path)
+      release()
+      await pending
+      assert.equal(h.http.calls.length, count)
+      assert.deepEqual(h.errors, [])
+      assert.deepEqual(frames, [])
+    })
+  }
+}
+
+test('战令会话：登录开始就撤回资格，新列表不带原账号提示', async () => {
+  const h = harness()
+  const { frames } = await passSetup(h)
+  await h.root.claimBattlePassTier(1, 'FREE')
+  let resets = 0
+  h.targets.battlePassReset = () => { resets++ }
+  const release = h.http.hold('/player/init')
+  const login = passLogin(h, randomUUID())
+  assert.equal(resets, 1)
+  await h.root.refresh('battlePass')
+  await h.root.claimBattlePassTier(1, 'PAID')
+  assert.equal(h.http.countOf(passStatusPath), 1)
+  assert.equal(h.http.countOf(passClaimPath), 1)
+  release()
+  assert.equal(await login, true)
+  await h.root.refresh('battlePass')
+  assert.deepEqual(frames, [[true, false, '已领取 金币 ×13'], [false, false, null]])
+})
+
+test('战令会话：后发查询先回，旧查询不能恢复付费线', async () => {
+  const h = harness()
+  const { season, frames } = await passSetup(h)
+  h.http.queueResponses(passStatusPath, passState(season), passState(season, false, true))
+  const release = h.http.hold(passStatusPath)
+  const old = h.root.refresh('battlePass')
+  await h.root.refresh('battlePass')
+  release()
+  await old
+  assert.deepEqual(frames, [[false, true, null]])
+  await h.root.claimBattlePassTier(1, 'PAID')
+  assert.equal(h.http.countOf(passClaimPath), 0)
+})
+
+test('战令会话：先发的领取最后执行，保留包含两条线的回执', async () => {
+  const h = harness()
+  const { season, free, frames } = await passSetup(h)
+  const both = passState(season, true, true)
+  const paid = { tier: 1, track: 'PAID', reward: both.tiers[0]!.paidReward, status: both }
+  h.http.queueResponses(passClaimPath, paid, free)
+  const release = h.http.hold(passClaimPath)
+  const pending = h.root.claimBattlePassTier(1, 'PAID')
+  await h.root.claimBattlePassTier(1, 'FREE')
+  release()
+  await pending
+  assert.deepEqual(frames, [[true, false, '已领取 金币 ×13'], [true, true, '已领取 金币 ×29']])
+  assert.equal(h.http.countOf(passStatusPath), 1)
+})
+
+test('战令会话：新赛季已展示，旧赛季回执不覆盖新赛季', async () => {
+  const h = harness()
+  const { frames } = await passSetup(h)
+  const release = h.http.hold(passClaimPath)
+  const pending = h.root.claimBattlePassTier(1, 'FREE')
+  h.http.overrides.set(passStatusPath, passState(randomUUID()))
+  await h.root.refresh('battlePass')
+  release()
+  await pending
+  assert.deepEqual(frames, [[false, false, null]])
+  assert.deepEqual(h.attached, ['bag', 'resources'])
+})
+
+/** 只打断一次新合成请求，保留每次实际发送时的身份和请求体。 */
+function interruptRewardRequest(h: Harness, path: string, disconnect: boolean) {
+  const attempts: { body: string, owner: string | undefined }[] = []
+  const get = h.http.get.bind(h.http)
+  const post = h.http.post.bind(h.http)
+  const first = (url: string, body: string, headers: Readonly<Record<string, string>> = {}) => {
+    if (new URL(url).pathname !== path) return false
+    attempts.push({ body, owner: headers['X-Player-Id'] })
+    if (attempts.length > 1) return false
+    if (disconnect) throw new Error('合成断连')
+    return true
+  }
+  h.http.get = async (url, headers) => first(url, '', headers) ? { status: 503, bodyText: '' } : get(url, headers)
+  h.http.post = async (url, body, headers) => first(url, body, headers)
+    ? { status: 503, bodyText: '' } : post(url, body, headers)
+  return attempts
+}
+
+function pauseRewardRetry() {
+  let pause!: () => void
+  let resume!: () => void
+  const paused = new Promise<void>(r => { pause = r })
+  const gate = new Promise<void>(r => { resume = r })
+  const h = harness({ delay: async () => { pause(); await gate } })
+  return { h, paused, resume }
+}
+
+for (const path of [passStatusPath, passClaimPath]) {
+  for (const disconnect of [false, true]) {
+    for (const change of ['原会话', '换号', '同号重登']) {
+      test('战令退避：' + path + (disconnect ? ' 断连' : ' 503') + change, async () => {
+        const { h, paused, resume } = pauseRewardRetry()
+        const { owner, frames } = await passSetup(h)
+        const attempts = interruptRewardRequest(h, path, disconnect)
+        const claim = path === passClaimPath
+        const pending = claim ? h.root.claimBattlePassTier(1, 'FREE') : h.root.refresh('battlePass')
+        await paused
+        const unchanged = change === '原会话'
+        if (!unchanged) assert.equal(await passLogin(h, change === '换号' ? randomUUID() : owner), true)
+        const calls = h.http.calls.length
+        resume()
+        await pending
+        assert.deepEqual(attempts.map(a => a.owner), unchanged ? [owner, owner] : [owner])
+        if (claim) {
+          assert.ok(JSON.parse(attempts[0]!.body).requestId)
+          if (unchanged) assert.equal(attempts[0]!.body, attempts[1]!.body)
+        }
+        if (!unchanged) assert.equal(h.http.calls.length, calls)
+        assert.deepEqual(frames, unchanged ? [[claim, false, claim ? '已领取 金币 ×13' : null]] : [])
+        assert.deepEqual(h.errors, [])
+        assert.equal(h.net.pendingCount(), 0)
+      })
+    }
+  }
+}
+
+test('战令退避：断连耗尽不入离线队列，手动重新查询按服务端状态更新', async () => {
+  const h = harness()
+  const { season, frames } = await passSetup(h)
+  const bodies: string[] = []
+  const post = h.http.post.bind(h.http)
+  h.http.post = async (url, body, headers) => {
+    if (new URL(url).pathname !== passClaimPath) return post(url, body, headers)
+    bodies.push(body)
+    throw new Error('合成断连')
+  }
+  await h.root.claimBattlePassTier(1, 'FREE')
+  assert.equal(bodies.length, 3)
+  assert.ok(JSON.parse(bodies[0]!).requestId)
+  assert.equal(new Set(bodies).size, 1)
+  assert.equal(h.net.isOnline(), false)
+  assert.equal(h.net.pendingCount(), 0)
+  assert.deepEqual(h.errors.map(([panel]) => panel), ['battlePass'])
+  assert.deepEqual(frames, [])
+  assert.deepEqual(h.attached, [])
+  h.http.overrides.set(passStatusPath, passState(season, true))
+  await h.root.refresh('battlePass')
+  assert.equal(h.net.isOnline(), true)
+  assert.deepEqual(frames, [[true, false, null]])
+  assert.equal(bodies.length, 3)
+})
+
+test('战令退避：当前业务拒绝仅报错一次，不重发、不编造到账', async () => {
+  const h = harness()
+  const { frames } = await passSetup(h)
+  h.http.failPaths.add(passClaimPath)
+  await h.root.claimBattlePassTier(1, 'FREE')
+  assert.equal(h.http.countOf(passClaimPath), 1)
+  assert.deepEqual(h.errors, [['battlePass', '服务繁忙']])
+  assert.deepEqual(frames, [])
+  assert.deepEqual(h.attached, [])
+})
+
+test('战令补验：登录未决期间不透传点击，登录失败也不复活已领提示', async () => {
+  const h = harness()
+  const { frames } = await passSetup(h)
+  await h.root.claimBattlePassTier(1, 'FREE')
+  const release = h.http.hold('/player/init')
+  h.http.failPaths.add('/player/init')
+  const login = passLogin(h, randomUUID())
+  await h.root.claimBattlePassTier(1, 'PAID')
+  assert.equal(h.errors.length, 0)
+  release()
+  assert.equal(await login, false)
+  await h.root.claimBattlePassTier(1, 'FREE')
+  assert.equal(h.http.countOf(passClaimPath), 1)
+  assert.equal(frames.length, 1)
+  assert.deepEqual(h.errors.map(([panel]) => panel), ['session', 'battlePass'])
+})
+
+test('战令补验：旧领取在新列表之后返回，不能撤销下一次有效查询', async () => {
+  const h = harness()
+  const { season, frames } = await passSetup(h)
+  const release = h.http.hold(passClaimPath)
+  const pending = h.root.claimBattlePassTier(1, 'FREE')
+  h.http.overrides.set(passStatusPath, passState(season, true))
+  await h.root.refresh('battlePass')
+  const resume = h.http.hold(passStatusPath)
+  h.http.overrides.set(passStatusPath, passState(season, true, true))
+  const next = h.root.refresh('battlePass')
+  release()
+  await pending
+  resume()
+  await next
+  assert.deepEqual(frames, [[true, false, null], [true, true, null]])
+  assert.deepEqual(h.attached, ['bag', 'resources'])
+  assert.deepEqual(h.errors, [])
+})

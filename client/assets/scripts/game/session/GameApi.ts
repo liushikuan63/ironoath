@@ -1352,7 +1352,7 @@ export class GameApi {
    * 它比不了"这一档我领过没有"，猜的结果是按钮亮着、点下去报错。
    */
   battlePassStatus(): Promise<NetOutcome<BattlePassStatusResp>> {
-    return this.read<BattlePassStatusResp>('/battlePass/status')
+    return this.read<BattlePassStatusResp>('/battlePass/status', undefined, true)
   }
 
   /**
@@ -1361,7 +1361,7 @@ export class GameApi {
    * <p>回执里带**领取之后的全量状态**：客户端照它重画，不在本地把那一档翻成已领。
    */
   battlePassClaim(req: Omit<BattlePassClaimReq, 'requestId'>): Promise<NetOutcome<BattlePassClaimResp>> {
-    return this.mutate<BattlePassClaimReq, BattlePassClaimResp>('/battlePass/claim', req)
+    return this.mutate<BattlePassClaimReq, BattlePassClaimResp>('/battlePass/claim', req, undefined, true)
   }
 
   // ---------- 等级奖励（收口清单 #829） ----------
