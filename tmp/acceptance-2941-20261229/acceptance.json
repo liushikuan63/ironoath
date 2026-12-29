@@ -1,0 +1,230 @@
+{
+  "scope": "离线合并前校验。未合入，未执行旧脚本或旧批。",
+  "inputs": [
+    {
+      "path": "client/temp/qa-01a2bf1d/b22-reentry/B22-8-verified.zip",
+      "sha256": "9068a91bfed172de0faa3623cf980f282814e9107adb7cfa7ff800c94e9fabf6",
+      "entries": 125
+    },
+    {
+      "path": "client/temp/qa-01a2bf2f/b22-budget/B22-budget-08-09.zip",
+      "sha256": "2c7ea20d32193259df790ef4de737bdb19fb9833f660b88e956c00bd152e48e8",
+      "entries": 23
+    },
+    {
+      "path": "client/temp/qa-01a2bf41/mail-budget/B16-mail-scout.zip",
+      "sha256": "accebf38d367ef76ff578461da26be92b81b718978d7e01f6370b65ec2f25a43",
+      "entries": 127
+    }
+  ],
+  "traces": {
+    "client/temp/qa-01a2bf4e/2927/b22-lf/trace.json": "4bdacce4d39c03f7c7163578977a1f35175aea16f689d41ef51901980fc060fc",
+    "client/temp/qa-01a2bf4e/2927/combination01/trace.json": "9f367b1c31348b40f02587e6054a7f35c91df6e68c54f9c9e36c952d77e3f147"
+  },
+  "firstMismatch": "Git core.autocrlf=true 影响隔离副本，前两次分别在 oldFiles、after08 不符。未改配置。",
+  "command": "git -c core.autocrlf=false apply --no-index --whitespace=error-all （先 --check，每组逆序 --reverse）",
+  "stepsB22": [
+    [
+      "00-social-after-b09.patch",
+      false,
+      0,
+      0
+    ],
+    [
+      "01-hidden-pages.patch",
+      false,
+      0,
+      0
+    ],
+    [
+      "02-server-cursor.patch",
+      false,
+      0,
+      0
+    ],
+    [
+      "03-paging.patch",
+      false,
+      0,
+      0
+    ],
+    [
+      "04-snapshot.patch",
+      false,
+      0,
+      0
+    ],
+    [
+      "05-chat-order.patch",
+      false,
+      0,
+      0
+    ],
+    [
+      "06-private-reentry.patch",
+      false,
+      0,
+      0
+    ],
+    [
+      "07-chat-leave.patch",
+      false,
+      0,
+      0
+    ],
+    [
+      "08-chat-list-bytes.patch",
+      false,
+      0,
+      0
+    ],
+    [
+      "09-chat-write-budget.patch",
+      false,
+      0,
+      0
+    ],
+    [
+      "09-chat-write-budget.patch",
+      true,
+      0,
+      0
+    ],
+    [
+      "08-chat-list-bytes.patch",
+      true,
+      0,
+      0
+    ],
+    [
+      "07-chat-leave.patch",
+      true,
+      0,
+      0
+    ],
+    [
+      "06-private-reentry.patch",
+      true,
+      0,
+      0
+    ],
+    [
+      "05-chat-order.patch",
+      true,
+      0,
+      0
+    ],
+    [
+      "04-snapshot.patch",
+      true,
+      0,
+      0
+    ],
+    [
+      "03-paging.patch",
+      true,
+      0,
+      0
+    ],
+    [
+      "02-server-cursor.patch",
+      true,
+      0,
+      0
+    ],
+    [
+      "01-hidden-pages.patch",
+      true,
+      0,
+      0
+    ],
+    [
+      "00-social-after-b09.patch",
+      true,
+      0,
+      0
+    ]
+  ],
+  "stepsMailScout": [
+    [
+      "01-mail.patch",
+      false,
+      0,
+      0
+    ],
+    [
+      "02-scout.patch",
+      false,
+      0,
+      0
+    ],
+    [
+      "02-scout.patch",
+      true,
+      0,
+      0
+    ],
+    [
+      "01-mail.patch",
+      true,
+      0,
+      0
+    ]
+  ],
+  "hashCheckpoints": {
+    "oldFiles": 7,
+    "after08": 9,
+    "after09": 9,
+    "mailScout": 11
+  },
+  "joined": {
+    "server/game-web/src/test/java/com/ironoath/web/CityUpgradePublicMessageTest.java": "8dfc49aace37022bf7837bf3ddabf7fc7591455186b4226181cce1481e629b7a",
+    "server/game-web/src/test/java/com/ironoath/web/FollowCapacityClaimTest.java": "a893ff76cd738bf6a1d647230fb247ae09d181ba648a312035349aeb14e9f9aa",
+    "server/game-web/src/test/java/com/ironoath/web/FollowEndpointTest.java": "368bc56dbd9b52710152bfcd7a8bdd7c90e392a20d853254b354061b4d14f145",
+    "server/game-web/src/test/java/com/ironoath/web/FollowProjectionRecoveryTest.java": "887a2e052efd5ca9b4ac418ee37880f41c630a240f1204c134296da3078d138b",
+    "server/game-web/src/test/java/com/ironoath/web/ReportBlockEndpointTest.java": "54a18aa2ee2bd989a737fdf4a68bdda3baba88a09461470fc045186b3fcd8e2a",
+    "server/game-web/src/test/java/com/ironoath/web/service/SocialChatSenderBoundaryTest.java": "e88d5661c201efad1572aba8ceaab36714e509254c52999468ad1a3321dee9b9",
+    "server/game-web/src/test/java/com/ironoath/web/service/SocialChatSinglePlayerReadTest.java": "70d2e6b71a9b51292059604dbe6695d1c3325c788eff37ace162f6fa4a119d35",
+    "server/game-web/src/test/java/com/ironoath/web/service/SocialSummaryProjectionReadTest.java": "a9a9fd852eafbd370f595afb03e61e916e67f2cddd7fdb7d77bb3fd314a1eacb",
+    "server/game-web/src/test/java/com/ironoath/web/store/SocialStoreEquivalenceTest.java": "e68e02907e8c4e142982298eebddefe608759fee1d0840eba8896aadc8c57955",
+    "server/game-web/src/test/java/com/ironoath/web/web/ChatResponseBudgetTest.java": "0a08ee69c5161b45be84f80e43e11ffca9252f86e2252ac780a5dbdf692dd9a7",
+    "server/game-web/src/main/java/com/ironoath/web/controller/MailController.java": "73dfbcf798121d3f5fdbcadf5c8031bc23470bd98451cc5a46fab1f367b9de2c",
+    "server/game-web/src/main/java/com/ironoath/web/controller/WorldController.java": "ccf8fa69a384575e545e1b5b90ea6629a85141fdefabe47becc5ddd107e7fa3d",
+    "server/game-web/src/main/java/com/ironoath/web/mail/MailPages.java": "1988aea215af9e9796ceb2f1017415d007b0d5d6f549b6678495e3194e6c6494",
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "60ac9bef00be8034ab2603518cab6d0f128fb91507608e6c791f3c60d6cb6be0",
+    "server/game-web/src/main/java/com/ironoath/web/social/SocialStore.java": "85338076d2f385291db76cbc834af5338607cc191ae658a6fd231f8198921d76",
+    "server/game-web/src/main/java/com/ironoath/web/web/ChatResponseBudget.java": "68388b3b65d4ea684f9b7103ea4c0a708d3fbd46eea0b202bfb7e685ad27caf0",
+    "server/game-web/src/main/java/com/ironoath/web/web/ResultBodyAdvice.java": "47e343f83f63ad6e9441e093b69788d02eb402a654f150c153de1e1c5bc75681",
+    "server/game-web/src/main/java/com/ironoath/web/world/ScoutPages.java": "dc3910ebf886ded823680ad5d0df9dc5ffcdff8e5b879e3e3186e8e5c8b7e68e",
+    "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemorySocialStore.java": "de4ed8b1a682c7ab07f6bee8748666ce59a88e463e4e8bacdb8b150036c99d3f",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoSocialStore.java": "5dbfcee2df46ef4a741c883f0a5cad2c18aba276a7335f6239f378d415c06401",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/MailPageResp.java": "dea9489f584d5df65286bc9a1aaf50cd00c8e149a004c46ed8520ff0283f7d20",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/ScoutPageResp.java": "222b6141a343e411966838a9c25a0c2c8c01be4913a94ef4f03d0d58612186b6",
+    "contract/proto/mail.schema.json": "c55a9c32b07a12cbf6ea8bd33ac03ef489a9fcadf48e06c4d472fe0cbfc7c4f3",
+    "contract/proto/world.schema.json": "c8ffc3ed116b4006ef151889fa794879984803b1e96e61429943e00954db38d5",
+    "client/tests/AppRoot.test.ts": "cc28722696272b1afd6a6b2d221905acd3112719cb6c8ee00b909496c0d1ede2",
+    "client/tests/ChatPanel.test.ts": "a4bf0ea4c7b417b1aa2278f65a5f700fa6cec8135a890179a5d943797272ce85",
+    "client/tests/GameApi.test.ts": "6a53acf67c8eefcfb20800d7197127f9d6403884c31813e158750b5d0e2ebe84",
+    "client/assets/scripts/scene/ChoiceOverlay.ts": "6953a8c8bcd0501c7c824b5e390772640fa34feaeae9136d8be70b0ac5c16ef4",
+    "client/assets/scripts/scene/GameBootstrap.ts": "3d6319ce5fdb0aeb9cbba49826bb01c9905ecdcdfec0de003d183e2c18ea5094",
+    "client/assets/scripts/scene/SocialPanelView.ts": "1254dea3aeccc777bae60bc65a5e729abb821090b2a88f934de759b00c306436",
+    "client/assets/scripts/net/generated/MailProtocol.ts": "5373640451a1f7e31dd4994c693bf137c20f2b40d52539529b5628755d8bdb41",
+    "client/assets/scripts/net/generated/WorldProtocol.ts": "19412739850104da381eb7b842497a1abb05633884ada7053b2dcdf4d2fa68c8",
+    "client/assets/scripts/game/session/AppRoot.ts": "3c0f747cf58ea4f14bf285711ce0b1cd66241ae2a97345f534a6c9683c6abeff",
+    "client/assets/scripts/game/session/GameApi.ts": "c904b090f6446fa83a4faf20ac883a6128a20d82ae7599a370d64386a2556749",
+    "client/assets/scripts/game/social/ChatPanel.ts": "0618749e03143935fc3b182e6dcf11d4b583c1cf1088fcfa59cabcb61c2208a3"
+  },
+  "rollback": {
+    "mailScoutToB22": true,
+    "B22ToBase": true
+  },
+  "review": [
+    "SocialAppService.java 1789、2190 写前检查普通、顺序与战报分享，保守预留可能拒绝短 trace 可以容纳的输入。",
+    "ResultBodyAdvice.java 62–63 调用 ChatResponseBudget.fit，AppRoot.ts 3433 及 5269 用返回首条继续向前读。",
+    "单条已超限历史无可返回的非空连续页。未找到裁剪、迁移或丢弃授权。两次独验封包的数据不等于组合运行。"
+  ],
+  "head": "8d421c6a4c5cdae83609b6e9576c124c89f352b1",
+  "title": "#2941 B22 聊天与 B16 邮件侦查候选的顺序和还原",
+  "result": "本机逐件核三包 275 项。聊天 00 至 09 后叠加邮件、侦查两件，交集仅 GameApi.ts，组合 35 文件。分组逆序归还原字节。Git 自动换行曾使两次哈希不符，仅命令内关闭后符合。",
+  "limits": "仅隔离补丁复核，未合入或联跑。旧超长单条可阻读，旧端无参仍可超限。顺序写及战报分享待实测，历史处置待裁。"
+}
