@@ -1,0 +1,47 @@
+{
+  "issue": 2962,
+  "owner": "01a2c02a-bc04-70b3-97c1-c2ee1e35c27f",
+  "turn": "01a2c02a-bc9b-79f0-be36-03749e2f79f4",
+  "parent": "18c3bebee799a8d0c8c70addf0863b79c73a7a31",
+  "checked": "2026-12-29T13:13:23+08:00",
+  "scope": "client/temp/qa-01a2c02a/2927/auto01",
+  "summary": "修复前源码和 #2961 候选均仅报 tickDisbandProtection。唯一生产调用来自社交页定时刷新。单独排除这个回调后，96 个面板动作通过。移除抽取调用或增加名字相近的无埋点动作均退 1。",
+  "remaining": "未改玩家行为、事件字典或运行时上报。仅静态检查，未验全链路投递。",
+  "status": "PASS_STATIC_WITH_NEGATIVE_CONTROLS",
+  "sources": {
+    "client/assets/scripts/game/session/AppRoot.ts": "f4141d0f326288a716214321219bc02ce526efa3e735824dfb534ad9e0e14d38",
+    "client/assets/scripts/scene/GameBootstrap.ts": "eec5314fde4cb5b1769eef93ce6d9c8d281a7b1dc92f856e43a049487b90c22d",
+    "scripts/check-track-coverage.sh": "ea4f3dcbd6eaede40967f6c0561c01b8a3868145a548804c7d90d9d5635de6a9"
+  },
+  "artifacts": {
+    "2961-track-coverage.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "2961-track-coverage.log": "fa5a61214b710dddd0b5281fd454cab427a9b9aab6ce85088715dbcae24a846c",
+    "base-action.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "base-action.log": "88f27b55d8fcf63ad41c36a53127faa4868e830760a9ea17129cb7a47ac26765",
+    "before-AppRoot.ts": "542770fd918da232b74a48f2c8a067383135949d04bfc8cc71397dac6ee6bf42",
+    "before-check-track-coverage.sh": "c1fbbbe40d15bfc8abf6e2f361f3f2fb344bb189356a175e0d195867bef6be86",
+    "current.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "current.log": "d5c3667a85c614566eb5b6bfa944224324afe50302655e152f8563934859b3d0",
+    "missingDraw.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "missingDraw.log": "03a9069ec2cd8f1a40ccbcc37fdd10ab8f465434cb7805f89361942202930a4d",
+    "missingDraw.ts": "0096e6172404c219164f896ce6b98e913c7f65f7b73b25ea68e82ad683172bf7",
+    "newAction.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "newAction.log": "b1e224084471ee5fb363f1d75044d8248a6570974c26c11b658ace8313cd9761",
+    "newAction.ts": "617a2a0656ff8da8ea76988167abef047b2a5e0850756548a07f3d8e90ec2ade",
+    "unfixed.sh": "3be6aa268248656497097ed946a781932edc44c780a7ceaf3e8df939e1637bce"
+  },
+  "command": "Node 20.13.0 / Git Bash scripts/check-track-coverage.sh [alternate AppRoot.ts]",
+  "comparison": "以候选脚本指定 05c48c2be 的 AppRoot.ts，再检查 #2961 实际源码。两者均报同一个自动回调。",
+  "exits": {
+    "base-action": 1,
+    "2961-track-coverage": 1,
+    "current": 0,
+    "missingDraw": 1,
+    "newAction": 1
+  },
+  "references": [
+    "GameBootstrap.ts:498",
+    "AppRoot.ts:2863-2878",
+    "10d3e074a"
+  ]
+}

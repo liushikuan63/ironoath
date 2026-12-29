@@ -19,6 +19,8 @@ const eventsFile = process.argv[3] || path.join(scripts, 'game/track/TrackEvents
 const SKIP = new Set([
   "guideProgress", // GuideView 由 onTrack → trackGuideStep 统一打点，onReport 只提交进度。
   "refresh", // 数据拉取而不是玩家动作（登录与首屏各拉一次）
+  // GameBootstrap.update 自动更新社交倒计时，到点只读创建条件。玩家提交由 submitSocialCreate 计一次。
+  "tickDisbandProtection",
   "closeTech", // 页面意图失效通知，关闭与视图销毁共用，字典没有关闭事件
   "destroyTechScene", // 场景生命周期清理，由 GameBootstrap.onDestroy 调用
   "bindPush", // 订阅装配：开机接一次，玩家没有对应的按钮
