@@ -1,0 +1,47 @@
+{
+  "issue": 2954,
+  "owner": "01a2bfcc-cd7f-7793-a90c-0975f91d6741",
+  "turn": "01a2bfcc-cdfe-7b72-8382-9e4fc9702575",
+  "parent": "17547c4bcde308e74356f765619e99e57300df3f",
+  "checked": "2026-12-29T11:32:03+08:00",
+  "scope": "client/temp/qa-01a2bfcc/2927/level01",
+  "summary": "新增 8 例均失败。旧列表覆盖已领状态，换号后能沿用旧资格和到账提示，两个端点迟到报错且 503 退避后重发，断连后同键遇重复拒绝未重新读状态。",
+  "remaining": "只用合成路由，不推断实际多发。待修复并以新标识验证。",
+  "status": "RED",
+  "runtime": "Node 20.13.0 / TypeScript 5.4.5",
+  "setup": "首编 TS2322 可选提示允许 undefined，测试归一为空后 red 编译成功。仅抽取 5 组新增用例，排除既有注册。",
+  "command": "node --test --import ./client/red/tests/_resourceNamesSetup.js ./client/red/tests/Focused.js",
+  "testExit": 1,
+  "selection": {
+    "uuid": "47b2f3b9-9a6d-4b9b-a97c-33b317970a24",
+    "groups": [
+      "(0, node_test_1.default)('等级奖励并发：领取成功后旧列表不能恢复领取资格', async () => {",
+      "(0, node_test_1.default)('等级奖励换号：未拉乙的列表不能沿用甲的领取资格', async () => {",
+      "(0, node_test_1.default)('等级奖励换号：新账号拉回列表不展示上个账号的到账提示', async () => {",
+      "for (const path of ['/level-reward/list', '/level-reward/claim']) {",
+      "(0, node_test_1.default)('等级奖励弱网：丢包后同键遇重复请求，按服务端状态核对四处且不编造成功回执', async () => {"
+    ],
+    "excluded": 373
+  },
+  "sources": {
+    "client/tests/AppRoot.test.ts": "d68384be906813d338673ab3521c5a56bf38f567331ed95ef2f551bd256e215a",
+    "client/assets/scripts/game/session/AppRoot.ts": "cd55192e44472ed951894e43dcb0c8e0668e7f9ce2d33fb8246717d1182cb628",
+    "client/assets/scripts/game/session/GameApi.ts": "d46b7fd8ff3c6beee80fe34e01f5ad5c591d4146c9b266a0d5fc5f475422e51e"
+  },
+  "artifacts": {
+    "red-tap.log": "393dccb94e14a2e3ded4302fa0f711093086c5cfd4e5d2456276ea22effdfabf",
+    "red.exit": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+    "client/red/tests/Focused.js": "e58341ce16f43cd8b5505035d3b639a68264f1a148486357c53e05787122dac9",
+    "select.cjs": "583b500ca43f690c301cbc8726afc218efc5f1b982e4e1dafa440a06b2e35cfd"
+  },
+  "failed": [
+    "not ok 1 - 等级奖励并发：领取成功后旧列表不能恢复领取资格",
+    "not ok 2 - 等级奖励换号：未拉乙的列表不能沿用甲的领取资格",
+    "not ok 3 - 等级奖励换号：新账号拉回列表不展示上个账号的到账提示",
+    "not ok 4 - 等级奖励换号：晚到应答不报错不补拉 /level-reward/list",
+    "not ok 5 - 等级奖励换号：503 退避期间登录不以新身份重投 /level-reward/list",
+    "not ok 6 - 等级奖励换号：晚到应答不报错不补拉 /level-reward/claim",
+    "not ok 7 - 等级奖励换号：503 退避期间登录不以新身份重投 /level-reward/claim",
+    "not ok 8 - 等级奖励弱网：丢包后同键遇重复请求，按服务端状态核对四处且不编造成功回执"
+  ]
+}
