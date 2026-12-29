@@ -1,0 +1,631 @@
+{
+  "title": "B08 迁城确认在完整客户端中的失效边界",
+  "at": "2026-12-29T08:15:36+08:00",
+  "owner": "01a2bf1a-6669-7da2-80f9-466e473a5d86",
+  "turn": "01a2bf1a-673a-7393-a601-a3b1ddda58ae",
+  "parent": "d4d872c0ab40a7541e09ba844aef28805eb8c555",
+  "summary": "隔离重建 d4d872c0a。确认自然过期，切出地图立即清零。五秒内回图首击只确认，派兵后提示先召回队伍，归队首击重新确认，次击仅一单，HTTP 200、业务码 0。冷却再点无新增请求。",
+  "limits": "首轮回图触摸超时，不计通过。新场景在内城隐藏引导遮罩，派兵与召回用本机合成 HTTP，主动调用生产行军刷新。离线 OCR 核四种文字，未验整屏目视、引导流程、自动刷新、微信或真机。",
+  "local": "client/temp/qa-01a2bf1a/2927",
+  "evidence": {
+    "build": {
+      "at": "2026-12-29T08:10:41+08:00",
+      "commit": "d4d872c0ab40a7541e09ba844aef28805eb8c555",
+      "count": 637,
+      "createdChanges": [],
+      "engineExit": 36,
+      "missing": 0,
+      "fresh": 3,
+      "archive": "aa16e323185e0cf2cf17f44838f3dd1ad49ca0a4a0bb76a30ea84902d293f0ea",
+      "buildLog": "86710f758a71193b9e189b48bdccd3ec1e803588629b3d4bf7eb6fbe52bc287c",
+      "main": "7aacb8c38ac274adf60502311439fb26272071c10f95efe81f9857847bd738d1",
+      "assets": "ac12a6153ef765b3cdca237d45b3755a549bebab3bdb3c6568edac49b0b4a546",
+      "assetCount": 340,
+      "sources": {
+        "client/assets/scripts/scene/WorldMap.ts": "4b7d7c295b9b0503a4eb34ca11a662ff1e81a5985eb16f8e89e71cfde2b7af91",
+        "client/assets/scripts/game/world/ExileAction.ts": "b47ab1dc9cee12c7513e3de9756becc973b5e493bac3fe1ba10c9d1f3b1ee98e",
+        "client/tests/ExileAction.test.ts": "55dbe9ae75171abcfab6bb25e481c53756d071eda89fe59cb38d86a7d3e4c3e2"
+      },
+      "classes": "cfb1dd5dab6f787cfbc854b912ed155586cf49af422ebafb98f8e30d47149860",
+      "classCount": 2320,
+      "runtime": "2f5fcffdc2443f4a026bdc54a571050089f047d3cb7dd411c1e35a0575c991f8",
+      "manifest": "fe65ba35d836a09a51feaf75cdec408c47f96297b0601b1c9b16cd91448b470a",
+      "inputs": 1589,
+      "jars": 97,
+      "eol": [
+        "server/tools/balance-sim/src/test/java/com/ironoath/battle/sim/GoldEconomyTest.java"
+      ]
+    },
+    "creator": "Cocos Creator 3.8.7 web-mobile, debug=false, showFPS=false, Boot.scene, fresh directory. Parameter type warning fell back to debug=false. Offline extension-manager request refused on loopback proxy.",
+    "method": "Playwright served the original static files after checking each against assets.json. Dynamic HTTP and WebSocket routed to a test-profile Spring host on 127.0.0.1, memory + JVM. No implementation overrides. Synthetic infantry, UI mouse clicks and server readback.",
+    "runs": {
+      "harbor": {
+        "started": "2026-12-29T08:11:57+08:00",
+        "end": "2026-12-29T08:12:14+08:00",
+        "pid": 47712,
+        "hostExit": 0,
+        "released": true,
+        "browser": 1,
+        "driver": "85a29cd8a2831c5b119bfadb29712b790c79fd3b25a9e78f16287b8eb9d8cdd3",
+        "java": "a0768ab8b210c18b694b22955450dd8418179a683dba387f05e8db24843fa0c4",
+        "result": "d5c05ce4b931895e6d65605a4db0fbca45befc10994a11a6f19955f2b4a33ae1",
+        "log": "ebcde098e65793eda6c9fe82770f061538a1fe03e497dae59f89f0ea5c820cdd",
+        "cleanup": "271b02bd9ed2901be670229878a9464b669d7cfe8992950dc2332cf1618ed942"
+      },
+      "inlet": {
+        "started": "2026-12-29T08:12:57+08:00",
+        "end": "2026-12-29T08:13:13+08:00",
+        "pid": 16084,
+        "hostExit": 0,
+        "released": true,
+        "browser": 0,
+        "driver": "716703f41ed769b4be8b938bfa398f859a81325f24954bd4b0a7f5f23d6c2ee7",
+        "java": "a0768ab8b210c18b694b22955450dd8418179a683dba387f05e8db24843fa0c4",
+        "result": "8db5f3f646e47b7b83bf18a78ee2447fab12d5d19f38466d5e46ab46c38bd890",
+        "log": "54eafd49548c3bfc60f4e4ec3d40936ce533b3eb143442d858e9c4397b7aa4b3",
+        "cleanup": "1d4e0bbdebe16f959bbf7300dd19b199ce847967b57c9ffda95315a9d0cf9dc7"
+      }
+    },
+    "firstError": "harbor Nav-world touch-start timed out after 3000 ms. Inlet recorded GuideMask over the same point before suppressing Guide.",
+    "capture": "inlet",
+    "screens": {
+      "entry": "1137df68dee5233f6051e3a55c56dae45eab71f2c2dd7231e3a47248fa0af7e2",
+      "expireStart": "c7b78833d152c410a57ddc62119defb2391f9a47009e6fd6519eb1ca7faea540",
+      "expired": "1137df68dee5233f6051e3a55c56dae45eab71f2c2dd7231e3a47248fa0af7e2",
+      "armedBeforeExit": "c7b78833d152c410a57ddc62119defb2391f9a47009e6fd6519eb1ca7faea540",
+      "city": "f5775ef6cb6d73cd40dd77b5610d78972e85b87248a383fd551ef5e50d01613f",
+      "reentered": "1137df68dee5233f6051e3a55c56dae45eab71f2c2dd7231e3a47248fa0af7e2",
+      "afterExitFirst": "c7b78833d152c410a57ddc62119defb2391f9a47009e6fd6519eb1ca7faea540",
+      "armyAway": "fb54a7b45ba55c6f3ca465053abaf696bace740b34bda189e4fee1a19f3af8d1",
+      "awayTap": "fb54a7b45ba55c6f3ca465053abaf696bace740b34bda189e4fee1a19f3af8d1",
+      "armyHome": "1137df68dee5233f6051e3a55c56dae45eab71f2c2dd7231e3a47248fa0af7e2",
+      "afterReturnFirst": "c7b78833d152c410a57ddc62119defb2391f9a47009e6fd6519eb1ca7faea540",
+      "success": "3755864bc37dcc3805f64877a62ec504ce05fdcd004d695ad6689039bfd4f5d4",
+      "cooldown": "3755864bc37dcc3805f64877a62ec504ce05fdcd004d695ad6689039bfd4f5d4"
+    },
+    "ocr": [
+      {
+        "file": "labels.png",
+        "sha256": "4180d7d1ad4713913716e4ef9fe99e3da076ff79f96537d9564478cfc39a7931",
+        "lines": [
+          "流亡迁城",
+          "确认迁城?",
+          "先召回队伍",
+          "冷却3天0小时"
+        ]
+      },
+      {
+        "file": "contrast.png",
+        "sha256": "68f460a1c743b2a5c0f546aff24e6a6a3d943e0fb8a3c3bd6521134074ff4b82",
+        "lines": [
+          "流亡迁城",
+          "确认迁城?",
+          "先召回队伍",
+          "冷却3天0小时"
+        ]
+      }
+    ],
+    "ink": {
+      "crop": [
+        387,
+        26,
+        567,
+        61
+      ],
+      "threshold": 145,
+      "boxes": {
+        "entry": [
+          42,
+          6,
+          138,
+          29
+        ],
+        "expireStart": [
+          36,
+          6,
+          143,
+          29
+        ],
+        "expired": [
+          42,
+          6,
+          138,
+          29
+        ],
+        "armedBeforeExit": [
+          36,
+          6,
+          143,
+          29
+        ],
+        "reentered": [
+          42,
+          6,
+          138,
+          29
+        ],
+        "afterExitFirst": [
+          36,
+          6,
+          143,
+          29
+        ],
+        "armyAway": [
+          30,
+          6,
+          150,
+          29
+        ],
+        "awayTap": [
+          30,
+          6,
+          150,
+          29
+        ],
+        "armyHome": [
+          42,
+          6,
+          138,
+          29
+        ],
+        "afterReturnFirst": [
+          36,
+          6,
+          143,
+          29
+        ],
+        "success": [
+          3,
+          6,
+          178,
+          29
+        ],
+        "cooldown": [
+          3,
+          6,
+          178,
+          29
+        ]
+      },
+      "note": "1440x900. High-luminance bounds, not a full visual review."
+    },
+    "ui": {
+      "states": {
+        "entry": {
+          "time": 1798503182848,
+          "caption": "流亡迁城",
+          "deadline": 0,
+          "away": 0,
+          "active": true,
+          "requesting": false,
+          "next": null,
+          "sent": 0
+        },
+        "expireStart": {
+          "time": 1798503183216,
+          "caption": "确认迁城?",
+          "deadline": 1798503188072,
+          "away": 0,
+          "active": true,
+          "requesting": false,
+          "next": null,
+          "sent": 0
+        },
+        "expired": {
+          "time": 1798503188154,
+          "caption": "流亡迁城",
+          "deadline": 0,
+          "away": 0,
+          "active": true,
+          "requesting": false,
+          "next": null,
+          "sent": 0
+        },
+        "armedBeforeExit": {
+          "time": 1798503188574,
+          "caption": "确认迁城?",
+          "deadline": 1798503193400,
+          "away": 0,
+          "active": true,
+          "requesting": false,
+          "next": null,
+          "sent": 0
+        },
+        "city": {
+          "time": 1798503189004,
+          "caption": "确认迁城?",
+          "deadline": 0,
+          "away": 0,
+          "active": false,
+          "requesting": false,
+          "next": null,
+          "sent": 0
+        },
+        "reentered": {
+          "time": 1798503189483,
+          "caption": "流亡迁城",
+          "deadline": 0,
+          "away": 0,
+          "active": true,
+          "requesting": false,
+          "next": null,
+          "sent": 0
+        },
+        "afterExitFirst": {
+          "time": 1798503189869,
+          "caption": "确认迁城?",
+          "deadline": 1798503194714,
+          "away": 0,
+          "active": true,
+          "requesting": false,
+          "next": null,
+          "sent": 0
+        },
+        "armyAway": {
+          "time": 1798503190247,
+          "caption": "先召回队伍",
+          "deadline": 0,
+          "away": 1,
+          "active": true,
+          "requesting": false,
+          "next": null,
+          "sent": 0
+        },
+        "awayTap": {
+          "time": 1798503190588,
+          "caption": "先召回队伍",
+          "deadline": 0,
+          "away": 1,
+          "active": true,
+          "requesting": false,
+          "next": null,
+          "sent": 0
+        },
+        "armyHome": {
+          "time": 1798503191652,
+          "caption": "流亡迁城",
+          "deadline": 0,
+          "away": 0,
+          "active": true,
+          "requesting": false,
+          "next": null,
+          "sent": 0
+        },
+        "afterReturnFirst": {
+          "time": 1798503192025,
+          "caption": "确认迁城?",
+          "deadline": 1798503196867,
+          "away": 0,
+          "active": true,
+          "requesting": false,
+          "next": null,
+          "sent": 0
+        },
+        "success": {
+          "time": 1798503192415,
+          "caption": "冷却 3 天 0 小时",
+          "deadline": 0,
+          "away": 0,
+          "active": true,
+          "requesting": false,
+          "next": 1798762392242,
+          "sent": 1
+        },
+        "cooldown": {
+          "time": 1798503192749,
+          "caption": "冷却 3 天 0 小时",
+          "deadline": 0,
+          "away": 0,
+          "active": true,
+          "requesting": false,
+          "next": 1798762392242,
+          "sent": 1
+        }
+      },
+      "taps": [
+        {
+          "x": 903,
+          "y": 606,
+          "before": 0,
+          "name": "close",
+          "rect": [
+            36,
+            36
+          ],
+          "receiver": [
+            "close",
+            "close"
+          ]
+        },
+        {
+          "x": 477,
+          "y": 43.5,
+          "before": 1,
+          "name": "ExileButton",
+          "rect": [
+            180,
+            34
+          ],
+          "receiver": [
+            "ExileButton",
+            "ExileButton"
+          ]
+        },
+        {
+          "x": 477,
+          "y": 43.5,
+          "before": 2,
+          "name": "ExileButton",
+          "rect": [
+            180,
+            34
+          ],
+          "receiver": [
+            "ExileButton",
+            "ExileButton"
+          ]
+        },
+        {
+          "x": 129.375,
+          "y": 849,
+          "before": 3,
+          "name": "Nav-city",
+          "rect": [
+            106.5,
+            44
+          ],
+          "receiver": [
+            "Nav-city",
+            "Nav-city"
+          ]
+        },
+        {
+          "x": 973.125,
+          "y": 849,
+          "before": 4,
+          "name": "Nav-world",
+          "rect": [
+            106.5,
+            44
+          ],
+          "receiver": [
+            "Nav-world",
+            "Nav-world"
+          ]
+        },
+        {
+          "x": 477,
+          "y": 43.5,
+          "before": 5,
+          "name": "ExileButton",
+          "rect": [
+            180,
+            34
+          ],
+          "receiver": [
+            "ExileButton",
+            "ExileButton"
+          ]
+        },
+        {
+          "x": 477,
+          "y": 43.5,
+          "before": 6,
+          "name": "ExileButton",
+          "rect": [
+            180,
+            34
+          ],
+          "receiver": [
+            "ExileButton",
+            "ExileButton"
+          ]
+        },
+        {
+          "x": 477,
+          "y": 43.5,
+          "before": 7,
+          "name": "ExileButton",
+          "rect": [
+            180,
+            34
+          ],
+          "receiver": [
+            "ExileButton",
+            "ExileButton"
+          ]
+        },
+        {
+          "x": 477,
+          "y": 43.5,
+          "before": 8,
+          "name": "ExileButton",
+          "rect": [
+            180,
+            34
+          ],
+          "receiver": [
+            "ExileButton",
+            "ExileButton"
+          ]
+        },
+        {
+          "x": 477,
+          "y": 43.5,
+          "before": 9,
+          "name": "ExileButton",
+          "rect": [
+            180,
+            34
+          ],
+          "receiver": [
+            "ExileButton",
+            "ExileButton"
+          ]
+        }
+      ],
+      "issues": [],
+      "external": [],
+      "pairs": [
+        [
+          200,
+          0
+        ]
+      ],
+      "post": 1,
+      "resources": 170,
+      "world": [
+        [
+          1798503182443,
+          200,
+          0
+        ],
+        [
+          1798503182497,
+          200,
+          0
+        ],
+        [
+          1798503182536,
+          200,
+          0
+        ],
+        [
+          1798503189375,
+          200,
+          0
+        ],
+        [
+          1798503190107,
+          200,
+          1
+        ],
+        [
+          1798503191515,
+          200,
+          0
+        ],
+        [
+          1798503192299,
+          200,
+          0
+        ]
+      ],
+      "ws": 1,
+      "auth": [
+        true
+      ],
+      "failures": [],
+      "browser": "153.0.8010.12",
+      "mainServed": "7aacb8c38ac274adf60502311439fb26272071c10f95efe81f9857847bd738d1",
+      "hidden": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "overlap": [
+        [
+          "Canvas",
+          "Boot",
+          false,
+          false
+        ],
+        [
+          "Game",
+          "Canvas",
+          true,
+          false
+        ],
+        [
+          "city",
+          "Game",
+          false,
+          false
+        ],
+        [
+          "Background",
+          "city",
+          false,
+          false
+        ],
+        [
+          "CityStage",
+          "Background",
+          true,
+          true
+        ],
+        [
+          "CityReferenceScene",
+          "CityStage",
+          false,
+          false
+        ],
+        [
+          "CityGrid",
+          "CityStage",
+          false,
+          false
+        ],
+        [
+          "CityNameplates",
+          "CityGrid",
+          false,
+          false
+        ],
+        [
+          "Card",
+          "city",
+          false,
+          false
+        ],
+        [
+          "NavBar",
+          "Game",
+          false,
+          false
+        ],
+        [
+          "BarBackground",
+          "NavBar",
+          false,
+          false
+        ],
+        [
+          "PanelSurface",
+          "BarBackground",
+          false,
+          false
+        ],
+        [
+          "Nav-world",
+          "NavBar",
+          true,
+          false
+        ],
+        [
+          "Caption",
+          "Nav-world",
+          false,
+          false
+        ],
+        [
+          "Guide",
+          "Game",
+          false,
+          false
+        ],
+        [
+          "GuideMask",
+          "Guide",
+          true,
+          false
+        ]
+      ],
+      "cityGuide": false,
+      "returnMs": 737,
+      "readback": 1798762392242,
+      "pass": true
+    }
+  }
+}
