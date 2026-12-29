@@ -1474,7 +1474,8 @@ export class GameApi {
    * 所以面板每次打开都要真拉，不能拿缓存糊弄 —— 缓存会让一封已经过期的邮件还能被点。
    */
   mailList(): Promise<NetOutcome<MailListResp>> {
-    return this.read<MailListResp>('/mail/list')
+    // 读写都绑定发起时的身份，退避期间重新登录后不能借新身份重试旧邮件操作。
+    return this.read<MailListResp>('/mail/list', undefined, true)
   }
 
   /**
@@ -1482,12 +1483,12 @@ export class GameApi {
    * 而把 id 交给客户端选，等于把「已领过没有」的判断搬到对端去判）。
    */
   mailClaimAll(req: Omit<MailClaimAllReq, 'requestId'>): Promise<NetOutcome<MailClaimAllResp>> {
-    return this.mutate<MailClaimAllReq, MailClaimAllResp>('/mail/claimAll', req)
+    return this.mutate<MailClaimAllReq, MailClaimAllResp>('/mail/claimAll', req, false, true)
   }
 
   /** POST /mail/read。回执带新的未读封数，省一次重拉。 */
   mailRead(req: Omit<MailReadReq, 'requestId'>): Promise<NetOutcome<MailReadResp>> {
-    return this.mutate<MailReadReq, MailReadResp>('/mail/read', req)
+    return this.mutate<MailReadReq, MailReadResp>('/mail/read', req, false, true)
   }
 
   /**

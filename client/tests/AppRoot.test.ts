@@ -2489,6 +2489,90 @@ test('邮件不在首屏预拉里：点开那一格才拉第一次（多一个�
   assert.equal(h.errors.length, 0)
 })
 
+// #2950 打开邮箱与写后刷新可以并发。只有最后一次拉取能更新列表或报告面板错误。
+for (const change of ['read', 'claim', 'refresh'] as const) {
+  test('邮件并发更新后忽略晚到旧列表 ' + change, async () => {
+    const h = harness()
+    await h.root.start('mail-order-' + change, '甲')
+    const seen: number[][] = []
+    h.targets.mail = value => seen.push([value.unreadCount, value.claimedCount])
+    const old = ROUTES['/mail/list'] as import('../assets/scripts/net/generated/MailProtocol').MailListResp
+    const claimed = change === 'claim'
+    h.http.queueResponses('/mail/list', old, {
+      mails: old.mails.map(m => ({ ...m, read: true, claimed })), unreadCount: 0, claimedCount: Number(claimed),
+    })
+    const release = h.http.hold('/mail/list')
+    const pending = h.root.refresh('mail')
+    assert.equal(h.http.countOf('/mail/list'), 1)
+    if (claimed) await h.root.claimAllMail()
+    else if (change === 'read') await h.root.readMail('m-1')
+    else await h.root.refresh('mail')
+    release()
+    await pending
+    assert.deepEqual(seen, [[0, Number(claimed)]])
+    assert.equal(h.http.countOf('/mail/list'), 2)
+    assert.equal(h.attached.filter(v => v === 'mailClaimed').length, Number(claimed))
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+test('邮件列表忽略迟到拒绝，当前拒绝照常报告', async () => {
+  const h = harness()
+  await h.root.start('mail-errors', '甲')
+  const release = h.http.hold('/mail/list')
+  const pending = h.root.refresh('mail')
+  await h.root.refresh('mail')
+  h.http.failPaths.add('/mail/list')
+  release()
+  await pending
+  assert.deepEqual(h.errors, [])
+  await h.root.refresh('mail')
+  assert.equal(h.errors.length, 1)
+})
+
+for (const route of ['/mail/list', '/mail/read', '/mail/claimAll']) {
+  test('邮件重新登录后忽略旧会话应答 ' + route, async () => {
+    const h = harness()
+    await h.root.start('mail-session-a', '甲')
+    const release = h.http.hold(route)
+    const pending = route === '/mail/list' ? h.root.refresh('mail')
+      : route === '/mail/read' ? h.root.readMail('m-1') : h.root.claimAllMail()
+    assert.equal(h.http.countOf(route), 1)
+    h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: 'mail-session-b' })
+    assert.equal(await h.root.start('mail-session-b', '乙'), true)
+    h.attached.length = 0
+    release()
+    await pending
+    assert.equal(h.http.countOf('/mail/list'), Number(route === '/mail/list'))
+    assert.deepEqual(h.attached.filter(v => v === 'mail' || v === 'mailClaimed'), [])
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+test('邮件领取重试前换号，不带新身份投递旧意图', async () => {
+  let resume!: () => void
+  let sleeping!: () => void
+  const paused = new Promise<void>(resolve => { sleeping = resolve })
+  const delay = new Promise<void>(resolve => { resume = resolve })
+  const h = harness({ delay: async () => { sleeping(); await delay } })
+  await h.root.start('mail-backoff-a', '甲')
+  const post = h.http.post.bind(h.http)
+  let attempts = 0
+  h.http.post = async (url, body, headers) => {
+    if (new URL(url).pathname === '/mail/claimAll' && ++attempts === 1) return { status: 503, bodyText: '' }
+    return post(url, body, headers)
+  }
+  const pending = h.root.claimAllMail()
+  await paused
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: 'mail-backoff-b' })
+  assert.equal(await h.root.start('mail-backoff-b', '乙'), true)
+  resume()
+  await pending
+  assert.equal(attempts, 1)
+  assert.equal(h.http.countOf('/mail/list'), 0)
+  assert.deepEqual(h.errors, [])
+})
+
 test('活动列表：刷新打 /activity/list，递下去的是响应 + 服务端时刻（剩余时间靠这两个数相减）', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')

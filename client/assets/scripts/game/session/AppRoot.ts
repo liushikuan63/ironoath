@@ -624,6 +624,8 @@ export class AppRoot {
   private armyResp: ArmyListResp | null = null
   private armyRead = 0
   private heroRead = 0
+  /** 打开邮箱和写后刷新共用序号，旧列表不能把已读或已领取的邮件画回原状。 */
+  private mailReadVersion = 0
   /** QUEST权威刷新使此前发出的其他族响应过期；同族只接受最后一次请求。 */
   private questGeneration: object = {}
   private readonly questRequestTokens = new Map<QuestScope, object>()
@@ -1438,10 +1440,14 @@ export class AppRoot {
           this.deliverAvatarFrames()
         })
         return
-      case 'mail':
-        this.deliver('mail', await this.api.mailList(),
-          r => this.targets.mail?.(r, this.timeSync.serverNow()))
+      case 'mail': {
+        const session = this.refillSession
+        const version = ++this.mailReadVersion
+        const result = await this.api.mailList()
+        if (session !== this.refillSession || version !== this.mailReadVersion) return
+        this.deliver('mail', result, r => this.targets.mail?.(r, this.timeSync.serverNow()))
         return
+      }
       case 'activity':
         // 用响应自带的 serverNow 而不是本地时钟：剩余时间是这两个服务端时刻相减（铁律 5）
         this.deliver('activity', await this.api.activityList(),
@@ -2292,9 +2298,10 @@ export class AppRoot {
    * 而不是"我刚才领到了什么"，而后者才是他来这一趟想知道的。
    */
   claimAllMail(): Promise<void> {
+    const session = this.refillSession
     this.track(TRACK_EVENTS.mailClaimAll)
     return this.write('mail', this.api.mailClaimAll({}), ['mail'],
-      r => this.targets.mailClaimed?.(r))
+      r => this.targets.mailClaimed?.(r), () => session === this.refillSession)
   }
 
   /**
@@ -2643,8 +2650,10 @@ export class AppRoot {
   }
 
   readMail(mailId: string): Promise<void> {
+    const session = this.refillSession
     this.track(TRACK_EVENTS.mailRead, { mailId })
-    return this.write('mail', this.api.mailRead({ mailId }), ['mail'])
+    return this.write('mail', this.api.mailRead({ mailId }), ['mail'],
+      undefined, () => session === this.refillSession)
   }
 
   // ---------- 活动（B17） ----------
