@@ -8190,6 +8190,189 @@ test('普通货架同签重读：最新请求失败只提示一次，旧成功�
   assert.equal(h.lastShop, null)
 })
 
+/** 仅走内存路由。响应在放行前已生成，余额、资格和实际花费都由各次回执给出。 */
+async function shopExchangeHarness(options: Parameters<typeof harness>[0] = {}) {
+  const h = harness(options)
+  assert.equal(await powerSessionLogin(h), true)
+  await h.root.refresh('shop')
+  assert.equal(h.lastShop?.currency, 'GOLD')
+  h.http.calls.length = 0
+  h.attached.length = 0
+  return h
+}
+
+function exchangedShelf(balance: number) {
+  return {
+    currency: 'GOLD', balance, open: true, notice: null, serverNow: SERVER_NOW,
+    rows: [{ rowId: 'shop_speedup_build_1h', itemId: 'item_speedup_build_1h', name: '建造加速 1 小时',
+      currency: 'GOLD', price: 300, refreshType: 'DAILY', limitCount: 2, used: 2,
+      remaining: 0, requireMainLevel: 0, purchasable: false, lockReason: '今日已售罄' }],
+  }
+}
+
+function checkExchangeRefresh(h: Harness, balance: number): void {
+  assert.deepEqual(h.http.calls.map(c => c.path).filter(path => path !== '/shop/list'),
+    ['/shop/buy', '/bag/list', '/resource/detail', '/social/reddot'])
+  assert.equal(h.http.countOf('/shop/list'), 2)
+  assert.deepEqual(h.attached.filter(k => k === 'shop' || k === 'bag' || k === 'resources' || k === 'reddot'),
+    ['shop', 'bag', 'resources', 'reddot'])
+  assert.deepEqual([h.lastShop?.balanceText, h.lastShop?.rows[0]?.limitText, h.lastShop?.rows[0]?.purchasable,
+    h.lastShop?.notice], [balance + ' 金币', '今日限 2，已买 2', false, '已兑换 建造加速 1 小时，花费 300'])
+  assert.deepEqual(h.errors.filter(([panel]) => panel === 'shop'), [])
+  assert.equal(h.events.some(e => e.name === 'panel_load_failed' && e.params.panel === 'shop'), false)
+}
+
+test('兑换补读：兑换前打开的旧货架晚于补读，不能恢复已售罄行', async () => {
+  const h = await shopExchangeHarness()
+  const held = holdMigrationRead(h.http, '/shop/list')
+  const old = h.root.refresh('shop')
+  await held.waiting
+  h.http.overrides.set('/shop/list', exchangedShelf(900))
+  try {
+    await h.root.buyShopRow('shop_speedup_build_1h')
+  } finally {
+    held.release()
+    await old
+  }
+  checkExchangeRefresh(h, 900)
+})
+
+async function supersedeExchangeRead(fail: boolean) {
+  const h = await shopExchangeHarness()
+  const path = '/shop/list'
+  if (fail) h.http.failPaths.add(path)
+  h.http.overrides.set(path, exchangedShelf(900))
+  const held = holdMigrationRead(h.http, path)
+  const buy = h.root.buyShopRow('shop_speedup_build_1h')
+  await held.waiting
+  h.http.failPaths.delete(path)
+  h.http.overrides.set(path, exchangedShelf(945))
+  try {
+    await h.root.refresh('shop')
+  } finally {
+    held.release()
+    await buy
+  }
+  checkExchangeRefresh(h, 945)
+}
+
+test('兑换补读：新列表先到，旧补读成功不覆盖余额且关联面板仍刷新', () => supersedeExchangeRead(false))
+test('兑换补读：新列表先到，旧补读失败不误报且关联面板仍刷新', () => supersedeExchangeRead(true))
+
+function holdShopReceipt(h: Harness) {
+  const release = h.http.hold('/shop/buy')
+  const buy = h.root.buyShopRow('shop_speedup_build_1h')
+  assert.equal(h.http.countOf('/shop/buy'), 1)
+  return async () => { release(); await buy }
+}
+
+async function switchBeforeShopReceipt(fail: boolean) {
+  const h = await shopExchangeHarness()
+  const settle = holdShopReceipt(h)
+  if (fail) h.http.failPaths.add('/shop/buy')
+  h.http.overrides.set('/shop/list', { ...exchangedShelf(55), currency: 'SEASON_COIN', rows: [] })
+  await h.root.openShopTab('SEASON_COIN')
+  const selected = h.lastShop
+  await settle()
+  assert.deepEqual([h.lastShop?.balanceText, h.lastShop?.notice, h.http.calls.map(c => c.path),
+    h.errors.filter(([panel]) => panel === 'shop'), h.events.filter(e => e.name === 'panel_load_failed')],
+  ['55 赛季币', null, ['/shop/buy', '/shop/list', ...(fail ? [] : ['/bag/list', '/resource/detail', '/social/reddot'])], [], []])
+  assert.equal(h.lastShop, selected)
+}
+
+test('兑换补读：切到赛季币再收到金币成功，只补同号背包资源红点', () => switchBeforeShopReceipt(false))
+test('兑换补读：切到赛季币再收到金币拒绝，不污染当前页错误和埋点', () => switchBeforeShopReceipt(true))
+
+test('兑换补读：切号后收到旧兑换成功，不给新号补读或显示旧提示', async () => {
+  const h = await shopExchangeHarness()
+  const settle = holdShopReceipt(h)
+  assert.equal(await powerSessionLogin(h), true)
+  await h.root.refresh('shop')
+  const before = h.http.calls.length
+  await settle()
+  assert.deepEqual([h.lastShop?.notice, h.http.calls.slice(before).map(c => c.path)], [null, []])
+})
+
+test('兑换补读：同页刷新发生在回执前，仍需以回执后的列表为准', async () => {
+  const h = await shopExchangeHarness()
+  const settle = holdShopReceipt(h)
+  await h.root.refresh('shop')
+  assert.equal(h.lastShop?.balanceText, '1200 金币')
+  h.attached.length = 0
+  h.http.overrides.set('/shop/list', exchangedShelf(910))
+  await settle()
+  checkExchangeRefresh(h, 910)
+})
+
+test('兑换补读：重登导致旧回执失效时不向新会话报网络错误', async () => {
+  const h = await shopExchangeHarness()
+  const settle = holdShopReceipt(h)
+  assert.equal(await powerSessionLogin(h), true)
+  const before = [h.errors.length, h.events.length, h.http.calls.length]
+  await settle()
+  assert.deepEqual([h.errors.length, h.events.length, h.http.calls.length], before)
+})
+
+test('兑换补读：离开再回金币页需更新余额，但不恢复上次页签的提示', async () => {
+  const h = await shopExchangeHarness()
+  const settle = holdShopReceipt(h)
+  h.http.overrides.set('/shop/list', { ...exchangedShelf(55), currency: 'SEASON_COIN', rows: [] })
+  await h.root.openShopTab('SEASON_COIN')
+  h.http.overrides.delete('/shop/list')
+  await h.root.openShopTab('GOLD')
+  h.http.overrides.set('/shop/list', exchangedShelf(970))
+  await settle()
+  assert.deepEqual([h.lastShop?.balanceText, h.lastShop?.notice, h.http.countOf('/shop/list')], ['970 金币', null, 3])
+})
+
+test('兑换补读：同页等待期间重新读过，当前兑换失败仍只报告一次且不补读', async () => {
+  const h = await shopExchangeHarness()
+  const settle = holdShopReceipt(h)
+  await h.root.refresh('shop')
+  h.http.failPaths.add('/shop/buy')
+  await settle()
+  assert.deepEqual(h.errors.filter(([p]) => p === 'shop'), [['shop', '服务繁忙']])
+  assert.equal(h.events.filter(e => e.name === 'panel_load_failed' && e.params.panel === 'shop').length, 1)
+  assert.deepEqual(h.http.calls.map(c => c.path), ['/shop/buy', '/shop/list'])
+})
+
+test('兑换补读：新页仍在读取时旧成功不抢占列表，保留同号到账刷新', async () => {
+  const h = await shopExchangeHarness()
+  const settle = holdShopReceipt(h)
+  const held = holdMigrationRead(h.http, '/shop/list')
+  h.http.overrides.set('/shop/list', { ...exchangedShelf(87), currency: 'SQUAD_COIN', rows: [] })
+  const current = h.root.openShopTab('SQUAD_COIN')
+  await held.waiting
+  try {
+    await settle()
+    assert.deepEqual(h.attached, ['bag', 'resources', 'reddot'])
+  } finally {
+    held.release()
+    await current
+  }
+  assert.deepEqual([h.http.countOf('/shop/list'), h.lastShop?.balanceText, h.lastShop?.notice], [1, '87 小队币', null])
+})
+
+test('兑换补读：同签重读不撤销当前花费，回执后补读与更新的列表竞争', async () => {
+  const h = await shopExchangeHarness()
+  const settle = holdShopReceipt(h)
+  await h.root.refresh('shop')
+  h.attached.length = 0
+  const held = holdMigrationRead(h.http, '/shop/list')
+  h.http.overrides.set('/shop/list', exchangedShelf(900))
+  const receipt = settle()
+  await held.waiting
+  h.http.overrides.set('/shop/list', exchangedShelf(955))
+  try {
+    await h.root.refresh('shop')
+  } finally {
+    held.release()
+    await receipt
+  }
+  assert.deepEqual([h.lastShop?.balanceText, h.lastShop?.notice, h.attached, h.http.countOf('/shop/list')],
+    ['955 金币', '已兑换 建造加速 1 小时，花费 300', ['shop', 'bag', 'resources', 'reddot'], 3])
+})
+
 test('商店：按页签拉货架，切页签重拉；余额与限购都来自服务端，客户端不算', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')

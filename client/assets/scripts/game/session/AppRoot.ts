@@ -652,6 +652,8 @@ export class AppRoot {
   private monthlyResp: CardStatusResp | null = null
   private monthlyBusy = false
   private shopEpoch = 0
+  /** 同页正常重读会推进 shopEpoch，但只有重新打开页签才撤销这次兑换的提示。 */
+  private shopTabVersion = 0
   /** 登录失败时 Store 仍保留上次的玩家，战报只在本次登录成功后开放。 */
   private reportsReady = false
   /** 同页重选只刷新列表，重登时两种读取一起作废。 */
@@ -2531,6 +2533,7 @@ export class AppRoot {
   openShopTab(currency: ShopCurrency): Promise<void> {
     this.monthlyShop = false
     this.shopEpoch++
+    this.shopTabVersion++
     this.shopTab = currency
     this.shopNotice = null
     this.track(TRACK_EVENTS.shopTab, { currency })
@@ -2546,25 +2549,38 @@ export class AppRoot {
    * <p>成功后重拉**四样**：货架（限购与余额变了）、背包（拿到了道具）、资源（金币页会扣金币）、
    * 红点（部分货品的获得会点亮对应入口）。
    */
-  buyShopRow(rowId: string): Promise<void> {
+  async buyShopRow(rowId: string): Promise<void> {
     const resp = this.shopResp
     if (resp === null) {
       this.rejectNeeds('shop', '货架还没拉回来，稍后再试')
-      return Promise.resolve()
+      return
     }
     const view = buildShopPanel(resp, this.shopTab)
     const body = buyBodyOf(view, rowId)
     if (body === null) {
       const row = view.rows.find((candidate) => candidate.rowId === rowId)
       this.rejectNeeds('shop', row === undefined ? '这一行不在货架上了' : shopRowStateText(row))
-      return Promise.resolve()
+      return
     }
     const name = view.rows.find((candidate) => candidate.rowId === rowId)?.name ?? ''
+    const session = this.refillSession
+    const tab = this.shopTabVersion
     this.track(TRACK_EVENTS.shopBuy, { currency: body.currency, rowId })
-    return this.write('shop', this.api.shopBuy(body), ['shop', 'bag', 'resources', 'reddot'], r => {
-      // 花费与余额都取服务端回执：本地那份表可能已经过期（热更），自己乘出来的数字会和实际扣的对不上
-      this.shopNotice = buyResultText(name, r.spent)
-    })
+    const outcome = await this.api.shopBuy(body)
+    if (session !== this.refillSession) return
+
+    // 离开再回来仍要更新同币种余额，但上一页的提示和错误不能跟过来。
+    const sameCurrency = !this.monthlyShop && this.shopTab === body.currency
+    const samePage = sameCurrency && tab === this.shopTabVersion
+    if (outcome.kind !== 'ok') {
+      if (samePage) this.say('shop', outcome)
+      return
+    }
+    if (samePage) this.shopNotice = buyResultText(name, outcome.data.spent)
+    // 同号切签不影响到账。只有仍在原币种才补读货架，避免挤掉新页的在途请求。
+    const keys: PanelKey[] = ['bag', 'resources', 'reddot']
+    if (sameCurrency) keys.unshift('shop')
+    await this.refresh(...keys)
   }
 
   /** 组装并递一次集结视图。 */
