@@ -1,0 +1,393 @@
+{
+  "id": "#3000 / #2927 B16 #8",
+  "scope": "本机合成回环，Cocos Creator 3.8.7 web-mobile。仅验查版到提示，或放行到登录及绑定。",
+  "base": "959a306d5a17810745be715daafc424f020e14cf",
+  "gameBootstrap": {
+    "path": "client/assets/scripts/scene/GameBootstrap.ts",
+    "before": "51073ffe67306953d78234b11d38853afc5ac4d7ee5ad95e088975b1b583b048",
+    "after": "43d7f8b6f13b9f455363b91bbad4a8b548bf1adb5b19422da3cfe70317b0f0f4"
+  },
+  "inputs": {
+    "files": 637,
+    "unchanged": 636,
+    "manifest": "fd545f16aebf65e14d8d1ca696d166ecb379a87dc946273aff0439c6d16dfde0",
+    "finalTree": "791d76e5790c7e3ba90fe32520eef82e26973405074ea1d57b8f3b96421a4854",
+    "main": "6fd7748b9d90f36c0dd38f94daf0f1bdaf0d16cf9d4748d4c15860fe792bb1ce"
+  },
+  "command": "node tmp/acceptance-3000-20261230/probe.mjs <new web-mobile path> <unused evidence directory> low same high stock business short wide",
+  "reuse": {
+    "source": "#2999 mixed-current-version-0/1/2, verified ZIP and raw-sha256.json",
+    "priorReceipt": "54bde72e55a6a5814343ae124d3275d02df9227931d40066840e178131341c57",
+    "priorArchive": "7fecec2526fc491b48c5e5d7852cee27902d66f61772ec81fd08e38086123bf5",
+    "mapping": [
+      "0.9.9",
+      "1.0.0",
+      "1.0.1"
+    ],
+    "files": {
+      "probe.mjs": "f3555cf4541703338cc6abd98a3fa7168f2eef5afddebf5ebd9d6371186520db",
+      "version-0.json": "4f57b6116362b0a700cd7f229389508f2de15d599025af4404bfbbf825ac01c4",
+      "version-1.json": "72896aed3a30c817cafcf5fc17af3ab42b47f5dd1c95599ae45ee226de1682cb",
+      "version-2.json": "b0bc43c0ed204647f9a2d04ed7138dcea41b470ab1ed6c936e6485f352486910"
+    }
+  },
+  "method": [
+    "当前 Boot.scene → GameBootstrap.onLoad → startup → boot。浏览器逐例隔离，仅 127.0.0.1。新浏览器上下文中按请求替换回环地址。低、高版仅替换内存中脚本的自报版本常量和标签内联版本，核对两处及还原。未修改实际版本。",
+    "low、same、high、short、wide 原字节复用三份查版响应。stock 使用原版客户端，合成最新 1.0.1 强更。business 注入非零业务码。",
+    "每个强更样本点击五处，前后导航和图像不变。场景文本逐字检查，截图独立检查标题、正文、版本号和行间隙。背景通道允许 ±2，覆盖率须超过 90%，标题正文至少相隔 10 px。",
+    "正控以新合成登录应答、真实回环 101、bind 身份匹配和浏览器收到 bound 为止。其余面板故意返回业务失败，有告警，不作面板可用性验收。额外两例为模拟隐私拒绝和登录 15013，均非真实微信。"
+  ],
+  "diagnosis": {
+    "firstHarnessError": "red01 ERR_MODULE_NOT_FOUND for preview-server.mjs. Fixed fixture relative import before browser launch.",
+    "baseline": "red02 exit 1。低版及原版模拟强更均有 UpdateNotice，Canvas 下 Camera、Game 停用，屏幕沿用内城旧帧。低版 11581 ms 双零。两项正控均成功。",
+    "baselineLowScreenshot": "d39065097fcbc2a2a1ea4ba2f6cb60201639c30d4cd52896520446555fbc178d",
+    "intermediate": "green01 exit 1。严格单色误判，底色存在 1 至 2 阶偏差。独立检查另发现矮屏文字行重叠 2 px。b3 类型检查 TS2551，改用 UITransform.height，按换行后正文高度放置标题。",
+    "final": "green02 exit 0。三视口强更及原版对照均绘制提示。OCR 与像素分区复核，960×360 标题与正文间距 26 px。960×640 观察 11509 ms，只有查版和 boot_check。"
+  },
+  "exit": {
+    "creator": 36,
+    "webMobileWrapper": 0,
+    "missingOrInvalid": 0,
+    "headlessTypecheck": 0,
+    "probe": 0,
+    "neighbors": 0,
+    "UpdateGate": {
+      "tests": 4,
+      "failed": 0,
+      "skipped": 0,
+      "stage": "b2，逻辑模块和测试到 b4 字节未改"
+    }
+  },
+  "environment": {
+    "node": "20.13.0",
+    "typescript": "5.4.5",
+    "browser": "153.0.8010.12",
+    "local": true
+  },
+  "wsColumns": [
+    "constructor",
+    "browser socket",
+    "server upgrade",
+    "server bind",
+    "browser bound"
+  ],
+  "observations": [
+    {
+      "case": "low",
+      "view": [
+        960,
+        640
+      ],
+      "boot": [
+        {
+          "platform": "web",
+          "started": false,
+          "blocked": "force-update",
+          "clientVersion": "0.9.9",
+          "latestVersion": "1.0.0",
+          "notice": "当前版本过低，请更新到最新版本后再进入游戏：旧版本的接口与配置表已不再维护，继续游戏会出现数据异常。",
+          "bootMs": 2036
+        }
+      ],
+      "playerInit": 0,
+      "ws": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ms": 11509,
+      "title": "需要更新",
+      "gapPx": 48,
+      "imageSha256": "c9fcda55050ba2d244a26329d29b013889b2bdbeebf30bdb8631709735f8df3c",
+      "observationSha256": "4c1be2df4b35c8fff9bc4322ce46232a46ed45f41ffcd29a8f09010b2de6b9dd",
+      "errors": 0,
+      "warnings": 4,
+      "blockedExternal": 0
+    },
+    {
+      "case": "same",
+      "view": [
+        960,
+        640
+      ],
+      "boot": [
+        {
+          "platform": "web",
+          "started": true,
+          "playerId": "fixture-same",
+          "mountedPanels": 18,
+          "attemptedPanels": 18,
+          "missingPanels": "",
+          "hasAuthToken": true,
+          "clientVersion": "1.0.0",
+          "privacyApi": false,
+          "privacyAsked": false,
+          "bootMs": 2209
+        }
+      ],
+      "playerInit": 1,
+      "ws": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "ms": 966,
+      "title": null,
+      "gapPx": null,
+      "imageSha256": "abbe0e69c195ffb37ab5710c5a65e1fcb9b903f3af9e34695dfe10ecbfc93522",
+      "observationSha256": "ed5e8f5ae756b080ba6d2d49495798715cd34a47b89a6dabac9e029cb5200b11",
+      "errors": 0,
+      "warnings": 18,
+      "blockedExternal": 0
+    },
+    {
+      "case": "high",
+      "view": [
+        960,
+        640
+      ],
+      "boot": [
+        {
+          "platform": "web",
+          "started": true,
+          "playerId": "fixture-high",
+          "mountedPanels": 18,
+          "attemptedPanels": 18,
+          "missingPanels": "",
+          "hasAuthToken": true,
+          "clientVersion": "1.0.1",
+          "privacyApi": false,
+          "privacyAsked": false,
+          "bootMs": 2200
+        }
+      ],
+      "playerInit": 1,
+      "ws": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "ms": 968,
+      "title": null,
+      "gapPx": null,
+      "imageSha256": "abbe0e69c195ffb37ab5710c5a65e1fcb9b903f3af9e34695dfe10ecbfc93522",
+      "observationSha256": "71de05a6962e774275328a2e80a5bcae23e6b8b3b26c6aea436f968f89aebfdc",
+      "errors": 0,
+      "warnings": 18,
+      "blockedExternal": 0
+    },
+    {
+      "case": "stock",
+      "view": [
+        960,
+        640
+      ],
+      "boot": [
+        {
+          "platform": "web",
+          "started": false,
+          "blocked": "force-update",
+          "clientVersion": "1.0.0",
+          "latestVersion": "1.0.1",
+          "notice": "当前版本过低，请更新到最新版本后再进入游戏：旧版本的接口与配置表已不再维护，继续游戏会出现数据异常。",
+          "bootMs": 2161
+        }
+      ],
+      "playerInit": 0,
+      "ws": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ms": 960,
+      "title": "需要更新",
+      "gapPx": 48,
+      "imageSha256": "8c694edafd18112e3e322a163bab273cd7eef7c5e0bb3f4deebb2a774796a27b",
+      "observationSha256": "e5841e9239857d7b4157262eafc0bba7d32d1ac198b5c02b0854999e73b23071",
+      "errors": 0,
+      "warnings": 0,
+      "blockedExternal": 0
+    },
+    {
+      "case": "business",
+      "view": [
+        960,
+        640
+      ],
+      "boot": [
+        {
+          "platform": "web",
+          "started": true,
+          "playerId": "fixture-business",
+          "mountedPanels": 18,
+          "attemptedPanels": 18,
+          "missingPanels": "",
+          "hasAuthToken": true,
+          "clientVersion": "0.9.9",
+          "privacyApi": false,
+          "privacyAsked": false,
+          "bootMs": 2206
+        }
+      ],
+      "playerInit": 1,
+      "ws": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "ms": 955,
+      "title": null,
+      "gapPx": null,
+      "imageSha256": "abbe0e69c195ffb37ab5710c5a65e1fcb9b903f3af9e34695dfe10ecbfc93522",
+      "observationSha256": "002aa7a873d38e3f7af78fbf93d8f7ed0baf4bb1094b4d6ba78216cd6651605e",
+      "errors": 0,
+      "warnings": 20,
+      "blockedExternal": 0
+    },
+    {
+      "case": "short",
+      "view": [
+        960,
+        360
+      ],
+      "boot": [
+        {
+          "platform": "web",
+          "started": false,
+          "blocked": "force-update",
+          "clientVersion": "0.9.9",
+          "latestVersion": "1.0.0",
+          "notice": "当前版本过低，请更新到最新版本后再进入游戏：旧版本的接口与配置表已不再维护，继续游戏会出现数据异常。",
+          "bootMs": 2076
+        }
+      ],
+      "playerInit": 0,
+      "ws": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ms": 964,
+      "title": "需要更新",
+      "gapPx": 26,
+      "imageSha256": "961a5b73802e21a0c106798f48bcc1ed8ce9f6abf3c3656f534d2da339de1cfb",
+      "observationSha256": "efb28e3a5805899fca2231805c6e4b9dfa62101da1ced56de56c3b9af6847072",
+      "errors": 0,
+      "warnings": 0,
+      "blockedExternal": 0
+    },
+    {
+      "case": "wide",
+      "view": [
+        1440,
+        900
+      ],
+      "boot": [
+        {
+          "platform": "web",
+          "started": false,
+          "blocked": "force-update",
+          "clientVersion": "0.9.9",
+          "latestVersion": "1.0.0",
+          "notice": "当前版本过低，请更新到最新版本后再进入游戏：旧版本的接口与配置表已不再维护，继续游戏会出现数据异常。",
+          "bootMs": 2160
+        }
+      ],
+      "playerInit": 0,
+      "ws": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ms": 954,
+      "title": "需要更新",
+      "gapPx": 61,
+      "imageSha256": "65035bd7e100460d5a881477a3a30c6e9558417d2db653faaf778613064087d3",
+      "observationSha256": "0b461daafdcb74793826d52bafced4bfaf83b075cc3a253433586f90b21f8436",
+      "errors": 0,
+      "warnings": 0,
+      "blockedExternal": 0
+    },
+    {
+      "case": "privacy",
+      "view": [
+        960,
+        360
+      ],
+      "boot": [],
+      "playerInit": 0,
+      "ws": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ms": 962,
+      "title": "隐私授权未完成",
+      "gapPx": 43,
+      "imageSha256": "36241d83e4243c85c50534e369aece21af83d0dfb330d00111a4e7104f843b86",
+      "observationSha256": "230748c62ea030fb4b15019ba7d5db6d1fa8c5d036c25acc4d7c2f360f440339",
+      "errors": 0,
+      "warnings": 4,
+      "blockedExternal": 0
+    },
+    {
+      "case": "curfew",
+      "view": [
+        960,
+        360
+      ],
+      "boot": [
+        {
+          "platform": "web",
+          "started": false,
+          "playerId": null,
+          "mountedPanels": 18,
+          "attemptedPanels": 18,
+          "missingPanels": "",
+          "hasAuthToken": false,
+          "clientVersion": "1.0.0",
+          "privacyApi": false,
+          "privacyAsked": false,
+          "bootMs": 2127
+        }
+      ],
+      "playerInit": 1,
+      "ws": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ms": 960,
+      "title": "游玩时段提示",
+      "gapPx": 43,
+      "imageSha256": "c8243ae3a9b0b13ffe0c2dd5213c4df6cf93e060124bce66c9485d62947effe0",
+      "observationSha256": "9009bf375a693ea1899826075d87787b641b7d5680a8348aa51e82335b109723",
+      "errors": 0,
+      "warnings": 1,
+      "blockedExternal": 0
+    }
+  ],
+  "excluded": [
+    "不修改协议、真实版本、查版失败放行、发版策略和服务端。B16 #6 同版本旧端超限仍未解决。",
+    "无微信真机、真实后端联登、真实账号、线上流量、发版、全量套件、旧批重跑、推送或 CI。未验证所有任意长度公告、窗口变化与小于 900 px 宽的预览。"
+  ],
+  "localProbeSHA256": "4b0e097115af2952c570b97fd23a2f00bbe99554d141af6932aa7546800a5e7a"
+}

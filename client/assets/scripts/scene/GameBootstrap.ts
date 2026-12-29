@@ -973,59 +973,10 @@ export class GameBootstrap extends Component {
     })
   }
 
-  /**
-   * 强制更新的提示页（B16 §5）。
-   *
-   * <p>做法是**把画布上其余节点全部停用**，而不是只盖一层：盖一层的话导航条还在下面接着触摸，
-   * 玩家点得动、面板却全是空的 —— 那比直接拦住更像"游戏坏了"。停用之后这一页就是全部，
-   * 与协议里那句「必须停在提示页，不得进入游戏」是同一个意思。
-   */
+  /** 强更停在登录前。保留相机绘制提示，也让启动组件继续冲刷被拦截的埋点。 */
   private showUpdateNotice(gate: UpdateGateDecision): void {
-    const canvas = this.node.parent ?? this.node
-    for (const sibling of Array.from(canvas.children)) {
-      sibling.active = false
-    }
-    const visible = view.getVisibleSize()
-    const size = new Size(visible.width, visible.height)
-
-    const layer = new Node('UpdateNotice')
-    canvas.addChild(layer)
-    layer.layer = canvas.layer
-    layer.addComponent(UITransform).setContentSize(size)
-
-    const bg = new Node('Bg')
-    layer.addChild(bg)
-    bg.layer = layer.layer
-    bg.addComponent(UITransform).setContentSize(size)
-    const graphics = bg.addComponent(Graphics)
-    graphics.fillColor = new Color(18, 16, 14, 255)
-    graphics.rect(-size.width / 2, -size.height / 2, size.width, size.height)
-    graphics.fill()
-
-    const title = new Node('Title')
-    layer.addChild(title)
-    title.layer = layer.layer
-    title.setPosition(0, size.height * 0.18, 0)
-    title.addComponent(UITransform).setContentSize(new Size(size.width - 80, 34))
-    const titleLabel = applySystemUiFont(title.addComponent(Label))
-    titleLabel.string = '需要更新'
-    titleLabel.fontSize = 26
-    titleLabel.lineHeight = 32
-    titleLabel.color = new Color(224, 190, 120, 255)
-
-    const body = new Node('Body')
-    layer.addChild(body)
-    body.layer = layer.layer
-    body.setPosition(0, 0, 0)
-    body.addComponent(UITransform).setContentSize(new Size(size.width - 140, 160))
-    const bodyLabel = applySystemUiFont(body.addComponent(Label))
-    // 版本号必须一起显示：只说「请更新」的话，玩家分不清是自己版本旧还是服务器炸了
-    bodyLabel.string = `${gate.notice ?? ''}\n\n当前版本 ${CLIENT_VERSION} ｜ 最新版本 ${gate.latest}`
-    bodyLabel.fontSize = 16
-    bodyLabel.lineHeight = 24
-    bodyLabel.color = new Color(220, 214, 200, 255)
-    bodyLabel.overflow = Label.Overflow.RESIZE_HEIGHT
-    bodyLabel.horizontalAlign = Label.HorizontalAlign.CENTER
+    const message = `${gate.notice ?? ''}\n\n当前版本 ${CLIENT_VERSION} ｜ 最新版本 ${gate.latest}`
+    this.showBlockingNotice('UpdateNotice', '需要更新', message)
   }
 
   /**
@@ -1044,11 +995,11 @@ export class GameBootstrap extends Component {
     this.showBlockingNotice('PrivacyNotice', '隐私授权未完成', message)
   }
 
-  /** 两种登录前拦截共用不透明遮罩，避免画面下方的导航仍接收触摸。 */
+  /** 登录拦截共用不透明遮罩，避免画面下方的导航仍接收触摸。 */
   private showBlockingNotice(name: string, heading: string, message: string): void {
     const canvas = this.node.parent ?? this.node
-    // Game 节点承载场景 Camera。停用它会让引擎不再绘制新的一帧，屏幕反而留着
-    // 登录前那张旧画面；整屏不透明遮罩盖住它，并由最上层节点吞掉触摸。
+    // Boot 场景的 Camera 和 Game 同属 Canvas。停用所有子节点会让屏幕停在
+    // 登录前的旧画面。保留两者，由最上层遮罩盖住旧画面并吞掉触摸。
     const visible = view.getVisibleSize()
     const size = new Size(visible.width, visible.height)
     const layer = new Node(name)
@@ -1070,7 +1021,6 @@ export class GameBootstrap extends Component {
     const title = new Node('Title')
     layer.addChild(title)
     title.layer = layer.layer
-    title.setPosition(0, size.height * 0.18, 0)
     title.addComponent(UITransform).setContentSize(new Size(size.width - 80, 42))
     const titleLabel = applySystemUiFont(title.addComponent(Label))
     titleLabel.string = heading
@@ -1082,7 +1032,8 @@ export class GameBootstrap extends Component {
     const body = new Node('Body')
     layer.addChild(body)
     body.layer = layer.layer
-    body.addComponent(UITransform).setContentSize(new Size(size.width - 100, 160))
+    const bodyTransform = body.addComponent(UITransform)
+    bodyTransform.setContentSize(new Size(size.width - 100, 160))
     const bodyLabel = applySystemUiFont(body.addComponent(Label))
     bodyLabel.string = message
     bodyLabel.fontSize = 18
@@ -1090,6 +1041,10 @@ export class GameBootstrap extends Component {
     bodyLabel.color = new Color(220, 214, 200, 255)
     bodyLabel.overflow = Label.Overflow.RESIZE_HEIGHT
     bodyLabel.horizontalAlign = Label.HorizontalAlign.CENTER
+    // 强更正文另带空行和版本号。按换行后的实际高度给标题留出间距，避免矮屏叠字。
+    bodyLabel.updateRenderData(true)
+    const titleOffset = bodyTransform.height / 2 + titleLabel.lineHeight / 2 + 12
+    title.setPosition(0, Math.max(size.height * 0.18, titleOffset), 0)
   }
 
   /**
