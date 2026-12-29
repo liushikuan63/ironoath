@@ -427,11 +427,9 @@ export interface PanelTargets {
   /** 入盟申请那一屏（B26 S8）：**只有能审核的人才拿得到这一份**，画不画由有没有行决定。 */
   allianceApplications?(view: ApplicationView): void
 
-  /**
-   * 合规公示那一屏（B06 §6「原文呈现」）。**没有这个回调时按钮不会发请求**：
-   * 公示面板此前是一个从没被挂载过的组件 —— 它的组装函数吃配置行，而客户端只有类型没有数据。
-   */
+  /** 合规公示原文只属于当前登录和当前选中的池。 */
   gachaDisclosure?(view: GachaDisclosure): void
+  gachaDisclosureClosed?(): void
 
   /**
    * 抽取记录那一屏（B15 §三 合规三件套的第三件：最近 N 次可查）。
@@ -859,6 +857,9 @@ export class AppRoot {
   private gachaHistory: GachaHistoryView | null = null
   private gachaHistoryPage = 0
   private gachaHistoryEpoch = 0
+  // 从点击到关窗都记住请求的池。切走再切回同一池也不能恢复旧请求。
+  private disclosureEpoch = 0
+  private disclosurePoolId: string | null = null
 
   // ---------- 国家状态（V13-S1 · B13） ----------
 
@@ -1050,6 +1051,7 @@ export class AppRoot {
     this.gachaBusy = false
     this.gachaNeedsPools = false
     this.targets.gachaReset?.()
+    this.closeGachaProbability()
     this.closeGachaHistory()
     this.api.beginSession()
     this.invalidateNationReads()
@@ -1464,6 +1466,10 @@ export class AppRoot {
           return
         }
         this.gachaResp = outcome.data
+        // 刷新也可能移除选中池或改变默认池，抽取期间暂不重画也要撤销旧公示。
+        if (this.disclosurePoolId !== null && this.disclosurePoolId !== this.selectedGachaPool()) {
+          this.closeGachaProbability()
+        }
         this.gachaNeedsPools = false
         if (!this.gachaBusy) this.deliverGacha()
         return
@@ -4274,6 +4280,7 @@ export class AppRoot {
   /** 换选中哪个池：只重画，不发请求（概率那一屏走「概率公示」，是另一次读）。 */
   selectGachaPool(poolId: string): void {
     if (this.gachaBusy || !this.gachaResp?.pools.some(pool => pool.poolId === poolId)) return
+    if (this.disclosurePoolId !== null && poolId !== this.disclosurePoolId) this.closeGachaProbability()
     this.gachaPoolId = poolId
     this.gachaNotice = null
     this.deliverGacha()
@@ -4354,6 +4361,11 @@ export class AppRoot {
     }
   }
 
+  private selectedGachaPool(): string | null {
+    if (!this.gachaResp) return null
+    return buildGachaPanel(this.gachaResp.pools, this.gachaBalances(), this.gachaPoolId).selectedPoolId
+  }
+
   /**
    * 拉选中那个池的概率公示并交给合规那一屏（B06 §6：原文呈现，不得删减或折叠）。
    *
@@ -4361,29 +4373,45 @@ export class AppRoot {
    * 真实掉率脱节 —— 而脱节的公示是要被追责的那一份。
    */
   async openGachaProbability(): Promise<void> {
-    const resp = this.gachaResp
-    if (resp === null) {
+    if (this.refillLoginPending) return
+    if (this.gachaResp === null) {
       this.rejectNeeds('gacha', '卡池还没拉回来，稍后再试')
       return
     }
-    const view = buildGachaPanel(resp.pools, this.gachaBalances(), this.gachaPoolId)
-    const poolId = view.selectedPoolId
+    const poolId = this.selectedGachaPool()
     if (poolId === null) {
       this.rejectNeeds('gacha', '没有可公示的卡池')
       return
     }
+    const epoch = ++this.disclosureEpoch
+    this.disclosurePoolId = poolId
     const outcome = await this.api.gachaProbability(poolId)
+    // 先过滤迟到的成功和错误，再检查本次响应本身是否串池。
+    if (epoch !== this.disclosureEpoch) return
     if (outcome.kind !== 'ok') {
       this.say('gacha', outcome)
       return
     }
-    // 四档之和与"恰好一种计价"那两条断言在 buildDisclosure 里，它可能抛：
-    // 抛出来就是公示不实，宁可一句错误糊在脸上，也不要把加起来 99% 的面板摆给玩家
-    try {
-      this.targets.gachaDisclosure?.(buildDisclosure(outcome.data))
-    } catch (error) {
-      this.rejectNeeds('gacha', `概率公示数据异常：${(error as Error).message}`)
+    const invalid = '概率公示数据异常，请重新查看'
+    if (outcome.data?.poolId !== poolId) {
+      this.rejectNeeds('gacha', invalid)
+      return
     }
+    let disclosure: GachaDisclosure
+    try {
+      disclosure = buildDisclosure(outcome.data)
+    } catch {
+      // 校验异常包含内部池标识和原始字段，不能直接显示给玩家。
+      this.rejectNeeds('gacha', invalid)
+      return
+    }
+    this.targets.gachaDisclosure?.(disclosure)
+  }
+
+  closeGachaProbability(): void {
+    this.disclosureEpoch++
+    this.disclosurePoolId = null
+    this.targets.gachaDisclosureClosed?.()
   }
 
   /**
@@ -4393,6 +4421,7 @@ export class AppRoot {
    * 翻页只重画不重拉 —— 服务端给的是完整窗口（最近 50 条），翻页是本地切段。
    */
   async openGachaHistory(): Promise<void> {
+    if (this.refillLoginPending) return
     const epoch = ++this.gachaHistoryEpoch
     const outcome = await this.api.gachaHistory()
     // 关闭、离开招募或重开后，旧请求的成功和错误都不能再操作当前页面。

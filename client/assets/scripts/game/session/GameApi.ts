@@ -659,18 +659,18 @@ export class GameApi {
 
   /** GET /gacha/probability。合规公示的数据源，必须原文展示（B06 §6）。 */
   gachaProbability(poolId: string): Promise<NetOutcome<GachaProbResp>> {
-    return this.read<GachaProbResp>('/gacha/probability', { poolId })
+    return this.read<GachaProbResp>('/gacha/probability', { poolId }, true)
   }
 
   /**
    * GET /gacha/history。最近 N 次抽取记录 —— B15 §三 合规三件套的第三件
    * （概率公示 + 最近 50 次可查 + 日志保留 90 天，缺一即公示不实）。
    *
-   * <p><b>只读、不进离线队列、不带幂等键</b>：它不改变任何状态，重放一次也只是再读一遍。
+   * <p>与概率公示一样只读。退避期间切换登录时，禁止用新身份继续旧查询。
    * 条数窗口与保留天数都由服务端下发，客户端不截断、不推算。
    */
   gachaHistory(): Promise<NetOutcome<GachaHistoryResp>> {
-    return this.read<GachaHistoryResp>('/gacha/history')
+    return this.read<GachaHistoryResp>('/gacha/history', undefined, true)
   }
 
   // ---------- 世界大地图（B07 / B08） ----------

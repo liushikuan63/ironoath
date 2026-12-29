@@ -1,0 +1,88 @@
+{
+  "issue": 2961,
+  "owner": "01a2c02a-bc04-70b3-97c1-c2ee1e35c27f",
+  "turn": "01a2c02a-bc9b-79f0-be36-03749e2f79f4",
+  "parent": "05c48c2be724135242659e7f4cf5e4e60f1ae322",
+  "checked": "2026-12-29T13:11:50+08:00",
+  "scope": "client/temp/qa-01a2c02a/2927/notice01",
+  "summary": "修复 #2960。公示只接受最新一次当前池的响应，切换或关闭时清掉旧内容。公示和记录均阻止跨号退避重发，同号仍可恢复。21 项合成与 8 项场景替身均通过，0 跳过，两项严格类型检查通过。",
+  "remaining": "未改变概率、公示原文或抽取规则。未验真实网络、Cocos 渲染、微信和设备。",
+  "status": "PASS_FOCUSED_SYNTHETIC_ONLY",
+  "sources": {
+    "client/assets/scripts/game/session/AppRoot.ts": "f4141d0f326288a716214321219bc02ce526efa3e735824dfb534ad9e0e14d38",
+    "client/assets/scripts/game/session/GameApi.ts": "278f43ada8f19ec0b1d6c51b3230440b9b096965ba3b97525acab5ceacecf5f3",
+    "client/assets/scripts/scene/GameBootstrap.ts": "eec5314fde4cb5b1769eef93ce6d9c8d281a7b1dc92f856e43a049487b90c22d",
+    "client/assets/scripts/scene/GachaDisclosureView.ts": "08ab8e74cbd7ec54b772d56f84e370daf5f1679b38c8865843ca6de8af11b1b1",
+    "scripts/check-track-coverage.sh": "3be6aa268248656497097ed946a781932edc44c780a7ceaf3e8df939e1637bce",
+    "client/tests/AppRoot.test.ts": "9ae7f6b791cbd839f43a9a2e049c72ae4de595cd08a349073c28bb3f96b83691"
+  },
+  "artifacts": {
+    "2960-checklist-append-only.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "2960-checklist-append-only.log": "43b93561a9ace952b9d66bad46f8872071387526bb685870254c7405fc3dd4dd",
+    "2960-checklist-table.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "2960-checklist-table.log": "d13cb44c15b5b1f976275dd3b6366c396fcd358ee54c1008a31a9b4494c2a0e4",
+    "change.py": "875ab4f600a39d18d6addbb1dee713a587a9b0173d9cc4938965dbf9ff476ce3",
+    "choose.cjs": "9967d30f22e9699ea0686edc7a7dc34a4260e29b7f681b928f9a3c8979e13c1b",
+    "green01-filter.json": "7644f91630ce6d3577e4c388625160b86d288097de30424989c2392eda5fd9e2",
+    "green01-tap.log": "6504afd06da8fd2d916fa66b473af6fb5f5d456ca3a8e2034f77054549e9afef",
+    "green01-tsc.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "green01-tsc.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "green01.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "probe.ps1": "bf9f543e3ce4e9cf9e26a45c3035e42ab1b146b8ebe5c50f3ad90beb28b32650",
+    "red-source.txt": "5619eaebc0188ad54d756896d01020fc0436776a7534a80402a2e4e269381bc6",
+    "red01-filter.json": "2611d808892b6b1722610e22f19979bad6401a9b7b1e0f3ee3b6a338dad07641",
+    "red01-tap.log": "f78512861753650c1f74dc575696324fe4125dc9ed89c0451d987248d6e7ed45",
+    "red01-tsc.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "red01-tsc.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "red01.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "scene.cjs": "45caf00e5be0140caf92a54ba8314937cc0fc621cbe7c6501ee76226229515c5",
+    "scene.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "scene.log": "273fee530192b30d8c19492deeee8b8772adc8e1fe82412e8d615c11a05d9881",
+    "spec.ts.txt": "42afd90fd3115478675d65aeae6f9f1ef014c01220fbed737225fe1e8ce0a6f1",
+    "strict-headless.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "strict-headless.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict-testcheck.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "strict-testcheck.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "runtime": "Node 20.13.0 / TypeScript 5.4.5 / RoutingHttp",
+  "commands": [
+    "notice01/probe.ps1 red01 (pre-fix)",
+    "notice01/probe.ps1 green01",
+    "node --test --import ./client/green01/tests/_resourceNamesSetup.js scene.cjs",
+    "tsc -p client/tsconfig.headless.json --noEmit",
+    "tsc -p client/tsconfig.testcheck.json --noEmit"
+  ],
+  "selection": {
+    "excluded": 399,
+    "blocks": 5,
+    "ts": "5.4.5"
+  },
+  "baseline": "tmp/acceptance-2960-20261229/acceptance.json",
+  "results": {
+    "green01": {
+      "total": 21,
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0
+    },
+    "scene": {
+      "total": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "exit": 0
+    },
+    "headless": 0,
+    "testcheck": 0
+  },
+  "coverage": [
+    "同池重开、切池及切回、刷新改变默认池、同池换号，旧成功或失败无交付。",
+    "两个 GET 在 503 期间换号各一次尝试，原身份各两次成功恢复。",
+    "拒绝错池与公示损坏，不显示内部 ID，下一次正常公示保留换行和行尾空格。",
+    "初始化期间不发起两类查询。保留同池刷新与当前错误反馈。",
+    "场景替身从生产源码提取绑定、离页与销毁片段，组件使用替身节点。手动关闭、离页和换号清空两种挂载状态；销毁后不再向场景交付。"
+  ]
+}

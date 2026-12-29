@@ -47,6 +47,7 @@ import type { ExpPickView } from '../assets/scripts/game/hero/ExpPick'
 import type { AwakenPickView } from '../assets/scripts/game/hero/AwakenPick'
 import type { HeroComposeView } from '../assets/scripts/game/hero/HeroCompose'
 import type { GachaPanelView } from '../assets/scripts/game/gacha/GachaPanel'
+import type { GachaDisclosure } from '../assets/scripts/game/gacha/GachaDisclosure'
 import type { GachaHistoryView } from '../assets/scripts/game/gacha/GachaHistory'
 import type { LineupEditView } from '../assets/scripts/game/hero/LineupEdit'
 import type { PermissionState } from '../assets/scripts/game/social/PermissionGates'
@@ -1678,6 +1679,7 @@ interface Harness {
   readonly lastComposePick: { readonly view: HeroComposeView, readonly purse: readonly string[] } | null
   /** 最近一次推给抽卡面板的整块视图。 */
   readonly lastGacha: GachaPanelView | null
+  readonly disclosures: GachaDisclosure[]
   readonly historyViews: GachaHistoryView[]
   /** 最近一次推给编队编辑弹层的整块视图。 */
   readonly lastLineupEdit: LineupEditView | null
@@ -1845,6 +1847,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
   let lastSkillPick: { view: SkillPickView, heroName: string } | null = null
   let lastComposePick: { view: HeroComposeView, purse: readonly string[] } | null = null
   let lastGacha: GachaPanelView | null = null
+  const disclosures: GachaDisclosure[] = []
   const historyViews: GachaHistoryView[] = []
   let lastLineupEdit: LineupEditView | null = null
   let lastPermissions: PermissionState | null = null
@@ -1966,6 +1969,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
     gacha: (view) => {
       lastGacha = view
     },
+    gachaDisclosure: view => { disclosures.push(view) },
     gachaHistory: view => { historyViews.push(view) },
     lineupEdit: (view) => {
       lastLineupEdit = view
@@ -2136,6 +2140,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
     get lastComposePick() {
       return lastComposePick
     },
+    disclosures,
     historyViews,
     get lastGacha() {
       return lastGacha
@@ -10604,4 +10609,166 @@ test('招募会话：抽取期间连按只提交一次，余额刷新后才恢�
   assert.equal(h.events.filter(e => e.name === 'gacha_draw').length, 1)
   assert.equal(h.lastGacha?.balanceText, '4 金币')
   assert.equal(h.lastGacha?.selected?.canDrawOnce, false)
+})
+
+const probabilityPath = '/gacha/probability'
+
+function probabilityReply(poolId: string, disclosureText = '本次公示\n原文  ') {
+  return {
+    ...recruitPools(poolId).pools[0], disclosureText, items: [], serverNow: SERVER_NOW,
+    tierRates: ['SSR', 'SR', 'R', 'N'].map(rarity => ({ rarity, rateFixed: 2500 })),
+    pityRule: { ssrPity: 31, srPity: 9 },
+  }
+}
+
+for (const action of ['同池重开', '换池', '换回原池', '刷新替换默认池', '换号同池']) {
+  for (const failure of [false, true]) {
+    test('招募公示：' + action + ' 丢弃旧' + (failure ? '错误' : '成功'), async () => {
+      const h = harness()
+      const id = randomUUID()
+      await recruitSession(h, id)
+      const other = id + '-ticket'
+      h.http.queueResponses(probabilityPath, probabilityReply(id, '旧文'))
+      const release = h.http.hold(probabilityPath)
+      const old = h.root.openGachaProbability()
+      let selected: string = id
+      if (action === '换号同池') {
+        const next = randomUUID()
+        h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: next })
+        assert.equal(await h.root.start(next, '新账号'), true)
+        await h.root.openGacha()
+      } else if (action === '刷新替换默认池') {
+        selected = randomUUID()
+        h.http.overrides.set('/gacha/pools', recruitPools(selected))
+        await h.root.refresh('gacha')
+      } else if (action === '换池' || action === '换回原池') {
+        h.root.selectGachaPool(other)
+        if (action === '换回原池') h.root.selectGachaPool(id)
+        else selected = other
+      }
+      assert.equal(h.lastGacha?.selectedPoolId, selected)
+      const reopen = action === '同池重开' || action === '换号同池'
+      if (reopen) {
+        h.http.overrides.set(probabilityPath, probabilityReply(selected))
+        await h.root.openGachaProbability()
+      }
+      if (failure) h.http.failPaths.add(probabilityPath)
+      release()
+      await old
+      assert.deepEqual(h.disclosures.map(d => [d.poolId, d.disclosureText]),
+        reopen ? [[selected, '本次公示\n原文  ']] : [])
+      assert.deepEqual(h.errors, [])
+      assert.equal(h.http.countOf(probabilityPath), reopen ? 2 : 1)
+    })
+  }
+}
+
+for (const change of [false, true]) {
+  for (const path of [probabilityPath, historyPath]) {
+    test('招募公示：503 退避 ' + path + (change ? ' 换号停止' : ' 同号恢复'), async () => {
+      let pause!: () => void
+      let resume!: () => void
+      const paused = new Promise<void>(r => { pause = r })
+      const gate = new Promise<void>(r => { resume = r })
+      const h = harness({ delay: async () => { pause(); await gate } })
+      const id = randomUUID()
+      await recruitSession(h, id)
+      h.http.overrides.set(probabilityPath, probabilityReply(id))
+      h.http.overrides.set(historyPath, { ...historyFixture(0), records: [
+        { time: SERVER_NOW, poolId: id, heroId: randomUUID(), isPity: false },
+      ] })
+      const attempts: string[] = []
+      const get = h.http.get.bind(h.http)
+      h.http.get = async (url, headers) => {
+        if (new URL(url).pathname === path && attempts.push(url) === 1) return { status: 503, bodyText: '' }
+        return get(url, headers)
+      }
+      const pending = path === probabilityPath ? h.root.openGachaProbability() : h.root.openGachaHistory()
+      await paused
+      if (change) await recruitSession(h, randomUUID())
+      resume()
+      await pending
+      assert.equal(attempts.length, change ? 1 : 2)
+      if (!change) assert.equal(attempts[1], attempts[0])
+      if (path === probabilityPath) assert.equal(new URL(attempts[0]!).searchParams.get('poolId'), id)
+      assert.deepEqual(h.disclosures.map(d => d.poolId), !change && path === probabilityPath ? [id] : [])
+      assert.deepEqual(h.historyViews.map(v => v.total), !change && path === historyPath ? [1] : [])
+      assert.deepEqual(h.errors, [])
+    })
+  }
+}
+
+for (const invalid of ['池不符', '公示损坏']) {
+  test('招募公示：' + invalid + ' 不能展示或向玩家暴露标识，允许重新查', async () => {
+    const h = harness()
+    const id = randomUUID()
+    await recruitSession(h, id)
+    const wrong = randomUUID()
+    h.http.queueResponses(probabilityPath, invalid === '池不符' ? probabilityReply(wrong)
+      : probabilityReply(id, '   '), probabilityReply(id))
+    await h.root.openGachaProbability()
+    assert.equal(h.disclosures.length, 0)
+    assert.equal(h.errors.length, 1)
+    const [panel, text] = h.errors[0]!
+    assert.equal(panel, 'gacha')
+    assert.match(text, /公示/)
+    assert.ok(!text.includes(id) && !text.includes(wrong))
+    await h.root.openGachaProbability()
+    assert.deepEqual(h.disclosures.map(d => d.disclosureText), ['本次公示\n原文  '])
+  })
+}
+
+for (const action of ['手动关闭', '切池', '切号', '刷新换池']) {
+  test('招募公示：' + action + ' 收起已显示的公示并撤销在途读取', async () => {
+    const h = harness()
+    const id = randomUUID()
+    await recruitSession(h, id)
+    let closed = 0
+    h.targets.gachaDisclosureClosed = () => { closed++ }
+    h.http.overrides.set(probabilityPath, probabilityReply(id))
+    await h.root.openGachaProbability()
+    assert.deepEqual(h.disclosures.map(v => v.poolId), [id])
+    const release = h.http.hold(probabilityPath)
+    const pending = h.root.openGachaProbability()
+    if (action === '手动关闭') h.root.closeGachaProbability()
+    if (action === '切池') h.root.selectGachaPool(id + '-ticket')
+    if (action === '刷新换池') {
+      h.http.overrides.set('/gacha/pools', recruitPools(randomUUID()))
+      await h.root.refresh('gacha')
+    }
+    if (action === '切号') {
+      const ready = h.http.hold('/player/init')
+      const login = h.root.start(randomUUID(), '登录中')
+      assert.equal(closed, 1)
+      await h.root.openGachaProbability()
+      await h.root.openGachaHistory()
+      assert.equal(h.http.countOf(historyPath), 0)
+      ready()
+      await login
+    }
+    assert.equal(closed, 1)
+    release()
+    await pending
+    assert.deepEqual(h.disclosures.map(v => v.poolId), [id])
+    assert.equal(h.http.countOf(probabilityPath), 2)
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+test('招募公示：同池刷新保留请求，当前失败仍反馈并可重新查', async () => {
+  const h = harness()
+  const id = randomUUID()
+  await recruitSession(h, id)
+  const release = h.http.hold(probabilityPath)
+  const pending = h.root.openGachaProbability()
+  await h.root.refresh('gacha')
+  h.root.selectGachaPool(id)
+  h.http.failPaths.add(probabilityPath)
+  release()
+  await pending
+  assert.deepEqual(h.errors, [['gacha', '服务繁忙']])
+  h.http.failPaths.delete(probabilityPath)
+  h.http.overrides.set(probabilityPath, probabilityReply(id))
+  await h.root.openGachaProbability()
+  assert.deepEqual(h.disclosures.map(v => v.poolId), [id])
 })

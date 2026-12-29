@@ -394,6 +394,7 @@ export class GameBootstrap extends Component {
         this.root?.leaveWorld()
       }
       if (previousKey === 'gacha' && key !== 'gacha') {
+        this.root?.closeGachaProbability()
         this.root?.closeGachaHistory()
       }
       previousKey = key
@@ -500,6 +501,7 @@ export class GameBootstrap extends Component {
 
   override onDestroy(): void {
     this.destroyed = true
+    this.root?.closeGachaProbability()
     this.root?.closeGachaHistory()
     this.root?.destroyTechScene()
     this.autoRefill?.destroy()
@@ -1568,7 +1570,10 @@ export class GameBootstrap extends Component {
         gachaDisclosure.node.active = true
         gachaDisclosure.attach(disclosure)
       }
-      gachaDisclosure.onClose = () => gachaDisclosure.node.active = false
+      out.gachaDisclosureClosed = () => {
+        if (!this.destroyed) gachaDisclosure.resetSession()
+      }
+      gachaDisclosure.onClose = () => this.root?.closeGachaProbability()
     }
     if (gachaHistory !== null) {
       // 翻页只切换已收到的记录。关闭必须通知编排层，使途中的读取一起失效。
