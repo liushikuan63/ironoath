@@ -1,0 +1,42 @@
+{
+  "issue": 2958,
+  "owner": "01a2bffb-e903-7d51-8bd0-b25a6ca94ab6",
+  "turn": "01a2bffb-e996-7453-98f1-87a1535cdaf2",
+  "parent": "213290535b22def446af5df85e4a51c5d956e828",
+  "checked": "2026-12-29T12:20:13+08:00",
+  "scope": "client/temp/qa-01a2bffb/2927/draw01",
+  "summary": "全新合成 17 项，15 红 2 绿。旧卡池覆盖新读，切号后旧退避再发，迟到错误泄漏。断连和重复请求不查回，补读失败或连按均发出第二笔抽取。原号 503 恢复两项通过。",
+  "remaining": "首次编译导入写进注释，修正后取得首红。仅客户端合成传输，未发生实际扣费。待修复。",
+  "status": "RED",
+  "runtime": "Node 20.13.0 / TypeScript 5.4.5 / RoutingHttp",
+  "sources": {
+    "client/tests/AppRoot.test.ts": "0cd5234562b02145e088d88ca0fd4866ce650161a1f9dd6ac30c85ad043c1f49",
+    "client/assets/scripts/game/session/AppRoot.ts": "990ffff449ffd29049be7f81834c571daeba51c7b74a62db92e08af2ab371974",
+    "client/assets/scripts/game/session/GameApi.ts": "fd0005efa02193a91af65deaad4bfc6bfbbcd78a6629e5aa4e6ac99803f6d456",
+    "client/assets/scripts/scene/RecruitPanelView.ts": "c758827fbc2db862b47070f5e27792c5d973215602451ab86f00f15f84ae6692",
+    "client/assets/scripts/scene/GameBootstrap.ts": "699be67162ed3b1df1e64de471f61faa07f0c400be5fbe74774661c4616b96c2",
+    "client/assets/scripts/game/gacha/GachaPanel.ts": "f3c431289b60997bd0ccfbd50f592a03d86784d7b10a2f09c11b85e627320d04"
+  },
+  "artifacts": {
+    "red01-compile.exit": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+    "red01-compile.log": "4ffa517789af8c491aae3255d993d75efb9084a5d0952b6692b76074fddbe238",
+    "red02-compile.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "red02-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "red02-selection.json": "c2322a1785c7a568341d25de7dd7a7e7d5acefb09f1fc7b8b0af19868631b575",
+    "red02-tap.log": "910c04476d4f03cbcf71afd25621947654f2440b5d071f897043d30c5afdf922",
+    "red02.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "select.cjs": "7e89b9491ef4e8dccd13ba23d2f754a7e8ad8cce32cce6fd114b85e5420fc7e6",
+    "suite.txt": "743c0768f8efabac9ddd5121c1242b811dfcd2456a71677105b2d0aa7cef966e",
+    "run.ps1": "873f539402e4f34a5c7349bcca3d3b3edaa867af1ee30434d114c29d600c69ac",
+    "client/red02/tests/RecruitCases.js": "a6fc45da26008a92a96370e4a20c7a411c20c7760ba14656d4ae0cbd1bd30ec4",
+    "client/red02/tests/AppRoot.test.js": "01f7fde6b888b014174f517eb409f7fac432b7990030407a266ba2f7727c763f",
+    "client/red02/assets/scripts/game/session/AppRoot.js": "a1a3253f23d5dd92652ce994060937a2bb1e7b082cbdbbc185e545737ac473e8",
+    "client/red02/assets/scripts/game/session/GameApi.js": "60b91b8b35c0f39507ef0502c03dab50a5aaab5806eec7ca9a4e699403b3e7a7"
+  },
+  "selection": {
+    "omitted": 393,
+    "groups": 6,
+    "nonce": "78ec8df5-1a81-4a7b-8fca-4378a9309569"
+  },
+  "command": "pwsh -NoProfile -File ./run.ps1 red02"
+}
