@@ -552,15 +552,15 @@ export class GameApi {
 
   /** GET /bag/list。type 为 null 时不带该参数（服务端 required=false，空串与缺参是两种语义）。 */
   bagList(type: string | null = null): Promise<NetOutcome<BagListResp>> {
-    return this.read<BagListResp>('/bag/list', { type })
+    return this.read<BagListResp>('/bag/list', { type }, true)
   }
 
   itemUse(req: Omit<ItemUseReq, 'requestId'>): Promise<NetOutcome<ItemUseResp>> {
-    return this.mutate<ItemUseReq, ItemUseResp>('/item/use', req)
+    return this.mutate<ItemUseReq, ItemUseResp>('/item/use', req, false, true)
   }
 
   itemOpenBatch(req: Omit<OpenBatchReq, 'requestId'>): Promise<NetOutcome<OpenBatchResp>> {
-    return this.mutate<OpenBatchReq, OpenBatchResp>('/item/openBatch', req)
+    return this.mutate<OpenBatchReq, OpenBatchResp>('/item/openBatch', req, false, true)
   }
 
   // ---------- 军队与医院（B05） ----------
@@ -579,7 +579,7 @@ export class GameApi {
   }
 
   armySpeedUp(req: Omit<ArmyUnitReq, 'requestId'>): Promise<NetOutcome<TrainResp>> {
-    return this.mutate<ArmyUnitReq, TrainResp>('/army/speedUp', req)
+    return this.mutate<ArmyUnitReq, TrainResp>('/army/speedUp', req, false, true)
   }
 
   armyTreat(req: Omit<TreatReq, 'requestId'>): Promise<NetOutcome<TreatResp>> {
@@ -587,7 +587,7 @@ export class GameApi {
   }
 
   armyTreatSpeedUp(req: Omit<ArmyTreatSpeedUpReq, 'requestId'>): Promise<NetOutcome<TreatResp>> {
-    return this.mutate<ArmyTreatSpeedUpReq, TreatResp>('/army/treatSpeedUp', req)
+    return this.mutate<ArmyTreatSpeedUpReq, TreatResp>('/army/treatSpeedUp', req, false, true)
   }
 
   armyCollectTreated(req: Omit<TreatReq, 'requestId'>): Promise<NetOutcome<TreatResp>> {
@@ -612,23 +612,23 @@ export class GameApi {
   }
 
   heroLevelUp(req: Omit<HeroLevelUpReq, 'requestId'>): Promise<NetOutcome<HeroGrowResp>> {
-    return this.mutate<HeroLevelUpReq, HeroGrowResp>('/hero/levelUp', req)
+    return this.mutate<HeroLevelUpReq, HeroGrowResp>('/hero/levelUp', req, false, true)
   }
 
   heroStarUp(req: Omit<HeroIdReq, 'requestId'>): Promise<NetOutcome<HeroGrowResp>> {
-    return this.mutate<HeroIdReq, HeroGrowResp>('/hero/starUp', req)
+    return this.mutate<HeroIdReq, HeroGrowResp>('/hero/starUp', req, false, true)
   }
 
   heroCompose(req: Omit<HeroIdReq, 'requestId'>): Promise<NetOutcome<HeroGrowResp>> {
-    return this.mutate<HeroIdReq, HeroGrowResp>('/hero/compose', req)
+    return this.mutate<HeroIdReq, HeroGrowResp>('/hero/compose', req, false, true)
   }
 
   heroAwaken(req: Omit<HeroItemReq, 'requestId'>): Promise<NetOutcome<HeroGrowResp>> {
-    return this.mutate<HeroItemReq, HeroGrowResp>('/hero/awaken', req)
+    return this.mutate<HeroItemReq, HeroGrowResp>('/hero/awaken', req, false, true)
   }
 
   heroSkillUp(req: Omit<HeroItemReq, 'requestId'>): Promise<NetOutcome<HeroGrowResp>> {
-    return this.mutate<HeroItemReq, HeroGrowResp>('/hero/skillUp', req)
+    return this.mutate<HeroItemReq, HeroGrowResp>('/hero/skillUp', req, false, true)
   }
 
   heroEquip(req: Omit<HeroEquipReq, 'requestId'>): Promise<NetOutcome<HeroGrowResp>> {

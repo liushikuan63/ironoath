@@ -154,6 +154,21 @@ export class BagPanelView extends Component {
     this.onOpenBatch = null
   }
 
+  /** 预拉可早于 onLoad，已画出的行和两份待挂载快照必须一起清理。 */
+  resetSession(): void {
+    this.pendingBag = null
+    this.pendingResources = null
+    this.bag = null
+    this.resources = null
+    this.receipt = null
+    this.blocked = null
+    this.bagPageType = null
+    this.page = 0
+    this.targetPicker?.hide()
+    this.openPicker?.hide()
+    this.render()
+  }
+
   /** 装载资源产出明细（GET /resource/detail）。 */
   attachResources(resp: ResourceDetailResp): void {
     if (this.rowPool === null) {

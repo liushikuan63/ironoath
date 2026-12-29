@@ -10110,3 +10110,306 @@ test('等级奖励弱网：丢包后同键遇重复请求，按服务端状态�
   assert.deepEqual(snapshots, [[true, null]])
   assert.deepEqual(h.attached, ['bag', 'resources', 'reddot'])
 })
+
+function inventoryForPick(itemId: string) {
+  return { items: [{ itemId, name: '合成经验书', type: 'MATERIAL', rarity: 'R', obtainFrom: '测试',
+    count: 4, stackMax: 99, sortKey: 7, effectKind: 'GRANT_HERO_EXP' }] }
+}
+
+async function bagRelogin(h: ReturnType<typeof harness>): Promise<void> {
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: 'pack-next' })
+  assert.equal(await h.root.start('pack-next', '乙'), true)
+}
+
+test('背包并发：旧成功不得覆盖新库存或升级弹层候选', async () => {
+  const h = harness()
+  await h.root.start('pack-first', '甲')
+  const attached: string[] = []
+  h.targets.bag = r => attached.push(r.items[0]!.itemId)
+  h.http.queueResponses('/bag/list', inventoryForPick('former'), inventoryForPick('recent'))
+  const release = h.http.hold('/bag/list')
+  const early = h.root.refresh('bag')
+  await h.root.refresh('bag')
+  release()
+  await early
+  const before = h.http.countOf('/bag/list')
+  await h.root.openExpPick('synthetic')
+  assert.equal(h.http.countOf('/bag/list'), before)
+  assert.deepEqual(h.lastExpPick?.view.rows.map(r => r.itemId), ['recent'])
+  assert.deepEqual(attached, ['recent'])
+})
+
+test('背包并发：旧拒绝不报告，当前拒绝仍报告', async () => {
+  const h = harness()
+  await h.root.start('pack-first', '甲')
+  const release = h.http.hold('/bag/list')
+  const early = h.root.refresh('bag')
+  await h.root.refresh('bag')
+  h.http.failPaths.add('/bag/list')
+  release()
+  await early
+  assert.equal(h.errors.length, 0)
+  await h.root.refresh('bag')
+  assert.deepEqual(h.errors.map(([key]) => key), ['bag'])
+})
+
+test('背包换号：首屏背包失败后打开升级弹层必须重新读取乙的库存', async () => {
+  const h = harness()
+  h.http.overrides.set('/bag/list', inventoryForPick('old-book'))
+  await h.root.start('pack-first', '甲')
+  h.http.failPaths.add('/bag/list')
+  await bagRelogin(h)
+  assert.deepEqual(h.errors.map(([key]) => key), ['bag'])
+  h.http.failPaths.delete('/bag/list')
+  h.http.overrides.set('/bag/list', inventoryForPick('new-book'))
+  const before = h.http.countOf('/bag/list')
+  await h.root.openExpPick('synthetic')
+  assert.deepEqual(h.lastExpPick?.view.rows.map(r => r.itemId), ['new-book'])
+  assert.equal(h.http.countOf('/bag/list'), before + 1)
+})
+
+test('背包换号：同款书不能沿用前一账号已选数量发升级', async () => {
+  const h = harness()
+  h.http.overrides.set('/bag/list', inventoryForPick('shared-book'))
+  await h.root.start('pack-first', '甲')
+  await h.root.openExpPick('synthetic')
+  h.root.bumpExpPick('shared-book', 2)
+  assert.equal(h.lastExpPick?.view.totalPicked, 2)
+  await bagRelogin(h)
+  await h.root.confirmExpPick()
+  assert.equal(h.http.countOf('/hero/levelUp'), 0)
+  await h.root.openExpPick('synthetic')
+  h.root.bumpExpPick('shared-book', 1)
+  await h.root.confirmExpPick()
+  assert.equal(h.http.countOf('/hero/levelUp'), 1)
+})
+
+test('背包换号：补读期间切号不再代前任打开升级弹层或提示失效', async () => {
+  const h = harness()
+  h.http.failPaths.add('/bag/list')
+  await h.root.start('pack-first', '甲')
+  h.http.failPaths.delete('/bag/list')
+  const before = h.errors.length
+  const release = h.http.hold('/bag/list')
+  const pending = h.root.openExpPick('previous-hero')
+  await bagRelogin(h)
+  release()
+  await pending
+  assert.equal(h.lastExpPick, null)
+  assert.equal(h.errors.length, before)
+})
+
+for (const fault of ['disconnect', '503']) {
+  test('背包换号：退避时切号只允许新号首屏读取 ' + fault, async () => {
+    let release!: () => void
+    let entered!: () => void
+    const paused = new Promise<void>(resolve => { entered = resolve })
+    const gate = new Promise<void>(resolve => { release = resolve })
+    const h = harness({ delay: async () => { entered(); await gate } })
+    await h.root.start('pack-first', '甲')
+    const get = h.http.get.bind(h.http)
+    let reads = 0
+    h.http.get = async (url, headers) => {
+      if (new URL(url).pathname === '/bag/list' && ++reads === 1) {
+        if (fault === 'disconnect') throw new Error('连接中断')
+        return { status: 503, bodyText: '' }
+      }
+      return get(url, headers)
+    }
+    const pending = h.root.refresh('bag')
+    await paused
+    await bagRelogin(h)
+    release()
+    await pending
+    assert.equal(reads, 2)
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+test('背包弱网：同号 503 后重试成功，升级弹层使用新候选且不另读', async () => {
+  const signalKinds: string[] = []
+  const h = harness({ notifyNetwork: s => {
+    if (s.path === '/bag/list') signalKinds.push(s.kind)
+  } })
+  await h.root.start('pack-first', '甲')
+  signalKinds.length = 0
+  h.http.overrides.set('/bag/list', inventoryForPick('after-retry'))
+  const get = h.http.get.bind(h.http)
+  let reads = 0
+  h.http.get = async (url, headers) => new URL(url).pathname === '/bag/list' && ++reads === 1
+    ? { status: 503, bodyText: '' } : get(url, headers)
+  await h.root.refresh('bag')
+  await h.root.openExpPick('synthetic')
+  assert.equal(reads, 2)
+  assert.deepEqual(signalKinds, ['retry', 'recovered'])
+  assert.deepEqual(h.lastExpPick?.view.rows.map(r => r.itemId), ['after-retry'])
+  assert.deepEqual(h.errors, [])
+})
+
+// 同款道具和武将在登录前后均存在，验证选择归属，避免依靠缺行碰巧拦下请求。
+test('背包联动：同号逐件增减保留其他行，确认只带仍持有的数量', async () => {
+  const h = harness()
+  const items = ['volume-left', 'volume-right'].flatMap(id => inventoryForPick(id).items)
+  h.http.overrides.set('/bag/list', { items })
+  await h.root.start('pack-first', '甲')
+  await h.root.openExpPick('reader')
+  h.root.bumpExpPick('volume-left', 1)
+  h.root.bumpExpPick('volume-left', 1)
+  h.root.bumpExpPick('volume-right', 3)
+  h.root.bumpExpPick('volume-right', -1)
+  assert.deepEqual(h.lastExpPick?.view.rows.map(row => row.picked), [2, 2])
+  h.http.overrides.set('/bag/list', { items: [{ ...items[0], count: 1 }] })
+  await h.root.refresh('bag')
+  assert.deepEqual(h.lastExpPick?.view.rows.map(row => row.picked), [1])
+  await h.root.confirmExpPick()
+  assert.deepEqual(h.http.calls.find(c => c.path === '/hero/levelUp')?.body.expItems,
+    [{ itemId: 'volume-left', count: 1 }])
+})
+
+test('背包联动：换号清掉觉醒和技能选择，不能确认前一账号的道具', async () => {
+  const h = harness()
+  h.http.overrides.set('/hero/list', { heroes: [{ heroId: 'learner', name: '习武者',
+    awaken: 0, maxAwaken: 3, mainSkillLevel: 1, subSkillLevel: 1, maxSkillLevel: 8 }], lineups: [] })
+  h.http.overrides.set('/bag/list', { items: [
+    ...(awakenBag().items as object[]), ...(skillBag().items as object[]),
+  ] })
+  await h.root.start('pack-first', '甲')
+  await h.root.openAwakenPick('learner')
+  h.root.pickAwakenItem('item_hero_awaken_1')
+  await h.root.openSkillPick('learner')
+  h.root.pickSkillItem('item_hero_skillbook_main')
+  assert.ok(h.lastAwakenPick?.view.canSend && h.lastSkillPick?.view.canSend)
+  await bagRelogin(h)
+  await h.root.confirmAwakenPick()
+  await h.root.confirmSkillPick()
+  assert.deepEqual(['/hero/awaken', '/hero/skillUp'].map(path => h.http.countOf(path)), [0, 0])
+})
+
+test('背包联动：旧开箱回调在同物品换号后失效', async () => {
+  const h = harness()
+  h.http.overrides.set('/bag/list', { items: [{ ...inventoryForPick('sealed').items[0],
+    type: 'CHEST', batchCap: 3 }] })
+  await h.root.start('pack-first', '甲')
+  await h.root.useItem('sealed', false)
+  assert.ok(h.chestOptions.length > 0)
+  await bagRelogin(h)
+  h.pickChest('all')
+  assert.equal(h.http.countOf('/item/openBatch'), 0)
+})
+
+for (const refused of [false, true]) {
+  test('背包联动：旧升级回执不刷新新号或提示错误 ' + (refused ? '拒绝' : '成功'), async () => {
+    const h = harness()
+    h.http.overrides.set('/bag/list', inventoryForPick('volume'))
+    await h.root.start('pack-first', '甲')
+    await h.root.openExpPick('reader')
+    h.root.bumpExpPick('volume', 1)
+    const release = h.http.hold('/hero/levelUp')
+    const pending = h.root.confirmExpPick()
+    assert.equal(h.http.countOf('/hero/levelUp'), 1)
+    await bagRelogin(h)
+    const before = h.http.calls.length
+    if (refused) h.http.failPaths.add('/hero/levelUp')
+    release()
+    await pending
+    assert.deepEqual(h.http.calls.slice(before).map(c => c.path), [])
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+for (const switchPlayer of [true, false]) {
+  test('背包联动：升级写入遇 503 ' + (switchPlayer ? '换号停止退避' : '同号同键重试回读'), async () => {
+    let resume!: () => void
+    let entered!: () => void
+    const paused = new Promise<void>(resolve => { entered = resolve })
+    const gate = new Promise<void>(resolve => { resume = resolve })
+    const h = harness({ delay: async () => { entered(); await gate } })
+    h.http.overrides.set('/bag/list', inventoryForPick('volume'))
+    await h.root.start('pack-first', '甲')
+    await h.root.openExpPick('reader')
+    h.root.bumpExpPick('volume', 1)
+    const post = h.http.post.bind(h.http)
+    const bodies: string[] = []
+    h.http.post = async (url, body, headers) => {
+      if (new URL(url).pathname === '/hero/levelUp' && bodies.push(body) === 1) {
+        return { status: 503, bodyText: '' }
+      }
+      return post(url, body, headers)
+    }
+    const pending = h.root.confirmExpPick()
+    await paused
+    if (switchPlayer) await bagRelogin(h)
+    const before = h.http.calls.length
+    resume()
+    await pending
+    assert.ok(JSON.parse(bodies[0]!).requestId)
+    assert.deepEqual(bodies, switchPlayer ? [bodies[0]] : [bodies[0], bodies[0]])
+    assert.deepEqual(h.http.calls.slice(before).map(c => c.path),
+      switchPlayer ? [] : ['/hero/levelUp', '/hero/list', '/bag/list'])
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+
+for (const treatment of [true, false]) {
+  test('背包联动：换号后旧训练令回调失效 ' + (treatment ? '治疗' : '练兵'), async () => {
+    const h = harness()
+    h.http.overrides.set('/army/list', { ...TRAINING_FOR_SPEEDUP, hospital: { treating: true } })
+    h.http.overrides.set('/bag/list', BAG_FOR_TRAIN_SPEEDUP)
+    await h.root.start('pack-first', '甲')
+    const choose = async () => {
+      if (treatment) h.root.requestTreatSpeedUp()
+      else await h.root.speedUpTraining('unit_infantry_t1')
+    }
+    await choose()
+    const id = h.armySpeedupOptions[0]?.itemId
+    assert.ok(id)
+    await bagRelogin(h)
+    const path = treatment ? '/army/treatSpeedUp' : '/army/speedUp'
+    h.pickArmySpeedup(id)
+    assert.equal(h.http.countOf(path), 0)
+    await choose()
+    h.pickArmySpeedup(id)
+    assert.equal(h.http.countOf(path), 1)
+  })
+}
+
+test('背包联动：登录起点清屏，登录未完成期间拒绝旧选择和读库存', async () => {
+  const h = harness()
+  h.http.overrides.set('/bag/list', inventoryForPick('held'))
+  await h.root.start('pack-first', '甲')
+  await h.root.openExpPick('reader')
+  h.root.bumpExpPick('held', 2)
+  let resets = 0
+  h.targets.bagReset = () => { resets++ }
+  const release = h.http.hold('/player/init')
+  const pending = bagRelogin(h)
+  assert.equal(resets, 1)
+  const count = h.http.calls.length
+  await h.root.confirmExpPick()
+  await h.root.refresh('bag')
+  await h.root.openExpPick('reader')
+  assert.equal(h.http.calls.length, count)
+  release()
+  await pending
+  assert.equal(resets, 1)
+})
+
+test('背包联动：取消补读后不再打开弹层，下次主动打开沿用当前库存', async () => {
+  const h = harness()
+  h.http.failPaths.add('/bag/list')
+  await h.root.start('pack-first', '甲')
+  h.http.failPaths.delete('/bag/list')
+  h.http.overrides.set('/bag/list', inventoryForPick('arrived'))
+  const release = h.http.hold('/bag/list')
+  const opening = h.root.openExpPick('reader')
+  h.root.cancelExpPick()
+  release()
+  await opening
+  assert.equal(h.lastExpPick, null)
+  const count = h.http.countOf('/bag/list')
+  await h.root.openExpPick('reader')
+  const view = (h as ReturnType<typeof harness>).lastExpPick?.view
+  assert.deepEqual(view?.rows.map(row => row.itemId), ['arrived'])
+  assert.equal(h.http.countOf('/bag/list'), count)
+})

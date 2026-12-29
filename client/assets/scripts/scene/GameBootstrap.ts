@@ -1506,6 +1506,15 @@ export class GameBootstrap extends Component {
       // 强化（V11）：一次一级，请求与重拉都在编排层
       equip.onForge = uid => { void this.root?.forgeEquip(uid) }
     }
+    out.bagReset = () => {
+      if (this.destroyed) return
+      bag?.resetSession()
+      this.treatSpeedupPicker?.hide()
+      expPick?.hide()
+      awakenPick?.hide()
+      skillPick?.hide()
+      composePick?.hide()
+    }
     if (expPick !== null) {
       // 升级弹层（V03-d）：视图只喊一声，加减与确认都由编排层处理
       out.expPick = (view, heroName) => expPick.render(view, heroName)

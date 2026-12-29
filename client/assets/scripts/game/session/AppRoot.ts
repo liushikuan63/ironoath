@@ -282,6 +282,8 @@ export interface PanelTargets {
   hero?(resp: HeroListResp): void
   resources?(resp: ResourceDetailResp): void
   bag?(resp: BagListResp): void
+  /** 登录开始即撤下库存、旧回执和依赖它的选择器。 */
+  bagReset?(): void
   stage?(resp: StageListResp): void
   /**
    * 体力那一屏（画在关卡面板表头下面）。`gold` 由本层从资源明细里取来 ——
@@ -624,6 +626,8 @@ export class AppRoot {
   private armyResp: ArmyListResp | null = null
   private armyRead = 0
   private heroRead = 0
+  private bagReadVersion = 0
+  private bagPickVersion = 0
   /** 打开邮箱和写后刷新共用序号，旧列表不能把已读或已领取的邮件画回原状。 */
   private mailReadVersion = 0
   /** 领奖后整份替换活动列表和红点树。两者也能独立刷新，分别淘汰各自的旧响应。 */
@@ -981,6 +985,14 @@ export class AppRoot {
    */
   async start(deviceId: string, nickName: string, wxCode: string | null = null): Promise<boolean> {
     this.refillSession++
+    // 同一道具可同时出现在两个账号里。新库存尚未读到或读取失败时，旧选择也不能继续用。
+    this.bagResp = null
+    this.bagPickVersion++
+    this.expPick = null
+    this.awakenPick = null
+    this.skillPick = null
+    this.composePick = null
+    this.targets.bagReset?.()
     // 领取资格和到账提示都来自原账号，重新登录时立即撤销，不能等新列表回来。
     this.levelRewardResp = null
     this.levelRewardNotice = null
@@ -1249,11 +1261,22 @@ export class AppRoot {
         return
       }
       case 'bag': {
+        if (this.refillLoginPending) return
+        const session = this.refillSession
+        const version = ++this.bagReadVersion
         const outcome = await this.api.bagList()
-        if (!current()) return
+        if (!current() || session !== this.refillSession || version !== this.bagReadVersion) return
         this.deliver('bag', outcome, r => {
           // 存一份给升级弹层用（V03-d）：它按 effectKind 筛候选，不额外发请求
           this.bagResp = r
+          // 库存减少时同步收紧选择。之后补货也不自动恢复已失效的数量。
+          if (this.expPick !== null) {
+            const rows = expPickRows(r.items, this.expPick.picks)
+            this.expPick.picks = Object.fromEntries(rows.map(row => [row.itemId, row.picked]))
+            this.deliverExpPick()
+          }
+          if (this.awakenPick !== null) this.deliverAwakenPick()
+          if (this.skillPick !== null) this.deliverSkillPick()
           this.targets.bag?.(r)
         })
         return
@@ -1580,10 +1603,12 @@ export class AppRoot {
       this.rejectNeeds('army', pickUnavailable('加速道具'))
       return Promise.resolve()
     }
+    const current = this.inventorySession()
     this.targets.treatSpeedupChoice(options, picked => {
+      if (!current()) return
       this.track(TRACK_EVENTS.speedupUsed, { target: unitId, source: 'TRAIN', itemId: picked.itemId })
       void this.write('army', this.api.armySpeedUp({ unitId, seconds: null, itemId: picked.itemId }),
-        ['army', 'bag', 'reddot'])
+        ['army', 'bag', 'reddot'], undefined, this.inventorySession())
     })
     return Promise.resolve()
   }
@@ -1622,7 +1647,7 @@ export class AppRoot {
    */
   armyTreatSpeedUp(itemId: string): Promise<void> {
     this.track(TRACK_EVENTS.speedupUsed, { target: 'hospital', source: 'TREAT' })
-    return this.write('army', this.api.armyTreatSpeedUp({ itemId }), ['army', 'bag', 'reddot'])
+    return this.write('army', this.api.armyTreatSpeedUp({ itemId }), ['army', 'bag', 'reddot'], undefined, this.inventorySession())
   }
 
   /**
@@ -1652,7 +1677,9 @@ export class AppRoot {
       this.rejectNeeds('army', pickUnavailable('加速道具'))
       return
     }
+    const current = this.inventorySession()
     this.targets.treatSpeedupChoice(options, (picked) => {
+      if (!current()) return
       void this.armyTreatSpeedUp(picked.itemId)
     })
   }
@@ -1664,7 +1691,8 @@ export class AppRoot {
   openChestBatch(itemId: string, count: number): Promise<void> {
     const capped = Math.max(1, Math.min(100, Math.floor(count)))
     this.track(TRACK_EVENTS.itemUse, { itemId, batch: trackParam(capped) })
-    return this.write('bag', this.api.itemOpenBatch({ itemId, count: capped }), ['bag', 'reddot'])
+    return this.write('bag', this.api.itemOpenBatch({ itemId, count: capped }),
+      ['bag', 'reddot'], undefined, this.inventorySession())
   }
 
   /** 主城和关卡共用读数，购买前校验与弹层看到的价格、体力一致。 */
@@ -1851,7 +1879,7 @@ export class AppRoot {
    */
   heroStarUp(heroId: string): Promise<void> {
     this.track(TRACK_EVENTS.heroStarUp, { heroId: trackParam(heroId) })
-    return this.write('hero', this.api.heroStarUp({ heroId }), ['hero', 'bag'])
+    return this.write('hero', this.api.heroStarUp({ heroId }), ['hero', 'bag'], undefined, this.inventorySession())
   }
 
   // ---------- 军队 ----------
@@ -2003,6 +2031,12 @@ export class AppRoot {
 
   // ---------- 背包 ----------
 
+  /** 回调可能被选择器持有到下次登录。原会话在退避、回执与补拉三个阶段都必须仍有效。 */
+  private inventorySession(): () => boolean {
+    const session = this.refillSession
+    return () => session === this.refillSession && !this.refillLoginPending
+  }
+
   /**
    * 使用道具。建造与训练加速先由玩家选目标。研究加速按服务端 effectKind
    * 识别，使用单例研究队列并发送空 targetId，兼容旧调用者留下的目标参数。
@@ -2026,7 +2060,9 @@ export class AppRoot {
         this.rejectNeeds('bag', pickUnavailable('开几个'))
         return Promise.resolve()
       }
+      const current = this.inventorySession()
       this.targets.chestOpenChoice(options, (picked) => {
+        if (!current()) return
         void this.openChest(itemId, picked === 'all'
           ? Math.min(held.count, batchCap) : Number(picked))
       })
@@ -2045,7 +2081,9 @@ export class AppRoot {
         this.rejectNeeds('bag', pickUnavailable('加速的队列'))
         return Promise.resolve()
       }
+      const current = this.inventorySession()
       this.targets.speedupTargetChoice(options, (picked) => {
+        if (!current()) return
         void this.useItem(itemId, false, picked)
       })
       return Promise.resolve()
@@ -2054,7 +2092,7 @@ export class AppRoot {
     const refresh: PanelKey[] = ['bag', 'city', 'army', 'resources', 'reddot']
     if (researchSpeedup) refresh.push('tech')
     return this.write('bag', this.api.itemUse({ itemId, count: 1,
-      targetId: researchSpeedup ? null : targetId }), refresh)
+      targetId: researchSpeedup ? null : targetId }), refresh, undefined, this.inventorySession())
   }
 
   /**
@@ -2068,7 +2106,7 @@ export class AppRoot {
     this.track(TRACK_EVENTS.chestOpen, { itemId, count: trackParam(count) })
     return this.write('bag', this.api.itemOpenBatch({ itemId, count }),
       ['bag', 'resources', 'hero', 'reddot'],
-      (resp) => this.targets.chestOpened?.(resp))
+      (resp) => this.targets.chestOpened?.(resp), this.inventorySession())
   }
 
   // ---------- 关卡 ----------
@@ -3799,8 +3837,11 @@ export class AppRoot {
    * 背包没拉过就先拉一次（弹层空着比多一个请求更糟）。
    */
   async openExpPick(heroId: string): Promise<void> {
+    if (this.refillLoginPending) return
+    const opening = ++this.bagPickVersion
     if (this.bagResp === null) {
       await this.refresh('bag')
+      if (opening !== this.bagPickVersion || this.bagResp === null) return
     }
     this.expPick = { heroId, heroName: this.heroNameOf(heroId), picks: {} }
     this.deliverExpPick()
@@ -3811,7 +3852,7 @@ export class AppRoot {
     if (this.expPick === null) {
       return
     }
-    const rows = expPickRows(this.bagResp?.items ?? [])
+    const rows = expPickRows(this.bagResp?.items ?? [], this.expPick.picks)
     this.expPick = { ...this.expPick, picks: bumpPick(rows, itemId, delta) }
     this.deliverExpPick()
   }
@@ -3837,7 +3878,7 @@ export class AppRoot {
     })
     this.expPick = null
     return this.write('hero', this.api.heroLevelUp({ heroId: state.heroId, expItems: [...payload] }),
-      ['hero', 'bag'])
+      ['hero', 'bag'], undefined, this.inventorySession())
   }
 
   /** 组装并下发弹层视图。视图不认识计数规则（夹取 / 全 0 能不能发都在纯逻辑里）。 */
@@ -3851,6 +3892,7 @@ export class AppRoot {
 
   /** 取消：关掉弹层，什么都不发（选择清掉，重开是干净的一份）。 */
   cancelExpPick(): void {
+    this.bagPickVersion++
     this.expPick = null
   }
 
@@ -3861,8 +3903,11 @@ export class AppRoot {
    * 都不额外发请求（武将页上那个「觉醒」按钮只会来自 heroResp，所以它必然已在）。
    */
   async openAwakenPick(heroId: string): Promise<void> {
+    if (this.refillLoginPending) return
+    const opening = ++this.bagPickVersion
     if (this.bagResp === null) {
       await this.refresh('bag')
+      if (opening !== this.bagPickVersion || this.bagResp === null) return
     }
     const hero = this.heroResp?.heroes.find((h) => h.heroId === heroId)
     if (hero === undefined) {
@@ -3907,7 +3952,7 @@ export class AppRoot {
     })
     this.awakenPick = null
     return this.write('hero', this.api.heroAwaken({ heroId: state.heroId, itemId, skillSlot: null }),
-      ['hero', 'bag'])
+      ['hero', 'bag'], undefined, this.inventorySession())
   }
 
   /** 组装并下发弹层视图（哪块点亮、进度那一行，全在纯逻辑里判）。 */
@@ -3922,6 +3967,7 @@ export class AppRoot {
 
   /** 取消：关掉弹层，什么都不发。 */
   cancelAwakenPick(): void {
+    this.bagPickVersion++
     this.awakenPick = null
   }
 
@@ -3932,8 +3978,11 @@ export class AppRoot {
    * 都不额外发请求（武将页上那个「技能」按钮只会来自 heroResp）。
    */
   async openSkillPick(heroId: string): Promise<void> {
+    if (this.refillLoginPending) return
+    const opening = ++this.bagPickVersion
     if (this.bagResp === null) {
       await this.refresh('bag')
+      if (opening !== this.bagPickVersion || this.bagResp === null) return
     }
     const hero = this.heroResp?.heroes.find((h) => h.heroId === heroId)
     if (hero === undefined) {
@@ -3976,7 +4025,7 @@ export class AppRoot {
     })
     this.skillPick = null
     return this.write('hero', this.api.heroSkillUp({ heroId: state.heroId, itemId, skillSlot: slot }),
-      ['hero', 'bag'])
+      ['hero', 'bag'], undefined, this.inventorySession())
   }
 
   /** 组装并下发弹层视图（哪一本点亮、升哪一路，全在纯逻辑里判）。 */
@@ -3991,6 +4040,7 @@ export class AppRoot {
 
   /** 取消：关掉弹层，什么都不发。 */
   cancelSkillPick(): void {
+    this.bagPickVersion++
     this.skillPick = null
   }
 
@@ -4004,8 +4054,11 @@ export class AppRoot {
    * 都是已有的 —— 从行进出的话第一下就撞上服务端那句"已拥有不能重复合成"。
    */
   async openComposePick(): Promise<void> {
+    if (this.refillLoginPending) return
+    const opening = ++this.bagPickVersion
     if (this.heroResp === null) {
       await this.refresh('hero')
+      if (opening !== this.bagPickVersion) return
     }
     if (this.heroResp === null) {
       // 读不到武将列表就弹一个空弹层，比不弹更糟：玩家会以为合成线坏了
@@ -4042,7 +4095,7 @@ export class AppRoot {
     }
     this.track(TRACK_EVENTS.heroCompose, { heroId: trackParam(heroId) })
     this.composePick = null
-    return this.write('hero', this.api.heroCompose({ heroId }), ['hero', 'bag'])
+    return this.write('hero', this.api.heroCompose({ heroId }), ['hero', 'bag'], undefined, this.inventorySession())
   }
 
   /** 组装并下发弹层视图（够不够、键上写什么，全在纯逻辑里判）。 */
@@ -4057,6 +4110,7 @@ export class AppRoot {
 
   /** 取消：关掉弹层，什么都不发。 */
   cancelComposePick(): void {
+    this.bagPickVersion++
     this.composePick = null
   }
 
@@ -4176,14 +4230,19 @@ export class AppRoot {
    * 首屏预拉通常已经带着 bag 与 resources，所以正常路径这里是**零额外请求**。
    */
   async openGacha(): Promise<void> {
+    if (this.refillLoginPending) return
+    const current = this.inventorySession()
     if (this.gachaResp === null) {
       await this.refresh('gacha')
+      if (!current()) return
     }
     if (this.resourceResp === null) {
       await this.refresh('resources')
+      if (!current()) return
     }
     if (this.bagResp === null) {
       await this.refresh('bag')
+      if (!current()) return
     }
     this.deliverGacha()
   }
