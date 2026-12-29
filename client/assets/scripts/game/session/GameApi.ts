@@ -1083,7 +1083,7 @@ export class GameApi {
    * 拿到的是一份别人身份的名单，被拒只是把一次注定失败的请求写进日志。
    */
   allianceApplications(): Promise<NetOutcome<AllianceApplicationListResp>> {
-    return this.read<AllianceApplicationListResp>('/alliance/applications')
+    return this.read<AllianceApplicationListResp>('/alliance/applications', undefined, true)
   }
 
   /** POST /social/help。帮助一次，消耗共用的每日额度。 */

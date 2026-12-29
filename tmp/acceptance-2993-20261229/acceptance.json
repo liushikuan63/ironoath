@@ -1,0 +1,40 @@
+{
+  "firstToolError": "pair.py SyntaxError: invalid syntax at pass keyword before any writes. Corrected to a dictionary literal.",
+  "base": "99c9e592723778897f24e5643f51307faecc7f95",
+  "title": "#2993 B16 #2 名单读取绑定登录身份，保留同一登录内重试",
+  "result": "接 #2992。换号与同号重登各仅原请求 1 次，同一登录补读 1 次。green01 3/3，失败取消跳过 0，测试编译和 headless 类型检查均 0。",
+  "limits": "未验换盟、降权、审批后旧行及批准与拒绝旧回调。未做真机、真实 3G 或全量门。",
+  "method": "仅新增合成 UUID，内存 GET 首次 503，退避期间登录的独立请求剔除。AST 只注册审批名单退避三例。",
+  "localEvidence": "client/temp/qa-01a2c23c/2927/green01",
+  "proof": {
+    "tag": "green01",
+    "uuid": "093c864f-760d-4d36-b02a-ca5fa91773f7",
+    "hashes": {
+      "client/tests/AppRoot.test.ts": "2cab5f8bb7acdb49d0ab5029560a560bd4452b7b06550f4853662746af08b92d",
+      "client/assets/scripts/game/session/AppRoot.ts": "155f529c5e68e0269585a9815eb8fe83d919b75b1c6761e30e2eb29289b787d3",
+      "client/assets/scripts/game/session/GameApi.ts": "53106ebbf73d933eba1fc0242744594b3b069faa7d641084c63d3de0f2fe9f61",
+      "client/assets/scripts/net/NetModule.ts": "7bc7eee609b0d9045364c7e4172b2c3af56f486c7f57a62bbf3c349b12927481"
+    },
+    "names": [
+      "审批名单退避：同号重登后不再读取旧名单",
+      "审批名单退避：换号后不借用新身份补发旧读取",
+      "审批名单退避：同一登录可用原身份补读"
+    ],
+    "counts": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "exit": 0,
+    "compile": 0,
+    "runner": "4e9f47155a486de6fa4b09bc1186d098042e70a631491a46c32681db8dec95bb",
+    "tap": "6a82cd319344b71f0be69c8b53d4547c52414b25f1f53e7a2f6c7569a10c1852",
+    "node": "v20.13.0",
+    "ts": "5.4.5"
+  },
+  "headless": 0,
+  "readback": "2992 raw SHA assertion failed. Verified only acceptance.json CRLF differs from Git LF. Checked all five git hash-object --path values."
+}
