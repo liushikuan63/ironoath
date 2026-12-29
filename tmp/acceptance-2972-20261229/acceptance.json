@@ -1,0 +1,64 @@
+{
+  "issue": 2972,
+  "owner": "01a2c0af-f50e-7d12-8715-e72783c7e25c",
+  "turn": "01a2c0af-f5cf-7302-81df-b2a2e049270d",
+  "parent": "c0c78deb5a97711d0383e339016c1a5bd346cdd8",
+  "checked": "2026-12-29T15:29:48+08:00",
+  "status": "FAIL_FOCUSED_SYNTHETIC",
+  "scope": "client/temp/qa-01a2c0af/2927",
+  "summary": "新合成 1 项失败。两次 GET /shop/list 均为金币页，第二次先显示 760 金币、今日已买 2 次。第一次迟到后又显示 860 金币、已买 1 次，面板收到 2 次交付。",
+  "remaining": "同页重读沿用同一 shopEpoch，旧响应仍可写入。待修复，仅验内存传输和视图回调。",
+  "method": "RoutingHttp in memory, AppRoot.refresh(shop) twice on GOLD, hold the first completed response until the second settles. Only named new tests registered. No external network, payment or live data.",
+  "result": {
+    "tag": "red01",
+    "ts": "5.4.5",
+    "node": "v20.13.0",
+    "fresh": "0ff27991-2a21-43ad-b766-181343a297a4",
+    "compile": 0,
+    "excluded": 440,
+    "names": [
+      "普通货架同签重读：后发列表先到，旧余额和限购不能再次上屏"
+    ],
+    "exit": 1,
+    "summary": [
+      "# tests 1",
+      "# pass 0",
+      "# fail 1",
+      "# cancelled 0",
+      "# skipped 0"
+    ]
+  },
+  "first_read": {
+    "balance": 860,
+    "used": 1
+  },
+  "second_read": {
+    "balance": 760,
+    "used": 2
+  },
+  "observed_after_release": {
+    "balance": 860,
+    "used": 1,
+    "deliveries": 2
+  },
+  "expected_after_release": {
+    "balance": 760,
+    "used": 2,
+    "deliveries": 1
+  },
+  "sources": {
+    "client/assets/scripts/game/session/AppRoot.ts": "218905f4a1f590a58421a83a4db6e9c2fbe28b93c690b436c0250dcb3790eba8",
+    "client/assets/scripts/game/session/GameApi.ts": "7381dd7ab9c6ca1b2e3daff3a6c2f00fab8aefc881714fca3f0e4b9473b14e0f",
+    "client/assets/scripts/scene/GameBootstrap.ts": "7ebdf4a0646cb94192023ceea23432f44a39c199100f68734aa17ae24ea14187",
+    "client/assets/scripts/scene/ShopPanelView.ts": "a91bf76939ac74687bba9e6e5adf77f4af001de16cc6b8b05f69b20ea0e02758",
+    "client/tests/AppRoot.test.ts": "97cba244a9403306d06f864fb46ac5ef5f889ed51c083b370bd44d8163336276"
+  },
+  "sha256": {
+    "only-shop.cjs": "cbc53e139f36c86888f95550b3d21045396fae876a1cf3c927fdf537b67ed895",
+    "red01/compile.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "red01/proof.json": "9641dda251250a6fd2fc5c87c376b9d751dc8005a61e9e71d0718a292b083684",
+    "red01/tests/OnlyFreshShop.js": "bab89dafdc7ddd921abc778799fc08c8949be93d5736a4c55aa97ff14263eb85",
+    "red01/shop.tap": "bb0072909f5a0425313088e946266c0e1eba15bf3154debf885ccec3af8f1d69",
+    "red01/shop.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+  }
+}
