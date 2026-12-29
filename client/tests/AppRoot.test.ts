@@ -4889,6 +4889,249 @@ test('聊天：断线重连补拉未读（推送在断线期间全丢了，B01 �
   assert.equal(h.http.countOf('/social/reddot'), reddotsBefore + 1, '顺带把红点树问一次')
 })
 
+function powerSessionLogin(h: Harness, playerId = String(randomUUID())) {
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId })
+  return h.root.start(playerId, '合成领主')
+}
+
+function powerBoard(h: Harness, type: 'POWER' | 'KILL', page: number, rank: number) {
+  const dayKey = '20261229'
+  h.http.overrides.set('/rank/list', {
+    type, page, dayKey, pageSize: 4, hasMore: page < 3, myRank: rank, myValue: 25,
+    entries: [{ rank, id: randomUUID(), name: '合成榜员', value: 25, tag: null }],
+  })
+  h.http.overrides.set('/rank/snapshot', { type, dayKey, snapshotAt: SERVER_NOW, myRank: rank, myValue: 25 })
+}
+
+test('战力会话：切榜后迟到的列表不能借新页签补快照，也不能覆盖新榜', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  powerBoard(h, 'POWER', 1, 2)
+  const held = holdMigrationRead(h.http, '/rank/list')
+  const stale = h.root.openRankTab('POWER')
+  await held.waiting
+  powerBoard(h, 'KILL', 1, 5)
+  await h.root.openRankTab('KILL')
+  held.release()
+  await stale
+  assert.deepEqual([h.http.countOf('/rank/snapshot'), h.lastRank?.activeKey, h.lastRank?.mine?.rankText],
+    [1, 'KILL', '第 5 名'])
+})
+
+test('战力会话：快照待回时整页保留，翻页与旧快照乱序也不拼错', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  powerBoard(h, 'POWER', 1, 3)
+  await h.root.openRankTab('POWER')
+  powerBoard(h, 'POWER', 2, 8)
+  const held = holdMigrationRead(h.http, '/rank/snapshot')
+  const stale = h.root.rankNextPage()
+  await held.waiting
+  powerBoard(h, 'POWER', 2, 9)
+  await h.root.rankNextPage()
+  held.release()
+  await stale
+  const latest = h.http.calls.filter(c => c.path === '/rank/list').at(-1)
+  assert.deepEqual([latest?.query.get('page'), h.lastRank?.pageText, h.lastRank?.snapshot?.rankText],
+    ['2', '第 2 页', '那天你排第 9 名'])
+})
+
+test('战力会话：迟到拒绝不能污染当前榜或报错', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  powerBoard(h, 'POWER', 1, 3)
+  h.http.failPaths.add('/rank/list')
+  const held = holdMigrationRead(h.http, '/rank/list')
+  const stale = h.root.openRankTab('POWER')
+  await held.waiting
+  h.http.failPaths.delete('/rank/list')
+  await h.root.reloadRankTab()
+  held.release()
+  await stale
+  assert.deepEqual([h.lastRank?.noticeText, h.errors.filter(([k]) => k === 'rank')], [null, []])
+})
+
+test('战力会话：重叠赛季刷新只交付最后一份', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  const held = holdMigrationRead(h.http, '/season/status')
+  const stale = h.root.openRankTab('SEASON')
+  await held.waiting
+  h.http.overrides.set('/season/status', { ...ROUTES['/season/status'] as object, phaseName: '新阶段' })
+  await h.root.reloadRankTab()
+  held.release()
+  await stale
+  assert.match(h.lastSeason?.phaseText ?? '', /^新阶段/)
+})
+
+test('战力会话：战力响应逆序不回写横幅、面板或触发新页签重读', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  const values: number[] = []
+  h.targets.power = resp => values.push(resp.power.displayPower)
+  const held = holdMigrationRead(h.http, '/player/power')
+  const stale = h.root.refresh('power')
+  await held.waiting
+  h.http.overrides.set('/player/power', { ...ROUTES['/player/power'] as object,
+    power: { displayPower: 28, matchPower: 25, peakPower: 29 } })
+  await h.root.refresh('power')
+  await h.root.openRankTab('SEASON')
+  held.release()
+  await stale
+  assert.deepEqual([values, h.store.getState().power?.displayPower, h.http.countOf('/season/status')], [[28], 28, 1])
+})
+
+test('战力会话：明细等候时切签，不因明细返回重拉新页', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  const held = holdMigrationRead(h.http, '/player/power')
+  const pending = h.root.refresh('power')
+  await held.waiting
+  await h.root.openRankTab('SEASON')
+  held.release()
+  await pending
+  assert.equal(h.http.countOf('/season/status'), 1)
+})
+
+test('战力会话：重登立即撤销战力，未决与失败期间不能带旧身份查看', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  powerBoard(h, 'POWER', 1, 7)
+  await h.root.openRankTab('POWER')
+  const release = h.http.hold('/player/init')
+  const login = powerSessionLogin(h)
+  const power = h.store.getState().power
+  const before = [h.http.calls.length, h.events.length]
+  await h.root.rankNextPage()
+  await h.root.openRankTab('SEASON')
+  await h.root.refresh('power')
+  h.http.failPaths.add('/player/init')
+  release()
+  assert.equal(await login, false)
+  await h.root.reloadRankTab()
+  await h.root.openRankTab('POWER')
+  await h.root.refresh('power')
+  assert.deepEqual([power, h.http.calls.length], [null, before[0]])
+  // 登录拒绝本身应上报一次，不能另报看榜或切赛季。
+  assert.deepEqual(h.events.slice(before[1]).map(e => [e.name, e.params.panel]),
+    [['panel_load_failed', 'session']])
+})
+
+test('战力会话：换号后新榜读取失败不展示旧名次、快照和页码', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  powerBoard(h, 'POWER', 1, 7)
+  await h.root.openRankTab('POWER')
+  powerBoard(h, 'POWER', 2, 8)
+  await h.root.rankNextPage()
+  h.http.failPaths.add('/rank/list')
+  await powerSessionLogin(h)
+  await h.root.openRankTab('POWER')
+  assert.deepEqual([h.lastRank?.mine, h.lastRank?.snapshot, h.lastRank?.pageText, h.lastRank?.noticeText],
+    [null, null, '第 1 页', '服务繁忙'])
+})
+
+test('战力会话：同号重登也撤销旧赛季，旧失败不报告给新会话', async () => {
+  const h = harness(), player = randomUUID()
+  await powerSessionLogin(h, player)
+  await h.root.openRankTab('SEASON')
+  const held = holdMigrationRead(h.http, '/season/status')
+  const stale = h.root.reloadRankTab()
+  await held.waiting
+  h.http.failPaths.add('/season/status')
+  await powerSessionLogin(h, player)
+  await h.root.openRankTab('SEASON')
+  const before = h.errors.length
+  held.release()
+  await stale
+  assert.deepEqual([h.lastSeason?.visible, h.errors.length - before], [false, 0])
+})
+
+test('战力会话：四种读取在退避中切号均不重试、报错或再次交付', async () => {
+  const counts: Array<[string, number, number, number]> = []
+  for (const path of ['/player/power', '/rank/list', '/rank/snapshot', '/season/status']) {
+    let resume!: () => void, entered!: () => void
+    const gate = new Promise<void>(resolve => { resume = resolve })
+    const waiting = new Promise<void>(resolve => { entered = resolve })
+    const h = harness({ delay: async () => { entered(); await gate } })
+    await powerSessionLogin(h)
+    powerBoard(h, 'POWER', 1, 7)
+    let attempts = 0
+    const get = h.http.get.bind(h.http)
+    h.http.get = async (url, headers) => {
+      if (new URL(url).pathname === path && ++attempts === 1) throw new Error('合成断连')
+      return get(url, headers)
+    }
+    const pending = path === '/player/power' ? h.root.refresh('power')
+      : h.root.openRankTab(path === '/season/status' ? 'SEASON' : 'POWER')
+    await waiting
+    await powerSessionLogin(h)
+    const before = [attempts, h.errors.length, h.attached.length] as const
+    resume()
+    await pending
+    counts.push([path, attempts - before[0], h.errors.length - before[1], h.attached.length - before[2]])
+  }
+  assert.deepEqual(counts, counts.map(([path]) => [path, 0, 0, 0]))
+})
+
+test('战力会话：首登前不读个人面板，公开赛季仍可匿名读取', async () => {
+  const h = harness()
+  await h.root.refresh('power')
+  await h.root.openRankTab('POWER')
+  await h.root.openRankTab('SEASON')
+  assert.deepEqual([h.http.calls.length, h.events.length], [0, 0])
+  const outcome = await h.root['api'].seasonStatus()
+  assert.deepEqual([h.net.currentPlayerId, outcome.kind, h.http.countOf('/season/status')], [null, 'ok', 1])
+})
+
+test('战力会话：服务端夹页后重开沿用实际页，失败保留同榜，切榜失败绝不借快照', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  powerBoard(h, 'POWER', 1, 13)
+  await h.root.openRankTab('POWER')
+  await h.root.rankNextPage()
+  h.http.failPaths.add('/rank/list')
+  await h.root.reloadRankTab()
+  const call = h.http.calls.filter(c => c.path === '/rank/list').at(-1)
+  assert.deepEqual([call?.query.get('page'), h.lastRank?.snapshot?.rankText, h.lastRank?.noticeText],
+    ['1', '那天你排第 13 名', '服务繁忙'])
+  await h.root.openRankTab('KILL')
+  await h.root.rankNextPage()
+  assert.deepEqual([h.lastRank?.snapshot, h.lastRank?.mine, h.http.countOf('/rank/list')], [null, null, 4])
+})
+
+test('战力会话：错日与错榜快照都不展示，翻页成功后上一页仍然可用', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  powerBoard(h, 'POWER', 1, 1)
+  await h.root.openRankTab('POWER')
+  powerBoard(h, 'POWER', 2, 9)
+  h.http.overrides.set('/rank/snapshot', { type: 'POWER', dayKey: '20261228', myRank: 6, myValue: 7, snapshotAt: SERVER_NOW })
+  await h.root.rankNextPage()
+  assert.deepEqual([h.lastRank?.snapshot, h.lastRank?.pageText], [null, '第 2 页'])
+  powerBoard(h, 'POWER', 1, 8)
+  h.http.overrides.set('/rank/snapshot', { type: 'KILL', dayKey: '20261229', myRank: 5, myValue: 7, snapshotAt: SERVER_NOW })
+  await h.root.rankPrevPage()
+  assert.deepEqual([h.lastRank?.snapshot, h.lastRank?.pageText, h.lastRank?.mine?.rankText],
+    [null, '第 1 页', '第 8 名'])
+})
+
+test('战力会话：同一会话赛季拒绝保留阶段，换号后明细和赛季可重新读取', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  await h.root.openRankTab('SEASON')
+  const phase = h.lastSeason?.phaseText
+  assert.ok(phase)
+  h.http.failPaths.add('/season/status')
+  await h.root.reloadRankTab()
+  assert.deepEqual([h.lastSeason?.phaseText, h.lastSeason?.noticeText], [phase, '服务繁忙'])
+  h.http.failPaths.delete('/season/status')
+  await powerSessionLogin(h)
+  assert.equal(h.lastRank?.activeKey, 'DETAIL')
+  await h.root.openRankTab('SEASON')
+  assert.deepEqual([h.lastSeason?.phaseText, h.lastSeason?.noticeText], [phase, null])
+})
+
 test('榜单面板：明细页签不发请求，切到榜才拉，且页码回到第 1 页', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')

@@ -62,6 +62,14 @@ export class PowerPanelView extends Component {
   private powerResp: PowerDetailResp | null = null
   private rankView: RankBoardView | null = null
 
+  /** 面板会隐藏再复用，登录开始就撤掉三份缓存和旧点击区域。 */
+  resetSession(): void {
+    this.powerResp = null
+    this.rankView = null
+    this.seasonView = null
+    this.redraw()
+  }
+
   /**
    * 渲染一次面板。
    *
@@ -301,7 +309,9 @@ export class PowerPanelView extends Component {
     label.node.setPosition(new Vec3(0, 0, 0))
     label.horizontalAlign = Label.HorizontalAlign.CENTER
     if (enabled) {
-      button.on('touch-start', () => onClick())
+      button.on('touch-start', () => {
+        if (this.rows.includes(button)) onClick()
+      })
     }
     this.rows.push(button)
   }
@@ -330,7 +340,9 @@ export class PowerPanelView extends Component {
       const label = this.createLabel(tab.label, tab.active ? COLOR_COPPER_GOLD : COLOR_TEXT, 17)
       node.addChild(label.node)
       label.horizontalAlign = Label.HorizontalAlign.CENTER
-      node.on('touch-start', () => this.onRankTab?.(tab.key))
+      node.on('touch-start', () => {
+        if (this.rows.includes(node)) this.onRankTab?.(tab.key)
+      })
       this.rows.push(node)
     })
     return y - 34 - 10
@@ -356,6 +368,8 @@ export class PowerPanelView extends Component {
   /** 清空上一次渲染的行节点。 */
   private clearRows(): void {
     for (const row of this.rows) {
+      // destroy 延至帧末，先从当前节点树摘除。
+      row.removeFromParent()
       row.destroy()
     }
     this.rows.length = 0

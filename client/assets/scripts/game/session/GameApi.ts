@@ -135,6 +135,7 @@ export class GameApi {
   private readonly deps: GameApiDeps
   private worldReady = false
   private sessionGeneration = 0
+  private powerRead = 0
   private worldGeneration = 0
 
   constructor(deps: GameApiDeps) {
@@ -152,7 +153,11 @@ export class GameApi {
 
   /** GET /player/power。成功后写入 Store.power —— 战力明细面板与顶部横幅都读它。 */
   async playerPower(): Promise<NetOutcome<PowerDetailResp>> {
-    const outcome = await this.read<PowerDetailResp>('/player/power')
+    // 面板的迟到保护挡不住这里的 Store 写入，横幅也只接受最新一次明细。
+    const read = ++this.powerRead
+    const session = this.sessionGeneration
+    const outcome = await this.read<PowerDetailResp>('/player/power', undefined, true)
+    if (read !== this.powerRead || session !== this.sessionGeneration) return this.staleOutcome()
     if (outcome.kind === 'ok') {
       this.deps.store.patch({ power: outcome.data.power, serverNow: outcome.data.serverNow })
     }
@@ -171,12 +176,12 @@ export class GameApi {
    * 直接把服务端回显的 `page` 写进界面 —— 玩家点"下一页"点到头时，看到的是最后一页而不是一片空白。
    */
   rankList(type: RankType, page: number, size: number): Promise<NetOutcome<RankListResp>> {
-    return this.read<RankListResp>('/rank/list', { type, page, size })
+    return this.read<RankListResp>('/rank/list', { type, page, size }, true)
   }
 
   /** GET /rank/snapshot?type=&dayKey=（B23 §一 2 的申诉读取；只回自己那一行）。 */
   rankSnapshot(type: RankType, dayKey: string): Promise<NetOutcome<RankSnapshotResp>> {
-    return this.read<RankSnapshotResp>('/rank/snapshot', { type, dayKey })
+    return this.read<RankSnapshotResp>('/rank/snapshot', { type, dayKey }, true)
   }
 
   /**
@@ -187,7 +192,8 @@ export class GameApi {
    * 客户端按 null 把整块收起，不显示"第 0 天"。
    */
   seasonStatus(): Promise<NetOutcome<SeasonStatusResp>> {
-    return this.read<SeasonStatusResp>('/season/status')
+    // 匿名读取仍可用，退避重试不得从匿名或旧玩家变成另一个玩家。
+    return this.read<SeasonStatusResp>('/season/status', undefined, true)
   }
 
   /**

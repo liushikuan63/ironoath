@@ -336,6 +336,7 @@ export interface PanelTargets {
   /** 一次购买的结果（由 `GiftPayFlow` 判定；面板只显示）。 */
   payResult?(view: PayView): void
   power?(resp: PowerDetailResp): void
+  powerReset?(): void
   targets?(resp: SearchTargetsResp): void
   /**
    * 出征编成（B25-S1 首次出征入口）。整块视图由编排层组装：目标是谁、可带哪些兵、够不够提交，
@@ -773,6 +774,9 @@ export class AppRoot {
 
   /** 当前页签。默认停在「明细」：那是这个页面原本的内容，四类榜是新加的邻居 */
   private rankTab: RankTabKey = 'DETAIL'
+  private powerOwner: string | null = null
+  private powerRead = 0
+  private rankRead = 0
   /** 最近一次 `/rank/list` 的响应。**只有当前页签那一张**（切页签就换掉，不缓存多张 —— 榜是会变的） */
   private rankResp: RankListResp | null = null
   /**
@@ -780,8 +784,6 @@ export class AppRoot {
    * —— 契约明写"不许出现第二个日切轴"（2026-09-22 接上，此前这一格是"有口没读"）。
    */
   private rankSnapshot: RankSnapshotView | null = null
-  /** 请求的页码。由服务端回显的 `page` 推进，**不自己加一**（出界时服务端会夹到最后一页） */
-  private rankPage = 1
   /** 拉榜失败的可读原因（限流/断网）；成功一次或切页签后清空 */
   private rankNotice: string | null = null
   /** 最近一次 `/season/status` 的响应与失败原因（V04-S1）。与榜同一条纪律：失败不清空上一次的 */
@@ -999,6 +1001,18 @@ export class AppRoot {
    */
   async start(deviceId: string, nickName: string, wxCode: string | null = null): Promise<boolean> {
     this.refillSession++
+    // 登录失败仍可能留有旧 playerId。同号重登也撤销明细、榜单和已绘制的名次。
+    this.powerOwner = null
+    this.powerRead++
+    this.rankRead++
+    this.rankTab = 'DETAIL'
+    this.rankResp = null
+    this.rankSnapshot = null
+    this.rankNotice = null
+    this.seasonResp = null
+    this.seasonNotice = null
+    this.store.patch({ power: null })
+    this.targets.powerReset?.()
     this.questOwner = null
     this.questRequestTokens.clear()
     this.targets.questReset?.()
@@ -1107,6 +1121,7 @@ export class AppRoot {
     this.reportsReady = true
     this.stageOwner = outcome.data.playerId
     this.questOwner = outcome.data.playerId
+    this.powerOwner = outcome.data.playerId
     this.track(TRACK_EVENTS.login, {
       playerId: outcome.data.playerId,
       mainLevel: trackParam(this.store.getState().cityLevel),
@@ -1424,12 +1439,17 @@ export class AppRoot {
         }
         return
       }
-      case 'power':
-        this.deliver('power', await this.api.playerPower(), r => this.targets.power?.(r))
-        // 榜单与明细同一个面板：打开战力页时，顺手把当前页签（若是一张榜）拉回来。
-        // 明细页签不需要请求 —— 但那时也不该显示上一次留下的榜，所以照发一次视图（空榜）
-        await this.loadRankIfBoard()
+      case 'power': {
+        if (!this.powerReady()) return
+        const read = ++this.powerRead
+        const rank = this.rankRead
+        const result = await this.api.playerPower()
+        if (read !== this.powerRead || !current() || !this.powerReady()) return
+        this.deliver('power', result, r => this.targets.power?.(r))
+        // 等明细时玩家已切签或翻页，那次操作自己供数，不能再抢一次刷新。
+        if (rank === this.rankRead && read === this.powerRead) await this.loadRankIfBoard()
         return
+      }
       case 'tech':
         await this.loadTech(undefined, false, current)
         return
@@ -3507,12 +3527,17 @@ export class AppRoot {
 
   // ---------- 排行榜（B23 §一 3） ----------
 
+  private powerReady(): boolean {
+    return this.powerOwner !== null && this.powerOwner === this.playerId
+  }
+
   /**
    * 切页签。点「明细」不发请求（那一页由 `/player/power` 供数），点四类榜才拉 `/rank/list`。
    *
    * <p>**页码回到第 1 页**：换了一张榜还停在第 5 页，会让玩家看到某个榜的第 5 页却说不出为什么。
    */
   async openRankTab(key: RankTabKey): Promise<void> {
+    if (!this.powerReady()) return
     if (key === 'SEASON') {
       // 赛季页不是一张榜：混进 rank_view 会让"玩家看哪张榜"那一栏多出一个假榜
       this.track(TRACK_EVENTS.seasonView)
@@ -3520,10 +3545,13 @@ export class AppRoot {
       // 榜的关注度只有这里能答（明细页是原本就有的页面，不算"看榜"这个动作）
       this.track(TRACK_EVENTS.rankView, { type: trackParam(key) })
     }
+    if (key !== this.rankTab) {
+      this.rankResp = null
+      this.rankSnapshot = null
+    }
     this.rankTab = key
-    this.rankPage = 1
     this.rankNotice = null
-    await this.loadRankIfBoard()
+    await this.loadRankIfBoard(1)
   }
 
   /**
@@ -3546,8 +3574,7 @@ export class AppRoot {
     if (this.rankResp === null || !this.rankResp.hasMore) {
       return
     }
-    this.rankPage = this.rankResp.page + 1
-    await this.loadRankIfBoard()
+    await this.loadRankIfBoard(this.rankResp.page + 1)
   }
 
   /** 上一页。第 1 页时什么都不做（面板也会把按钮画灰）。 */
@@ -3555,8 +3582,7 @@ export class AppRoot {
     if (this.rankResp === null || this.rankResp.page <= 1) {
       return
     }
-    this.rankPage = this.rankResp.page - 1
-    await this.loadRankIfBoard()
+    await this.loadRankIfBoard(this.rankResp.page - 1)
   }
 
   /**
@@ -3565,29 +3591,36 @@ export class AppRoot {
    * <p>失败时把服务端的理由原样放进 notice 那一行（限流/断网）：榜拉不到不该清空面板 ——
    * 清空会让玩家以为"榜没了"，而实际只是这一次没拉到。
    */
-  private async loadRankIfBoard(): Promise<void> {
-    if (this.rankTab === 'DETAIL') {
-      this.rankResp = null
-      this.rankSnapshot = null
+  private async loadRankIfBoard(page = this.rankResp?.page ?? 1): Promise<void> {
+    if (!this.powerReady()) return
+    const read = ++this.rankRead
+    const tab = this.rankTab
+    const current = () => read === this.rankRead && this.powerReady()
+    if (tab === 'DETAIL') {
       this.deliverRank()
       return
     }
-    if (this.rankTab === 'SEASON') {
-      // 赛季页与榜无关：手里那份榜响应属于别的页签，留着会在赛季页签下画出一张榜
-      this.rankResp = null
-      this.rankSnapshot = null
-      await this.loadSeason()
-      this.deliverRank()
+    if (tab === 'SEASON') {
+      await this.loadSeason(current)
+      if (current()) this.deliverRank()
       return
     }
-    const outcome = await this.api.rankList(this.rankTab, this.rankPage, AppRoot.RANK_SCREEN_ROWS)
+    const outcome = await this.api.rankList(tab, page, AppRoot.RANK_SCREEN_ROWS)
+    if (!current()) return
     if (outcome.kind === 'ok') {
-      this.rankResp = outcome.data
+      // 只按本榜回传的日切键取快照。两份一起替换，等待时翻页仍从屏上的页码出发。
+      const list = outcome.data
+      if (list.type !== tab) {
+        this.deliverRank()
+        return
+      }
+      const snapshot = await this.api.rankSnapshot(tab, list.dayKey)
+      if (!current()) return
+      this.rankResp = list
       this.rankNotice = null
-      // 快照：用**服务端下发的 dayKey** 去查（客户端自己算日期就是第二条日切轴）。
-      // 拉不到不算错误 —— 快照是"申诉时间线"，拉不到就不显示那一块，不打断榜本身。
-      const snapshot = await this.api.rankSnapshot(this.rankTab, outcome.data.dayKey)
-      this.rankSnapshot = snapshot.kind === 'ok' ? buildRankSnapshotView(snapshot.data) : null
+      // 快照缺失不阻断榜本身，也不沿用上一页的名次。
+      this.rankSnapshot = snapshot.kind === 'ok' && snapshot.data.type === tab && snapshot.data.dayKey === list.dayKey
+        ? buildRankSnapshotView(snapshot.data) : null
     } else {
       // 榜拉不到时把服务端给的**理由**原样放上提示行（业务拒绝看 detail，网络失败看 reason）。
       // 不自己编一句"加载失败"：限流与断网的下一步动作完全不同（等一会儿 / 检查网络）
@@ -3596,7 +3629,7 @@ export class AppRoot {
         : AppRoot.reason(outcome)
       this.say('rank', outcome)
     }
-    this.deliverRank()
+    if (current()) this.deliverRank()
   }
 
   /**
@@ -3604,8 +3637,9 @@ export class AppRoot {
    * **不清空手里那一份**：赛季阶段不会因为一次限流就变成"不存在"，
    * 清空会让玩家以为赛季没了（与榜同一条纪律）。
    */
-  private async loadSeason(): Promise<void> {
+  private async loadSeason(current: () => boolean): Promise<void> {
     const outcome = await this.api.seasonStatus()
+    if (!current()) return
     if (outcome.kind === 'ok') {
       this.seasonResp = outcome.data
       this.seasonNotice = null

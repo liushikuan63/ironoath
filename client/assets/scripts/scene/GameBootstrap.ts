@@ -1877,6 +1877,9 @@ export class GameBootstrap extends Component {
       social?.attachReddot(tree)
     }
     if (power !== null) {
+      out.powerReset = () => {
+        if (!this.destroyed) power.resetSession()
+      }
       out.power = resp => power.render(resp)
       // 榜单与明细共用「战力」这一页（B23 裁决④）：页签与翻页的意图交给编排层，
       // 面板自己不发请求也不判断能不能翻（能翻与否由服务端的 hasMore 决定）
