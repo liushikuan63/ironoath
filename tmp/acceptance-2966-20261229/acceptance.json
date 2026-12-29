@@ -1,0 +1,29 @@
+{
+  "issue": 2966,
+  "owner": "01a2c04b-9522-75a1-8ac4-1a4dc3be1cfc",
+  "turn": "01a2c04b-95a5-7d31-8120-12f3ea8ecd20",
+  "parent": "50deb058b0622d5a0805d23162cd825c13bd693d",
+  "checked": "2026-12-29T13:49:50+08:00",
+  "scope": "client/temp/qa-01a2c04b/2927/quest01",
+  "summary": "8 项新增合成全红，0 跳过。切号时旧领奖回执失效仍报错并触发任务、资源和红点请求，武将补拉期间重登也会触发。列表与领奖在 503 或断连后换用新账号重试。登录未决时旧点击仍可发出。",
+  "remaining": "仅合成传输，待修复。不据此判定真实发奖。",
+  "status": "FAIL_FOCUSED_SYNTHETIC",
+  "sources": {
+    "client/assets/scripts/game/session/AppRoot.ts": "76efb84dd9ab947c9d2f1291db55ba74f83393f669d3c268fc311de6669d0f92",
+    "client/assets/scripts/game/session/GameApi.ts": "e0165ca2136175472625be183921f845013c09c8f44c64b3fbb1e38d3e85fe2d",
+    "client/tests/AppRoot.test.ts": "afab732236e80a618ef96ab3d7f09370b7972ba33e5257f1ff537b0555a64389"
+  },
+  "artifacts": {
+    "2966-checklist-append-only.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "2966-checklist-append-only.log": "41ebfe6adff801c2a58eb1f780aa4458355a7c6e8865156f7bd778ab8695068c",
+    "2966-checklist-table.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "2966-checklist-table.log": "233d1c2ebc90008d2f8df707f548a3c43c0568b7a77f540669ff02f7e972ca12",
+    "isolate.cjs": "48ba01b39cba418a7a1b1514ba9ba5f5df7d5d64628efa67b9e0fd0e4d50b66a",
+    "quest-red.ts.txt": "212dc034c6851c00478180f63aa08efc04177f78cd433363ff248147bfe0ec2b",
+    "red01-selection.json": "28083e65c3de82a4ceefbd7e295373f9a1b558e5985767ff10d246e398bd6661",
+    "red01-tap.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "red01-tap.log": "1f00af35608777c43632ea7a7ce546805cc574f7b77168481b62344fc13cbb10",
+    "red01-tsc.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "red01-tsc.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
