@@ -1,0 +1,281 @@
+{
+  "previewMain": {
+    "disk": "6fd7748b9d90f36c0dd38f94daf0f1bdaf0d16cf9d4748d4c15860fe792bb1ce",
+    "served": "33c19319fcbcec01f19c334ab65fc8f890dd63bdec2d7fc70de708ba632e5e36",
+    "http": 1,
+    "ws": 1,
+    "destination": "http://127.0.0.1:51041"
+  },
+  "offlineReview": "打包时编码名 utf8-sig 改正为 utf-8-sig。离线核验首轮将磁盘 main 与预览响应误视为相同，已按 preview-server.mjs 原规则单独复算 HTTP 和 WS 地址替换，三次加载逐一对照。",
+  "title": "#3002 / #2927 B16 #2 本机合成 3G 登录提示联验",
+  "scope": "仅本机 Web Mobile、Chromium 无头浏览器、合成设备与内存后端。失败页和主动刷新使用同一个页面及设备，对照用独立上下文。",
+  "local": "client/temp/qa-01a2c377/2927",
+  "archive": "B16-3002-local.zip",
+  "reuse": {
+    "tmp\\acceptance-2940-20261229\\acceptance.json": "3fd35ab12e86497a8e15b5d00b8fd059ee73f4e7d02b8eb657e09561654619f1",
+    "tmp\\acceptance-3000-20261230\\acceptance.json": "6515b12c41ed019b0a5aecc08572490c059fef87e390b0732751a5a8ddf0ee80",
+    "tmp\\acceptance-3001-20261230\\acceptance.json": "8b353da8b473ead5bf40e57357ccf4c3fd3ccddd2e827afbfce9827feaa2380b"
+  },
+  "prior": "#2940 的 4 次断连及第三次恢复为历史证据。NetworkNotice.ts 未变，NetModule.ts 已经 #2995、#2996 调整。本轮按 #3000 客户端产物及 #3001 输入指纹复核。",
+  "inputs": {
+    "client/temp/qa-01a2c33b/2927/tree4.json @ client/temp/qa-01a2c33b/2927/b4/client/build/web-mobile": [
+      340,
+      "791d76e5790c7e3ba90fe32520eef82e26973405074ea1d57b8f3b96421a4854"
+    ],
+    "client/temp/qa-01a2c33b/2927/inputs4.json @ .": [
+      637,
+      "fd545f16aebf65e14d8d1ca696d166ecb379a87dc946273aff0439c6d16dfde0"
+    ],
+    "client/temp/qa-01a2c31d/2927/inputs.json @ .": [
+      1162,
+      "0b44dcb4061957ba4c8e20739e1e99f7bd2487be66b592bb00358e5e3672ba64"
+    ],
+    "client/temp/qa-01a2c31d/2927/inputs.json @ client/temp/qa-01a2c31d/2927/build": [
+      1162,
+      "0b44dcb4061957ba4c8e20739e1e99f7bd2487be66b592bb00358e5e3672ba64"
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/service/OpsAppService.java": "c1ef24e0f2ae8dc4a2a98f805c3193991fce3f31d03ea139547b3e10227814d7",
+    "server/game-web/src/test/java/com/ironoath/web/NoticeAndHotUpdateEndpointTest.java": "5adb39308720bca91cd327fe995bdb6d8b4dd57005e635842929cc8ba0e34091",
+    "server/game-web/src/main/java/com/ironoath/web/notice/NoticeService.java": "6c7c89669f192c544a57d940b8dfd302f904ed84620dd45ee2e5e54414b250f6",
+    "tmp/acceptance-3000-20261230/acceptance.json": "6515b12c41ed019b0a5aecc08572490c059fef87e390b0732751a5a8ddf0ee80",
+    "tmp/acceptance-2912-20261228/acceptance.json": "51cf299daa418a70048584e209048b34037165e94d3459c2eefc4c4873e0e45b",
+    "tmp/acceptance-2999-20261230/acceptance.json": "54bde72e55a6a5814343ae124d3275d02df9227931d40066840e178131341c57",
+    "contract/config/global.json": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+    "contract/config/notice.json": "26a666899743369b39c1ea9ac056c9c3a08513fd473eb6de4a52ee7e63b1798d",
+    "tools/lib/preview-server.mjs": "092ca393cc43505b92db8d506db688a38cc5dc1efbf6cd738f172d3f71516890",
+    "tools/lib/guide-overlay.mjs": "40cedab5aa8657b4e4ebde09cfd538e0362f5d88a141b39851e34499dafe6f22",
+    "client/temp/qa-01a2c31d/2927/build/server/game-web/target/surefire-reports/TEST-com.ironoath.web.EquipLegacyCapacityLoopbackTest.xml": "6f45a5ec48c03233c0fc7f8df60f78c1d0cdf84b1b54d840359c5a27188f9c20",
+    "client/temp/qa-01a2c33b/2927/b4/client/build/web-mobile/assets/main/index.js": "6fd7748b9d90f36c0dd38f94daf0f1bdaf0d16cf9d4748d4c15860fe792bb1ce",
+    "HEAD": "6293cdbf9464078713fa67002f2734c4c982a509",
+    "runtime": {
+      "classesAndResources": 1621,
+      "jars": 96,
+      "sha256": "7144f3f23f0e278edab53ba5786b92883a022f7d057514db3e0b4b63efb166ef"
+    }
+  },
+  "sourceSha256": {
+    "client/assets/scripts/game/network/NetworkNotice.ts": "c8f63900cbef47d1722fc5ebba931dc940804213c6cd6d074ce335accb07c4f5",
+    "client/assets/scripts/net/FetchTransport.ts": "efd335cede1746fdabfdcf275247cd1f60828b5710fbe209e722a3295d06a3c3",
+    "client/assets/scripts/net/NetModule.ts": "f3200d0876309efc3fa25dd855989d8ce6e50c82232dc7cdc79c40798bb1cafd",
+    "client/assets/scripts/scene/GameBootstrap.ts": "43d7f8b6f13b9f455363b91bbad4a8b548bf1adb5b19422da3cfe70317b0f0f4"
+  },
+  "run": {
+    "start": "2026-12-30T04:35:38+08:00",
+    "end": "2026-12-30T04:36:40+08:00",
+    "exit": 0,
+    "log": "78f1068cd33ab63586cdf54ae9bed6463ea94e8fed21c2e72f778b1d7a3ccac1",
+    "driver": "36bcadfef99d4af8d1d9e1f8262d64118f452b2be22f23b943d5f31948eb933d",
+    "probe": "00f5b614894e84da35e055e2483df9b0b32710276ebc54fd1a3e84909c99a23f",
+    "beforeEqualsAfter": true
+  },
+  "first": "local01 探针缺 stamp 定义，启动前退出 1。补时间戳函数后 local02 退出 0。",
+  "node": "v20.13.0",
+  "chromium": "153.0.8010.12",
+  "profile": {
+    "latency": 400,
+    "downloadThroughput": 50000,
+    "uploadThroughput": 50000,
+    "connectionType": "cellular3g"
+  },
+  "scale": [
+    {
+      "up": 0,
+      "down": 0,
+      "received": 0,
+      "ms": 442
+    },
+    {
+      "up": 80000,
+      "down": 0,
+      "received": 0,
+      "ms": 2040
+    },
+    {
+      "up": 0,
+      "down": 80000,
+      "received": 80000,
+      "ms": 2034
+    }
+  ],
+  "method": "CDP 仅对本机 API 设延迟 400 ms、上下行各 50000 B/s。校准按空载、上行 80000 B、下行 80000 B。另在中继给登录 POST 设置 7800 ms 转发等待，主动刷新前已撤。客户端原有 5000 ms 超时先触发，中继未转发或补发这四次请求。静态资源不限速。",
+  "timing": "时间均为毫秒。登录从 fetch 开始计到拒绝或观察副本 JSON 解析完成。退避从前次拒绝计到下次调用。埋点按耗尽后含 boot_check 的响应解析完成计，后续帧指 requestAnimationFrame 采样。关卡和绑定从文档 performance.timeOrigin 起算。API 计数排除校准、静态资源、OPTIONS 与 WS。",
+  "phases": {
+    "exhaust": {
+      "api": 7,
+      "preflightCdp": 7,
+      "logins": 4,
+      "forwardedLogins": 0,
+      "wsCreated": 0,
+      "ws101": 0,
+      "wsBound": 0,
+      "stageRows": 0,
+      "fetchMs": [
+        5010,
+        5018,
+        5013,
+        5016
+      ],
+      "abortSignalMs": [
+        5009,
+        5018,
+        5013,
+        5016
+      ],
+      "backoffMs": [
+        465,
+        1233,
+        2252
+      ],
+      "totalMs": 24007,
+      "noticeMs": 24010,
+      "trackMs": 10853,
+      "afterTrackMs": 3665,
+      "afterTrackFrames": 220,
+      "afterUnstallMs": 3583,
+      "bootReply": {
+        "accepted": 2,
+        "failed": 0
+      },
+      "text": "网络不稳定，重试 3 次仍未接通，请检查网络"
+    },
+    "refresh": {
+      "api": 20,
+      "preflightCdp": 20,
+      "logins": 1,
+      "forwardedLogins": 1,
+      "wsCreated": 1,
+      "ws101": 1,
+      "wsBound": 1,
+      "stageRows": 3,
+      "fetchMs": [
+        478
+      ],
+      "toRowsMs": 4576,
+      "toBoundMs": 3256
+    },
+    "normal": {
+      "api": 20,
+      "preflightCdp": 20,
+      "logins": 1,
+      "forwardedLogins": 1,
+      "wsCreated": 1,
+      "ws101": 1,
+      "wsBound": 1,
+      "stageRows": 3,
+      "fetchMs": [
+        50
+      ],
+      "toRowsMs": 2446,
+      "toBoundMs": 2484
+    }
+  },
+  "console": {
+    "errors": [],
+    "warnings": {
+      "[.WebGL-0x]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due ": 4,
+      "[net] retry /player/init 1": 1,
+      "[net] retry /player/init 2": 1,
+      "[net] retry /player/init 3": 1,
+      "[net] givenUp /player/init 3": 1,
+      "[session] 网络不通：signal is aborted without reason": 1
+    },
+    "outside": []
+  },
+  "backend": {
+    "pid": 71568,
+    "origin": "http://127.0.0.1:51040",
+    "stop": {
+      "code": null,
+      "signal": "SIGTERM",
+      "planned": true,
+      "time": "2026-12-29T20:36:40.372Z"
+    },
+    "api": "http://127.0.0.1:51041",
+    "preview": "http://127.0.0.1:51049"
+  },
+  "visual": {
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "shots": [
+      {
+        "name": "retry2",
+        "fileName": "retry2.png",
+        "sha": "3a30e6908c53a5611c7bb6d7e1147010e2787fab5ac60ffd98e7c394d23233ad",
+        "at": 1798576560805,
+        "text": "网络不稳定，正在重试（第 2 次）",
+        "sample": 796,
+        "rows": 0
+      },
+      {
+        "name": "failed",
+        "fileName": "failed.png",
+        "sha": "30ea0aeb655c3e1d421303b05c6a6ae27acc56d584db75f961f4e7ce402a539e",
+        "at": 1798576574273,
+        "text": "网络不稳定，重试 3 次仍未接通，请检查网络",
+        "sample": 1604,
+        "rows": 0
+      },
+      {
+        "name": "reported",
+        "fileName": "reported.png",
+        "sha": "30ea0aeb655c3e1d421303b05c6a6ae27acc56d584db75f961f4e7ce402a539e",
+        "at": 1798576585122,
+        "text": "网络不稳定，重试 3 次仍未接通，请检查网络",
+        "sample": 2255,
+        "rows": 0
+      },
+      {
+        "name": "before-refresh",
+        "fileName": "before-refresh.png",
+        "sha": "30ea0aeb655c3e1d421303b05c6a6ae27acc56d584db75f961f4e7ce402a539e",
+        "at": 1798576588705,
+        "text": "网络不稳定，重试 3 次仍未接通，请检查网络",
+        "sample": 2470,
+        "rows": 0
+      },
+      {
+        "name": "refresh",
+        "fileName": "refresh.png",
+        "sha": "888bbb097c4ec12d50fd40282e21fc0bd157d7bb8ab2f133c104863f35737b9b",
+        "at": 1798576595508,
+        "text": null,
+        "sample": 405,
+        "rows": 3
+      },
+      {
+        "name": "normal",
+        "fileName": "normal.png",
+        "sha": "888bbb097c4ec12d50fd40282e21fc0bd157d7bb8ab2f133c104863f35737b9b",
+        "at": 1798576600256,
+        "text": null,
+        "sample": 274,
+        "rows": 3
+      }
+    ],
+    "method": "逐帧读取活动提示节点。整屏 PNG 由本机 WinRT 中文 OCR 与 RGB 像素差复核。重试到耗尽的差异框为 [657,34,1263,86)，耗尽、回包、刷新前三屏一致，刷新与对照两屏一致。"
+  },
+  "limits": "不外推为单靠限速即可耗尽、无限期不重登、其他面板、运营商 3G、微信、真机或全量验收。#139 待裁决，发布设置不动。B16 #6 同号旧端超限与 #2846 第26段独立道路掩码仍缺。",
+  "files": {
+    "before-refresh.png": "30ea0aeb655c3e1d421303b05c6a6ae27acc56d584db75f961f4e7ce402a539e",
+    "end.json": "47aa88c59a784c20ffe4294a9fb78c3158f4a0354d6f37292ad24bc25d392ab3",
+    "failed.png": "30ea0aeb655c3e1d421303b05c6a6ae27acc56d584db75f961f4e7ce402a539e",
+    "first-end.json": "0abda35aeb325273e8bc707123b10bb9934c3d7810b53d596de6abcaf9ea8c73",
+    "first.log": "3aa8147129e917511356b648410a579ae15d484827f9f06516b3e7af7ca1376d",
+    "first.mjs": "4c983af5e60c138a14d262d2ebf51c41186e0a7983e3b32d702bacd483e2319c",
+    "inputs.json": "7c0a6f9aeff11cddb5c3eff7f5230e916ec980455ca0e7aec2fb3290d93b451f",
+    "login.mjs": "00f5b614894e84da35e055e2483df9b0b32710276ebc54fd1a3e84909c99a23f",
+    "normal.png": "888bbb097c4ec12d50fd40282e21fc0bd157d7bb8ab2f133c104863f35737b9b",
+    "refresh.png": "888bbb097c4ec12d50fd40282e21fc0bd157d7bb8ab2f133c104863f35737b9b",
+    "reported.png": "30ea0aeb655c3e1d421303b05c6a6ae27acc56d584db75f961f4e7ce402a539e",
+    "retry2.png": "3a30e6908c53a5611c7bb6d7e1147010e2787fab5ac60ffd98e7c394d23233ad",
+    "run.json": "8d23be9d6801aba09e577f6cbc60afd2f577809f0ad9ec78a2b5c4eebe612628",
+    "run.log": "78f1068cd33ab63586cdf54ae9bed6463ea94e8fed21c2e72f778b1d7a3ccac1",
+    "run.py": "36bcadfef99d4af8d1d9e1f8262d64118f452b2be22f23b943d5f31948eb933d",
+    "screen.json": "602ae66fac8ceef1533f5f1bb661a4f84a138a01977d0bb520db1488e8bb4829",
+    "screen.ps1": "035c433bcaad7aacada674154bacbca5b86913efbdb5e791c27678582063128c",
+    "server-events.json": "66a3ceb946cbc83115d18191cda8d5095e67f52910830d0c48904acd66db94d3",
+    "verify.py": "c9b5cb8bb7381ca18bb63fa86327e6d1d19bcd69e074a75cc0827d6c5c3a4b48"
+  }
+}
