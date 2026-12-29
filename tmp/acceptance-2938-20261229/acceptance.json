@@ -1,0 +1,446 @@
+{
+  "title": "B09 战败结算与关闭后的余额",
+  "at": "2026-12-29T08:34:59+08:00",
+  "owner": "01a2bf2c-5251-7461-a03e-c539bae71f7d",
+  "turn": "01a2bf2c-52d7-7e41-b62c-8a1e23fb2713",
+  "parent": "83e40b358f66d116b21bb796898f50eae725a660",
+  "summary": "两局战报均为守方胜，首次点击结算关闭键后回到关卡。手动挑战应扣 1、实扣 0，体力 99→99。扫荡一次应扣 1、实扣 1，体力 99→98。各发一单，金币均保持 704，今日购买均为 0 次。",
+  "limits": "首个合成号主城等级不足。四兵带主将手动打平，不能凭“未通关”认定战败。两败局兵力和种子不同，未验同种子战损、整屏目视、微信和真机。败平计费差异仍待裁决。",
+  "local": "client/temp/qa-01a2bf2c/2927",
+  "evidence": {
+    "inputs": {
+      "checked": "2026-12-29T08:28:22+08:00",
+      "assets": 340,
+      "archiveInputs": 637,
+      "inputs": 1589,
+      "jars": 97,
+      "classes": 2320,
+      "proof": "5b514a758b1aed4b8c53690c2e8b96fbd765add0b91e9e4cec22c5db7e10e427",
+      "main": "7aacb8c38ac274adf60502311439fb26272071c10f95efe81f9857847bd738d1",
+      "java": "cfb1dd5dab6f787cfbc854b912ed155586cf49af422ebafb98f8e30d47149860",
+      "fixture": "a35d89dae7fefc0540fc1321b48f857f44beec5abed9d535222181eda1f06ed5",
+      "runner": "e8fd6c9887bbae97ea367a7c992e04613f848affa4d6fba8f7971cbb42e16486"
+    },
+    "linked": "tmp/acceptance-2937-20261229/acceptance.json",
+    "browser": "Chromium 153.0.8010.12, Playwright 1440x900, native Cocos canvas click, test memory storage and JVM lock on loopback. No UI override.",
+    "runs": {
+      "rampart": {
+        "fixture": "a35d89dae7fefc0540fc1321b48f857f44beec5abed9d535222181eda1f06ed5",
+        "runner": "e8fd6c9887bbae97ea367a7c992e04613f848affa4d6fba8f7971cbb42e16486",
+        "driver": "7bf58d090858813ddb2fe0c7c4d18209f7b3068ec1acad61c97591452e6668b7",
+        "at": "2026-12-29T08:29:42+08:00",
+        "end": "2026-12-29T08:29:45+08:00",
+        "host": 1,
+        "exit": null,
+        "released": false,
+        "log": "5fb5dea8db0523be739f32aa855e854a0912852b5647f5cadf0be6b9339d4078",
+        "endRecord": "861ac44dbcaebf8769a47e5f37f31b0ddf6de9f21246687920b2b9aa00e4477d"
+      },
+      "curtain": {
+        "fixture": "84463a35e64041d4701b15fe8637596206de058b5cb23e7b8e2247474ea830d4",
+        "runner": "e8fd6c9887bbae97ea367a7c992e04613f848affa4d6fba8f7971cbb42e16486",
+        "driver": "7bf58d090858813ddb2fe0c7c4d18209f7b3068ec1acad61c97591452e6668b7",
+        "at": "2026-12-29T08:30:04+08:00",
+        "end": "2026-12-29T08:30:14+08:00",
+        "host": 0,
+        "exit": 1,
+        "released": true,
+        "log": "595212b4438264c86655c69ff0d0b7a42d18c875bdb33732de2055f0afb7e369",
+        "endRecord": "4e5f00284681580422e8c669242fb031c9786a3c5fbe32a555c61319b152aafc"
+      },
+      "portico": {
+        "fixture": "1ddff5af9271f4d429bc0ca46bce0f34a26edd72529aa26541269e0fbabfe9f9",
+        "runner": "e8fd6c9887bbae97ea367a7c992e04613f848affa4d6fba8f7971cbb42e16486",
+        "driver": "c5434fff7d0d6714004ee60da96fd264d68b6d0ff2843a6f7686a69608e0c140",
+        "at": "2026-12-29T08:31:38+08:00",
+        "end": "2026-12-29T08:31:45+08:00",
+        "host": 0,
+        "exit": 0,
+        "released": true,
+        "log": "dad2e8b559c2dd6bc92c244f91ecffdcd68b6d73d123f9ceb33cc675a3d29037",
+        "endRecord": "c1529e781e6ab810d699b7f686a0df2c65b7e775f1ab34daa512c6714604507d"
+      }
+    },
+    "negative": [
+      "rampart setup aborted before browser, city 1 required 5",
+      "curtain manual 4 infantry with SSR produced DRAW despite refund notice, driver exit 1. Sweep case passed separately.",
+      "portico R lineup simulated 32 seeds per troop count without saving. Defender wins for 4, 5, 6 troops were 25, 31, 32. Actual server challenge used its own seed."
+    ],
+    "ocrMethod": "Local Windows zh-Hans-CN. Modal crop [301,187,1139,713] x3 and closed [0,65,885,310] x4, color and binary. OCR misreads 金 as 全. Verified numerical balances separately against active labels, HTTP and storage.",
+    "cases": {
+      "manual": {
+        "folder": "portico",
+        "receipt": "b39be65f84be790e79f7be6d2eb2f88c2f01e961625379ac8f338735ce0bf65f",
+        "before": {
+          "current": 99,
+          "cap": 100,
+          "bought": 0,
+          "gold": 704,
+          "troops": 6,
+          "stage": "stage_01_01"
+        },
+        "during": {
+          "current": 99,
+          "cap": 100,
+          "bought": 0,
+          "gold": 704,
+          "troops": 4,
+          "stage": "stage_01_01"
+        },
+        "after": {
+          "current": 99,
+          "cap": 100,
+          "bought": 0,
+          "gold": 704,
+          "troops": 4,
+          "stage": "stage_01_01"
+        },
+        "stored": "AFTER StageBalances[troops=4, wounded=3, gold=704, stamina=99]",
+        "winner": "DEFENDER",
+        "matchedReport": true,
+        "defeated": true,
+        "post": "stage/challenge",
+        "charged": 0,
+        "cost": 1,
+        "writes": 1,
+        "events": [
+          {
+            "k": "player/init",
+            "status": 200,
+            "code": 0,
+            "time": 1798504304112
+          },
+          {
+            "k": "resource/detail",
+            "status": 200,
+            "code": 0,
+            "time": 1798504304139,
+            "gold": 704
+          },
+          {
+            "k": "army/list",
+            "status": 200,
+            "code": 0,
+            "time": 1798504304139
+          },
+          {
+            "k": "stage/list",
+            "status": 200,
+            "code": 0,
+            "time": 1798504304139
+          },
+          {
+            "k": "stamina",
+            "status": 200,
+            "code": 0,
+            "time": 1798504304140,
+            "current": 99
+          },
+          {
+            "k": "hero/list",
+            "status": 200,
+            "code": 0,
+            "time": 1798504304140
+          },
+          {
+            "k": "stage/challenge",
+            "status": 200,
+            "code": 0,
+            "time": 1798504305205
+          },
+          {
+            "k": "resource/detail",
+            "status": 200,
+            "code": 0,
+            "time": 1798504305220,
+            "gold": 704
+          },
+          {
+            "k": "stamina",
+            "status": 200,
+            "code": 0,
+            "time": 1798504305256,
+            "current": 99
+          },
+          {
+            "k": "stage/list",
+            "status": 200,
+            "code": 0,
+            "time": 1798504305273
+          },
+          {
+            "k": "army/list",
+            "status": 200,
+            "code": 0,
+            "time": 1798504305289
+          },
+          {
+            "k": "hero/list",
+            "status": 200,
+            "code": 0,
+            "time": 1798504305306
+          }
+        ],
+        "taps": [
+          {
+            "key": "ChallengeButton",
+            "x": 960,
+            "y": 292.5,
+            "received": true
+          },
+          {
+            "key": "Choice-0",
+            "x": 720,
+            "y": 285.30000000000007,
+            "received": true
+          },
+          {
+            "key": "SummaryCloseButton",
+            "x": 720,
+            "y": 576,
+            "received": true
+          }
+        ],
+        "pictures": [
+          {
+            "filename": "manual-entry.png",
+            "hash": "3393d12a20f29046c3d1d045d5119e8980cc1bf3e4fda24b1599fae6598e08f4",
+            "labels": {
+              "StaminaText": "体力 99/100 · 每小时 +10 · 5 分 58 秒后 +1",
+              "BuyText": "买 1 次 · 50 金币 · 今日已购 0 次 · 金币 704",
+              "close": false
+            }
+          },
+          {
+            "filename": "manual-lineup.png",
+            "hash": "3a7c205910fabe2ffefb82eb408f29512ffa641bf571db08965c898a2dc85214",
+            "labels": {
+              "StaminaText": "体力 99/100 · 每小时 +10 · 5 分 58 秒后 +1",
+              "BuyText": "买 1 次 · 50 金币 · 今日已购 0 次 · 金币 704",
+              "close": false
+            }
+          },
+          {
+            "filename": "manual-receipt.png",
+            "hash": "9a49482c77ecb0abf9c7d7b438c47c7ec116813ee2b95b6d79644fca26f2641d",
+            "labels": {
+              "StaminaText": "体力与金币更新中…",
+              "BuyText": "",
+              "SummaryTitle": "挑战未通关",
+              "SummaryText": "3 星（历史最好） · 本次未得新星\n✗通关 ✗无损 ✗限时\n体力 应扣 1 / 实扣 0\n本次未通关，体力已退回\n损失 重步兵 T1 −2",
+              "SummaryReward": "",
+              "SummaryNote": "",
+              "close": true
+            }
+          },
+          {
+            "filename": "manual-refreshed.png",
+            "hash": "9a49482c77ecb0abf9c7d7b438c47c7ec116813ee2b95b6d79644fca26f2641d",
+            "labels": {
+              "StaminaText": "体力 99/100 · 每小时 +10 · 5 分 56 秒后 +1",
+              "BuyText": "买 1 次 · 50 金币 · 今日已购 0 次 · 金币 704",
+              "SummaryTitle": "挑战未通关",
+              "SummaryText": "3 星（历史最好） · 本次未得新星\n✗通关 ✗无损 ✗限时\n体力 应扣 1 / 实扣 0\n本次未通关，体力已退回\n损失 重步兵 T1 −2",
+              "SummaryReward": "",
+              "SummaryNote": "",
+              "close": true
+            }
+          },
+          {
+            "filename": "manual-closed.png",
+            "hash": "cd4e46c0ae91a0a2c958aa1be91da1692e7b01136964f7e2a89ebec4d6e53bc1",
+            "labels": {
+              "StaminaText": "体力 99/100 · 每小时 +10 · 5 分 56 秒后 +1",
+              "BuyText": "买 1 次 · 50 金币 · 今日已购 0 次 · 金币 704",
+              "close": false
+            }
+          }
+        ],
+        "ocr": [
+          "挑战未通关",
+          "3星（历史最好）本次未得新星",
+          "X通关X无损X限时",
+          "体力应扣1/实扣0",
+          "本次未通关，体力已退回",
+          "损失重步兵TI一2",
+          "返回关卡"
+        ],
+        "wallet": [
+          "体力99／100“每小时+10·5分56秒后+1",
+          "买1次·50全币，今日已购0次全币704"
+        ],
+        "errors": [],
+        "external": []
+      },
+      "sweep": {
+        "folder": "curtain",
+        "receipt": "31c7da1486e1115d996d99969d8aad58a99a6c66b36892f3c0d7a974ecfe556e",
+        "before": {
+          "current": 99,
+          "cap": 100,
+          "bought": 0,
+          "gold": 704,
+          "troops": 4,
+          "stage": "stage_01_01"
+        },
+        "during": {
+          "current": 98,
+          "cap": 100,
+          "bought": 0,
+          "gold": 704,
+          "troops": 2,
+          "stage": "stage_01_01"
+        },
+        "after": {
+          "current": 98,
+          "cap": 100,
+          "bought": 0,
+          "gold": 704,
+          "troops": 2,
+          "stage": "stage_01_01"
+        },
+        "stored": "AFTER StageBalances[troops=2, wounded=2, gold=704, stamina=98]",
+        "winner": "DEFENDER",
+        "matchedReport": true,
+        "defeated": true,
+        "post": "stage/sweep",
+        "charged": 1,
+        "cost": 1,
+        "writes": 1,
+        "events": [
+          {
+            "k": "player/init",
+            "status": 200,
+            "code": 0,
+            "time": 1798504213574
+          },
+          {
+            "k": "army/list",
+            "status": 200,
+            "code": 0,
+            "time": 1798504213606
+          },
+          {
+            "k": "hero/list",
+            "status": 200,
+            "code": 0,
+            "time": 1798504213607
+          },
+          {
+            "k": "resource/detail",
+            "status": 200,
+            "code": 0,
+            "time": 1798504213608,
+            "gold": 704
+          },
+          {
+            "k": "stamina",
+            "status": 200,
+            "code": 0,
+            "time": 1798504213608,
+            "current": 99
+          },
+          {
+            "k": "stage/list",
+            "status": 200,
+            "code": 0,
+            "time": 1798504213608
+          },
+          {
+            "k": "stage/sweep",
+            "status": 200,
+            "code": 0,
+            "time": 1798504213833
+          },
+          {
+            "k": "resource/detail",
+            "status": 200,
+            "code": 0,
+            "time": 1798504213847,
+            "gold": 704
+          },
+          {
+            "k": "stamina",
+            "status": 200,
+            "code": 0,
+            "time": 1798504213913,
+            "current": 98
+          },
+          {
+            "k": "stage/list",
+            "status": 200,
+            "code": 0,
+            "time": 1798504213917
+          },
+          {
+            "k": "army/list",
+            "status": 200,
+            "code": 0,
+            "time": 1798504213921
+          }
+        ],
+        "taps": [
+          {
+            "key": "Sweep1Button",
+            "x": 1065,
+            "y": 292.5,
+            "received": true
+          },
+          {
+            "key": "SummaryCloseButton",
+            "x": 720,
+            "y": 576,
+            "received": true
+          }
+        ],
+        "pictures": [
+          {
+            "filename": "sweep-entry.png",
+            "hash": "516c64a719b1c442ec0f442a771bf0192f0347fba96b8d54d52d5295d1889a29",
+            "labels": {
+              "StaminaText": "体力 99/100 · 每小时 +10 · 5 分 54 秒后 +1",
+              "BuyText": "买 1 次 · 50 金币 · 今日已购 0 次 · 金币 704",
+              "close": false
+            }
+          },
+          {
+            "filename": "sweep-receipt.png",
+            "hash": "c60bd6f1b4afd239b26ddb8d1fcea62ee2f65379623a27ac3fa866588d3a1a06",
+            "labels": {
+              "StaminaText": "体力 98/100 · 每小时 +10 · 5 分 53 秒后 +1",
+              "BuyText": "买 1 次 · 50 金币 · 今日已购 0 次 · 金币 704",
+              "SummaryTitle": "扫荡战果",
+              "SummaryText": "实际扫荡 1 / 1 次\n胜利 0 次 · 未通关 1 次\n体力 应扣 1 / 实扣 1",
+              "SummaryReward": "",
+              "SummaryNote": "战报 1 份 · 每场独立结算",
+              "close": true
+            }
+          },
+          {
+            "filename": "sweep-closed.png",
+            "hash": "a26673c269cddeffab57b02ad2eda80b785bf9a0ff9d9f6cc49edb1e9e7365a4",
+            "labels": {
+              "StaminaText": "体力 98/100 · 每小时 +10 · 5 分 53 秒后 +1",
+              "BuyText": "买 1 次 · 50 金币 · 今日已购 0 次 · 金币 704",
+              "close": false
+            }
+          }
+        ],
+        "ocr": [
+          "扫荡战果",
+          "实际扫荡1/1次",
+          "胜利0次，未通关1次",
+          "体力应扣1/实扣1",
+          "战报1份·每场独立结算",
+          "返回关卡"
+        ],
+        "wallet": [
+          "体力98／100·每小时+10·5分53秒后+1",
+          "买1次·50全币，今日已购0次全币704"
+        ],
+        "errors": [],
+        "external": []
+      }
+    }
+  }
+}
