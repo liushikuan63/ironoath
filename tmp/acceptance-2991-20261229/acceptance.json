@@ -1,0 +1,76 @@
+{
+  "base": "e1a0e1e6b09a76603360ce322df0e44bb7f90b5b",
+  "title": "审批按登录和申请人互斥，旧决定不再影响新会话",
+  "result": "接 #2990，批准与拒绝共用同一未决保护，不同申请人可并发。退避不跨登录，同会话沿用请求号。reviewgreen01 8/8，跳过取消 0，双类型检查 0。更正 #2988、#2990 旧回执补读描述，原断言同时查多项，申请侧总调用 25→25、错误 0→1、事件 3→4，审批侧摘要次数 1→1、决定 2→3，两者均未观察到多发补读。",
+  "limits": "只证实审批未决防重、旧回执与审批退避。审批名单、权限变化、已处理行和旧控件尚待独立合成。未验真机、3G 和全量门。",
+  "method": "独立编译，AST 只注册本轮入盟决策用例。Node 20.13.0、TS 5.4.5、内存传输、独立合成身份与请求号。服务端依据 SocialAppService.java:582–604。",
+  "tags": [
+    "reviewgreen01"
+  ],
+  "fixed": true,
+  "files": [
+    "client/assets/scripts/game/session/AppRoot.ts",
+    "client/assets/scripts/game/session/GameApi.ts",
+    "client/tests/AppRoot.test.ts"
+  ],
+  "check": "review-",
+  "correction": {
+    "application": "red02/results.tap #2，25/0/3 → 25/1/4",
+    "review": "reviewred01/results.tap #3，2/1 → 3/1"
+  },
+  "firstErrors": [
+    "#2990 证据脚本初次校验仍指向 only.cjs，在写入台账前被摘要断言拦截。修正为 review.cjs 后对原证据校验，未重复测试。"
+  ],
+  "typeChecks": {
+    "headless": 0,
+    "testcheck": 0
+  },
+  "at": "2026-12-29T22:33:35.656441+08:00",
+  "sha256": {
+    "client/assets/scripts/game/session/AppRoot.ts": "155f529c5e68e0269585a9815eb8fe83d919b75b1c6761e30e2eb29289b787d3",
+    "client/assets/scripts/game/session/GameApi.ts": "24992911e88694c99131d49f72dfb5f97e3a701dc5316d91f91916979c19036f",
+    "client/tests/AppRoot.test.ts": "a2ff4113a8a5c265487ea66c73e224cb6d09eaa6d1b6219abcd79053e65804ae"
+  },
+  "evidence": [
+    {
+      "file": "client/temp/qa-01a2c224/2927/reviewgreen01/proof.json",
+      "sha256": "2060b02b5fbcee706e3ed5d27e2bde5283f2f586b45c8b2125971dcfe1f9a0ee",
+      "tag": "reviewgreen01",
+      "uuid": "66b83f93-dc3f-4075-b59a-90ae97b14675",
+      "hashes": {
+        "client/assets/scripts/game/session/AppRoot.ts": "155f529c5e68e0269585a9815eb8fe83d919b75b1c6761e30e2eb29289b787d3",
+        "client/assets/scripts/game/session/GameApi.ts": "24992911e88694c99131d49f72dfb5f97e3a701dc5316d91f91916979c19036f",
+        "client/assets/scripts/game/social/AllianceDiscovery.ts": "47f419fe57c5a0075e6cf111b29522b9ba5aced58c1809e0984d2ed501338fd5",
+        "client/assets/scripts/scene/SocialPanelView.ts": "aa10727e47425ec6d85ceace2e693d756d03c894196ac1b624a426749394d3af",
+        "client/assets/scripts/scene/GameBootstrap.ts": "0edb04b15fc13d909542eae12e3637d116edad2c82f6bee254d00bf4968b6081",
+        "client/tests/AppRoot.test.ts": "a2ff4113a8a5c265487ea66c73e224cb6d09eaa6d1b6219abcd79053e65804ae"
+      },
+      "names": [
+        "入盟决策：批准未决不能再拒绝或重复批准，其他申请人可审",
+        "入盟决策：拒绝未决不能再批准或重复拒绝，其他申请人可审",
+        "入盟决策：同号重登后旧审批回执不补读或解除新审批保护",
+        "入盟决策：拒绝退避时同号重登不重发",
+        "入盟决策：拒绝退避时切换账号不重发",
+        "入盟决策补充：同会话重试保留审核人、申请人、决定和请求号",
+        "入盟决策补充：服务繁忙后可重新选择，显式重试换请求号",
+        "入盟决策补充：切换账号后旧审批迟回不报错、不记失败、不触发读取"
+      ],
+      "omit": 555,
+      "counts": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "failures": [],
+      "compile": 0,
+      "exit": 0,
+      "node": "v20.13.0",
+      "ts": "5.4.5",
+      "runnerSha": "540a0bdd97bc6fb62a0262b484e205b6ae724f58865211d996ee3f99fa5b8ed1",
+      "tapSha": "92a6b2f247af8ee8621237ea82c238176e4b6e95d990bb5c355746f33e7cb573"
+    }
+  ]
+}

@@ -852,6 +852,7 @@ export class AppRoot {
   private joinedAtSocialRead: number | null = null
   /** 入盟申请名单（B26 S8）。没权限时恒为空 —— 这一段根本不该出现。 */
   private applications: ApplicationView = EMPTY_APPLICATIONS
+  private readonly reviewingApplicants = new Set<string>()
 
   /** 玩家是否真进过社交页（决定两份发现型列表拉不拉，见 loadSocialDiscovery）。 */
   private socialVisited = false
@@ -1104,6 +1105,7 @@ export class AppRoot {
     this.socialOwner = null
     this.joiningSquad = false
     this.applyingAlliances.clear()
+    this.reviewingApplicants.clear()
     this.joinedAtSocialRead = null
     this.invalidateAllianceDiscovery()
     this.invalidateSquadDiscovery()
@@ -3338,13 +3340,21 @@ export class AppRoot {
       ['social', 'reddot'])
   }
 
-  reviewApplication(applicantId: string, approve: boolean): Promise<void> {
-    this.track(TRACK_EVENTS.allianceReview, {
-      applicantId: trackParam(applicantId),
-      approve: trackParam(approve ? 'yes' : 'no'),
-    })
-    return this.write('social', this.api.allianceReview({ applicantId, approve }),
-      ['social', 'reddot'])
+  async reviewApplication(applicantId: string, approve: boolean): Promise<void> {
+    if (!this.socialReady() || this.reviewingApplicants.has(applicantId)) return
+    const session = this.refillSession
+    // 批准和拒绝消费同一份申请。另一位申请人仍可审，重登后旧回执不能解除新决定的保护。
+    this.reviewingApplicants.add(applicantId)
+    try {
+      this.track(TRACK_EVENTS.allianceReview, {
+        applicantId: trackParam(applicantId),
+        approve: trackParam(approve ? 'yes' : 'no'),
+      })
+      await this.write('social', this.api.allianceReview({ applicantId, approve }),
+        ['social', 'reddot'], undefined, () => session === this.refillSession && this.socialReady())
+    } finally {
+      if (session === this.refillSession) this.reviewingApplicants.delete(applicantId)
+    }
   }
 
   private deliverDiscovery(alliance: DiscoveryView, squad: SquadListView): void {

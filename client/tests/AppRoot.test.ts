@@ -13179,3 +13179,29 @@ async function reviewDecisionRetry(change: 'same' | 'other' | 'none') {
 
 test('入盟决策：拒绝退避时同号重登不重发', () => reviewDecisionRetry('same'))
 test('入盟决策：拒绝退避时切换账号不重发', () => reviewDecisionRetry('other'))
+
+test('入盟决策补充：同会话重试保留审核人、申请人、决定和请求号', () => reviewDecisionRetry('none'))
+
+test('入盟决策补充：服务繁忙后可重新选择，显式重试换请求号', async () => {
+  const { h, review, applicant, decisions } = await reviewDecisionFixture()
+  h.http.failPaths.add(review)
+  await h.root.reviewApplication(applicant, false)
+  assert.equal(h.errors.length, 1)
+  h.http.failPaths.delete(review)
+  await h.root.reviewApplication(applicant, true)
+  assert.deepEqual(decisions(), [[applicant, false], [applicant, true]])
+  const keys = h.http.calls.filter(c => c.path === review).map(c => c.body.requestId)
+  assert.notEqual(keys[0], keys[1])
+})
+
+test('入盟决策补充：切换账号后旧审批迟回不报错、不记失败、不触发读取', async () => {
+  const { h, review, applicant } = await reviewDecisionFixture()
+  const release = h.http.hold(review)
+  const old = h.root.reviewApplication(applicant, true)
+  assert.equal(await powerSessionLogin(h), true)
+  const state = () => [h.http.calls.length, h.errors.length, h.events.length]
+  const before = state()
+  release()
+  await old
+  assert.deepEqual(state(), before)
+})

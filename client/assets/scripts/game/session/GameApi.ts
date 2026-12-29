@@ -1170,7 +1170,7 @@ export class GameApi {
   }
 
   allianceReview(req: Omit<AllianceReviewReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<AllianceReviewReq, SocialSummaryResp>('/alliance/review', req)
+    return this.mutate<AllianceReviewReq, SocialSummaryResp>('/alliance/review', req, false, true)
   }
 
   allianceLeave(req: Omit<AllianceSelfReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
