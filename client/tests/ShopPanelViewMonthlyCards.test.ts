@@ -53,6 +53,7 @@ class Component { node = new Node('shop') }
 class Color { readonly values: number[]; constructor(...values: number[]) { this.values = values } }
 interface Harness {
   node: Node; onLoad(): void; onDestroy(): void; attach(data: ShopView): void; attachMonthlyCards(data: MonthlyShopView): void
+  resetShelf(keepPage: boolean): void; onBuy: ((rowId: string) => void) | null
   onMonthlyTab: (() => void) | null; onTab: ((currency: string) => void) | null
   onCardClaim: ((productId: string | null) => void) | null; onCardPurchase: ((productId: string) => void) | null
 }
@@ -96,6 +97,64 @@ function noOverlap(a: Node, b: Node): void {
   const x = bounds(a), y = bounds(b)
   assert.ok(x.right <= y.left || y.right <= x.left || x.top <= y.bottom || y.top <= x.bottom, `${a.name} overlaps ${b.name}`)
 }
+
+// 只操作普通货架。复用真实视图的节点与触摸回调，不需要启动引擎。
+function longShelf(): ShopView {
+  return {
+    tabs: shop.SHOP_TABS, currency: 'GOLD', balanceText: '680 金币', notice: '兑换成功', noticeText: null, open: true,
+    rows: Array.from({ length: 16 }, (_, n) => ({
+      rowId: 'synthetic-' + n, name: '合成货品' + n, priceText: '20 金币', limitText: '已买 1',
+      lockReason: null, purchasable: true,
+    })),
+  }
+}
+
+test('普通货架撤销：翻页后清空表头、余额、回执和全部旧行，再次触摸不兑换', () => {
+  const scene = setup(960, 540), bought: string[] = []
+  scene.onBuy = rowId => bought.push(rowId)
+  scene.attach(longShelf())
+  const next = child(scene.node, 'NextPageButton')
+  const prev = child(scene.node, 'PrevPageButton')
+  const rows = scene.node.children.filter(n => n.name === 'ShopRow')
+  assert.ok(next.active && rows.length > 1)
+  next.emit('touch-start')
+  const first = child(rows[0]!, 'BuyButton')
+  first.emit('touch-start')
+  assert.ok(bought[0] && bought[0] !== 'synthetic-0')
+  scene.resetShelf(false)
+  prev.emit('touch-start')
+  next.emit('touch-start')
+  for (const item of rows) child(item, 'BuyButton').emit('touch-start')
+  assert.deepEqual([next.active, prev.active, rows.some(n => n.active), bought.length], [false, false, false, 1])
+  for (const key of ['Header', 'Balance', 'Notice']) assert.equal(text(scene.node, key), '')
+  scene.attach(longShelf())
+  first.emit('touch-start')
+  assert.equal(bought[1], 'synthetic-0')
+  scene.onDestroy()
+})
+
+test('普通货架撤销：同页补读保留翻页位置，行数缩减后只认新行', () => {
+  const scene = setup(960, 540), bought: string[] = []
+  scene.onBuy = rowId => bought.push(rowId)
+  const view = longShelf()
+  scene.attach(view)
+  child(scene.node, 'NextPageButton').emit('touch-start')
+  const first = child(child(scene.node, 'ShopRow'), 'BuyButton')
+  first.emit('touch-start')
+  scene.resetShelf(true)
+  first.emit('touch-start')
+  scene.attach(view)
+  first.emit('touch-start')
+  assert.ok(bought[0] && bought[0] !== 'synthetic-0')
+  assert.deepEqual(bought, [bought[0], bought[0]])
+  scene.resetShelf(true)
+  scene.attach({ ...view, rows: view.rows.slice(0, 1), balanceText: '660 金币' })
+  first.emit('touch-start')
+  assert.equal(bought[2], 'synthetic-0')
+  assert.equal(text(scene.node, 'Balance'), '660 金币')
+  assert.equal(child(scene.node, 'NextPageButton').active, false)
+  scene.onDestroy()
+})
 
 test('月卡页签可达，领取和购买分别回抛当前服务端商品', () => {
   const scene = setup(960, 540), selected: string[] = []

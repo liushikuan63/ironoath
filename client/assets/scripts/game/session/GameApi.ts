@@ -1318,7 +1318,7 @@ export class GameApi {
    * 客户端<b>不要自己比</b>：它比不了「他今天买过几次」，猜的结果是按钮亮着、点下去报错。
    */
   shopList(currency: ShopCurrency): Promise<NetOutcome<ShopListResp>> {
-    return this.read<ShopListResp>('/shop/list', { currency })
+    return this.read<ShopListResp>('/shop/list', { currency }, true)
   }
 
   /**
@@ -1328,7 +1328,7 @@ export class GameApi {
    * 否则热更之后显示的与实际扣的会不一致，而差额投诉只会打给客服。
    */
   shopBuy(req: Omit<ShopBuyReq, 'requestId'>): Promise<NetOutcome<ShopBuyResp>> {
-    return this.mutate<ShopBuyReq, ShopBuyResp>('/shop/buy', req)
+    return this.mutate<ShopBuyReq, ShopBuyResp>('/shop/buy', req, false, true)
   }
 
   /**

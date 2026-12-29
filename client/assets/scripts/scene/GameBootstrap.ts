@@ -2011,13 +2011,24 @@ export class GameBootstrap extends Component {
       out.reportShared = (text, warning) => reports.showShareOutcome(text, warning)
     }
     if (shop !== null) {
-      out.shop = view => shop.attach(view)
+      out.shopReadFailed = () => shop.showShelfReadFailure()
+      out.shopReset = keepPage => {
+        shop.onBuy = null
+        shop.resetShelf(keepPage)
+      }
+      out.shop = view => {
+        // 旧货架和新货架可能有同一个 rowId，延迟调用只能使用当前这次挂载的处理器。
+        const buy = (rowId: string) => {
+          if (shop.onBuy === buy) void this.root?.buyShopRow(rowId)
+        }
+        shop.onBuy = buy
+        shop.attach(view)
+      }
       out.monthlyCards = view => shop.attachMonthlyCards(view)
       shop.onMonthlyTab = () => { void this.root?.openMonthlyCardTab() }
       shop.onCardClaim = productId => { void this.root?.claimMonthlyCard(productId) }
       shop.onCardPurchase = productId => { void this.root?.buyMonthlyCard(productId) }
       shop.onTab = currency => { void this.root?.openShopTab(currency) }
-      shop.onBuy = rowId => { void this.root?.buyShopRow(rowId) }
     }
     if (battlePass !== null) {
       out.battlePass = data => battlePass.attach(data)

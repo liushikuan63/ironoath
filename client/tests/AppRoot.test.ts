@@ -8373,6 +8373,185 @@ test('兑换补读：同签重读不撤销当前花费，回执后补读与更�
     ['955 金币', '已兑换 建造加速 1 小时，花费 300', ['shop', 'bag', 'resources', 'reddot'], 3])
 })
 
+async function exerciseUnavailableShop(h: Harness) {
+  const before = h.http.calls.length
+  const events = h.events.length
+  const errors = h.errors.length
+  const attached = h.attached.length
+  await h.root.refresh('shop')
+  await h.root.openShopTab('GOLD')
+  await h.root.buyShopRow('shop_speedup_build_1h')
+  return [h.http.calls.slice(before).map(c => c.path), h.events.slice(events).map(e => e.name),
+    h.errors.slice(errors), h.attached.slice(attached)]
+}
+
+test('货架会话：首登前不读货架、不兑换、不记录商店事件', async () => {
+  assert.deepEqual(await exerciseUnavailableShop(harness()), [[], [], [], []])
+})
+
+test('货架会话：重登等待及拒绝期间，即便保留旧身份也不能读写', async () => {
+  const h = await shopExchangeHarness()
+  const release = h.http.hold('/player/init')
+  h.http.failPaths.add('/player/init')
+  const pending = powerSessionLogin(h)
+  let during
+  try {
+    during = await exerciseUnavailableShop(h)
+  } finally {
+    release()
+  }
+  assert.equal(await pending, false)
+  const after = await exerciseUnavailableShop(h)
+  assert.deepEqual([during, after], [[[], [], [], []], [[], [], [], []]])
+  assert.deepEqual(h.errors.map(([panel]) => panel), ['session'])
+})
+
+test('货架会话：切签等待和新签失败期间都不能兑换旧行', async () => {
+  const h = await shopExchangeHarness()
+  const path = '/shop/list'
+  h.http.failPaths.add(path)
+  const held = holdMigrationRead(h.http, path)
+  const switching = h.root.openShopTab('SEASON_COIN')
+  await held.waiting
+  try {
+    await h.root.buyShopRow('shop_speedup_build_1h')
+  } finally {
+    held.release()
+    await switching
+  }
+  await h.root.buyShopRow('shop_speedup_build_1h')
+  assert.deepEqual([h.http.calls.map(c => c.path), h.events.filter(e => e.name === 'shop_buy').length,
+    h.errors, h.attached], [[path], 0, [['shop', '服务繁忙']], []])
+})
+
+test('货架会话：兑换成功至补读结束及补读失败后，旧资格均不能再次发出兑换', async () => {
+  const h = await shopExchangeHarness()
+  const path = '/shop/list'
+  h.http.failPaths.add(path)
+  const held = holdMigrationRead(h.http, path)
+  const buy = h.root.buyShopRow('shop_speedup_build_1h')
+  await held.waiting
+  try {
+    await h.root.buyShopRow('shop_speedup_build_1h')
+  } finally {
+    held.release()
+    await buy
+  }
+  await h.root.buyShopRow('shop_speedup_build_1h')
+  assert.deepEqual([h.http.countOf('/shop/buy'), h.http.countOf(path),
+    h.events.filter(e => e.name === 'shop_buy').length, h.errors], [1, 1, 1, [['shop', '服务繁忙']]])
+})
+
+test('货架会话：同号重登和切换币种同步撤销已画的货架', async () => {
+  const h = await shopExchangeHarness()
+  const player = h.root.playerId
+  assert.ok(player)
+  let resets = 0
+  Object.assign(h.targets, { shopReset: () => { resets++ } })
+  const release = h.http.hold('/player/init')
+  const again = powerSessionLogin(h, player)
+  const atLogin = resets
+  release()
+  assert.equal(await again, true)
+  await h.root.refresh('shop')
+  const held = holdMigrationRead(h.http, '/shop/list')
+  h.http.overrides.set('/shop/list', { ...exchangedShelf(63), currency: 'SEASON_COIN', rows: [] })
+  const next = h.root.openShopTab('SEASON_COIN')
+  await held.waiting
+  const atSwitch = resets
+  held.release()
+  await next
+  assert.deepEqual([atLogin, atSwitch, resets, h.lastShop?.balanceText], [1, 2, 2, '63 赛季币'])
+})
+
+async function shopRetry(change: 'other' | 'same' | 'none', path: '/shop/list' | '/shop/buy') {
+  let resume!: () => void, entered!: () => void
+  const sleeping = new Promise<void>(resolve => { entered = resolve })
+  const gate = new Promise<void>(resolve => { resume = resolve })
+  const h = await shopExchangeHarness({ delay: async () => { entered(); await gate } })
+  const player = h.root.playerId
+  assert.ok(player)
+  const get = h.http.get.bind(h.http), post = h.http.post.bind(h.http)
+  let attempts = 0
+  const keys: unknown[] = []
+  h.http.get = async (url, headers) => {
+    if (path === '/shop/list' && new URL(url).pathname === path && ++attempts === 1) throw new Error('合成断连')
+    return get(url, headers)
+  }
+  h.http.post = async (url, body, headers) => {
+    if (path === '/shop/buy' && new URL(url).pathname === path) {
+      keys.push((JSON.parse(body) as { requestId: unknown }).requestId)
+      if (++attempts === 1) return { status: 503, bodyText: '' }
+    }
+    return post(url, body, headers)
+  }
+  const request = path === '/shop/list' ? h.root.refresh('shop') : h.root.buyShopRow('shop_speedup_build_1h')
+  await sleeping
+  if (change !== 'none') assert.equal(await powerSessionLogin(h, change === 'same' ? player : randomUUID()), true)
+  const before = [h.errors.length, h.events.length, h.attached.length, h.http.calls.length]
+  resume()
+  await request
+  if (change === 'none') {
+    assert.equal(attempts, 2)
+    if (path === '/shop/buy') {
+      assert.ok(typeof keys[0] === 'string' && keys[0].length > 0 && keys[0] === keys[1])
+      assert.equal(h.http.countOf('/shop/buy'), 1)
+    }
+    assert.equal(h.http.countOf('/shop/list'), 1)
+    assert.equal(h.errors.length, 0)
+  } else {
+    assert.deepEqual([attempts, h.errors.length, h.events.length, h.attached.length, h.http.calls.length],
+      [1, ...before])
+  }
+}
+
+test('货架会话：列表退避时切号不再发送旧读取', () => shopRetry('other', '/shop/list'))
+test('货架会话：兑换退避时切号不再发送旧兑换', () => shopRetry('other', '/shop/buy'))
+test('货架会话：同号重登也中止上一轮兑换重试', () => shopRetry('same', '/shop/buy'))
+
+test('货架会话：同会话断连时列表仍然重试一次', () => shopRetry('none', '/shop/list'))
+test('货架会话：同会话断连时兑换保持幂等键且只补读一次', () => shopRetry('none', '/shop/buy'))
+
+test('货架会话：登录失败后恢复，新货架锁定提示和有效点击均可用', async () => {
+  const h = await shopExchangeHarness()
+  h.http.failPaths.add('/player/init')
+  assert.equal(await powerSessionLogin(h), false)
+  h.http.failPaths.delete('/player/init')
+  assert.equal(await powerSessionLogin(h), true)
+  await h.root.openShopTab('GOLD')
+  await h.root.buyShopRow('shop_res_wood_10k')
+  assert.equal(h.lastShop?.notice, '主城 5 级解锁')
+  assert.equal(h.http.countOf('/shop/buy'), 0)
+  const resets: boolean[] = []
+  Object.assign(h.targets, { shopReset: (keepPage: boolean) => resets.push(keepPage) })
+  h.http.overrides.set('/shop/list', exchangedShelf(905))
+  await h.root.buyShopRow('shop_speedup_build_1h')
+  assert.deepEqual([h.http.countOf('/shop/buy'), resets, h.lastShop?.balanceText, h.lastShop?.rows[0]?.purchasable],
+    [1, [true], '905 金币', false])
+})
+
+test('货架会话：补读失败给出重试入口，重试成功后迟到的失败不能再触发', async () => {
+  const h = await shopExchangeHarness()
+  let failed = 0
+  h.targets.shopReadFailed = () => { failed++ }
+  const path = '/shop/list'
+  h.http.failPaths.add(path)
+  await h.root.buyShopRow('shop_speedup_build_1h')
+  assert.equal(failed, 1)
+  const held = holdMigrationRead(h.http, path)
+  const stale = h.root.refresh('shop')
+  await held.waiting
+  h.http.failPaths.delete(path)
+  h.http.overrides.set(path, exchangedShelf(917))
+  try {
+    await h.root.openShopTab('GOLD')
+  } finally {
+    held.release()
+    await stale
+  }
+  assert.deepEqual([failed, h.lastShop?.balanceText, h.lastShop?.notice, h.http.countOf('/shop/buy')], [1, '917 金币', null, 1])
+})
+
 test('商店：按页签拉货架，切页签重拉；余额与限购都来自服务端，客户端不算', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')

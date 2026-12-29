@@ -478,6 +478,9 @@ export interface PanelTargets {
   offlineJump?(key: string): void
   /** 商店面板（B24 S-b）。整块视图由编排层组装好递过来。 */
   shop?(view: ShopView): void
+  /** 旧行不可再兑换。仅同币种补读时保留翻页位置。 */
+  shopReset?(keepPage: boolean): void
+  shopReadFailed?(): void
   monthlyCards?(view: MonthlyShopView): void
   /** 外观面板（B24 块③）。同形：整块视图由编排层组装好递过来。 */
   avatarFrames?(view: AvatarFramesView): void
@@ -646,6 +649,7 @@ export class AppRoot {
   private readonly questRequestTokens = new Map<QuestScope, object>()
   /** 商店：当前页签与最近一次兑换的临时提示。货架来自 /shop/list 的响应，不缓存计算 */
   private shopTab: ShopCurrency = 'GOLD'
+  private shopOwner: string | null = null
   private shopResp: ShopListResp | null = null
   private shopNotice: string | null = null
   private monthlyShop = false
@@ -1003,6 +1007,7 @@ export class AppRoot {
    */
   async start(deviceId: string, nickName: string, wxCode: string | null = null): Promise<boolean> {
     this.refillSession++
+    this.shopOwner = null
     // 登录失败仍可能留有旧 playerId。同号重登也撤销明细、榜单和已绘制的名次。
     this.powerOwner = null
     this.powerRead++
@@ -1050,7 +1055,7 @@ export class AppRoot {
     this.shopEpoch++
     this.monthlyBusy = false
     this.monthlyResp = null
-    this.shopResp = null
+    this.invalidateShelf(false)
     this.shopNotice = null
     this.balanceVersion++
     this.staminaRead++
@@ -1124,6 +1129,7 @@ export class AppRoot {
     this.stageOwner = outcome.data.playerId
     this.questOwner = outcome.data.playerId
     this.powerOwner = outcome.data.playerId
+    this.shopOwner = outcome.data.playerId
     this.track(TRACK_EVENTS.login, {
       playerId: outcome.data.playerId,
       mainLevel: trackParam(this.store.getState().cityLevel),
@@ -1488,10 +1494,13 @@ export class AppRoot {
           if (!this.monthlyShop || epoch !== this.shopEpoch) return
           this.deliver('shop', outcome, r => { this.monthlyResp = r; this.deliverShop() })
         } else {
+          if (!this.shopReady()) return
           // 同一币种重开也会并发读货架。新读取发出后，旧余额、限购和错误都不能再交付。
           const epoch = ++this.shopEpoch
           const outcome = await this.api.shopList(this.shopTab)
-          if (this.monthlyShop || epoch !== this.shopEpoch) return
+          if (!this.shopReady() || this.monthlyShop || epoch !== this.shopEpoch) return
+          // 已撤销的行不能拿来表示加载失败。只让当前请求提示玩家重新读货架。
+          if (outcome.kind !== 'ok') this.targets.shopReadFailed?.()
           this.deliver('shop', outcome, r => { this.shopResp = r; this.deliverShop() })
         }
         return
@@ -2530,7 +2539,19 @@ export class AppRoot {
     }
   }
 
+  private shopReady(): boolean {
+    // 登录被拒时 Store 可能仍有旧 playerId，只有当前轮登录成功才可发请求。
+    return this.shopOwner !== null && this.shopOwner === this.playerId
+  }
+
+  private invalidateShelf(keepPage: boolean): void {
+    this.shopResp = null
+    this.targets.shopReset?.(keepPage)
+  }
+
   openShopTab(currency: ShopCurrency): Promise<void> {
+    if (!this.shopReady()) return Promise.resolve()
+    if (this.monthlyShop || this.shopTab !== currency) this.invalidateShelf(false)
     this.monthlyShop = false
     this.shopEpoch++
     this.shopTabVersion++
@@ -2546,15 +2567,12 @@ export class AppRoot {
    * <p><b>不能兑换的那一行不发请求</b>：服务端已经把原因（等级/限购/余额/不在盟里）算好了，
    * 直接说给玩家听比发一次注定被拒的请求好；真发了也会被同一套规则拒。
    *
-   * <p>成功后重拉**四样**：货架（限购与余额变了）、背包（拿到了道具）、资源（金币页会扣金币）、
-   * 红点（部分货品的获得会点亮对应入口）。
+   * <p>同一登录会话成功后补读背包、资源和红点。仍在原币种时才补读余额与限购，
+   * 上一次打开货架的提示不能跟到新页。
    */
   async buyShopRow(rowId: string): Promise<void> {
     const resp = this.shopResp
-    if (resp === null) {
-      this.rejectNeeds('shop', '货架还没拉回来，稍后再试')
-      return
-    }
+    if (!this.shopReady() || this.monthlyShop || resp === null || resp.currency !== this.shopTab) return
     const view = buildShopPanel(resp, this.shopTab)
     const body = buyBodyOf(view, rowId)
     if (body === null) {
@@ -2567,7 +2585,7 @@ export class AppRoot {
     const tab = this.shopTabVersion
     this.track(TRACK_EVENTS.shopBuy, { currency: body.currency, rowId })
     const outcome = await this.api.shopBuy(body)
-    if (session !== this.refillSession) return
+    if (session !== this.refillSession || !this.shopReady()) return
 
     // 离开再回来仍要更新同币种余额，但上一页的提示和错误不能跟过来。
     const sameCurrency = !this.monthlyShop && this.shopTab === body.currency
@@ -2579,7 +2597,11 @@ export class AppRoot {
     if (samePage) this.shopNotice = buyResultText(name, outcome.data.spent)
     // 同号切签不影响到账。只有仍在原币种才补读货架，避免挤掉新页的在途请求。
     const keys: PanelKey[] = ['bag', 'resources', 'reddot']
-    if (sameCurrency) keys.unshift('shop')
+    if (sameCurrency) {
+      // 回执已改变限购。补读等待或失败时不能继续按兑换前的资格发请求。
+      this.invalidateShelf(true)
+      keys.unshift('shop')
+    }
     await this.refresh(...keys)
   }
 
