@@ -1,0 +1,1110 @@
+{
+  "id": "#3004 / #2927 B16 #3",
+  "base": "bdaa528b6128700c902cd7bf6c1ec0ed50853dcf",
+  "status": "PASS_CITY_WEB_AFTER_FIX / GLOBAL_COVERAGE_OPEN",
+  "scope": "同一台浏览器的每轮使用独立回环内存服和新合成号。每包内同源、同设备、同玩家，依次无操作、主城 1 升 2 金币加速、2 升 3 自然到点手点收割、两次重登。两包之间不共用账号。",
+  "cause": "Creator 3.8.7 把 Set 展开编译成 [].concat(t.reported)，空集合与非空集合均写成 [{}]。重登校验要求字符串数组，旧记录被丢弃。首次重登沿用上次登录窗口，仍可读到同一 3 级完工。第二次窗口已移过完工时刻，所以仅查第二次会漏掉重复。",
+  "result": "改用 Array.from(history.reported)。原包 5 批 20 条中有 7 条城建，首次重登重复 3 级完工。新包 5 批 19 条中有 6 条城建，开工 2、金币加速 1、完工 2、收割 1。两次重登列表均含同一完工，去重记录两项不变，城建各增 0。两包无操作对照均为 0 条城建。",
+  "limitations": "全局覆盖仍黄。当前脚本识别 97 个公开动作，修改前后均报 quitRally、cancelRally、cancelSocialConfirmation，退出 1 且日志相同。未改事件字典、#139 或发布设置，#2846 第26段独立道路掩码缺口保留。",
+  "boundaries": "旧包损坏记录不能还原已报历史，升级后首次登录仍有重报风险。未验跨设备、旧档迁移、微信、真机、MongoDB、生产或全量批次。两包各有 4 条控制台警告未归因，无页面或控制台错误。截图核对使用 Windows OCR，未人工判画质。",
+  "source": {
+    "path": "client/assets/scripts/game/session/AppRoot.ts",
+    "before": "fd805a8f8af7207594a6e6ab2692e7c3c01a6b4a8aac00d1693eaee3214d9aed",
+    "after": "4fd59cc8ef7e316e30c648a2c505a50f07916b9860d4ee26079beedace7e4400",
+    "modules": {
+      "game/session/GameApi.ts": "34e2de2765ed24f1526320666cd5bc9d8495940e359495525afaf8358f4d8f73",
+      "game/session/AppRoot.ts": "4fd59cc8ef7e316e30c648a2c505a50f07916b9860d4ee26079beedace7e4400",
+      "scene/GameBootstrap.ts": "43d7f8b6f13b9f455363b91bbad4a8b548bf1adb5b19422da3cfe70317b0f0f4",
+      "game/track/TrackEvents.ts": "52ab79eddd33d19fabf1771e1063a4118bd4778b49aaa98e70cd615cc3c94103",
+      "game/track/TrackClient.ts": "2291c7c70f1aca7da131e2af538b9636817e0e564f6786ec03017c5aa285f8da",
+      "game/track/TrackQueue.ts": "33524def83d9ba64ef04fec03c1de16fac22373cf0027b22250478923de61a91",
+      "game/city/CityPanel.ts": "2cb1a7ab46bea2fc99b90953723b4fbc64ae203da40a9a5a6b46b4f19beeec82",
+      "scene/CityPanelView.ts": "8d851fe8dd2b07582c7ee1b545013a985175972d5b466f87018ce63e69c1bad1"
+    }
+  },
+  "reuse": {
+    "receipts": {
+      "tmp/acceptance-2888-20261227/acceptance.json": "715290ae167c16f0eda029a562ca459e955f5025a8609551b8d5c983d000a9a6",
+      "tmp/acceptance-2962-20261229/acceptance.json": "2aa1c51dafbf7d9c85d615aef7a5e38949e1087e440f5bcfcd99f88c2914ccc8",
+      "tmp/acceptance-2999-20261230/acceptance.json": "54bde72e55a6a5814343ae124d3275d02df9227931d40066840e178131341c57",
+      "tmp/acceptance-3000-20261230/acceptance.json": "6515b12c41ed019b0a5aecc08572490c059fef87e390b0732751a5a8ddf0ee80",
+      "tmp/acceptance-3002-20261230/acceptance.json": "0c6a11689172ca51504c783d8d072ce547ba8f90bd8e24b07fe8a273169398ba"
+    },
+    "history": "#2888 城建 12 项与 #2962 当时 96 动作仅作既证。#3000 b4 用于实测首红，复核 #2999、#3002 后端输入与运行产物。",
+    "runtime": {
+      "classesAndResources": 1621,
+      "jars": 96,
+      "sha256": "7144f3f23f0e278edab53ba5786b92883a022f7d057514db3e0b4b63efb166ef"
+    },
+    "settings": {
+      "BAG_INITIAL_CAPACITY": 100,
+      "PERF_PAYLOAD_MAX_BYTES": 20480,
+      "RELEASE_LATEST_VERSION": "1.0.0",
+      "RELEASE_MIN_SUPPORTED_VERSION": "1.0.0",
+      "RELEASE_GRAY_PERCENT": "0.05"
+    },
+    "policy": {
+      "TRACK_BATCH_MAX_SIZE": 10,
+      "TRACK_BATCH_FLUSH_SECONDS": 10
+    }
+  },
+  "build": {
+    "creator": "3.8.7",
+    "creatorExit": 36,
+    "wrapperExit": 0,
+    "original": {
+      "client/temp/qa-01a2c33b/2927/tree4.json @ client/temp/qa-01a2c33b/2927/b4/client/build/web-mobile": [
+        340,
+        "791d76e5790c7e3ba90fe32520eef82e26973405074ea1d57b8f3b96421a4854"
+      ],
+      "client/temp/qa-01a2c33b/2927/inputs4.json @ .": [
+        637,
+        "fd545f16aebf65e14d8d1ca696d166ecb379a87dc946273aff0439c6d16dfde0"
+      ],
+      "client/temp/qa-01a2c31d/2927/inputs.json @ .": [
+        1162,
+        "0b44dcb4061957ba4c8e20739e1e99f7bd2487be66b592bb00358e5e3672ba64"
+      ],
+      "client/temp/qa-01a2c31d/2927/inputs.json @ client/temp/qa-01a2c31d/2927/build": [
+        1162,
+        "0b44dcb4061957ba4c8e20739e1e99f7bd2487be66b592bb00358e5e3672ba64"
+      ]
+    },
+    "candidate": {
+      "changed": [
+        "assets/main/index.js"
+      ],
+      "finalTree": "817a936d0ee2d30253c8894e5bf5b65bd5f15dee430c4fcb5d9542dd7be55bae",
+      "log": "1e83f7d61dedeb8e15ad49c441a4af36417262ef8dbb632ba13e64faaa474fd1",
+      "main": "ed9d711bfbe7da549204cccdef11e95b7fa87c2dd6b34d270312d5469db62b91",
+      "manifest": "0e912bb1b6fbe3d5b0ecd1f592e8f385f9e73d06b19791b5ec1617e953ecd2c9",
+      "wrapper": "8136ad2d076b1e2aca8b3c9f7d42864409f00b92d367b7d6be929903352b671a"
+    },
+    "files": {
+      "client/temp/qa-01a2c3b9/2927/inputs.json @ client/temp/qa-01a2c3b9/2927/candidate": [
+        637,
+        "0e912bb1b6fbe3d5b0ecd1f592e8f385f9e73d06b19791b5ec1617e953ecd2c9"
+      ],
+      "client/temp/qa-01a2c3b9/2927/tree.json @ client/temp/qa-01a2c3b9/2927/candidate/client/build/web-mobile": [
+        340,
+        "817a936d0ee2d30253c8894e5bf5b65bd5f15dee430c4fcb5d9542dd7be55bae"
+      ],
+      "client/temp/qa-01a2c3b9/2927/inputs.json @ .": [
+        637,
+        "0e912bb1b6fbe3d5b0ecd1f592e8f385f9e73d06b19791b5ec1617e953ecd2c9"
+      ],
+      "client/temp/qa-01a2c31d/2927/inputs.json @ .": [
+        1162,
+        "0b44dcb4061957ba4c8e20739e1e99f7bd2487be66b592bb00358e5e3672ba64"
+      ],
+      "client/temp/qa-01a2c31d/2927/inputs.json @ client/temp/qa-01a2c31d/2927/build": [
+        1162,
+        "0b44dcb4061957ba4c8e20739e1e99f7bd2487be66b592bb00358e5e3672ba64"
+      ]
+    },
+    "oldRoot": "client/temp/qa-01a2c33b/2927/b4/client/build/web-mobile",
+    "newRoot": "client/temp/qa-01a2c3b9/2927/candidate/client/build/web-mobile",
+    "delta": "637 个输入仅 AppRoot.ts，340 个产物仅 assets/main/index.js。预览仅替换 HTTP 和 WS 回环地址，每包三次载入哈希均符合。"
+  },
+  "method": "仅设置随机合成设备号，实点前隐藏一次引导遮罩。用 Cocos hitTest 和浏览器受信任鼠标事件核点击。原业务响应、批次信封、按玩家读取的 InMemoryTrackStore.recentOf 以 traceId、玩家、名称、客户端时刻、参数一一匹配，不依赖同毫秒排序。服务端用 ingestHealth 正常推进惰性刷写。未注入业务回包或埋点，不改时钟。每个窗口等待超过 10 秒且核客户端和服务端无积压。每条事件 row 为最终快照从 0 起的行号。",
+  "before": {
+    "passed": false,
+    "main": {
+      "disk": "6fd7748b9d90f36c0dd38f94daf0f1bdaf0d16cf9d4748d4c15860fe792bb1ce",
+      "http": 1,
+      "ws": 1,
+      "expected": "78aac1661a710a94842a348b1c7c716da3543972f566e7f3eed76cf5a873aeba"
+    },
+    "player": "4260b36338accf2597fba16354ae0f10c19fce111bc1278ceed10a9eb61b709b",
+    "windows": [
+      {
+        "phase": "idle",
+        "elapsedMs": 21884,
+        "total": 4,
+        "newCity": []
+      },
+      {
+        "phase": "manual",
+        "elapsedMs": 21478,
+        "total": 10,
+        "newCity": [
+          "building_upgrade_start",
+          "speedup_used",
+          "building_upgrade_finish",
+          "building_upgrade_start",
+          "gather_collect",
+          "building_upgrade_finish"
+        ]
+      },
+      {
+        "phase": "relogin-1",
+        "elapsedMs": 21473,
+        "total": 16,
+        "newCity": [
+          "building_upgrade_finish"
+        ]
+      },
+      {
+        "phase": "relogin-2",
+        "elapsedMs": 21474,
+        "total": 20,
+        "newCity": []
+      }
+    ],
+    "history": [
+      {
+        "since": 1798580860927,
+        "reported": [
+          {}
+        ]
+      },
+      {
+        "since": 1798580860927,
+        "reported": [
+          {}
+        ]
+      },
+      {
+        "since": 1798580860927,
+        "reported": [
+          {}
+        ]
+      },
+      {
+        "since": 1798580948084,
+        "reported": [
+          {}
+        ]
+      }
+    ],
+    "submitted": 20,
+    "accepted": 20,
+    "batches": 5,
+    "failed": 0,
+    "stored": 20,
+    "city": 7,
+    "duplicates": 1,
+    "finishAt": 1798580922024,
+    "goldCost": 100,
+    "seconds": 30,
+    "capture": {
+      "start": "2026-12-30T05:47:17+08:00",
+      "end": "2026-12-30T05:49:56+08:00",
+      "syntax": 0,
+      "javac": 0,
+      "exit": 0,
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "beforeEqualsAfter": true
+    },
+    "node": "v20.13.0",
+    "browser": "153.0.8010.12",
+    "origin": "http://127.0.0.1:59040",
+    "api": "http://127.0.0.1:59039",
+    "boot": 3,
+    "bound": 3,
+    "errors": [],
+    "warnings": 4,
+    "shutdown": {
+      "code": 0,
+      "signal": null
+    },
+    "controls": [
+      {
+        "phase": "accelerate",
+        "hidden": "guide",
+        "at": 1798580884023
+      }
+    ],
+    "clicks": [
+      {
+        "node": "Name",
+        "x": 911.77,
+        "y": 321.37,
+        "at": 1798580884457,
+        "request": null,
+        "requestIndex": null
+      },
+      {
+        "node": "DetailUpgradeButton",
+        "x": 962.0,
+        "y": 892,
+        "at": 1798580884942,
+        "request": "/city/upgrade",
+        "requestIndex": 6
+      },
+      {
+        "node": "DetailSpeedGoldButton",
+        "x": 1322,
+        "y": 892,
+        "at": 1798580885841,
+        "request": "/city/speedUp",
+        "requestIndex": 8
+      },
+      {
+        "node": "DetailUpgradeButton",
+        "x": 962.0,
+        "y": 892,
+        "at": 1798580887020,
+        "request": "/city/upgrade",
+        "requestIndex": 10
+      },
+      {
+        "node": "DetailCollectButton",
+        "x": 962.0,
+        "y": 892,
+        "at": 1798580923411,
+        "request": "/city/collect",
+        "requestIndex": 13
+      }
+    ],
+    "actionResponses": [
+      {
+        "index": 6,
+        "path": "/city/upgrade",
+        "body": {
+          "configId": "main_city",
+          "gridX": null,
+          "gridY": null
+        },
+        "traceId": "trace-1798580884943-3",
+        "status": 200,
+        "code": 0,
+        "file": "http-6.json",
+        "sha": "e7df58e1949fd25080bd5880ee9ea439eb7c4c27e92331c94072c973f8dbc93a",
+        "data": {
+          "buildingId": "bld_main_city",
+          "level": 2,
+          "finishAt": 1798580914950,
+          "cost": [
+            {
+              "type": "WOOD",
+              "amount": 1000
+            },
+            {
+              "type": "STONE",
+              "amount": 1000
+            }
+          ],
+          "powerDelta": 24
+        }
+      },
+      {
+        "index": 8,
+        "path": "/city/speedUp",
+        "body": {
+          "buildingId": "bld_main_city",
+          "source": "GOLD",
+          "itemId": null
+        },
+        "traceId": "trace-1798580885841-4",
+        "status": 200,
+        "code": 0,
+        "file": "http-8.json",
+        "sha": "3159b6b5a3de9da0643b9e5c7cd61eb94a7616f2d461d5a36f252e8f23367748",
+        "data": {
+          "buildingId": "bld_main_city",
+          "reducedSeconds": 30,
+          "remainingSeconds": 0,
+          "finished": true
+        }
+      },
+      {
+        "index": 10,
+        "path": "/city/upgrade",
+        "body": {
+          "configId": "main_city",
+          "gridX": null,
+          "gridY": null
+        },
+        "traceId": "trace-1798580887020-5",
+        "status": 200,
+        "code": 0,
+        "file": "http-10.json",
+        "sha": "65007cf16f56a7d825f30ed3d78fb2f9e2de185f1d36c02e5aa4c6cdd5991b2a",
+        "data": {
+          "buildingId": "bld_main_city",
+          "level": 3,
+          "finishAt": 1798580922024,
+          "cost": [
+            {
+              "type": "WOOD",
+              "amount": 1220
+            },
+            {
+              "type": "STONE",
+              "amount": 1220
+            }
+          ],
+          "powerDelta": 26
+        }
+      },
+      {
+        "index": 13,
+        "path": "/city/collect",
+        "body": {
+          "buildingId": "bld_main_city"
+        },
+        "traceId": "trace-1798580923411-6",
+        "status": 200,
+        "code": 0,
+        "file": "http-13.json",
+        "sha": "d742018ad9bc755fae7d7d6abd0b9b216869c9b0d53c6f5c718a5f48f4e4acc5",
+        "data": {
+          "collected": [
+            {
+              "id": "bld_main_city",
+              "configId": "main_city",
+              "name": "主城",
+              "level": 3,
+              "gridX": 3,
+              "gridY": 3,
+              "status": "IDLE",
+              "finishAt": null,
+              "lastFinishedAt": 1798580922024,
+              "remainingSeconds": 0,
+              "progress": 10000,
+              "startedAt": 0,
+              "totalSeconds": 0,
+              "helpCount": 0
+            }
+          ],
+          "output": [
+            {
+              "type": "WOOD",
+              "amount": 2
+            },
+            {
+              "type": "STONE",
+              "amount": 2
+            },
+            {
+              "type": "IRON",
+              "amount": 1
+            },
+            {
+              "type": "GRAIN",
+              "amount": 3
+            }
+          ],
+          "serverNow": 1798580923416
+        }
+      }
+    ],
+    "batchesDetail": [
+      {
+        "index": 5,
+        "traceId": "trace-1798580871774-2",
+        "status": 200,
+        "code": 0,
+        "accepted": 4,
+        "failed": 0
+      },
+      {
+        "index": 12,
+        "traceId": "trace-1798580895136-5",
+        "status": 200,
+        "code": 0,
+        "accepted": 4,
+        "failed": 0
+      },
+      {
+        "index": 15,
+        "traceId": "trace-1798580933597-6",
+        "status": 200,
+        "code": 0,
+        "accepted": 2,
+        "failed": 0
+      },
+      {
+        "index": 21,
+        "traceId": "trace-1798580958903-2",
+        "status": 200,
+        "code": 0,
+        "accepted": 6,
+        "failed": 0
+      },
+      {
+        "index": 27,
+        "traceId": "trace-1798580983691-2",
+        "status": 200,
+        "code": 0,
+        "accepted": 4,
+        "failed": 0
+      }
+    ],
+    "cityReadback": [
+      {
+        "batch": 12,
+        "position": 0,
+        "traceId": "trace-1798580895136-5",
+        "name": "building_upgrade_start",
+        "clientTs": 1798580884943,
+        "params": {
+          "buildingId": "main_city"
+        },
+        "playerId": "4260b36338accf2597fba16354ae0f10c19fce111bc1278ceed10a9eb61b709b",
+        "serverTs": 1798580895158,
+        "row": 15
+      },
+      {
+        "batch": 12,
+        "position": 1,
+        "traceId": "trace-1798580895136-5",
+        "name": "speedup_used",
+        "clientTs": 1798580885841,
+        "params": {
+          "target": "bld_main_city",
+          "source": "GOLD"
+        },
+        "playerId": "4260b36338accf2597fba16354ae0f10c19fce111bc1278ceed10a9eb61b709b",
+        "serverTs": 1798580895158,
+        "row": 14
+      },
+      {
+        "batch": 12,
+        "position": 2,
+        "traceId": "trace-1798580895136-5",
+        "name": "building_upgrade_finish",
+        "clientTs": 1798580885949,
+        "params": {
+          "buildingId": "main_city",
+          "level": "2",
+          "offlineSec": ""
+        },
+        "playerId": "4260b36338accf2597fba16354ae0f10c19fce111bc1278ceed10a9eb61b709b",
+        "serverTs": 1798580895158,
+        "row": 13
+      },
+      {
+        "batch": 12,
+        "position": 3,
+        "traceId": "trace-1798580895136-5",
+        "name": "building_upgrade_start",
+        "clientTs": 1798580887020,
+        "params": {
+          "buildingId": "main_city"
+        },
+        "playerId": "4260b36338accf2597fba16354ae0f10c19fce111bc1278ceed10a9eb61b709b",
+        "serverTs": 1798580895158,
+        "row": 12
+      },
+      {
+        "batch": 15,
+        "position": 0,
+        "traceId": "trace-1798580933597-6",
+        "name": "gather_collect",
+        "clientTs": 1798580923411,
+        "params": {
+          "buildingId": "bld_main_city",
+          "all": "false"
+        },
+        "playerId": "4260b36338accf2597fba16354ae0f10c19fce111bc1278ceed10a9eb61b709b",
+        "serverTs": 1798580933619,
+        "row": 11
+      },
+      {
+        "batch": 15,
+        "position": 1,
+        "traceId": "trace-1798580933597-6",
+        "name": "building_upgrade_finish",
+        "clientTs": 1798580923468,
+        "params": {
+          "buildingId": "main_city",
+          "level": "3",
+          "offlineSec": ""
+        },
+        "playerId": "4260b36338accf2597fba16354ae0f10c19fce111bc1278ceed10a9eb61b709b",
+        "serverTs": 1798580933619,
+        "row": 10
+      },
+      {
+        "batch": 21,
+        "position": 2,
+        "traceId": "trace-1798580958903-2",
+        "name": "building_upgrade_finish",
+        "clientTs": 1798580948210,
+        "params": {
+          "buildingId": "main_city",
+          "level": "3",
+          "offlineSec": ""
+        },
+        "playerId": "4260b36338accf2597fba16354ae0f10c19fce111bc1278ceed10a9eb61b709b",
+        "serverTs": 1798580958930,
+        "row": 7
+      }
+    ],
+    "files": {
+      "01-idle.png": "458b66898b1aa24420ca479377740beac593220b2bf0665b6fe04e73bca946cb",
+      "02-selected.png": "7a1f90d9c69d4f9a526a27052864fc764a902f1756e84cec77330477ddb1a4dc",
+      "03-running.png": "c775ac567181d0de07732abadbf554bedbbbea814410a16e9772c359c82e7c27",
+      "04-accelerated.png": "01463d4ab857886d00841ebb581a607af2e827413f5746eb5c08b6a2158ee35f",
+      "05-second.png": "d80ceeeb33da4e60c52a46dd41a61fc622ef423cc2d087fe6459aff171c47279",
+      "06-ready.png": "0aa458bf7eca6360c1046b258351327f1a34d6071867b0d0a80a8993b2b848fc",
+      "07-received.png": "d860875c809f93c2f9b03da7fdf0a78ce88e1a92d11cd4631cab8b41d6977e39",
+      "clicks.json": "371da43018aae12f6f141c774d3a9877116f5846495cd1298521d40087b6c179",
+      "end.json": "c828aad4784fbc86ea0d590fbe6e47ade54bca3b7bb54257ce8bd75e2fabaae5",
+      "events.json": "dee8cab5c0736cb701a8ed38af53b40fba1db250b5a54b623fc25ff7b8ecf81f",
+      "http-10.json": "65007cf16f56a7d825f30ed3d78fb2f9e2de185f1d36c02e5aa4c6cdd5991b2a",
+      "http-11.json": "bece41cba3e5d81128dac8fc253195c48a422ee060b4bf0ae501195457fb7d8a",
+      "http-12.json": "5362956a0d366060fdebb822a86dd24a489830c27d9b1b8840d322e7c2dc0ac1",
+      "http-13.json": "d742018ad9bc755fae7d7d6abd0b9b216869c9b0d53c6f5c718a5f48f4e4acc5",
+      "http-14.json": "5967cf3f1adb4d3889488de8958562a39c574d3aa836be8ba5dccd9be62fa2c6",
+      "http-15.json": "90940895876997536711555a50a433df37ec19a925b49317a051dec8303313de",
+      "http-18.json": "af7d60f23575a59df60a2dbb40c02c341c25942044930285a366545d6f079755",
+      "http-2.json": "33848a8516e764422f109d5b42f9a48f390a71f5fb53b7364a3e7d8d90de2248",
+      "http-20.json": "4fb122e5d81ddf2faded577d44df3572e4eaad63f6f9b13dbff41c2a83ba6fad",
+      "http-21.json": "571a09078a4909a4cf91d84b496699a757caeb3813163dfc2bfec562cdddcf07",
+      "http-24.json": "7aa4bbaab041d3f5a371780b2bfabe529b074f197f6fe6224a7da93eccacc6ad",
+      "http-26.json": "62e4472845773e80c9f01fd56cd88184a2cd1eb29a03ccf43fd26a7000663a9c",
+      "http-27.json": "3a216fbe56daf85ec0efbac1fbb5e43fc5156fee3da1eee3881a774452a03f00",
+      "http-4.json": "9555266e07a064794c3aa47d38b1ab9a63798f694fd701646b7bfa1f93db7adc",
+      "http-5.json": "628f1b3e4d5d59864f253f1c9a3411540fa7780ff70e2288400d5ea1c73add2a",
+      "http-6.json": "e7df58e1949fd25080bd5880ee9ea439eb7c4c27e92331c94072c973f8dbc93a",
+      "http-7.json": "a638abdbd990222c8a0ee73f2cebc03e892c59df67a570bc08053eab96c4899e",
+      "http-8.json": "3159b6b5a3de9da0643b9e5c7cd61eb94a7616f2d461d5a36f252e8f23367748",
+      "http-9.json": "f203b9c153048874e0a90f013fb615d0ced260d7c6e8eba7219227fa051c8caa",
+      "inputs.json": "b23d77cfa317c9f6725143d7ed0fa20b49d0a874668e38a56cc279fa78e6fc14",
+      "ocr.json": "8121bb991c1538f30444871d2393a58d06b03b6cc3e261d98ee4411a7899da1f",
+      "persistence.json": "a00a438341107fc12d6d586def8df9b201782660e6fbe85f59bf0d90c47328e2",
+      "relogin-1.png": "47d49c507aa3543b6e7fef68674b15096c4d1dfcaf80fcb32c6ac3f264253456",
+      "relogin-2.png": "543bebdb64a8af0f01aa2d236ccf807748e829295f879b4a3d576e516fbdbc6d",
+      "run.json": "d2cc58d40c72bb8c553f326de799f75bcfbc9b321a50760775daa63f527fe492",
+      "store.json": "fa2649156d70334b6219d11ed592a21ead56a3a111a6a280da7c0ec8ca686536"
+    }
+  },
+  "after": {
+    "passed": true,
+    "main": {
+      "disk": "ed9d711bfbe7da549204cccdef11e95b7fa87c2dd6b34d270312d5469db62b91",
+      "http": 1,
+      "ws": 1,
+      "expected": "cfe65827b242997be5ffea46a56fb3561cbf643138d8d36926512d3180a53311"
+    },
+    "player": "dc366e78ff44af0334181848c7982a0e1e34807890c9d3c9d34a93672477b17d",
+    "windows": [
+      {
+        "phase": "idle",
+        "elapsedMs": 21478,
+        "total": 4,
+        "newCity": []
+      },
+      {
+        "phase": "manual",
+        "elapsedMs": 21471,
+        "total": 10,
+        "newCity": [
+          "building_upgrade_start",
+          "speedup_used",
+          "building_upgrade_finish",
+          "building_upgrade_start",
+          "gather_collect",
+          "building_upgrade_finish"
+        ]
+      },
+      {
+        "phase": "relogin-1",
+        "elapsedMs": 21475,
+        "total": 15,
+        "newCity": []
+      },
+      {
+        "phase": "relogin-2",
+        "elapsedMs": 21474,
+        "total": 19,
+        "newCity": []
+      }
+    ],
+    "history": [
+      {
+        "since": 1798581480395,
+        "reported": []
+      },
+      {
+        "since": 1798581480395,
+        "reported": [
+          "bld_main_city:2",
+          "bld_main_city:3"
+        ]
+      },
+      {
+        "since": 1798581480395,
+        "reported": [
+          "bld_main_city:2",
+          "bld_main_city:3"
+        ]
+      },
+      {
+        "since": 1798581480395,
+        "reported": [
+          "bld_main_city:2",
+          "bld_main_city:3"
+        ]
+      }
+    ],
+    "submitted": 19,
+    "accepted": 19,
+    "batches": 5,
+    "failed": 0,
+    "stored": 19,
+    "city": 6,
+    "duplicates": 0,
+    "finishAt": 1798581540440,
+    "goldCost": 100,
+    "seconds": 30,
+    "capture": {
+      "start": "2026-12-30T05:57:47+08:00",
+      "end": "2026-12-30T06:00:14+08:00",
+      "syntax": 0,
+      "javac": 0,
+      "exit": 0,
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "beforeEqualsAfter": true
+    },
+    "node": "v20.13.0",
+    "browser": "153.0.8010.12",
+    "origin": "http://127.0.0.1:58635",
+    "api": "http://127.0.0.1:58634",
+    "boot": 3,
+    "bound": 3,
+    "errors": [],
+    "warnings": 4,
+    "shutdown": {
+      "code": 0,
+      "signal": null
+    },
+    "controls": [
+      {
+        "phase": "accelerate",
+        "hidden": "guide",
+        "at": 1798581503083
+      }
+    ],
+    "clicks": [
+      {
+        "node": "Name",
+        "x": 911.77,
+        "y": 321.37,
+        "at": 1798581503165,
+        "request": null,
+        "requestIndex": null
+      },
+      {
+        "node": "DetailUpgradeButton",
+        "x": 962.0,
+        "y": 892,
+        "at": 1798581503645,
+        "request": "/city/upgrade",
+        "requestIndex": 6
+      },
+      {
+        "node": "DetailSpeedGoldButton",
+        "x": 1322,
+        "y": 892,
+        "at": 1798581504579,
+        "request": "/city/speedUp",
+        "requestIndex": 8
+      },
+      {
+        "node": "DetailUpgradeButton",
+        "x": 962.0,
+        "y": 892,
+        "at": 1798581505436,
+        "request": "/city/upgrade",
+        "requestIndex": 10
+      },
+      {
+        "node": "DetailCollectButton",
+        "x": 962.0,
+        "y": 892,
+        "at": 1798581541891,
+        "request": "/city/collect",
+        "requestIndex": 13
+      }
+    ],
+    "actionResponses": [
+      {
+        "index": 6,
+        "path": "/city/upgrade",
+        "body": {
+          "configId": "main_city",
+          "gridX": null,
+          "gridY": null
+        },
+        "traceId": "trace-1798581503645-3",
+        "status": 200,
+        "code": 0,
+        "file": "http-6.json",
+        "sha": "ba81a7199a983a8d1fd3c204a1cc9c1e7558b37d506ac0fa3bd87caab666c05a",
+        "data": {
+          "buildingId": "bld_main_city",
+          "level": 2,
+          "finishAt": 1798581533653,
+          "cost": [
+            {
+              "type": "WOOD",
+              "amount": 1000
+            },
+            {
+              "type": "STONE",
+              "amount": 1000
+            }
+          ],
+          "powerDelta": 24
+        }
+      },
+      {
+        "index": 8,
+        "path": "/city/speedUp",
+        "body": {
+          "buildingId": "bld_main_city",
+          "source": "GOLD",
+          "itemId": null
+        },
+        "traceId": "trace-1798581504579-4",
+        "status": 200,
+        "code": 0,
+        "file": "http-8.json",
+        "sha": "c7ef5a27cd11e43f9ab8f21a246e0aafb76b738d9d2cb98f8021693794cd1302",
+        "data": {
+          "buildingId": "bld_main_city",
+          "reducedSeconds": 30,
+          "remainingSeconds": 0,
+          "finished": true
+        }
+      },
+      {
+        "index": 10,
+        "path": "/city/upgrade",
+        "body": {
+          "configId": "main_city",
+          "gridX": null,
+          "gridY": null
+        },
+        "traceId": "trace-1798581505436-5",
+        "status": 200,
+        "code": 0,
+        "file": "http-10.json",
+        "sha": "058eda0fca47f3b78fc70da4de1ff90d236cbb408ea4dda614f0c1d7745fdb4b",
+        "data": {
+          "buildingId": "bld_main_city",
+          "level": 3,
+          "finishAt": 1798581540440,
+          "cost": [
+            {
+              "type": "WOOD",
+              "amount": 1220
+            },
+            {
+              "type": "STONE",
+              "amount": 1220
+            }
+          ],
+          "powerDelta": 26
+        }
+      },
+      {
+        "index": 13,
+        "path": "/city/collect",
+        "body": {
+          "buildingId": "bld_main_city"
+        },
+        "traceId": "trace-1798581541892-6",
+        "status": 200,
+        "code": 0,
+        "file": "http-13.json",
+        "sha": "751f89d955a442b7c0663a57d5f83ebc112b73463bbed81d34cdad4bb113875f",
+        "data": {
+          "collected": [
+            {
+              "id": "bld_main_city",
+              "configId": "main_city",
+              "name": "主城",
+              "level": 3,
+              "gridX": 3,
+              "gridY": 3,
+              "status": "IDLE",
+              "finishAt": null,
+              "lastFinishedAt": 1798581540440,
+              "remainingSeconds": 0,
+              "progress": 10000,
+              "startedAt": 0,
+              "totalSeconds": 0,
+              "helpCount": 0
+            }
+          ],
+          "output": [
+            {
+              "type": "WOOD",
+              "amount": 2
+            },
+            {
+              "type": "STONE",
+              "amount": 2
+            },
+            {
+              "type": "IRON",
+              "amount": 1
+            },
+            {
+              "type": "GRAIN",
+              "amount": 3
+            }
+          ],
+          "serverNow": 1798581541897
+        }
+      }
+    ],
+    "batchesDetail": [
+      {
+        "index": 5,
+        "traceId": "trace-1798581491010-2",
+        "status": 200,
+        "code": 0,
+        "accepted": 4,
+        "failed": 0
+      },
+      {
+        "index": 12,
+        "traceId": "trace-1798581514208-5",
+        "status": 200,
+        "code": 0,
+        "accepted": 4,
+        "failed": 0
+      },
+      {
+        "index": 15,
+        "traceId": "trace-1798581552605-6",
+        "status": 200,
+        "code": 0,
+        "accepted": 2,
+        "failed": 0
+      },
+      {
+        "index": 21,
+        "traceId": "trace-1798581577072-2",
+        "status": 200,
+        "code": 0,
+        "accepted": 5,
+        "failed": 0
+      },
+      {
+        "index": 27,
+        "traceId": "trace-1798581601346-2",
+        "status": 200,
+        "code": 0,
+        "accepted": 4,
+        "failed": 0
+      }
+    ],
+    "cityReadback": [
+      {
+        "batch": 12,
+        "position": 0,
+        "traceId": "trace-1798581514208-5",
+        "name": "building_upgrade_start",
+        "clientTs": 1798581503645,
+        "params": {
+          "buildingId": "main_city"
+        },
+        "playerId": "dc366e78ff44af0334181848c7982a0e1e34807890c9d3c9d34a93672477b17d",
+        "serverTs": 1798581514228,
+        "row": 14
+      },
+      {
+        "batch": 12,
+        "position": 1,
+        "traceId": "trace-1798581514208-5",
+        "name": "speedup_used",
+        "clientTs": 1798581504579,
+        "params": {
+          "target": "bld_main_city",
+          "source": "GOLD"
+        },
+        "playerId": "dc366e78ff44af0334181848c7982a0e1e34807890c9d3c9d34a93672477b17d",
+        "serverTs": 1798581514228,
+        "row": 13
+      },
+      {
+        "batch": 12,
+        "position": 2,
+        "traceId": "trace-1798581514208-5",
+        "name": "building_upgrade_finish",
+        "clientTs": 1798581504692,
+        "params": {
+          "buildingId": "main_city",
+          "level": "2",
+          "offlineSec": ""
+        },
+        "playerId": "dc366e78ff44af0334181848c7982a0e1e34807890c9d3c9d34a93672477b17d",
+        "serverTs": 1798581514228,
+        "row": 12
+      },
+      {
+        "batch": 12,
+        "position": 3,
+        "traceId": "trace-1798581514208-5",
+        "name": "building_upgrade_start",
+        "clientTs": 1798581505436,
+        "params": {
+          "buildingId": "main_city"
+        },
+        "playerId": "dc366e78ff44af0334181848c7982a0e1e34807890c9d3c9d34a93672477b17d",
+        "serverTs": 1798581514228,
+        "row": 11
+      },
+      {
+        "batch": 15,
+        "position": 0,
+        "traceId": "trace-1798581552605-6",
+        "name": "gather_collect",
+        "clientTs": 1798581541891,
+        "params": {
+          "buildingId": "bld_main_city",
+          "all": "false"
+        },
+        "playerId": "dc366e78ff44af0334181848c7982a0e1e34807890c9d3c9d34a93672477b17d",
+        "serverTs": 1798581552634,
+        "row": 10
+      },
+      {
+        "batch": 15,
+        "position": 1,
+        "traceId": "trace-1798581552605-6",
+        "name": "building_upgrade_finish",
+        "clientTs": 1798581541954,
+        "params": {
+          "buildingId": "main_city",
+          "level": "3",
+          "offlineSec": ""
+        },
+        "playerId": "dc366e78ff44af0334181848c7982a0e1e34807890c9d3c9d34a93672477b17d",
+        "serverTs": 1798581552634,
+        "row": 9
+      }
+    ],
+    "files": {
+      "01-idle.png": "458b66898b1aa24420ca479377740beac593220b2bf0665b6fe04e73bca946cb",
+      "02-selected.png": "7a1f90d9c69d4f9a526a27052864fc764a902f1756e84cec77330477ddb1a4dc",
+      "03-running.png": "4add80f27ffad1a4ac13bf99c8ea0d18fa80cec62eb83a4e27b7498b7aae3cab",
+      "04-accelerated.png": "01463d4ab857886d00841ebb581a607af2e827413f5746eb5c08b6a2158ee35f",
+      "05-second.png": "2ab18d3d3a65930b64045af48e560b653b054c54dc38ab3dc1841b672910d345",
+      "06-ready.png": "0aa458bf7eca6360c1046b258351327f1a34d6071867b0d0a80a8993b2b848fc",
+      "07-received.png": "d860875c809f93c2f9b03da7fdf0a78ce88e1a92d11cd4631cab8b41d6977e39",
+      "clicks.json": "31bfa82515a78e057e899c788c5877377e4a4004883326b84e8a08cbd2066bdd",
+      "end.json": "1844b0fdec4b045d5471ed0751935ed0734b1d324fc0a39627434aefa4402fa5",
+      "events.json": "7b3e8972d581e62b35ebf1052bf9b33a8f2ac1b94ef4aa18c4d527646e376f0d",
+      "http-10.json": "058eda0fca47f3b78fc70da4de1ff90d236cbb408ea4dda614f0c1d7745fdb4b",
+      "http-11.json": "1ad97fffd4ccaaa073cd7f8c3bf74adb4b6f5940c20f71ab20339e4b37f043cc",
+      "http-12.json": "ac2148fd71fd63b67f3101f98fee0bbfccbdc3b9cc3515a3a7aa0ad9f7b3552b",
+      "http-13.json": "751f89d955a442b7c0663a57d5f83ebc112b73463bbed81d34cdad4bb113875f",
+      "http-14.json": "10f2b5a5b7ef7b85feff69a47180cd292c7bcf8e9064f9b5ac9415d71c72e716",
+      "http-15.json": "afb3d6d02cce9ffddf720689a0071470bd7124d75955f2d9c983561ac92f430a",
+      "http-18.json": "e6e785522b152298adb0d8273c35401fa07d1065c829310b4f1a0c39df117f32",
+      "http-2.json": "a4facd192f08a357bcc18408d9c5ba52c616a59fa1fd71a4111dd2e7db635273",
+      "http-20.json": "779506f1351a397a8ff9d0a6bdfcf60c2dedf723664024df2be55eabd08ae5bd",
+      "http-21.json": "45b5eafb728929e4ec70c29f123fe026f724261c1202a46d9430e57cdfb32504",
+      "http-24.json": "680b1973d73fd906935dd12ae4059402271df48a6505892590154333c2a6bda2",
+      "http-26.json": "a7c493d1528d1517fc0a929b35d22389b50e134da4c2f59fc4070b6235d9194b",
+      "http-27.json": "1a12eb061991fa666afc5c21950166040290262d30b4774a1eaf8f9c468f9b51",
+      "http-4.json": "f96e09004265574002a58d878fa8e328e4679e1aead831433206f5fd48356149",
+      "http-5.json": "d3054529c8b8fc5db38d6ec1630e246a6c5ec34a571077448976f4cd9ca34ce7",
+      "http-6.json": "ba81a7199a983a8d1fd3c204a1cc9c1e7558b37d506ac0fa3bd87caab666c05a",
+      "http-7.json": "5968758920c8e30ea11c1c74ffdce1e3f67c7ffe2bb63281e6ce5d6641a7afad",
+      "http-8.json": "c7ef5a27cd11e43f9ab8f21a246e0aafb76b738d9d2cb98f8021693794cd1302",
+      "http-9.json": "dcebd19dbb0f38929d9a72a688e6a486c295013ddc60677c92c43f2a701d3756",
+      "inputs.json": "d41472c7b4385a5d34c1b5078fd809b15d2b40b6548c05ae0b32f8cc518f38c5",
+      "ocr.json": "69d8dc61c155af44732389cc596dd9cb07b8cffb6f411e834c61c504f87ef12b",
+      "persistence.json": "d3317910fc7ce7248df3569fae2be7783f5914f7d5ba86c282ec317c3205e168",
+      "relogin-1.png": "47d49c507aa3543b6e7fef68674b15096c4d1dfcaf80fcb32c6ac3f264253456",
+      "relogin-2.png": "543bebdb64a8af0f01aa2d236ccf807748e829295f879b4a3d576e516fbdbc6d",
+      "run.json": "f97a6c611b08aeea7aff4a342045c72a33024fde7f344b43c4e9ad71925cc65a",
+      "store.json": "7faf2fa8257355b90b1902146e139314c964fddd0969a5908493ba5545e604b0"
+    }
+  },
+  "gates": {
+    "check-client-typecheck": 0,
+    "check-track-coverage": 1,
+    "check-track-params": 0,
+    "check-track-dictionary": 0,
+    "compile": 0,
+    "AppRoot": 0
+  },
+  "unit": {
+    "sha256": "c28142c393ce21f2f07d442a483fdd08d686efe37e12687512c5337e46da28f1",
+    "summary": [
+      "1..1083",
+      "# tests 1083",
+      "# suites 0",
+      "# pass 1083",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0",
+      "# duration_ms 8248.576"
+    ],
+    "building": [
+      "ok 361 - B16 建筑完成只认服务端窗口内实际完成的等级，复读、再升和暂停不重报",
+      "ok 362 - B16 建筑完成时收割回执与刷新共用一次，以实际收割清单兼容旧响应",
+      "ok 363 - B16 建筑完成按玩家隔离，新号的历史快照和迟到的旧收割都不能记到新号",
+      "ok 364 - B16 建筑完成在加速后等到列表真实收割，剩余为零和预计到点都不算完成",
+      "ok 365 - B16 建筑完成换号登录未返回时，旧内城不能按新会话发起拉取和收割",
+      "ok 366 - B16 建筑完成重试、失败和乱序回包按实例等级去重，切回本人不重报",
+      "ok 367 - B16 建筑完成冷启跳过已报的在线升级，其他账号不共享相同的实例",
+      "ok 368 - B16 建筑完成首屏读失败，下次冷启补报先前窗口的实际收割",
+      "ok 369 - B16 建筑完成存储损坏或访问失败，继续登录并在内存去重",
+      "ok 370 - B16 建筑完成在弱网重试前换号，旧请求不能借用新身份 /city/list",
+      "ok 371 - B16 建筑完成在弱网重试前换号，旧请求不能借用新身份 /city/harvest-learning",
+      "ok 372 - B16 建筑完成在弱网重试前换号，旧请求不能借用新身份 /city/collect"
+    ]
+  },
+  "gateProof": {
+    "baseExit": 1,
+    "candidateExit": 1,
+    "baseSha": "7746471a95ab7b4826d6db0c0a2c1df3e3b9befbb7c91045289592ff84b28b50",
+    "candidateSha": "7746471a95ab7b4826d6db0c0a2c1df3e3b9befbb7c91045289592ff84b28b50",
+    "coverageScript": "ea4f3dcbd6eaede40967f6c0561c01b8a3868145a548804c7d90d9d5635de6a9",
+    "params": "68 个事件，5 个未使用参数提示",
+    "dictionary": 95
+  },
+  "rejected": [
+    "traceId",
+    "playerId",
+    "clientTs",
+    "params",
+    "name",
+    "noClick",
+    "emptyCollected",
+    "pending",
+    "brokenHistory"
+  ],
+  "localArchive": {
+    "path": "client/temp/qa-01a2c3b9/2927/B16-3004-local.zip",
+    "sha256": "2f94e7a5086c7cacdf3f2d755f588882e6f25007af4c27290d6e187dc4508428",
+    "bytes": 58172255,
+    "entries": 95,
+    "hashed": 94,
+    "readback": [
+      1,
+      0
+    ]
+  },
+  "archiveContents": "test01 为原包，test02 为修复包。clicks.json 是点击坐标与受信任输入，run.json 含请求与响应摘录，http-*.json 为城市和埋点原始响应，events.json 与 store.json 是逐事件匹配和存储快照。合成账号字段统一哈希。首次打包因传入字符串而非 Path 报 AttributeError，改正后重新打包。归档内不含完整 Web 安装目录。",
+  "commands": [
+    "从 release 根运行，使用 Git Bash 和 Node 20.13.0。Creator 独立构建工作目录为 client/temp/qa-01a2c3b9/2927/candidate",
+    "env -u ELECTRON_RUN_AS_NODE bash scripts/build-webmobile.sh",
+    "python -B -X utf8 tmp/acceptance-3004-20261230/run.py <fresh-output-directory>",
+    "powershell.exe -NoProfile -NonInteractive -File client/temp/qa-01a2c3b9/2927/read-screen.ps1 -Root <absolute-output-directory>",
+    "python -B -X utf8 tmp/acceptance-3004-20261230/verify.py <capture-directory> [report.json]",
+    "在证据包解压目录可直接执行 python -B -X utf8 verify.py test01 以及 python -B -X utf8 verify.py test02。预期分别退出 1、0，采集器两次都退出 0。",
+    "bash scripts/check-client-typecheck.sh",
+    "bash scripts/check-track-coverage.sh",
+    "bash scripts/check-track-params.sh",
+    "bash scripts/check-track-dictionary.sh",
+    "client 目录下 node node_modules/typescript/bin/tsc -p tsconfig.test.json --outDir <unit>，复制同版场景源码至隔离输出，再执行 node --test --import <unit-setup-file-url> <unit>/tests/AppRoot.test.js"
+  ],
+  "probeFingerprint": {
+    "executed": "5cd17dcadb8739d729da4ca9a55b440eb581499983e1c052cc6193bfd299045d",
+    "committed": "e06dde6c921b4d4125cf869feffa9678d4827bc4bc517a19536643d382b11634",
+    "note": "首次 git diff --cached --check 报文件末空行。入库前仅裁剪 city.mjs 尾部空行，逐字节核对其余内容，重新做语法检查。包内保留两轮实际执行脚本。"
+  }
+}

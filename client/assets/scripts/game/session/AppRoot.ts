@@ -1943,7 +1943,8 @@ export class AppRoot {
   private saveBuildingHistory(playerId: string, history: BuildingFinishHistory): void {
     try {
       this.buildingHistoryStorage?.setItem(BUILDING_HISTORY_PREFIX + playerId,
-        JSON.stringify({ since: history.since, reported: [...history.reported] }))
+        // Creator 3.8.7 的 Web 构建把 Set 展开编译为 [].concat(set)，写成 [{}] 会让重登丢失去重记录。
+        JSON.stringify({ since: history.since, reported: Array.from(history.reported) }))
     } catch {
       // 存储不可用时仍按当前运行期内的事实去重。
     }
