@@ -1,0 +1,37 @@
+{
+  "owner": "01a2c070-4680-7cc1-829c-94a61841b726",
+  "turn": "01a2c070-46f9-7b72-b78e-793c88626776",
+  "issue": 2970,
+  "parent": "648ab8761ea16a9fc1140143ad1683790cada428",
+  "checked": "2026-12-29T14:24:06+08:00",
+  "status": "FAIL_FOCUSED_SYNTHETIC",
+  "scope": "client/temp/qa-01a2c070/2927",
+  "summary": "全新合成逻辑 10 项均失败。旧榜补查错误快照，翻页读到未展示页，战力倒退，旧拒绝误报，四条 GET 在退避期间换号后各多发一次。场景替身 5 项均失败，旧页签和翻页回调分别触发 1 和 2 次请求。主城同名切换横幅仍显示原值，另 1 项失败。",
+  "remaining": "合计 16 项首红，均为断言失败。尚未修复，未验引擎、设备或真实弱网。",
+  "commands": "prepare.cjs red01, node --test first.cjs, scene.cjs, banner.cjs with POWER_OUT=red01. All 426 previous blocks excluded. See red-*.tap.",
+  "runtime": "Node v20.13.0 / TypeScript 5.4.5, synthetic in-process transport and scene doubles only",
+  "sources": {
+    "client/assets/scripts/game/session/AppRoot.ts": "d4ffa9cc3434cb635dd890afd4461f3be28c6d03d571c4e354256a73fbfd7db5",
+    "client/assets/scripts/game/session/GameApi.ts": "06290173f97dd344877f4c65b46503b565a29553a97eeaee50212ea7dd2ab9ca",
+    "client/assets/scripts/scene/PowerPanelView.ts": "bd86ecd6bcf24148f5253441e831eb9bf8b6404d1ad6632f2b7087dab91f5a7f",
+    "client/assets/scripts/scene/GameBootstrap.ts": "fc5269c2bc21573f581b20934e520c62a152b790c3ac01ba732866d698a5bc3f",
+    "client/assets/scripts/scene/MainCity.ts": "3ea497e91cae28dd19ce9757eb5dcbb3a784b071cb8fd7b8d36369e3e152228b",
+    "client/tests/AppRoot.test.ts": "0a4adc135d90e4969de0ae8db51b529460c6044b32ae3a40fead76c68c574264"
+  },
+  "sha": {
+    "archive-check.json": "2fc6cef7401c355047dcb19eff6f6313c83a1a75c2a1f77ef6877304ad0aa2df",
+    "banner.cjs": "52dc10dc7fa3883d7c00ab756ac306c621664ccdfa5a5cf08b05cce080192ee5",
+    "first.cjs": "4ded8c39180da6a73b9809543b09fdea2b39c8fe047575d8eb3a0c1a51d53aa5",
+    "new-tests.ts": "8f82014dcc25088436044d3f925097eb9fad17ffff2c5e43d5c6dcd4a3b32ce8",
+    "prepare.cjs": "3812d521df82e7000eb07eb42b035ae0914d9c367a8cd49035604e65744bc087",
+    "red-banner.exit": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+    "red-banner.tap": "0ffacb7763bda7bd4610148741ffb21e4ee317c42cf7735a51ff006aaf196ded",
+    "red-logic.exit": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+    "red-logic.tap": "6c22d5d4ec3fb0c04bf66ab73d913bf0efb565d4859e751935898145d5b48813",
+    "red-scene.exit": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+    "red-scene.tap": "95ab38f33706694caea9bf83598d8fb3374ef42dd3c0c882f52ea3d8f9ca9645",
+    "red01.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "red01.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scene.cjs": "fa15ae7f2ac6ae48699422b252a25beaccb137de15971abbdfb39f85264ec1f2"
+  }
+}
