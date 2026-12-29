@@ -1,0 +1,376 @@
+{
+  "ticket": "#3003",
+  "task": "#2927 B16 #6",
+  "base": "fbe8d4a2389942d52a1a3eadbac898733cd368af",
+  "verdict": "LEGACY_OVER_LIMIT_REPRODUCED / PAGED_WITHIN_LIMIT / SAME_LIST_DELIVERED",
+  "conclusion": "两包同报 1.0.0，查版均放行。旧端完整交付但单次超限 5875 B。新端分两次交付，首页余量 65 B。仅凭本次查版输入无法区分两包。B16 #6 保持黄。",
+  "scope": "仅限本机回环、合成账号、普通速度开发内存服。未使用生产、真号、微信、真机、在线网关或外发。未改动既有协议、#139、预算、版本或发布设置。#2846 第26段独立道路掩码仍缺。未执行全量门或既证批次。",
+  "reuse": {
+    "#2873": "复核原件及 20480 B 上限，131/150 为跨版本诊断，不折算为本次覆盖。",
+    "#2998": "校验回执和 25 份关联证据。317 件换装后续页失效、251 件客户端联验沿用既证。",
+    "#2999": "复核 490 项归档及指纹。容量扫描沿用原 202 个状态，无参 40 次超限。沿用四种混装顺序和同一批服务器编译产物。此处直接使用浏览器实收信封，追踪号等随请求变化，不能照抄历史字节数。",
+    "#2940": "分页前旧包，构建基点 920bf103ded878e81129d6379e044ce38125e15f，编译工作副本对应提交 8d421c6a 的五个关键源码逐份核对。并非 #2999 用作源码对照的 c90347cb，也未认定为市场发行包。",
+    "#3000": "复用 b4。构建基点 959a306d5a17810745be715daafc424f020e14cf，提交 5594ed40。与当前 release 的 637 个输入和五个关键源码核对。两包各 340 个产物的路径与 SHA256 全量相符。两次历史 Creator 退出码均为 36，#3000 包装脚本退出 0。",
+    "#3002": "校验 JVM 的 1621 个类及资源和 96 份依赖指纹。#2999 候选与 release 各 1162 个输入一致。"
+  },
+  "inputs": {
+    "base": "fbe8d4a2389942d52a1a3eadbac898733cd368af",
+    "oldSourceCommit": "8d421c6a4c5cdae83609b6e9576c124c89f352b1",
+    "receipts": {
+      "tmp/acceptance-2873-20261226/acceptance.json": "6dae88d0e9801ffd97f041822a92feff0ff9fe349a77defbe00acab0a53eaea2",
+      "tmp/acceptance-2940-20261229/acceptance.json": "3fd35ab12e86497a8e15b5d00b8fd059ee73f4e7d02b8eb657e09561654619f1",
+      "tmp/acceptance-2998-20261230/acceptance.json": "f730ad3774a014ee408fa40a12a2da28604014abcb95cc9c7e851d09b983adf8",
+      "tmp/acceptance-2999-20261230/acceptance.json": "54bde72e55a6a5814343ae124d3275d02df9227931d40066840e178131341c57",
+      "tmp/acceptance-3000-20261230/acceptance.json": "6515b12c41ed019b0a5aecc08572490c059fef87e390b0732751a5a8ddf0ee80",
+      "tmp/acceptance-3002-20261230/acceptance.json": "0c6a11689172ca51504c783d8d072ce547ba8f90bd8e24b07fe8a273169398ba"
+    },
+    "archive2999": "7fecec2526fc491b48c5e5d7852cee27902d66f61772ec81fd08e38086123bf5",
+    "original2873": "77858c3f0ae4650f41fd1040dcc1680d6a4bf52031073f5202853596f9d485d8",
+    "files": {
+      "client/temp/qa-01a2bf3d/2927/notice-web/assets.json @ client/temp/qa-01a2bf3d/2927/notice-web/client/build/web-mobile": [
+        340,
+        "0df12cf75d2f18e48534573f9d96bb60071231d8e91b8de755426c45dc0fec1a"
+      ],
+      "client/temp/qa-01a2bf3d/2927/notice-web/snapshot.json @ client/temp/qa-01a2bf3d/2927/notice-web": [
+        637,
+        "254d18cb88d910c941b5cfe00ffbcb91353b1ab5ec1d75ae29889da90d96e458"
+      ],
+      "client/temp/qa-01a2c33b/2927/tree4.json @ client/temp/qa-01a2c33b/2927/b4/client/build/web-mobile": [
+        340,
+        "791d76e5790c7e3ba90fe32520eef82e26973405074ea1d57b8f3b96421a4854"
+      ],
+      "client/temp/qa-01a2c33b/2927/inputs4.json @ .": [
+        637,
+        "fd545f16aebf65e14d8d1ca696d166ecb379a87dc946273aff0439c6d16dfde0"
+      ],
+      "client/temp/qa-01a2c31d/2927/inputs.json @ .": [
+        1162,
+        "0b44dcb4061957ba4c8e20739e1e99f7bd2487be66b592bb00358e5e3672ba64"
+      ],
+      "client/temp/qa-01a2c31d/2927/inputs.json @ client/temp/qa-01a2c31d/2927/build": [
+        1162,
+        "0b44dcb4061957ba4c8e20739e1e99f7bd2487be66b592bb00358e5e3672ba64"
+      ]
+    },
+    "builds": {
+      "old": {
+        "root": "client/temp/qa-01a2bf3d/2927/notice-web/client/build/web-mobile",
+        "main": "dc0c4571a1c0da1d772aca344c20b30216acb3e542c82afde23df9ab53e4078c",
+        "commit": "8d421c6a4c5cdae83609b6e9576c124c89f352b1",
+        "modules": {
+          "game/session/GameApi.ts": "16bfacf384eb1da44fc365170ddecb45bb54b5de426f32870ac25705c1045b29",
+          "game/session/AppRoot.ts": "def192b500cfd157fe545ce1e6a66b1b8c5f17639fc57baa41514b6f4efa8a56",
+          "scene/GameBootstrap.ts": "3ccc076911a7a0ee4122b18d7f4d61b867b0e008e6aaeb97ee6e30616327683a",
+          "game/equip/EquipPanel.ts": "8fef3e7c854aba2f3ea7e3fe6932934612ae494dd241b001e22c5161c38cdc3c",
+          "scene/EquipPanelView.ts": "ac9d03bec995a5beb775035876321f6f644f4f48138197fa256fa1bdbcffcf2d"
+        }
+      },
+      "new": {
+        "root": "client/temp/qa-01a2c33b/2927/b4/client/build/web-mobile",
+        "main": "6fd7748b9d90f36c0dd38f94daf0f1bdaf0d16cf9d4748d4c15860fe792bb1ce",
+        "commit": "fbe8d4a2389942d52a1a3eadbac898733cd368af",
+        "modules": {
+          "game/session/GameApi.ts": "34e2de2765ed24f1526320666cd5bc9d8495940e359495525afaf8358f4d8f73",
+          "game/session/AppRoot.ts": "fd805a8f8af7207594a6e6ab2692e7c3c01a6b4a8aac00d1693eaee3214d9aed",
+          "scene/GameBootstrap.ts": "43d7f8b6f13b9f455363b91bbad4a8b548bf1adb5b19422da3cfe70317b0f0f4",
+          "game/equip/EquipPanel.ts": "8fef3e7c854aba2f3ea7e3fe6932934612ae494dd241b001e22c5161c38cdc3c",
+          "scene/EquipPanelView.ts": "ac9d03bec995a5beb775035876321f6f644f4f48138197fa256fa1bdbcffcf2d"
+        }
+      }
+    },
+    "settings": {
+      "BAG_INITIAL_CAPACITY": 100,
+      "PERF_PAYLOAD_MAX_BYTES": 20480,
+      "RELEASE_LATEST_VERSION": "1.0.0",
+      "RELEASE_MIN_SUPPORTED_VERSION": "1.0.0",
+      "RELEASE_GRAY_PERCENT": "0.05"
+    },
+    "tools": {
+      "cocos-click.mjs": "2705f48382165067a34f18f7cf6b95b66fb6e99210b99f4763a8eef1864c7cf6",
+      "guide-overlay.mjs": "40cedab5aa8657b4e4ebde09cfd538e0362f5d88a141b39851e34499dafe6f22",
+      "preview-server.mjs": "092ca393cc43505b92db8d506db688a38cc5dc1efbf6cd738f172d3f71516890",
+      "run.py": "18be7b4f34d5a6966217d385872018b4006aa030a2d32ca09edbd6ad0bfad62a",
+      "equip.mjs": "745265511ac6e7487b7fd3b2bace822ccbecb5655275e8662bbceba71b2f93cc",
+      "EquipHost.java": "6c53bdfd13fd918628b6618fe9f9eaac289f4d995f8366efd8e785eb3966ae38"
+    },
+    "runtime": {
+      "classesAndResources": 1621,
+      "jars": 96,
+      "sha256": "7144f3f23f0e278edab53ba5786b92883a022f7d057514db3e0b4b63efb166ef"
+    }
+  },
+  "environment": {
+    "browser": "153.0.8010.12",
+    "node": "v20.13.0",
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "java": "17",
+    "start": "2026-12-29T21:17:14.240Z",
+    "end": "2026-12-29T21:17:29.186Z",
+    "app": "http://127.0.0.1:58979",
+    "playerSHA256": "fb108210a6ecdfc1c509f98776d4fb94828dc08928a55a84d3d0d1d22b9e16f5",
+    "deviceSHA256": "e4c606ec42f5b0373a9670786d15bf5ff052319801a3a15f6df88b3b64470f7b"
+  },
+  "method": [
+    "两包均原样落盘。preview-server 仅替换 HTTP 及 WS 两处地址，按磁盘原件独立复算后与浏览器实收 main 比对。未改版本或模拟接口。",
+    "初始用本机 /player/init 建立合成号，服务内以 HeroFragmentExtras 与 PlayerBag 准备一名武将、四种装备循环各 25 件。普通进度，无提速。独立浏览器上下文复用设备，同一 JVM。两包按 ?panel=hero 进入，隐藏引导，在 ArmoryButton 确认命中后真实点击。未注入装备响应或调用 openEquip 代替输入。",
+    "查版请求 playerId 均为 null，响应 forceUpdate=false，随后两包均登录、建立 WebSocket、绑定各 1 次。对照 boot、登录与装备请求玩家标识。未保存登录响应、认证头或原设备标识。",
+    "以浏览器 Response.body() 的完整 JSON 信封计 UTF-8 字节，含外层字段、traceId 及时间，不含 HTTP 头。未压缩，响应追踪头匹配，预算逐次判断。分页合计 26731 B。旧包 25701 个字符，新包 19913 和 6160 个字符。",
+    "库存 5 次读回一致。旧包 100 件与新包 77+23 逐字段同序，UID 唯一，缓存、行和强化节点各 100，604 个激活文本节点对应。帧采样只见未激活转为 100 行。滚轮从 0 至 4294.16，首尾两对整屏逐字节相同，OCR 核对总数、装备名与末屏。图像通道仅返回占位，未作人工目视判定。旧包 4 条警告未作归因，新包 0，均无控制台或页面错误。"
+  ],
+  "results": {
+    "old": {
+      "servedMain": "a56445b29536c9ce38c53a26ccf19c3e3b4542d5710d629e27669fe00834a820",
+      "version": {
+        "path": "/ops/app/version",
+        "method": "POST",
+        "at": 1798579039658,
+        "networkStart": 1798579039660.6729,
+        "clientVersion": "1.0.0",
+        "nullPlayer": true,
+        "status": 200,
+        "responseStart": 1798579039671.345,
+        "code": 0,
+        "latest": "1.0.0",
+        "forceUpdate": false,
+        "done": 1798579039812,
+        "networkEnd": 1798579039684.744
+      },
+      "boot": [
+        {
+          "started": true,
+          "clientVersion": "1.0.0",
+          "platform": "web",
+          "player": "fb108210a6ecdfc1c509f98776d4fb94828dc08928a55a84d3d0d1d22b9e16f5"
+        }
+      ],
+      "pages": [
+        {
+          "path": "/equip/instances",
+          "method": "GET",
+          "at": 1798579041481,
+          "networkStart": 1798579041483.054,
+          "query": "",
+          "accountHeaderMatches": true,
+          "file": "old-0.json",
+          "status": 200,
+          "responseStart": 1798579041491.091,
+          "code": 0,
+          "bytes": 26355,
+          "sha": "0f5e1cd946f0aaa3951ebe98b4ba4634491cdbcb94d0c6634dc689b62ef7b12a",
+          "encoding": "identity",
+          "type": "application/json",
+          "matchedTrace": true,
+          "items": 100,
+          "done": 1798579041624,
+          "networkEnd": 1798579041494.198
+        }
+      ],
+      "frames": {
+        "frames": 54,
+        "changes": [
+          {
+            "count": -1,
+            "frame": 0,
+            "at": 1798579041422
+          },
+          {
+            "count": 100,
+            "frame": 6,
+            "at": 1798579041653
+          }
+        ]
+      },
+      "scroll": [
+        {
+          "offset": 0,
+          "max": 4294.16
+        },
+        {
+          "offset": 1100,
+          "max": 4294.16
+        },
+        {
+          "offset": 2200,
+          "max": 4294.16
+        },
+        {
+          "offset": 3300,
+          "max": 4294.16
+        },
+        {
+          "offset": 4294.16,
+          "max": 4294.16
+        }
+      ],
+      "warnings": 4,
+      "errors": [],
+      "shots": {
+        "old-top.png": "b3048a9d3d83fe667bb6f01adf72e47fdacdda274330e982ca1d478d424ed9a8",
+        "old-tail.png": "349e0eac62f25c73856ead52509f7dd363c90e0cfc7c1c5f4207b9bde20c25cc"
+      }
+    },
+    "new": {
+      "servedMain": "2bbf2544ea2919f581d2b6e75c7a34d7fc26647036621e995b3be646ac522e6e",
+      "version": {
+        "path": "/ops/app/version",
+        "method": "POST",
+        "at": 1798579046016,
+        "networkStart": 1798579046018.6082,
+        "clientVersion": "1.0.0",
+        "nullPlayer": true,
+        "status": 200,
+        "responseStart": 1798579046021.454,
+        "code": 0,
+        "latest": "1.0.0",
+        "forceUpdate": false,
+        "done": 1798579046144,
+        "networkEnd": 1798579046031.1592
+      },
+      "boot": [
+        {
+          "started": true,
+          "clientVersion": "1.0.0",
+          "platform": "web",
+          "player": "fb108210a6ecdfc1c509f98776d4fb94828dc08928a55a84d3d0d1d22b9e16f5"
+        }
+      ],
+      "pages": [
+        {
+          "path": "/equip/instances",
+          "method": "GET",
+          "at": 1798579047267,
+          "networkStart": 1798579047268.828,
+          "query": "?paged=true",
+          "accountHeaderMatches": true,
+          "file": "new-0.json",
+          "status": 200,
+          "responseStart": 1798579047274.336,
+          "code": 0,
+          "bytes": 20415,
+          "sha": "49bf2160df929a4c8da9db6cfcbcaa73775c08c04ed47888a01450cd3bf54142",
+          "encoding": "identity",
+          "type": "application/json",
+          "matchedTrace": true,
+          "items": 77,
+          "total": 100,
+          "offset": 0,
+          "snapshot": "2713449147799913463f8c4e8ac07e910a3ef8a02806514d724f33f751655fa3",
+          "done": 1798579047318,
+          "networkEnd": 1798579047276.7239
+        },
+        {
+          "path": "/equip/instances",
+          "method": "GET",
+          "at": 1798579047319,
+          "networkStart": 1798579047320.9321,
+          "query": "?offset=77&paged=true&snapshot=2713449147799913463f8c4e8ac07e910a3ef8a02806514d724f33f751655fa3",
+          "accountHeaderMatches": true,
+          "file": "new-1.json",
+          "status": 200,
+          "responseStart": 1798579047324.9302,
+          "code": 0,
+          "bytes": 6316,
+          "sha": "ec3f2e716e0046594d95efef0b34f6e1ccac0860e7829649299cfdfda9e3ee47",
+          "encoding": "identity",
+          "type": "application/json",
+          "matchedTrace": true,
+          "items": 23,
+          "total": 100,
+          "offset": 77,
+          "snapshot": "2713449147799913463f8c4e8ac07e910a3ef8a02806514d724f33f751655fa3",
+          "done": 1798579047595,
+          "networkEnd": 1798579047328.04
+        }
+      ],
+      "frames": {
+        "frames": 58,
+        "changes": [
+          {
+            "count": -1,
+            "frame": 0,
+            "at": 1798579047231
+          },
+          {
+            "count": 100,
+            "frame": 9,
+            "at": 1798579047528
+          }
+        ]
+      },
+      "scroll": [
+        {
+          "offset": 0,
+          "max": 4294.16
+        },
+        {
+          "offset": 1100,
+          "max": 4294.16
+        },
+        {
+          "offset": 2200,
+          "max": 4294.16
+        },
+        {
+          "offset": 3300,
+          "max": 4294.16
+        },
+        {
+          "offset": 4294.16,
+          "max": 4294.16
+        }
+      ],
+      "warnings": 0,
+      "errors": [],
+      "shots": {
+        "new-top.png": "b3048a9d3d83fe667bb6f01adf72e47fdacdda274330e982ca1d478d424ed9a8",
+        "new-tail.png": "349e0eac62f25c73856ead52509f7dd363c90e0cfc7c1c5f4207b9bde20c25cc"
+      }
+    }
+  },
+  "firstRed": "web01 退出 1。page.waitForFunction: Timeout 12000ms exceeded. 首次新号无武将，OCR 暂无武将，未点击、未发装备请求。服务端未收到初始化指令，EOF 提前返回，未打印停止标记，进程退出 0。web02 先备合成武将及库存，退出 0。两次 PID 与五个监听口均已核销。",
+  "packaging": "初版打包预估 26 项，实际 27 项。打包前断言退出 1。按文件名核 15 项 web02 原件、8 项首红和 4 项共用输入后另包复验。",
+  "reproduce": [
+    "在 release 根目录用 python -B -X utf8 tmp/acceptance-3003-20261230/run.py <全新本机证据目录> 重做浏览器对照。依赖本机冻结包、#2999 运行环境、#3002 参数文件、Node 20.13.0、Playwright Chromium、JDK 17。运行时生成新号和追踪号，字节按实测。",
+    "本机 ZIP 只含回执、脚本、合成清单、3 个原始响应、截图和识别结果。解压后运行 python -B -X utf8 verify.py，复算历史样本，无需联网、启动游戏或读取仓库。"
+  ],
+  "evidence": {
+    "run.py": "18be7b4f34d5a6966217d385872018b4006aa030a2d32ca09edbd6ad0bfad62a",
+    "equip.mjs": "745265511ac6e7487b7fd3b2bace822ccbecb5655275e8662bbceba71b2f93cc",
+    "EquipHost.java": "6c53bdfd13fd918628b6618fe9f9eaac289f4d995f8366efd8e785eb3966ae38",
+    "stopped.json": "be969c1c20731592b8736ef61bbb9902bb98383a7a23623400106c210919fe46",
+    "web01/run.log": "46618abe4292cb5f77238d4e2530054a8f028ef94bb1ef6465f3e27279b51e58",
+    "web01/run.json": "75a73c1dcb1999057458f3ba0e70d4348c272f8d82f3f8ad4391e080e3ffffc0",
+    "web01/end.json": "044618aebc49c2647b78f83781522d072776ec9e111c8cc05d86f680b7cfbd3f",
+    "web01/inputs.json": "f9635f62753d39d5796521d0ccdda2833bf0dd053fe79810e38dc6911651f8f2",
+    "web01/old-failure.png": "f535dbfe7163a09d292145757fdd898ba9b7ee680a92bb8ad61fea0aafc16606",
+    "web01/winocr.json": "4667c2dbbd49941a627f3467276464b2fd4c202b77705ffb1b8f77296778d477",
+    "web01/EquipHost.java": "a88a68c01f149485f76da51a7702ed8c07eca6924983ef6af7b1e28d24d51866",
+    "web01/equip.mjs": "4305a87c19eb6ba4279bad08675803481178c599dda5afd2e1b16f4e2a659a26",
+    "web02/end.json": "1cc47d81939aae8e8bea5a4171418fe4dca152c69922300f8498bf0579b8949d",
+    "web02/inputs.json": "6ca0b0bf34ec75a4fdc4f495ffd9761332efa1da1563bf56236e7d6e02087a95",
+    "web02/new-0.json": "49bf2160df929a4c8da9db6cfcbcaa73775c08c04ed47888a01450cd3bf54142",
+    "web02/new-1.json": "ec3f2e716e0046594d95efef0b34f6e1ccac0860e7829649299cfdfda9e3ee47",
+    "web02/new-tail.png": "349e0eac62f25c73856ead52509f7dd363c90e0cfc7c1c5f4207b9bde20c25cc",
+    "web02/new-top.png": "b3048a9d3d83fe667bb6f01adf72e47fdacdda274330e982ca1d478d424ed9a8",
+    "web02/new-ui.json": "7ddbfeb665783b0c509ba5a3c63f12ee8180859c657717951ae7f53542204e76",
+    "web02/old-0.json": "0f5e1cd946f0aaa3951ebe98b4ba4634491cdbcb94d0c6634dc689b62ef7b12a",
+    "web02/old-tail.png": "349e0eac62f25c73856ead52509f7dd363c90e0cfc7c1c5f4207b9bde20c25cc",
+    "web02/old-top.png": "b3048a9d3d83fe667bb6f01adf72e47fdacdda274330e982ca1d478d424ed9a8",
+    "web02/old-ui.json": "7ddbfeb665783b0c509ba5a3c63f12ee8180859c657717951ae7f53542204e76",
+    "web02/run.json": "eab081556d0e61615d26e8462c5511f4067ed645397d6e6bb53e7874cfe7af57",
+    "web02/run.log": "6079d7e6ebe89800676afb73e9d34f460e7d23f1d268691e0fc0b9de11076806",
+    "web02/store.json": "6a4af98bd399670260112273368fbeea170cc32c123cde666bd518d656e01ee7",
+    "web02/winocr.json": "e9ea9c68eb70ff45a8942704893023d3a62232ad5ff15179d609d70c2071e74c"
+  },
+  "archive": {
+    "path": "client/temp/qa-01a2c39a/2927/B16-3003-local-02.zip",
+    "sha256": "d5b29bfb1c737ed58b120e9af2eacca42388d2984060dbecb716ec55f8b43d32",
+    "entries": 30,
+    "check": "全部解压后逐文件同源，verify.py 退出 0。",
+    "verify": "92f81956794cee982bbae4ee2ecb48cef2b22723f5ef624b46df0d5a5c5277cd",
+    "log": "9ea875938207203771bb02e26a9b66e817b4f5053ecfdc5a977487448b980992"
+  }
+}
