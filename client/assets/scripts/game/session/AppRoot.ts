@@ -675,6 +675,7 @@ export class AppRoot {
   /** 集结：最近一次列表与上一次动作的结果（临时提示）。 */
   private rallyOwner: string | null = null
   private rallyRead = 0
+  private readonly leavingRallies = new Set<string>()
   private rallyResp: RallyListResp | null = null
   private rallyNotice: string | null = null
   /** 正在为哪一支集结编队；null = 普通出征的编成。**加入集结必须带兵力**（服务端要锁兵）。 */
@@ -1016,6 +1017,7 @@ export class AppRoot {
     this.shopOwner = null
     // 即使同号重登，也必须撤掉旧行和闭包里的操作资格，不能沿用 Store 残留的身份。
     this.rallyOwner = null
+    this.leavingRallies.clear()
     this.rallyRead++
     this.rallyNotice = null
     if (this.rallyResp !== null) {
@@ -2739,12 +2741,19 @@ export class AppRoot {
   private async leaveRally(rallyId: string, action: 'quit' | 'cancel'): Promise<void> {
     if (!this.rallyReady() || !this.rallyResp?.rallies.some(it => it.rallyId === rallyId)) return
     const session = this.refillSession
-    const cancel = action === 'cancel'
-    this.track(cancel ? TRACK_EVENTS.rallyCancel : TRACK_EVENTS.rallyQuit, { rallyId })
-    const request = cancel ? this.api.rallyCancel({ rallyId }) : this.api.rallyQuit({ rallyId, troops: [], heroes: null })
-    await this.write('rallies', request, ['rallies'], data => {
-      this.applyRallyReceipt(data, cancel ? '已取消集结（大家承诺的兵已退回）' : '已退出集结')
-    }, () => session === this.refillSession && this.rallyReady())
+    if (this.leavingRallies.has(rallyId)) return
+    this.leavingRallies.add(rallyId)
+    try {
+      const cancel = action === 'cancel'
+      this.track(cancel ? TRACK_EVENTS.rallyCancel : TRACK_EVENTS.rallyQuit, { rallyId })
+      const request = cancel ? this.api.rallyCancel({ rallyId }) : this.api.rallyQuit({ rallyId, troops: [], heroes: null })
+      await this.write('rallies', request, ['rallies'], data => {
+        this.applyRallyReceipt(data, cancel ? '已取消集结（大家承诺的兵已退回）' : '已退出集结')
+      }, () => session === this.refillSession && this.rallyReady())
+    } finally {
+      // 同号重登后同一队可能已有新操作，旧请求不得解除它的保护。
+      if (session === this.refillSession) this.leavingRallies.delete(rallyId)
+    }
   }
 
   /** 组装并递一次战令视图（窗口由视图按实测高度现算，这里只递原始响应与提示行）。 */

@@ -1,0 +1,57 @@
+{
+  "base": "5a9b534ff89de9a0292355114406e3a2c74cc925",
+  "title": "退出、取消按会话和队伍抑制未决连点",
+  "tags": [
+    "green02"
+  ],
+  "inputs": [
+    "client/assets/scripts/game/session/AppRoot.ts",
+    "client/tests/AppRoot.test.ts"
+  ],
+  "stage": [
+    "client/assets/scripts/game/session/AppRoot.ts",
+    "client/tests/AppRoot.test.ts"
+  ],
+  "fixed": true,
+  "results": "接 #2982，退出与取消各发一次并各补读一次。业务拒绝后重新操作换请求号、另一队并行、同号重登不受旧回释放影响。新合成 5 通过，0 失败及跳过，headless 与 testcheck 退出 0。",
+  "limits": "仅内存传输与增量三账。未跑旧批，未验真机、3G、全量门及全队列。",
+  "method": "Node 20.13.0 独立编译，AST 仅注册集结边界 5 项。新的 UUID 隔离请求号，保留 #2981 的合成记录。",
+  "typeChecks": {
+    "second-headless": 0,
+    "second-testcheck": 0
+  },
+  "message": "#2983 同队退出或取消只发一次，拒绝后可重试，旧会话迟回不解除新操作保护",
+  "n": 2983,
+  "at": "2026-12-29T21:45:14.086220+08:00",
+  "evidence": [
+    {
+      "tag": "green02",
+      "uuid": "cb537d01-790d-4b14-80b2-d174b0fb2567",
+      "names": [
+        "集结边界：同一队退出未决时第二次点击不再发新请求",
+        "集结边界：同一队取消未决时第二次点击不再发新请求",
+        "集结边界：退出被拒后允许重新点击并发起新的操作",
+        "集结边界：同队取消未决不影响另一队退出",
+        "集结边界：同号重登可操作原队，旧操作结束不得放开新会话的重入限制"
+      ],
+      "excluded": 509,
+      "node": "v20.13.0",
+      "ts": "5.4.5",
+      "compile": 0,
+      "exit": 0,
+      "summary": [
+        "# tests 5",
+        "# pass 5",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0"
+      ],
+      "failed": [],
+      "tapSha256": "31617a30e461b4456fb2ba5b51b8de92c0ece64d893017e01e064d30b10eec43"
+    }
+  ],
+  "sha256": {
+    "client/assets/scripts/game/session/AppRoot.ts": "4e36e1f36e6b0e8786ebf6d9286a2790a4f2a6984f2a630c8667e3608215d21a",
+    "client/tests/AppRoot.test.ts": "b8e2515b71cfba4248b76568355e9e1ac6bd338a0cfcd10c7736c29d5c3bac72"
+  }
+}

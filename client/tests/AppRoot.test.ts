@@ -12491,3 +12491,79 @@ test('集结复核：最新名单满员禁止旧确认，退回一名后可重�
   assert.equal(h.http.countOf('/rally/join'), 1)
   assert.deepEqual(h.lastRallies?.source, list(joined))
 })
+
+async function rosterDoubleTap(action: 'quit' | 'cancel') {
+  const { h, id, path, list, row } = await rosterFixture(action === 'quit' ? 'member' : 'leader')
+  const route = '/rally/' + action
+  h.http.overrides.set(path, action === 'quit' ? list(row) : list())
+  const resume = h.http.hold(route)
+  const tap = () => action === 'quit' ? h.root.quitRally(id) : h.root.cancelRally(id)
+  const first = tap()
+  const second = tap()
+  const sent = h.http.calls.filter(c => c.path === route)
+  resume()
+  await Promise.all([first, second])
+  assert.equal(sent.length, 1)
+  assert.equal(h.http.countOf(path), 1)
+  assert.equal(h.lastRallies?.source.rallies.length, action === 'quit' ? 1 : 0)
+}
+
+test('集结边界：同一队退出未决时第二次点击不再发新请求', () => rosterDoubleTap('quit'))
+test('集结边界：同一队取消未决时第二次点击不再发新请求', () => rosterDoubleTap('cancel'))
+
+test('集结边界：退出被拒后允许重新点击并发起新的操作', async () => {
+  const { h, id, path, row, list } = await rosterFixture('member')
+  h.http.failPaths.add('/rally/quit')
+  const before = h.errors.length
+  await h.root.quitRally(id)
+  assert.equal(h.errors.length, before + 1)
+  assert.equal(h.http.countOf(path), 0)
+  h.http.failPaths.delete('/rally/quit')
+  h.http.overrides.set(path, list(row))
+  await h.root.quitRally(id)
+  const keys = h.http.calls.filter(c => c.path === '/rally/quit').map(c => c.body.requestId)
+  assert.equal(keys.length, 2)
+  assert.ok(keys[0] && keys[1] && keys[0] !== keys[1])
+  assert.deepEqual(h.lastRallies?.source, list(row))
+})
+
+test('集结边界：同队取消未决不影响另一队退出', async () => {
+  const { h, id, me, row, path, list } = await rosterFixture('leader')
+  const other = { ...row, initiatorId: String(randomUUID()), rallyId: String(randomUUID()) }
+  const member = { ...other, members: [other.initiatorId, me], joinedCount: 2 }
+  h.http.queueResponses(path, list(row, member), list(row, other), list(other))
+  h.http.overrides.set('/rally/quit', { rally: other, serverNow: SERVER_NOW })
+  await h.root.refresh('rallies')
+  const resume = h.http.hold('/rally/cancel')
+  const first = h.root.cancelRally(id)
+  await h.root.quitRally(other.rallyId)
+  const during = h.lastRallies
+  resume()
+  await first
+  assert.deepEqual(during?.source, list(row, other))
+  assert.deepEqual(h.lastRallies?.source, list(other))
+  assert.equal(h.http.countOf('/rally/quit'), 1)
+  assert.equal(h.http.countOf('/rally/cancel'), 1)
+})
+
+test('集结边界：同号重登可操作原队，旧操作结束不得放开新会话的重入限制', async () => {
+  const { h, id, me, path, list } = await rosterFixture('leader')
+  const route = '/rally/cancel'
+  const resumeOld = h.http.hold(route)
+  const old = h.root.cancelRally(id)
+  assert.equal(await powerSessionLogin(h, me), true)
+  await h.root.refresh('rallies')
+  const resumeNew = h.http.hold(route)
+  const current = h.root.cancelRally(id)
+  assert.equal(h.http.countOf(route), 2)
+  resumeOld()
+  await old
+  const repeat = h.root.cancelRally(id)
+  const count = h.http.countOf(route)
+  h.http.overrides.set(path, list())
+  resumeNew()
+  await Promise.all([current, repeat])
+  assert.equal(count, 2)
+  assert.equal(h.http.countOf(path), 2)
+  assert.equal(h.lastRallies?.source.rallies.length, 0)
+})
