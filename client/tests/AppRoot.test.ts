@@ -12199,3 +12199,295 @@ test('外观正控：刷新获得不同佩戴状态时清理已失效的提示',
   await h.root.refresh('avatarFrames')
   assert.deepEqual([views[views.length - 1]?.wornFrameId, views[views.length - 1]?.notice], [null, null])
 })
+
+// 进页、写回和编成补读共享一份名单。请求顺序与放行顺序分开控制。
+async function rosterFixture(role: 'guest' | 'member' | 'leader' = 'guest', delay?: NetDeps['delay']) {
+  const h = harness(delay ? { delay } : {})
+  const me = String(randomUUID()), id = String(randomUUID())
+  assert.equal(await powerSessionLogin(h, me), true)
+  const leader = role === 'leader' ? me : String(randomUUID())
+  const row = { ...(ROUTES['/rally/list'] as RallyPanelData['source']).rallies[0]!,
+    rallyId: id, initiatorId: leader, members: [leader] }
+  const joined = { ...row, members: [leader, me], joinedCount: 2, totalTroops: 30 }
+  const list = (...rallies: typeof row[]) => ({ rallies, serverNow: SERVER_NOW })
+  const path = '/rally/list'
+  h.http.overrides.set(path, list(role === 'member' ? joined : row))
+  h.http.overrides.set('/rally/join', { rally: joined, serverNow: SERVER_NOW })
+  h.http.overrides.set('/rally/quit', { rally: row, serverNow: SERVER_NOW })
+  h.http.overrides.set('/rally/cancel', { rally: { ...row, status: 'CANCELLED' }, serverNow: SERVER_NOW })
+  h.http.overrides.set('/army/list', ARMY_FOR_MARCH)
+  await h.root.refresh('army', 'rallies')
+  assert.equal(h.lastRallies?.source.rallies[0]?.rallyId, id)
+  h.http.calls.length = 0
+  const draft = async () => {
+    await h.root.beginRallyCompose(id)
+    h.root.pickMarchUnit('unit_infantry_t1', 30)
+    assert.equal(h.lastCompose?.targetId, id)
+  }
+  return { h, id, me, row, joined, path, list, draft }
+}
+
+test('集结时序：进页慢名单不能复活新空名单已移除的加入入口', async () => {
+  const { h, id, path, list, row } = await rosterFixture()
+  h.http.queueResponses(path, list(row), list())
+  const release = h.http.hold(path)
+  const old = h.root.refresh('rallies')
+  await h.root.refresh('rallies')
+  release()
+  await old
+  await h.root.beginRallyCompose(id)
+  assert.deepEqual([h.lastRallies?.source.rallies.length, h.lastCompose?.targetId === id], [0, false])
+})
+
+test('集结时序：旧进页错误晚于新名单时不提示也不记失败', async () => {
+  const { h, path } = await rosterFixture()
+  const release = h.http.hold(path)
+  const old = h.root.refresh('rallies')
+  await h.root.refresh('rallies')
+  const before = [h.errors.length, h.events.length]
+  h.http.failPaths.add(path)
+  release()
+  await old
+  assert.deepEqual([h.errors.length, h.events.length], before)
+})
+
+test('集结时序：加入锁兵后到军队查回前，旧进页名单不能恢复加入按钮', async () => {
+  const { h, path, list, row, joined, draft, me } = await rosterFixture()
+  await draft()
+  h.http.queueResponses(path, list(row), list(joined))
+  const oldList = h.http.hold(path)
+  const old = h.root.refresh('rallies')
+  const resume = h.http.hold('/army/list')
+  const joining = h.root.confirmMarch()
+  await new Promise<void>(resolve => setImmediate(resolve))
+  const applied = h.lastRallies
+  oldList()
+  await old
+  const during = h.lastRallies
+  resume()
+  await joining
+  assert.equal(applied?.source.rallies[0]?.members.includes(me), true)
+  assert.equal(during, applied)
+  assert.equal(h.http.countOf(path), 2)
+})
+
+test('集结时序：加入后编成慢补读不能覆盖后来进页的新空名单', async () => {
+  const { h, path, list, joined, draft } = await rosterFixture()
+  await draft()
+  h.http.queueResponses(path, list(joined), list())
+  const resume = h.http.hold(path)
+  const joining = h.root.confirmMarch()
+  await new Promise<void>(resolve => setImmediate(resolve))
+  assert.equal(h.http.countOf(path), 1)
+  await h.root.refresh('rallies')
+  resume()
+  await joining
+  assert.equal(h.lastRallies?.source.rallies.length, 0)
+})
+
+test('集结时序：进页慢名单不能覆盖加入后的编成补读及其他新队伍', async () => {
+  const { h, path, list, joined, row, draft } = await rosterFixture()
+  await draft()
+  const next = list(joined, { ...row, rallyId: randomUUID() })
+  h.http.queueResponses(path, list(row), next)
+  const resume = h.http.hold(path)
+  const old = h.root.refresh('rallies')
+  await h.root.confirmMarch()
+  resume()
+  await old
+  assert.deepEqual(h.lastRallies?.source, next)
+})
+
+test('集结时序：同号重登立刻撤旧行和提示，旧名单不能重绘', async () => {
+  const { h, path, me, id } = await rosterFixture('leader')
+  await h.root.beginRallyCompose(randomUUID())
+  const resume = h.http.hold(path)
+  const old = h.root.refresh('rallies')
+  const login = powerSessionLogin(h, me)
+  const reset = h.lastRallies
+  assert.equal(await login, true)
+  resume()
+  await old
+  await h.root.cancelRally(id)
+  assert.deepEqual([reset?.source.rallies.length, reset?.notice, h.lastRallies === reset,
+    h.http.countOf('/rally/cancel')], [0, null, true, 0])
+})
+
+test('集结时序：登录未决及失败不得用旧身份读名单或退出', async () => {
+  const { h, id } = await rosterFixture('member')
+  const release = h.http.hold('/player/init')
+  h.http.failPaths.add('/player/init')
+  const login = powerSessionLogin(h)
+  await h.root.refresh('rallies')
+  await h.root.quitRally(id)
+  release()
+  assert.equal(await login, false)
+  await h.root.refresh('rallies')
+  await h.root.quitRally(id)
+  assert.deepEqual(h.http.calls.filter(c => c.path.startsWith('/rally/')).map(c => c.path), [])
+})
+
+test('集结时序：旧号退出成功不应刷新新号或覆盖其名单', async () => {
+  const { h, id, path, list } = await rosterFixture('member')
+  const resume = h.http.hold('/rally/quit')
+  const pending = h.root.quitRally(id)
+  assert.equal(await powerSessionLogin(h), true)
+  h.http.overrides.set(path, list())
+  await h.root.refresh('rallies')
+  const before = h.lastRallies
+  resume()
+  await pending
+  assert.equal(h.http.countOf(path), 1)
+  assert.equal(h.lastRallies, before)
+})
+
+test('集结时序：同号新会话不接收旧取消的失败', async () => {
+  const { h, id, me } = await rosterFixture('leader')
+  const release = h.http.hold('/rally/cancel')
+  const pending = h.root.cancelRally(id)
+  assert.equal(await powerSessionLogin(h, me), true)
+  const before = [h.errors.length, h.events.length]
+  h.http.failPaths.add('/rally/cancel')
+  release()
+  await pending
+  assert.deepEqual([h.errors.length, h.events.length], before)
+})
+
+test('集结时序：取消成功后即使补读失败也要撤行，保留其他队伍', async () => {
+  const { h, id, row, list, path } = await rosterFixture('leader')
+  const other = { ...row, rallyId: randomUUID() }
+  h.http.overrides.set(path, list(row, other))
+  await h.root.refresh('rallies')
+  h.http.failPaths.add(path)
+  await h.root.cancelRally(id)
+  assert.deepEqual(h.lastRallies?.source.rallies, [other])
+  assert.match(h.lastRallies?.notice ?? '', /已取消/)
+})
+
+test('集结时序：退出成功后补读失败，不能再显示自己仍在队中', async () => {
+  const { h, id, path, row } = await rosterFixture('member')
+  h.http.failPaths.add(path)
+  await h.root.quitRally(id)
+  assert.deepEqual(h.lastRallies?.source.rallies, [row])
+  assert.equal(h.lastRallies?.notice, '已退出集结')
+})
+
+test('集结时序：惰性结算返回的终态行不保留任何操作', async () => {
+  const { h, row, path, list } = await rosterFixture()
+  h.http.overrides.set(path, list(row, ...(['CANCELLED', 'DEPARTED', 'ARRIVED'] as const)
+    .map(status => ({ ...row, status, rallyId: randomUUID() }))))
+  await h.root.refresh('rallies')
+  assert.deepEqual(h.lastRallies?.source.rallies, [row])
+})
+
+test('集结时序：编成之后新名单已无该队，确认不得发加入或普通出征', async () => {
+  const { h, path, list, draft } = await rosterFixture()
+  await draft()
+  h.http.overrides.set(path, list())
+  await h.root.refresh('rallies')
+  await h.root.confirmMarch()
+  assert.deepEqual(h.http.calls.filter(c => c.method === 'POST').map(c => c.path), [])
+})
+
+test('集结时序：加入回执已标明自己在队时，旧加入点击不能重新开编成', async () => {
+  const { h, id } = await rosterFixture('member')
+  await h.root.beginRallyCompose(id)
+  assert.notEqual(h.lastCompose?.targetId, id)
+})
+
+async function rosterRetry(action: 'list' | 'quit' | 'cancel', relogin: 'same' | 'other' | 'none') {
+  let enter!: () => void, resume!: () => void
+  const entered = new Promise<void>(resolve => { enter = resolve })
+  const gate = new Promise<void>(resolve => { resume = resolve })
+  const { h, id, me, path, list, row } = await rosterFixture(action === 'cancel' ? 'leader' : 'member',
+    async () => { enter(); await gate })
+  h.http.overrides.set(path, action === 'cancel' ? list() : list(row))
+  const get = h.http.get.bind(h.http), post = h.http.post.bind(h.http)
+  const keys: unknown[] = []
+  h.http.get = async (url, headers) => {
+    if (action === 'list' && new URL(url).pathname === path && keys.push('read') === 1) throw new Error('合成断连')
+    return get(url, headers)
+  }
+  h.http.post = async (url, body, headers) => {
+    if (new URL(url).pathname === '/rally/' + action) {
+      keys.push((JSON.parse(body) as { requestId: unknown }).requestId)
+      if (keys.length === 1) return { status: 503, bodyText: '' }
+    }
+    return post(url, body, headers)
+  }
+  const pending = action === 'list' ? h.root.refresh('rallies')
+    : action === 'quit' ? h.root.quitRally(id) : h.root.cancelRally(id)
+  await entered
+  if (relogin !== 'none') assert.equal(await powerSessionLogin(h, relogin === 'same' ? me : randomUUID()), true)
+  const before = [h.errors.length, h.events.length]
+  resume()
+  await pending
+  if (relogin === 'none') {
+    assert.equal(keys.length, 2)
+    assert.ok(keys[0])
+    assert.equal(keys[0], keys[1])
+    assert.equal(h.http.countOf(path), 1)
+    assert.deepEqual(h.lastRallies?.source.rallies, action === 'cancel' ? [] : [row])
+  } else {
+    assert.deepEqual([keys.length, h.errors.length, h.events.length], [1, ...before])
+  }
+}
+
+test('集结时序：名单退避中同号重登停止重发', () => rosterRetry('list', 'same'))
+test('集结时序：退出退避中换号停止重发', () => rosterRetry('quit', 'other'))
+test('集结时序：取消退避中同号重登停止重发', () => rosterRetry('cancel', 'same'))
+
+
+test('集结复核：同会话名单退避允许重读', () => rosterRetry('list', 'none'))
+test('集结复核：同会话退出重发沿用幂等键，返回可加入行', () => rosterRetry('quit', 'none'))
+test('集结复核：同会话取消重发沿用幂等键，名单为空', () => rosterRetry('cancel', 'none'))
+
+test('集结复核：较新的名单读取失败时只报这一次，旧成功不能覆盖当前行', async () => {
+  const { h, path, list } = await rosterFixture()
+  const before = h.lastRallies
+  const errors = h.errors.length
+  h.http.queueResponses(path, list())
+  const release = h.http.hold(path)
+  const old = h.root.refresh('rallies')
+  h.http.failPaths.add(path)
+  await h.root.refresh('rallies')
+  h.http.failPaths.delete(path)
+  release()
+  await old
+  assert.equal(h.errors.length, errors + 1)
+  assert.equal(h.lastRallies, before)
+})
+
+test('集结复核：退出单队保留原位且先于补读生效，更早的名单迟回也不能覆盖', async () => {
+  const { h, path, list, row, joined, id } = await rosterFixture('member')
+  const other = { ...row, rallyId: randomUUID() }
+  h.http.queueResponses(path, list(joined, other), list(joined), list(row, other))
+  await h.root.refresh('rallies')
+  const resumeOld = h.http.hold(path)
+  const old = h.root.refresh('rallies')
+  const resumeNew = h.http.hold(path)
+  const pending = h.root.quitRally(id)
+  await new Promise<void>(resolve => setImmediate(resolve))
+  resumeOld()
+  await old
+  const during = h.lastRallies
+  resumeNew()
+  await pending
+  assert.deepEqual(during?.source, list(row, other))
+  assert.deepEqual(h.lastRallies?.source, list(row, other))
+})
+
+test('集结复核：最新名单满员禁止旧确认，退回一名后可重新编成并加入', async () => {
+  const { h, path, list, row, joined, draft } = await rosterFixture()
+  await draft()
+  h.http.queueResponses(path, list({ ...row, joinedCount: row.maxMembers }), list(row), list(joined))
+  await h.root.refresh('rallies')
+  await h.root.confirmMarch()
+  assert.equal(h.http.countOf('/rally/join'), 0)
+  h.root.cancelMarchCompose()
+  await h.root.refresh('rallies')
+  await draft()
+  await h.root.confirmMarch()
+  assert.equal(h.http.countOf('/rally/join'), 1)
+  assert.deepEqual(h.lastRallies?.source, list(joined))
+})

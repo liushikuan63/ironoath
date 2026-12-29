@@ -157,6 +157,7 @@ import { buildAvatarFramePanel, wearBodyOf, wearResultText } from '../avatar/Ava
 import type { AvatarFramePanelView } from '../avatar/AvatarFramePanel'
 import type { AvatarFrameListResp } from '../../net/generated/Protocol'
 import type { BattlePassStatusResp, BattlePassTrack } from '../../net/generated/BattlePassProtocol'
+import { buildRallyRow } from '../social/RallyPanel'
 import type { RallyListResp, RallyResp } from '../../net/generated/SocialProtocol'
 import { buildBattlePassPanel, claimBodyOf, claimResultText } from '../battlePass/BattlePassPanel'
 // 等级奖励（收口清单 #829）。`claimBodyOf` / `claimResultText` 与战令那两个同名，所以带域前缀引入 ——
@@ -672,6 +673,8 @@ export class AppRoot {
   /** 预览头像上那个字用的昵称（登录时玩家填的那个） */
   private nickName = ''
   /** 集结：最近一次列表与上一次动作的结果（临时提示）。 */
+  private rallyOwner: string | null = null
+  private rallyRead = 0
   private rallyResp: RallyListResp | null = null
   private rallyNotice: string | null = null
   /** 正在为哪一支集结编队；null = 普通出征的编成。**加入集结必须带兵力**（服务端要锁兵）。 */
@@ -1012,6 +1015,14 @@ export class AppRoot {
     this.refillSession++
     this.shopOwner = null
     // 即使同号重登，也必须撤掉旧行和闭包里的操作资格，不能沿用 Store 残留的身份。
+    this.rallyOwner = null
+    this.rallyRead++
+    this.rallyNotice = null
+    if (this.rallyResp !== null) {
+      const { serverNow } = this.rallyResp
+      this.rallyResp = null
+      this.targets.rallies?.({ source: { rallies: [], serverNow }, myPlayerId: '', notice: null })
+    }
     this.frameOwner = null
     this.frameRead++
     this.frameWrite = null
@@ -1142,6 +1153,7 @@ export class AppRoot {
     this.questOwner = outcome.data.playerId
     this.powerOwner = outcome.data.playerId
     this.shopOwner = outcome.data.playerId
+    this.rallyOwner = outcome.data.playerId
     this.frameOwner = outcome.data.playerId
     this.track(TRACK_EVENTS.login, {
       playerId: outcome.data.playerId,
@@ -1539,11 +1551,7 @@ export class AppRoot {
         return
       }
       case 'rallies':
-        this.deliver('rallies', await this.api.rallyList(), r => {
-          this.rallyResp = r
-          this.deliverRallies()
-        })
-        return
+        return this.refreshRallies(current)
       case 'battlePass': {
         if (this.refillLoginPending) return
         const session = this.refillSession
@@ -2627,6 +2635,42 @@ export class AppRoot {
     await this.refresh(...keys)
   }
 
+  private rallyReady(): boolean {
+    return !this.refillLoginPending && this.rallyOwner !== null && this.rallyOwner === this.playerId
+  }
+
+  /** 进页与编成补读共用顺序。作废的成功和失败都不能影响较新的名单。 */
+  private async refreshRallies(current: () => boolean): Promise<void> {
+    if (!this.rallyReady() || !current()) return
+    const read = ++this.rallyRead
+    const outcome = await this.api.rallyList()
+    if (read !== this.rallyRead || !this.rallyReady() || !current()) return
+    this.deliver('rallies', outcome, data => {
+      // 服务端列举后逐队惰性结算，返回的行可能已经出发或取消。
+      this.rallyResp = { ...data, rallies: data.rallies.filter(row => row.status === 'PREPARING') }
+      this.deliverRallies()
+    })
+  }
+
+  /** 单队回执先撤销所有更早的读。保留原行序，补读失败也能正确显示人数和按钮。 */
+  private applyRallyReceipt({ rally, serverNow }: RallyResp, notice: string): void {
+    this.rallyRead++
+    const rows = [...(this.rallyResp?.rallies ?? [])]
+    const index = rows.findIndex(row => row.rallyId === rally.rallyId)
+    if (rally.status !== 'PREPARING') {
+      if (index >= 0) rows.splice(index, 1)
+    } else if (index < 0) rows.push(rally)
+    else rows[index] = rally
+    this.rallyResp = { rallies: rows, serverNow }
+    this.rallyNotice = notice
+    this.deliverRallies()
+  }
+
+  private joinableRally(rallyId: string) {
+    const row = this.rallyResp?.rallies.find(it => it.rallyId === rallyId)
+    return row && this.rallyReady() && buildRallyRow(row, this.playerId!).action === 'join' ? row : null
+  }
+
   /** 组装并递一次集结视图。 */
   private deliverRallies(): void {
     const resp = this.rallyResp
@@ -2647,16 +2691,17 @@ export class AppRoot {
    * 所以"点一下加入"在协议上根本不成立 —— 那是另一支队伍的兵力构成，不能空手加入。
    */
   async beginRallyCompose(rallyId: string): Promise<void> {
+    if (!this.rallyReady()) return
     const version = ++this.composeOpenVersion
     const owner = this.playerId
     const session = this.refillSession
     const current = (): boolean => version === this.composeOpenVersion
       && owner === this.playerId && session === this.refillSession && !this.refillLoginPending
     if (!current()) return
-    const findRally = () => this.rallyResp?.rallies.find(it => it.rallyId === rallyId
-      && it.status === 'PREPARING') ?? null
-    if (findRally() === null) {
-      this.rejectNeeds('rallies', '这一支集结已经结束了')
+    const rejectJoin = () => this.rejectNeeds('rallies', this.rallyResp?.rallies.some(it => it.rallyId === rallyId)
+      ? '这一支集结当前无法加入，请查看最新名单' : '这一支集结已经结束了')
+    if (this.joinableRally(rallyId) === null) {
+      rejectJoin()
       return
     }
     this.cancelRepeatMarch(true)
@@ -2671,9 +2716,9 @@ export class AppRoot {
       if (this.armyResp === null) return
     }
     if (!current()) return
-    const rally = findRally()
+    const rally = this.joinableRally(rallyId)
     if (rally === null) {
-      this.rejectNeeds('rallies', '这一支集结已经结束了')
+      rejectJoin()
       return
     }
     this.composeRallyId = rallyId
@@ -2683,26 +2728,23 @@ export class AppRoot {
 
   /** 退出一支集结（自己走，队伍还在）。 */
   quitRally(rallyId: string): Promise<void> {
-    this.track(TRACK_EVENTS.rallyQuit, { rallyId })
-    return this.write('rallies', this.api.rallyQuit({ rallyId, troops: [], heroes: null }), ['rallies'], r => {
-      this.rallyResp = { rallies: r.rally ? this.replaceRally(r.rally) : (this.rallyResp?.rallies ?? []), serverNow: r.serverNow }
-      this.rallyNotice = '已退出集结'
-    })
+    return this.leaveRally(rallyId, 'quit')
   }
 
   /** 发起人取消整支集结（与退出分开：这一下会退掉所有人承诺的兵）。 */
   cancelRally(rallyId: string): Promise<void> {
-    this.track(TRACK_EVENTS.rallyCancel, { rallyId })
-    return this.write('rallies', this.api.rallyCancel({ rallyId }), ['rallies'], () => {
-      this.rallyNotice = '已取消集结（大家承诺的兵已退回）'
-    })
+    return this.leaveRally(rallyId, 'cancel')
   }
 
-  /** 把服务端回执里的那一支替换进本地列表（退出之后它可能就不在列表里了）。 */
-  private replaceRally(updated: RallyListResp['rallies'][number]): RallyListResp['rallies'] {
-    const current = this.rallyResp?.rallies ?? []
-    const others = current.filter((it) => it.rallyId !== updated.rallyId)
-    return [...others, updated]
+  private async leaveRally(rallyId: string, action: 'quit' | 'cancel'): Promise<void> {
+    if (!this.rallyReady() || !this.rallyResp?.rallies.some(it => it.rallyId === rallyId)) return
+    const session = this.refillSession
+    const cancel = action === 'cancel'
+    this.track(cancel ? TRACK_EVENTS.rallyCancel : TRACK_EVENTS.rallyQuit, { rallyId })
+    const request = cancel ? this.api.rallyCancel({ rallyId }) : this.api.rallyQuit({ rallyId, troops: [], heroes: null })
+    await this.write('rallies', request, ['rallies'], data => {
+      this.applyRallyReceipt(data, cancel ? '已取消集结（大家承诺的兵已退回）' : '已退出集结')
+    }, () => session === this.refillSession && this.rallyReady())
   }
 
   /** 组装并递一次战令视图（窗口由视图按实测高度现算，这里只递原始响应与提示行）。 */
@@ -6012,6 +6054,11 @@ export class AppRoot {
     }
     const target = this.composeTarget
     const rallyId = this.composeRallyId
+    if (rallyId !== null && this.joinableRally(rallyId) === null) {
+      this.composeNotice = '集结名单已更新，请返回集结页查看'
+      this.deliverCompose()
+      return
+    }
     const command = rallyId !== null ? 'JOIN'
       : this.composeScout ? 'SCOUT' : this.composeRally ? this.composeRallyScope : 'MARCH'
     const form = this.rallyForm === null ? null : { ...this.rallyForm }
@@ -6069,10 +6116,6 @@ export class AppRoot {
           this.lastMarch = rememberMarch(this.lastMarch, spec)
           this.lastMarchOwner = owner
         }
-        if (command === 'JOIN' && 'rally' in outcome.data) {
-          this.rallyResp = { rallies: this.replaceRally(outcome.data.rally), serverNow: outcome.data.serverNow }
-          this.rallyNotice = '已加入集结：承诺的兵力已锁定'
-        }
         intent.completed = true
         this.clearComposeDraft()
         const receipt = command === 'JOIN' ? '已加入集结：承诺的兵力已锁定'
@@ -6083,10 +6126,10 @@ export class AppRoot {
                   : `${action === 'GATHER' ? '采集队已出发' : '已出征'}：${target.name}`
         this.receipt(receipt)
         this.deliverCompose()
-        if (command === 'JOIN') this.deliverRallies()
+        if (command === 'JOIN' && 'rally' in outcome.data) this.applyRallyReceipt(outcome.data, receipt)
         await this.refreshMarchState(current)
         if (!current()) return
-        if (command === 'JOIN') await this.refreshComposeRallies(current)
+        if (command === 'JOIN') await this.refreshRallies(current)
         else if (command !== 'MARCH' && command !== 'SCOUT') await this.refreshOne('social', current)
         if (current()) this.marchIntent = null
         return
@@ -6097,7 +6140,7 @@ export class AppRoot {
         this.receipt(this.composeNotice)
         this.deliverCompose()
         await this.refreshMarchState(current)
-        if (current() && command !== 'MARCH' && command !== 'SCOUT') await this.refreshComposeRallies(current)
+        if (current() && command !== 'MARCH' && command !== 'SCOUT') await this.refreshRallies(current)
         return
       }
       this.marchIntent = null
@@ -6107,16 +6150,6 @@ export class AppRoot {
     } finally {
       this.marchInFlightOwners.delete(owner)
     }
-  }
-
-  private async refreshComposeRallies(current: () => boolean): Promise<void> {
-    if (!current()) return
-    const outcome = await this.api.rallyList()
-    if (!current()) return
-    this.deliver('rallies', outcome, data => {
-      this.rallyResp = data
-      this.deliverRallies()
-    })
   }
 
   /** 打开最后一次成功出征的独立快照，明确确认前不创建派遣请求。 */

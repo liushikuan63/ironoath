@@ -1,0 +1,122 @@
+{
+  "base": "fc1af7879612c8f2e0c2070208127c5d4a441218",
+  "title": "集结进页、编成补读和单队回执共用名单顺序",
+  "tags": [
+    "green01",
+    "wire03"
+  ],
+  "inputs": [
+    "client/assets/scripts/game/session/AppRoot.ts",
+    "client/assets/scripts/game/session/GameApi.ts",
+    "client/assets/scripts/scene/SocialPanelView.ts",
+    "client/tests/AppRoot.test.ts"
+  ],
+  "stage": [
+    "client/assets/scripts/game/session/AppRoot.ts",
+    "client/assets/scripts/game/session/GameApi.ts",
+    "client/assets/scripts/scene/SocialPanelView.ts",
+    "client/tests/AppRoot.test.ts"
+  ],
+  "fixed": true,
+  "results": "接 #2980。进页与编成共用读序，加入、退出、取消立即交付并撤早读。重登清行、旧按钮与退避失效，确认重验资格，剔除已结算行。17 项和 6 项对照共 23 通过，跳过 0。三类控件回调重登前后核验通过，两套类型检查退出 0。",
+  "limits": "仅合成。wire01 控件替身缺初值，补齐后 wire02 三个旧回调各触发一次，修复后 wire03 均为 0。未验真机、3G、全量或退出取消连点。",
+  "method": "Node 20，tsc -p client/tsconfig.test.json 到独立目录，AST 仅注册本次集结时序和复核，用独立 UUID 请求号。GameBootstrap 集结接线、SocialPanelView 六个方法与控件替身接入真实编排及内存传输。仅验增量三账。",
+  "typeChecks": {
+    "headless": 0,
+    "testcheck": 0
+  },
+  "message": "#2981 集结共用名单顺序，锁兵及退兵不被旧读回滚，重登撤旧行并拦截跨会话重发",
+  "wireBefore": {
+    "wire01": "TypeError: Cannot read properties of undefined (reading 'source')",
+    "wire02": "3 uncleared, 3 stale callbacks dispatched in control fixture"
+  },
+  "n": 2981,
+  "at": "2026-12-29T21:42:28.515844+08:00",
+  "evidence": [
+    {
+      "tag": "green01",
+      "uuid": "8d8603c0-adfc-4066-a66d-79e60d14893a",
+      "names": [
+        "集结时序：进页慢名单不能复活新空名单已移除的加入入口",
+        "集结时序：旧进页错误晚于新名单时不提示也不记失败",
+        "集结时序：加入锁兵后到军队查回前，旧进页名单不能恢复加入按钮",
+        "集结时序：加入后编成慢补读不能覆盖后来进页的新空名单",
+        "集结时序：进页慢名单不能覆盖加入后的编成补读及其他新队伍",
+        "集结时序：同号重登立刻撤旧行和提示，旧名单不能重绘",
+        "集结时序：登录未决及失败不得用旧身份读名单或退出",
+        "集结时序：旧号退出成功不应刷新新号或覆盖其名单",
+        "集结时序：同号新会话不接收旧取消的失败",
+        "集结时序：取消成功后即使补读失败也要撤行，保留其他队伍",
+        "集结时序：退出成功后补读失败，不能再显示自己仍在队中",
+        "集结时序：惰性结算返回的终态行不保留任何操作",
+        "集结时序：编成之后新名单已无该队，确认不得发加入或普通出征",
+        "集结时序：加入回执已标明自己在队时，旧加入点击不能重新开编成",
+        "集结时序：名单退避中同号重登停止重发",
+        "集结时序：退出退避中换号停止重发",
+        "集结时序：取消退避中同号重登停止重发",
+        "集结复核：同会话名单退避允许重读",
+        "集结复核：同会话退出重发沿用幂等键，返回可加入行",
+        "集结复核：同会话取消重发沿用幂等键，名单为空",
+        "集结复核：较新的名单读取失败时只报这一次，旧成功不能覆盖当前行",
+        "集结复核：退出单队保留原位且先于补读生效，更早的名单迟回也不能覆盖",
+        "集结复核：最新名单满员禁止旧确认，退回一名后可重新编成并加入"
+      ],
+      "excluded": 486,
+      "node": "v20.13.0",
+      "ts": "5.4.5",
+      "compile": 0,
+      "exit": 0,
+      "summary": [
+        "# tests 23",
+        "# pass 23",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0"
+      ],
+      "failed": [],
+      "tapSha256": "9772b4f294583e0975140d6b0b69aab3d8d684225c046c7fcb3c49234946c1ce"
+    },
+    {
+      "tag": "wire03",
+      "uuid": "0995ae06-57f1-458a-b9bb-b0c3090d8d38",
+      "methods": [
+        "attachRallies",
+        "switchTab",
+        "rallyRows",
+        "renderRow",
+        "dispatchRow",
+        "rallyHint"
+      ],
+      "checks": [
+        {
+          "role": "guest",
+          "kind": "rallyJoin",
+          "cleared": true,
+          "stale": 0,
+          "freshActionChecked": true
+        },
+        {
+          "role": "member",
+          "kind": "rallyQuit",
+          "cleared": true,
+          "stale": 0,
+          "freshActionChecked": true
+        },
+        {
+          "role": "leader",
+          "kind": "rallyCancel",
+          "cleared": true,
+          "stale": 0,
+          "freshActionChecked": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "sha256": {
+    "client/assets/scripts/game/session/AppRoot.ts": "5c1504472411ee18b7b92d9b522d77d5147907b92d2b6967e9bba88ab9106214",
+    "client/assets/scripts/game/session/GameApi.ts": "710b4a8ce59086c4de07e17f38f3b32de15b70897781d7266659ff50c0da1b75",
+    "client/assets/scripts/scene/SocialPanelView.ts": "c1c816802ac36b254b9ca88aae52381a6740017e5e6cd94b67de6cc7c94a2b50",
+    "client/tests/AppRoot.test.ts": "d8058da50f4809b7aea59b11e2cdf0f792db0699a00c7599b1022a33e97ffa0c"
+  }
+}

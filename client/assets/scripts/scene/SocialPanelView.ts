@@ -1364,7 +1364,12 @@ export class SocialPanelView extends Component {
     const id = draft.actionId
     const kind = draft.actionKind
     this.rowActionIds.set(node, id)
-    button.on('touch-start', () => this.dispatchRow(kind, id), this)
+    // 行池复用时，同一支集结在重登后仍可能有相同 id，旧按钮只能操作绘制时的名单。
+    const roster = kind === 'rallyJoin' || kind === 'rallyQuit' || kind === 'rallyCancel' ? this.rallyData : undefined
+    button.on('touch-start', () => {
+      if (roster !== undefined && (this.tab !== 'rally' || roster !== this.rallyData)) return
+      this.dispatchRow(kind, id)
+    }, this)
   }
 
   /**

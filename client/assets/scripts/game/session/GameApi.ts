@@ -1238,7 +1238,7 @@ export class GameApi {
   }
 
   rallyQuit(req: Omit<RallyJoinReq, 'requestId'>): Promise<NetOutcome<RallyResp>> {
-    return this.mutate<RallyJoinReq, RallyResp>('/rally/quit', req)
+    return this.mutate<RallyJoinReq, RallyResp>('/rally/quit', req, false, true)
   }
 
   /**
@@ -1248,7 +1248,7 @@ export class GameApi {
    * 所以玩家发起了集结，同队/同盟的人看不到它。
    */
   rallyList(): Promise<NetOutcome<RallyListResp>> {
-    return this.read<RallyListResp>('/rally/list')
+    return this.read<RallyListResp>('/rally/list', undefined, true)
   }
 
   /**
@@ -1256,7 +1256,7 @@ export class GameApi {
    * 取消是把大家召集的这波解散掉，服务端要退掉所有人承诺的兵）。
    */
   rallyCancel(req: { rallyId: string }): Promise<NetOutcome<RallyResp>> {
-    return this.mutate<{ rallyId: string } & { requestId: string }, RallyResp>('/rally/cancel', req)
+    return this.mutate<{ rallyId: string } & { requestId: string }, RallyResp>('/rally/cancel', req, false, true)
   }
 
   /**
