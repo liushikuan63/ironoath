@@ -1,0 +1,82 @@
+{
+  "base": "544a828cf6ac863b6a57eabb562f96127398d1c4",
+  "fixed": false,
+  "source": [],
+  "title": "旧小队行在重绘后仍可入队的反例",
+  "tags": [
+    "button02"
+  ],
+  "results": "在 #2985 上，替身首轮缺 position.x 后修正。保存旧加入回调，同号重登、切换账号、刷新、切页、离开再回 5 项各误发一次 /squad/join。",
+  "limits": "仅合成调用捕获的回调，未证明真机触发时序。尚待撤销旧行并验证新点击。",
+  "method": "Node 20.13.0，提取 SocialPanelView 六个实际方法和 GameBootstrap 两处接线，复用校验过哈希的当前编译产物和测试辅助定义，未注册旧用例。行池和节点替身、新 UUID、内存传输。",
+  "message": "#2986 小队行复用同一 ID 时，重绘前的加入回调在五组新合成中仍能发单",
+  "at": "2026-12-29T22:02:49.601547+08:00",
+  "n": 2986,
+  "evidence": [
+    {
+      "file": "client/temp/qa-01a2c20d/2927/button02/proof.json",
+      "sha256": "589b154c37638d6f3a382d0e45e3f0bf43f10fea401c8c4565f5ef8bd95ff838",
+      "tag": "button02",
+      "uuid": "940d49b2-79ca-48ee-9e99-ee3894687eed",
+      "methods": [
+        "drawRows",
+        "renderRow",
+        "attachSquadDiscovery",
+        "switchTab",
+        "dispatchRow",
+        "squadDiscoveryRows"
+      ],
+      "hashes": {
+        "client/assets/scripts/scene/SocialPanelView.ts": "c1c816802ac36b254b9ca88aae52381a6740017e5e6cd94b67de6cc7c94a2b50",
+        "client/assets/scripts/scene/GameBootstrap.ts": "0edb04b15fc13d909542eae12e3637d116edad2c82f6bee254d00bf4968b6081",
+        "client/assets/scripts/game/session/AppRoot.ts": "131c5f7e405a9f7001ef519aa3b9d1844740f8fbb7c33e61ca7ec81be19302b1",
+        "client/assets/scripts/game/session/GameApi.ts": "130dbef53a26137c08c5f15cbc59c979feb6fe9c59542f1b1b2ebcff60737812",
+        "client/tests/AppRoot.test.ts": "a5c1bd124a7e75ab6eb867d44cbe4fa9b5de1b5b144d40f7de572d43b8ce2f91"
+      },
+      "checks": [
+        {
+          "step": "sameLogin",
+          "stale": 1,
+          "sent": 1,
+          "fresh": false
+        },
+        {
+          "step": "switchAccount",
+          "stale": 1,
+          "sent": 1,
+          "fresh": false
+        },
+        {
+          "step": "refresh",
+          "stale": 1,
+          "sent": 1,
+          "fresh": false
+        },
+        {
+          "step": "switchTab",
+          "stale": 1,
+          "sent": 1,
+          "fresh": false
+        },
+        {
+          "step": "back",
+          "stale": 1,
+          "sent": 1,
+          "fresh": false
+        }
+      ],
+      "counts": {
+        "tests": 5,
+        "pass": 0,
+        "fail": 5,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "exit": 1,
+      "compile": 0,
+      "rawSha": "4226791cd17b1431cf5d8f865d2c3042e3440addb9a1df5bdbb1d74e56dfd699",
+      "scriptSha": "1222b44ad378fd656399a6803e4671d4b927dc9d41ec9ccf995da08848de76b8"
+    }
+  ],
+  "sha256": {}
+}
