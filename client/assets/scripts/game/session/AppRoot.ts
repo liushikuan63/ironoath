@@ -1480,12 +1480,14 @@ export class AppRoot {
         return
       }
       case 'shop': {
-        const epoch = this.shopEpoch
         if (this.monthlyShop) {
+          const epoch = this.shopEpoch
           const outcome = await this.api.monthlyCardStatus()
           if (!this.monthlyShop || epoch !== this.shopEpoch) return
           this.deliver('shop', outcome, r => { this.monthlyResp = r; this.deliverShop() })
         } else {
+          // 同一币种重开也会并发读货架。新读取发出后，旧余额、限购和错误都不能再交付。
+          const epoch = ++this.shopEpoch
           const outcome = await this.api.shopList(this.shopTab)
           if (this.monthlyShop || epoch !== this.shopEpoch) return
           this.deliver('shop', outcome, r => { this.shopResp = r; this.deliverShop() })

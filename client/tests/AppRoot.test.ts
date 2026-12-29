@@ -8126,6 +8126,70 @@ test('点汇总里的一条：跳转意图转给场景层，并记一次"点了�
   assert.deepEqual(h.offlineJumps, ['reports'], '跳转交给场景层执行（导航条在那边）')
 })
 
+test('普通货架同签重读：后发列表先到，旧余额和限购不能再次上屏', async () => {
+  const h = harness()
+  await h.root.start('shop-overlap-gold', '货架重读')
+  const path = '/shop/list'
+  const shelf = (balance: number, used: number) => ({
+    currency: 'GOLD', open: true, notice: null, balance, serverNow: SERVER_NOW,
+    rows: [{ rowId: 'gold_daily', itemId: 'item_speedup_build_1h', name: '建造加速',
+      currency: 'GOLD', price: 100, refreshType: 'DAILY', limitCount: 3, used,
+      remaining: 3 - used, requireMainLevel: 0, purchasable: true, lockReason: null }],
+  })
+  h.http.queueResponses(path, shelf(860, 1), shelf(760, 2))
+  const held = holdMigrationRead(h.http, path)
+  const first = h.root.refresh('shop')
+  await held.waiting
+  try {
+    await h.root.refresh('shop')
+    assert.equal(h.lastShop?.balanceText, '760 金币')
+    assert.equal(h.lastShop?.rows[0]?.limitText, '今日限 3，已买 2')
+  } finally {
+    held.release()
+    await first
+  }
+  const reads = h.http.calls.filter(c => c.path === path)
+  assert.deepEqual(reads.map(c => [c.method, c.query.get('currency')]), [['GET', 'GOLD'], ['GET', 'GOLD']])
+  assert.deepEqual([h.lastShop?.balanceText, h.lastShop?.rows[0]?.limitText,
+    h.attached.filter(key => key === 'shop').length], ['760 金币', '今日限 3，已买 2', 1])
+})
+
+/** 让一次读取返回业务错误。闸门扣住的是已生成的响应，切换 failPaths 只影响第二次读取。 */
+async function overlapShopFailure(failed: 'first' | 'second'): Promise<Harness> {
+  const h = harness()
+  await h.root.start('shop-overlap-' + failed, '货架重读')
+  const path = '/shop/list'
+  if (failed === 'first') h.http.failPaths.add(path)
+  const held = holdMigrationRead(h.http, path)
+  const first = h.root.refresh('shop')
+  await held.waiting
+  if (failed === 'first') h.http.failPaths.delete(path)
+  else h.http.failPaths.add(path)
+  try {
+    await h.root.refresh('shop')
+  } finally {
+    held.release()
+    await first
+  }
+  assert.equal(h.http.calls.filter(c => c.path === path).length, 2)
+  return h
+}
+
+test('普通货架同签重读：新货架已显示时忽略旧请求的错误', async () => {
+  const h = await overlapShopFailure('first')
+  assert.equal(h.lastShop?.balanceText, '1200 金币')
+  assert.deepEqual(h.errors.filter(([panel]) => panel === 'shop'), [])
+  assert.equal(h.events.some(e => e.name === 'panel_load_failed' && e.params.panel === 'shop'), false)
+})
+
+test('普通货架同签重读：最新请求失败只提示一次，旧成功不能回填', async () => {
+  const h = await overlapShopFailure('second')
+  assert.deepEqual(h.errors.filter(([panel]) => panel === 'shop'), [['shop', '服务繁忙']])
+  assert.equal(h.events.filter(e => e.name === 'panel_load_failed' && e.params.panel === 'shop').length, 1)
+  assert.equal(h.attached.includes('shop'), false)
+  assert.equal(h.lastShop, null)
+})
+
 test('商店：按页签拉货架，切页签重拉；余额与限购都来自服务端，客户端不算', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')

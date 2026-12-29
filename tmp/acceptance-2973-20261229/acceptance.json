@@ -1,0 +1,122 @@
+{
+  "issue": 2973,
+  "owner": "01a2c0af-f50e-7d12-8715-e72783c7e25c",
+  "turn": "01a2c0af-f5cf-7302-81df-b2a2e049270d",
+  "parent": "8f23b49f519e07fb4aa2925b865fb150f9b15580",
+  "checked": "2026-12-29T15:32:04+08:00",
+  "status": "PASS_FOCUSED_SYNTHETIC",
+  "scope": "client/temp/qa-01a2c0af/2927",
+  "summary": "接 #2972。同页重读逐次编号，交付前核对页签与读取顺序。新合成 3/3，旧成功不回滚余额和限购，旧失败不报错，最新失败照常提示且迟到成功不回填。headless、testcheck 均退出 0。",
+  "remaining": "仅覆盖普通货架同签重读。未验兑换补读、旧点击、登录及断连切号、引擎与设备弱网。B16 #2 其余项保留。",
+  "method": "RoutingHttp in memory, AppRoot.refresh(shop) twice on GOLD, hold the first completed response until the second settles. Only named new tests registered. No external network, payment or live data.",
+  "result": {
+    "tag": "green01",
+    "ts": "5.4.5",
+    "node": "v20.13.0",
+    "fresh": "41e0d2d7-40c9-410c-9feb-2f50674dee75",
+    "compile": 0,
+    "excluded": 440,
+    "names": [
+      "普通货架同签重读：后发列表先到，旧余额和限购不能再次上屏",
+      "普通货架同签重读：新货架已显示时忽略旧请求的错误",
+      "普通货架同签重读：最新请求失败只提示一次，旧成功不能回填"
+    ],
+    "exit": 0,
+    "summary": [
+      "# tests 3",
+      "# pass 3",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0"
+    ]
+  },
+  "first_read": {
+    "balance": 860,
+    "used": 1
+  },
+  "second_read": {
+    "balance": 760,
+    "used": 2
+  },
+  "observed_after_release": {
+    "balance": 760,
+    "used": 2,
+    "deliveries": 1
+  },
+  "expected_after_release": {
+    "balance": 760,
+    "used": 2,
+    "deliveries": 1
+  },
+  "sources": {
+    "client/assets/scripts/game/session/AppRoot.ts": "845dea32daaf4b26c237f409ffb1b8eed1ef6bee5772adac342c3e34f233f817",
+    "client/assets/scripts/game/session/GameApi.ts": "7381dd7ab9c6ca1b2e3daff3a6c2f00fab8aefc881714fca3f0e4b9473b14e0f",
+    "client/assets/scripts/scene/GameBootstrap.ts": "7ebdf4a0646cb94192023ceea23432f44a39c199100f68734aa17ae24ea14187",
+    "client/assets/scripts/scene/ShopPanelView.ts": "a91bf76939ac74687bba9e6e5adf77f4af001de16cc6b8b05f69b20ea0e02758",
+    "client/tests/AppRoot.test.ts": "ddef549fcc7a6cb518b29a7834007191e8c7b11e07c5a0f0a6b6b006daadad83"
+  },
+  "sha256": {
+    "only-shop.cjs": "cbc53e139f36c86888f95550b3d21045396fae876a1cf3c927fdf537b67ed895",
+    "green01/compile.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "green01/proof.json": "a0dff23252381f7d9e2e8f3018a01a2b85ee8302f314d77a7865118b41a8a9c7",
+    "green01/tests/OnlyFreshShop.js": "9d8b96d56978959158f6ed333e41b61af3c61edba9972e03c1944c425eae48c5",
+    "green01/shop.tap": "ec985acc7c7626865e2b00a3c4e821d788d47de9706caab33a2ed2b015d8c345",
+    "green01/shop.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "headless.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "testcheck.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "red02/compile.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "red02/proof.json": "218d5bddd2997f3f6970859c33dff506bd02db9c2258e58b5b757357aa67dade",
+    "red02/tests/OnlyFreshShop.js": "a32862d52c5eac9fa30ab8b3e71e1be0bd74cf0d9490fc853162c0f34127d1f2",
+    "red02/shop.tap": "a43bb34eac3b9b05c95c73887997707287e07ca2b1577cb4529cf8be3b93b56e",
+    "red02/shop.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "red01/assets/scripts/game/session/AppRoot.js": "588271c8d4e9ed31d0c690cbca62159a2f5ece1f04dec4f334bf407872da301e",
+    "red02/assets/scripts/game/session/AppRoot.js": "588271c8d4e9ed31d0c690cbca62159a2f5ece1f04dec4f334bf407872da301e",
+    "green01/assets/scripts/game/session/AppRoot.js": "3fd607da440a1d1b29a4b11ee9580bea8254dc839f3281181cd467507fbe9aaf",
+    "red02/tests/AppRoot.test.js": "0ba922be6b512bf41c7c028ca4598ab1de85a85d73c3ac5c647d73ef5aab75c4",
+    "green01/tests/AppRoot.test.js": "0ba922be6b512bf41c7c028ca4598ab1de85a85d73c3ac5c647d73ef5aab75c4"
+  },
+  "before_fix": {
+    "first_case": "tmp/acceptance-2972-20261229/acceptance.json",
+    "first_case_sha256": "3d53de5770e9f5224a1e5cf380410fdd7cd99a774811202cdcba56183041e670",
+    "edge_cases": {
+      "tag": "red02",
+      "ts": "5.4.5",
+      "node": "v20.13.0",
+      "fresh": "2f550679-61cc-4c98-b7f3-424fc481baca",
+      "compile": 0,
+      "excluded": 441,
+      "names": [
+        "普通货架同签重读：新货架已显示时忽略旧请求的错误",
+        "普通货架同签重读：最新请求失败只提示一次，旧成功不能回填"
+      ],
+      "exit": 1,
+      "summary": [
+        "# tests 2",
+        "# pass 0",
+        "# fail 2",
+        "# cancelled 0",
+        "# skipped 0"
+      ]
+    },
+    "edge_failures": [
+      "Obsolete failure emitted a shop error after a current success.",
+      "Obsolete success delivered a shelf after a current error."
+    ]
+  },
+  "checks": {
+    "headless": 0,
+    "testcheck": 0,
+    "failed_before_fix": 3,
+    "passed_after_fix": 3,
+    "skipped": 0
+  },
+  "production_path": [
+    "GameBootstrap.ts:352",
+    "AppRoot.ts:1482-1494",
+    "GameApi.ts:1320-1322",
+    "AppRoot.ts:2465",
+    "GameBootstrap.ts:2014",
+    "ShopPanelView.ts:151-152"
+  ],
+  "scope_note": "Only the in-process AppRoot and GameApi path through the shop view callback was exercised. Scene binding was inspected statically. No claim for engine rendering or device networking."
+}
