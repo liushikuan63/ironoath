@@ -1,0 +1,351 @@
+{
+  "issue": 2949,
+  "owner": "01a2bfac-e4e5-79f1-b43c-421623f2049a",
+  "turn": "01a2bfac-e568-7823-8bff-53398b8bc591",
+  "parent": "a3be56a0e4cd47447151d4c13a516c8ae2c34852",
+  "checked": "2026-12-29T10:54:48+08:00",
+  "scope": "client/temp/qa-01a2bfac/2927/city02",
+  "summary": "15 张同组旧图分三种高度。仓库靠近道路第 26 段的投影点所在像素均与四个对照一致，正下方一像素均改变。360、540、600 高度的 5×5 邻域分别改变 6、4、4 个像素，后两组 17×17 对照图、南翼图和差分图一致。",
+  "remaining": "仅 #2846 离线复核。合成图差异无法归因到单独图层，缺道路掩码。看图仅返回占位，未判遮挡、视觉分离、当前包或真机。",
+  "status": "OFFLINE_RGB_ONLY",
+  "test": "python -B -X utf8 client/temp/qa-01a2bfac/2927/city02/delta.py",
+  "exit": 0,
+  "method": "旧 run05 south-wing 仓库格 [1,4]，对照 run05 的 mixed-wing、north-art、starter-art 与 run06 的 partial-art。核对 15 张 PNG 旧 SHA。按高度核同尺寸、原点、缩放和像素比。以 #2947 投影点向下取整为像素索引，坐标自左上起。剔除其他图标、各标牌、墙和界面控件矩形，四对照 RGB 逐通道相等才比较。最近距离按屏幕像素中心，非道路距离。另用 PIL 直接裁取 5×5 逐像素核对三组。",
+  "legend": "comparison.png 从上至下 360、540、600，从左至右南翼、混合翼、差分。白框为采样格，蓝色一致、橙色改变、紫色对照不稳、灰色排除。",
+  "scriptSha256": "4983b39db31ebc912bd804f6b0267845f713156d559d21d983e46bdc84ec891d",
+  "observationsSha256": "fdd53622aa5dfbe1adbd8589659c39da2bcd80ee5362135f3e756e31bc0597b2",
+  "results": [
+    {
+      "h": 360,
+      "xy": [
+        324.486,
+        190.726
+      ],
+      "screenBox": [
+        316,
+        182,
+        333,
+        199
+      ],
+      "icon": [
+        302.9321,
+        185.8667,
+        29.2717,
+        29.2717
+      ],
+      "camera": {
+        "viewport": [
+          960,
+          360
+        ],
+        "dpr": 1,
+        "canvas": [
+          960,
+          360
+        ],
+        "content": [
+          960,
+          360
+        ],
+        "zoom": 0.6,
+        "viewAdjusted": false,
+        "sceneScale": 0.96,
+        "workOrigin": [
+          480,
+          168.00000000000006
+        ]
+      },
+      "projection": 0.392415,
+      "center": {
+        "size": 1,
+        "excluded": 0,
+        "unstable": 0,
+        "same": 1,
+        "changed": 0
+      },
+      "inner": {
+        "size": 25,
+        "excluded": 0,
+        "unstable": 0,
+        "same": 19,
+        "changed": 6
+      },
+      "outer": {
+        "size": 289,
+        "excluded": 68,
+        "unstable": 0,
+        "same": 161,
+        "changed": 60
+      },
+      "nearestChanged": {
+        "pixel": [
+          324,
+          191
+        ],
+        "centerDistance": 0.77413,
+        "rgb": [
+          71,
+          58,
+          44
+        ],
+        "control": [
+          153,
+          139,
+          79
+        ],
+        "deltaMax": 82
+      },
+      "nearestSame": {
+        "pixel": [
+          324,
+          190
+        ],
+        "centerDistance": 0.22643,
+        "rgb": [
+          178,
+          159,
+          112
+        ],
+        "control": [
+          178,
+          159,
+          112
+        ],
+        "deltaMax": 0
+      }
+    },
+    {
+      "h": 540,
+      "xy": [
+        233.769,
+        292.983
+      ],
+      "screenBox": [
+        225,
+        284,
+        242,
+        301
+      ],
+      "icon": [
+        199.6425,
+        285.2889,
+        46.3469,
+        46.3469
+      ],
+      "camera": {
+        "viewport": [
+          960,
+          540
+        ],
+        "dpr": 1,
+        "canvas": [
+          960,
+          540
+        ],
+        "content": [
+          960,
+          540
+        ],
+        "zoom": 0.95,
+        "viewAdjusted": false,
+        "sceneScale": 0.96,
+        "workOrigin": [
+          480,
+          256.99999999999994
+        ]
+      },
+      "projection": 0.621324,
+      "center": {
+        "size": 1,
+        "excluded": 0,
+        "unstable": 0,
+        "same": 1,
+        "changed": 0
+      },
+      "inner": {
+        "size": 25,
+        "excluded": 0,
+        "unstable": 0,
+        "same": 21,
+        "changed": 4
+      },
+      "outer": {
+        "size": 289,
+        "excluded": 10,
+        "unstable": 0,
+        "same": 211,
+        "changed": 68
+      },
+      "nearestChanged": {
+        "pixel": [
+          233,
+          293
+        ],
+        "centerDistance": 0.58279,
+        "rgb": [
+          75,
+          64,
+          53
+        ],
+        "control": [
+          171,
+          154,
+          95
+        ],
+        "deltaMax": 96
+      },
+      "nearestSame": {
+        "pixel": [
+          233,
+          292
+        ],
+        "centerDistance": 0.55286,
+        "rgb": [
+          185,
+          164,
+          115
+        ],
+        "control": [
+          185,
+          164,
+          115
+        ],
+        "deltaMax": 0
+      }
+    },
+    {
+      "h": 600,
+      "xy": [
+        233.769,
+        335.983
+      ],
+      "screenBox": [
+        225,
+        327,
+        242,
+        344
+      ],
+      "icon": [
+        199.6425,
+        328.2889,
+        46.3469,
+        46.3469
+      ],
+      "camera": {
+        "viewport": [
+          960,
+          600
+        ],
+        "dpr": 1,
+        "canvas": [
+          960,
+          600
+        ],
+        "content": [
+          960,
+          600
+        ],
+        "zoom": 0.95,
+        "viewAdjusted": false,
+        "sceneScale": 0.96,
+        "workOrigin": [
+          480,
+          299.99999999999994
+        ]
+      },
+      "projection": 0.621324,
+      "center": {
+        "size": 1,
+        "excluded": 0,
+        "unstable": 0,
+        "same": 1,
+        "changed": 0
+      },
+      "inner": {
+        "size": 25,
+        "excluded": 0,
+        "unstable": 0,
+        "same": 21,
+        "changed": 4
+      },
+      "outer": {
+        "size": 289,
+        "excluded": 10,
+        "unstable": 0,
+        "same": 211,
+        "changed": 68
+      },
+      "nearestChanged": {
+        "pixel": [
+          233,
+          336
+        ],
+        "centerDistance": 0.58279,
+        "rgb": [
+          75,
+          64,
+          53
+        ],
+        "control": [
+          171,
+          154,
+          95
+        ],
+        "deltaMax": 96
+      },
+      "nearestSame": {
+        "pixel": [
+          233,
+          335
+        ],
+        "centerDistance": 0.55286,
+        "rgb": [
+          185,
+          164,
+          115
+        ],
+        "control": [
+          185,
+          164,
+          115
+        ],
+        "deltaMax": 0
+      }
+    }
+  ],
+  "hashes": {
+    "tmp/acceptance-2947-20261229/acceptance.json": "258e28db21a52c8f51414b939e0b4202eaa300ead7c732f8c6a0f2189567d4d3",
+    "client/temp/qa-01a2bea5/2927/offline01/final.json": "068c048dba2e69882ed30d8297d438a2673d2f1bf7eed3cf14020e7788bbbf84",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/360-south-wing/city.png": "64843779566d693200377453a5bc4ef42744a0f3e1c026cc5660872cdec2577d",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/360-south-wing/geometry.json": "a7e31cee5e1e292fc15a8a26a2b44ab417abc36847a4571a43db7a8e3aa88adc",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/360-mixed-wing/city.png": "32ed691f7ffc0c5b9f682f836d7c6f0e1c18df4a90b959bb748d8782316b868e",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/360-mixed-wing/geometry.json": "291da2210ee9980da1f25cbb3b0968fc166db10a3e79fa6d85d706e62217c77c",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/360-north-art/city.png": "bf57d45cf42cb86072c8da908fb9fafd7784d86262534c08eb0ffa84937630a0",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/360-north-art/geometry.json": "2d4de77920ca65eb95066b3582f71f50dc03e5cc48197380b14fd29b3cca42b9",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/360-starter-art/city.png": "c71f0925c4deb99125fde238626c8d98e78305ba287417cac62cef6a4ee6b174",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/360-starter-art/geometry.json": "6cb5a227d65836b9355f8a0970e859d5d69939492ae1dbd94cf3669f8af2f079",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run06/360-partial-art/city.png": "33f9ca6013f2fe399668047c24527d1e318d4d4a03b21461d3ee97e64aa1a059",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run06/360-partial-art/geometry.json": "859a046a8db7aa597886a449d3ae19169f2b709318dc6aa26ea591e5d47953b9",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/540-south-wing/city.png": "40fafd320af9f61e3078bee0672cf9463c47dc12254a73459b5e558be1937904",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/540-south-wing/geometry.json": "ad5781869d40b6a43e480e06c3b306fc6f21859d52c9f4ce6f65db4ec41307ca",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/540-mixed-wing/city.png": "c16c48ef86b4173335ed5bbaa9b636f61810c120228fdabaa2690ab7f3328ac7",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/540-mixed-wing/geometry.json": "85664774fbdb4a8fe4993d00c930e755434e4178bae962eaa2723b40e3e6454c",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/540-north-art/city.png": "b350605c7c5d112d7895520c88d414ac5d7c364fb48c0f1c7f71cd952238a3eb",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/540-north-art/geometry.json": "7577b87db8380207c6c3796a6e6c058ffe476a47696ac9a3030176cdaf25044e",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/540-starter-art/city.png": "742f91f7b42f3dcae4c498b3c2147d6860c91fbc19670c2741dbd1b4e706586d",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/540-starter-art/geometry.json": "f9d9c6754978bcb285ee64633de995000621ef67e988580c1d941949d68b02e3",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run06/540-partial-art/city.png": "df76996839142b7d6a938dcece475dd10a9bc5c4c767b6359d6fe0b3fcb3b9f2",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run06/540-partial-art/geometry.json": "d330765cb80ea6939d986bb91ecb8d067f4e44f734086eda9e3fbe77da514a39",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/600-south-wing/city.png": "c6e5ce180dba52d0b32d072ad79f0b46ed4b7f38226fb136d2ffe46a29150b25",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/600-south-wing/geometry.json": "f5cb5bf337768b681548f8680e60e5cfc9c57c29b0406fabd43c2729fafc6618",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/600-mixed-wing/city.png": "b10ed5840023cff27d2e998f2dcdf5860a5c329580c2e66756e7b61f32666322",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/600-mixed-wing/geometry.json": "c3cd31c4966d62253075df01e0994f4ccacc96a4cf346c198422b57b99ced387",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/600-north-art/city.png": "6d45a4a44408deadfb854ca6cade494bdd1d1aafd38e6d4d7f0528f352b6ea92",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/600-north-art/geometry.json": "c7e3d86c04c8e1fcb419863adf383f783612a2e09b1fd0401121b545928f02c4",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/600-starter-art/city.png": "18430613f588c2859a4f0005cb631364ae3a4b0a6fd979aef337075b62ecf764",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run05/600-starter-art/geometry.json": "3535828f43f8aaf43d419400039e5eb6deb001042d214e74b3b78bfce7c68517",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run06/600-partial-art/city.png": "52970bcebcb9f2c2d617367b72a118d49d1e9a08f8267d4558770294ed8b93f5",
+    "client/temp/qa-01a2bea5/2927/offline01/viewer02/city-art04-a16-20261224-run06/600-partial-art/geometry.json": "9d61bb58001b262fdc8dc158ddd46a54657ed5c5fc9d217698a88b574dc63880"
+  },
+  "comparison": "39eeeeecc0bf0e572643432d7cc29ac416bb75a4fcc9897118ca70183da7aa43"
+}
