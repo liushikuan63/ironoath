@@ -9,6 +9,7 @@
  * <p>假传输用「路径 → 响应」的路由表而不是脚本队列：根一次启动就要发九个请求，
  * 按顺序排的脚本会让每条断言都依赖前面几条的执行次数（本项目踩过这种假绿）。
  */
+import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
@@ -10412,4 +10413,195 @@ test('背包联动：取消补读后不再打开弹层，下次主动打开沿�
   const view = (h as ReturnType<typeof harness>).lastExpPick?.view
   assert.deepEqual(view?.rows.map(row => row.itemId), ['arrived'])
   assert.equal(h.http.countOf('/bag/list'), count)
+})
+
+// 抽取走真实 GameApi、退避和会话切换，只有传输是合成的。每个场景独立生成玩家和卡池。
+function recruitPools(id: string, name = '新池') {
+  const row = { name, poolType: 'STANDARD', costCount: 7, lifetimeLimit: 0, lifetimeDraws: 0 }
+  return { serverNow: SERVER_NOW, pools: [
+    { ...row, poolId: id, costItemId: null, costItemName: null, costResource: 'GOLD' },
+    { ...row, poolId: id + '-ticket', name: '招募券池', costItemId: id, costItemName: '招募券', costResource: null },
+  ] }
+}
+
+function recruitGold(current: number) {
+  return { resources: [{ type: 'GOLD', current, protectedAmount: 0, cap: 999,
+    perHour: 0, full: false, breakdown: [], lastSettle: 0 }], serverNow: SERVER_NOW }
+}
+
+async function recruitSession(h: Harness, id: string) {
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: id })
+  h.http.overrides.set('/gacha/pools', recruitPools(id))
+  h.http.overrides.set('/resource/detail', recruitGold(11))
+  h.http.overrides.set('/bag/list', { items: [{ ...inventoryForPick(id).items[0], count: 9 }] })
+  h.http.overrides.set('/gacha/draw', {
+    results: [{ heroId: id, name: '合成武将', rarity: 'R', isNew: true, isPity: false, fragments: 0 }],
+    ssrPityCounter: 1, srPityCounter: 1, fragmentsAwarded: 0, costItemId: null, costCount: 7,
+    seed: 13, serverNow: SERVER_NOW, costResource: 'GOLD',
+  })
+  assert.equal(await h.root.start(id, '合成测试'), true)
+  await h.root.openGacha()
+}
+
+const recruitReads = ['/hero/list', '/bag/list', '/resource/detail', '/social/reddot', '/gacha/pools']
+
+for (const fail of [false, true]) {
+  test('招募会话：乱序卡池只交付最新读取，旧失败 ' + fail, async () => {
+    const h = harness()
+    const id = randomUUID()
+    await recruitSession(h, id)
+    h.http.queueResponses('/gacha/pools', recruitPools(id, '旧池'), recruitPools(id, '当前池'))
+    const release = h.http.hold('/gacha/pools')
+    const old = h.root.refresh('gacha')
+    await h.root.refresh('gacha')
+    if (fail) h.http.failPaths.add('/gacha/pools')
+    release()
+    await old
+    assert.equal(h.lastGacha?.selected?.name, '当前池')
+    assert.deepEqual(h.errors, [])
+  })
+
+  for (const path of ['/gacha/pools', '/gacha/draw']) {
+    test('招募会话：切号后丢弃迟到回执 ' + path + ' 失败 ' + fail, async () => {
+      const h = harness()
+      const id = randomUUID()
+      await recruitSession(h, id)
+      h.http.queueResponses('/gacha/pools', recruitPools(id))
+      const release = h.http.hold(path)
+      const pending = path === '/gacha/draw' ? h.root.drawGacha(1) : h.root.refresh('gacha')
+      const next = randomUUID()
+      h.http.queueResponses('/gacha/pools', recruitPools(next))
+      await recruitSession(h, next)
+      await h.root.refresh('gacha')
+      const before = h.http.calls.length
+      if (fail) h.http.failPaths.add(path)
+      release()
+      await pending
+      assert.deepEqual(h.http.calls.slice(before), [])
+      assert.deepEqual(h.errors, [])
+      assert.equal(h.lastGacha?.selectedPoolId, next)
+      assert.equal(h.lastGacha?.resultTexts, null)
+      assert.equal(h.lastGacha?.notice, null)
+    })
+  }
+}
+
+test('招募会话：同键池换号重读并撤销选择、结果和拒绝提示', async () => {
+  const h = harness()
+  const id = randomUUID()
+  await recruitSession(h, id)
+  h.root.selectGachaPool(id + '-ticket')
+  await h.root.drawGacha(1)
+  await h.root.drawGacha(10)
+  assert.ok(h.lastGacha?.resultTexts)
+  assert.ok(h.lastGacha?.notice)
+  const before = h.http.countOf('/gacha/pools')
+  const next = randomUUID()
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: next })
+  await h.root.start(next, '合成乙')
+  await h.root.openGacha()
+  assert.equal(h.http.countOf('/gacha/pools'), before + 1)
+  assert.equal(h.lastGacha?.selectedPoolId, id)
+  assert.equal(h.lastGacha?.notice, null)
+  assert.equal(h.lastGacha?.resultTexts, null)
+})
+
+for (const change of [false, true]) {
+  for (const path of ['/gacha/pools', '/gacha/draw']) {
+    test('招募会话：503 退避 ' + path + ' 切号 ' + change, async () => {
+      let entered!: () => void
+      let released!: () => void
+      const wait = new Promise<void>(r => { entered = r })
+      const gate = new Promise<void>(r => { released = r })
+      const h = harness({ delay: async () => { entered(); await gate } })
+      await recruitSession(h, randomUUID())
+      const post = h.http.post.bind(h.http)
+      const get = h.http.get.bind(h.http)
+      const attempts: string[] = []
+      h.http.post = async (url, body, headers) => {
+        if (new URL(url).pathname === path && attempts.push(body) === 1) return { status: 503, bodyText: '' }
+        return post(url, body, headers)
+      }
+      h.http.get = async (url, headers) => {
+        if (new URL(url).pathname === path && attempts.push(url) === 1) return { status: 503, bodyText: '' }
+        return get(url, headers)
+      }
+      const pending = path === '/gacha/draw' ? h.root.drawGacha(1) : h.root.refresh('gacha')
+      await wait
+      if (change) {
+        const next = randomUUID()
+        h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: next })
+        await h.root.start(next, '合成乙')
+      }
+      released()
+      await pending
+      if (path === '/gacha/draw') assert.ok(JSON.parse(attempts[0]!).requestId)
+      assert.deepEqual(attempts, change ? [attempts[0]] : [attempts[0], attempts[0]])
+      assert.deepEqual(h.errors, [])
+      assert.equal(h.http.countOf('/gacha/draw'), !change && path === '/gacha/draw' ? 1 : 0)
+    })
+  }
+}
+
+for (const kind of ['断连', '重复']) {
+  test('招募会话：' + kind + ' 不换键重投，清旧结果并核对余额与卡池', async () => {
+    const h = harness()
+    await recruitSession(h, randomUUID())
+    await h.root.drawGacha(1)
+    assert.ok(h.lastGacha?.resultTexts)
+    const post = h.http.post.bind(h.http)
+    const keys: string[] = []
+    h.http.post = async (url, body, headers) => {
+      if (new URL(url).pathname === '/gacha/draw') {
+        keys.push(JSON.parse(body).requestId)
+        if (kind === '断连') throw new Error('synthetic disconnect')
+        h.http.bizFailNext = { code: 1002, msg: '请求重复', detail: 'requestId=' + keys[0] }
+      }
+      return post(url, body, headers)
+    }
+    h.http.overrides.set('/resource/detail', recruitGold(4))
+    const start = h.http.calls.length
+    await h.root.drawGacha(1)
+    assert.ok(keys[0])
+    assert.equal(new Set(keys).size, 1)
+    assert.equal(keys.length, kind === '断连' ? 3 : 1)
+    assert.deepEqual(h.http.calls.slice(start).filter(c => c.path !== '/gacha/draw').map(c => c.path), recruitReads)
+    assert.equal(h.lastGacha?.balanceText, '4 金币')
+    assert.equal(h.lastGacha?.resultTexts, null)
+    assert.match(h.lastGacha?.notice ?? '', /未确认/)
+    assert.ok(!JSON.stringify([h.lastGacha, h.errors]).includes(keys[0]))
+  })
+}
+
+for (const path of ['/resource/detail', '/bag/list', '/gacha/pools']) {
+  test('招募会话：抽后补读失败不得沿用旧额度 ' + path, async () => {
+    const h = harness()
+    const id = randomUUID()
+    await recruitSession(h, id)
+    if (path === '/bag/list') h.root.selectGachaPool(id + '-ticket')
+    h.http.failPaths.add(path)
+    await h.root.drawGacha(1)
+    await h.root.drawGacha(1)
+    assert.equal(h.http.countOf('/gacha/draw'), 1)
+    assert.ok(h.lastGacha?.resultTexts)
+    assert.ok(!h.lastGacha?.selected?.canDrawOnce)
+    h.http.failPaths.delete(path)
+    await h.root.openGacha()
+    assert.equal(h.lastGacha?.selected?.canDrawOnce, true)
+  })
+}
+
+test('招募会话：抽取期间连按只提交一次，余额刷新后才恢复按钮', async () => {
+  const h = harness()
+  await recruitSession(h, randomUUID())
+  const release = h.http.hold('/gacha/draw')
+  const pending = h.root.drawGacha(1)
+  const again = h.root.drawGacha(1)
+  h.http.overrides.set('/resource/detail', recruitGold(4))
+  release()
+  await Promise.all([pending, again])
+  assert.equal(h.http.countOf('/gacha/draw'), 1)
+  assert.equal(h.events.filter(e => e.name === 'gacha_draw').length, 1)
+  assert.equal(h.lastGacha?.balanceText, '4 金币')
+  assert.equal(h.lastGacha?.selected?.canDrawOnce, false)
 })

@@ -1555,6 +1555,9 @@ export class GameBootstrap extends Component {
     if (recruit !== null) {
       // 打开由导航那一格驱动（`nav.onShow` 里调 `AppRoot.openGacha`）；这里只把"画"与三声"喊"接上
       out.gacha = viewData => recruit.attach(viewData)
+      out.gachaReset = () => {
+        if (!this.destroyed) recruit.resetSession()
+      }
       recruit.onPickPool = poolId => this.root?.selectGachaPool(poolId)
       recruit.onDraw = count => { void this.root?.drawGacha(count) }
       recruit.onProbability = () => { void this.root?.openGachaProbability() }

@@ -29,7 +29,9 @@ export interface GachaBalances {
   /** `ResourceDetailResp.resources`：按资源计价的池拿它比余额 */
   readonly resources: readonly ResourceDetail[]
   /** `BagListResp.items`：按道具计价的池拿它比余额 */
-  readonly items: readonly BagItem[]
+  /** null 表示尚未读到背包。只有已读的背包里缺少该道具才是零。 */
+  readonly items: readonly BagItem[] | null
+  readonly blocked?: string | null
 }
 
 export interface GachaPoolRow {
@@ -92,6 +94,7 @@ function unitCost(pool: GachaPoolSummary): number {
 /** 该档计价的余额：道具优先（限定池用宝箱），否则按资源。读不到返回 null，不当 0 用。 */
 function balanceOf(pool: GachaPoolSummary, balances: GachaBalances): number | null {
   if (pool.costItemId !== null && pool.costItemId !== undefined) {
+    if (balances.items === null) return null
     const item = balances.items.find((i) => i.itemId === pool.costItemId)
     return item === undefined ? 0 : item.count
   }
@@ -105,7 +108,7 @@ function balanceOf(pool: GachaPoolSummary, balances: GachaBalances): number | nu
 function costUnit(pool: GachaPoolSummary): string {
   if (pool.costItemId !== null && pool.costItemId !== undefined) {
     // 名字随行下发（costItemName）：客户端手里只有 item_chest_hero 这种行 id
-    return pool.costItemName ?? pool.costItemId
+    return pool.costItemName || '未知道具'
   }
   return resourceName(String(pool.costResource))
 }
@@ -120,6 +123,7 @@ export function gachaRows(pools: readonly GachaPoolSummary[],
     // 一条理由函数两用：先说"抽满了"，再说"读不到"，最后才说差几 —— 顺序反了会把
     // 一个已经用掉的池说成"还差 150 金币"，玩家会去挣一笔根本不需要挣的钱
     const reason = (need: number): string | null => {
+      if (balances.blocked) return balances.blocked
       if (exhausted) {
         return '这个号在该池已抽满'
       }

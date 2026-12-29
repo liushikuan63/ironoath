@@ -1,0 +1,84 @@
+{
+  "issue": 2959,
+  "owner": "01a2bffb-e903-7d51-8bd0-b25a6ca94ab6",
+  "turn": "01a2bffb-e996-7453-98f1-87a1535cdaf2",
+  "parent": "bef9ede5d55609faabf850297fe4563d0941c34a",
+  "checked": "2026-12-29T12:30:55+08:00",
+  "scope": "client/temp/qa-01a2bffb/2927/draw01",
+  "summary": "修复 #2958。卡池只收最新读取，抽取锁到查回结束，切号停止旧重试。断连或重复键核对五处，余额或限额缺失时不放行。新合成 17/17，另 10/10 含 2 项场景替身，均无跳过。",
+  "remaining": "未验真实网络、实际扣费、Cocos 画面及真机。概率公示和抽取记录的退避边界另查。",
+  "status": "PASS_FOCUSED_SYNTHETIC_ONLY",
+  "runtime": "Node 20.13.0 / TypeScript 5.4.5 / RoutingHttp",
+  "sources": {
+    "client/tests/AppRoot.test.ts": "f32c46b665806df186f8636212a74be5652994ba4925438c235c76c416f670b6",
+    "client/assets/scripts/game/session/AppRoot.ts": "542770fd918da232b74a48f2c8a067383135949d04bfc8cc71397dac6ee6bf42",
+    "client/assets/scripts/game/session/GameApi.ts": "dcc59a93ad0970b2582c0a0357f60e2f124e6f2368754b4d7e7bdfb9b247e28f",
+    "client/assets/scripts/scene/RecruitPanelView.ts": "67f4299f484bd40acb24402b3faa860d0f81d3534a51b72dee97353df00fff41",
+    "client/assets/scripts/scene/GameBootstrap.ts": "76340f831637ad4b65df2b077e49b7be64feed2c60cb93f50729670ca91a2f1a",
+    "client/assets/scripts/game/gacha/GachaPanel.ts": "28bd644080bf711c4bc267418514bb5cbfd5c924b3be2645d9b95c03ff48cb1a"
+  },
+  "artifacts": {
+    "2958-checklist-append-only.log": "0ea774502f2953aebb55500f71d374e83d4bbcabf8b216c48900b91330ff36f0",
+    "2958-checklist-table.log": "e9a7307620964a5a9214b487203716b0d27c038294b55712a5b14d16c5b38b19",
+    "candidate.py": "6c80c53effc321723a0b3b8bd0bd380557c020cf1ec4152fad5227e16e57227d",
+    "controls.cjs": "431616740a6d1d2a52bb2cfd309039b8a620742c86cadba811b25f72af808d65",
+    "controls.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "controls.log": "ef31a1397fa978a0735401a204caed4eb4624852d8f83687d206f1c6d45452e3",
+    "green01-compile.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "green01-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "green01-selection.json": "74df22dde7a0279e61556a4f3aeb32adc3084f3df82e0203d88867670a5b8732",
+    "green01-tap.log": "51f84be45d165898b576d9819df69c6981e5aef016d7c2fbbc6c842ec789a0c0",
+    "green01.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "headless.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "headless.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "red01-compile.exit": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
+    "red01-compile.log": "4ffa517789af8c491aae3255d993d75efb9084a5d0952b6692b76074fddbe238",
+    "red02-compile.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "red02-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "red02-selection.json": "c2322a1785c7a568341d25de7dd7a7e7d5acefb09f1fc7b8b0af19868631b575",
+    "red02-tap.log": "910c04476d4f03cbcf71afd25621947654f2440b5d071f897043d30c5afdf922",
+    "red02.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "select.cjs": "7e89b9491ef4e8dccd13ba23d2f754a7e8ad8cce32cce6fd114b85e5420fc7e6",
+    "suite.txt": "743c0768f8efabac9ddd5121c1242b811dfcd2456a71677105b2d0aa7cef966e",
+    "run.ps1": "873f539402e4f34a5c7349bcca3d3b3edaa867af1ee30434d114c29d600c69ac",
+    "client/green01/tests/RecruitCases.js": "a6fc45da26008a92a96370e4a20c7a411c20c7760ba14656d4ae0cbd1bd30ec4",
+    "client/green01/tests/AppRoot.test.js": "01f7fde6b888b014174f517eb409f7fac432b7990030407a266ba2f7727c763f",
+    "client/green01/assets/scripts/game/session/AppRoot.js": "cd93c3e04910fba383c3551787068eb7bcf1743788cde904bd02d65a7709f01f",
+    "client/green01/assets/scripts/game/session/GameApi.js": "a5d2eda31e8a637cb34772d84b12ed14a946e5b553ac63133ba8cb3af4c234ab",
+    "client/green01/tests/RecruitControls.js": "c78791190d265fd803a220756d934a6930ac6f4f896e261f2ec4eedf2390d68c",
+    "final-headless.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-headless.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "final-testcheck.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-testcheck.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+  },
+  "selection": {
+    "omitted": 393,
+    "groups": 6,
+    "nonce": "8d2420a9-1ac2-45e3-906c-941376d2ad85"
+  },
+  "command": "pwsh -NoProfile -File ./run.ps1 green01",
+  "results": {
+    "red02": [
+      17,
+      2,
+      15
+    ],
+    "green01": [
+      17,
+      17,
+      0
+    ],
+    "controls": [
+      10,
+      10,
+      0
+    ],
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "controls": "node --test --import ./client/green01/tests/_resourceNamesSetup.js ./controls.cjs",
+  "previous": "tmp/acceptance-2958-20261229/acceptance.json",
+  "types": "tsc -p client/tsconfig.headless.json --noEmit and tsc -p client/tsconfig.test.json --outDir client/green01",
+  "limitations": "RoutingHttp, two scene doubles. No live server, device, Cocos or payments.",
+  "integration": "Six files byte-identical, release headless and testcheck --noEmit both exit 0"
+}

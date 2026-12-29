@@ -388,6 +388,7 @@ export interface PanelTargets {
    * 表现层只画不判 —— 判"够不够"的数全在 `game/gacha/GachaPanel.ts`，而那些数全来自服务端。
    */
   gacha?(view: GachaPanelView): void
+  gachaReset?(): void
   /**
    * 编队编辑弹层（`POST /hero/lineup` 的唯一入口）。整块视图由编排层组装：
    * 三槽现在站着谁、正在选哪一槽、名单里谁灰、能不能保存 —— 视图只画。
@@ -838,6 +839,9 @@ export class AppRoot {
   private staminaRead = 0
   private buyingStamina = false
   /** 抽卡面板：选中哪个池、上一次抽取的结果、上一次失败的理由 */
+  private gachaRead = 0
+  private gachaBusy = false
+  private gachaNeedsPools = false
   private gachaPoolId: string | null = null
   private gachaLast: GachaDrawResp | null = null
   private gachaNotice: string | null = null
@@ -1038,6 +1042,14 @@ export class AppRoot {
     this.techResp = null
     this.techNotice = null
     this.targets.techReset?.()
+    // 池标识可能相同，限额、上次抽取与选择都属于原登录。
+    this.gachaResp = null
+    this.gachaLast = null
+    this.gachaNotice = null
+    this.gachaPoolId = null
+    this.gachaBusy = false
+    this.gachaNeedsPools = false
+    this.targets.gachaReset?.()
     this.closeGachaHistory()
     this.api.beginSession()
     this.invalidateNationReads()
@@ -1278,6 +1290,7 @@ export class AppRoot {
           if (this.awakenPick !== null) this.deliverAwakenPick()
           if (this.skillPick !== null) this.deliverSkillPick()
           this.targets.bag?.(r)
+          if (this.gachaResp && !this.gachaBusy) this.deliverGacha()
         })
         return
       }
@@ -1289,6 +1302,7 @@ export class AppRoot {
           // 存一份给抽卡面板比余额（按资源计价的池）：与 bagResp 同一条做法，不额外发请求
           this.resourceResp = r
           this.targets.resources?.(r)
+          if (this.gachaResp && !this.gachaBusy) this.deliverGacha()
         })
         return
       }
@@ -1438,12 +1452,22 @@ export class AppRoot {
         }
         return
       }
-      case 'gacha':
-        this.deliver('gacha', await this.api.gachaPools(), r => {
-          this.gachaResp = r
-          this.deliverGacha()
-        })
+      case 'gacha': {
+        if (this.refillLoginPending) return
+        const active = this.inventorySession()
+        const read = ++this.gachaRead
+        const outcome = await this.api.gachaPools()
+        if (!active() || !current() || read !== this.gachaRead) return
+        if (outcome.kind !== 'ok') {
+          this.say('gacha', outcome, '卡池暂时无法刷新，请重新打开招募')
+          if (this.gachaNeedsPools) this.deliverGacha()
+          return
+        }
+        this.gachaResp = outcome.data
+        this.gachaNeedsPools = false
+        if (!this.gachaBusy) this.deliverGacha()
         return
+      }
       case 'rallies':
         this.deliver('rallies', await this.api.rallyList(), r => {
           this.rallyResp = r
@@ -4232,7 +4256,7 @@ export class AppRoot {
   async openGacha(): Promise<void> {
     if (this.refillLoginPending) return
     const current = this.inventorySession()
-    if (this.gachaResp === null) {
+    if (this.gachaResp === null || this.gachaNeedsPools) {
       await this.refresh('gacha')
       if (!current()) return
     }
@@ -4249,6 +4273,7 @@ export class AppRoot {
 
   /** 换选中哪个池：只重画，不发请求（概率那一屏走「概率公示」，是另一次读）。 */
   selectGachaPool(poolId: string): void {
+    if (this.gachaBusy || !this.gachaResp?.pools.some(pool => pool.poolId === poolId)) return
     this.gachaPoolId = poolId
     this.gachaNotice = null
     this.deliverGacha()
@@ -4265,6 +4290,8 @@ export class AppRoot {
    * 成功后重拉四样：卡池（已抽次数变了）、武将（新将进名册）、背包与资源（扣的与转的各在一边）。
    */
   async drawGacha(count: number): Promise<void> {
+    if (this.refillLoginPending || this.gachaBusy || this.gachaNeedsPools) return
+    const current = this.inventorySession()
     const resp = this.gachaResp
     if (resp === null) {
       this.rejectNeeds('gacha', '卡池还没拉回来，稍后再试')
@@ -4281,28 +4308,49 @@ export class AppRoot {
       this.rejectNeeds('gacha', reason)
       return
     }
-    this.track(TRACK_EVENTS.gachaDraw, {
-      poolId: trackParam(row.poolId), count: trackParam(String(count)),
-    })
-    const outcome = await this.api.gachaDraw({ poolId: row.poolId, count })
-    if (outcome.kind !== 'ok') {
-      this.gachaNotice = AppRoot.reason(outcome)
-      this.say('gacha', outcome)
+    // 两次点击会生成两个不同的幂等键。直到扣费和限额查回前，只允许一笔在途。
+    this.gachaBusy = true
+    try {
       this.deliverGacha()
-      return
+      if (!current()) return
+      this.track(TRACK_EVENTS.gachaDraw, {
+        poolId: trackParam(row.poolId), count: trackParam(String(count)),
+      })
+      const outcome = await this.api.gachaDraw({ poolId: row.poolId, count })
+      if (!current()) return
+      if (outcome.kind === 'ok') {
+        this.gachaLast = outcome.data
+        this.gachaNotice = null
+      } else {
+        // 重复键只表示服务端已占用该键。detail 可能含请求或道具标识，不直接展示。
+        const uncertain = outcome.kind === 'network' || outcome.code === 1002
+        this.gachaNotice = uncertain ? '抽取结果未确认，请核对抽取记录' : outcome.msg
+        this.say('gacha', outcome, this.gachaNotice)
+        if (!current() || !uncertain) return
+        this.gachaLast = null
+      }
+      // 旧读即使在补读失败后才返回，也不能恢复抽前的额度或余额。
+      this.gachaRead++
+      this.gachaNeedsPools = true
+      this.bagReadVersion++
+      this.bagResp = null
+      this.balanceVersion++
+      this.resourceResp = null
+      await this.refresh('hero', 'bag', 'resources', 'reddot', 'gacha')
+    } finally {
+      if (current()) {
+        this.gachaBusy = false
+        this.deliverGacha()
+      }
     }
-    this.gachaLast = outcome.data
-    this.gachaNotice = null
-    // 'gacha' 放最后：`refresh` 是**顺序** await 的，先重拉卡池就会用抽之前的余额快照去画
-    // （表现是"刚抽完那 1200 金币还在"，要等下一次重画才对得上）
-    await this.refresh('hero', 'bag', 'resources', 'reddot', 'gacha')
   }
 
   /** 抽卡面板比余额要的那两份快照。缺哪份就是真没读到，纯逻辑会写成"余额还没读到"。 */
   private gachaBalances(): GachaBalances {
     return {
       resources: this.resourceResp?.resources ?? [],
-      items: this.bagResp?.items ?? [],
+      items: this.bagResp?.items ?? null,
+      blocked: this.gachaNeedsPools ? '卡池待刷新，请重新打开招募' : this.gachaBusy ? '抽取处理中' : null,
     }
   }
 
@@ -5135,7 +5183,8 @@ export class AppRoot {
       return
     }
     this.targets.gacha?.(buildGachaPanel(resp.pools, this.gachaBalances(),
-      this.gachaPoolId, this.gachaNotice, this.gachaLast))
+      this.gachaPoolId, this.gachaNotice ?? (this.gachaNeedsPools ? '卡池待刷新，请重新打开招募' : null),
+      this.gachaLast))
   }
 
   /**

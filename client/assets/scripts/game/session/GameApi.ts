@@ -646,7 +646,7 @@ export class GameApi {
    * 玩家看到的是「我的钻石少了但我不记得抽过」—— 那比抽卡失败严重得多。
    */
   gachaDraw(req: Omit<GachaDrawReq, 'requestId'>): Promise<NetOutcome<GachaDrawResp>> {
-    return this.mutate<GachaDrawReq, GachaDrawResp>('/gacha/draw', req)
+    return this.mutate<GachaDrawReq, GachaDrawResp>('/gacha/draw', req, false, true)
   }
 
   /**
@@ -654,7 +654,7 @@ export class GameApi {
    * 没有这一份，poolId 就只能硬编码进客户端（= 抄 gacha 表），而上一个新池就得发一次版本。
    */
   gachaPools(): Promise<NetOutcome<GachaPoolsResp>> {
-    return this.read<GachaPoolsResp>('/gacha/pools')
+    return this.read<GachaPoolsResp>('/gacha/pools', undefined, true)
   }
 
   /** GET /gacha/probability。合规公示的数据源，必须原文展示（B06 §6）。 */
