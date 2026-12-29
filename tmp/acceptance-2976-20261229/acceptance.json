@@ -1,0 +1,71 @@
+{
+  "issue": 2976,
+  "parent": "4dc20c0143e0925c482ac64710943cfae0edd947",
+  "owner": "01a2c1ce-2113-75a3-8b05-3a40f34e93fe",
+  "turn": "01a2c1ce-2210-7280-9402-1c58f38e9cd9",
+  "checked": "2026-12-29T20:50:01+08:00",
+  "status": "FAIL_FOCUSED_SYNTHETIC",
+  "summary": "8 项新合成均失败。未登录、重登等待和拒绝期间仍能读写，切签保留旧资格，补读等待和失败后让一次兑换增至三次请求。重登和切签未通知清屏，读取或兑换退避时换号、兑换退避时同号重登均多试一次。",
+  "remaining": "仅为内存传输，未触达真实账号。待修复登录就绪、旧行撤销及绑定身份重试，待验场景。",
+  "scope": "client/temp/qa-01a2c1ce/2927",
+  "checks": {},
+  "runs": [
+    {
+      "tag": "red03",
+      "ts": "5.4.5",
+      "node": "v20.13.0",
+      "fresh": "0f40f456-4713-44a7-bd52-6d4c388d0ab4",
+      "compile": 0,
+      "excluded": 455,
+      "names": [
+        "货架会话：首登前不读货架、不兑换、不记录商店事件",
+        "货架会话：重登等待及拒绝期间，即便保留旧身份也不能读写",
+        "货架会话：切签等待和新签失败期间都不能兑换旧行",
+        "货架会话：兑换成功至补读结束及补读失败后，旧资格均不能再次发出兑换",
+        "货架会话：同号重登和切换币种同步撤销已画的货架",
+        "货架会话：列表退避时切号不再发送旧读取",
+        "货架会话：兑换退避时切号不再发送旧兑换",
+        "货架会话：同号重登也中止上一轮兑换重试"
+      ],
+      "exit": 1,
+      "summary": [
+        "# tests 8",
+        "# pass 0",
+        "# fail 8",
+        "# cancelled 0",
+        "# skipped 0"
+      ],
+      "failures": [
+        "货架会话：首登前不读货架、不兑换、不记录商店事件",
+        "货架会话：重登等待及拒绝期间，即便保留旧身份也不能读写",
+        "货架会话：切签等待和新签失败期间都不能兑换旧行",
+        "货架会话：兑换成功至补读结束及补读失败后，旧资格均不能再次发出兑换",
+        "货架会话：同号重登和切换币种同步撤销已画的货架",
+        "货架会话：列表退避时切号不再发送旧读取",
+        "货架会话：兑换退避时切号不再发送旧兑换",
+        "货架会话：同号重登也中止上一轮兑换重试"
+      ]
+    }
+  ],
+  "method": "内存 RoutingHttp 在 /player/init 和 /shop/list 挂起或拒绝时触发普通货架读写。GET 抛断连，POST 首次返回 503，冻结 delay 直至另一轮登录完成。统计实际尝试、刷新、提示与事件。",
+  "source_sha256": {
+    "client/assets/scripts/game/session/AppRoot.ts": "f512db2c435f28cc1c553ceb0379becb2725ae19673797847cd48a39666435a1",
+    "client/assets/scripts/game/session/GameApi.ts": "7381dd7ab9c6ca1b2e3daff3a6c2f00fab8aefc881714fca3f0e4b9473b14e0f",
+    "client/assets/scripts/scene/GameBootstrap.ts": "7ebdf4a0646cb94192023ceea23432f44a39c199100f68734aa17ae24ea14187",
+    "client/assets/scripts/scene/ShopPanelView.ts": "a91bf76939ac74687bba9e6e5adf77f4af001de16cc6b8b05f69b20ea0e02758",
+    "client/tests/AppRoot.test.ts": "78151ab482faffac5d189eb992790adee71016109197956cde862953e9985d24"
+  },
+  "sha256": {
+    "select.cjs": "e83397d56da032c92315a66b9a0acdc51ec1b8f564acba07396f1b06683b8a9f",
+    "red03/compile.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "red03/shop.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "red03/shop.tap": "4c225f434b160f287e0d38ec1a6e7cf77b6396c8b93863835d16e5f9713d8844",
+    "red03/proof.json": "8ad17c8894943ff05429ebe42e4adbd6150de1ce9d02241d15800ee95b1480c2",
+    "red03/tests/OnlyFreshShop.js": "9739972571462993985a581c67b72681e8d6701c5cc0c2b654e3fa820940892c",
+    "red03/assets/scripts/game/session/AppRoot.js": "478df5b5e66fff2582bf4d8cf2aa0abdb21c937d5aaebfe9a7e2ca2d7fa771eb",
+    "red03/tests/AppRoot.test.js": "1bde4c0a9e5438f8199fa971c42044aa043230e3e2d635413c2101a1ce226f66",
+    "red03/assets/scripts/game/session/GameApi.js": "248b352648d1a4ef9d626570aa810d9d58ffc1c05a568a1a958488716f146913"
+  },
+  "prior2973": "66b6af7b6d1fe20bf16e427e0da982c62e4b8a5b6436d204cab7fc7049bf9c86",
+  "limits": "Only new synthetic cases with fresh IDs, in-memory RoutingHttp. No real data, external calls, payment, engine or device network tests."
+}
