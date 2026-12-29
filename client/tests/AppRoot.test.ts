@@ -2812,10 +2812,23 @@ test('一键领取：只发 1 次请求（B12 禁止项），成功后重拉列�
     '请求体里不该出现邮件 id 列表：哪几封可领是服务端状态')
 })
 
-test('领取失败与所有面板一样走同一个收口点：给玩家一句话，并发一条 panel_load_failed', async () => {
+test('邮件标已读后补读列表和服务端红点树，不凭当前页推断未读', async () => {
+  const h = harness()
+  await h.root.start('mail-dot', '君')
+  const before = h.http.countOf('/social/reddot')
+  h.attached.length = 0
+  await h.root.readMail('m-1')
+  assert.equal(h.http.countOf('/mail/read'), 1)
+  assert.equal(h.http.countOf('/mail/list'), 1)
+  assert.equal(h.http.countOf('/social/reddot'), before + 1)
+  assert.deepEqual(h.attached.sort(), ['mail', 'reddot'])
+})
+
+test('一键领取同键返回 1002 时保留拒绝提示并查回列表，不补造成功回执', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')
   h.events.length = 0
+  h.attached.length = 0
   h.http.bizFailNext = { code: 1002, msg: '请求重复提交', detail: null }
 
   await h.root.claimAllMail()
@@ -2824,8 +2837,25 @@ test('领取失败与所有面板一样走同一个收口点：给玩家一句�
   const failed = h.events.find(e => e.name === 'panel_load_failed')
   assert.equal(failed?.params.panel, 'mail')
   assert.equal(failed?.params.reason, '请求重复提交')
+  assert.equal(h.http.calls.filter(c => c.path === '/mail/list').length, 1)
+  assert.deepEqual(h.attached, ['mail'])
+  assert.equal(h.http.countOf('/mail/claimAll'), 1)
+})
+
+test('领取失败与所有面板一样走同一个收口点：给玩家一句话，并发一条 panel_load_failed', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.events.length = 0
+  h.http.bizFailNext = { code: 1003, msg: '缺少请求编号', detail: null }
+
+  await h.root.claimAllMail()
+
+  assert.equal(h.errors.some(e => e[0] === 'mail'), true, '面板名必须是 mail，玩家才知道是哪一格出错')
+  const failed = h.events.find(e => e.name === 'panel_load_failed')
+  assert.equal(failed?.params.panel, 'mail')
+  assert.equal(failed?.params.reason, '缺少请求编号')
   assert.equal(h.http.calls.filter(c => c.path === '/mail/list').length, 0,
-    '失败就不重拉列表：列表还没变，多拉一次只是把失败藏起来')
+    '确定拒绝不重拉列表')
 })
 
 for (const path of ['/battle/report', '/world/reports']) {

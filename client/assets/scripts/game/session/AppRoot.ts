@@ -2568,11 +2568,20 @@ export class AppRoot {
    * 并把回执单独递一次给结果行 —— 只重拉的话玩家看到的是"列表变灰了"，
    * 而不是"我刚才领到了什么"，而后者才是他来这一趟想知道的。
    */
-  claimAllMail(): Promise<void> {
+  async claimAllMail(): Promise<void> {
     const session = this.refillSession
     this.track(TRACK_EVENTS.mailClaimAll)
-    return this.write('mail', this.api.mailClaimAll({}), ['mail'],
-      r => this.targets.mailClaimed?.(r), () => session === this.refillSession)
+    const outcome = await this.api.mailClaimAll({})
+    if (session !== this.refillSession) return
+    if (outcome.kind === 'ok') {
+      this.targets.mailClaimed?.(outcome.data)
+    } else {
+      this.say('mail', outcome)
+      // 首次领取已入账但回包丢失时，浏览器同键重发可能只交付 1002。
+      // 查回权威列表，不重发领取，也不从附件推算一份成功回执。
+      if (outcome.kind !== 'biz' || outcome.code !== 1002) return
+    }
+    if (session === this.refillSession) await this.refresh('mail')
   }
 
   /**
@@ -3023,7 +3032,8 @@ export class AppRoot {
   readMail(mailId: string): Promise<void> {
     const session = this.refillSession
     this.track(TRACK_EVENTS.mailRead, { mailId })
-    return this.write('mail', this.api.mailRead({ mailId }), ['mail'],
+    // 领取不改变未读。标已读成功后另取服务端红点树，不能根据可见行消点。
+    return this.write('mail', this.api.mailRead({ mailId }), ['mail', 'reddot'],
       undefined, () => session === this.refillSession)
   }
 

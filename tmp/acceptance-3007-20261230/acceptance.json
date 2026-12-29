@@ -1,0 +1,360 @@
+{
+  "issue": 3007,
+  "task": "#2927 B16 #2",
+  "parent": "eec29010d3d639bbe8f549c3007e830d26d7e02f",
+  "owner": "01a2c417-3b12-7701-9f7a-89b9b33ae024",
+  "turn": "01a2c417-3bd5-7060-a655-c0cbf27bca90",
+  "scope": "仅本机 dev 内存服、独立合成号与 Chromium Web。每包三个号。仅将 Web 包 HTTP 和 WS 地址指向本机随机端口。桥接层暂存真实列表、首次领取转发前回 503 或首次领取成功后断开。未注入业务成功，未调用客户端业务方法。使用预览工具关闭引导遮罩。",
+  "source": {
+    "client/assets/scripts/game/session/AppRoot.ts": "8df151dbe8a9997d95e9018de2d718320ecdceaa0f59f55aa1165365808a5f02",
+    "client/tests/AppRoot.test.ts": "909e23cf9522ea9f95947123c37076b12efb4237a7895afd5c09e61032eb0401",
+    "before": "4fd59cc8ef7e316e30c648a2c505a50f07916b9860d4ee26079beedace7e4400"
+  },
+  "inputs": {
+    "base": "eec29010d3d639bbe8f549c3007e830d26d7e02f",
+    "reuse": {
+      "tmp/acceptance-2950-20261229/acceptance.json": "e2bec9bbeb2d6806093dfbdd2699cf7ab50f78054709d431eaf800aeecc7b896",
+      "tmp/acceptance-2951-20261229/acceptance.json": "c40d4f5af4d2b868916f9459c6637b8aab37be9e876fb54b99eaff24e260c2b4",
+      "tmp/acceptance-3002-20261230/acceptance.json": "0c6a11689172ca51504c783d8d072ce547ba8f90bd8e24b07fe8a273169398ba",
+      "tmp/acceptance-3004-20261230/acceptance.json": "9cf7581914db770cacb1e65f417dd072caa0b051c69fbc508c5432b286ff6ed2",
+      "tmp/acceptance-3005-20261230/acceptance.json": "89e9b66511746a93af150305379b669b992dab261e8fad8341d1105fc47d18b1"
+    },
+    "inputs": {
+      "3004src": [
+        637,
+        "0e912bb1b6fbe3d5b0ecd1f592e8f385f9e73d06b19791b5ec1617e953ecd2c9"
+      ],
+      "3004web": [
+        340,
+        "817a936d0ee2d30253c8894e5bf5b65bd5f15dee430c4fcb5d9542dd7be55bae"
+      ],
+      "client\\temp\\mail-web-01a2c417\\candidate": [
+        637,
+        "7837d83d6619a6a6425598dfcb93c0e558f80de6250b3485ee2fdb9526a54e42"
+      ],
+      ".": [
+        637,
+        "7837d83d6619a6a6425598dfcb93c0e558f80de6250b3485ee2fdb9526a54e42"
+      ],
+      "web": [
+        340,
+        "e48f63137db9f20cc270ebe074c1747b37493bdbc910f4a8ff5e3e6eb95815ed"
+      ],
+      "server .": [
+        1162,
+        "0b44dcb4061957ba4c8e20739e1e99f7bd2487be66b592bb00358e5e3672ba64"
+      ],
+      "server client\\temp\\qa-01a2c31d\\2927\\build": [
+        1162,
+        "0b44dcb4061957ba4c8e20739e1e99f7bd2487be66b592bb00358e5e3672ba64"
+      ]
+    },
+    "build": {
+      "root": "client/temp/mail-web-01a2c417/candidate/client/build/web-mobile",
+      "changed": [
+        "assets/main/index.js"
+      ],
+      "finalTree": "e48f63137db9f20cc270ebe074c1747b37493bdbc910f4a8ff5e3e6eb95815ed",
+      "log": "10c6380faeb8d2090d0dd4f6bbbfd49afa2ab4ff242c7723451e7019e95c3b67",
+      "main": "d23c7f945527238c0f8ef53993d5cd0ed3b482c4f590fda5002a6f35d403acb1",
+      "manifest": "7837d83d6619a6a6425598dfcb93c0e558f80de6250b3485ee2fdb9526a54e42",
+      "wrapper": "1a0f18542361b92488c8fffef86865cddd13a672a20e594679f32e2050cf3132"
+    },
+    "runtime": {
+      "classesAndResources": 1621,
+      "jars": 96,
+      "sha256": "7144f3f23f0e278edab53ba5786b92883a022f7d057514db3e0b4b63efb166ef"
+    },
+    "tools": {
+      "CityHost.java": "4586339f7c92094b2c788eb4b458b534c0e43903f669604199f5c7bd0b04a430",
+      "run.py": "4b057df2d0e4f79d9ee4610c6cb3e9a6a9166c395f7bf8f3f66640a366990956",
+      "mail.mjs": "19a483f925b0e8c00f1dfac5e5a106387dd8a1bf0288eeebfb1daa7205ec9f6c",
+      "guide-overlay.mjs": "40cedab5aa8657b4e4ebde09cfd538e0362f5d88a141b39851e34499dafe6f22",
+      "cocos-click.mjs": "2705f48382165067a34f18f7cf6b95b66fb6e99210b99f4763a8eef1864c7cf6",
+      "preview-server.mjs": "092ca393cc43505b92db8d506db688a38cc5dc1efbf6cd738f172d3f71516890"
+    }
+  },
+  "original": {
+    "changed": [
+      "assets/main/index.js"
+    ],
+    "finalTree": "817a936d0ee2d30253c8894e5bf5b65bd5f15dee430c4fcb5d9542dd7be55bae",
+    "log": "1e83f7d61dedeb8e15ad49c441a4af36417262ef8dbb632ba13e64faaa474fd1",
+    "main": "ed9d711bfbe7da549204cccdef11e95b7fa87c2dd6b34d270312d5469db62b91",
+    "manifest": "0e912bb1b6fbe3d5b0ecd1f592e8f385f9e73d06b19791b5ec1617e953ecd2c9",
+    "wrapper": "8136ad2d076b1e2aca8b3c9f7d42864409f00b92d367b7d6be929903352b671a"
+  },
+  "reuse": "核 #2950/#2951 原回执、#3002 输入和限速方法、#3004 原包、#3005 点击脚手架。#2950 回执 Windows 检出换行规范化后与基线一致。前后核验 637 项客户端输入、340 项产物、1162 项服务端输入及运行时。仅 AppRoot.ts 与主脚本字节变化。未重跑旧合成批次。",
+  "observed": "正常与弱网都能复现已读后导航点仍亮，重开未清。丢成功回包后 Chromium 在一次 fetch 内同键重发，浏览器只收到 1002，原包仍显示可领取，手点重开恢复。另设 503 确认客户端显式重试。两批均无重复发奖，旧列表跨领取与已读回执后未回退。",
+  "change": "仅同会话领取 1002 在原失败提示及埋点后查回邮件，不推断发奖或追加写入。标已读成功后同步红点树。确定拒绝不补读。保持旧会话保护和成功回执。",
+  "result": "每包正常、503 重试及提交后丢回包三场。修复后各由 200 到 210 再到 210，领取不消未读，点行已读后未读数及导航红点均清。旧可领列表晚到 182 ms，前后整屏相同。旧未读列表晚到 66 ms。丢包组无成功结果行，自动查回已领取。禁用后再点无额外领取。",
+  "profile": {
+    "latency": 400,
+    "downloadThroughput": 50000,
+    "uploadThroughput": 50000,
+    "connectionType": "cellular3g"
+  },
+  "browser": "153.0.8010.12",
+  "node": "v20.13.0",
+  "originalExit": 1,
+  "candidateExit": 0,
+  "runs": {
+    "baseline04": [
+      {
+        "mode": "normal",
+        "clicks": 4,
+        "http": 7,
+        "screens": 4,
+        "faults": [
+          "read-dot-stale"
+        ],
+        "gold": [
+          200,
+          210,
+          210
+        ],
+        "codes": [
+          0
+        ],
+        "delayed": [],
+        "redPixels": {
+          "before": 414,
+          "after-claim": 414,
+          "read": 414,
+          "reopen": 414
+        },
+        "warnings": 4,
+        "expected503": 0
+      },
+      {
+        "mode": "retry",
+        "clicks": 6,
+        "http": 9,
+        "screens": 5,
+        "faults": [
+          "read-dot-stale"
+        ],
+        "gold": [
+          200,
+          210,
+          210
+        ],
+        "codes": [
+          "503 before forward",
+          0
+        ],
+        "delayed": [
+          {
+            "heldMs": 1926,
+            "lateByMs": 150
+          },
+          {
+            "heldMs": 994,
+            "lateByMs": 67
+          }
+        ],
+        "redPixels": {
+          "before": 414,
+          "after-claim": 414,
+          "read": 414,
+          "reopen": 414,
+          "after-stale": 414
+        },
+        "warnings": 1,
+        "expected503": 1
+      },
+      {
+        "mode": "lost",
+        "clicks": 5,
+        "http": 8,
+        "screens": 5,
+        "faults": [
+          "claim-not-reconciled",
+          "read-dot-stale"
+        ],
+        "gold": [
+          200,
+          210,
+          210
+        ],
+        "codes": [
+          0,
+          1002
+        ],
+        "delayed": [],
+        "redPixels": {
+          "before": 414,
+          "after-claim": 414,
+          "read": 414,
+          "reopen": 414,
+          "manual": 414
+        },
+        "warnings": 1,
+        "expected503": 0
+      }
+    ],
+    "candidate01": [
+      {
+        "mode": "normal",
+        "clicks": 4,
+        "http": 8,
+        "screens": 4,
+        "faults": [],
+        "gold": [
+          200,
+          210,
+          210
+        ],
+        "codes": [
+          0
+        ],
+        "delayed": [],
+        "redPixels": {
+          "before": 414,
+          "after-claim": 414,
+          "read": 0,
+          "reopen": 0
+        },
+        "warnings": 4,
+        "expected503": 0
+      },
+      {
+        "mode": "retry",
+        "clicks": 6,
+        "http": 10,
+        "screens": 5,
+        "faults": [],
+        "gold": [
+          200,
+          210,
+          210
+        ],
+        "codes": [
+          "503 before forward",
+          0
+        ],
+        "delayed": [
+          {
+            "heldMs": 2193,
+            "lateByMs": 182
+          },
+          {
+            "heldMs": 1312,
+            "lateByMs": 66
+          }
+        ],
+        "redPixels": {
+          "before": 414,
+          "after-claim": 414,
+          "read": 0,
+          "reopen": 0,
+          "after-stale": 414
+        },
+        "warnings": 1,
+        "expected503": 1
+      },
+      {
+        "mode": "lost",
+        "clicks": 4,
+        "http": 9,
+        "screens": 4,
+        "faults": [],
+        "gold": [
+          200,
+          210,
+          210
+        ],
+        "codes": [
+          0,
+          1002
+        ],
+        "delayed": [],
+        "redPixels": {
+          "before": 414,
+          "after-claim": 414,
+          "read": 0,
+          "reopen": 0
+        },
+        "warnings": 1,
+        "expected503": 0
+      }
+    ]
+  },
+  "screens": "Windows OCR 校验标题、可领与已领文字和结果行。1920×1080 视口，导航邮件中心 (1072,1012)。在 [1140,960,1180,1000) 检查 RGB (214,60,50) 的红色像素。OCR 部分非断言文字识别有误，未人工评价画质。",
+  "validation": "AppRoot 编译两次均退出 0。新增断言原版失败 2 项，1083/1085。修复后 1085/1085，跳过及取消均 0。两个 TypeScript 工程退出 0。Creator 3.8.7 独立目录构建，原进程 36、脚本 0、无 missing or invalid。两包 HTTP 51 份，点击 29 次，截图 27 张。归档读回校验基线退出 1、候选 0，10 个破坏样本全部拒绝。 发送口 158 个无缺口，埋点覆盖 96 个动作。参数门提示 5 个字典有而代码未打的参数。",
+  "firstFailures": "baseline01 换行校验先失败，baseline02 CDP 变量遮蔽。baseline03 断连由 Chromium 重发，为区分客户端重试在 baseline04 改首发为 503。早期单测日志中文编码异常，序号、计数、断言可读。初次 OCR 的 Get-FileHash 不可用，改由 .NET 计算并用 Python 独立复验。首次打包字符串路径调用 read_bytes 失败，统一转 Path 后复验。 缺失限速标识的反例先触发 KeyError，改为断言拒绝。新增表行单独调用漏传文档退出 2，补传后通过。差异检查发现 verify.py 末尾空行，去除并重新打包读回。",
+  "warnings": "两包各 4 条 WebGL 性能警告，1 条重试与 1 条邮件重复提示，503 控制台预期报错各 1 条，无其他控制台或页面错误。",
+  "limits": "B16 #2 保持黄。未验运营商 3G、微信、真机、MongoDB、生产、其他面板、所有断连形态或全量。#139、全局提示与奖励规则未改，#2846 第26段独立道路掩码缺口保留。未推送。",
+  "archive": {
+    "path": "client/temp/mail-web-01a2c417/B16-3007-local.zip",
+    "sha256": "c4883b18e5e05cf50978f01273f7df735a6742e126ca475b17d606eeac736ab9",
+    "bytes": 4470995,
+    "files": 119,
+    "readback": [
+      1,
+      0
+    ],
+    "negative": [
+      "fake-pointer",
+      "missing-rule",
+      "wrong-request",
+      "not-late",
+      "failed-screenshot",
+      "wrong-reward",
+      "fake-claim",
+      "stale-dot",
+      "no-reload",
+      "wrong-body"
+    ]
+  },
+  "commands": [
+    "Git Bash Node 20.13.0，候选隔离目录清除 ELECTRON_RUN_AS_NODE 后 bash scripts/build-webmobile.sh",
+    "从对应版本 release 根运行 python -B -X utf8 tmp/acceptance-3007-20261230/run.py <fresh-dir> [client/temp/mail-web-01a2c417]，原版本省略最后参数。需本机既有 #3002/#3004 输入及构建。",
+    "在解压目录用 Python 和 Pillow 运行 python -B -X utf8 verify.py baseline04 --baseline 和 python -B -X utf8 verify.py candidate01。前者须输出三场含故障明细并退 1，后者退 0。",
+    "bash scripts/check-client-typecheck.sh",
+    "client 目录执行 node node_modules/typescript/bin/tsc -p tsconfig.test.json --outDir <out> 后 node --test --import ./<out>/tests/_resourceNamesSetup.js <out>/tests/AppRoot.test.js"
+  ],
+  "gates": {
+    "append": {
+      "cmd": "bash scripts/check-checklist-append-only.sh",
+      "exit": 0
+    },
+    "table": {
+      "cmd": "bash scripts/check-checklist-table.sh",
+      "exit": 0
+    },
+    "rows": {
+      "cmd": "node scripts/check-new-table-rows.js 待完善收口_VibeCoding开发包.md 收口清单.md 验收矩阵.md",
+      "exit": 0
+    },
+    "refs": {
+      "cmd": "bash scripts/check-ledger-refs.sh",
+      "exit": 0
+    },
+    "coverage": {
+      "cmd": "bash scripts/check-track-coverage.sh",
+      "exit": 0
+    },
+    "dictionary": {
+      "cmd": "bash scripts/check-track-dictionary.sh",
+      "exit": 0
+    },
+    "params": {
+      "cmd": "bash scripts/check-track-params.sh",
+      "exit": 0
+    },
+    "send": {
+      "cmd": "bash scripts/check-client-send-paths.sh",
+      "exit": 0
+    },
+    "testrefs": {
+      "cmd": "bash scripts/check-dangling-test-refs.sh",
+      "exit": 0
+    },
+    "whitespace": {
+      "cmd": "git diff --cached --check",
+      "exit": 0
+    }
+  },
+  "captureFiles": "本机保留原始字节及其 SHA256。Git 规范化脚本换行，比较检出文件时按 LF 核对。"
+}
