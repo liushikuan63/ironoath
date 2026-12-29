@@ -1970,6 +1970,12 @@ export class GameBootstrap extends Component {
         if (!this.destroyed && this.guide?.isValid) this.guide.setBubbleSuppressed('quest', visible)
       }
       if (this.guide?.isValid) this.guide.setBubbleSuppressed('quest', quest.openPrompt !== null)
+      out.questReset = () => {
+        if (!this.destroyed) quest.resetSession()
+      }
+      out.questReady = () => {
+        if (!this.destroyed) quest.resumeSession()
+      }
       out.quest = (resp, scope) => quest.attach(resp, scope)
       out.questClaimed = resp => {
         const summary = buildClaimSummary(resp)

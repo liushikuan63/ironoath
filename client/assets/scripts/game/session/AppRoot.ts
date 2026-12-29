@@ -441,6 +441,10 @@ export interface PanelTargets {
    * 任务面板（B12 §1）。**行里带 {@code heroChoices}**：首日那条主线送将任务是三选一，
    * 界面必须先让玩家选一个再领（服务端刻意不替玩家默认挑）。
    */
+  /** 常驻任务面板也承载活动与签到，重新登录时一并清除。 */
+  questReset?(): void
+  /** 登录成功且资源名称已就绪，允许面板按当前页签重新取数。 */
+  questReady?(): void
   /** 任务列表到货。**scope 是客户端自己请求的那一族**（响应里不重复它，见 `QuestScope.ts`）。 */
   quest?(resp: QuestListResp, scope: QuestScope): void
   /** 服务端任务领取回执，成功一次只递一次；实际额度及邮箱说明均取响应。 */
@@ -634,8 +638,9 @@ export class AppRoot {
   /** 领奖后整份替换活动列表和红点树。两者也能独立刷新，分别淘汰各自的旧响应。 */
   private activityReadVersion = 0
   private reddotReadVersion = 0
-  /** QUEST权威刷新使此前发出的其他族响应过期；同族只接受最后一次请求。 */
+  /** 任务、活动与签到共用登录就绪标记。登录失败后 playerId 仍可能保留旧值。 */
   private questOwner: string | null = null
+  /** QUEST权威刷新使此前发出的其他族响应过期；同族只接受最后一次请求。 */
   private questGeneration: object = {}
   private readonly questRequestTokens = new Map<QuestScope, object>()
   /** 商店：当前页签与最近一次兑换的临时提示。货架来自 /shop/list 的响应，不缓存计算 */
@@ -996,6 +1001,7 @@ export class AppRoot {
     this.refillSession++
     this.questOwner = null
     this.questRequestTokens.clear()
+    this.targets.questReset?.()
     // 同一道具可同时出现在两个账号里。新库存尚未读到或读取失败时，旧选择也不能继续用。
     this.bagResp = null
     this.bagPickVersion++
@@ -1122,6 +1128,7 @@ export class AppRoot {
     // 续训默认批数独立于资源名；滚动升级缺少资源名字段时也必须接收它，
     // 缺少批数字段则回到最小值，不能继承此前会话的默认设置。
     applyAutoTrainDefaultBatches(outcome.data.autoTrainDefaultBatches ?? 1)
+    this.targets.questReady?.()
     await this.prefetch('city', 'army', 'hero', 'bag', 'resources', 'stage', 'stamina', 'social', 'power',
       'world', 'quest', 'reddot')
     // 首屏拉齐之后再弹「自上次登录以来」（B25-S3）：它要读城市/社交那两份已到的数据，
@@ -1531,10 +1538,13 @@ export class AppRoot {
         return
       }
       case 'activity': {
+        const owner = this.questOwner
+        if (owner === null || owner !== this.playerId) return
         const session = this.refillSession
         const version = ++this.activityReadVersion
         const result = await this.api.activityList()
-        if (!current() || session !== this.refillSession || version !== this.activityReadVersion) return
+        if (!current() || session !== this.refillSession || owner !== this.playerId
+            || version !== this.activityReadVersion) return
         // 剩余时间用响应自带的 serverNow 和窗口结束时刻相减（铁律 5）。
         this.deliver('activity', result, r => this.targets.activity?.(r, r.serverNow))
         return
@@ -2795,8 +2805,10 @@ export class AppRoot {
    * 同一会话始终补拉三处，切号后连补拉也要跳过，避免以新身份发请求。
    */
   claimActivity(activityId: string): Promise<void> {
+    const owner = this.questOwner
+    if (owner === null || owner !== this.playerId) return Promise.resolve()
     const session = this.refillSession
-    const isCurrent = () => session === this.refillSession
+    const isCurrent = () => session === this.refillSession && owner === this.playerId
     this.track(TRACK_EVENTS.activityClaim, { activityId })
     return this.write('activity', this.api.activityClaim(claimActivityReq(activityId)), [],
       r => this.targets.activityClaimed?.(r), isCurrent)

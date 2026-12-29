@@ -1,0 +1,87 @@
+{
+  "artifacts": {
+    "2969-checklist-append-only.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "2969-checklist-append-only.log": "bbbad56ecd63cfce4a2b670394825a42c05192e97b171a7d00d4e1e9eb820956",
+    "2969-checklist-table.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "2969-checklist-table.log": "488ba5ab9634004b0611da259c7c6ea502830a906043b6f0c3a0ba9ff304c89f",
+    "app02.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "app02.tap": "d567334fba2c5e38da912efd7e689ddc2d357b258f98a8b9701a20b6a2247aa8",
+    "app03.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "app03.tap": "3d5e6a9fe1e0453445c119cfe81ab421da5a6786ddc6a811d9664d4f4eda4eb7",
+    "edge01-AppRoot.ts": "fa2dc0f735cc5394f2de231ba591cd3842cc67fd5f12127f0ad472a8f146179f",
+    "edge01-GameBootstrap.ts": "0d7fb26594ef3f337e5dac2c957418b471e0ce8bee6f5210fd2631ed88f47fec",
+    "edge01-QuestPanelView.ts": "e505207f185328658f0d037a82997d9e82df6f63dc65ea81c52b24b6746b6008",
+    "edge01.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "edge01.tap": "b8d38b43bcc576ba42f39d775c7db9aa28a61be65aabe715afdb38f44e26c2c6",
+    "edge02.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "edge02.tap": "20321f6d0b36e7dd7a6f40fe46e6e657c17652e31bcf0258cf8633722aaf5eaf",
+    "edges.cjs": "e63d8b7fc641aeceb837259c923f32858027084f9566f662b2cd694d23db05fc",
+    "fixed01.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "fixed01.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixed01.tap": "ce7b33e16f4213107325dd6c1a698056474b06f66ec68d1426852fd10146ded5",
+    "fixed02.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "fixed02.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixed02/tests/Selected2.js": "71dfa95bd889b5c194ac55664479e1a113866c372ddff80938d639259725ccc0",
+    "fixed02/tests/Support.js": "0c943b1d8358bce3e372c8e4ba3c649a65fd46e2e6ed446380dcaff4324ed6ad",
+    "prepare.cjs": "3a6a26c0a04eaf0476447566e3a92512693998f89a94a117bf6bf701f48cd3db",
+    "recovery.cjs": "f209a87640278905d210e7ca08faa8d575ce1419b805c4f7892ad7b6e5c89f17",
+    "scene2.cjs": "ff5e63fc5ebcc564803b05e80ff8a3b956ee3de76c4d6423d90403ab80308562",
+    "select.cjs": "5f4e36d76c8f454031bcf01489040e31b31c08538e4008cffdd583469c534140",
+    "select2.cjs": "267b681712e3ba9c64549d9b8cc80d5dd2dc2907ab31783868a1717b60f4fa4f",
+    "strict01-headless.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "strict01-headless.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict01-testcheck.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "strict01-testcheck.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict02-headless.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "strict02-headless.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict02-testcheck.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "strict02-testcheck.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "checked": "2026-12-29T14:12:34+08:00",
+  "issue": 2969,
+  "owner": "01a2c05e-62c9-7c73-aa87-78a0c04f909a",
+  "parent": "93d8c76d48cf22777bb790f6de19e9fb83fb33ac",
+  "remaining": "分步合成，未复跑已验批次，未验 Cocos 画面、真机和真实弱网，#2846 第26段仍缺独立道路掩码，余队列未完。",
+  "scope": "client/temp/qa-01a2c05e/2927",
+  "sources": {
+    "client/assets/scripts/game/session/AppRoot.ts": "d4ffa9cc3434cb635dd890afd4461f3be28c6d03d571c4e354256a73fbfd7db5",
+    "client/assets/scripts/scene/GameBootstrap.ts": "fc5269c2bc21573f581b20934e520c62a152b790c3ac01ba732866d698a5bc3f",
+    "client/assets/scripts/scene/QuestPanelView.ts": "504cd6efe632272e7dbe2a97e573199977c6936d0e9e76941abe5bd7705c6152",
+    "client/tests/AppRoot.test.ts": "0a4adc135d90e4969de0ae8db51b529460c6044b32ae3a40fead76c68c574264"
+  },
+  "status": "PASS_FOCUSED_SYNTHETIC",
+  "summary": "登录开始清三族缓存、待挂数据、分页、领取提示和三选一，旧行、选项、取消与确认不再作用到新会话。未就绪活动及签到不发请求和埋点。首修场景替身 13/13，补测 6/8，等待登录切两签后仍加载的 2 红已补当前页按需取数，仅复验红项及新对照 6/6。新增 AppRoot 回归 2/2，最终 headless 与 testcheck 退出 0。",
+  "turn": "01a2c05e-6360-7930-8fea-ac2e0c3f7c4e",
+  "verification": {
+    "environment": "Node 20.13.0 TypeScript 5.4.5 local cc stand-ins, extracted production bindings, synthetic harness, fresh UUIDs. No live server, engine or device.",
+    "fixed01": {
+      "edge": [
+        6,
+        8
+      ],
+      "scene": [
+        13,
+        13
+      ],
+      "skipped": 0
+    },
+    "fixed02": {
+      "excludedPriorBlocks": 424,
+      "newAppRoot": [
+        2,
+        2
+      ],
+      "recovery": [
+        6,
+        6
+      ],
+      "skipped": 0,
+      "strict": [
+        "headless",
+        "testcheck"
+      ]
+    },
+    "issue": "app02 exited 1 before cases, missing semicolon before parenthesized test call after module.exports in temporary selector. app03 selected the same two new blocks after fixing delimiter, no prior test executed.",
+    "red": "#2968, edge01 two failed on fixed01 (0 vs 1 activity list)"
+  }
+}

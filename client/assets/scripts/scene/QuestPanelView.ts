@@ -105,6 +105,8 @@ const TAB_HEIGHT = 34
 
 @ccclass('QuestPanelView')
 export class QuestPanelView extends Component {
+  /** 行会复用，已派发的旧点击即便碰上相同任务或活动 ID 也不能跨登录执行。 */
+  private session: object = {}
   private list: QuestListView | null = null
   /**
    * 各族的任务列表（任务 / 成就 / 首杀图鉴）。
@@ -202,6 +204,30 @@ export class QuestPanelView extends Component {
     ensureFamily('hero').then((loaded) => {
       if (loaded > 0 && this.isValid && this.promptPanel?.active) this.layoutPrompt()
     })
+  }
+
+  /** 登录开始就撤回旧内容。隐藏面板可能还没有 onLoad，新列表也可能一直读不到。 */
+  resetSession(): void {
+    this.session = {}
+    this.list = null
+    this.listsByScope.clear()
+    this.pendingList = null
+    this.pendingScope = 'QUEST'
+    this.activity = null
+    this.pendingActivity = null
+    this.tab = 'quest'
+    this.page = 0
+    this.hidePrompt()
+    this.clearOptions()
+    for (const label of [this.headerLabel, this.overflowLabel, this.receiptLabel, this.promptTitle]) {
+      if (label !== null) label.string = ''
+    }
+    this.render()
+  }
+
+  /** 重登等待期间切签时读请求会被拦下。仅补当前活动页，任务仍由首屏预拉。 */
+  resumeSession(): void {
+    if (this.tab === 'activity' || this.tab === 'signin') this.onActivityOpened?.()
   }
 
   override onDestroy(): void {
@@ -504,7 +530,6 @@ export class QuestPanelView extends Component {
       button.addComponent(Graphics)
       this.addLabel(button, 'Caption', 0, 0, COLOR_TEXT, 18)
     }
-    this.promptCancel.on('touch-end', () => this.hidePrompt())
     this.promptCancel.getChildByName('Caption')!.getComponent(Label)!.string = '取消'
     panel.active = false
   }
@@ -600,6 +625,10 @@ export class QuestPanelView extends Component {
     this.renderTabs()
     // 两个池都先归还：切页签时上一页的行必须消失（各页只归还自己那一半的话，
     // 从活动页切到任务/成就页会留下一屏活动行 —— 2026-09-16 由面板量具抓到）
+    for (const rows of [this.drawnRows, this.drawnActivity]) {
+      for (const node of rows) node.getChildByName('ClaimButton')?.off('touch-start')
+    }
+    this.rowQuestIds.clear()
     this.rowPool?.releaseAll(this.drawnRows)
     this.drawnRows.length = 0
     this.activityPool?.releaseAll(this.drawnActivity)
@@ -739,7 +768,10 @@ export class QuestPanelView extends Component {
       button.off('touch-start')
       button.active = row.claimable
       if (row.claimable) {
-        button.on('touch-start', (_event: EventTouch) => this.onClaimActivity?.(row.activityId))
+        const session = this.session
+        button.on('touch-start', () => {
+          if (session === this.session) this.onClaimActivity?.(row.activityId)
+        })
       }
     }
     const icon = node.getChildByName('Icon')
@@ -848,7 +880,10 @@ export class QuestPanelView extends Component {
       button.active = row.claimable
       this.rowQuestIds.set(node, row.questId)
       if (row.claimable) {
-        button.on('touch-start', (_event: EventTouch) => this.handleClaimClick(row))
+        const session = this.session
+        button.on('touch-start', () => {
+          if (session === this.session) this.handleClaimClick(row)
+        })
       }
     }
   }
@@ -872,17 +907,25 @@ export class QuestPanelView extends Component {
 
   // ---------- 三选一弹窗 ----------
 
+  private clearOptions(): void {
+    for (const option of Array.from(this.optionHeroIds.keys())) {
+      option.removeFromParent()
+      option.destroy()
+    }
+    this.optionHeroIds.clear()
+  }
+
   private showPrompt(prompt: HeroChoicePrompt): void {
     const panel = this.promptPanel, wrapped = this.promptScroll
     if (panel === null || wrapped === null || this.promptTitle === null) return
     this.prompt = prompt
     this.selectedHeroId = null
     this.promptTitle.string = prompt.title
-    for (const option of Array.from(this.optionHeroIds.keys())) {
-      option.removeFromParent()
-      option.destroy()
-    }
-    this.optionHeroIds.clear()
+    this.clearOptions()
+    this.promptCancel?.off('touch-end')
+    this.promptCancel?.on('touch-end', () => {
+      if (this.prompt === prompt) this.hidePrompt()
+    })
     for (const choice of prompt.candidates) {
       const option = new Node('HeroOption_' + choice.heroId)
       option.layer = panel.layer
@@ -904,7 +947,7 @@ export class QuestPanelView extends Component {
         ['MainSkill', 16], ['SubSkill', 16]] as const) this.addLabel(option, name, 0, 0, COLOR_TEXT, font)
       // 按下只作为滚动起点，超过拖动阈值由ScrollView取消；抬起选择也不发奖。
       option.on('touch-end', () => {
-        if (this.prompt === null || !this.promptPanel?.active) return
+        if (this.prompt !== prompt || !this.promptPanel?.active) return
         this.selectedHeroId = choice.heroId
         this.layoutPrompt()
       })
@@ -1041,11 +1084,16 @@ export class QuestPanelView extends Component {
       applyDialogButton(button, button === this.promptCancel || this.selectedHeroId !== null, buttonWidth, footerHeight)
       this.setPromptLabelBox(button.getChildByName('Caption')!.getComponent(Label)!, buttonWidth - 16, 28, 24)
     }
-    this.promptConfirm.off('touch-end', this.onConfirmHero, this)
+    this.promptConfirm.off('touch-end')
     const selected = prompt.candidates.find(choice => choice.heroId === this.selectedHeroId)
     this.promptConfirm.getChildByName('Caption')!.getComponent(Label)!.string = selected === undefined
       ? '选择后领取' : '领取 · ' + candidateLabel(selected)
-    if (selected !== undefined) this.promptConfirm.on('touch-end', this.onConfirmHero, this)
+    if (selected !== undefined) {
+      // 旧确认可能在新弹窗弹出后才到。绑定本次弹窗与选项，不能从新弹窗借用选择。
+      this.promptConfirm.on('touch-end', () => {
+        if (this.prompt === prompt && this.selectedHeroId === selected.heroId) this.onConfirmHero()
+      })
+    }
     this.promptLayoutKey = [size.width, size.height, area.x, area.y, area.width, area.height].join(':')
   }
 
@@ -1061,6 +1109,10 @@ export class QuestPanelView extends Component {
   private hidePrompt(): void {
     this.prompt = null
     this.selectedHeroId = null
+    this.promptCancel?.off('touch-end')
+    this.promptConfirm?.off('touch-end')
+    const caption = this.promptConfirm?.getChildByName('Caption')?.getComponent(Label)
+    if (caption) caption.string = '选择后领取'
     if (this.promptPanel !== null) {
       this.promptPanel.active = false
     }

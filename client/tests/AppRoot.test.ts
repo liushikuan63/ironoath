@@ -11233,3 +11233,58 @@ test('任务迟到：断连耗尽后保留原请求键，不入离线队列，�
   assert.deepEqual(h.attached, ['quest', 'resources', 'reddot'])
   assert.deepEqual(h.errors.map(([panel]) => panel), ['quest'])
 })
+
+test('常驻任务重登在 init 前撤销界面，失败后禁止签到读写与埋点，成功后恢复按需领取', async () => {
+  const h = harness()
+  const changes: string[] = []
+  h.targets.questReset = () => changes.push('reset')
+  h.targets.questReady = () => changes.push('ready')
+  const playerId = randomUUID(), activityId = randomUUID()
+  const assertBlocked = async () => {
+    const calls = h.http.calls.length, events = h.events.length
+    await h.root.refresh('activity')
+    await h.root.claimActivity(activityId)
+    assert.equal(h.http.calls.length, calls)
+    assert.equal(h.events.length, events)
+  }
+  await assertBlocked()
+  assert.equal(await questLogin(h, playerId), true)
+  const release = h.http.hold('/player/init')
+  const pending = questLogin(h, randomUUID())
+  try {
+    assert.deepEqual(changes, ['reset', 'ready', 'reset'])
+    await assertBlocked()
+    h.http.failPaths.add('/player/init')
+  } finally {
+    release()
+  }
+  assert.equal(await pending, false)
+  await assertBlocked()
+  assert.deepEqual(changes, ['reset', 'ready', 'reset'])
+  h.http.failPaths.delete('/player/init')
+  assert.equal(await questLogin(h, playerId), true)
+  assert.deepEqual(changes, ['reset', 'ready', 'reset', 'reset', 'ready'])
+  assert.equal(h.http.countOf('/activity/list'), 0)
+  h.attached.length = 0
+  await h.root.claimActivity(activityId)
+  assert.equal(h.http.countOf('/activity/claim'), 1)
+  assert.deepEqual(h.attached, ['activityClaimed', 'activity', 'resources', 'reddot'])
+})
+
+test('常驻任务重登只通知成功的当前会话，迟到的同号登录不能再次恢复面板', async () => {
+  const h = harness()
+  const playerId = randomUUID()
+  const changes: string[] = []
+  h.targets.questReset = () => changes.push('reset')
+  h.targets.questReady = () => changes.push('ready')
+  const release = h.http.hold('/player/init')
+  const first = questLogin(h, playerId)
+  try {
+    assert.equal(await questLogin(h, playerId), true)
+  } finally {
+    release()
+  }
+  assert.equal(await first, false)
+  assert.deepEqual(changes, ['reset', 'reset', 'ready'])
+  assert.equal(h.http.countOf('/activity/list'), 0)
+})
