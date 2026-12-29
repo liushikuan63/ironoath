@@ -1023,7 +1023,7 @@ export class GameApi {
    * 那正是 B12 验收 1 要禁止的假红点。
    */
   socialReddot(): Promise<NetOutcome<ReddotTreeResp>> {
-    return this.read<ReddotTreeResp>('/social/reddot')
+    return this.read<ReddotTreeResp>('/social/reddot', undefined, true)
   }
 
   /**
@@ -1496,12 +1496,12 @@ export class GameApi {
    * （上一轮没领的行标 EXPIRED、没碰过的行进新一轮），所以每次都真拉，不拿缓存糊弄。
    */
   activityList(): Promise<NetOutcome<ActivityListResp>> {
-    return this.read<ActivityListResp>('/activity/list')
+    return this.read<ActivityListResp>('/activity/list', undefined, true)
   }
 
   /** POST /activity/claim。requestId 由 mutate 补（同任务/邮件：客户端不生成幂等键）。 */
   activityClaim(req: Omit<ActivityClaimReq, 'requestId'>): Promise<NetOutcome<ActivityClaimResp>> {
-    return this.mutate<ActivityClaimReq, ActivityClaimResp>('/activity/claim', req)
+    return this.mutate<ActivityClaimReq, ActivityClaimResp>('/activity/claim', req, false, true)
   }
 
   /**

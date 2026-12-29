@@ -626,6 +626,9 @@ export class AppRoot {
   private heroRead = 0
   /** 打开邮箱和写后刷新共用序号，旧列表不能把已读或已领取的邮件画回原状。 */
   private mailReadVersion = 0
+  /** 领奖后整份替换活动列表和红点树。两者也能独立刷新，分别淘汰各自的旧响应。 */
+  private activityReadVersion = 0
+  private reddotReadVersion = 0
   /** QUEST权威刷新使此前发出的其他族响应过期；同族只接受最后一次请求。 */
   private questGeneration: object = {}
   private readonly questRequestTokens = new Map<QuestScope, object>()
@@ -1448,21 +1451,30 @@ export class AppRoot {
         this.deliver('mail', result, r => this.targets.mail?.(r, this.timeSync.serverNow()))
         return
       }
-      case 'activity':
-        // 用响应自带的 serverNow 而不是本地时钟：剩余时间是这两个服务端时刻相减（铁律 5）
-        this.deliver('activity', await this.api.activityList(),
-          r => this.targets.activity?.(r, r.serverNow))
+      case 'activity': {
+        const session = this.refillSession
+        const version = ++this.activityReadVersion
+        const result = await this.api.activityList()
+        if (!current() || session !== this.refillSession || version !== this.activityReadVersion) return
+        // 剩余时间用响应自带的 serverNow 和窗口结束时刻相减（铁律 5）。
+        this.deliver('activity', result, r => this.targets.activity?.(r, r.serverNow))
         return
+      }
       case 'guide':
         // 引导只在登录后拉一次（它是"新号前 5 分钟"的东西，不该每次切面板都发一遍请求）
         this.deliver('guide', await this.api.guideScript(), r => this.targets.guide?.(r))
         return
-      case 'reddot':
-        this.deliver('reddot', await this.api.socialReddot(), r => {
+      case 'reddot': {
+        const session = this.refillSession
+        const version = ++this.reddotReadVersion
+        const result = await this.api.socialReddot()
+        if (!current() || session !== this.refillSession || version !== this.reddotReadVersion) return
+        this.deliver('reddot', result, r => {
           this.reddot.applyServer(r.nodes)
           this.targets.reddot?.(this.reddot)
         })
         return
+      }
       case 'world':
         await this.loadWorld(current)
     }
@@ -2659,14 +2671,16 @@ export class AppRoot {
   // ---------- 活动（B17） ----------
 
   /**
-   * 领一次活动奖励。成功后重拉列表（那一行要变成「本轮已领取」），
-   * 并把回执单独递一次给结果行 —— 与一键领邮件同一条：玩家想知道的是「我刚才领到了什么」。
+   * 只向发起领取的会话递交回执。丢包后重试被拒也可能已经到账，
+   * 同一会话始终补拉三处，切号后连补拉也要跳过，避免以新身份发请求。
    */
   claimActivity(activityId: string): Promise<void> {
+    const session = this.refillSession
+    const isCurrent = () => session === this.refillSession
     this.track(TRACK_EVENTS.activityClaim, { activityId })
     return this.write('activity', this.api.activityClaim(claimActivityReq(activityId)), [],
-      r => this.targets.activityClaimed?.(r))
-      .finally(() => this.refresh('activity', 'resources', 'reddot'))
+      r => this.targets.activityClaimed?.(r), isCurrent)
+      .finally(() => isCurrent() ? this.refresh('activity', 'resources', 'reddot') : undefined)
   }
 
   // ---------- 社交 ----------

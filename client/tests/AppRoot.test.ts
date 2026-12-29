@@ -57,6 +57,8 @@ import type { ApplicationView } from '../assets/scripts/game/social/AllianceAppl
 import type { SkillPickView } from '../assets/scripts/game/hero/SkillPick'
 import type { MarchComposeView } from '../assets/scripts/game/session/AppRoot'
 import type { ChoiceOption } from '../assets/scripts/game/session/Choices'
+import { buildActivityList } from '../assets/scripts/game/activity/ActivityPanel'
+import type { ActivityListResp } from '../assets/scripts/net/generated/ActivityProtocol'
 import type { ClientReddotTree } from '../assets/scripts/game/reddot/ReddotTree'
 import { resetWorld, initializeWorld, feedViewport } from '../assets/scripts/game/world/WorldContext'
 
@@ -2571,6 +2573,165 @@ test('邮件领取重试前换号，不带新身份投递旧意图', async () =>
   assert.equal(attempts, 1)
   assert.equal(h.http.countOf('/mail/list'), 0)
   assert.deepEqual(h.errors, [])
+})
+
+// B16 #2。领奖后的列表、余额和红点与打开面板时的旧请求可以交错完成。
+function activitySnapshot(claimed: boolean): ActivityListResp {
+  return {
+    activities: [{
+      id: 'harvest', name: '丰收', state: claimed ? 'RUNNING' : 'CLAIMABLE',
+      progress: 4, goal: 4, claimed, windowEndAt: SERVER_NOW + 60000, windowStartAt: null,
+      category: 'EVENT', rewards: null, details: null, automatic: false, processing: false,
+    }],
+    serverNow: SERVER_NOW + Number(claimed) * 1000, claimableCount: claimed ? 0 : 1,
+  }
+}
+
+function activityDots(lit: boolean) {
+  return {
+    nodes: [{ key: 'activity', lit, children: [{ key: 'activity/claimable', lit, children: [] }] }],
+    leafCount: 1, serverNow: SERVER_NOW,
+  }
+}
+
+for (const action of ['claim', 'reopen'] as const) {
+  test('活动并发：新列表到达后不再显示旧轮次的可领取按钮 ' + action, async () => {
+    const h = harness()
+    await h.root.start('activity-order-' + action, '甲')
+    const views: unknown[] = []
+    h.targets.activity = (data, now) => {
+      const view = buildActivityList(data, now)
+      views.push([view.rows[0]?.statusText, view.rows[0]?.claimable, view.claimableText, now])
+    }
+    h.http.queueResponses('/activity/list', activitySnapshot(false), activitySnapshot(true))
+    const release = h.http.hold('/activity/list')
+    const pending = h.root.refresh('activity')
+    if (action === 'claim') await h.root.claimActivity('harvest')
+    else await h.root.refresh('activity')
+    release()
+    await pending
+    assert.equal(h.http.countOf('/activity/list'), 2)
+    assert.deepEqual(views, [['本轮已领取', false, null, SERVER_NOW + 1000]])
+    assert.equal(h.attached.filter(key => key === 'activityClaimed').length, Number(action === 'claim'))
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+test('活动并发：领奖前发出的整树和余额读取不能覆盖新值', async () => {
+  const h = harness()
+  await h.root.start('activity-dependents', '甲')
+  const balances: number[] = []
+  h.targets.resources = data => balances.push(data.serverNow)
+  h.http.queueResponses('/resource/detail', { resources: [], serverNow: SERVER_NOW },
+    { resources: [], serverNow: SERVER_NOW + 1000 })
+  h.http.queueResponses('/social/reddot', activityDots(true), activityDots(false))
+  const releaseDots = h.http.hold('/social/reddot')
+  const releaseBalance = h.http.hold('/resource/detail')
+  const first = Promise.all([h.root.refresh('reddot'), h.root.refresh('resources')])
+  await h.root.claimActivity('harvest')
+  assert.equal(h.reddotTree?.isLit('activity/claimable'), false)
+  releaseBalance()
+  releaseDots()
+  await first
+  assert.deepEqual(balances, [SERVER_NOW + 1000])
+  assert.equal(h.reddotTree?.isLit('activity/claimable'), false)
+  assert.equal(h.reddotTree?.isLit('activity'), false)
+  assert.deepEqual(h.errors, [])
+})
+
+for (const panel of ['activity', 'reddot'] as const) {
+  test('活动并发：旧业务拒绝不报错，当前请求拒绝仍报告 ' + panel, async () => {
+    const h = harness()
+    await h.root.start('activity-rejection-' + panel, '甲')
+    const path = panel === 'activity' ? '/activity/list' : '/social/reddot'
+    const release = h.http.hold(path)
+    const pending = h.root.refresh(panel)
+    await h.root.refresh(panel)
+    h.http.failPaths.add(path)
+    release()
+    await pending
+    assert.equal(h.errors.length, 0)
+    await h.root.refresh(panel)
+    assert.deepEqual(h.errors.map(([key]) => key), [panel])
+  })
+}
+
+for (const path of ['/activity/list', '/activity/claim', '/social/reddot'] as const) {
+  test('活动换号：晚到的应答不得触发回执、报错或补拉 ' + path, async () => {
+    const h = harness()
+    await h.root.start('activity-owner-a', '甲')
+    const release = h.http.hold(path)
+    const pending = path === '/activity/claim' ? h.root.claimActivity('harvest')
+      : h.root.refresh(path === '/activity/list' ? 'activity' : 'reddot')
+    h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: 'activity-owner-b' })
+    assert.equal(await h.root.start('activity-owner-b', '乙'), true)
+    const count = h.http.calls.length
+    h.attached.length = 0
+    release()
+    await pending
+    assert.deepEqual(h.http.calls.slice(count).map(c => c.path), [])
+    assert.deepEqual(h.attached, [])
+    assert.deepEqual(h.errors, [])
+  })
+
+  test('活动换号：退避时登录后不能以新身份重投 ' + path, async () => {
+    let release!: () => void
+    let entered!: () => void
+    const paused = new Promise<void>(resolve => { entered = resolve })
+    const gate = new Promise<void>(resolve => { release = resolve })
+    const h = harness({ delay: async () => { entered(); await gate } })
+    await h.root.start('activity-retry-a', '甲')
+    const get = h.http.get.bind(h.http)
+    const post = h.http.post.bind(h.http)
+    let failed = false
+    const interrupt = (url: string) => {
+      if (failed || new URL(url).pathname !== path) return false
+      failed = true
+      return true
+    }
+    h.http.get = async (url, headers) => interrupt(url) ? { status: 503, bodyText: '' } : get(url, headers)
+    h.http.post = async (url, body, headers) => interrupt(url) ? { status: 503, bodyText: '' } : post(url, body, headers)
+    const pending = path === '/activity/claim' ? h.root.claimActivity('harvest')
+      : h.root.refresh(path === '/activity/list' ? 'activity' : 'reddot')
+    await paused
+    h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: 'activity-retry-b' })
+    assert.equal(await h.root.start('activity-retry-b', '乙'), true)
+    const count = h.http.calls.length
+    release()
+    await pending
+    assert.deepEqual(h.http.calls.slice(count).map(c => c.path), [])
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+test('活动弱网：领奖丢包后同键重试，重复领取被拒仍按服务端状态刷新三处', async () => {
+  const signals: string[] = []
+  const h = harness({ notifyNetwork: signal => {
+    if (signal.path === '/activity/claim') signals.push(signal.kind)
+  } })
+  await h.root.start('activity-uncertain', '甲')
+  h.attached.length = 0
+  const post = h.http.post.bind(h.http)
+  const bodies: string[] = []
+  h.http.post = async (url, body, headers) => {
+    if (new URL(url).pathname === '/activity/claim') {
+      bodies.push(body)
+      if (bodies.length === 1) throw new Error('连接中断')
+    }
+    return post(url, body, headers)
+  }
+  h.http.bizFailNext = { code: 9999, msg: '本轮已领取', detail: null }
+  h.http.overrides.set('/activity/list', activitySnapshot(true))
+  h.http.overrides.set('/social/reddot', activityDots(false))
+  await h.root.claimActivity('harvest')
+  assert.equal(bodies.length, 2)
+  assert.ok(JSON.parse(bodies[0]!).requestId)
+  assert.equal(bodies[0], bodies[1])
+  assert.deepEqual(signals, ['retry', 'recovered'])
+  assert.deepEqual(h.errors.map(([key]) => key), ['activity'])
+  assert.deepEqual(h.attached, ['activity', 'resources', 'reddot'])
+  assert.equal(h.lastActivityNow, SERVER_NOW + 1000)
+  assert.equal(h.reddotTree?.isLit('activity/claimable'), false)
 })
 
 test('活动列表：刷新打 /activity/list，递下去的是响应 + 服务端时刻（剩余时间靠这两个数相减）', async () => {

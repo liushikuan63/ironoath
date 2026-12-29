@@ -1,0 +1,222 @@
+{
+  "issue": 2953,
+  "owner": "01a2bfcc-cd7f-7793-a90c-0975f91d6741",
+  "turn": "01a2bfcc-cdfe-7b72-8382-9e4fc9702575",
+  "parent": "3b9589c5a1723d8662903f5c72ad0fcb84e699a3",
+  "checked": "2026-12-29T11:28:47+08:00",
+  "scope": "client/temp/qa-01a2bfcc/2927/activity01",
+  "summary": "新测从 11 红 1 绿到 12 项全过，另 16 组断连、503、拒绝和恢复通过。三条路径绑定身份，同会话领奖仍用同键重试并补拉三处，切号不再以新号重投或补拉。",
+  "remaining": "仅客户端隔离合成。领奖耗尽后列表成功仍清全局提示，范围待裁。未验真机、真实网络、服务端发奖和其他面板。",
+  "fixes": 2952,
+  "runtime": "Node 20.13.0, TypeScript 5.4.5, RoutingHttp only",
+  "sources": {
+    "client/tests/AppRoot.test.ts": "401486232d918ba02cfea3c6e7fc9041f2be1efaa09093fdee8d2e0527e52e75",
+    "client/assets/scripts/game/session/AppRoot.ts": "cd55192e44472ed951894e43dcb0c8e0668e7f9ce2d33fb8246717d1182cb628",
+    "client/assets/scripts/game/session/GameApi.ts": "d46b7fd8ff3c6beee80fe34e01f5ad5c591d4146c9b266a0d5fc5f475422e51e"
+  },
+  "artifacts": {
+    "candidate-selection.json": "c1361c56cda8e949874c3ea93b3d23b108ab3345cddbcf151a6eaf3134b7fa9b",
+    "candidate-tap.log": "5c4761b8fd7c734e98e80227168ed9925da1091c4a543508317801795ba3e059",
+    "candidate.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "select.cjs": "d57af5b30719dac076640525192b7ce3579847e3fbcb08dc85c5690b247626b8",
+    "client/candidate/tests/Focused.js": "806a6849eeac353b3408f3639a5c703c7e8fe30b9fecfec34291972bdc61320c",
+    "client/candidate/tests/Fixtures.js": "0ead333653d54feed47266e97472bcf19f2dd12ff444e82e6ede26f958008b5f",
+    "controls.cjs": "963ea8ec384a6cd09918626f5273870cf3d471e52b760541c861f53403f9cfc4",
+    "observations.jsonl": "07e92df6d57d0d90bfbb88d8d0cf5771cc730d65b442433afdbcd82024b59957",
+    "verify.py": "8f0b3458c8ab08f965c6b90c7ca53bf1d9af17690c4b3bc60dbef7fc536eceb9",
+    "typecheck.json": "998d4c4be4e91e129b14a0a1d951b45f2aaa2bca8c89a3d0b63c98d51f2b0f5f"
+  },
+  "commands": [
+    "tsc -p client/tsconfig.test.json --outDir client/candidate --pretty false",
+    "node select.cjs candidate",
+    "node --test --import ./client/candidate/tests/_resourceNamesSetup.js ./client/candidate/tests/Focused.js",
+    "node controls.cjs",
+    "python -B -X utf8 verify.py (same checks executed in memory)",
+    "tsc --project client/tsconfig.headless.json --noEmit",
+    "tsc --project client/tsconfig.testcheck.json --noEmit"
+  ],
+  "regressions": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "exit": 0
+  },
+  "controls": {
+    "total": 16,
+    "passed": 16,
+    "failed": 0,
+    "skipped": 0,
+    "paths": [
+      "/activity/list",
+      "/activity/claim",
+      "/social/reddot"
+    ],
+    "modes": [
+      "business rejection",
+      "disconnect or 503 and recover",
+      "disconnect or 503 exhausted, manual read",
+      "claim only: lost reply then rejection"
+    ],
+    "uniqueClaimIds": 6,
+    "exit": 0
+  },
+  "typecheck": {
+    "testcheck": 0,
+    "headless": 0
+  },
+  "samples": [
+    {
+      "path": "/activity/claim",
+      "mode": "recover-disconnect",
+      "attempts": 2,
+      "waits": [
+        11
+      ],
+      "sent": [
+        "/activity/claim",
+        "/activity/claim",
+        "/activity/list",
+        "/resource/detail",
+        "/social/reddot"
+      ],
+      "trace": [
+        [
+          "/activity/claim",
+          "retry",
+          "网络不稳定，正在重试（第 1 次）"
+        ],
+        [
+          "/activity/claim",
+          "recovered",
+          null
+        ],
+        [
+          "/activity/list",
+          "recovered",
+          null
+        ],
+        [
+          "/resource/detail",
+          "recovered",
+          null
+        ],
+        [
+          "/social/reddot",
+          "recovered",
+          null
+        ]
+      ],
+      "rendered": [
+        [
+          "receipt",
+          "已领取：金币 ×37"
+        ],
+        [
+          "list",
+          "本轮已领取",
+          false,
+          null
+        ],
+        [
+          "wallet",
+          137
+        ],
+        [
+          "dot",
+          false,
+          true
+        ]
+      ],
+      "errors": [],
+      "lastNotice": null,
+      "identicalPost": true
+    },
+    {
+      "path": "/activity/claim",
+      "mode": "exhaust-503",
+      "attempts": 3,
+      "waits": [
+        11,
+        22
+      ],
+      "sent": [
+        "/activity/claim",
+        "/activity/claim",
+        "/activity/claim",
+        "/activity/list",
+        "/resource/detail",
+        "/social/reddot"
+      ],
+      "trace": [
+        [
+          "/activity/claim",
+          "retry",
+          "网络不稳定，正在重试（第 1 次）"
+        ],
+        [
+          "/activity/claim",
+          "retry",
+          "网络不稳定，正在重试（第 2 次）"
+        ],
+        [
+          "/activity/claim",
+          "givenUp",
+          "网络不稳定，重试 2 次仍未接通，请检查网络"
+        ],
+        [
+          "/activity/list",
+          "recovered",
+          null
+        ],
+        [
+          "/resource/detail",
+          "recovered",
+          null
+        ],
+        [
+          "/social/reddot",
+          "recovered",
+          null
+        ]
+      ],
+      "rendered": [
+        [
+          "list",
+          "本轮已领取",
+          false,
+          null
+        ],
+        [
+          "wallet",
+          137
+        ],
+        [
+          "dot",
+          false,
+          true
+        ]
+      ],
+      "errors": [
+        [
+          "activity",
+          "网络不通：服务端故障 HTTP 503"
+        ]
+      ],
+      "lastNotice": null,
+      "identicalPost": true,
+      "manual": {
+        "last": [
+          "list",
+          "本轮已领取",
+          false,
+          null
+        ],
+        "notice": null,
+        "count": 3
+      }
+    }
+  ]
+}
