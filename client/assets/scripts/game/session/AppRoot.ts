@@ -408,6 +408,8 @@ export interface PanelTargets {
   socialCreate?(form: CreateForm | null): void
   /** 退出/解散里"已按下第一下"的那一行（null = 没有）。视图只改字，不发请求。 */
   socialExit?(armed: ExitKey | null): void
+  /** 原组织的行在新摘要交付之前也不得继续响应。 */
+  socialMembershipReset?(scope: ExitScope): void
   /** 转让里"已按下第一下"的那个成员（null = 没有）。 */
   socialTransfer?(armed: { scope: ExitScope, memberId: string } | null): void
   /** 可申请联盟那一屏（B26 S6）：行与那句总量说明都由纯逻辑算好。 */
@@ -838,6 +840,8 @@ export class AppRoot {
   private creating: { scope: CreateScope, name: string, tag: string } | null = null
   /** 退出/解散里已经按下第一下的那一行（第二下才真发请求，见 `SocialExit` 的那条不对称）。 */
   private armedExit: ExitKey | null = null
+  /** 以请求自身作标记。退队再入同一队也不能让旧请求复活或解除新请求的保护。 */
+  private readonly membershipWrites = new Map<ExitScope, symbol>()
   /** 转让里已经按下第一下的那个成员（B26 S4，同样两下才算数）。 */
   private armedTransfer: { scope: ExitScope, memberId: string } | null = null
   /** 可申请联盟那一屏（B26 S6）。只在"没有联盟"的时候拉，入盟的人不需要看别人家。 */
@@ -1024,6 +1028,8 @@ export class AppRoot {
    */
   async start(deviceId: string, nickName: string, wxCode: string | null = null): Promise<boolean> {
     this.refillSession++
+    this.resetMembership('squad')
+    this.resetMembership('alliance')
     this.shopOwner = null
     // 即使同号重登，也必须撤掉旧行和闭包里的操作资格，不能沿用 Store 残留的身份。
     this.rallyOwner = null
@@ -3066,6 +3072,13 @@ export class AppRoot {
     } else {
       this.say('social', rally)
     }
+    const transfer = this.armedTransfer?.scope
+    const disband = this.armedExit?.action === 'disband' ? this.armedExit.scope : null
+    if ((transfer && !gate(state, transfer === 'squad' ? 'SQUAD' : 'ALLIANCE', 'TRANSFER_LEADER').allowed)
+      || (disband && !gate(state, disband === 'squad' ? 'SQUAD' : 'ALLIANCE',
+        disband === 'squad' ? 'DISBAND_SQUAD' : 'DISBAND_ALLIANCE').allowed)) {
+      this.cancelSocialConfirmation()
+    }
     this.permissions = state
     if (!this.canReviewApplications()) this.invalidateApplications()
     this.publishCreateGates()
@@ -3156,6 +3169,51 @@ export class AppRoot {
       })
   }
 
+  /** 切页、离开面板、换行或换登录都撤销第一按。已发出的请求另按组织归属处理。 */
+  cancelSocialConfirmation(): void {
+    if (this.armedExit !== null) {
+      this.armedExit = null
+      this.targets.socialExit?.(null)
+    }
+    if (this.armedTransfer !== null) {
+      this.armedTransfer = null
+      this.targets.socialTransfer?.(null)
+    }
+  }
+
+  private resetMembership(scope: ExitScope): void {
+    this.membershipWrites.delete(scope)
+    this.targets.socialMembershipReset?.(scope)
+    if (this.armedExit?.scope === scope || this.armedTransfer?.scope === scope) {
+      this.cancelSocialConfirmation()
+    }
+  }
+
+  private async changeMembership(scope: ExitScope, action: ExitAction | 'transfer',
+      send: (current: () => boolean) => Promise<NetOutcome<SocialSummaryResp>>): Promise<void> {
+    const token = Symbol()
+    this.membershipWrites.set(scope, token)
+    const current = () => this.membershipWrites.get(scope) === token && this.socialReady()
+    try {
+      const result = await send(current)
+      if (!current()) return
+      if (result.kind !== 'ok') {
+        this.say('social', result)
+        return
+      }
+      // 成功退队本身会撤销令牌，仍须补拉。另一层级可能刚换过组织，不用旧回执覆盖它。
+      if (action === 'transfer') {
+        if (scope === 'alliance') this.invalidateAlliancePermissions()
+        else this.invalidateSquadPermissions()
+      } else if (this.lastSocialSummary !== null) {
+        this.acceptSocialSummary({ ...this.lastSocialSummary, [scope]: result.data[scope] })
+      }
+      await this.refresh('social', 'reddot')
+    } finally {
+      if (this.membershipWrites.get(scope) === token) this.membershipWrites.delete(scope)
+    }
+  }
+
   /**
    * 按下「退出 / 解散」：第一下只把那一行改成"确认…"，第二下才真发请求（B26 S3）。
    *
@@ -3163,28 +3221,21 @@ export class AppRoot {
    * 不该为此在服务端请求里多塞一个参数。换一行按就等于重新数第一下。
    */
   requestExit(scope: ExitScope, action: ExitAction): Promise<void> {
+    if (!this.socialReady() || this.membershipWrites.has(scope)) return Promise.resolve()
     const armed = this.armedExit
     if (armed === null || armed.scope !== scope || armed.action !== action) {
+      this.cancelSocialConfirmation()
       this.armedExit = { scope, action }
       this.targets.socialExit?.(this.armedExit)
       return Promise.resolve()
     }
-    this.armedExit = null
-    this.targets.socialExit?.(null)
+    this.cancelSocialConfirmation()
     this.track(action === 'leave' ? TRACK_EVENTS.socialLeave : TRACK_EVENTS.socialDisband, {
       scope: trackParam(scope === 'squad' ? 'SQUAD' : 'ALLIANCE'),
     })
-    const call = scope === 'squad'
-      ? (action === 'leave' ? this.api.squadLeave({}) : this.api.squadDisband({}))
-      : (action === 'leave' ? this.api.allianceLeave({}) : this.api.allianceDisband({}))
-    // 'social' 那一路顺手重拉三道门：退了队权限就该空掉，解散之后连"未加入"那一行都要换字
-    const session = this.refillSession
-    const allianceId = this.lastSocialSummary?.alliance?.id
-    return this.write('social', call, ['social', 'reddot'], summary => {
-      if (scope === 'alliance' && allianceId === this.lastSocialSummary?.alliance?.id) {
-        this.acceptSocialSummary(summary)
-      }
-    }, () => session === this.refillSession)
+    return this.changeMembership(scope, action, current => scope === 'squad'
+      ? (action === 'leave' ? this.api.squadLeave({}, current) : this.api.squadDisband({}, current))
+      : (action === 'leave' ? this.api.allianceLeave({}, current) : this.api.allianceDisband({}, current)))
   }
 
   /**
@@ -3192,27 +3243,22 @@ export class AppRoot {
    * 想反悔就得求新队长把人换回来，所以它和那两条一样不可逆。
    */
   requestTransfer(scope: ExitScope, memberId: string): Promise<void> {
+    if (!this.socialReady() || this.membershipWrites.has(scope)) return Promise.resolve()
     const armed = this.armedTransfer
     if (armed === null || armed.scope !== scope || armed.memberId !== memberId) {
+      this.cancelSocialConfirmation()
       this.armedTransfer = { scope, memberId }
       this.targets.socialTransfer?.(this.armedTransfer)
       return Promise.resolve()
     }
-    this.armedTransfer = null
-    this.targets.socialTransfer?.(null)
+    this.cancelSocialConfirmation()
     this.track(TRACK_EVENTS.socialTransfer, {
       scope: trackParam(scope === 'squad' ? 'SQUAD' : 'ALLIANCE'),
       memberId: trackParam(memberId),
     })
-    const epoch = this.reviewEpoch
-    const session = this.refillSession
-    return this.write('social',
-      scope === 'squad'
-        ? this.api.squadTransfer({ memberId })
-        : this.api.allianceTransfer({ memberId }),
-      ['social', 'reddot'], () => {
-        if (scope === 'alliance' && epoch === this.reviewEpoch) this.invalidateAlliancePermissions()
-      }, () => session === this.refillSession)
+    return this.changeMembership(scope, 'transfer', current => scope === 'squad'
+      ? this.api.squadTransfer({ memberId }, current)
+      : this.api.allianceTransfer({ memberId }, current))
   }
 
   /**
@@ -3333,6 +3379,11 @@ export class AppRoot {
 
   private acceptSocialSummary(summary: SocialSummaryResp): void {
     const changed = this.lastSocialSummary?.alliance?.id !== summary.alliance?.id
+    if (this.lastSocialSummary?.squad?.id !== summary.squad?.id) {
+      this.resetMembership('squad')
+      this.invalidateSquadPermissions()
+    }
+    if (changed) this.resetMembership('alliance')
     this.lastSocialSummary = summary
     if (changed) this.invalidateAlliancePermissions()
   }
@@ -3340,6 +3391,13 @@ export class AppRoot {
   private canReviewApplications(): boolean {
     return this.socialReady() && this.lastSocialSummary?.alliance != null
       && gate(this.permissions, 'ALLIANCE', 'APPROVE_APPLICATION').allowed
+  }
+
+  private invalidateSquadPermissions(): void {
+    // 退队或交出队长后，即使摘要补读失败，旧授权也不能恢复管理键。
+    this.gatesFlight = null
+    this.permissions = withPermissionScope(this.permissions, 'SQUAD', [], null, this.permissions.loaded)
+    if (this.permissionsLoaded) this.publishCreateGates()
   }
 
   private invalidateAlliancePermissions(): void {

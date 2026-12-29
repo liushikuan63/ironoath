@@ -196,6 +196,7 @@ export class SocialPanelView extends Component {
   private readonly drawnRows: Node[] = []
   private readonly rowActionIds = new Map<Node, string>()
   private rowRevision = 0
+  private readonly staleMemberships = new Set<ExitScope>()
   private readonly tabLabels = new Map<Tab, Label>()
   private readonly tabButtons = new Map<Tab, Node>()
   private readonly tabDots = new Map<Tab, Graphics>()
@@ -232,6 +233,7 @@ export class SocialPanelView extends Component {
   /** 点「创建小队 / 创建联盟」那一行（B26 S2）：由编排层打开表单弹层。 */
   onSocialCreate: ((scope: CreateScope) => void) | null = null
   /** 点「退出 / 解散」那一行（B26 S3）：第一下由编排层把行改成"确认…"，第二下才发请求。 */
+  onCancelConfirmation: (() => void) | null = null
   onSocialExit: ((scope: ExitScope, action: ExitAction) => void) | null = null
   /** 点成员行上的「转让」（B26 S4）：同样两下才算数，目标就是这一行的人。 */
   onSocialTransfer: ((scope: ExitScope, memberId: string) => void) | null = null
@@ -298,6 +300,15 @@ export class SocialPanelView extends Component {
     }
   }
 
+  override onDisable(): void {
+    this.onCancelConfirmation?.()
+    this.rowRevision++
+  }
+
+  override onEnable(): void {
+    this.render()
+  }
+
   override onDestroy(): void {
     this.rowRevision++
     this.rowPool?.destroy()
@@ -322,6 +333,7 @@ export class SocialPanelView extends Component {
     this.onHelpAll = null
     this.onDonate = null
     this.onSocialCreate = null
+    this.onCancelConfirmation = null
     this.onSocialExit = null
     this.onSocialTransfer = null
     this.onSocialExpand = null
@@ -365,6 +377,7 @@ export class SocialPanelView extends Component {
     }
     this.allianceMembers.length = 0
     this.allianceMembers.push(...allianceMembers)
+    this.staleMemberships.clear()
     this.lastResp = resp
     this.lastHelps = [...helpRequests]
     this.lastOffsetMs = offsetMs
@@ -478,11 +491,18 @@ export class SocialPanelView extends Component {
     }
   }
 
+  invalidateMembership(scope: ExitScope): void {
+    this.staleMemberships.add(scope)
+    this.pending = null
+    this.rowRevision++
+  }
+
   switchTab(tab: Tab): void {
     if (this.tab === tab) {
       return
     }
     this.tab = tab
+    this.onCancelConfirmation?.()
     // 换页签就撤销"已按下第一下"：那一行不在这页上了，留着会让下一次点击把另一页的动作发出去
     this.armedExit = null
     this.armedTransfer = null
@@ -1312,6 +1332,10 @@ export class SocialPanelView extends Component {
     }
     // 两颗审批键都绑定这一轮绘制。解绑节点不能撤回已派发的旧回调，同一人也可能再次申请。
     const revision = this.rowRevision
+    const tab = this.tab
+    // 旧触摸回调可能在解绑后才执行。禁止拿执行时的页签替换绘制时的组织。
+    const currentMemberRow = () => revision === this.rowRevision && tab === this.tab
+      && (tab === 'squad' || tab === 'alliance') && !this.staleMemberships.has(tab)
     const currentAllianceRow = () => this.tab === 'alliance' && revision === this.rowRevision
     if (second !== undefined) {
       second.off('touch-start')
@@ -1327,6 +1351,7 @@ export class SocialPanelView extends Component {
         }
         if (secondDraft.enabled) {
           second.on('touch-start', () => {
+            if ((secondDraft.kind === 'socialExit' || secondDraft.kind === 'socialTransfer') && !currentMemberRow()) return
             if (secondDraft.kind === 'socialReject' && !currentAllianceRow()) return
             this.dispatchRow(secondDraft.kind, secondDraft.id)
           }, this)
@@ -1377,6 +1402,7 @@ export class SocialPanelView extends Component {
     // 行池复用时，同一支集结在重登后仍可能有相同 id，旧按钮只能操作绘制时的名单。
     const roster = kind === 'rallyJoin' || kind === 'rallyQuit' || kind === 'rallyCancel' ? this.rallyData : undefined
     button.on('touch-start', () => {
+      if ((kind === 'socialExit' || kind === 'socialTransfer') && !currentMemberRow()) return
       if (kind === 'socialJoin' && (this.tab !== 'squad' || revision !== this.rowRevision)) return
       if ((kind === 'socialApply' || kind === 'socialReview') && !currentAllianceRow()) return
       if (roster !== undefined && (this.tab !== 'rally' || roster !== this.rallyData)) return
@@ -1456,6 +1482,7 @@ export class SocialPanelView extends Component {
         }
         if (kind === 'pagePrev' || kind === 'pageNext') {
           // 翻页不是玩家意图，是一次浏览：不发请求、不打埋点，只重画
+          this.onCancelConfirmation?.()
           this.page = kind === 'pagePrev' ? this.page - 1 : this.page + 1
           this.render()
           return

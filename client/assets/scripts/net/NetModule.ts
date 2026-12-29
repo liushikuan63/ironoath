@@ -117,6 +117,8 @@ export interface RequestOptions {
   readonly retryOnNetworkFailure?: boolean
   /** Account-specific confirmations must never retry or replay under another login identity. */
   readonly bindPlayerIdentity?: boolean
+  /** 有些写口由服务端按当前组织定位，登录未变也可能失效。仅在本次发送和退避期间使用。 */
+  readonly isCurrent?: () => boolean
   /**
    * 断网时是否入离线队列。
    *
@@ -331,7 +333,7 @@ export class NetModule {
     }
     const bodyText = JSON.stringify(payload)
 
-    if (options.bindPlayerIdentity && options.queueWhenOffline) {
+    if ((options.bindPlayerIdentity || options.isCurrent) && options.queueWhenOffline) {
       return { kind: 'network', message: '账号绑定操作不可进入离线队列，请保持登录后重试', queued: false, requestId }
     }
     if (!this.online && (options.queueWhenOffline ?? false)) {
@@ -344,7 +346,7 @@ export class NetModule {
 
     return this.sendWithRetry<TResp>(path, requestId, requestId !== null && options.retryOnNetworkFailure !== false,
       (url, headers) => this.deps.http.post(url, bodyText, headers),
-      options.bindPlayerIdentity ? this.identityRevision : null)
+      options.bindPlayerIdentity ? this.identityRevision : null, options.isCurrent)
   }
 
   /**
@@ -390,9 +392,12 @@ export class NetModule {
     retryable: boolean,
     send: (url: string, headers: Readonly<Record<string, string>>) => Promise<HttpResponse>,
     boundIdentityRevision: number | null = null,
+    isCurrent?: () => boolean,
   ): Promise<NetOutcome<TResp>> {
     const url = this.config.baseUrl + path
     const attempts = retryable ? this.tuning.maxRetryAttempts + 1 : 1
+    const expired = () => (boundIdentityRevision !== null && boundIdentityRevision !== this.identityRevision)
+      || isCurrent?.() === false
     let lastError = '未知网络错误'
 
     for (let attempt = 0; attempt < attempts; attempt++) {
@@ -400,7 +405,7 @@ export class NetModule {
         this.emit({ kind: 'retry', path, attempt, maxAttempts: attempts - 1 })
         await this.deps.delay(this.backoffMs(attempt))
       }
-      if (boundIdentityRevision !== null && boundIdentityRevision !== this.identityRevision) {
+      if (expired()) {
         return { kind: 'network', message: '登录身份已变更，原操作已停止重试', queued: false, requestId }
       }
       const traceId = this.deps.newTraceId()
@@ -409,7 +414,7 @@ export class NetModule {
       this.lastTraceIdValue = traceId
       try {
         const response = await send(url, this.headers(traceId))
-        if (boundIdentityRevision !== null && boundIdentityRevision !== this.identityRevision) {
+        if (expired()) {
           return { kind: 'network', message: '登录身份已变更，原操作回执已失效', queued: false, requestId }
         }
         // 拿到任何响应都说明链路是通的（哪怕业务失败），据此纠正 online 标记
@@ -424,7 +429,7 @@ export class NetModule {
         this.emit({ kind: 'recovered', path })
         return this.parseEnvelope<TResp>(response.status, response.bodyText, traceId)
       } catch (error) {
-        if (boundIdentityRevision !== null && boundIdentityRevision !== this.identityRevision) {
+        if (expired()) {
           return { kind: 'network', message: '登录身份已变更，原操作回执已失效', queued: false, requestId }
         }
         lastError = describeError(error)

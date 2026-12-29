@@ -1125,24 +1125,24 @@ export class GameApi {
     return this.mutate<SquadIdReq, SocialSummaryResp>('/squad/join', req, false, true)
   }
 
-  squadLeave(req: Omit<SquadSelfReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<SquadSelfReq, SocialSummaryResp>('/squad/leave', req)
+  squadLeave(req: Omit<SquadSelfReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<SquadSelfReq, SocialSummaryResp>('/squad/leave', req, false, true, undefined, isCurrent)
   }
 
   /**
    * POST /squad/disband（B26 S3）。端点早就有（`SocialEndpointTest` 里那三条解散用例一直在打它），
    * 客户端却连方法都没有 —— 于是队长只能退队、不能解散，而这两条在服务端是两套账。
    */
-  squadDisband(req: Omit<SquadSelfReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<SquadSelfReq, SocialSummaryResp>('/squad/disband', req)
+  squadDisband(req: Omit<SquadSelfReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<SquadSelfReq, SocialSummaryResp>('/squad/disband', req, false, true, undefined, isCurrent)
   }
 
   squadKick(req: Omit<SquadMemberReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
     return this.mutate<SquadMemberReq, SocialSummaryResp>('/squad/kick', req)
   }
 
-  squadTransfer(req: Omit<SquadMemberReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<SquadMemberReq, SocialSummaryResp>('/squad/transfer', req)
+  squadTransfer(req: Omit<SquadMemberReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<SquadMemberReq, SocialSummaryResp>('/squad/transfer', req, false, true, undefined, isCurrent)
   }
 
   /**
@@ -1173,16 +1173,16 @@ export class GameApi {
     return this.mutate<AllianceReviewReq, SocialSummaryResp>('/alliance/review', req, false, true)
   }
 
-  allianceLeave(req: Omit<AllianceSelfReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<AllianceSelfReq, SocialSummaryResp>('/alliance/leave', req)
+  allianceLeave(req: Omit<AllianceSelfReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<AllianceSelfReq, SocialSummaryResp>('/alliance/leave', req, false, true, undefined, isCurrent)
   }
 
   allianceKick(req: Omit<AllianceMemberReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
     return this.mutate<AllianceMemberReq, SocialSummaryResp>('/alliance/kick', req)
   }
 
-  allianceTransfer(req: Omit<AllianceMemberReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<AllianceMemberReq, SocialSummaryResp>('/alliance/transfer', req)
+  allianceTransfer(req: Omit<AllianceMemberReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<AllianceMemberReq, SocialSummaryResp>('/alliance/transfer', req, false, true, undefined, isCurrent)
   }
 
   allianceSetRole(req: Omit<AllianceRoleReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
@@ -1202,8 +1202,8 @@ export class GameApi {
     return this.mutate<AllianceTechReq, AllianceTechResp>('/alliance/tech', req)
   }
 
-  allianceDisband(req: Omit<AllianceSelfReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<AllianceSelfReq, SocialSummaryResp>('/alliance/disband', req)
+  allianceDisband(req: Omit<AllianceSelfReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<AllianceSelfReq, SocialSummaryResp>('/alliance/disband', req, false, true, undefined, isCurrent)
   }
 
   /**
@@ -1433,6 +1433,7 @@ export class GameApi {
     queueWhenOffline = false,
     bindPlayerIdentity = false,
     originalRequestId?: string,
+    isCurrent?: () => boolean,
   ): Promise<NetOutcome<TResp>> {
     const requestId = originalRequestId ?? this.deps.newRequestId()
     if (requestId.trim() === '') {
@@ -1442,7 +1443,8 @@ export class GameApi {
     const session = this.sessionGeneration
     const sentAt = this.deps.now()
     const outcome = await this.deps.net.post<TReq, TResp>(path, body,
-      { idempotent: true, requestId, queueWhenOffline, bindPlayerIdentity })
+      { idempotent: true, requestId, queueWhenOffline, bindPlayerIdentity, ...(isCurrent && { isCurrent }) })
+    if (isCurrent && !isCurrent()) return this.staleOutcome()
     return this.calibrate(outcome, sentAt, session)
   }
 

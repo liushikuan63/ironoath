@@ -13461,3 +13461,261 @@ async function rosterReadBackoff(change: 'relogin' | 'switch' | 'stay') {
 test('审批名单退避：同号重登后不再读取旧名单', () => rosterReadBackoff('relogin'))
 test('审批名单退避：换号后不借用新身份补发旧读取', () => rosterReadBackoff('switch'))
 test('审批名单退避：同一登录可用原身份补读', () => rosterReadBackoff('stay'))
+
+// 这六条写口不带组织 ID。确认和退避都必须只属于发起时的登录及那一次入队、入盟。
+type MembershipAction = 'leave' | 'disband' | 'transfer'
+async function membershipFixture(scope: ExitKey['scope'], action: MembershipAction, delay?: NetDeps['delay']) {
+  const h = harness(delay ? { delay } : {})
+  const me = String(randomUUID()), member = String(randomUUID())
+  const path = '/' + scope + '/' + action
+  const summary = {
+    ...summaryBody(),
+    squad: { id: String(randomUUID()), name: '山泉', leaderId: me, members: [] },
+    alliance: { id: String(randomUUID()), name: '江水', tag: '江', memberCount: 2 },
+  }
+  const grant = { ...permissionBody(), permissions: ['TRANSFER_LEADER', 'DISBAND_ALLIANCE', 'DISBAND_SQUAD'] }
+  h.http.overrides.set('/social/summary', summary)
+  h.http.overrides.set('/social/permissions', grant)
+  h.http.overrides.set('/social/createPolicy', createPolicyBody())
+  h.http.overrides.set(path, action === 'transfer' ? summary : { ...summary, [scope]: null })
+  assert.equal(await powerSessionLogin(h, me), true)
+  await h.root.loadSocialGates()
+  assert.deepEqual(h.errors, [])
+  h.http.calls.length = 0
+  const press = () => action === 'transfer'
+    ? h.root.requestTransfer(scope, member) : h.root.requestExit(scope, action)
+  async function changeOrg(revert = false) {
+    h.http.overrides.set('/social/summary', revert ? summary : {
+      ...summary, [scope]: { ...summary[scope], id: randomUUID() },
+    })
+    await h.root.refresh('social')
+  }
+  const sent = () => h.http.calls.filter(c => c.path === path)
+  return { h, me, member, scope, path, press, sent, changeOrg, summary, grant }
+}
+
+async function membershipBackoff(scope: ExitKey['scope'], action: MembershipAction,
+                                 change: 'login' | 'other' | 'org' | 'none') {
+  let begin!: () => void, release!: () => void
+  const waiting = new Promise<void>(resolve => { begin = resolve })
+  const delayed = new Promise<void>(resolve => { release = resolve })
+  const { h, me, member, path, press, changeOrg } = await membershipFixture(scope, action,
+    async () => { begin(); await delayed })
+  const post = h.http.post.bind(h.http)
+  const attempts: Array<[string | undefined, string]> = []
+  h.http.post = async (url, body, headers = {}) => {
+    if (new URL(url).pathname === path) {
+      attempts.push([headers['X-Player-Id'], body])
+      if (attempts.length === 1) {
+        if (change === 'login') throw new Error('合成断连')
+        return { status: 503, bodyText: '' }
+      }
+    }
+    return post(url, body, headers)
+  }
+  await press()
+  const old = press()
+  await waiting
+  if (change === 'org') { await changeOrg(); await changeOrg(true) }
+  if (change === 'login' || change === 'other') {
+    assert.equal(await powerSessionLogin(h, change === 'login' ? me : randomUUID()), true)
+  }
+  const before = h.http.countOf('/social/summary')
+  release()
+  await old
+  assert.equal(attempts[0]?.[0], me)
+  assert.equal(attempts.length, change === 'none' ? 2 : 1)
+  if (change === 'none') {
+    assert.deepEqual(attempts[0], attempts[1])
+    const body = JSON.parse(attempts[0]![1])
+    assert.ok(body.requestId)
+    assert.equal(body.memberId, action === 'transfer' ? member : undefined)
+  }
+  assert.equal(h.http.countOf('/social/summary'), before + (change === 'none' ? 1 : 0))
+  assert.deepEqual([h.net.pendingCount(), h.errors], [0, []])
+}
+
+for (const scope of ['squad', 'alliance'] as const) {
+  for (const action of ['leave', 'disband', 'transfer'] as const) {
+    const title = '组织二次确认：' + scope + '/' + action
+    for (const change of ['login', 'other', 'org'] as const) {
+      test(title + ' 首按失效 ' + change, async () => {
+        const { h, me, press, sent, changeOrg } = await membershipFixture(scope, action)
+        await press()
+        if (change === 'org') { await changeOrg(); await changeOrg(true) }
+        else assert.equal(await powerSessionLogin(h, change === 'login' ? me : randomUUID()), true)
+        await press()
+        assert.equal(sent().length, 0)
+        await press()
+        assert.equal(sent().length, 1)
+      })
+      test(title + ' 退避失效 ' + change, () => membershipBackoff(scope, action, change))
+    }
+    test(title + ' 同组织原键重试并刷新', () => membershipBackoff(scope, action, 'none'))
+    test(title + ' 换动作必须重按', async () => {
+      const { h, member, press, sent } = await membershipFixture(scope, action)
+      await press()
+      if (action === 'transfer') await h.root.requestExit(scope, 'leave')
+      else await h.root.requestTransfer(scope, member)
+      await press()
+      assert.equal(sent().length, 0)
+      await press()
+      assert.equal(sent().length, 1)
+    })
+    test(title + ' 未决只发一次，拒绝后可重新确认', async () => {
+      const { h, path, press, sent } = await membershipFixture(scope, action)
+      await press()
+      const release = h.http.hold(path)
+      const old = press()
+      await press()
+      await press()
+      const count = sent().length
+      h.http.failPaths.add(path)
+      release()
+      await old
+      assert.deepEqual([count, h.errors.length], [1, 1])
+      h.http.failPaths.delete(path)
+      await press()
+      assert.equal(sent().length, 1)
+      await press()
+      assert.equal(sent().length, 2)
+      assert.notEqual(sent()[0]?.body.requestId, sent()[1]?.body.requestId)
+    })
+    for (const change of ['org', 'other'] as const) {
+      for (const result of ['ok', 'biz', 'disconnect'] as const) {
+        test(title + ' 迟回 ' + change + '/' + result, async () => {
+          const { h, path, press, changeOrg } = await membershipFixture(scope, action)
+          const post = h.http.post.bind(h.http)
+          let resume!: () => void, attempts = 0
+          const blocked = new Promise<void>(resolve => { resume = resolve })
+          h.http.post = async (url, body, headers) => {
+            if (new URL(url).pathname === path) {
+              attempts++
+              await blocked
+              if (result === 'disconnect') throw new Error('合成迟到断连')
+              if (result === 'biz') h.http.failPaths.add(path)
+            }
+            return post(url, body, headers)
+          }
+          await press()
+          const old = press()
+          assert.equal(attempts, 1)
+          if (change === 'org') await changeOrg()
+          else assert.equal(await powerSessionLogin(h), true)
+          const snapshot = () => [h.http.countOf('/social/summary'), h.http.countOf('/social/reddot'),
+            h.errors.length, h.net.isOnline(), h.net.pendingCount(), attempts]
+          const before = snapshot()
+          resume()
+          await old
+          assert.deepEqual(snapshot(), before)
+        })
+      }
+    }
+  }
+}
+
+for (const scope of ['squad', 'alliance'] as const) {
+  const title = '组织确认边界：' + scope
+  for (const action of ['disband', 'transfer'] as const) {
+    test(title + ' 失权再授权不能续按 ' + action, async () => {
+      const { h, grant, press, sent } = await membershipFixture(scope, action)
+      await press()
+      h.http.overrides.set('/social/permissions', permissionBody())
+      await h.root.loadSocialGates()
+      h.http.overrides.set('/social/permissions', grant)
+      await h.root.loadSocialGates()
+      await press()
+      assert.equal(sent().length, 0)
+      await press()
+      assert.equal(sent().length, 1)
+    })
+  }
+  for (const action of ['leave', 'disband', 'transfer'] as const) {
+    test(title + ' 旧回执不能解开新组织的在途保护 ' + action, async () => {
+      const { h, path, press, sent, changeOrg } = await membershipFixture(scope, action)
+      const first = h.http.hold(path)
+      await press()
+      const old = press()
+      await changeOrg()
+      const second = h.http.hold(path)
+      await press()
+      const fresh = press()
+      const count = sent().length
+      first()
+      await old
+      await press()
+      await press()
+      second()
+      await fresh
+      assert.deepEqual([count, sent().length], [2, 2])
+    })
+    test(title + ' 成功后摘要失败也撤回旧管理权限 ' + action, async () => {
+      const { h, path, press } = await membershipFixture(scope, action)
+      h.http.failPaths.add('/social/summary')
+      await press()
+      await press()
+      assert.equal(h.http.countOf(path), 1)
+      assert.equal(h.http.countOf('/social/summary'), 1)
+      assert.equal(h.errors.length, 1)
+      assert.deepEqual(h.lastPermissions?.[scope], [])
+    })
+  }
+}
+
+for (const scope of ['squad', 'alliance'] as const) {
+  const title = '组织独立校验：' + scope
+  for (const action of ['leave', 'disband', 'transfer'] as const) {
+    test(title + ' 另一层级更换组织不吞掉当前写入 ' + action, async () => {
+      const { h, path, press, sent, summary } = await membershipFixture(scope, action)
+      const other = scope === 'squad' ? 'alliance' : 'squad'
+      const release = h.http.hold(path)
+      await press()
+      const old = press()
+      h.http.overrides.set('/social/summary', {
+        ...summary, [other]: { ...summary[other], id: randomUUID() },
+      })
+      await h.root.refresh('social')
+      const before = h.http.countOf('/social/summary')
+      release()
+      await old
+      assert.deepEqual([sent().length, h.http.countOf('/social/summary') - before, h.errors], [1, 1, []])
+    })
+    test(title + ' 成功前的旧授权不能覆盖已撤回的管理权限 ' + action, async () => {
+      const { h, path, press } = await membershipFixture(scope, action)
+      const release = h.http.hold('/social/permissions')
+      const old = h.root.loadSocialGates()
+      h.http.failPaths.add('/social/summary')
+      await press()
+      await press()
+      release()
+      await old
+      assert.equal(h.http.countOf(path), 1)
+      assert.deepEqual(h.lastPermissions?.[scope], [])
+    })
+  }
+}
+
+for (const scope of ['squad', 'alliance'] as const) {
+  const title = '组织目标确认：' + scope
+  test(title + ' 连换两次目标只能转给最后一次确认的人', async () => {
+    const { h, press, sent, member } = await membershipFixture(scope, 'transfer')
+    const other = String(randomUUID())
+    await press()
+    await h.root.requestTransfer(scope, other)
+    await press()
+    assert.equal(sent().length, 0)
+    await press()
+    assert.deepEqual(sent().map(c => c.body.memberId), [member])
+  })
+  test(title + ' 同一成员在另一层级不能沿用首按', async () => {
+    const { h, member, press, sent } = await membershipFixture(scope, 'transfer')
+    const other = scope === 'squad' ? 'alliance' : 'squad'
+    await press()
+    await h.root.requestTransfer(other, member)
+    await press()
+    assert.equal(h.http.countOf('/' + other + '/transfer'), 0)
+    assert.equal(sent().length, 0)
+    await press()
+    assert.deepEqual(sent().map(c => c.body.memberId), [member])
+  })
+}
