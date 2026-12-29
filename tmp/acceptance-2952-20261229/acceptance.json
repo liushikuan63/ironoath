@@ -1,0 +1,52 @@
+{
+  "issue": 2952,
+  "owner": "01a2bfcc-cd7f-7793-a90c-0975f91d6741",
+  "turn": "01a2bfcc-cdfe-7b72-8382-9e4fc9702575",
+  "parent": "94f8403a2b7d86481afd80d1a9a3d72375d6e3b8",
+  "checked": "2026-12-29T11:24:23+08:00",
+  "scope": "client/temp/qa-01a2bfcc/2927/activity01",
+  "summary": "新测 12 项中 11 项失败。已领取被旧列表改回可领取，旧红点重亮，旧拒绝仍报错。503 退避时换号，旧领奖再次发出，随后补拉三处。丢包后同键重试遇拒的对照通过。",
+  "remaining": "仅隔离客户端，尚未修复，未验证后端发奖、真机和全局提示归属。",
+  "runtime": "Node 20.13.0 / TypeScript 5.4.5, RoutingHttp, only new test groups, no live HTTP",
+  "artifacts": {
+    "baseline-selection.json": "c0364aa6f7e5e9e352b853c1e16727b9cd699f9c540e3c671f2d234bfef44f3a",
+    "baseline-tap.log": "6442b78d8bd4efb252078e06ebc8f5e156b45ec739e7ac27869671539e146c8f",
+    "baseline.exit": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+    "select.cjs": "d57af5b30719dac076640525192b7ce3579847e3fbcb08dc85c5690b247626b8",
+    "client/tests/AppRoot.test.ts": "401486232d918ba02cfea3c6e7fc9041f2be1efaa09093fdee8d2e0527e52e75",
+    "client/baseline/tests/Focused.js": "106f3b72b946e3adf32034289a429a414239b1ceec77e5ac8498d3a8e5e710da"
+  },
+  "sources": {
+    "client/tests/AppRoot.test.ts": "6f361f94c5f070c2d0452c203b8ccfd8ebe9425dfeed10f6ff5893b7903bd611",
+    "client/assets/scripts/game/session/AppRoot.ts": "e606bfaf7f3432c9654b4b2a859ad6d6b42885b00ce7a45048ca88ad873da3dd",
+    "client/assets/scripts/game/session/GameApi.ts": "b9afb956c52a60476368d908cb3fb9d1641d073b03a95cbbbf754aafeebe633b"
+  },
+  "firstCompile": "TS2488 on assertion narrowing in a new test. Corrected before first test execution.",
+  "baseline": {
+    "total": 12,
+    "failed": 11,
+    "skipped": 0,
+    "cancelled": 0,
+    "passed": 1,
+    "exit": 1
+  },
+  "failures": [
+    "not ok 1 - 活动并发：新列表到达后不再显示旧轮次的可领取按钮 claim",
+    "not ok 2 - 活动并发：新列表到达后不再显示旧轮次的可领取按钮 reopen",
+    "not ok 3 - 活动并发：领奖前发出的整树和余额读取不能覆盖新值",
+    "not ok 4 - 活动并发：旧业务拒绝不报错，当前请求拒绝仍报告 activity",
+    "not ok 5 - 活动并发：旧业务拒绝不报错，当前请求拒绝仍报告 reddot",
+    "not ok 6 - 活动换号：晚到的应答不得触发回执、报错或补拉 /activity/list",
+    "not ok 7 - 活动换号：退避时登录后不能以新身份重投 /activity/list",
+    "not ok 8 - 活动换号：晚到的应答不得触发回执、报错或补拉 /activity/claim",
+    "not ok 9 - 活动换号：退避时登录后不能以新身份重投 /activity/claim",
+    "not ok 10 - 活动换号：晚到的应答不得触发回执、报错或补拉 /social/reddot",
+    "not ok 11 - 活动换号：退避时登录后不能以新身份重投 /social/reddot"
+  ],
+  "entryPoints": [
+    "GameBootstrap.ts:1962-1966",
+    "AppRoot.ts:1451,1460,2665",
+    "GameApi.ts:1025,1498,1503",
+    "NetModule.ts:399-431"
+  ]
+}
