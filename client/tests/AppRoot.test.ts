@@ -13194,6 +13194,229 @@ test('入盟决策补充：服务繁忙后可重新选择，显式重试换请�
   assert.notEqual(keys[0], keys[1])
 })
 
+async function consumedApplication(approve: boolean, truncated: boolean) {
+  const { h, path, applicant, other, decisions } = await reviewDecisionFixture()
+  if (truncated) {
+    h.http.overrides.set(path, { ...h.http.overrides.get(path) as object, total: 7, limit: 2 })
+    await h.root.loadSocialDiscovery()
+  }
+  const rows = () => h.lastApplications?.rows.map(row => row.id)
+  assert.deepEqual(rows(), [applicant, other])
+  // 旧 GET 已经在路上，审批成功后的摘要又读不到。既不能恢复旧申请，也不能丢掉另一行。
+  const release = h.http.hold(path)
+  const before = h.http.countOf(path)
+  const stale = h.root.loadSocialDiscovery()
+  await new Promise<void>(resolve => setImmediate(resolve))
+  assert.equal(h.http.countOf(path), before + 1)
+  h.http.failPaths.add('/social/summary')
+  await h.root.reviewApplication(applicant, approve)
+  const after = [rows(), h.lastApplications?.notice]
+  release()
+  await stale
+  const restored = rows()
+  await h.root.reviewApplication(applicant, !approve)
+  await h.root.reviewApplication(other, !approve)
+  assert.deepEqual(after, [[other], truncated ? '共 6 条待处理，这里只显示前 1 条' : ''])
+  assert.deepEqual(restored, [other])
+  assert.deepEqual(decisions(), [[applicant, approve], [other, !approve]])
+  assert.deepEqual(rows(), [])
+  assert.equal(h.lastApplications?.notice, truncated ? '还有 5 条待处理，请刷新名单' : '暂时没有待处理的申请')
+  // 之后的新读取可以确认同一个人重新申请，不能按 ID 永久拉黑。
+  await h.root.loadSocialDiscovery()
+  assert.deepEqual(rows(), [applicant, other])
+}
+
+test('审批名单归属：批准后摘要失败，旧读不回填，保留截断总数', () => consumedApplication(true, true))
+test('审批名单归属：拒绝后摘要失败，迟回不能恢复可点击行', () => consumedApplication(false, false))
+
+async function reviewBusinessResult(code: number) {
+  const { h, applicant, other, decisions } = await reviewDecisionFixture()
+  h.http.bizFailNext = { code, msg: code === 10011 ? '你已经在一个联盟里' : '审批未完成', detail: null }
+  await h.root.reviewApplication(applicant, true)
+  assert.equal(h.errors.length, 1)
+  if (code === 10011) assert.match(h.errors[0]![1], /对方|申请人/)
+  const lostAccess = code === 10040 || code === 10010
+  assert.deepEqual(h.lastApplications?.rows.map(r => r.id), lostAccess ? [] : [other])
+  await h.root.reviewApplication(applicant, false)
+  if (lostAccess) await h.root.reviewApplication(other, false)
+  assert.deepEqual(decisions(), [[applicant, true]])
+}
+
+test('审批名单归属：已由他人处理只撤对应行', () => reviewBusinessResult(10021))
+test('审批名单归属：申请人加入别盟不改变自己归属', () => reviewBusinessResult(10011))
+test('审批名单归属：满员前服务端已移除申请', () => reviewBusinessResult(10012))
+test('审批名单归属：审批时失权撤掉全表', () => reviewBusinessResult(10040))
+test('审批名单归属：审批时联盟不存在撤掉全表', () => reviewBusinessResult(10010))
+
+test('审批名单归属：与进页并发的权限更新先于名单，降权时不借旧权限读取', async () => {
+  const { h, applicant, path, decisions } = await reviewDecisionFixture()
+  h.http.overrides.set('/social/permissions', permissionBody())
+  const release = h.http.hold('/social/permissions')
+  const gates = h.root.loadSocialGates()
+  const discovery = h.root.loadSocialDiscovery()
+  await new Promise<void>(resolve => setImmediate(resolve))
+  release()
+  await Promise.all([gates, discovery])
+  await h.root.reviewApplication(applicant, true)
+  assert.deepEqual([h.http.countOf(path), h.lastApplications?.rows, decisions()], [0, [], []])
+})
+
+test('审批名单归属：摘要刷新先读新权限，降权不再拉名单', async () => {
+  const { h, path, applicant, decisions } = await reviewDecisionFixture()
+  h.http.overrides.set('/social/permissions', permissionBody())
+  await h.root.refresh('social')
+  await h.root.reviewApplication(applicant, false)
+  assert.deepEqual([h.http.countOf(path), h.lastApplications?.rows, decisions()], [0, [], []])
+})
+
+test('审批名单归属：权限断开后在途名单不能回填，恢复权限可重新读取', async () => {
+  const { h, path, applicant, decisions } = await reviewDecisionFixture()
+  const release = h.http.hold(path)
+  const pending = h.root.loadSocialDiscovery()
+  await new Promise<void>(resolve => setImmediate(resolve))
+  assert.equal(h.http.countOf(path), 1)
+  h.http.failPaths.add('/social/permissions')
+  await h.root.loadSocialGates()
+  const revoked = h.lastApplications?.rows
+  release()
+  await pending
+  await h.root.reviewApplication(applicant, true)
+  assert.deepEqual([revoked, h.lastApplications?.rows, decisions()], [[], [], []])
+  h.http.failPaths.clear()
+  await h.root.loadSocialDiscovery()
+  assert.equal(h.lastApplications?.rows[0]?.id, applicant)
+})
+
+test('审批名单归属：换盟摘要到达即撤旧行，新盟同 ID 申请不受前盟审批迟回影响', async () => {
+  const { h, review, applicant, decisions } = await reviewDecisionFixture()
+  const releaseReview = h.http.hold(review)
+  const old = h.root.reviewApplication(applicant, false)
+  const summary = { ...summaryBody(), alliance: { id: randomUUID(), name: '青岚', tag: '岚', memberCount: 3 } }
+  h.http.overrides.set('/social/summary', summary)
+  h.http.overrides.set(review, summary)
+  const releaseSync = h.http.hold('/alliance/sync')
+  const refresh = h.root.refresh('social')
+  await new Promise<void>(resolve => setImmediate(resolve))
+  const early = h.lastApplications?.rows
+  releaseSync()
+  await refresh
+  const releaseNew = h.http.hold(review)
+  const current = h.root.reviewApplication(applicant, true)
+  const before = h.http.countOf('/social/summary')
+  releaseReview()
+  await old
+  const seen = [decisions(), h.http.countOf('/social/summary'), h.lastApplications?.rows[0]?.id]
+  releaseNew()
+  await current
+  assert.equal(h.http.countOf('/alliance/sync') > 0, true)
+  assert.deepEqual(early, [])
+  assert.deepEqual(seen, [[[applicant, false], [applicant, true]], before, applicant])
+})
+
+test('审批名单归属：退盟后即使权限接口仍返回旧许可也不拉名单', async () => {
+  const { h, path, applicant, decisions } = await reviewDecisionFixture()
+  h.http.overrides.set('/social/summary', summaryBody())
+  await h.root.refresh('social')
+  await h.root.reviewApplication(applicant, true)
+  assert.deepEqual([h.http.countOf(path), h.lastApplications?.rows, decisions()], [0, [], []])
+})
+
+test('审批名单归属：已退出联盟但摘要暂时失败，不能再批准', async () => {
+  const { h, applicant, decisions } = await reviewDecisionFixture()
+  h.http.overrides.set('/alliance/leave', summaryBody())
+  h.http.failPaths.add('/social/summary')
+  await h.root.requestExit('alliance', 'leave')
+  await h.root.requestExit('alliance', 'leave')
+  await h.root.loadSocialDiscovery()
+  await h.root.reviewApplication(applicant, true)
+  assert.equal(h.http.countOf('/alliance/leave'), 1)
+  assert.deepEqual([h.lastApplications?.rows, decisions()], [[], []])
+})
+
+test('审批名单归属：创建政策未读到，重新登录也必须清空审批权与旧名单', async () => {
+  const { h, path, applicant, decisions } = await reviewDecisionFixture()
+  h.http.failPaths.add('/social/createPolicy')
+  await powerSessionLogin(h)
+  await h.root.loadSocialDiscovery()
+  assert.equal(h.lastApplications?.rows[0]?.id, applicant)
+  h.http.overrides.set('/social/permissions', permissionBody())
+  const release = h.http.hold('/player/init')
+  const login = powerSessionLogin(h)
+  const during = [h.lastApplications?.rows, h.lastPermissions?.loaded]
+  const before = h.http.countOf(path)
+  release()
+  assert.ok(await login)
+  await h.root.loadSocialDiscovery()
+  await h.root.reviewApplication(applicant, false)
+  assert.deepEqual(during, [[], false])
+  assert.deepEqual([h.http.countOf(path) - before, h.lastApplications?.rows, decisions()], [0, [], []])
+})
+
+test('审批名单归属：未展示的申请不允许直接审批', async () => {
+  const { h, decisions } = await reviewDecisionFixture()
+  await h.root.reviewApplication(randomUUID(), false)
+  assert.deepEqual(decisions(), [])
+})
+
+test('审批资格边界：转让成功后补读摘要失败，立即撤掉两键并丢弃旧审批', async () => {
+  const { h, applicant, other, review, decisions } = await reviewDecisionFixture()
+  const release = h.http.hold(review)
+  const old = h.root.reviewApplication(applicant, true)
+  const target = randomUUID()
+  h.http.overrides.set('/alliance/transfer', h.http.overrides.get('/social/summary'))
+  h.http.failPaths.add('/social/summary')
+  await h.root.requestTransfer('alliance', target)
+  await h.root.requestTransfer('alliance', target)
+  assert.equal(h.http.countOf('/alliance/transfer'), 1)
+  const early = h.lastApplications?.rows
+  await h.root.reviewApplication(other, false)
+  release()
+  await old
+  assert.deepEqual([early, decisions(), h.http.countOf('/social/summary')], [[], [[applicant, true]], 1])
+})
+
+test('审批资格边界：换盟不能合并旧权限请求，原盟授权迟回也不再放行', async () => {
+  const { h, applicant, path, decisions } = await reviewDecisionFixture()
+  const perms = '/social/permissions'
+  const grant = h.http.overrides.get(perms)
+  h.http.queueResponses(perms, grant, grant)
+  const release = h.http.hold(perms)
+  const old = h.root.loadSocialGates()
+  h.http.overrides.set(perms, permissionBody())
+  h.http.overrides.set('/social/summary', {
+    ...summaryBody(), alliance: { id: randomUUID(), name: '松峰', tag: '松', memberCount: 1 },
+  })
+  const fresh = h.root.refresh('social')
+  await new Promise<void>(resolve => setImmediate(resolve))
+  const pulled = h.http.countOf(perms)
+  release()
+  await Promise.all([old, fresh])
+  await h.root.reviewApplication(applicant, false)
+  assert.deepEqual([pulled, h.lastPermissions?.alliance, h.http.countOf(path), decisions()], [4, permissionBody().permissions, 0, []])
+})
+
+async function rosterAccessDenied(code: number) {
+  const { h, applicant, path, review, decisions } = await reviewDecisionFixture()
+  const release = h.http.hold(review)
+  const old = h.root.reviewApplication(applicant, false)
+  const get = h.http.get.bind(h.http)
+  h.http.get = (url, headers) => {
+    if (new URL(url).pathname === path) h.http.bizFailNext = { code, msg: '名单不可读', detail: null }
+    return get(url, headers)
+  }
+  await h.root.loadSocialDiscovery()
+  const state = [h.lastApplications?.notice, h.lastPermissions?.alliance, h.http.countOf(path)]
+  release()
+  await old
+  assert.deepEqual(state, ['', [], 1])
+  assert.deepEqual([decisions(), h.http.countOf('/social/summary'), h.lastApplications?.rows], [[[applicant, false]], 0, []])
+  assert.equal(h.errors.length, 1)
+}
+
+test('审批资格边界：读名单时联盟不存在，先前的拒绝回执不能触发补读', () => rosterAccessDenied(10010))
+test('审批资格边界：读名单时已失权，先前的拒绝回执不能触发补读', () => rosterAccessDenied(10040))
+
+
 test('入盟决策补充：切换账号后旧审批迟回不报错、不记失败、不触发读取', async () => {
   const { h, review, applicant } = await reviewDecisionFixture()
   const release = h.http.hold(review)

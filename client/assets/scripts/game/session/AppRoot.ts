@@ -90,7 +90,7 @@ import { buildSquadDiscovery, canJoin, EMPTY_SQUAD_DISCOVERY } from '../social/S
 import type { DiscoveryView } from '../social/AllianceDiscovery'
 import type { SquadListView } from '../social/SquadDiscovery'
 import { socialPlayerName } from '../social/SocialPanel'
-import { buildApplications, EMPTY_APPLICATIONS } from '../social/AllianceApplications'
+import { buildApplications, EMPTY_APPLICATIONS, withoutApplication } from '../social/AllianceApplications'
 import type { ApplicationView } from '../social/AllianceApplications'
 
 import type { ExitAction, ExitKey, ExitScope } from '../social/SocialExit'
@@ -852,6 +852,9 @@ export class AppRoot {
   private joinedAtSocialRead: number | null = null
   /** 入盟申请名单（B26 S8）。没权限时恒为空 —— 这一段根本不该出现。 */
   private applications: ApplicationView = EMPTY_APPLICATIONS
+  // 一次决策使在途读失效，换盟或失权才同时撤销其他人的在途决策。
+  private applicationRead = 0
+  private reviewEpoch = 0
   private readonly reviewingApplicants = new Set<string>()
 
   /** 玩家是否真进过社交页（决定两份发现型列表拉不拉，见 loadSocialDiscovery）。 */
@@ -1072,7 +1075,8 @@ export class AppRoot {
     this.targets.battlePassReset?.()
     this.stageOwner = null
     this.reportedStageLosses.clear()
-    if (this.createPolicy !== null) {
+    this.invalidateApplications()
+    if (this.createPolicy !== null || this.permissionsLoaded || this.permissions !== EMPTY_PERMISSIONS) {
       this.createPolicy = null
       this.checkedDisbandDeadline = null
       this.creating = null
@@ -1105,7 +1109,6 @@ export class AppRoot {
     this.socialOwner = null
     this.joiningSquad = false
     this.applyingAlliances.clear()
-    this.reviewingApplicants.clear()
     this.joinedAtSocialRead = null
     this.invalidateAllianceDiscovery()
     this.invalidateSquadDiscovery()
@@ -1429,7 +1432,7 @@ export class AppRoot {
           return
         }
         // 成员同步、互助和列表都可能慢回，已入盟或入队的摘要一到就撤下旧入口。
-        this.lastSocialSummary = summary.data
+        this.acceptSocialSummary(summary.data)
         if (this.joinedAtSocialRead !== null && read > this.joinedAtSocialRead) this.joinedAtSocialRead = null
         if (summary.data.alliance !== null) this.invalidateAllianceDiscovery()
         if (summary.data.squad !== null) this.invalidateSquadDiscovery()
@@ -1473,22 +1476,19 @@ export class AppRoot {
         // 这一支是首屏预取批次的一员，而「没队又没盟」恰好是新号的默认状态 ——
         // 挂在这里等于给每一个新玩家的首屏多加两条他还没点开的请求（实测：那条预算门从 14 变 15）。
         // 只在玩家真进过社交页之后，才跟着社交页一起刷（与上面的权限门同一条纪律）。
+        // 降职后的刷新必须先确认权限，再决定是否读取申请。首屏仍不额外预取。
         if (this.socialVisited) {
-          await this.loadSocialDiscovery(current)
+          await this.loadSocialDiscovery(current, true)
           if (!current()) return
         } else {
           this.deliverDiscovery(EMPTY_DISCOVERY, EMPTY_SQUAD_DISCOVERY)
+          if (this.permissionsLoaded) {
+            await this.loadSocialGates(current)
+            if (!current()) return
+          }
         }
         this.targets.social?.(summary.data, this.helpRequests, this.allianceMembers, offsetMs)
         this.deliverChat()
-        // 权限两份：只在**玩家真进过社交页之后**才跟着社交页一起刷。
-        // 放进首屏预拉会挤那 3 秒可交互预算（与邮件/商店/外观同一条纪律）；
-        // 而一旦拉过，之后的每次 `refresh('social')`（踢人、捐献、退盟之后）都顺手刷新 ——
-        // 职位变了权限就变了，缓存会让"刚刚被降职的人还能看到能点的按钮"。
-        if (this.permissionsLoaded) {
-          await this.loadSocialGates(current)
-          if (!current()) return
-        }
         if (degraded.length > 0) {
           this.targets.error?.('social', `${degraded.join('、')}，稍后会自动重试`)
         }
@@ -3016,7 +3016,8 @@ export class AppRoot {
     this.permissionsLoaded = true
     // 并发调用各有生存期。取消编成后，仍在等待的公共社交页继续接收同会话政策。
     const flight = { session: this.refillSession, callers: [current], promise: Promise.resolve() }
-    flight.promise = this.pullSocialGates(() => flight.callers.some(isCurrent => isCurrent())).finally(() => {
+    flight.promise = this.pullSocialGates(() =>
+      this.gatesFlight === flight && flight.callers.some(isCurrent => isCurrent())).finally(() => {
       if (this.gatesFlight === flight) this.gatesFlight = null
     })
     this.gatesFlight = flight
@@ -3066,6 +3067,7 @@ export class AppRoot {
       this.say('social', rally)
     }
     this.permissions = state
+    if (!this.canReviewApplications()) this.invalidateApplications()
     this.publishCreateGates()
     // 编成面板可能正停在联盟层等那两个数：政策晚到也要立刻补上那一屏
     this.deliverCompose()
@@ -3176,7 +3178,13 @@ export class AppRoot {
       ? (action === 'leave' ? this.api.squadLeave({}) : this.api.squadDisband({}))
       : (action === 'leave' ? this.api.allianceLeave({}) : this.api.allianceDisband({}))
     // 'social' 那一路顺手重拉三道门：退了队权限就该空掉，解散之后连"未加入"那一行都要换字
-    return this.write('social', call, ['social', 'reddot'])
+    const session = this.refillSession
+    const allianceId = this.lastSocialSummary?.alliance?.id
+    return this.write('social', call, ['social', 'reddot'], summary => {
+      if (scope === 'alliance' && allianceId === this.lastSocialSummary?.alliance?.id) {
+        this.acceptSocialSummary(summary)
+      }
+    }, () => session === this.refillSession)
   }
 
   /**
@@ -3196,11 +3204,15 @@ export class AppRoot {
       scope: trackParam(scope === 'squad' ? 'SQUAD' : 'ALLIANCE'),
       memberId: trackParam(memberId),
     })
+    const epoch = this.reviewEpoch
+    const session = this.refillSession
     return this.write('social',
       scope === 'squad'
         ? this.api.squadTransfer({ memberId })
         : this.api.allianceTransfer({ memberId }),
-      ['social', 'reddot'])
+      ['social', 'reddot'], () => {
+        if (scope === 'alliance' && epoch === this.reviewEpoch) this.invalidateAlliancePermissions()
+      }, () => session === this.refillSession)
   }
 
   /**
@@ -3252,7 +3264,7 @@ export class AppRoot {
    * 摘要说 squad / alliance 为 null 就是权威答案，只拉缺的那一份 —— 已经有队的人
    * 一次请求都不该为别人家的名单发。
    */
-  async loadSocialDiscovery(current: () => boolean = () => true): Promise<void> {
+  async loadSocialDiscovery(current: () => boolean = () => true, refreshGates = false): Promise<void> {
     if (!current()) return
     this.socialVisited = true
     if (!this.socialReady()) return
@@ -3264,7 +3276,7 @@ export class AppRoot {
     // 门要先于名单：社交页打开时 loadSocialGates 与这一条是并发跑的，权限还没回来就把
     // APPROVE_APPLICATION 判成"不能"，结果是那一问一次都不发、而屏上安静得像"没人申过"。
     // 实测踩过：探针 G 相六条全红，而三条"不该出现"的断言反而全绿 —— 那是空转，不是通过。
-    if (!this.permissions.loaded) {
+    if (refreshGates || !this.permissions.loaded || this.gatesFlight !== null) {
       await this.loadSocialGates(current)
       if (!current()) return
     }
@@ -3287,7 +3299,7 @@ export class AppRoot {
     }
     // 入盟申请（B26 S8）：能不能审由服务端那份权限码说，客户端不自己按职位推。
     // 没有这一问的时候 `/alliance/review` 是玩家永远打不到的端点 —— 名单读不出来，批谁？
-    if (gate(this.permissions, 'ALLIANCE', 'APPROVE_APPLICATION').allowed) {
+    if (this.canReviewApplications()) {
       await this.loadApplications(current)
       if (!current()) return
     } else {
@@ -3303,20 +3315,56 @@ export class AppRoot {
    * 盟主据此决定要不要去喊人，写错一句就会让人去做一件本来不必要的事。
    */
   private async loadApplications(current: () => boolean = () => true): Promise<void> {
+    const read = ++this.applicationRead
     const outcome = await this.api.allianceApplications()
-    if (!current()) return
+    if (!current() || read !== this.applicationRead || !this.canReviewApplications()) return
     if (outcome.kind === 'ok') {
       this.applications = buildApplications(outcome.data)
       return
     }
     this.say('social', outcome)
+    // 权限或归属已撤销时，旧决定也不能再补读。普通暂时失败保留读取提示。
+    if (outcome.kind === 'biz' && (outcome.code === 10010 || outcome.code === 10040)) {
+      this.invalidateAlliancePermissions()
+      return
+    }
     this.applications = buildApplications(null)
   }
 
-  /**
-   * 审核一条申请（B26 S8）。批准与拒绝都是真动作，一按就发：不做"两下才算数"，
-   那套只留给不可逆的组织去留（退盟 / 解散 / 转让）。
-   */
+  private acceptSocialSummary(summary: SocialSummaryResp): void {
+    const changed = this.lastSocialSummary?.alliance?.id !== summary.alliance?.id
+    this.lastSocialSummary = summary
+    if (changed) this.invalidateAlliancePermissions()
+  }
+
+  private canReviewApplications(): boolean {
+    return this.socialReady() && this.lastSocialSummary?.alliance != null
+      && gate(this.permissions, 'ALLIANCE', 'APPROVE_APPLICATION').allowed
+  }
+
+  private invalidateAlliancePermissions(): void {
+    // 已经在路上的旧盟授权也不能再合并给新盟的读者。
+    this.gatesFlight = null
+    this.permissions = withPermissionScope(this.permissions, 'ALLIANCE', [], null, false)
+    this.invalidateApplications()
+    if (this.permissionsLoaded) this.publishCreateGates()
+  }
+
+  private invalidateApplications(): void {
+    this.applicationRead++
+    this.reviewEpoch++
+    this.reviewingApplicants.clear()
+    if (this.applications === EMPTY_APPLICATIONS) return
+    this.applications = EMPTY_APPLICATIONS
+    this.targets.allianceApplications?.(this.applications)
+  }
+
+  private removeApplication(applicantId: string): void {
+    this.applicationRead++
+    this.applications = withoutApplication(this.applications, applicantId)
+    this.targets.allianceApplications?.(this.applications)
+  }
+
   /**
    * 研究一级联盟科技（B26 S9）。一次一级、扣的是全盟公账，所以带幂等键；
    * 灰态（到上限 / 资金不够 / 职位不够）由服务端那两条结论决定，客户端只在"这一行现在能发"时发。
@@ -3340,20 +3388,34 @@ export class AppRoot {
       ['social', 'reddot'])
   }
 
+  /** 批准和拒绝消费同一份申请。只允许处理本盟当前名单中的人。 */
   async reviewApplication(applicantId: string, approve: boolean): Promise<void> {
-    if (!this.socialReady() || this.reviewingApplicants.has(applicantId)) return
-    const session = this.refillSession
-    // 批准和拒绝消费同一份申请。另一位申请人仍可审，重登后旧回执不能解除新决定的保护。
+    if (!this.canReviewApplications() || this.reviewingApplicants.has(applicantId)
+      || !this.applications.rows.some(row => row.id === applicantId)) return
+    const epoch = this.reviewEpoch
     this.reviewingApplicants.add(applicantId)
     try {
       this.track(TRACK_EVENTS.allianceReview, {
         applicantId: trackParam(applicantId),
         approve: trackParam(approve ? 'yes' : 'no'),
       })
-      await this.write('social', this.api.allianceReview({ applicantId, approve }),
-        ['social', 'reddot'], undefined, () => session === this.refillSession && this.socialReady())
+      const result = await this.api.allianceReview({ applicantId, approve })
+      if (epoch !== this.reviewEpoch || !this.canReviewApplications()) return
+      if (result.kind !== 'ok') {
+        // 服务端先移除申请再校验对方归属和容量。权限错误则整份名单都不再可信。
+        if (result.kind === 'biz') {
+          if (result.code === 10040 || result.code === 10010) this.invalidateAlliancePermissions()
+          if (result.code === 10021 || result.code === 10011 || result.code === 10012) {
+            this.removeApplication(applicantId)
+          }
+          if (result.code === 10011) return this.say('social', result, '申请人已加入其他联盟')
+        }
+        return this.say('social', result)
+      }
+      this.removeApplication(applicantId)
+      await this.refresh('social', 'reddot')
     } finally {
-      if (session === this.refillSession) this.reviewingApplicants.delete(applicantId)
+      if (epoch === this.reviewEpoch) this.reviewingApplicants.delete(applicantId)
     }
   }
 
@@ -3388,7 +3450,7 @@ export class AppRoot {
       this.track(TRACK_EVENTS.squadJoin, { squadId: trackParam(squadId) })
       await this.write('social', this.api.squadJoin({ squadId }), ['social', 'reddot'], summary => {
         // 成功回执本身就是摘要。即使随后的补读失败，也不能再凭入队前的名单发请求。
-        this.lastSocialSummary = summary
+        this.acceptSocialSummary(summary)
         this.invalidateSquadDiscovery()
       }, current)
     } finally {

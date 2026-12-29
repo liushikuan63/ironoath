@@ -1310,6 +1310,9 @@ export class SocialPanelView extends Component {
         }
       }
     }
+    // 两颗审批键都绑定这一轮绘制。解绑节点不能撤回已派发的旧回调，同一人也可能再次申请。
+    const revision = this.rowRevision
+    const currentAllianceRow = () => this.tab === 'alliance' && revision === this.rowRevision
     if (second !== undefined) {
       second.off('touch-start')
       second.setPosition(new Vec3(PANEL_WIDTH / 2 - (hasThird ? 124 : 44), 0, 0))
@@ -1323,7 +1326,10 @@ export class SocialPanelView extends Component {
           secondCaption.color = secondDraft.enabled ? COLOR_TEXT : COLOR_TEXT_DIM
         }
         if (secondDraft.enabled) {
-          second.on('touch-start', () => this.dispatchRow(secondDraft.kind, secondDraft.id), this)
+          second.on('touch-start', () => {
+            if (secondDraft.kind === 'socialReject' && !currentAllianceRow()) return
+            this.dispatchRow(secondDraft.kind, secondDraft.id)
+          }, this)
         }
       }
     }
@@ -1370,10 +1376,9 @@ export class SocialPanelView extends Component {
     this.rowActionIds.set(node, id)
     // 行池复用时，同一支集结在重登后仍可能有相同 id，旧按钮只能操作绘制时的名单。
     const roster = kind === 'rallyJoin' || kind === 'rallyQuit' || kind === 'rallyCancel' ? this.rallyData : undefined
-    const revision = this.rowRevision
     button.on('touch-start', () => {
       if (kind === 'socialJoin' && (this.tab !== 'squad' || revision !== this.rowRevision)) return
-      if (kind === 'socialApply' && (this.tab !== 'alliance' || revision !== this.rowRevision)) return
+      if ((kind === 'socialApply' || kind === 'socialReview') && !currentAllianceRow()) return
       if (roster !== undefined && (this.tab !== 'rally' || roster !== this.rallyData)) return
       this.dispatchRow(kind, id)
     }, this)

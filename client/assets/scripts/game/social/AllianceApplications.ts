@@ -24,25 +24,38 @@ export interface ApplicantRow {
 
 export interface ApplicationView {
   readonly rows: readonly ApplicantRow[]
+  /** 服务端总数包含尚未展示的申请。没有有效名单时为 null。 */
+  readonly total: number | null
   /** 那句总量/状态说明。空串表示不需要说明（全部都已画出且有行）。 */
   readonly notice: string
 }
 
-export const EMPTY_APPLICATIONS: ApplicationView = { rows: [], notice: '' }
+export const EMPTY_APPLICATIONS: ApplicationView = { rows: [], total: null, notice: '' }
 
 export function buildApplications(resp: AllianceApplicationListResp | null): ApplicationView {
   if (resp === null) {
-    return { rows: [], notice: '申请名单读取中' }
+    return { rows: [], total: null, notice: '申请名单读取中' }
   }
   const rows = resp.applicants.map((a: ApplicantView): ApplicantRow => ({
     id: a.playerId,
     titleText: socialPlayerName(a.playerId, a.nickname),
     detailText: a.mainCityLevel === 0 ? '主城等级未知' : `主城 ${a.mainCityLevel} 级`,
   }))
-  return {
-    rows,
-    notice: resp.total > resp.applicants.length
-      ? `共 ${resp.total} 条待处理，这里只显示前 ${resp.applicants.length} 条`
-      : resp.total === 0 ? '暂时没有待处理的申请' : '',
-  }
+  return applicationView(rows, resp.total)
+}
+
+function applicationView(rows: readonly ApplicantRow[], total: number): ApplicationView {
+  let notice = ''
+  if (total === 0) notice = '暂时没有待处理的申请'
+  else if (rows.length === 0) notice = `还有 ${total} 条待处理，请刷新名单`
+  else if (total > rows.length) notice = `共 ${total} 条待处理，这里只显示前 ${rows.length} 条`
+  return { rows, total, notice }
+}
+
+/** 只扣当前快照里仍有的那一条，避免迟回时重复扣减或清空其余申请。 */
+export function withoutApplication(view: ApplicationView, applicantId: string): ApplicationView {
+  if (view.total === null) return view
+  const rows = view.rows.filter(row => row.id !== applicantId)
+  if (rows.length === view.rows.length) return view
+  return applicationView(rows, Math.max(rows.length, view.total - 1))
 }
