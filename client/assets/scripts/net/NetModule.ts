@@ -99,6 +99,8 @@ export interface NetworkGivenUpSignal {
 /** 有请求真的拿到了回应（链路通了）。 */
 export interface NetworkRecoveredSignal {
   readonly kind: 'recovered'
+  /** 仅供提示层匹配恢复来源，禁止展示给玩家。 */
+  readonly path: string
 }
 
 export type NetworkSignal = NetworkRetrySignal | NetworkGivenUpSignal | NetworkRecoveredSignal
@@ -419,7 +421,7 @@ export class NetModule {
         }
         // 服务端答了（哪怕是一个业务拒绝）= 链路通了，那句"正在重试"该收回去。
         // 刻意不由超时器到点来清 —— 那会出现"提示自己消失了但还没通"
-        this.emit({ kind: 'recovered' })
+        this.emit({ kind: 'recovered', path })
         return this.parseEnvelope<TResp>(response.status, response.bodyText, traceId)
       } catch (error) {
         if (boundIdentityRevision !== null && boundIdentityRevision !== this.identityRevision) {

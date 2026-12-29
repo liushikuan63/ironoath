@@ -26,7 +26,7 @@ test('重投时给一句在等的画，恢复后收回', () => {
   notice.observe(retry(2))
   assert.equal(notice.current, '网络不稳定，正在重试（第 2 次）', '玩家看的就是这个数在动')
 
-  notice.observe({ kind: 'recovered' })
+  notice.observe({ kind: 'recovered', path: '/player/init' })
   assert.equal(notice.current, null, '链路通了必须收回 —— 留着就是在说还没好')
 })
 
@@ -57,7 +57,7 @@ test('重投用尽后不再说"正在"，说没接通', () => {
 test('一次抖动结束后计数归零：下一次抖动从第 1 次重新开始', () => {
   const notice = new NetworkNotice()
   notice.observe(retry(2))
-  notice.observe({ kind: 'recovered' })
+  notice.observe({ kind: 'recovered', path: '/player/init' })
 
   notice.observe(retry(1))
 
