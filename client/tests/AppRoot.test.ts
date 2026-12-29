@@ -13092,3 +13092,90 @@ test('申请补充：旧申请被拒时新账号不报错也不改行', async ()
   await pending
   assert.deepEqual([buttons(), h.errors.length, h.events.length], before)
 })
+
+async function reviewDecisionFixture(delay?: NetDeps['delay']) {
+  const h = harness(delay ? { delay } : {})
+  const me = String(randomUUID()), applicant = String(randomUUID()), other = String(randomUUID())
+  const summary = { ...summaryBody(), alliance: { id: String(randomUUID()), name: '春山', tag: '春', memberCount: 2 } }
+  const review = '/alliance/review', path = '/alliance/applications'
+  h.http.overrides.set('/social/summary', summary)
+  h.http.overrides.set('/social/permissions', { ...permissionBody(), permissions: ['APPROVE_APPLICATION'] })
+  h.http.overrides.set('/social/createPolicy', createPolicyBody())
+  h.http.overrides.set(path, {
+    applicants: [applicant, other].map((playerId, index) => ({
+      playerId, nickname: index === 0 ? '秋叶' : '霜华', mainCityLevel: 3,
+    })), total: 2, limit: 50, serverNow: SERVER_NOW,
+  })
+  h.http.overrides.set(review, summary)
+  assert.equal(await powerSessionLogin(h, me), true)
+  await h.root.loadSocialDiscovery()
+  assert.deepEqual(h.lastApplications?.rows.map(r => r.id), [applicant, other])
+  assert.deepEqual(h.errors, [])
+  h.http.calls.length = 0
+  const decisions = () => h.http.calls.filter(c => c.path === review).map(c => [c.body.applicantId, c.body.approve])
+  return { h, me, applicant, other, review, path, decisions }
+}
+
+async function concurrentDecisions(approve: boolean) {
+  const { h, applicant, other, review, decisions } = await reviewDecisionFixture()
+  const release = h.http.hold(review)
+  const pending = [
+    h.root.reviewApplication(applicant, approve), h.root.reviewApplication(applicant, !approve),
+    h.root.reviewApplication(applicant, approve), h.root.reviewApplication(other, !approve),
+  ]
+  const sent = decisions()
+  release()
+  await Promise.all(pending)
+  assert.deepEqual(sent, [[applicant, approve], [other, !approve]])
+}
+
+test('入盟决策：批准未决不能再拒绝或重复批准，其他申请人可审', () => concurrentDecisions(true))
+test('入盟决策：拒绝未决不能再批准或重复拒绝，其他申请人可审', () => concurrentDecisions(false))
+
+test('入盟决策：同号重登后旧审批回执不补读或解除新审批保护', async () => {
+  const { h, me, applicant, review, decisions } = await reviewDecisionFixture()
+  const releaseOld = h.http.hold(review)
+  const old = h.root.reviewApplication(applicant, true)
+  assert.equal(await powerSessionLogin(h, me), true)
+  await h.root.loadSocialDiscovery()
+  const releaseNew = h.http.hold(review)
+  const fresh = h.root.reviewApplication(applicant, false)
+  const before = h.http.countOf('/social/summary')
+  releaseOld()
+  await old
+  const duplicate = h.root.reviewApplication(applicant, true)
+  const seen = [decisions(), h.http.countOf('/social/summary')]
+  releaseNew()
+  await Promise.all([fresh, duplicate])
+  assert.deepEqual(seen, [[[applicant, true], [applicant, false]], before])
+  assert.equal(h.http.countOf('/social/summary'), before + 1)
+})
+
+async function reviewDecisionRetry(change: 'same' | 'other' | 'none') {
+  let begin!: () => void, release!: () => void
+  const started = new Promise<void>(resolve => { begin = resolve })
+  const wait = new Promise<void>(resolve => { release = resolve })
+  const { h, me, applicant, review } = await reviewDecisionFixture(async () => { begin(); await wait })
+  const post = h.http.post.bind(h.http)
+  const attempts: Array<[string | undefined, string]> = []
+  h.http.post = async (url, body, headers = {}) => {
+    if (new URL(url).pathname === review) {
+      attempts.push([headers['X-Player-Id'], body])
+      if (attempts.length === 1) return { status: 503, bodyText: '' }
+    }
+    return post(url, body, headers)
+  }
+  const decision = h.root.reviewApplication(applicant, false)
+  await started
+  if (change !== 'none') assert.equal(await powerSessionLogin(h, change === 'same' ? me : randomUUID()), true)
+  const before = h.errors.length
+  release()
+  await decision
+  assert.equal(attempts[0]?.[0], me)
+  assert.equal(attempts.length, change === 'none' ? 2 : 1)
+  if (change === 'none') assert.deepEqual(attempts[0], attempts[1])
+  assert.equal(h.errors.length, before)
+}
+
+test('入盟决策：拒绝退避时同号重登不重发', () => reviewDecisionRetry('same'))
+test('入盟决策：拒绝退避时切换账号不重发', () => reviewDecisionRetry('other'))
