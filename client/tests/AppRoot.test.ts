@@ -11058,3 +11058,178 @@ test('战令补验：旧领取在新列表之后返回，不能撤销下一次�
   assert.deepEqual(h.attached, ['bag', 'resources'])
   assert.deepEqual(h.errors, [])
 })
+
+const questRewardPath = '/quest/claim'
+
+function questLogin(h: Harness, playerId: string) {
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId })
+  return h.root.start(playerId, '合成任务')
+}
+
+function questRequest(h: Harness) {
+  const questId = randomUUID()
+  const heroChoice = randomUUID()
+  h.http.overrides.set(questRewardPath, {
+    questId, rewards: [{ type: 'HERO', id: heroChoice, count: 1, name: '合成武将' }],
+    claimableCount: 0, serverNow: SERVER_NOW,
+  })
+  return h.root.claimQuest(questId, heroChoice)
+}
+
+for (const failure of [false, true]) {
+  test('任务迟到：跨号后旧领奖' + (failure ? '拒绝' : '成功') + '均不再反馈或补拉', async () => {
+    const h = harness()
+    assert.equal(await questLogin(h, randomUUID()), true)
+    const release = h.http.hold(questRewardPath)
+    const pending = questRequest(h)
+    assert.equal(await questLogin(h, randomUUID()), true)
+    if (failure) h.http.failPaths.add(questRewardPath)
+    const calls = h.http.calls.length
+    h.attached.length = 0
+    release()
+    await pending
+    assert.deepEqual({
+      added: h.http.calls.slice(calls).map(c => c.path), delivered: h.attached, errors: h.errors,
+    }, { added: [], delivered: [], errors: [] })
+  })
+}
+
+for (const path of ['/quest/list', questRewardPath]) {
+  for (const disconnect of [false, true]) {
+    test('任务迟到：' + path + (disconnect ? ' 断连' : ' 503') + ' 退避换号不重投', async () => {
+      const { h, paused, resume } = pauseRewardRetry()
+      const owner = randomUUID()
+      assert.equal(await questLogin(h, owner), true)
+      const attempts = interruptRewardRequest(h, path, disconnect)
+      const pending = path === questRewardPath ? questRequest(h) : h.root.refreshQuestScope('ACHIEVEMENT')
+      await paused
+      const newOwner = randomUUID()
+      assert.equal(await questLogin(h, newOwner), true)
+      // 登录本来就拉一次 QUEST，而被扣住的是 ACHIEVEMENT。
+      const expected = path === questRewardPath ? [owner] : [owner, newOwner]
+      assert.deepEqual(attempts.map(a => a.owner), expected)
+      h.attached.length = 0
+      const calls = h.http.calls.length
+      resume()
+      await pending
+      assert.deepEqual(attempts.map(a => a.owner), expected)
+      assert.equal(h.http.calls.length, calls)
+      assert.deepEqual(h.attached, [])
+      assert.deepEqual(h.errors, [])
+      assert.equal(h.net.pendingCount(), 0)
+    })
+  }
+}
+
+test('任务迟到：登录中不接收旧选择，也不按前一玩家身份查首杀', async () => {
+  const h = harness()
+  assert.equal(await questLogin(h, randomUUID()), true)
+  const release = h.http.hold('/player/init')
+  const pending = questLogin(h, randomUUID())
+  const calls = h.http.calls.length
+  const tracks = h.events.length
+  await questRequest(h)
+  await h.root.refreshQuestScope('FIRST_KILL')
+  const extra = h.http.calls.slice(calls).map(c => c.path)
+  const emitted = h.events.slice(tracks).map(e => e.name)
+  release()
+  assert.equal(await pending, true)
+  assert.deepEqual(extra, [])
+  assert.deepEqual(emitted, [])
+})
+
+test('任务迟到：领奖回执已递出，补拉武将时重登不再发旧任务收尾请求', async () => {
+  const h = harness()
+  assert.equal(await questLogin(h, randomUUID()), true)
+  h.attached.length = 0
+  const release = h.http.hold('/hero/list')
+  const entered = new Promise<void>(resolve => { h.targets.questClaimed = () => resolve() })
+  const pending = questRequest(h)
+  await entered
+  assert.equal(h.http.calls.at(-1)?.path, '/hero/list')
+  assert.equal(await questLogin(h, randomUUID()), true)
+  const calls = h.http.calls.length
+  release()
+  await pending
+  assert.deepEqual(h.http.calls.slice(calls).map(c => c.path), [])
+})
+
+for (const path of ['/quest/list', questRewardPath]) {
+  for (const disconnect of [false, true]) {
+    for (const relogin of [false, true]) {
+      test('任务迟到：' + path + (disconnect ? ' 断连' : ' 503') + (relogin ? '同号重登取消' : '同会话成功'), async () => {
+        const { h, paused, resume } = pauseRewardRetry()
+        const owner = randomUUID()
+        assert.equal(await questLogin(h, owner), true)
+        const attempts = interruptRewardRequest(h, path, disconnect)
+        const claim = path === questRewardPath
+        const pending = claim ? questRequest(h) : h.root.refreshQuestScope('FIRST_KILL')
+        await paused
+        if (relogin) assert.equal(await questLogin(h, owner), true)
+        h.attached.length = 0
+        const calls = h.http.calls.length
+        resume()
+        await pending
+        assert.deepEqual(attempts.map(a => a.owner), relogin && claim ? [owner] : [owner, owner])
+        if (relogin) assert.equal(h.http.calls.length, calls)
+        if (claim) {
+          const body = JSON.parse(attempts[0]!.body)
+          assert.ok(body.requestId && body.questId && body.heroChoice)
+          if (!relogin) assert.equal(attempts[0]!.body, attempts[1]!.body)
+        }
+        assert.deepEqual(h.attached, relogin ? [] : claim
+          ? ['questClaimed', 'hero', 'quest', 'resources', 'reddot'] : ['quest'])
+        assert.deepEqual(h.errors, [])
+        assert.equal(h.net.pendingCount(), 0)
+      })
+    }
+  }
+}
+
+test('任务迟到：重登失败不沿用原登录身份，重新登录成功后允许请求', async () => {
+  const h = harness()
+  const owner = randomUUID()
+  assert.equal(await questLogin(h, owner), true)
+  h.http.failPaths.add('/player/init')
+  assert.equal(await questLogin(h, randomUUID()), false)
+  const before = h.http.calls.length
+  await questRequest(h)
+  await h.root.refreshQuestScope('FIRST_KILL')
+  assert.equal(h.http.calls.length, before)
+  h.http.failPaths.delete('/player/init')
+  assert.equal(await questLogin(h, owner), true)
+  await questRequest(h)
+  assert.equal(h.http.countOf(questRewardPath), 1)
+})
+
+test('任务迟到：当前领奖被拒只发一次，仍补拉权威三项', async () => {
+  const h = harness()
+  assert.equal(await questLogin(h, randomUUID()), true)
+  h.attached.length = 0
+  h.http.failPaths.add(questRewardPath)
+  await h.root.claimQuest(randomUUID(), null)
+  assert.equal(h.http.countOf(questRewardPath), 1)
+  assert.equal(h.http.calls.find(call => call.path === questRewardPath)?.body.heroChoice, null)
+  assert.deepEqual(h.attached, ['quest', 'resources', 'reddot'])
+  assert.deepEqual(h.errors, [['quest', '服务繁忙']])
+})
+
+test('任务迟到：断连耗尽后保留原请求键，不入离线队列，补拉不触发再次领取', async () => {
+  const h = harness()
+  assert.equal(await questLogin(h, randomUUID()), true)
+  const bodies: string[] = []
+  h.attached.length = 0
+  const post = h.http.post.bind(h.http)
+  h.http.post = async (url, body, headers) => {
+    if (new URL(url).pathname !== questRewardPath) return post(url, body, headers)
+    bodies.push(body)
+    throw new Error('合成离线')
+  }
+  await questRequest(h)
+  assert.equal(bodies.length, 3)
+  assert.equal(new Set(bodies).size, 1)
+  assert.ok(JSON.parse(bodies[0]!).requestId)
+  assert.equal(h.net.pendingCount(), 0)
+  assert.deepEqual(h.attached, ['quest', 'resources', 'reddot'])
+  assert.deepEqual(h.errors.map(([panel]) => panel), ['quest'])
+})

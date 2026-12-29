@@ -635,6 +635,7 @@ export class AppRoot {
   private activityReadVersion = 0
   private reddotReadVersion = 0
   /** QUEST权威刷新使此前发出的其他族响应过期；同族只接受最后一次请求。 */
+  private questOwner: string | null = null
   private questGeneration: object = {}
   private readonly questRequestTokens = new Map<QuestScope, object>()
   /** 商店：当前页签与最近一次兑换的临时提示。货架来自 /shop/list 的响应，不缓存计算 */
@@ -993,6 +994,8 @@ export class AppRoot {
    */
   async start(deviceId: string, nickName: string, wxCode: string | null = null): Promise<boolean> {
     this.refillSession++
+    this.questOwner = null
+    this.questRequestTokens.clear()
     // 同一道具可同时出现在两个账号里。新库存尚未读到或读取失败时，旧选择也不能继续用。
     this.bagResp = null
     this.bagPickVersion++
@@ -1097,6 +1100,7 @@ export class AppRoot {
     }
     this.reportsReady = true
     this.stageOwner = outcome.data.playerId
+    this.questOwner = outcome.data.playerId
     this.track(TRACK_EVENTS.login, {
       playerId: outcome.data.playerId,
       mainLevel: trackParam(this.store.getState().cityLevel),
@@ -2337,6 +2341,7 @@ export class AppRoot {
    * 有守卫盯着）⇒ 玩家切到别的页签时那一族才拉；拉到过就留在面板里（切回去不用重拉）。
    */
   async refreshQuestScope(scope: QuestScope): Promise<void> {
+    if (this.questOwner === null || this.questOwner !== this.playerId) return
     const token = {}
     const generation = this.questGeneration
     const session = this.refillSession
@@ -2353,14 +2358,19 @@ export class AppRoot {
   }
 
   claimQuest(questId: string, heroChoice: string | null): Promise<void> {
+    const owner = this.questOwner
+    if (owner === null || owner !== this.playerId) return Promise.resolve()
+    // 同号重登也要截断旧回执。成功后等待武将列表时仍可能重登，收尾补拉要再次核对。
+    const session = this.refillSession
+    const current = () => session === this.refillSession && owner === this.playerId
     this.track(TRACK_EVENTS.questClaim, {
       questId,
       needsChoice: trackParam(heroChoice !== null),
       heroId: trackParam(heroChoice),
     })
     return this.write('quest', this.api.questClaim({ questId, heroChoice }), ['hero'],
-      resp => this.targets.questClaimed?.(resp))
-      .finally(() => this.refresh('quest', 'resources', 'reddot'))
+      resp => this.targets.questClaimed?.(resp), current)
+      .finally(() => current() ? this.refresh('quest', 'resources', 'reddot') : undefined)
   }
 
   // ---------- 新手引导（B18） ----------

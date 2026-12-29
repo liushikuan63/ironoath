@@ -1450,7 +1450,7 @@ export class GameApi {
    * 这件事在界面上晚一整天。
    */
   questList(scope: QuestScope = 'QUEST'): Promise<NetOutcome<QuestListResp>> {
-    return this.read<QuestListResp>(`/quest/list?scope=${scope}`)
+    return this.read<QuestListResp>(`/quest/list?scope=${scope}`, undefined, true)
   }
 
 
@@ -1462,7 +1462,7 @@ export class GameApi {
    * 没有候选的任务必须传 null（多传也会被拒），所以调用方只该把 {@code QuestRow.heroChoices} 原样传进来。
    */
   questClaim(req: Omit<QuestClaimReq, 'requestId'>): Promise<NetOutcome<QuestClaimResp>> {
-    return this.mutate<QuestClaimReq, QuestClaimResp>('/quest/claim', req)
+    return this.mutate<QuestClaimReq, QuestClaimResp>('/quest/claim', req, undefined, true)
   }
 
   // ---------- 邮件（B12 §2） ----------
