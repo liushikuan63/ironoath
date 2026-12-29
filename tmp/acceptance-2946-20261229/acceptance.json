@@ -1,0 +1,200 @@
+{
+  "base": "920fb30cd41c5d5ca982851508452b97356791a7",
+  "at": "2026-12-29T10:36:26+08:00",
+  "owner": "01a2bf9a-22e9-7341-97f1-fcaeb2275a61",
+  "turn": "01a2bf9a-2371-7051-8ef3-528c806acde0",
+  "scope": "B16 #2 B16 关卡列表重试与交错回包",
+  "summary": "合成路由 5/5。断连、503 后第三次成功。连续三次断连显示耗尽并报关卡错误，主动刷新恢复。业务拒绝只发一次，迟到旧响应未覆盖新限制。另见关卡尚在退避时，资源读取成功已清除全局提示。",
+  "limits": "仅 Node 逻辑层，夹具允许重试两次。未验真实 3G、设备、Cocos 显示与其余面板。未裁定提示是否按面板保留，#139 不变。",
+  "environment": {
+    "node": "v20.13.0",
+    "typescript": "5.4.5",
+    "synthetic": true,
+    "network": false,
+    "clock": "injected, not measured time",
+    "configuration": {
+      "maxRetryAttempts": 2,
+      "retryBaseDelayMs": 10,
+      "retryMaxDelayMs": 40
+    }
+  },
+  "local": "client/temp/qa-01a2bf9a/2927/stage01",
+  "method": "Extract declarations only from the HEAD AppRoot harness via TypeScript AST. Compile a separate entry with unused checks disabled for the fixture subset. No test registrations or prior suite executed. After synthetic startup inject only GET /stage/list failures. Observe NetworkNotice.current and AppRoot stage panel callbacks.",
+  "signalFields": [
+    "path",
+    "kind",
+    "retryOrdinalOrCount",
+    "NetworkNotice.current"
+  ],
+  "cases": [
+    {
+      "name": "mixed",
+      "attempts": 3,
+      "signals": [
+        [
+          "/stage/list",
+          "retry",
+          1,
+          "网络不稳定，正在重试（第 1 次）"
+        ],
+        [
+          "/stage/list",
+          "retry",
+          2,
+          "网络不稳定，正在重试（第 2 次）"
+        ],
+        [
+          "/stage/list",
+          "recovered",
+          0,
+          null
+        ]
+      ],
+      "waits": [
+        11,
+        22
+      ],
+      "views": [
+        "NONE"
+      ],
+      "errors": [],
+      "final": null
+    },
+    {
+      "name": "exhausted-and-reopen",
+      "attempts": 4,
+      "signals": [
+        [
+          "/stage/list",
+          "retry",
+          1,
+          "网络不稳定，正在重试（第 1 次）"
+        ],
+        [
+          "/stage/list",
+          "retry",
+          2,
+          "网络不稳定，正在重试（第 2 次）"
+        ],
+        [
+          "/stage/list",
+          "givenUp",
+          2,
+          "网络不稳定，重试 2 次仍未接通，请检查网络"
+        ],
+        [
+          "/stage/list",
+          "recovered",
+          0,
+          null
+        ]
+      ],
+      "waits": [
+        11,
+        22
+      ],
+      "views": [
+        "NONE"
+      ],
+      "errors": [
+        [
+          "stage",
+          "网络不通：synthetic drop"
+        ]
+      ],
+      "final": null
+    },
+    {
+      "name": "business",
+      "attempts": 1,
+      "signals": [
+        [
+          "/stage/list",
+          "recovered",
+          0,
+          null
+        ]
+      ],
+      "waits": [],
+      "views": [],
+      "errors": [
+        [
+          "stage",
+          "服务繁忙"
+        ]
+      ],
+      "final": null
+    },
+    {
+      "name": "independent-resource-response",
+      "attempts": 2,
+      "signals": [
+        [
+          "/stage/list",
+          "retry",
+          1,
+          "网络不稳定，正在重试（第 1 次）"
+        ],
+        [
+          "/resource/detail",
+          "recovered",
+          0,
+          null
+        ],
+        [
+          "/stage/list",
+          "recovered",
+          0,
+          null
+        ]
+      ],
+      "waits": [
+        11
+      ],
+      "views": [
+        "NONE"
+      ],
+      "errors": [],
+      "final": null
+    },
+    {
+      "name": "late-old-response",
+      "attempts": 2,
+      "signals": [
+        [
+          "/stage/list",
+          "recovered",
+          0,
+          null
+        ],
+        [
+          "/stage/list",
+          "recovered",
+          0,
+          null
+        ]
+      ],
+      "waits": [],
+      "views": [
+        "CAVALRY_ONLY"
+      ],
+      "errors": [],
+      "final": null
+    }
+  ],
+  "passed": 5,
+  "failed": 0,
+  "skipped": 0,
+  "hashes": {
+    "inputs.json": "ef11081539e962e69185341dc0ba4d845e67ad00b0ae470ae652da3d1fe50191",
+    "slice.cjs": "fc10c5abe07ef949f54beb4afc91ecfe5d89ea63ee26f5131cac1110a32bf072",
+    "audit.cjs": "a3cdaa51e4734b66bbba7b801d330abcad958f83527f033be61ea5bdefea1ec8",
+    "client/isolated.json": "77e4c1e56ee5a927b669b449ce7e221e830d0523b877248e54eaaea6c273debf",
+    "client/tests/Fixture.ts": "181651b31aadc8428ae0b20c3a81fd68cc6380e961634776d77ad895569b2968",
+    "client/tests/AppRoot.test.ts": "5add83322d657f826c6cabfba3a9a5125e96199f1789bd5756d40e34f5f86e74",
+    "client/assets/scripts/game/session/AppRoot.ts": "def192b500cfd157fe545ce1e6a66b1b8c5f17639fc57baa41514b6f4efa8a56",
+    "client/assets/scripts/game/network/NetworkNotice.ts": "c8f63900cbef47d1722fc5ebba931dc940804213c6cd6d074ce335accb07c4f5",
+    "client/assets/scripts/net/NetModule.ts": "7bc7eee609b0d9045364c7e4172b2c3af56f486c7f57a62bbf3c349b12927481",
+    "mixed.json": "5875c3ae67ab051d9f41542df1f44309fbb1f1270cf149a34d582a652d580dd8"
+  }
+}
