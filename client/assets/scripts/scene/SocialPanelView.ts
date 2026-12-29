@@ -300,9 +300,15 @@ export class SocialPanelView extends Component {
     }
   }
 
+  /** 弹层也属于打开它的成员行，换页、换号或重绘后旧选项必须一起失效。 */
+  private invalidateRows(): void {
+    this.rowRevision++
+    this.rolePicker?.hide()
+  }
+
   override onDisable(): void {
     this.onCancelConfirmation?.()
-    this.rowRevision++
+    this.invalidateRows()
   }
 
   override onEnable(): void {
@@ -310,7 +316,7 @@ export class SocialPanelView extends Component {
   }
 
   override onDestroy(): void {
-    this.rowRevision++
+    this.invalidateRows()
     this.rowPool?.destroy()
     this.rowPool = null
     this.drawnRows.length = 0
@@ -494,7 +500,7 @@ export class SocialPanelView extends Component {
   invalidateMembership(scope: ExitScope): void {
     this.staleMemberships.add(scope)
     this.pending = null
-    this.rowRevision++
+    this.invalidateRows()
   }
 
   switchTab(tab: Tab): void {
@@ -928,7 +934,7 @@ export class SocialPanelView extends Component {
     const size = view.getVisibleSize()
     const topY = size.height / 2 - PADDING - HEADER_HEIGHT - ROW_HEIGHT / 2 - topOffset
     // 切页再回来可能复用同一节点和目标 ID，释放前先撤销上一轮的入队和申请回调。
-    this.rowRevision++
+    this.invalidateRows()
     pool.releaseAll(this.drawnRows)
     this.drawnRows.length = 0
     this.rowActionIds.clear()
@@ -1314,6 +1320,12 @@ export class SocialPanelView extends Component {
     const slots = 1 + (hasSecond ? 1 : 0) + (hasThird ? 1 : 0)
     button.setPosition(new Vec3(PANEL_WIDTH / 2 - 44 - (slots - 1) * 80, 0, 0))
 
+    // 解绑节点无法撤回已派发的触摸。三颗成员键都只能在原页签和当次绘制上操作。
+    const revision = this.rowRevision
+    const tab = this.tab
+    const currentMemberRow = () => revision === this.rowRevision && tab === this.tab
+      && (tab === 'squad' || tab === 'alliance') && !this.staleMemberships.has(tab)
+    const currentAllianceRow = () => this.tab === 'alliance' && revision === this.rowRevision
     if (third !== undefined) {
       third.off('touch-start')
       third.active = hasThird
@@ -1326,17 +1338,13 @@ export class SocialPanelView extends Component {
           thirdCaption.color = thirdDraft.enabled ? COLOR_TEXT : COLOR_TEXT_DIM
         }
         if (thirdDraft.enabled) {
-          third.on('touch-start', () => this.dispatchRow(thirdDraft.kind, thirdDraft.id), this)
+          third.on('touch-start', () => {
+            if (thirdDraft.kind === 'socialSetRole' && (tab !== 'alliance' || !currentMemberRow())) return
+            this.dispatchRow(thirdDraft.kind, thirdDraft.id)
+          }, this)
         }
       }
     }
-    // 两颗审批键都绑定这一轮绘制。解绑节点不能撤回已派发的旧回调，同一人也可能再次申请。
-    const revision = this.rowRevision
-    const tab = this.tab
-    // 旧触摸回调可能在解绑后才执行。禁止拿执行时的页签替换绘制时的组织。
-    const currentMemberRow = () => revision === this.rowRevision && tab === this.tab
-      && (tab === 'squad' || tab === 'alliance') && !this.staleMemberships.has(tab)
-    const currentAllianceRow = () => this.tab === 'alliance' && revision === this.rowRevision
     if (second !== undefined) {
       second.off('touch-start')
       second.setPosition(new Vec3(PANEL_WIDTH / 2 - (hasThird ? 124 : 44), 0, 0))
@@ -1402,7 +1410,7 @@ export class SocialPanelView extends Component {
     // 行池复用时，同一支集结在重登后仍可能有相同 id，旧按钮只能操作绘制时的名单。
     const roster = kind === 'rallyJoin' || kind === 'rallyQuit' || kind === 'rallyCancel' ? this.rallyData : undefined
     button.on('touch-start', () => {
-      if ((kind === 'socialExit' || kind === 'socialTransfer') && !currentMemberRow()) return
+      if ((kind === 'kick' || kind === 'socialExit' || kind === 'socialTransfer') && !currentMemberRow()) return
       if (kind === 'socialJoin' && (this.tab !== 'squad' || revision !== this.rowRevision)) return
       if ((kind === 'socialApply' || kind === 'socialReview') && !currentAllianceRow()) return
       if (roster !== undefined && (this.tab !== 'rally' || roster !== this.rallyData)) return
@@ -1492,12 +1500,11 @@ export class SocialPanelView extends Component {
           return
         }
         if (kind === 'socialSetRole') {
-        const row = (this.data?.alliance.members ?? []).find(m => m.id === id)
-        this.showRolePicker(row?.role ?? null, (choice) => {
-          this.onSocialSetRole?.(id, choice.id)
-        })
-        return
-      }
+          const row = this.data?.alliance.members.find(m => m.id === id)
+          if (!row) return
+          this.showRolePicker(row.role, choice => this.onSocialSetRole?.(id, choice.id))
+          return
+        }
       if (kind === 'socialTransfer') {
         // 这一条原来只写在第二颗按钮里；抽成共用分流器时必须搬过来，
         // 否则「转让」就没人处理了 —— 权限探针的 B24/B25/B26 正是这么抓红的

@@ -1018,8 +1018,8 @@ export class GameApi {
   // ---------- 小队与联盟（B10） ----------
 
   /** GET /social/summary。三层社交一屏给全，红点数由服务端算好（验收 6）。 */
-  socialSummary(): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.read<SocialSummaryResp>('/social/summary')
+  socialSummary(isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.read<SocialSummaryResp>('/social/summary', undefined, true, isCurrent)
   }
 
   /**
@@ -1028,8 +1028,8 @@ export class GameApi {
    * <p>响应刻意是全量的：合并增量会让已经消失的红点留在界面上，
    * 那正是 B12 验收 1 要禁止的假红点。
    */
-  socialReddot(): Promise<NetOutcome<ReddotTreeResp>> {
-    return this.read<ReddotTreeResp>('/social/reddot', undefined, true)
+  socialReddot(isCurrent?: () => boolean): Promise<NetOutcome<ReddotTreeResp>> {
+    return this.read<ReddotTreeResp>('/social/reddot', undefined, true, isCurrent)
   }
 
   /**
@@ -1137,8 +1137,8 @@ export class GameApi {
     return this.mutate<SquadSelfReq, SocialSummaryResp>('/squad/disband', req, false, true, undefined, isCurrent)
   }
 
-  squadKick(req: Omit<SquadMemberReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<SquadMemberReq, SocialSummaryResp>('/squad/kick', req)
+  squadKick(req: Omit<SquadMemberReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<SquadMemberReq, SocialSummaryResp>('/squad/kick', req, false, true, undefined, isCurrent)
   }
 
   squadTransfer(req: Omit<SquadMemberReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
@@ -1177,16 +1177,16 @@ export class GameApi {
     return this.mutate<AllianceSelfReq, SocialSummaryResp>('/alliance/leave', req, false, true, undefined, isCurrent)
   }
 
-  allianceKick(req: Omit<AllianceMemberReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<AllianceMemberReq, SocialSummaryResp>('/alliance/kick', req)
+  allianceKick(req: Omit<AllianceMemberReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<AllianceMemberReq, SocialSummaryResp>('/alliance/kick', req, false, true, undefined, isCurrent)
   }
 
   allianceTransfer(req: Omit<AllianceMemberReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
     return this.mutate<AllianceMemberReq, SocialSummaryResp>('/alliance/transfer', req, false, true, undefined, isCurrent)
   }
 
-  allianceSetRole(req: Omit<AllianceRoleReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<AllianceRoleReq, SocialSummaryResp>('/alliance/setRole', req)
+  allianceSetRole(req: Omit<AllianceRoleReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<AllianceRoleReq, SocialSummaryResp>('/alliance/setRole', req, false, true, undefined, isCurrent)
   }
 
   /** POST /alliance/donate（验收 8：资金与贡献值同步增加，响应里两个总额都下发）。 */
@@ -1413,10 +1413,12 @@ export class GameApi {
   private read<TResp>(path: string,
                       query?: Readonly<Record<string, string | number | boolean | null | undefined>>,
                       bindPlayerIdentity = false,
+                      isCurrent?: () => boolean,
   ): Promise<NetOutcome<TResp>> {
     const session = this.sessionGeneration
     const sentAt = this.deps.now()
-    return this.deps.net.get<TResp>(path, query, { bindPlayerIdentity })
+    return this.deps.net.get<TResp>(path, query,
+      isCurrent ? { bindPlayerIdentity, isCurrent } : { bindPlayerIdentity })
       .then((outcome) => this.calibrate(outcome, sentAt, session))
   }
 

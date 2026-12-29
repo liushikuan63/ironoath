@@ -842,6 +842,8 @@ export class AppRoot {
   private armedExit: ExitKey | null = null
   /** 以请求自身作标记。退队再入同一队也不能让旧请求复活或解除新请求的保护。 */
   private readonly membershipWrites = new Map<ExitScope, symbol>()
+  /** 成员操作可以并发。按层级撤销整批旧请求，不能用当前组织 ID 判断离开后又回来的情况。 */
+  private readonly membershipRevision: Record<ExitScope, number> = { squad: 0, alliance: 0 }
   /** 转让里已经按下第一下的那个成员（B26 S4，同样两下才算数）。 */
   private armedTransfer: { scope: ExitScope, memberId: string } | null = null
   /** 可申请联盟那一屏（B26 S6）。只在"没有联盟"的时候拉，入盟的人不需要看别人家。 */
@@ -1431,7 +1433,7 @@ export class AppRoot {
         const read = ++this.socialRead
         const callerCurrent = current
         current = () => read === this.socialRead && callerCurrent()
-        const summary = await this.api.socialSummary()
+        const summary = await this.api.socialSummary(current)
         if (!current()) return
         if (summary.kind !== 'ok') {
           this.say('social', summary)
@@ -1647,7 +1649,7 @@ export class AppRoot {
       case 'reddot': {
         const session = this.refillSession
         const version = ++this.reddotReadVersion
-        const result = await this.api.socialReddot()
+        const result = await this.api.socialReddot(() => current() && version === this.reddotReadVersion)
         if (!current() || session !== this.refillSession || version !== this.reddotReadVersion) return
         this.deliver('reddot', result, r => {
           this.reddot.applyServer(r.nodes)
@@ -3181,7 +3183,13 @@ export class AppRoot {
     }
   }
 
+  private memberCommandCurrent(scope: ExitScope): () => boolean {
+    const revision = this.membershipRevision[scope]
+    return () => this.membershipRevision[scope] === revision && this.socialReady()
+  }
+
   private resetMembership(scope: ExitScope): void {
+    this.membershipRevision[scope]++
     this.membershipWrites.delete(scope)
     this.targets.socialMembershipReset?.(scope)
     if (this.armedExit?.scope === scope || this.armedTransfer?.scope === scope) {
@@ -3437,13 +3445,22 @@ export class AppRoot {
    * 任命联盟成员（B26 S11）。职位能不能给、压不压得下去都由服务端裁决
    * （表里的 SET_ROLE 位 + `Alliance.setRole` 的域内规则），客户端只负责把这一枪发出去。
    */
-  setAllianceRole(memberId: string, role: AllianceRole): Promise<void> {
+  async setAllianceRole(memberId: string, role: AllianceRole): Promise<void> {
+    const current = this.memberCommandCurrent('alliance')
+    if (!current()) return
     this.track(TRACK_EVENTS.allianceSetRole, {
       memberId: trackParam(memberId),
       role: trackParam(role),
     })
-    return this.write('social', this.api.allianceSetRole({ memberId, role }),
-      ['social', 'reddot'])
+    const result = await this.api.allianceSetRole({ memberId, role }, current)
+    if (!current()) return
+    if (result.kind !== 'ok') {
+      this.say('social', result)
+      return
+    }
+    // 摘要可能首次告知已经换盟，仍须完整展示新组织。只有原盟的后续红点补读应随之撤销。
+    await this.refreshOne('social')
+    await this.refreshOne('reddot', current)
   }
 
   /** 批准和拒绝消费同一份申请。只允许处理本盟当前名单中的人。 */
@@ -3582,10 +3599,12 @@ export class AppRoot {
 
   /** 踢人必须知道从哪个组织踢：View 的两个页签共用一个行内回调，分流由调用方给 `from`。 */
   kick(memberId: string, from: 'squad' | 'alliance'): Promise<void> {
+    const current = this.memberCommandCurrent(from)
+    if (!current()) return Promise.resolve()
     this.track(TRACK_EVENTS.memberKick, { memberId, from })
-    return this.write('social',
-      from === 'squad' ? this.api.squadKick({ memberId }) : this.api.allianceKick({ memberId }),
-      ['social'])
+    const call = from === 'squad'
+      ? this.api.squadKick({ memberId }, current) : this.api.allianceKick({ memberId }, current)
+    return this.write('social', call, ['social'], undefined, current)
   }
 
   /** 只让本次进场更新镜头。后到的预拉不能覆盖支援地点。 */

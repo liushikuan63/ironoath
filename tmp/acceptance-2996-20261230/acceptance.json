@@ -1,0 +1,246 @@
+{
+  "base": "8b9731f39efb1f7a61f59e87822c29fb6fd1fe13",
+  "title": "#2996 B16 #2 踢出、设职与补读只认发起时的身份和组织",
+  "result": "小队踢出、联盟踢出及设职新增 60 项由 51 败到全过。模拟按钮 64 组旧分发和发包各 63 次降至 0，修复跨层级 2 次、错成员 1 次。补读 24 项中 8 败，退避 20 项中 14 败，修复后逐名复验 22/22。另验新旧操作交错等 21 项、换目标按钮 15 组、共享选择器 10 组。分阶段共逻辑 125 项、模拟按钮 79 组、选择器 10 组通过，取消跳过 0。测试编译和 headless 最终均退出 0。",
+  "limits": "末修后逻辑复验 22 项及新增 21 项，另验模拟按钮 15 组。仅内存传输与模拟节点，未验真实 3G、Cocos、微信、真机或全量。#2846 第26段仍缺独立道路掩码。",
+  "localEvidence": "client/temp/qa-01a2c2c5/2927",
+  "method": "Node 20.13.0 直接 tsc 至新目录，AST 隔离本轮新增前缀。每轮、每个模拟场景使用新 UUID，首批逻辑各独立内存夹具共用当轮请求号前缀且序号从头计，玩家及目标各自随机。补读批次新请求另带 UUID。重试沿用本次原键。仅取生产场景方法与 GameBootstrap 绑定，行池、节点和传输为替身。",
+  "coverage": "三写口接入组织轮次与登录身份校验，社交摘要与红点 GET 在退避及回执时检查有效性。设职后若摘要首次告知换盟，仍展示新组织并撤掉原盟的红点补读。旧行、旧触摸、已取消或已替换的选择不能改动当前目标。",
+  "correction": "follow.cjs 生成器转义错误 SyntaxError: missing ) after argument list，未启动测试。改用独立 refresh.cjs。green02 两个编译均 TS2379 退出 2，未运行测试。可选参数缺省时不传 undefined，green03 仅取 red02、red03 失败名并比对集合。",
+  "commands": [
+    "node client/node_modules/typescript/bin/tsc -p client/tsconfig.test.json --outDir <new-dir>",
+    "node --test <new-dir>/tests/new-members.js",
+    "node client/node_modules/typescript/bin/tsc -p client/tsconfig.headless.json --noEmit"
+  ],
+  "headless": 0,
+  "runs": {
+    "red01": {
+      "tag": "red01",
+      "seed": "e4ac9eef-0136-4306-941c-1b49e098c6c0",
+      "hashes": {
+        "client/tests/AppRoot.test.ts": "a4c4694369b5adfa5f3d9566d2b787906d3196fcc4f9b5315c74695dcb2c2082",
+        "client/assets/scripts/game/session/AppRoot.ts": "d62163e95b993f767e3c0f63f2c162d4d5f51e2f8b2ae360bb8ef7cd34f7e9bd",
+        "client/assets/scripts/game/session/GameApi.ts": "f5417e1fe27b6204b1f9ad0492ec855ff9beef398a6ed4cca145cd43dcb99803",
+        "client/assets/scripts/net/NetModule.ts": "c91ef08fe21f9a4fb1f32f69e3eb2506daa85cb709a411ff191656fd2537ec2e",
+        "client/assets/scripts/scene/SocialPanelView.ts": "57b29743e45f7629a4bf14086ad2b9e68a7b3ea06176249c9208e4cd08e16290",
+        "client/assets/scripts/scene/ChoiceOverlay.ts": "13d8b0a81029e5872ce874a16d0b3ca0174d08ca0bd8c557ca3b66780245bfa3",
+        "client/assets/scripts/scene/GameBootstrap.ts": "86a4b0f13e8c3ab052dff86b2a6ccfad3a193b8fb6ac67556ab0a81695252ca3"
+      },
+      "counts": {
+        "tests": 60,
+        "pass": 9,
+        "fail": 51,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "exit": 1,
+      "compile": 0,
+      "runner": "df3d36d37f7f00a22489ae7c9335e2cfc5060ef9d9d9a2e361610f0cef3ffbeb",
+      "tap": "ff1a6ad3818a85e780b6e53e6b3582a4a131b3ce413219bbdad3220b69287449",
+      "isolated": "a7fc83454b67559568e1ea84dbe26c7b023b78a7d0ba8ee21884155d815a46fd",
+      "node": "v20.13.0",
+      "typescript": "5.4.5"
+    },
+    "green01": {
+      "tag": "green01",
+      "seed": "a0d605b2-25ce-45cf-94ef-36e224013bb6",
+      "hashes": {
+        "client/tests/AppRoot.test.ts": "4eddfaeb5c5a90cf9a8776ad57656175b15b9d81d163eb57990b28004a29f594",
+        "client/assets/scripts/game/session/AppRoot.ts": "26b5888149cca0c6aec0679104cf56760c84e3bf5da2ab6283c689b0b07b2619",
+        "client/assets/scripts/game/session/GameApi.ts": "d8d76bf1cfeae5909722ea6258a8421341ab14476b8b57a37c81ddc5ac4f5340",
+        "client/assets/scripts/net/NetModule.ts": "c91ef08fe21f9a4fb1f32f69e3eb2506daa85cb709a411ff191656fd2537ec2e",
+        "client/assets/scripts/scene/SocialPanelView.ts": "6ff955e5a65d025b864cb2363f7a97f9ecd5eb919d4b787ee9967647f2d9a30d",
+        "client/assets/scripts/scene/ChoiceOverlay.ts": "e2970e64a26f844e577dc607a439880b3d0246426f2f76ca1af711a5df5ac523",
+        "client/assets/scripts/scene/GameBootstrap.ts": "86a4b0f13e8c3ab052dff86b2a6ccfad3a193b8fb6ac67556ab0a81695252ca3"
+      },
+      "counts": {
+        "tests": 60,
+        "pass": 60,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "exit": 0,
+      "compile": 0,
+      "runner": "df3d36d37f7f00a22489ae7c9335e2cfc5060ef9d9d9a2e361610f0cef3ffbeb",
+      "tap": "ef056230efaf626518a6931581b43f60b5f25368df2648dcca03a55a3e7a0e37",
+      "isolated": "04ea01c6e5036845380bb11964a0a15d73fcf7120f404a2ac6ebae94621c2567",
+      "node": "v20.13.0",
+      "typescript": "5.4.5"
+    },
+    "red02": {
+      "tag": "red02",
+      "seed": "976bac50-0a8c-4d20-b254-1ec3cec00b97",
+      "hashes": {
+        "client/tests/AppRoot.test.ts": "bca13768fcdb70b8cda16983016c1ca4bfbb963d1d14edf3bb30fae71b28ac0d",
+        "client/assets/scripts/game/session/AppRoot.ts": "26b5888149cca0c6aec0679104cf56760c84e3bf5da2ab6283c689b0b07b2619",
+        "client/assets/scripts/game/session/GameApi.ts": "d8d76bf1cfeae5909722ea6258a8421341ab14476b8b57a37c81ddc5ac4f5340",
+        "client/assets/scripts/net/NetModule.ts": "c91ef08fe21f9a4fb1f32f69e3eb2506daa85cb709a411ff191656fd2537ec2e",
+        "client/assets/scripts/scene/SocialPanelView.ts": "6ff955e5a65d025b864cb2363f7a97f9ecd5eb919d4b787ee9967647f2d9a30d",
+        "client/assets/scripts/scene/ChoiceOverlay.ts": "e2970e64a26f844e577dc607a439880b3d0246426f2f76ca1af711a5df5ac523",
+        "client/assets/scripts/scene/GameBootstrap.ts": "86a4b0f13e8c3ab052dff86b2a6ccfad3a193b8fb6ac67556ab0a81695252ca3"
+      },
+      "counts": {
+        "tests": 24,
+        "pass": 16,
+        "fail": 8,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "exit": 1,
+      "compile": 0,
+      "runner": "e17bd5308f2686a7c64919be78e2375697c622635ee83e69ae06f772a8851080",
+      "tap": "e6f54e87d8b9bf737da7bf1dbd8730027b4f5ee4b1816878f6d702193a35a598",
+      "isolated": "84af406b58807d0408b039597a8cc5dde62d77ca9528c3d0df6eabde21c64ce5",
+      "node": "v20.13.0",
+      "typescript": "5.4.5"
+    },
+    "red03": {
+      "tag": "red03",
+      "seed": "ad90e9de-6285-44f2-8209-e8728bab2885",
+      "hashes": {
+        "client/tests/AppRoot.test.ts": "0df6ff222e65f45915c903715d8a4da205581c36230016fe5bbfee30d08f9037",
+        "client/assets/scripts/game/session/AppRoot.ts": "26b5888149cca0c6aec0679104cf56760c84e3bf5da2ab6283c689b0b07b2619",
+        "client/assets/scripts/game/session/GameApi.ts": "d8d76bf1cfeae5909722ea6258a8421341ab14476b8b57a37c81ddc5ac4f5340",
+        "client/assets/scripts/net/NetModule.ts": "c91ef08fe21f9a4fb1f32f69e3eb2506daa85cb709a411ff191656fd2537ec2e",
+        "client/assets/scripts/scene/SocialPanelView.ts": "6ff955e5a65d025b864cb2363f7a97f9ecd5eb919d4b787ee9967647f2d9a30d",
+        "client/assets/scripts/scene/ChoiceOverlay.ts": "e2970e64a26f844e577dc607a439880b3d0246426f2f76ca1af711a5df5ac523",
+        "client/assets/scripts/scene/GameBootstrap.ts": "86a4b0f13e8c3ab052dff86b2a6ccfad3a193b8fb6ac67556ab0a81695252ca3"
+      },
+      "counts": {
+        "tests": 20,
+        "pass": 6,
+        "fail": 14,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "exit": 1,
+      "compile": 0,
+      "runner": "724d00ee64010992c509b963c037bb72909ca4712348881afafa3c751b72c8dd",
+      "tap": "ca56b8779c4f6c4b564a3af627bc2b4c809a9c4e0adebfea811fba9f120130b1",
+      "isolated": "af191aa37cf3f8b0d5dc8b3ddf5558d7c82665005a55cf72b03ea36d6a058347",
+      "node": "v20.13.0",
+      "typescript": "5.4.5"
+    },
+    "green03": {
+      "tag": "green03",
+      "seed": "6e0caf30-a484-4a92-b721-8a411d0d8d94",
+      "hashes": {
+        "client/tests/AppRoot.test.ts": "0df6ff222e65f45915c903715d8a4da205581c36230016fe5bbfee30d08f9037",
+        "client/assets/scripts/game/session/AppRoot.ts": "c285cb30fdc77c5d8b13dfa709f9fd3a19ed63361df91fb95218fe25b7963762",
+        "client/assets/scripts/game/session/GameApi.ts": "9c7862dd1178e1edcc969fa09edc47ef4451733efa1f5fc8670f002da5971370",
+        "client/assets/scripts/net/NetModule.ts": "f3200d0876309efc3fa25dd855989d8ce6e50c82232dc7cdc79c40798bb1cafd",
+        "client/assets/scripts/scene/SocialPanelView.ts": "6ff955e5a65d025b864cb2363f7a97f9ecd5eb919d4b787ee9967647f2d9a30d",
+        "client/assets/scripts/scene/ChoiceOverlay.ts": "e2970e64a26f844e577dc607a439880b3d0246426f2f76ca1af711a5df5ac523",
+        "client/assets/scripts/scene/GameBootstrap.ts": "86a4b0f13e8c3ab052dff86b2a6ccfad3a193b8fb6ac67556ab0a81695252ca3"
+      },
+      "counts": {
+        "tests": 22,
+        "pass": 22,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "exit": 0,
+      "compile": 0,
+      "runner": "6d1acbe4b4452f686300a6295c8e22766477cef1f8a339170a5ea25d4c2a0729",
+      "tap": "d7bfffb635d4744b356725a90dd6ce411181a91f59777925f6655390a416d93e",
+      "isolated": "50b00c2b424685e8786873c0344724586dac0ff1c200ae6c0b132073578a954f",
+      "node": "v20.13.0",
+      "typescript": "5.4.5"
+    }
+  },
+  "buttons": {
+    "red01": {
+      "cases": 64,
+      "passed": 1,
+      "failed": 63,
+      "stale": 63,
+      "posts": 63,
+      "wrongTarget": 1,
+      "wrongRoute": 2,
+      "modal": 37,
+      "runner": "07faa430512837de42d63bfeb71bfcaaf8bd455d4d536b39ff7885e17a7c6426",
+      "file": "red01/buttons.json",
+      "sha256": "e3d80ddc1906d7a4c223f32935d43a7e0ef151a7ab4ba73c33b1f7fb980cc4e8"
+    },
+    "green01": {
+      "cases": 64,
+      "passed": 64,
+      "failed": 0,
+      "stale": 0,
+      "posts": 0,
+      "wrongTarget": 0,
+      "wrongRoute": 0,
+      "modal": 0,
+      "runner": "07faa430512837de42d63bfeb71bfcaaf8bd455d4d536b39ff7885e17a7c6426",
+      "file": "green01/buttons.json",
+      "sha256": "22fe3600d5b5731d222e44eb938872a3f339c2e372bd73f50df87a94088de7a6"
+    },
+    "green03": {
+      "cases": 15,
+      "passed": 15,
+      "failed": 0,
+      "stale": 0,
+      "posts": 0,
+      "wrongTarget": 0,
+      "wrongRoute": 0,
+      "modal": 0,
+      "runner": "4501e8a1baccc925dc4f3c274c0a2b839b7e52c32d9ffe4e35321b8c85264a88",
+      "file": "green03/final-buttons.json",
+      "sha256": "11df1fe1574e37a75446050f9ed4de8a8c8ab2384b0419bf901798f4c4c88c24"
+    }
+  },
+  "extra": {
+    "cases": [
+      "squadKick/selfChange",
+      "squadKick/healthy",
+      "squadKick/retry",
+      "squadKick/swapLate",
+      "squadKick/sameLate",
+      "squadKick/backLate",
+      "squadKick/orgLate",
+      "allianceKick/selfChange",
+      "allianceKick/healthy",
+      "allianceKick/retry",
+      "allianceKick/swapLate",
+      "allianceKick/sameLate",
+      "allianceKick/backLate",
+      "allianceKick/orgLate",
+      "setRole/selfChange",
+      "setRole/healthy",
+      "setRole/retry",
+      "setRole/swapLate",
+      "setRole/sameLate",
+      "setRole/backLate",
+      "setRole/orgLate"
+    ],
+    "overlay": [
+      "cancel",
+      "replace",
+      "twice",
+      "next",
+      "prev",
+      "reopen",
+      "last",
+      "empty",
+      "reentrant",
+      "sameId"
+    ]
+  },
+  "files": {
+    "current.json": "d96af8e93fdd0bad0ad41daf4478dae8f93f0f2620ab1f8d3a2ffe5eeb9a8c48",
+    "overlay.json": "15cad3d3d1e2b7cb0313fa1574fe5f6ab759a2180ad1507b17d58b631c8a5eac",
+    "green02/tsc.txt": "4e4ad5214e880af69f09e246b505ffe855b302de9e16e65463de408bc9ca7bab",
+    "gates01.json": "42e314beaa7c7df5a004e534ed78574500be7b7d4ecbc50a5ef5a9e31f975096",
+    "gates02.json": "0afe0412b1a166f4f8a5ee5854ff15ebf862ff81f34dcedbdc29063bb6dd4ba6",
+    "gates03.json": "4c8e132499d603dd2ba25df3ebb42c69b3e70aa8671ad667cefe5f864a7d8550",
+    "headless03.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "follow.cjs": "bdb108d8cf8dcc1364f9a9b90d8051f960e0bf569497d1ead2731aada0c38798"
+  }
+}

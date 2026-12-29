@@ -117,7 +117,7 @@ export interface RequestOptions {
   readonly retryOnNetworkFailure?: boolean
   /** Account-specific confirmations must never retry or replay under another login identity. */
   readonly bindPlayerIdentity?: boolean
-  /** 有些写口由服务端按当前组织定位，登录未变也可能失效。仅在本次发送和退避期间使用。 */
+  /** 成员操作和补读在换组织或被新读取替代后即失效，即使登录未变。仅在本次发送和退避期间使用。 */
   readonly isCurrent?: () => boolean
   /**
    * 断网时是否入离线队列。
@@ -367,12 +367,12 @@ export class NetModule {
   async get<TResp>(
     path: string,
     query?: Readonly<Record<string, string | number | boolean | null | undefined>>,
-    options: Pick<RequestOptions, 'bindPlayerIdentity'> = {},
+    options: Pick<RequestOptions, 'bindPlayerIdentity' | 'isCurrent'> = {},
   ): Promise<NetOutcome<TResp>> {
     const fullPath = appendQuery(path, query)
     return this.sendWithRetry<TResp>(fullPath, null, true,
       (url, headers) => this.deps.http.get(url, headers),
-      options.bindPlayerIdentity ? this.identityRevision : null)
+      options.bindPlayerIdentity ? this.identityRevision : null, options.isCurrent)
   }
 
   /**

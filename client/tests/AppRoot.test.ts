@@ -6676,6 +6676,7 @@ test('没有审核权的人一次都不拉申请名单：读口比写口松就�
 })
 test('任命职位发一条 /alliance/setRole，带目标与新任（能不能任命由服务端说）', async () => {
   const h = harness()
+  assert.equal(await powerSessionLogin(h), true)
   h.http.overrides.set('/alliance/setRole', summaryBody())
   await h.root.setAllianceRole('p_member_b', 'OFFICER')
   const sent = h.http.calls.filter(c => c.path === '/alliance/setRole')
@@ -6687,6 +6688,7 @@ test('任命职位发一条 /alliance/setRole，带目标与新任（能不能�
 
 test('任命要留痕：事件名与两个参数都得进埋点', async () => {
   const h = harness()
+  assert.equal(await powerSessionLogin(h), true)
   h.http.overrides.set('/alliance/setRole', summaryBody())
   h.events.length = 0
   await h.root.setAllianceRole('p_member_c', 'MEMBER')
@@ -13718,4 +13720,226 @@ for (const scope of ['squad', 'alliance'] as const) {
     await press()
     assert.deepEqual(sent().map(c => c.body.memberId), [member])
   })
+}
+
+// 同一组织先离开再回来、同一玩家重登，都要让旧的人事操作失效。
+type MemberCommand = 'squadKick' | 'allianceKick' | 'setRole'
+
+async function memberCommandFixture(command: MemberCommand, delay?: NetDeps['delay']) {
+  const h = harness(delay ? { delay } : {})
+  const scope = command === 'squadKick' ? 'squad' : 'alliance'
+  const me = String(randomUUID()), member = String(randomUUID())
+  const path = command === 'setRole' ? '/alliance/setRole' : '/' + scope + '/kick'
+  const summary = {
+    ...summaryBody(),
+    squad: { id: randomUUID(), name: '春水', leaderId: me, members: [] },
+    alliance: { id: randomUUID(), name: '青林', tag: '青', memberCount: 2 },
+  }
+  h.http.overrides.set('/social/summary', summary)
+  h.http.overrides.set('/social/permissions', { ...permissionBody(), permissions: ['KICK_MEMBER', 'SET_ROLE'] })
+  h.http.overrides.set('/social/createPolicy', createPolicyBody())
+  h.http.overrides.set(path, summary)
+  assert.equal(await powerSessionLogin(h, me), true)
+  await h.root.loadSocialGates()
+  assert.deepEqual(h.errors, [])
+  h.http.calls.length = 0
+  h.events.length = 0
+  const send = () => command === 'setRole'
+    ? h.root.setAllianceRole(member, 'OFFICER') : h.root.kick(member, scope)
+  async function change(kind: 'same' | 'other' | 'org' | 'back' | 'independent') {
+    if (kind === 'same' || kind === 'other') {
+      assert.equal(await powerSessionLogin(h, kind === 'same' ? me : randomUUID()), true)
+      return
+    }
+    const key = kind === 'independent' ? (scope === 'squad' ? 'alliance' : 'squad') : scope
+    h.http.overrides.set('/social/summary', { ...summary, [key]: { ...summary[key], id: randomUUID() } })
+    await h.root.refresh('social')
+    if (kind === 'back') {
+      h.http.overrides.set('/social/summary', summary)
+      await h.root.refresh('social')
+    }
+  }
+  const snapshot = () => [h.http.countOf('/social/summary'), h.http.countOf('/social/reddot'),
+    h.errors.length, h.net.isOnline(), h.net.pendingCount()]
+  return { h, scope, me, member, summary, path, send, change, snapshot }
+}
+
+for (const command of ['squadKick', 'allianceKick', 'setRole'] as const) {
+  const title = '成员管理迟回：' + command
+  for (const state of ['other', 'same', 'org', 'back'] as const) {
+    for (const reply of ['ok', 'biz', 'lost'] as const) {
+      test(title + ' 旧响应 ' + state + '/' + reply, async () => {
+        const { h, send, change, path, snapshot } = await memberCommandFixture(command)
+        const post = h.http.post.bind(h.http)
+        let release!: () => void, attempts = 0
+        const blocked = new Promise<void>(resolve => { release = resolve })
+        h.http.post = async (url, body, headers) => {
+          if (new URL(url).pathname === path) {
+            attempts++
+            await blocked
+            if (reply === 'lost') throw new Error('合成迟到断连')
+            if (reply === 'biz') h.http.failPaths.add(path)
+          }
+          return post(url, body, headers)
+        }
+        const old = send()
+        assert.equal(attempts, 1)
+        await change(state)
+        const before = snapshot()
+        release()
+        await old
+        assert.deepEqual([attempts, ...snapshot()], [1, ...before])
+      })
+    }
+  }
+  for (const state of ['other', 'same', 'org', 'back', 'independent', 'steady'] as const) {
+    test(title + ' 退避 ' + state, async () => {
+      let start!: () => void, release!: () => void
+      const waiting = new Promise<void>(resolve => { start = resolve })
+      const blocked = new Promise<void>(resolve => { release = resolve })
+      const { h, me, member, path, send, change } = await memberCommandFixture(command,
+        async () => { start(); await blocked })
+      const post = h.http.post.bind(h.http)
+      const attempts: Array<[string | undefined, string]> = []
+      h.http.post = async (url, body, headers = {}) => {
+        if (new URL(url).pathname === path) {
+          attempts.push([headers['X-Player-Id'], body])
+          if (attempts.length === 1) {
+            if (state === 'same' || state === 'steady') throw new Error('合成退避')
+            return { status: 503, bodyText: '' }
+          }
+        }
+        return post(url, body, headers)
+      }
+      const old = send()
+      await waiting
+      if (state !== 'steady') await change(state)
+      const summaries = h.http.countOf('/social/summary'), dots = h.http.countOf('/social/reddot')
+      release()
+      await old
+      const live = state === 'steady' || state === 'independent'
+      assert.equal(attempts.length, live ? 2 : 1)
+      assert.equal(attempts[0]?.[0], me)
+      const body = JSON.parse(attempts[0]![1])
+      assert.ok(body.requestId)
+      assert.equal(body.memberId, member)
+      assert.equal(body.role, command === 'setRole' ? 'OFFICER' : undefined)
+      if (live) assert.deepEqual(attempts[1], attempts[0])
+      assert.equal(h.http.countOf('/social/summary'), summaries + (live ? 1 : 0))
+      assert.equal(h.http.countOf('/social/reddot'), dots + (live && command === 'setRole' ? 1 : 0))
+      assert.deepEqual([h.net.pendingCount(), h.errors], [0, []])
+    })
+  }
+  test(title + ' 登录中及失败后禁止沿用身份', async () => {
+    const { h, path, send } = await memberCommandFixture(command)
+    const release = h.http.hold('/player/init')
+    h.http.failPaths.add('/player/init')
+    const login = powerSessionLogin(h)
+    await send()
+    release()
+    assert.equal(await login, false)
+    await send()
+    assert.equal(h.http.countOf(path), 0)
+    h.http.failPaths.delete('/player/init')
+    assert.equal(await powerSessionLogin(h), true)
+    await send()
+    assert.equal(h.http.countOf(path), 1)
+  })
+  test(title + ' 当前拒绝只提示一次，下一次独立发包', async () => {
+    const { h, send, path, me, member } = await memberCommandFixture(command)
+    h.http.failPaths.add(path)
+    await send()
+    assert.deepEqual([h.errors.length, h.http.countOf('/social/summary')], [1, 0])
+    h.http.failPaths.delete(path)
+    await send()
+    const sent = h.http.calls.filter(c => c.path === path)
+    assert.equal(sent.length, 2)
+    assert.notEqual(sent[0]?.body.requestId, sent[1]?.body.requestId)
+    assert.deepEqual(sent.map(c => [c.headers['X-Player-Id'], c.body.memberId]), [[me, member], [me, member]])
+    assert.equal(h.http.countOf('/social/summary'), 1)
+    assert.equal(h.errors.length, 1)
+  })
+}
+
+// 设职成功后的摘要和红点分两次读取，期间换盟不能把旧操作的后半段带进新组织。
+for (const path of ['/social/summary', '/social/reddot'] as const) {
+  const title = '设职补读：' + path
+  for (const state of ['same', 'other', 'org', 'back', 'independent', 'steady'] as const) {
+    for (const outcome of ['ok', 'biz'] as const) {
+      test(title + ' ' + state + '/' + outcome, async () => {
+        const { h, member, send, change } = await memberCommandFixture('setRole')
+        let resume!: () => void, entered!: () => void, deliveries = 0
+        const blocked = new Promise<void>(resolve => { resume = resolve })
+        const started = new Promise<void>(resolve => { entered = resolve })
+        const get = h.http.get.bind(h.http)
+        h.http.get = async (url, headers) => {
+          if (new URL(url).pathname !== path) return get(url, headers)
+          h.http.get = get
+          const response = await get(url, headers)
+          entered()
+          await blocked
+          if (outcome === 'ok') return response
+          return { status: 200, bodyText: JSON.stringify({
+            code: 9999, msg: '合成拒绝', data: null, detail: null, serverNow: SERVER_NOW,
+          }) }
+        }
+        const old = send()
+        await started
+        assert.deepEqual(h.events, [{ name: 'alliance_set_role', params: { memberId: member, role: 'OFFICER' } }])
+        if (state !== 'steady') await change(state)
+        h.targets.reddot = () => { deliveries++ }
+        const errors = h.errors.length, reads = h.http.countOf('/social/reddot')
+        resume()
+        await old
+        const live = state === 'steady' || state === 'independent'
+        const summary = path === '/social/summary'
+        assert.equal(h.http.countOf('/social/reddot') - reads, live && summary ? 1 : 0)
+        assert.equal(deliveries, live && (summary || outcome === 'ok') ? 1 : 0)
+        // 其他层级的独立摘要会替代尚在等待的旧摘要。
+        const superseded = summary && state === 'independent'
+        assert.equal(h.errors.length - errors, live && !superseded && outcome === 'biz' ? 1 : 0)
+      })
+    }
+  }
+}
+
+// 写请求已成功，读回时进入退避。换号或同一层级换组织后不能借新的身份重发旧读。
+for (const command of ['squadKick', 'allianceKick', 'setRole'] as const) {
+  const title = '成员补读退避：' + command
+  for (const path of command === 'setRole' ? ['/social/summary', '/social/reddot'] : ['/social/summary']) {
+    for (const state of ['same', 'other', 'org', 'back', 'steady'] as const) {
+      test(title + ' ' + path + '/' + state, async () => {
+        let resume!: () => void, entered!: () => void
+        const blocked = new Promise<void>(resolve => { resume = resolve })
+        const started = new Promise<void>(resolve => { entered = resolve })
+        const { h, me, member, send, change, scope } = await memberCommandFixture(command,
+          async () => { entered(); await blocked })
+        const get = h.http.get.bind(h.http)
+        let changing = false
+        const actors: Array<string | undefined> = []
+        h.http.get = async (url, headers = {}) => {
+          if (!changing && new URL(url).pathname === path) {
+            actors.push(headers['X-Player-Id'])
+            if (actors.length === 1) return { status: 503, bodyText: '' }
+          }
+          return get(url, headers)
+        }
+        const old = send()
+        await started
+        if (command !== 'setRole') {
+          assert.deepEqual(h.events, [{ name: 'member_kick', params: { memberId: member, from: scope } }])
+        }
+        changing = true
+        if (state !== 'steady') await change(state)
+        changing = false
+        const dots = h.http.countOf('/social/reddot')
+        resume()
+        await old
+        assert.deepEqual(actors, state === 'steady' ? [me, me] : [me])
+        const freshDot = state === 'steady' && command === 'setRole'
+        assert.equal(h.http.countOf('/social/reddot') - dots, freshDot ? 1 : 0)
+        assert.deepEqual([h.net.isOnline(), h.net.pendingCount(), h.errors], [true, 0, []])
+      })
+    }
+  }
 }
