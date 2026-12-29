@@ -1,0 +1,97 @@
+{
+  "issue": 2974,
+  "parent": "c01d30a954c362ebd7c4ce96d5302e03d9fe3470",
+  "owner": "01a2c1ce-2113-75a3-8b05-3a40f34e93fe",
+  "turn": "01a2c1ce-2210-7280-9402-1c58f38e9cd9",
+  "checked": "2026-12-29T20:44:35+08:00",
+  "status": "FAIL_FOCUSED_SYNTHETIC",
+  "summary": "复用 #2973，新增合成 10 项，6 通过、4 失败。切签后旧成功把花费 300 带到 55 赛季币页并多读一次，旧拒绝误报。重登使回执失效却多报一次错误，切回原币种又带出旧提示。",
+  "remaining": "待修复回执归属。普通列表晚到及关联刷新对照已通过，未验引擎和设备网络。",
+  "scope": "client/temp/qa-01a2c1ce/2927",
+  "checks": {},
+  "runs": [
+    {
+      "tag": "red01",
+      "ts": "5.4.5",
+      "node": "v20.13.0",
+      "fresh": "67822069-1ae6-44b1-a875-f9424ea8b934",
+      "compile": 0,
+      "excluded": 443,
+      "names": [
+        "兑换补读：兑换前打开的旧货架晚于补读，不能恢复已售罄行",
+        "兑换补读：新列表先到，旧补读成功不覆盖余额且关联面板仍刷新",
+        "兑换补读：新列表先到，旧补读失败不误报且关联面板仍刷新",
+        "兑换补读：切到赛季币再收到金币成功，只补同号背包资源红点",
+        "兑换补读：切到赛季币再收到金币拒绝，不污染当前页错误和埋点",
+        "兑换补读：切号后收到旧兑换成功，不给新号补读或显示旧提示",
+        "兑换补读：同页刷新发生在回执前，仍需以回执后的列表为准"
+      ],
+      "exit": 1,
+      "summary": [
+        "# tests 7",
+        "# pass 5",
+        "# fail 2",
+        "# cancelled 0",
+        "# skipped 0"
+      ],
+      "failures": [
+        "兑换补读：切到赛季币再收到金币成功，只补同号背包资源红点",
+        "兑换补读：切到赛季币再收到金币拒绝，不污染当前页错误和埋点"
+      ]
+    },
+    {
+      "tag": "red02",
+      "ts": "5.4.5",
+      "node": "v20.13.0",
+      "fresh": "252a388f-d884-43ca-a2f3-8356c3dffb9f",
+      "compile": 0,
+      "excluded": 450,
+      "names": [
+        "兑换补读：重登导致旧回执失效时不向新会话报网络错误",
+        "兑换补读：离开再回金币页需更新余额，但不恢复上次页签的提示",
+        "兑换补读：同页等待期间重新读过，当前兑换失败仍只报告一次且不补读"
+      ],
+      "exit": 1,
+      "summary": [
+        "# tests 3",
+        "# pass 1",
+        "# fail 2",
+        "# cancelled 0",
+        "# skipped 0"
+      ],
+      "failures": [
+        "兑换补读：重登导致旧回执失效时不向新会话报网络错误",
+        "兑换补读：离开再回金币页需更新余额，但不恢复上次页签的提示"
+      ]
+    }
+  ],
+  "method": "AppRoot.buyShopRow → GameApi.shopBuy → /shop/buy，hold 延迟兑换回执，holdMigrationRead 延迟 /shop/list 响应。比较普通货架回调的余额、限购、资格、提示和调用顺序，并核对错误与埋点。",
+  "source_sha256": {
+    "client/assets/scripts/game/session/AppRoot.ts": "845dea32daaf4b26c237f409ffb1b8eed1ef6bee5772adac342c3e34f233f817",
+    "client/assets/scripts/game/session/GameApi.ts": "7381dd7ab9c6ca1b2e3daff3a6c2f00fab8aefc881714fca3f0e4b9473b14e0f",
+    "client/assets/scripts/scene/GameBootstrap.ts": "7ebdf4a0646cb94192023ceea23432f44a39c199100f68734aa17ae24ea14187",
+    "client/assets/scripts/scene/ShopPanelView.ts": "a91bf76939ac74687bba9e6e5adf77f4af001de16cc6b8b05f69b20ea0e02758",
+    "client/tests/AppRoot.test.ts": "6700e3e84a09ebc63a6c0ad05c4523bb22a3a8687d2a7319c9b56e58c5676976"
+  },
+  "sha256": {
+    "select.cjs": "e83397d56da032c92315a66b9a0acdc51ec1b8f564acba07396f1b06683b8a9f",
+    "red01/compile.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "red01/shop.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "red01/shop.tap": "0f5ef9031b73cf077098336500e0dc4dad4097ddb1b2765e465b7a62cd8e3372",
+    "red01/proof.json": "77f60fc6ed6f4ba2b7b296e7eab64c881cb0392800e6cba9db216fddfb5d206f",
+    "red01/tests/OnlyFreshShop.js": "244420174355db872f3f3bdee4bb21ace9ace8e2ccd69f0fe28e823ecbcc509c",
+    "red01/assets/scripts/game/session/AppRoot.js": "3fd607da440a1d1b29a4b11ee9580bea8254dc839f3281181cd467507fbe9aaf",
+    "red01/tests/AppRoot.test.js": "e07867082db61d55d229706b6490229b441502a6ede464e31cb78084cac810ef",
+    "red01/assets/scripts/game/session/GameApi.js": "248b352648d1a4ef9d626570aa810d9d58ffc1c05a568a1a958488716f146913",
+    "red02/compile.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "red02/shop.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "red02/shop.tap": "14a9ce243204aa5acff9df2b7f79ea53b12724a3db9702107c1f53abcc4a10c4",
+    "red02/proof.json": "bebb77ba950abf921d00e8337a3e863ecd8ce02ef40cf0846c6209113498d918",
+    "red02/tests/OnlyFreshShop.js": "516459490c213f31302478fc4bc25c49d188198111655c2943e194a77d734702",
+    "red02/assets/scripts/game/session/AppRoot.js": "3fd607da440a1d1b29a4b11ee9580bea8254dc839f3281181cd467507fbe9aaf",
+    "red02/tests/AppRoot.test.js": "b4d55caabfd9195f7ff2e23420d20f55ef308c87fe6a713c0e5472e66f6c6b5b",
+    "red02/assets/scripts/game/session/GameApi.js": "248b352648d1a4ef9d626570aa810d9d58ffc1c05a568a1a958488716f146913"
+  },
+  "prior2973": "66b6af7b6d1fe20bf16e427e0da982c62e4b8a5b6436d204cab7fc7049bf9c86",
+  "limits": "Only new synthetic cases with fresh IDs, in-memory RoutingHttp. No real data, external calls, payment, engine or device network tests."
+}
