@@ -1,0 +1,198 @@
+{
+  "task": "#3009 / #2927 B09 关卡挑战实点",
+  "parent": "39d5d98dcf66bb039d3d1ddd5737ced9969dfe6a",
+  "local": true,
+  "probe": "tools/verify-stage-summary-runtime.mjs",
+  "sha256": "da7012566b82010bbcc27da3adfb9d826bbad85a31cf4bbbba3cacf6232db4ce",
+  "reuse": {
+    "base": "39d5d98dcf66bb039d3d1ddd5737ced9969dfe6a",
+    "archive": "a877df7250f2a11541535b5d6d12e9a7f58adf4bd0d1cf8173f1254d363103a3",
+    "files": 128,
+    "inputs": {
+      "3007src": [
+        637,
+        "7837d83d6619a6a6425598dfcb93c0e558f80de6250b3485ee2fdb9526a54e42"
+      ],
+      "3007web": [
+        340,
+        "e48f63137db9f20cc270ebe074c1747b37493bdbc910f4a8ff5e3e6eb95815ed"
+      ],
+      "client\\temp\\stage-web-01a2c43a\\final\\candidate": [
+        637,
+        "a88e2ca90be45ec009fe039afd9ce559102eb0020311105edfad4bb0cc517ac2"
+      ],
+      ".": [
+        637,
+        "a88e2ca90be45ec009fe039afd9ce559102eb0020311105edfad4bb0cc517ac2"
+      ],
+      "web": [
+        340,
+        "1e5ea391f932b0eba05575a3cffd34b23a0b6545d835bbdcde55895d44bde972"
+      ],
+      "server .": [
+        1162,
+        "0b44dcb4061957ba4c8e20739e1e99f7bd2487be66b592bb00358e5e3672ba64"
+      ],
+      "server client\\temp\\qa-01a2c31d\\2927\\build": [
+        1162,
+        "0b44dcb4061957ba4c8e20739e1e99f7bd2487be66b592bb00358e5e3672ba64"
+      ]
+    },
+    "runtime": {
+      "classesAndResources": 1621,
+      "jars": 96,
+      "sha256": "7144f3f23f0e278edab53ba5786b92883a022f7d057514db3e0b4b63efb166ef"
+    },
+    "probe": "da7012566b82010bbcc27da3adfb9d826bbad85a31cf4bbbba3cacf6232db4ce",
+    "host": "4586339f7c92094b2c788eb4b458b534c0e43903f669604199f5c7bd0b04a430"
+  },
+  "sourceReceipt": "2039bdc11e721fa7aa75f5a5f9d694332094d96b6c7a6a1af26cf33eef35c66a",
+  "environment": "Local loopback, dev memory, fresh synthetic players, city level 5 via IRONOATH_DEV_CITY_LEVEL only, normal API gacha/lineup/barracks/training, 1x. Node 20.13.0 Playwright 1.63.0 Chromium 1280x592.",
+  "firstRed": [
+    "baseline01 at city level 3 returned 需主城5级，当前3级 before challenge. No forced unlock.",
+    "baseline02 passed 86 original checks using node.emit. Offline audit exited 1 on missing pointer actions, raw request, screenshot sequence, dialog and binding evidence.",
+    "Extended offline audit first crashed on absent old frame. Fixed and replayed both versions."
+  ],
+  "cases": {
+    "baseline02/A": {
+      "passed": 86,
+      "failed": 0,
+      "exit": 0,
+      "log": "65533ee9dfa6174dd2fe0c65f1bbb0c3d60623d28b06f0cb310c2686be93d922",
+      "probe": "84e1f681d80b5aa7da33829ca6a8ee7dac69c694fcc605f5417bd48b880616ca",
+      "backend": "http://127.0.0.1:60190",
+      "receipt": "client/temp/stage-challenge-01a2c461/baseline02/A/client/build/stage-summary-verify/stage-challenge-receipt-evidence.json",
+      "sha256": "8a9a1208da8d8f1a1d771a05beb4041af0c6ffbcb68867d7c81dc9d683f895b0",
+      "aChecksExecuted": 8,
+      "posts": 1,
+      "receipts": 1,
+      "clicks": [],
+      "unlockFixture": "old probe forced unlock and rewrote main",
+      "labels": []
+    },
+    "candidate01/A": {
+      "passed": 93,
+      "failed": 0,
+      "exit": 0,
+      "log": "9fed48d93a8d4ebbec4b04cc4a7066e0280e39edb49ca76d6caea86a750c1bed",
+      "probe": "da7012566b82010bbcc27da3adfb9d826bbad85a31cf4bbbba3cacf6232db4ce",
+      "backend": "http://127.0.0.1:57266",
+      "receipt": "client/temp/stage-challenge-01a2c461/candidate01/A/client/build/stage-summary-verify/stage-challenge-receipt-evidence.json",
+      "sha256": "d5be86417921efab83d02ea8940c7024df2891da52401074fa1a81d30b21a658",
+      "aChecksExecuted": 8,
+      "posts": 1,
+      "receipts": 1,
+      "clicks": [
+        "Nav-more",
+        "Nav-stage",
+        "ChallengeButton",
+        "Choice-0"
+      ],
+      "unlockFixture": false,
+      "labels": [
+        "挑战未通关",
+        "0 星（历史最好） · 本次未得新星\n✗通关 ✗无损 ✗限时\n体力 应扣 1 / 实扣 0\n本次未通关，体力已退回"
+      ],
+      "stamina": [
+        100,
+        100
+      ],
+      "attempted": [
+        false,
+        true
+      ],
+      "reports": 1,
+      "status": 200,
+      "code": 0,
+      "requestId": "req-1798592398160-4",
+      "stage": "stage_01_01",
+      "reportId": "battle_d9b4ef568411468f",
+      "winner": "DRAW",
+      "rounds": 8,
+      "stars": 0,
+      "staminaCost": 1,
+      "staminaCharged": 0,
+      "choice": "编队 1 · 李三 李三 / 空位 / 空位 · 兵力 1 · 统帅 48"
+    },
+    "candidate01/B": {
+      "passed": 84,
+      "failed": 0,
+      "exit": 0,
+      "log": "d01721542fd6f8755e3a6f3fb8ce68c2f031cc823e3292b4cf41f029cbff46d3",
+      "probe": "da7012566b82010bbcc27da3adfb9d826bbad85a31cf4bbbba3cacf6232db4ce",
+      "backend": "http://127.0.0.1:57266",
+      "receipt": "client/temp/stage-challenge-01a2c461/candidate01/B/client/build/stage-summary-verify/stage-challenge-receipt-evidence.json",
+      "sha256": "c74891d68540c97aff041bbbe87cdc3bbfd09dbcb0b93161c99a9a5555f8a561",
+      "aChecksExecuted": 0,
+      "posts": 0,
+      "receipts": 0,
+      "clicks": [
+        "Nav-more",
+        "Nav-stage",
+        "ChallengeButton"
+      ],
+      "unlockFixture": false,
+      "labels": [
+        "暂时无法操作",
+        "没有已编成的阵容，请先在武将面板设置主将"
+      ],
+      "stamina": [
+        100,
+        100
+      ],
+      "attempted": [
+        false,
+        false
+      ],
+      "reports": 0
+    },
+    "default01/B": {
+      "passed": 84,
+      "failed": 0,
+      "exit": 0,
+      "log": "7ba62609f7591aee8724ae373949f8fee496e72fdf557017139643e9d51bb988",
+      "probe": "da7012566b82010bbcc27da3adfb9d826bbad85a31cf4bbbba3cacf6232db4ce",
+      "backend": "http://127.0.0.1:62310",
+      "receipt": "client/temp/stage-challenge-01a2c461/default01/B/client/build/stage-summary-verify/stage-challenge-receipt-evidence.json",
+      "sha256": "1f2fee36b1001f8fb37e4a7c284b8f20c8cb8feb695ecfe370b273ecff8a39ac",
+      "aChecksExecuted": 0,
+      "posts": 0,
+      "receipts": 0,
+      "clicks": [
+        "Nav-more",
+        "Nav-stage",
+        "ChallengeButton"
+      ],
+      "unlockFixture": true,
+      "labels": [
+        "暂时无法操作",
+        "没有已编成的阵容，请先在武将面板设置主将"
+      ]
+    }
+  },
+  "boundaries": [
+    "Only candidate01/A and candidate01/B count toward this delivery. Default B has a synthetic stage unlock.",
+    "Stamina purchase and resource display remain fixtures. Real balances are read independently. Guide overlay hidden. Short screen results are layout fixtures.",
+    "Observed one DRAW. No win/loss, sweep, mini-game, native device or broader release signoff. No rule changes."
+  ],
+  "verification": "Replayed HTTP and independent report, hit tests, visible mask, pixel changes and Windows OCR. Both candidate audits exit 0. Prior A audit exits 1. Original bodies in receipt files and http.jsonl. All four servers stopped and ports free.",
+  "archive": {
+    "path": "client/temp/stage-challenge-01a2c461/B09-3009-local.zip",
+    "sha256": "8153844a5f203a46d994f9f0f624a30a78a02bf6634b1a9e401b24263dd1d614",
+    "files": 81,
+    "crc": true
+  },
+  "replay": [
+    "From release with #3008 local input tree and a new output directory, run python -B -X utf8 tmp/acceptance-3009-20261230/run.py client/temp/stage-challenge-01a2c461/new-run B A",
+    "For recorded evidence, extract B09-3009-local.zip into an empty folder and from that folder run python -B -X utf8 verify.py candidate01/A candidate01/B (Pillow required). OCR files are Windows observations for this capture."
+  ],
+  "tools": {
+    "run.py": "ec6853531eba8f871a7bdc2d40822f9a3d01d69f7e5029db3e1b959a4783187d",
+    "verify.py": "9b7fc5a6260556d9af5f130713231f87c4953cab81eae76be1695db7cec1e77d"
+  },
+  "capturedScripts": {
+    "run.py": "73488dfe8e710f221a773e2299bd49843f9e236fd0e099b2743c26be6409d0cc",
+    "verify.py": "4248877e6a49a34482c1a725b9b55ba3b9f7db82a5f7a0ec5ae03bcdd6b463a2"
+  },
+  "normalization": "Tracked Python scripts use LF with a single final newline. AST matched original captured scripts after correcting git diff --check blank lines."
+}
