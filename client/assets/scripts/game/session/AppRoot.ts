@@ -1441,6 +1441,11 @@ export class AppRoot {
         this.stageResp = null
         const outcome = await this.api.stageList()
         if (!current() || read !== this.stageRead) return
+        // PLAYER_NOT_FOUND 的 detail 含内部玩家标识。只把服务端公开文案送到关卡摘要。
+        if (outcome.kind === 'biz' && outcome.code === 2000) {
+          this.say('stage', outcome, outcome.msg)
+          return
+        }
         this.deliver('stage', outcome, r => {
           this.stageResp = r
           this.targets.stage?.(r)

@@ -4029,6 +4029,16 @@ test('限兵关卡刷新关卡、兵力、阵容或重新登录后，旧选择�
   }
 })
 
+test('关卡列表拒绝时只展示玩家不存在，不显示存档诊断里的玩家标识，也不重试', async () => {
+  const h = stageChallengeFixture()
+  await h.root.start('dev-1', '测试')
+  const count = h.http.countOf('/stage/list')
+  h.http.bizFailNext = { code: 2000, msg: '玩家不存在', detail: '存档不存在：synthetic-stage-id' }
+  await h.root.refresh('stage')
+  assert.equal(h.http.countOf('/stage/list'), count + 1)
+  assert.deepEqual(h.errors.at(-1), ['stage', '玩家不存在'])
+})
+
 test('限兵关卡列表旧响应迟到时沿用新限制，最新刷新失败后阻止出战', async () => {
   const h = stageChallengeFixture()
   await h.root.start('dev-1', '测试')

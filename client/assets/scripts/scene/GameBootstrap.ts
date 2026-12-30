@@ -179,6 +179,8 @@ export class GameBootstrap extends Component {
   private privacyPlan: PrivacyPlan = { request: false, contractName: null, apiAvailable: false }
   /** 弱网提示的判定（该说什么由 {@code NetworkNotice} 决定，场景只负责把它写进那一行）。 */
   private netNotice: NetworkNotice | null = null
+  /** 登录完成时重放当前页通知，关卡刚做过首屏预拉。 */
+  private notifyingInitialPanel = false
   /** 顶部那一行（节点 + 文本）。没内容时节点不激活，所以它不长期占屏幕。 */
   private netNoticeRow: Node | null = null
   private netNoticeLabel: Label | null = null
@@ -338,6 +340,10 @@ export class GameBootstrap extends Component {
       // 兵营解锁与带兵上限会被城建、编队改变；训练/治疗到期也由列表读取惰性结算。
       // 每次进入都取权威响应，不能继续复用登录时的兵营等级、容量或训练队列。
       if (key === 'city') { void this.root?.refresh('city') }
+      // 首屏预拉耗尽时，重选关卡或离开再进都能主动重读。旧回包由 AppRoot.stageRead 过滤。
+      if (key === 'stage' && !this.notifyingInitialPanel) {
+        void this.root?.refresh('stage')
+      }
       if (key === 'army') {
         void this.root?.refresh('army')
       }
@@ -800,7 +806,12 @@ export class GameBootstrap extends Component {
       void this.root?.refresh('guide')
     }
     if (started && this.nav !== null) {
-      this.nav.show(this.nav.current())
+      this.notifyingInitialPanel = true
+      try {
+        this.nav.show(this.nav.current())
+      } finally {
+        this.notifyingInitialPanel = false
+      }
     }
   }
 

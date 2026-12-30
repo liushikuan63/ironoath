@@ -22,7 +22,7 @@ const source = readFileSync(path.join(clientDir, 'assets/scripts/scene/GameBoots
 const body = /this\.nav\.onShow = key => \{([\s\S]*?)\r?\n    \}\r?\n    void this\.boot\(\)/.exec(source)?.[1]
 assert.ok(body !== undefined, '必须执行生产导航回调，不复制一套刷新逻辑')
 
-function navigation(previous = 'city', appRoot?: AppRoot, openingAttackMap = false): {
+function navigation(previous = 'city', appRoot?: AppRoot, openingAttackMap = false, notifyingInitialPanel = false): {
   show: (key: string) => void, calls: string[][], settled: () => Promise<void>
 } {
   const calls: string[][] = []
@@ -41,6 +41,7 @@ function navigation(previous = 'city', appRoot?: AppRoot, openingAttackMap = fal
     },
     leaveWorld: () => calls.push(['leaveWorld']),
     openGacha: () => calls.push(['openGacha']),
+    closeGachaProbability: () => calls.push(['closeGachaProbability']),
     closeGachaHistory: () => calls.push(['closeGachaHistory']),
     loadSocialGates: () => calls.push(['loadSocialGates']),
     loadSocialDiscovery: () => calls.push(['loadSocialDiscovery']),
@@ -49,9 +50,22 @@ function navigation(previous = 'city', appRoot?: AppRoot, openingAttackMap = fal
   const show = runInNewContext(`(function () {
     let previousKey = previous;
     return key => { ${body} };
-  }).call(host)`, { previous, host: { root, openingAttackMap, guide: { repaint: () => undefined } } }) as (key: string) => void
+  }).call(host)`, { previous, host: { root, openingAttackMap, notifyingInitialPanel, guide: { repaint: () => undefined } } }) as (key: string) => void
   return { show, calls, settled: async () => { await Promise.all(flights) } }
 }
+
+test('关卡预拉耗尽后重选与回城再进各发起一次主动列表读取，启动补通知不重复预拉', () => {
+  const nav = navigation('stage')
+  nav.show('stage')
+  nav.show('city')
+  nav.show('stage')
+  assert.deepEqual(nav.calls.filter(([method]) => method === 'refresh'), [
+    ['refresh', 'stage'], ['refresh', 'city'], ['refresh', 'stage'],
+  ])
+  const boot = navigation('stage', undefined, false, true)
+  boot.show('stage')
+  assert.deepEqual(boot.calls, [['cancelSocialVisit']])
+})
 
 test('普通进地图先撤销旧支援再刷新，受击支援进场由原跳转负责刷新', () => {
   const normal = navigation('social')
