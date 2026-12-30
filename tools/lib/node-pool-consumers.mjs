@@ -538,7 +538,7 @@ export function nodePoolConsumersPage({ op, panel, component, specs, mode } = {}
         social: ['onRowAction', 'onHelpAll', 'onDonate', 'onSocialCreate', 'onCancelConfirmation', 'onSocialExit',
           'onSocialTransfer', 'onSocialExpand',
           'onSocialApply', 'onSocialJoin', 'onSocialReview', 'onSocialSetRole', 'onNation', 'onSocialResearch', 'onChatEnter',
-          'onRallyEnter', 'onRallyJoin', 'onRallyQuit', 'onRallyCancel', 'onChatChannel', 'onChatOpenPeer', 'onChatSend',
+          'onRallyEnter', 'onRallyRetry', 'onRallyJoin', 'onRallyQuit', 'onRallyCancel', 'onChatChannel', 'onChatOpenPeer', 'onChatSend',
           'onChatOpenReport', 'onChatAction', 'onChatManageBlocks', 'onChatTurnPage'] })[activePanel],
       calls: 0, error: null, exit: null, frames: 0, frameEvent: cc.Director.EVENT_END_FRAME }
     for (const s of state.pools) {
