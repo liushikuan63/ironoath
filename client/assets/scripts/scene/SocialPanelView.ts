@@ -260,6 +260,7 @@ export class SocialPanelView extends Component {
   onChatEnter: (() => void) | null = null
   /** 进集结页签拉一次（集结状态随时间推进，缓存会显示过期的"准备还剩"）。 */
   onRallyEnter: (() => void) | null = null
+  onRallyRetry: (() => void) | null = null
   /** 加入：走编队（`/rally/join` 要带承诺兵力），由编排层打开编成面板。 */
   onRallyJoin: ((rallyId: string) => void) | null = null
   onRallyQuit: ((rallyId: string) => void) | null = null
@@ -312,6 +313,7 @@ export class SocialPanelView extends Component {
   }
 
   override onEnable(): void {
+    if (this.tab === 'rally') this.onRallyRetry?.()
     this.render()
   }
 
@@ -356,6 +358,7 @@ export class SocialPanelView extends Component {
     this.chatChannelButtons.clear()
     this.onChatEnter = null
     this.onRallyEnter = null
+    this.onRallyRetry = null
     this.onRallyJoin = null
     this.onRallyQuit = null
     this.onRallyCancel = null
@@ -505,6 +508,7 @@ export class SocialPanelView extends Component {
 
   switchTab(tab: Tab): void {
     if (this.tab === tab) {
+      if (tab === 'rally') this.onRallyRetry?.()
       return
     }
     this.tab = tab

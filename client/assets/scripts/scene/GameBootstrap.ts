@@ -1814,6 +1814,7 @@ export class GameBootstrap extends Component {
       // 集结页签（V02-S1）：列表与三个动作都经编排层 —— 面板判不了"我参没参"，也发不出 join（要带兵）
       out.rallies = data => social.attachRallies(data)
       social.onRallyEnter = () => { void this.root?.refresh('rallies') }
+      social.onRallyRetry = () => { void this.root?.retryRallyList() }
       social.onRallyJoin = rallyId => {
         // 加入要走编队（协议里 join 必须带承诺兵力），所以这里打开的是出征那套编成面板
         void this.root?.beginRallyCompose(rallyId)

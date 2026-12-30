@@ -12730,6 +12730,66 @@ test('外观正控：刷新获得不同佩戴状态时清理已失效的提示',
   assert.deepEqual([views[views.length - 1]?.wornFrameId, views[views.length - 1]?.notice], [null, null])
 })
 
+// 执行真实页签、重开回调和场景接线。只替换绘制，网络仍走 GameApi 和 NetModule。
+function rallyTab(root: AppRoot) {
+  const client = existsSync('client/assets') ? 'client' : '.'
+  const scene = (name: string) => readFileSync(path.join(client, 'assets/scripts/scene', name + '.ts'), 'utf8')
+  const output = ts.transpileModule(scene('SocialPanelView'), { compilerOptions: {
+    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS, experimentalDecorators: true,
+  } }).outputText
+  const exported: { SocialPanelView?: { prototype: object } } = {}
+  runInNewContext(output, { exports: exported, require: (id: string) => id === 'cc'
+    ? { Component: class {}, Color: class {}, _decorator: { ccclass: () => (type: unknown) => type } } : {} })
+  assert.ok(exported.SocialPanelView)
+  const social = Object.assign(Object.create(exported.SocialPanelView.prototype), {
+    tab: 'squad', rowRevision: 0, render: () => undefined,
+  }) as { switchTab(tab: 'squad' | 'rally'): void, onDisable(): void, onEnable(): void }
+  const binding = /social\.onRallyEnter = [\s\S]*?(?=social\.onRallyJoin =)/.exec(scene('GameBootstrap'))?.[0]
+  assert.ok(binding)
+  runInNewContext(`(function () { ${binding} }).call(host)`, { social, host: { root } })
+  return social
+}
+
+for (const entry of ['重选', '重开']) {
+  test(`集结首读耗尽后${entry}只补一次，在途及已取得空名单时不重复`, async () => {
+    const h = harness(), route = '/rally/list', tab = rallyTab(h.root)
+    assert.equal(await powerSessionLogin(h), true)
+    const settle = () => new Promise<void>(resolve => setImmediate(resolve))
+    const retry = () => {
+      if (entry === '重选') tab.switchTab('rally')
+      else { tab.onDisable(); tab.onEnable() }
+    }
+    const get = h.http.get.bind(h.http)
+    let attempts = 0
+    h.http.get = async (url, headers) => {
+      if (new URL(url).pathname === route && ++attempts <= 3) throw new Error('connection reset')
+      return get(url, headers)
+    }
+    tab.switchTab('rally')
+    await settle()
+    assert.deepEqual([attempts, h.lastRallies], [3, null])
+    h.http.overrides.set(route, { rallies: [], serverNow: SERVER_NOW })
+    const release = h.http.hold(route)
+    retry()
+    assert.equal(attempts, 4)
+    tab.switchTab('rally')
+    tab.onDisable()
+    tab.onEnable()
+    tab.onDisable()
+    assert.equal(attempts, 4)
+    release()
+    await settle()
+    assert.equal(h.lastRallies?.source.rallies.length, 0)
+    tab.onEnable()
+    tab.switchTab('rally')
+    assert.equal(attempts, 4)
+    tab.switchTab('squad')
+    tab.switchTab('rally')
+    await settle()
+    assert.equal(attempts, 5)
+  })
+}
+
 // 进页、写回和编成补读共享一份名单。请求顺序与放行顺序分开控制。
 async function rosterFixture(role: 'guest' | 'member' | 'leader' = 'guest', delay?: NetDeps['delay']) {
   const h = harness(delay ? { delay } : {})

@@ -679,6 +679,7 @@ export class AppRoot {
   /** 集结：最近一次列表与上一次动作的结果（临时提示）。 */
   private rallyOwner: string | null = null
   private rallyRead = 0
+  private failedRallyFirstRead: number | null = null
   private readonly leavingRallies = new Set<string>()
   private rallyResp: RallyListResp | null = null
   private rallyNotice: string | null = null
@@ -2739,12 +2740,19 @@ export class AppRoot {
     return !this.refillLoginPending && this.rallyOwner !== null && this.rallyOwner === this.playerId
   }
 
+  /** 同签和重开只补本次首读的网络失败。发起新读、重登或收到单队回执都会推进序号，旧失败随即失效。 */
+  async retryRallyList(): Promise<void> {
+    if (this.failedRallyFirstRead !== this.rallyRead) return
+    await this.refresh('rallies')
+  }
+
   /** 进页与编成补读共用顺序。作废的成功和失败都不能影响较新的名单。 */
   private async refreshRallies(current: () => boolean): Promise<void> {
     if (!this.rallyReady() || !current()) return
     const read = ++this.rallyRead
     const outcome = await this.api.rallyList()
     if (read !== this.rallyRead || !this.rallyReady() || !current()) return
+    if (outcome.kind === 'network' && this.rallyResp === null) this.failedRallyFirstRead = read
     this.deliver('rallies', outcome, data => {
       // 服务端列举后逐队惰性结算，返回的行可能已经出发或取消。
       this.rallyResp = { ...data, rallies: data.rallies.filter(row => row.status === 'PREPARING') }
