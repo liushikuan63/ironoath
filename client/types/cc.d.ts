@@ -100,6 +100,7 @@ declare module 'cc' {
   }
 
   export class Node {
+    readonly isValid: boolean
     constructor(name?: string)
     name: string
     active: boolean

@@ -1109,11 +1109,14 @@ export class QuestPanelView extends Component {
   private hidePrompt(): void {
     this.prompt = null
     this.selectedHeroId = null
-    this.promptCancel?.off('touch-end')
-    this.promptConfirm?.off('touch-end')
-    const caption = this.promptConfirm?.getChildByName('Caption')?.getComponent(Label)
-    if (caption) caption.string = '选择后领取'
-    if (this.promptPanel !== null) {
+    // 父面板 onDestroy 时子节点可能已销毁。跳过已释放的控件，仍通知引导层并继续清池。
+    if (this.promptCancel?.isValid) this.promptCancel.off('touch-end')
+    if (this.promptConfirm?.isValid) {
+      this.promptConfirm.off('touch-end')
+      const caption = this.promptConfirm.getChildByName('Caption')?.getComponent(Label)
+      if (caption) caption.string = '选择后领取'
+    }
+    if (this.promptPanel?.isValid) {
       this.promptPanel.active = false
     }
     this.onPromptVisibility?.(false)

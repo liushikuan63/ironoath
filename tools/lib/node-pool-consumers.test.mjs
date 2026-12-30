@@ -539,6 +539,9 @@ function productionPanelContract(panel) {
     && /^on[A-Z]/.test(member.name.getText(source)) && member.initializer?.kind === ts.SyntaxKind.NullKeyword)
     .map((member) => member.name.getText(source))
   const methods = declaration.members.filter((member) => member.name?.getText(source) === 'onDestroy'
+    || (panel === 'quest' && member.name?.getText(source) === 'hidePrompt')
+    // SocialPanelView.onDestroy 通过真实的行版本和弹层失效逻辑清理旧操作。
+    || (panel === 'social' && ['invalidateRows', 'rowRevision'].includes(member.name?.getText(source)))
     || (ts.isPropertyDeclaration(member) && /^on[A-Z]/.test(member.name.getText(source)) && ts.isArrowFunction(member.initializer)))
   const code = ts.transpileModule(`class Cleanup { ${methods.map((member) => member.getText(source)).join('\n')} }; exports.Cleanup = Cleanup`,
     { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText
@@ -554,10 +557,11 @@ function withPanel(panel, mode, run, install = true) {
   pendingDestruction = []
   const scene = new FakeNode('Scene'), game = new FakeNode('Game'), host = new FakeNode(panel)
   scene.addChild(game); game.addChild(host)
-  const view = { node: host, enabled: true, tab: tabs[panel][0] ?? null, page: 0,
+  const { callbacks, Cleanup } = productionPanelContract(panel)
+  const view = Object.assign(new Cleanup(), { node: host, enabled: true, tab: tabs[panel][0] ?? null, page: 0,
     tabButtons: new Map(), tabLabels: new Map(), bag: { pages: [{ type: 'CHEST', items: [{}] }] }, resources: { wood: 3 },
     panel: { heroes: [{}] }, list: { rows: [{}] }, data: {}, activity: { rows: [] },
-    listsByScope: new Map(['QUEST', 'ACHIEVEMENT', 'FIRST_KILL'].map((key) => [key, { rows: [{}] }])) }
+    listsByScope: new Map(['QUEST', 'ACHIEVEMENT', 'FIRST_KILL'].map((key) => [key, { rows: [{}] }])) })
   if (panel === 'quest') { delete view.tabButtons; view.tabNodes = new Map() }
   for (const key of tabs[panel]) {
     const node = new FakeNode(`Tab_${key}`); host.addChild(node)
@@ -581,11 +585,10 @@ function withPanel(panel, mode, run, install = true) {
     view[spec.pool] = pool; instances[spec.id] = pool
     for (let i = 0; i < 2; i++) view[spec.drawn].push(pool.acquire())
   }
-  const { callbacks, Cleanup } = productionPanelContract(panel), cleanup = new Cleanup()
-  Object.assign(view, cleanup, { hidePrompt: () => {}, optionHeroIds: new Map(), tabDots: new Map(),
+  Object.assign(view, { promptPanel: null, optionHeroIds: new Map(), tabDots: new Map(),
     chatChannelButtons: new Map(), allianceMembers: [] })
   for (const key of callbacks) view[key] = () => {}
-  view.onDestroy = cleanup.onDestroy.bind(view)
+  view.onDestroy = view.onDestroy.bind(view)
   host.components[component] = view
   const listeners = new Map()
   const director = { getScene: () => scene,
@@ -663,12 +666,33 @@ for (const [name, mutate] of [
 }))
 for (const panel of PANELS) test(`${panel}: cleanup observes exactly the production nullable callback slots`, () => withPanel(panel, 'normal', ({ view }) => {
   const internal = view.onConfirmHero
+  // Cocos 销毁父面板时子按钮的事件处理器可能已被释放，不能再解绑。
+  const visibility = []
+  if (panel === 'quest') {
+    const destroyed = { isValid: false, off: () => assert.fail('off after child destruction'),
+      getChildByName: () => assert.fail('caption after child destruction'),
+      set active(_) { assert.fail('toggle after child destruction') } }
+    view.promptCancel = view.promptConfirm = view.promptPanel = destroyed
+    view.prompt = {}; view.selectedHeroId = 'choice'
+    view.onPromptVisibility = (value) => visibility.push(value)
+  }
+  const revision = view.rowRevision
+  let pickerHidden = false
+  if (panel === 'social') view.rolePicker = { hide: () => { pickerHidden = true } }
   nodePoolConsumersPage({ op: 'cleanup' })
   assert.deepEqual([...window.__ironoathNodePoolConsumersCleanup.callbacks].sort(), [...productionPanelContract(panel).callbacks].sort())
   const result = finishCleanup()
   assert.equal(result.productionCleanup.callbacksCleared, true, JSON.stringify(productionPanelContract(panel).callbacks.filter((key) => view[key] !== null)))
   assert.equal(result.confirmed, true)
-  if (panel === 'quest') { assert.equal(typeof internal, 'function'); assert.equal(view.onConfirmHero, internal) }
+  if (panel === 'social') {
+    assert.ok(view.rowRevision > revision)
+    assert.equal(pickerHidden, true)
+  }
+  if (panel === 'quest') {
+    assert.equal(typeof internal, 'function'); assert.equal(view.onConfirmHero, internal)
+    assert.equal(view.prompt, null); assert.equal(view.selectedHeroId, null)
+    assert.deepEqual(visibility, [false])
+  }
 }))
 for (const panel of PANELS) for (const key of productionPanelContract(panel).callbacks) {
   test(`${panel}: retaining external callback ${key} remains a cleanup failure`, () => withPanel(panel, 'normal', ({ view }) => {

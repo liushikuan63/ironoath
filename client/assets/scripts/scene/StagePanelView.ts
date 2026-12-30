@@ -163,6 +163,7 @@ export class StagePanelView extends Component {
     this.onChallenge = null
     this.onSweep = null
     this.onBuyStamina = null
+    this.onRetryStamina = null
     this.buyButton = null
   }
 

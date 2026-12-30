@@ -69,6 +69,7 @@ class Label {
 }
 class Sprite { enabled = true; spriteFrame: { name: string } | null = null }
 class Node {
+  isValid = true
   layer = 1; active = true; parent: Node | null = null; position = new Vec3()
   readonly children: Node[] = []
   private readonly components = new Map<Function, unknown>()
@@ -96,7 +97,7 @@ class Node {
   removeFromParent(): void {
     this.parent?.children.splice(this.parent.children.indexOf(this), 1); this.parent = null
   }
-  destroy(): void { this.removeFromParent() }
+  destroy(): void { this.isValid = false; this.removeFromParent() }
 }
 class Component { node = new Node('host'); isValid = true }
 class Color { constructor(..._values: number[]) {} }
