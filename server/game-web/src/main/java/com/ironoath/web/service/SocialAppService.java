@@ -2926,15 +2926,14 @@ public class SocialAppService {
                 heroAppService.requireOnMarch(playerId, req.heroes());
                 requireMembership(playerId, rally);
                 requireJoinPermission(playerId, rally);
-                commitTroops(playerId, troops, now);
+                // 在仓储返回的副本上先判定名额。国家集结在同一把国家锁内重读并保存，
+                // 满员或重复加入时不写军队，扣兵失败时也不会把副本里的名额写回。
                 try {
                     rally.join(playerId, troops, req.heroes());
                 } catch (IllegalStateException e) {
-                    // 领域层拒绝（已满 / 重复加入）：扣掉的兵必须退回来，
-                    // 否则玩家会看到「兵少了但集结里没有我」
-                    refundTroops(playerId, troops);
                     throw new BizException(errorOfJoinFailure(e.getMessage()), e.getMessage());
                 }
+                commitTroops(playerId, troops, now);
                 store.saveRally(rally, expectedRallyVersion);
                 LOG.info("加入集结 rallyId={} playerId={} 承诺兵力={} 当前人数={}/{}",
                         rally.rallyId(), playerId, troops, rally.joinedCount(), rally.maxMembers());

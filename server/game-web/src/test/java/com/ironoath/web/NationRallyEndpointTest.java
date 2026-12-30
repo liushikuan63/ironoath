@@ -1349,6 +1349,85 @@ class NationRallyEndpointTest {
     }
 
     @Test
+    @DisplayName("国家集结只剩一席：只扣入队者一次，落选者连军队版本也不变，重复取消不多退")
+    void lastNationalSlotDebitsOnlyTheWinner() throws Exception {
+        Nation nation = nation(3);
+        giveTroops(nation.king, 1_000L);
+        String first = nation.mates.get(0);
+        String second = nation.mates.get(1);
+        giveTroops(first, 800L);
+        giveTroops(second, 800L);
+        String id = post200("/rally/nation", nation.king, request(2)).get("rally").get("rallyId").asText();
+        long rallyVersion = socialStore.rallyOf(id).orElseThrow().version();
+        var versions = Map.of(first, armies.versionOf(first), second, armies.versionOf(second));
+
+        var start = new java.util.concurrent.CyclicBarrier(2);
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        int a;
+        int b;
+        try {
+            var left = pool.submit(() -> joinAtBarrier(first, id, start));
+            var right = pool.submit(() -> joinAtBarrier(second, id, start));
+            a = left.get(5, java.util.concurrent.TimeUnit.SECONDS);
+            b = right.get(5, java.util.concurrent.TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(List.of(a, b)).containsExactlyInAnyOrder(0, ErrorCode.RALLY_FULL.code());
+        String winner = a == 0 ? first : second;
+        String loser = a == 0 ? second : first;
+        var full = socialStore.rallyOf(id).orElseThrow();
+        assertThat(full.memberIds()).containsExactly(nation.king, winner);
+        assertThat(full.version()).isEqualTo(rallyVersion + 1);
+        assertThat(troopsOf(winner)).isEqualTo(600L);
+        assertThat(armies.versionOf(winner)).isEqualTo(versions.get(winner) + 1);
+        assertThat(troopsOf(loser)).isEqualTo(800L);
+        assertThat(armies.versionOf(loser)).as("满员拒绝不能先扣后退").isEqualTo(versions.get(loser));
+
+        post200("/rally/cancel", nation.king, new RallyJoinReq(newRequestId(), id, List.of(), List.of()));
+        JsonNode repeat = postRaw("/rally/cancel", nation.king,
+                new RallyJoinReq(newRequestId(), id, List.of(), List.of()));
+        assertThat(repeat.get("code").asInt()).isEqualTo(ErrorCode.RALLY_NOT_FOUND.code());
+        assertThat(troopsOf(nation.king)).isEqualTo(1_000L);
+        assertThat(troopsOf(winner)).isEqualTo(800L);
+        assertThat(armies.versionOf(winner)).isEqualTo(versions.get(winner) + 2);
+        assertThat(troopsOf(loser)).isEqualTo(800L);
+        assertThat(armies.versionOf(loser)).isEqualTo(versions.get(loser));
+    }
+
+    private int joinAtBarrier(String player, String id, java.util.concurrent.CyclicBarrier start) throws Exception {
+        var req = new RallyJoinReq(newRequestId(), id, List.of(new RallyTroop(UNIT, 200L)), List.of());
+        start.await(5, java.util.concurrent.TimeUnit.SECONDS);
+        return postRaw("/rally/join", player, req).get("code").asInt();
+    }
+
+    @Test
+    @DisplayName("国家集结扣兵失败不占最后一席，原请求可以在兵力补足后重试")
+    void failedNationalDebitLeavesTheLastSlotOpen() throws Exception {
+        Nation nation = nation(3);
+        giveTroops(nation.king, 1_000L);
+        String mate = nation.mates.get(0);
+        giveTroops(mate, 100L);
+        String id = post200("/rally/nation", nation.king, request(2)).get("rally").get("rallyId").asText();
+        long rallyVersion = socialStore.rallyOf(id).orElseThrow().version();
+        long armyVersion = armies.versionOf(mate);
+        var req = new RallyJoinReq(newRequestId(), id, List.of(new RallyTroop(UNIT, 200L)), List.of());
+
+        JsonNode rejected = postRaw("/rally/join", mate, req);
+        assertThat(rejected.get("code").asInt()).isEqualTo(ErrorCode.RALLY_NO_TROOP.code());
+        var unchanged = socialStore.rallyOf(id).orElseThrow();
+        assertThat(unchanged.memberIds()).containsExactly(nation.king);
+        assertThat(unchanged.version()).isEqualTo(rallyVersion);
+        assertThat(armies.versionOf(mate)).isEqualTo(armyVersion);
+
+        giveTroops(mate, 100L);
+        post200("/rally/join", mate, req);
+        assertThat(socialStore.rallyOf(id).orElseThrow().memberIds()).containsExactly(nation.king, mate);
+        assertThat(troopsOf(mate)).isZero();
+    }
+
+    @Test
     @DisplayName("别国的人加不进来：归属按国家 id 判，不是按联盟判")
     void outsiderFromAnotherNationCannotJoin() throws Exception {
         Nation nation = nation(4);
