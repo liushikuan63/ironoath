@@ -18,6 +18,9 @@ const eventsFile = process.argv[3] || path.join(scripts, 'game/track/TrackEvents
 // 需先补齐 数据看板需求.md §七 的字典和计数口径，避免伪造或重复上报。
 const SKIP = new Set([
   "guideProgress", // GuideView 由 onTrack → trackGuideStep 统一打点，onReport 只提交进度。
+  // 集结首读网络耗尽后，重选页签和重开面板共用只读补拉，只调用 refresh('rallies')。
+  // 数据看板需求 §七按发起、加入、退出、取消计数，补拉名单不重复记录这些动作。
+  "retryRallyList",
   "refresh", // 数据拉取而不是玩家动作（登录与首屏各拉一次）
   // GameBootstrap.update 自动更新社交倒计时，到点只读创建条件。玩家提交由 submitSocialCreate 计一次。
   "tickDisbandProtection",
