@@ -104,6 +104,7 @@ public class MarchAppService {
     private final WorldAppService worldAppService;
     private final ArmyAppService armyAppService;
     private final AttackGuardService attackGuardService;
+    private final PowerRefreshService powerRefreshService;
     private final com.ironoath.web.battle.MonsterBattleService monsterBattleService;
     private final com.ironoath.web.battle.PlayerCityBattleService playerCityBattleService;
     /**
@@ -149,7 +150,7 @@ public class MarchAppService {
                            PlayerLock playerLock, IdempotencyStore idempotency,
                            TimeService timeService, ServerSeedSource seeds,
                            WorldAppService worldAppService, ArmyAppService armyAppService,
-                           AttackGuardService attackGuardService,
+                           AttackGuardService attackGuardService, PowerRefreshService powerRefreshService,
                            com.ironoath.web.battle.MonsterBattleService monsterBattleService,
                            com.ironoath.web.battle.PlayerCityBattleService playerCityBattleService,
                            SocialAppService socialAppService,
@@ -180,6 +181,7 @@ public class MarchAppService {
         this.worldAppService = worldAppService;
         this.armyAppService = armyAppService;
         this.attackGuardService = attackGuardService;
+        this.powerRefreshService = powerRefreshService;
         this.monsterBattleService = monsterBattleService;
         this.playerCityBattleService = playerCityBattleService;
         this.socialAppService = socialAppService;
@@ -769,7 +771,49 @@ public class MarchAppService {
                 LOG.error("集结出发消费失败，保留持久计划等待下次请求 rallyId={}", rallyId, failure);
             }
         }
+        refreshRefundedPower(candidates);
         return departed;
+    }
+
+    // 到期扫描返回前同步重算。先退出国家、集结及目标锁，再逐人取得玩家锁。
+    // 不能只看出发计划：人数不足时没有计划，取消后也不再属于 dueRallies。
+    private void refreshRefundedPower(java.util.Set<String> scanned) {
+        java.util.List<com.ironoath.web.social.SocialStore.RallySettlement> pending;
+        try {
+            pending = socialStore.pendingRallyPowerRefreshes();
+        } catch (RuntimeException failure) {
+            // 退兵凭据和待办已持久化。发现失败留待下次扫描，不能阻断无关行军的到达处理。
+            LOG.error("退兵战力待办读取失败，保留至下次扫描", failure);
+            return;
+        }
+        for (var task : pending) {
+            try {
+                if (!refundsCommitted(task)) {
+                    // 本轮已尝试过的失败留给下一轮。其余任务沿用原锁和同一退款凭据恢复。
+                    if (scanned.contains(task.rallyId())) { continue; }
+                    socialAppService.runRallyDepartureLocked(task.rallyId(), () -> null);
+                    if (!refundsCommitted(task)) { continue; }
+                }
+                boolean complete = true;
+                for (String member : task.refunds().keySet()) {
+                    try {
+                        powerRefreshService.refresh(member);
+                    } catch (RuntimeException failure) {
+                        // 可能已经写入。让其余成员继续，重扫时按当前存档重算，绝不写回旧战力快照。
+                        complete = false;
+                        LOG.warn("退兵战力刷新待重试 rallyId={}", task.rallyId(), failure);
+                    }
+                }
+                if (complete) { socialStore.removeRallySettlement(task.settlementId()); }
+            } catch (RuntimeException failure) {
+                LOG.error("退兵战力结清待重试 rallyId={}", task.rallyId(), failure);
+            }
+        }
+    }
+
+    private boolean refundsCommitted(com.ironoath.web.social.SocialStore.RallySettlement task) {
+        return task.refunds().keySet().stream().allMatch(id -> armies.findByPlayerId(id)
+                .map(army -> army.hasRallyRefund(task.settlementId())).orElse(false));
     }
 
     private boolean consumeRallyDeparture(com.ironoath.web.social.SocialStore.RallyDeparturePlan plan, long now) {

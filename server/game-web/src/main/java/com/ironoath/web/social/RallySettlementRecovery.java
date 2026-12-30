@@ -22,6 +22,11 @@ public final class RallySettlementRecovery {
 
     public static Rally settle(SocialStore store, ArmyRepository armies, Rally rally,
                                String quitterId, boolean abortDeparture) {
+        return settle(store, armies, rally, quitterId, abortDeparture, false);
+    }
+
+    public static Rally settle(SocialStore store, ArmyRepository armies, Rally rally,
+                               String quitterId, boolean abortDeparture, boolean refreshPower) {
         Rally.Status required = abortDeparture ? Rally.Status.DEPARTED : Rally.Status.PREPARING;
         if (rally.status() != required) {
             throw new IllegalStateException("结清只能由 " + required + " 状态开始，实际=" + rally.status());
@@ -40,7 +45,8 @@ public final class RallySettlementRecovery {
         String key = rally.rallyId() + ":" + rally.version() + ":"
                 + (abortDeparture ? "abort" : all ? "cancel" : "quit:" + quitterId);
         RallySettlement settlement = store.putRallySettlementIfAbsent(new RallySettlement(key,
-                rally.rallyId(), rally.groupId(), all ? null : quitterId, abortDeparture, refunds));
+                rally.rallyId(), rally.groupId(), all ? null : quitterId, abortDeparture,
+                refunds, refreshPower ? Boolean.TRUE : null));
         finish(store, armies, settlement);
         return store.rallyOf(rally.rallyId()).orElseThrow();
     }
@@ -50,7 +56,10 @@ public final class RallySettlementRecovery {
         for (var refund : settlement.refunds().entrySet()) {
             refundOnce(armies, refund.getKey(), settlement.settlementId(), refund.getValue());
         }
-        store.removeRallySettlement(settlement.settlementId());
+        // 其他国家操作也会重放此处。不得在持国家锁时拿成员玩家锁，亦不得提前丢弃刷新任务。
+        if (!Boolean.TRUE.equals(settlement.refreshPower())) {
+            store.removeRallySettlement(settlement.settlementId());
+        }
     }
 
     private static boolean transitioned(Rally rally, RallySettlement settlement) {

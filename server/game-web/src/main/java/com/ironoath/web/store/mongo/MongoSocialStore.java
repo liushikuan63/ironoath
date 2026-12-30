@@ -804,6 +804,14 @@ public final class MongoSocialStore implements SocialStore {
     }
 
     @Override
+    public List<RallySettlement> pendingRallyPowerRefreshes() {
+        return mongo.find(Query.query(Criteria.where("settlement.refreshPower").is(true))
+                        .with(Sort.by(Sort.Direction.ASC, "_id")),
+                RallySettlementDocument.class, RallySettlementDocument.COLLECTION).stream()
+                .map(RallySettlementDocument::settlement).toList();
+    }
+
+    @Override
     public void removeRallySettlement(String settlementId) {
         mongo.remove(Query.query(Criteria.where("_id").is(settlementId)),
                 RallySettlementDocument.COLLECTION);

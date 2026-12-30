@@ -335,7 +335,14 @@ public interface SocialStore {
 
     /** 跨集结/军队文档的持久结清计划。先记计划，再取消/退出，最后逐人幂等退兵。 */
     record RallySettlement(String settlementId, String rallyId, String groupId, String quitterId,
-                           boolean abortDeparture, Map<String, Map<String, Long>> refunds) {
+                           boolean abortDeparture, Map<String, Map<String, Long>> refunds,
+                           Boolean refreshPower) {
+        // 旧日志缺字段时为 null。只有明确标记的到期退款需要第二阶段。
+        public RallySettlement(String settlementId, String rallyId, String groupId, String quitterId,
+                               boolean abortDeparture, Map<String, Map<String, Long>> refunds) {
+            this(settlementId, rallyId, groupId, quitterId, abortDeparture, refunds, null);
+        }
+
         public RallySettlement {
             java.util.LinkedHashMap<String, Map<String, Long>> copy = new java.util.LinkedHashMap<>();
             refunds.forEach((player, troops) -> copy.put(player, Map.copyOf(troops)));
@@ -349,7 +356,10 @@ public interface SocialStore {
     /** 包括已取消集结的未结清计划，不能只扫描 PREPARING。 */
     List<RallySettlement> pendingRallySettlementsOf(String groupId);
 
-    /** 所有退款已确认入档后才移除计划。军队凭据保留，防止删除响应丢失后的重放。 */
+    /** 包括已取消且没有出发计划的国家集结。此处只发现任务，不推断兵力已经提交。 */
+    List<RallySettlement> pendingRallyPowerRefreshes();
+
+    /** 退兵入档且所需战力刷新成功后才移除计划。军队凭据保留，防止删除响应丢失后的重放。 */
     void removeRallySettlement(String settlementId);
 
     /** 出发恢复日志；完整行军快照在首次建立行军之前冻结，恢复不会改出发时间/武将/目标。 */

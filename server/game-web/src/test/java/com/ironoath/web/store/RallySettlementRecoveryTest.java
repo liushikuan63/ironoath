@@ -84,6 +84,7 @@ class RallySettlementRecoveryTest {
         Map<String, Map<String, Long>> refunds = new LinkedHashMap<>(Map.of("P-1", troops));
         var plan = new SocialStore.RallySettlement("S-1", "R-1", "N-1", null, false, refunds);
         stores.social.putRallySettlementIfAbsent(plan);
+        assertThat(stores.rebuilt().social.pendingRallyPowerRefreshes()).isEmpty();
         troops.put(UNIT, 999L);
         refunds.clear();
         var duplicate = new SocialStore.RallySettlement("S-1", "R-1", "N-1", null, false,
@@ -99,6 +100,28 @@ class RallySettlementRecoveryTest {
         stores.social.putRallySettlementIfAbsent(plan);
         stores.social.clear();
         assertThat(stores.social.pendingRallySettlementsOf("N-1")).isEmpty();
+    }
+
+    @ParameterizedTest @EnumSource(Backend.class)
+    void refundReceiptsSurviveUntilPowerRefreshIsAcknowledged(Backend backend) {
+        Stores stores = stores(backend);
+        RallySettlementRecovery.settle(stores.social, stores.armies, rally(), null, false, true);
+        Stores restarted = stores.rebuilt();
+        var pending = restarted.social.pendingRallyPowerRefreshes();
+        assertThat(pending).hasSize(1);
+        String key = pending.get(0).settlementId();
+        assertThat(restarted.social.pendingRallySettlementsOf("N-1")).containsExactlyElementsOf(pending);
+        // 国家操作可先于下一次到期扫描重放。兵力已到，重放不能销掉锁外刷新任务。
+        long version = restarted.armies.versionOf("P-1");
+        RallySettlementRecovery.recover(restarted.social, restarted.armies, "N-1");
+        assertThat(restarted.social.pendingRallyPowerRefreshes()).containsExactlyElementsOf(pending);
+        assertThat(restarted.armies.versionOf("P-1")).isEqualTo(version);
+        for (var id : List.of("P-1", "P-2")) {
+            assertThat(count(restarted.armies, id)).isEqualTo(1_000L);
+            assertThat(restarted.armies.findByPlayerId(id).orElseThrow().hasRallyRefund(key)).isTrue();
+        }
+        restarted.social.removeRallySettlement(key);
+        assertThat(restarted.rebuilt().social.pendingRallyPowerRefreshes()).isEmpty();
     }
 
     @ParameterizedTest @EnumSource(Backend.class)

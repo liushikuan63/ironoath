@@ -674,6 +674,12 @@ public final class InMemorySocialStore implements SocialStore {
     }
 
     @Override
+    public synchronized List<RallySettlement> pendingRallyPowerRefreshes() {
+        return rallySettlements.values().stream().filter(s -> Boolean.TRUE.equals(s.refreshPower()))
+                .sorted(Comparator.comparing(RallySettlement::settlementId)).toList();
+    }
+
+    @Override
     public synchronized void removeRallySettlement(String settlementId) {
         rallySettlements.remove(settlementId);
     }

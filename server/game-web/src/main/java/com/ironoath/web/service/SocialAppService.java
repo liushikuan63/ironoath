@@ -3381,7 +3381,8 @@ public class SocialAppService {
                 Rally latest = store.rallyOf(rally.rallyId()).orElseThrow();
                 if (latest.status() == Rally.Status.PREPARING
                         && latest.joinedCount() < latest.minMembersRequired()) {
-                    com.ironoath.web.social.RallySettlementRecovery.settle(store, armies, latest, null, false);
+                    com.ironoath.web.social.RallySettlementRecovery.settle(store, armies, latest, null, false,
+                            SocialTargetType.PLAYER_CITY.name().equals(latest.targetType()));
                 }
                 return null;
             });
