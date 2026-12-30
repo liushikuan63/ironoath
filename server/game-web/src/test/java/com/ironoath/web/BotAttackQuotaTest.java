@@ -75,7 +75,8 @@ class BotAttackQuotaTest {
     @Autowired private PlayerInitService playerInitService;
     @Autowired private PlayerRepository players;
     @Autowired private CityRepository cities;
-    @Autowired private ArmyRepository armies;
+    // 出征后再对守军读设一次故障。抵达时 checkedDefense 直接读仓储，仍由真实 resolve 区分未开战与部分结算。
+    @org.springframework.boot.test.mock.mockito.SpyBean private ArmyRepository armies;
     @Autowired private WorldRepository world;
     @org.springframework.boot.test.mock.mockito.SpyBean private MarchRepository marches;
     @org.springframework.boot.test.mock.mockito.SpyBean private MarchDueQueue dueQueue;
@@ -97,7 +98,7 @@ class BotAttackQuotaTest {
 
     @BeforeEach
     void resetStores() {
-        org.mockito.Mockito.reset(ledger,battle,powerRefreshService,marches,bots,dueQueue);
+        org.mockito.Mockito.reset(ledger,battle,powerRefreshService,marches,bots,dueQueue,armies);
         ((InMemoryPlayerStore) players).clear();
         ((InMemoryCityStore) cities).clear();
         ((InMemoryArmyStore) armies).clear();
@@ -120,7 +121,7 @@ class BotAttackQuotaTest {
         for(String uid:List.of(human,bot)) {giveTroops(uid,Map.of("unit_infantry_t1",1_200L));powerRefreshService.refresh(uid);}
         String id=sendAttack(bot,worldAppService.homeOf(human),Map.of("unit_infantry_t1",1_200L));prepareArrival(id);
         if(notStarted) org.mockito.Mockito.doThrow(new org.springframework.dao.DataAccessResourceFailureException("owned rejected battle"))
-                .doCallRealMethod().when(battle).precheck(org.mockito.ArgumentMatchers.eq(bot),org.mockito.ArgumentMatchers.eq(human),org.mockito.ArgumentMatchers.anyLong());
+                .doCallRealMethod().when(armies).findByPlayerId(human);
         var once=new java.util.concurrent.atomic.AtomicBoolean();
         org.mockito.Mockito.doAnswer(invocation->{
             if(once.compareAndSet(false,true)) {
@@ -178,7 +179,7 @@ class BotAttackQuotaTest {
                     .doCallRealMethod().when(bots).botOnHuman(bot,human);
         } else if(fault.startsWith("precheck")) {
             org.mockito.Mockito.doThrow(new org.springframework.dao.DataAccessResourceFailureException("owned temporary pre-battle read fault"))
-                    .doCallRealMethod().when(battle).precheck(org.mockito.ArgumentMatchers.eq(bot),org.mockito.ArgumentMatchers.eq(human),org.mockito.ArgumentMatchers.anyLong());
+                    .doCallRealMethod().when(armies).findByPlayerId(human);
         } else {
             var once=new java.util.concurrent.atomic.AtomicBoolean();
             org.mockito.Mockito.doAnswer(invocation->{
