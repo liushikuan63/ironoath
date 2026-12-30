@@ -3572,6 +3572,12 @@ export class AppRoot {
           if (result.code === 10021 || result.code === 10011 || result.code === 10012) {
             this.removeApplication(applicantId)
           }
+          if (result.code === 10021) {
+            // social 的错误通道只记诊断，详情可能含申请人 ID。玩家只收一次明确的提示。
+            const message = '申请不存在或已处理'
+            this.receipt(message)
+            return this.say('social', result, message)
+          }
           if (result.code === 10011) return this.say('social', result, '申请人已加入其他联盟')
         }
         return this.say('social', result)

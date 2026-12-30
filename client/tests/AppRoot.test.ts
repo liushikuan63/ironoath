@@ -13830,7 +13830,39 @@ async function reviewBusinessResult(code: number) {
   await h.root.reviewApplication(applicant, false)
   if (lostAccess) await h.root.reviewApplication(other, false)
   assert.deepEqual(decisions(), [[applicant, true]])
+  assert.deepEqual(h.hintReceipts, code === 10021 ? ['申请不存在或已处理'] : [])
 }
+
+test('入盟审批反馈：拒绝已失效的申请，只提示一次且不暴露详情', async () => {
+  const { h, applicant, other, review, decisions } = await reviewDecisionFixture()
+  const release = h.http.hold(review)
+  const pending = h.root.reviewApplication(applicant, false)
+  await h.root.reviewApplication(applicant, true)
+  h.http.bizFailNext = { code: 10021, msg: '申请不存在或已处理', detail: 'applicantId=' + applicant }
+  release()
+  await pending
+  await h.root.reviewApplication(applicant, false)
+  assert.deepEqual(decisions(), [[applicant, false]])
+  assert.deepEqual(h.lastApplications?.rows.map(row => row.id), [other])
+  assert.deepEqual(h.hintReceipts, ['申请不存在或已处理'])
+})
+
+test('入盟审批反馈：旧账号迟回 10021 不撤新账号同 ID 申请也不提示', async () => {
+  const { h, applicant, review, decisions } = await reviewDecisionFixture()
+  const release = h.http.hold(review)
+  const old = h.root.reviewApplication(applicant, true)
+  assert.ok(await powerSessionLogin(h))
+  await h.root.loadSocialDiscovery()
+  const before = h.lastApplications
+  assert.equal(before?.rows[0]?.id, applicant)
+  h.http.bizFailNext = { code: 10021, msg: '申请不存在或已处理', detail: null }
+  release()
+  await old
+  assert.deepEqual(decisions(), [[applicant, true]])
+  assert.equal(h.lastApplications, before)
+  assert.deepEqual(h.hintReceipts, [])
+  assert.deepEqual(h.errors, [])
+})
 
 test('审批名单归属：已由他人处理只撤对应行', () => reviewBusinessResult(10021))
 test('审批名单归属：申请人加入别盟不改变自己归属', () => reviewBusinessResult(10011))
