@@ -5901,7 +5901,9 @@ export class AppRoot {
           void this.followPlayer(senderId)
         } else if (choice.kind === 'UNFOLLOW') {
           void this.unfollowPlayer(senderId)
-        } else {
+        } else if (choice.kind === 'PRIVATE') {
+          void this.openConversation(senderId)
+        } else if (choice.kind === 'UNBLOCK') {
           void this.unblockPlayer(senderId)
         }
       })

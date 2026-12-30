@@ -4797,6 +4797,37 @@ test('举报与拉黑：一层选择器里给出原因与拉黑；拉黑后本�
   assert.equal(h.lastChat?.hintText, '已取消拉黑')
 })
 
+test('消息菜单私聊他直接打开作者的会话，不写黑名单或关注列表', async () => {
+  const h = harness()
+  assert.equal(await h.root.start('dev-1', '君'), true)
+  await h.root.openChat()
+  await h.root.openChatActions('P2', 'm1')
+  h.http.overrides.set('/chat/list', { messages: [], hasMore: false, serverNow: SERVER_NOW })
+
+  const start = h.http.calls.length
+  h.pickChatAction('PRIVATE')
+  await settle()
+  const calls = h.http.calls.slice(start)
+  assert.deepEqual(calls.filter(c => c.path.startsWith('/social/')).map(c => c.path), [])
+  assert.deepEqual(calls.filter(c => c.path === '/chat/list').map(c => [c.body.channel, c.body.toPlayerId]),
+    [['PRIVATE', 'P2']])
+  assert.equal(h.lastChat?.channel, 'PRIVATE')
+  assert.equal(h.lastChat?.peerId, 'P2')
+})
+
+test('切换频道后旧消息菜单的私聊选项失效', async () => {
+  const h = harness()
+  assert.equal(await h.root.start('dev-1', '君'), true)
+  await h.root.openChat()
+  await h.root.openChatActions('P2', 'm1')
+  await h.root.selectChatChannel('PRIVATE')
+  const start = h.http.calls.length
+  h.pickChatAction('PRIVATE')
+  await settle()
+  assert.equal(h.http.calls.length, start)
+  assert.equal(h.lastChat?.peerId, null)
+})
+
 test('旧服关注对象缺档时私聊沿用操作编号，标题使用未知玩家', async () => {
   const h = harness()
   assert.equal(await h.root.start('dev-1', '君'), true)
