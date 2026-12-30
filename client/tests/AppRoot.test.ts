@@ -8499,7 +8499,7 @@ test('B25 相邻登录只计各自窗口的明细，换设备也不重报预拉�
     assert.equal(h.http.countOf('/battle/reports'), 1)
     assert.equal(h.events.filter(e => e.name === 'offline_report').length, 1)
     const items = h.lastOfflineReport?.items ?? []
-    assert.equal(items[0]?.detail, '木材 +7200')
+    assert.equal(items[0]?.detail, '木材 约+7200')
     return items.map(i => i.sourceIds)
   }
   assert.deepEqual(await login('dev-1', SERVER_NOW), [

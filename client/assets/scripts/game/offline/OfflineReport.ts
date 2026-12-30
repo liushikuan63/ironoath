@@ -78,7 +78,7 @@ export function buildOfflineItems(src: OfflineSources): OfflineItem[] {
       // 没有名字时用「未知资源」而不是枚举原文 —— 资源键是内部 id，
       // 印给玩家就是「不许把内部 id 印给玩家」那条红线（`pool_unknown` 不该出现在屏上）。
       const label = currentResourceNames()[id] ?? '未知资源'
-      produced.push(`${label} +${amount}`)
+      produced.push(`${label} 约+${amount}`)
     }
   }
   if (produced.length > 0) {

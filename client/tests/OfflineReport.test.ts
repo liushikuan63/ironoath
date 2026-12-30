@@ -123,7 +123,7 @@ test('验收 6 的边界：资源那一行是"约"的估算，不与任何面板
   const items = buildOfflineItems(sources())
   const res = items.find((i) => i.key === 'resources')
   assert.equal(res?.text, '资源产出（约 3 小时）', '文案里必须写"约"—— 它是 perHour × 窗口，不是流水账')
-  assert.equal(res?.detail, '木材 +600、铁矿 +300',
+  assert.equal(res?.detail, '木材 约+600、铁矿 约+300',
     '按产率算：3 小时 × 200/100；体力不列（它不按产率走）')
   assert.equal(res?.jump, 'city')
 })
@@ -141,7 +141,7 @@ test('资源摘要缺少名称时保留数量并使用人话回退，不向玩�
     pool_unknown: { current: 5000, cap: 20000, protectedAmount: 0, perHour: 200, lastSettle: NOW_MS },
   } }))
   const res = items.find((i) => i.key === 'resources')
-  assert.equal(res?.detail, '未知资源 +600')
+  assert.equal(res?.detail, '未知资源 约+600')
   assert.equal(res?.text, '资源产出（约 3 小时）')
   assert.equal(res?.jump, 'city')
   assert.doesNotMatch(res?.detail ?? '', /pool_unknown/)
