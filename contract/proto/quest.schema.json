@@ -187,6 +187,7 @@
           "description": "要领取的任务 id。未完成 / 已领取 / 前置未完成都会被拒（三种各有各的业务码）。"
         },
         "heroChoice": {
+          "x-ts-optional": true,
           "type": [
             "string",
             "null"

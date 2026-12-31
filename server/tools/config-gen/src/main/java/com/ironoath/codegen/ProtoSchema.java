@@ -18,7 +18,7 @@ import java.util.Map;
 public final class ProtoSchema {
 
     /** 一个字段的双端类型。 */
-    public record Field(String name, String javaType, String tsType, String comment) {
+    public record Field(String name, String javaType, String tsType, String comment, boolean tsOptional) {
     }
 
     /**
@@ -133,7 +133,14 @@ public final class ProtoSchema {
             if (!isRequired) {
                 type = type.asNullable();
             }
-            fields.add(new Field(fieldName, type.javaType(), type.tsType(), comment));
+            // 可省略与可空是两个约束。仅显式标记的非必填字段输出 ?，保留其余协议的既有类型。
+            JsonNode optional = spec.get("x-ts-optional");
+            if (optional != null && (!optional.isBoolean() || (isRequired && optional.booleanValue()))) {
+                throw new CodeGenException("Schema[" + sourceFile + "] " + defName + "." + fieldName
+                        + " 的 x-ts-optional 必须为布尔值，且必填字段不能标记为可省略");
+            }
+            fields.add(new Field(fieldName, type.javaType(), type.tsType(), comment,
+                    optional != null && optional.booleanValue()));
         }
         if (fields.isEmpty()) {
             throw new CodeGenException("Schema[" + sourceFile + "] 的对象 " + defName + " 没有任何字段");

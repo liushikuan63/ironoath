@@ -51,7 +51,7 @@ public final class TsProtoEmitter {
                 if (!f.comment().isBlank()) {
                     sb.append("  /** ").append(JavaProtoEmitter.oneLine(f.comment())).append(" */\n");
                 }
-                sb.append("  ").append(f.name()).append(": ").append(f.tsType()).append('\n');
+                sb.append("  ").append(f.name()).append(f.tsOptional() ? "?: " : ": ").append(f.tsType()).append('\n');
             }
             sb.append("}\n");
         }
