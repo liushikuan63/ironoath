@@ -41,6 +41,10 @@ const COLOR_WARNING = new Color(200, 96, 64, 255)
 const COLOR_PERCENT = new Color(120, 176, 96, 255)
 
 const PANEL_WIDTH = 680
+const VALUE_X = PANEL_WIDTH / 2 - 120
+const OPEN_BATCH_X = PANEL_WIDTH / 2 - 128
+const ACTION_WIDTH = 46
+const CHEST_VALUE_X = OPEN_BATCH_X - ACTION_WIDTH / 2 - 12
 const ROW_HEIGHT = 46
 const ROW_GAP = 4
 const HEADER_HEIGHT = 134
@@ -190,10 +194,15 @@ export class BagPanelView extends Component {
       this.pendingBag = resp
       return
     }
+    const previousType = this.currentBagPage()?.type
     this.bag = buildBagPanel(resp)
     // 原来选中的类型页可能在新数据里已经空了（道具用完了），此时退回第一页
     if (this.bagPageType !== null && !this.bag.pages.some((page) => page.type === this.bagPageType)) {
       this.bagPageType = null
+    }
+    // 分类消失或默认首类变化时，不能把旧类页码带给新列表，也不能打断资源明细翻页。
+    if (this.tab === 'bag' && previousType !== this.currentBagPage()?.type) {
+      this.page = 0
     }
     this.render()
   }
@@ -285,13 +294,14 @@ export class BagPanelView extends Component {
     }
     const width = Math.min(112, (PAGE_STRIP_WIDTH - (pages.length - 1) * PAGE_GAP) / pages.length)
     const total = pages.length * width + (pages.length - 1) * PAGE_GAP
+    const current = this.currentBagPage()
     pages.forEach((page, index) => {
       const node = new Node(`Page_${page.type}`)
       node.layer = holder.layer
       holder.addChild(node)
       node.setPosition(new Vec3(-total / 2 + width / 2 + index * (width + PAGE_GAP), 0, 0))
       node.addComponent(UITransform).setContentSize(new Size(width, PAGE_HEIGHT))
-      const selected = page.type === this.bagPageType
+      const selected = page === current
       if (!applyCommandButton(node, selected ? 'hover' : 'normal', width, PAGE_HEIGHT)) {
         const graphics = node.addComponent(Graphics)
         graphics.fillColor = COLOR_PANEL
@@ -459,7 +469,7 @@ export class BagPanelView extends Component {
     detail.horizontalAlign = Label.HorizontalAlign.LEFT
     detail.node.getComponent(UITransform)?.setAnchorPoint(0, 0.5)
     capWidth(detail, 270)
-    const value = this.addLabel(node, 'Value', PANEL_WIDTH / 2 - 120, 0, COLOR_COPPER_GOLD, 16)
+    const value = this.addLabel(node, 'Value', VALUE_X, 0, COLOR_COPPER_GOLD, 16)
     value.horizontalAlign = Label.HorizontalAlign.RIGHT
     value.node.getComponent(UITransform)?.setAnchorPoint(1, 0.5)
 
@@ -468,20 +478,20 @@ export class BagPanelView extends Component {
     const buttons: Array<{ name: string; text: string; x: number }> = [
       { name: 'UseButton', text: '使用', x: PANEL_WIDTH / 2 - 48 },
       // 「全开」只在宝箱页出现（B04 验收 3：一次最多 100，逐箱上限取 chest.maxBatchCount）
-      { name: 'OpenBatchButton', text: '全开', x: PANEL_WIDTH / 2 - 128 },
+      { name: 'OpenBatchButton', text: '全开', x: OPEN_BATCH_X },
     ]
     for (const button of buttons) {
       const buttonNode = new Node(button.name)
       buttonNode.layer = node.layer
       node.addChild(buttonNode)
       buttonNode.setPosition(new Vec3(button.x, 0, 0))
-      buttonNode.addComponent(UITransform).setContentSize(new Size(46, 26))
-      if (!applyCommandButton(buttonNode, 'normal', 46, 26)) {
+      buttonNode.addComponent(UITransform).setContentSize(new Size(ACTION_WIDTH, 26))
+      if (!applyCommandButton(buttonNode, 'normal', ACTION_WIDTH, 26)) {
         const buttonGraphics = buttonNode.addComponent(Graphics)
         buttonGraphics.fillColor = COLOR_PANEL
         buttonGraphics.strokeColor = COLOR_COPPER_GOLD
         buttonGraphics.lineWidth = 1
-        buttonGraphics.roundRect(-23, -13, 46, 26, 4)
+        buttonGraphics.roundRect(-ACTION_WIDTH / 2, -13, ACTION_WIDTH, 26, 4)
         buttonGraphics.fill()
         buttonGraphics.stroke()
       }
@@ -606,7 +616,11 @@ export class BagPanelView extends Component {
       detail.string = row.detail
       detail.color = row.detailColor
     }
+    const canOpenBatch = row.chest && row.itemId !== null && row.count > 0
     if (value !== undefined && value !== null) {
+      // Value 是右锚点。只在全开可见时让出按钮和间距，池化复用到普通行时恢复原位。
+      const right = canOpenBatch ? CHEST_VALUE_X : VALUE_X
+      value.node.setPosition(new Vec3(right, 0, 0))
       value.string = row.value
     }
     if (icon !== null) {
@@ -631,7 +645,7 @@ export class BagPanelView extends Component {
     const openBatch = node.getChildByName('OpenBatchButton')
     if (openBatch !== null) {
       // 只有宝箱页、且真有库存才给「全开」：拿着 0 个摆一只可点的按钮只会被服务端拒
-      openBatch.active = row.chest && row.itemId !== null && row.count > 0
+      openBatch.active = canOpenBatch
       openBatch.off('touch-start')
       if (openBatch.active && row.itemId !== null) {
         const itemId = row.itemId
@@ -689,15 +703,15 @@ export class BagPanelView extends Component {
     return out
   }
 
+  /** null 表示跟随服务端首类。高亮和物品行必须取同一页，不把默认值写成手动选择。 */
+  private currentBagPage() {
+    const pages = this.bag?.pages
+    return this.bagPageType === null ? pages?.[0] : pages?.find(page => page.type === this.bagPageType)
+  }
+
   /** 背包页的行：当前类型页签下的道具，顺序照搬服务端的 sortKey 升序。 */
   private bagRows(): RowDraft[] {
-    const bag = this.bag
-    if (bag === null) {
-      return []
-    }
-    const page = this.bagPageType === null
-      ? bag.pages[0]
-      : bag.pages.find((item) => item.type === this.bagPageType)
+    const page = this.currentBagPage()
     if (page === undefined) {
       return []
     }

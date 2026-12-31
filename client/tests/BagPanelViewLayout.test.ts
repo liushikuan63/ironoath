@@ -18,7 +18,9 @@ class UITransform {
   width = 100
   height = 100
   setContentSize(size: Size): void { this.width = size.width; this.height = size.height }
-  setAnchorPoint(_x: number, _y: number): void {}
+  anchorX = .5
+  anchorY = .5
+  setAnchorPoint(x: number, y: number): void { this.anchorX = x; this.anchorY = y }
 }
 class Graphics {
   fillColor: unknown
@@ -51,6 +53,7 @@ class Node {
   position = new Vec3()
   layer = 1
   active = true
+  commandState = ''
   readonly children: Node[] = []
   private readonly components = new Map<unknown, unknown>()
   private readonly listeners = new Map<string, Array<() => void>>()
@@ -138,7 +141,7 @@ function setup(themed: boolean, types = ['FUTURE_ITEM_TYPE_0', 'FUTURE_ITEM_TYPE
     view: { getVisibleSize: () => new Size(1920, 1080) },
     applyAnyIconSprite: () => false,
     resourceIconKey: () => null,
-    applyCommandButton: () => themed,
+    applyCommandButton: (node: Node, state: string) => { node.commandState = state; return themed },
     applySlicedSprite: () => themed,
     itemArtKeyForConfig: (id: string) => 'item:' + id,
   }).BagPanelView as new () => BagScene
@@ -223,7 +226,7 @@ function own(node: Node): Rect {
     y += parent.position.y
   }
   // 只读取节点自身几何。父级 getBoundingBoxToWorld 的子节点并集不能证明文字落在按钮内。
-  return { x: x - box.width / 2, y: y - box.height / 2, width: box.width, height: box.height }
+  return { x: x - box.width * box.anchorX, y: y - box.height * box.anchorY, width: box.width, height: box.height }
 }
 function inside(inner: Rect, outer: Rect): boolean {
   return inner.x >= outer.x - .001 && inner.y >= outer.y - .001
@@ -301,6 +304,67 @@ for (const themed of [true, false]) {
     for (let index = 1; index < buttons.length; index++) {
       assert.equal(overlap(own(buttons[index - 1]!), own(buttons[index]!)), false)
     }
+  })
+  test(art + '初进、切类与库存刷新时，唯一高亮跟随实际显示的分类', () => {
+    const many = Array<string>(12).fill('SPEEDUP')
+    const types = [...many, ...Array<string>(12).fill('CHEST'), 'RESOURCE']
+    const scene = setupRendering(themed, types)
+    const holder = child(scene.node, 'BagPages')
+    const selected = (type: string, first: number) => {
+      assert.equal(holder.active, true)
+      assert.equal(child(scene.drawnRows[0]!, 'Title').getComponent(Label)?.string,
+        '服务端物品' + first + ' ×' + (first + 1))
+      assert.deepEqual(holder.children.filter(n => n.commandState === 'hover').map(n => n.name), ['Page_' + type])
+      for (const button of holder.children) {
+        assert.deepEqual(caption(button).color, button.name === 'Page_' + type
+          ? new Color(184, 134, 11, 255) : new Color(150, 140, 124, 255))
+      }
+    }
+    selected('SPEEDUP', 0)
+    child(scene.node, 'NextPageButton').emit('touch-start')
+    selected('SPEEDUP', 6)
+    child(holder, 'Page_CHEST').emit('touch-start')
+    selected('CHEST', 12)
+    child(scene.node, 'NextPageButton').emit('touch-start')
+    scene.attachBag(response(types))
+    selected('CHEST', 18)
+    scene.attachBag(response([...many, 'RESOURCE']))
+    assert.equal(scene.page, 0)
+    selected('SPEEDUP', 0)
+    scene.attachBag(response(['RESOURCE', ...many]))
+    selected('RESOURCE', 0)
+  })
+  test(art + '宝箱品质避开全开，行复用后普通物品及零库存复原，点击只发当前行一次', () => {
+    const scene = setupRendering(themed, ['CHEST', 'SPEEDUP'])
+    const row = scene.drawnRows[0]!
+    const value = child(row, 'Value'), open = child(row, 'OpenBatchButton'), use = child(row, 'UseButton')
+    const calls: unknown[] = []
+    scene.onUseItem = (id, target) => calls.push(['use', id, target])
+    scene.onOpenBatch = (id, count) => calls.push(['open', id, count])
+    for (const rarity of ['N', 'R', 'SR', 'SSR'] as const) {
+      const data = response(['CHEST', 'SPEEDUP'])
+      scene.attachBag({ ...data, items: [{ ...data.items[0]!, rarity, count: 3 }, data.items[1]!] })
+      assert.equal(scene.drawnRows[0], row)
+      assert.equal(value.getComponent(Label)?.string, rarity)
+      assert.ok(open.active && use.active)
+      assert.ok(own(value).x + own(value).width < own(open).x, '品质右边缘必须在全开左侧')
+      assert.ok(!overlap(own(value), own(child(row, 'Title'))))
+      assert.ok(!overlap(own(open), own(use)))
+    }
+    open.emit('touch-start')
+    child(child(scene.node, 'BagPages'), 'Page_SPEEDUP').emit('touch-start')
+    assert.equal(scene.drawnRows[0], row)
+    assert.equal(value.position.x, 220)
+    assert.ok(!open.active && use.active)
+    open.emit('touch-start')
+    use.emit('touch-start')
+    child(child(scene.node, 'BagPages'), 'Page_CHEST').emit('touch-start')
+    assert.ok(own(value).x + own(value).width < own(open).x)
+    scene.attachBag({ ...response(['CHEST']), items: [{ ...item('CHEST', 0), count: 0 }] })
+    assert.equal(open.active, false)
+    assert.equal(value.position.x, 220)
+    open.emit('touch-start')
+    assert.deepEqual(calls, [['open', 'server-item-0', 3], ['use', 'server-item-1', true]])
   })
   test(art + '同数量回退文案可相同，真实类型与选中页物品保持独立', () => {
     const scene = setup(themed), holder = child(scene.node, 'BagPages')
