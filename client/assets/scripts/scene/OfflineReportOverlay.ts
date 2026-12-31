@@ -57,7 +57,7 @@ export class OfflineReportOverlay {
   private readonly layoutDialog: () => void
 
   /** 点某一条：编排层据此跳页面（并记一次埋点）。 */
-  onJump: ((jump: string) => void) | null = null
+  onJump: ((item: OfflineReportPopup['items'][number]) => void) | null = null
   /** 点「知道了」：收起，并记住这一批已展示（同一批不再弹）。 */
   onDismiss: (() => void) | null = null
   /** 与其它全局弹窗共同让出引导层，不改变汇总指纹或教程步骤。 */
@@ -191,7 +191,7 @@ export class OfflineReportOverlay {
     node.on('touch-end', (_event: EventTouch) => {
       const item = this.view?.items[index]
       if (item !== undefined) {
-        this.onJump?.(item.jump)
+        this.onJump?.(item)
       }
     }, this)
     return { node, text, detail }

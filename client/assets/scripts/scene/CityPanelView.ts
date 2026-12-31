@@ -14,6 +14,7 @@ import {
   CITY_GRID_FALLBACK_SIZE, buildCityGrid, buildCityPanel, cancelMessage, collectMessage,
 } from '../game/city/CityPanel'
 import type { BuildingRow, CityGrid, CityPanelView as CityPanelData } from '../game/city/CityPanel'
+import { offlineBuildingId } from '../game/offline/OfflineReport'
 import { buildBuildChoices } from '../game/session/Choices'
 import type {
   CityHarvestLearningResp, CityCancelResp, CityCollectResp, CityListResp, SpeedUpSource,
@@ -2952,6 +2953,21 @@ export class CityPanelView extends Component {
     if (!hit) return false
     this.selectBuilding(hit)
     return true
+  }
+
+  /** 只用这次回城后的快照。读取失败、目标已变或玩家已另选时不抢焦点。 */
+  async locateOfflineBuilding(source: string, refresh: Promise<void>, current: () => boolean): Promise<void> {
+    const before = this.resp
+    if (this.selectedId !== null) {
+      this.selectedId = null
+      this.render()
+    }
+    await refresh
+    const resp = this.resp
+    if (!current() || !resp || resp === before || this.selectedId !== null || this.buildMode) return
+    const id = offlineBuildingId(source, resp.buildings, resp.serverNow)
+    const row = this.panel?.rows.find(building => building.id === id)
+    if (row) this.selectBuilding(row)
   }
 
   private selectBuilding(row: BuildingRow): void {

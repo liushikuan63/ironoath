@@ -480,7 +480,7 @@ export interface PanelTargets {
   /** 「自上次登录以来」那一屏（B25-S3）。条目为空时编排层不会调它 —— 一个空面板比不弹更糟。 */
   offlineReport?(view: OfflineReportPopup): void
   /** 汇总里点了一条：跳到那一页（key 与 PanelNav 的 key 一致）。 */
-  offlineJump?(key: string): void
+  offlineJump?(key: string, buildingSource?: string): void
   /** 商店面板（B24 S-b）。整块视图由编排层组装好递过来。 */
   shop?(view: ShopView): void
   /** 旧行不可再兑换。仅同币种补读时保留翻页位置。 */
@@ -1301,9 +1301,13 @@ export class AppRoot {
    * <p>跳转由场景层执行（导航条在那边），这里只把意图转出去并记一次 ——
    * 看板据此能回答"哪一类汇总最常被点开"，那正是这个功能值不值得继续投的方向。
    */
-  offlineReportJump(jump: string): void {
+  offlineReportJump(item: OfflineItem | string): void {
+    const jump = typeof item === 'string' ? item : item.jump
+    // 资源行也回城。只有唯一一笔建筑完成可定位，多座保留汇总入口。
+    const source = typeof item !== 'string' && item.key === 'buildings' && item.sourceIds?.length === 1
+      ? item.sourceIds[0] : undefined
     this.track(TRACK_EVENTS.offlineReportJump, { target: jump })
-    this.targets.offlineJump?.(jump)
+    this.targets.offlineJump?.(jump, source)
   }
 
   /**

@@ -11,7 +11,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  buildOfflineItems, fingerprintOf, offlineReportGate,
+  buildOfflineItems, fingerprintOf, offlineBuildingId, offlineReportGate,
 } from '../assets/scripts/game/offline/OfflineReport'
 import type { OfflineItem, OfflineSources } from '../assets/scripts/game/offline/OfflineReport'
 
@@ -53,6 +53,27 @@ test('B25 建筑跨到期只计上次登录后至当前的完成，暂停的预�
   assert.deepEqual(batch(paused)[0]?.sourceIds, ['b1:' + (from + 1)])
   assert.deepEqual(batch({ ...idle, id: 'b2' }, paused)[0]?.sourceIds, ['b1:' + (from + 1), 'b2:' + NOW_MS])
   assert.deepEqual(batch({ ...restarted, finishAt: NOW_MS })[0]?.sourceIds, ['b1:' + NOW_MS])
+})
+
+test('B25 回城只定位同一实例的这次完成，旧记录和同类替代物不选', () => {
+  const idle = { id: 'camp:2', configId: 'lumber_camp', name: '伐木场', level: 2, gridX: 1, gridY: 1,
+    status: 'IDLE' as const, finishAt: null, lastFinishedAt: NOW_MS, remainingSeconds: null,
+    progress: 0, startedAt: 0, totalSeconds: 0, helpCount: 0 }
+  const source = idle.id + ':' + NOW_MS
+  const match = (...rows: OfflineSources['buildings']) => offlineBuildingId(source, rows, NOW_MS)
+  const due = { ...idle, status: 'UPGRADING' as const, finishAt: NOW_MS, lastFinishedAt: null }
+  const replacement = { ...idle, id: 'camp:1' }
+  assert.equal(match(replacement, idle), idle.id)
+  assert.equal(match(due), idle.id)
+  assert.equal(match({ ...due, status: 'PAUSED' }), null)
+  assert.equal(match({ ...idle, status: 'PAUSED', finishAt: NOW_MS + 20_000 }), null)
+  assert.equal(match(), null)
+  assert.equal(match(replacement), null)
+  assert.equal(match({ ...idle, lastFinishedAt: null }), null)
+  assert.equal(match({ ...idle, lastFinishedAt: NOW_MS - 1 }), null)
+  assert.equal(match(idle, idle), null)
+  assert.equal(offlineBuildingId(source, [idle], NOW_MS - 1), null)
+  assert.equal(offlineBuildingId('camp:2', [idle], NOW_MS), null)
 })
 
 test('验收 6：事件类条目逐条对得上面板里那一笔（条数、胜负、跳转目标）', () => {

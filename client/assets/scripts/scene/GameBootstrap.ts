@@ -218,6 +218,7 @@ export class GameBootstrap extends Component {
   private unsubscribeNetworkEvents: (() => void) | null = null
   /** 推送订阅的退订句柄。`gameBus` 是模块级单例，不退订会让重登的第二个根也被调一次。 */
   private unsubscribePush: (() => void) | null = null
+  private cityRefresh: Promise<void> | undefined
   private openingAttackMap = false
   private booting = false
   private destroyed = false
@@ -339,7 +340,7 @@ export class GameBootstrap extends Component {
       }
       // 兵营解锁与带兵上限会被城建、编队改变；训练/治疗到期也由列表读取惰性结算。
       // 每次进入都取权威响应，不能继续复用登录时的兵营等级、容量或训练队列。
-      if (key === 'city') { void this.root?.refresh('city') }
+      this.cityRefresh = key === 'city' ? this.root?.refresh('city') : undefined
       // 首屏预拉耗尽时，重选关卡或离开再进都能主动重读。旧回包由 AppRoot.stageRead 过滤。
       if (key === 'stage' && !this.notifyingInitialPanel) {
         void this.root?.refresh('stage')
@@ -1879,9 +1880,9 @@ export class GameBootstrap extends Component {
       if (!this.destroyed && this.guide?.isValid) this.guide.setOverlaySuppressed('offlineReport', visible)
     }
     // 点条目 = 玩家就是要看那一页：先收起这一屏再跳，否则弹层盖着刚跳到的面板（#767 实测过）
-    this.offlineReport.onJump = jump => {
+    this.offlineReport.onJump = item => {
       this.offlineReport?.hide()
-      this.root?.offlineReportJump(jump)
+      this.root?.offlineReportJump(item)
     }
     // 「知道了」的唯一出口（#767 之前 onDismiss 全仓没人赋值 ⇒ 点了零反应）
     this.offlineReport.onDismiss = () => this.offlineReport?.hide()
@@ -1933,7 +1934,15 @@ export class GameBootstrap extends Component {
     out.marchCompose = view => this.marchCompose?.render(view)
     out.offlineReport = view => this.offlineReport?.render(view)
     // 点汇总里的一条：跳页面这件事只有场景层知道怎么做（导航条在它手里）
-    out.offlineJump = key => this.nav?.show(key)
+    out.offlineJump = (key, source) => {
+      this.nav?.show(key)
+      // show 同步触发 onShow。复用本次进城读，换页或再次进城即撤销定位。
+      const refresh = this.cityRefresh
+      if (key === 'city' && source && refresh) {
+        void city?.locateOfflineBuilding(source, refresh,
+          () => !this.destroyed && this.cityRefresh === refresh && this.nav?.current() === 'city')
+      }
+    }
     if (this.guide !== null) {
       // 步骤、文案、遮罩、能不能跳，一个字段都不在客户端（验收 1）
       out.guide = resp => this.guide?.attach(resp)

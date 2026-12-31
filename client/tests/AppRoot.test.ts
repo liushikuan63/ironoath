@@ -8624,9 +8624,22 @@ test('「自上次登录以来」：过了门槛且真有明细 ⇒ 弹一屏，
   assert.ok(keys.some(k => k.startsWith('battles:')), '窗口内的战报要列')
   assert.ok(keys.some(k => k.startsWith('social:')), '窗口内的社交动态要列')
   assert.ok(keys.includes('resources'), '资源那一行也要有（文案里带"约"）')
-  assert.equal(items.find(i => i.key === 'buildings')?.jump, 'city')
+  const building = items.find(i => i.key === 'buildings')
+  assert.ok(building)
+  assert.equal(building.jump, 'city')
   assert.equal(items.find(i => i.key.startsWith('battles:'))?.jump, 'reports')
   assert.deepEqual(h.events.at(-1)?.params, { items: String(items.length) })
+  const jumps: unknown[][] = []
+  h.targets.offlineJump = (...args) => { jumps.push(args) }
+  h.root.offlineReportJump(building)
+  assert.deepEqual(jumps[0], ['city', 'b1:' + (now - 60_000)])
+  assert.deepEqual(h.events.at(-1), { name: 'offline_report_jump', params: { target: 'city' } })
+  for (const other of [{ ...building, key: 'resources' }, { ...building, sourceIds: [] },
+    { ...building, sourceIds: ['a:1', 'b:2'] }]) {
+    h.root.offlineReportJump(other)
+    assert.equal(jumps.at(-1)?.[0], 'city')
+    assert.equal(jumps.at(-1)?.[1], undefined)
+  }
 })
 
 test('「自上次登录以来」：没到时长门槛 ⇒ 不弹，而且连战报都不拉（不白打一次接口）', async () => {

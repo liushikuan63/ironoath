@@ -55,6 +55,23 @@ export interface OfflineSources {
   readonly events: readonly SocialEventView[]
 }
 
+function completedAt(building: BuildingView, now: number): number | null {
+  return building.status === 'UPGRADING' && building.finishAt != null && building.finishAt <= now
+    ? building.finishAt : building.lastFinishedAt
+}
+
+/** 回城重读后按整笔完成记录核对。不能按同类、同格或拆分实例名来猜。 */
+export function offlineBuildingId(source: string, buildings: readonly BuildingView[], now: number): string | null {
+  const match = buildings.find(building => {
+    // 再次升级后暂停仍保留上次完成时间，旧报告不能把焦点带到暂停中的队列。
+    if (building.status === 'PAUSED') return false
+    const at = completedAt(building, now)
+    return building.id && at != null && at <= now && source === building.id + ':' + at
+  })
+  if (!match || buildings.filter(b => b.id === match.id).length !== 1) return null
+  return match.id
+}
+
 /**
  * 组装汇总条目。**顺序即展示顺序**（资源 → 建筑 → 战斗 → 社交），没有条目的类别不出现。
  */
@@ -95,8 +112,7 @@ export function buildOfflineItems(src: OfflineSources): OfflineItem[] {
   // 同一座建筑按最近一次完成计数，结算前后沿用相同的明细指纹。
   const ready: string[] = []
   for (const building of src.buildings) {
-    const due = building.status === 'UPGRADING' && building.finishAt != null && building.finishAt <= src.serverNow
-    const finishedAt = due ? building.finishAt : building.lastFinishedAt
+    const finishedAt = completedAt(building, src.serverNow)
     if (finishedAt != null && finishedAt > from && finishedAt <= src.serverNow) {
       ready.push(building.id + ':' + finishedAt)
     }
