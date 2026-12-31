@@ -75,10 +75,27 @@
           "description": "是否为百分比加成行"
         },
         "percentFixed": {
-          "type": "integer",
+          "type": [
+            "integer",
+            "null"
+          ],
           "format": "int64",
           "minimum": 0,
           "description": "百分比值（定点 ×10000），仅 isPercent=true 时有意义"
+        }
+      },
+      "if": {
+        "properties": {
+          "isPercent": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "percentFixed": {
+            "type": "integer"
+          }
         }
       }
     },
