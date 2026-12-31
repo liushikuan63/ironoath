@@ -13,7 +13,7 @@
  */
 
 import { _decorator, Color, Component, EventTouch, Graphics, Label, Node, Size, UITransform, Vec3, view } from 'cc'
-import { buildReportList, buildScoutIntel } from '../game/battle/BattleReportPanel'
+import { buildReportList, buildScoutIntel, reportTitleForWidth } from '../game/battle/BattleReportPanel'
 import {
   clampPage, contentPerPage, pageCount, pageNotice, pageWindow,
 } from '../game/ui/PanelPaging'
@@ -594,7 +594,7 @@ export class BattleReportPanelView extends Component {
     const detail = node.getChildByName('Detail')?.getComponent(Label)
     const outcome = node.getChildByName('Outcome')?.getComponent(Label)
     if (title !== undefined && title !== null) {
-      title.string = row.title
+      title.string = reportTitleForWidth(row.title, TEXT_WIDTH, title.fontSize)
     }
     if (detail !== undefined && detail !== null) {
       detail.string = `${row.roundsText} · ${row.lossText} · ${row.expiresIn}过期`

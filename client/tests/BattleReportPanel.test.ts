@@ -8,7 +8,7 @@
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildReportList, buildScoutIntel, playbackOptionsOf } from '../assets/scripts/game/battle/BattleReportPanel'
+import { buildReportList, buildScoutIntel, playbackOptionsOf, reportTitleForWidth } from '../assets/scripts/game/battle/BattleReportPanel'
 import type { BattleReportBrief, BattleReportListResp } from '../assets/scripts/net/generated/BattleProtocol'
 import type { ScoutListResp } from '../assets/scripts/net/generated/WorldProtocol'
 
@@ -40,6 +40,30 @@ test('列表：胜/败用服务端算好的布尔，标题是「类型 + 对手�
   assert.equal(view.rows[1]?.lossText, '攻方 120 · 守方 400')
   assert.equal(view.headerText, '2 场 · 胜 1 · 败 1')
   assert.equal(view.emptyText, '', '有内容时不该再有那句空邮箱似的话')
+})
+
+test('战报列表按槽宽省略长标题中段，保留类型、可区别的尾号及原始战报', () => {
+  const name = '城墙🛡️"\\测试'.repeat(31)
+  const rows = buildReportList(list(['0', '69'].map(id =>
+    brief({ reportId: id, opponentName: name + id }))), NOW).rows
+  const captions = rows.map(r => reportTitleForWidth(r.title, 498, 18))
+  assert.notEqual(captions[0], captions[1])
+  for (const [i, row] of rows.entries()) {
+    const text = captions[i] ?? ''
+    assert.ok(text.startsWith('打野 城墙🛡️') && text.includes('…') && text.endsWith('测试' + row.reportId))
+    assert.ok(Array.from(text).length <= Math.floor(498 / (18 * 1.1)))
+    assert.equal(row.title, '打野 ' + name + row.reportId)
+  }
+  assert.deepEqual(rows.map(r => r.reportId), ['0', '69'])
+})
+
+test('短标题和恰好装下的标题原样显示，截断不拆组合图标', () => {
+  for (const title of ['打野 边境哨站 · 第 1 关', '集结攻城 未知对手', '甲'.repeat(25)]) {
+    assert.equal(reportTitleForWidth(title, 498, 18), title)
+  }
+  assert.equal(reportTitleForWidth('甲乙🛡️中🛡️丙丁', 140, 18), '甲乙…丙丁')
+  assert.equal(reportTitleForWidth('甲乙👩‍🚀中👩‍🚀丙丁', 140, 18), '甲乙…丙丁')
+  assert.equal(reportTitleForWidth('甲乙丙', 1, 18), '…')
 })
 
 test('平局与攻守双方各自胜败分开显示，合计等于列表场数', () => {

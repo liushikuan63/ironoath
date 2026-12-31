@@ -47,6 +47,25 @@ const TYPE_LABEL: Record<string, string> = {
   SIEGE: '攻城',
 }
 
+/**
+ * 仅缩略列表槽里的显示串。沿用 MarchComposeOverlay 的宽度估算，留出省略号，
+ * 保留战斗类型和名字末尾的区分信息。完整标题、点击用的 reportId 与行序均不动。
+ */
+export function reportTitleForWidth(title: string, width: number, fontSize: number): string {
+  const chars = Array.from(title)
+  const budget = Math.max(1, Math.floor(width / (fontSize * 1.1)))
+  if (chars.length <= budget) return title
+
+  // 按码点切。切口遇到变体选择符、组合音标、肤色或连接符时向外让开，避免劈开图标。
+  const continuation = /[\u0300-\u036f\ufe00-\ufe0f\u200d\u{1f3fb}-\u{1f3ff}]/u
+  const joined = (i: number) => continuation.test(chars[i] ?? '') || chars[i - 1] === '\u200d'
+  let left = Math.floor(budget / 2)
+  let right = chars.length - (budget - 1 - left)
+  while (left > 0 && joined(left)) left--
+  while (right < chars.length && joined(right)) right++
+  return chars.slice(0, left).join('') + '…' + chars.slice(right).join('')
+}
+
 /** winner 唯一标出平局。其余胜负由服务端按战报持有人给出，守方也能获胜。 */
 export function summarizeBattles(reports: readonly BattleReportBrief[]): { won: number, text: string } {
   let won = 0
