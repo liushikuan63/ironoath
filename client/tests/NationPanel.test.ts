@@ -106,7 +106,8 @@ test('无国家：同时给「创建」与「可加入列表」两条路，其�
   assert.equal(view.candidates.length, 1)
   assert.equal(view.candidates[0]?.name, '北伐营')
   assert.equal(view.candidates[0]?.enabled, true, '能不能加入由服务端判（冷却/名额），客户端不预判')
-  assert.notEqual(view.candidatesNotice, null)
+  assert.equal(view.candidatesNotice, '下面是本服现有的国家（不是全部）。')
+  assert.equal(view.candidates[0]?.actionText, '申请加入')
   for (const key of ['leave', 'disband', 'spend'] as const) {
     assert.equal(view[key].enabled, false, `${key} 在无国家时必须灰`)
     assert.equal(view[key].reason, '你还不在任何国家里', `${key} 灰了要写明为什么`)
@@ -117,10 +118,14 @@ test('无国家：同时给「创建」与「可加入列表」两条路，其�
   assert.equal(inNation.found.reason, '你已经在一个国家里')
 })
 
-test('可加入列表为空：说一句"本服还没有国家"，不是一片空白', () => {
-  const view = buildNationPanel(input())
-  assert.equal(view.candidates.length, 0)
-  assert.match(String(view.candidatesNotice), /还没有国家/)
+test('国家榜候选为空时只说明当前列表，保留创建入口和读取失败提示', () => {
+  for (const notice of [null, '暂时无法读取排行榜']) {
+    const view = buildNationPanel(input({ notice }))
+    assert.equal(view.candidates.length, 0)
+    assert.equal(view.candidatesNotice, '暂无候选国家，请稍后再查看。')
+    assert.equal(view.found.enabled, true)
+    assert.equal(view.notice, notice)
+  }
 })
 
 test('有国家：概况逐字段等于服务端下发值，客户端不重算', () => {
