@@ -764,12 +764,11 @@
           "$ref": "#/$defs/SquadView"
         },
         "alliance": {
-          "type": [
-            "object",
-            "null"
-          ],
           "description": "我的联盟；未加入为 null",
-          "$ref": "#/$defs/AllianceView"
+          "anyOf": [
+            { "$ref": "#/$defs/AllianceView" },
+            { "type": "null" }
+          ]
         },
         "nationId": {
           "type": [

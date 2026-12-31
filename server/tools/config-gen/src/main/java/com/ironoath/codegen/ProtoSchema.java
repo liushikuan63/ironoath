@@ -159,7 +159,26 @@ public final class ProtoSchema {
     }
 
     private TypePair resolveType(String sourceFile, String location, JsonNode spec) {
-        // $ref 引用
+        if (spec.has("oneOf")) {
+            throw new CodeGenException("Schema[" + sourceFile + "] " + location + " 不支持 oneOf 联合类型");
+        }
+        // 可空引用只接受一个本地引用与一个 null 分支，避免把其他联合静默降级为 Object / unknown。
+        JsonNode choices = spec.get("anyOf");
+        if (choices != null) {
+            int expectedKeys = spec.has("description") ? 2 : 1;
+            if (spec.size() == expectedKeys && choices.isArray() && choices.size() == 2) {
+                int refIndex = choices.get(0).has("$ref") ? 0 : 1;
+                JsonNode ref = choices.get(refIndex);
+                JsonNode nil = choices.get(1 - refIndex);
+                if (ref.size() == 1 && ref.path("$ref").isTextual()
+                        && nil.size() == 1 && "null".equals(nil.path("type").asText())) {
+                    return resolveType(sourceFile, location, ref).asNullable();
+                }
+            }
+            throw new CodeGenException("Schema[" + sourceFile + "] " + location
+                    + " 的 anyOf 只支持一个 $ref 和一个 null 分支");
+        }
+
         if (spec.has("$ref")) {
             String ref = spec.get("$ref").asText();
             String prefix = "#/$defs/";
@@ -174,11 +193,7 @@ public final class ProtoSchema {
                         + " 引用了未定义的 $defs/" + target);
             }
             TypePair pair = new TypePair(target, target);
-            // JSON Schema 2020-12 允许 $ref 与 type 并存，
-            // {"$ref": "#/$defs/X", "type": ["object","null"]} 就是「可空的引用」。
-            // 忽略这个 type 的后果是静默的：Java record 字段变成非空、TS 类型不带 | null，
-            // 于是服务端下发 null 时客户端拿到一个类型系统认为不可能出现的值 ——
-            // 不报编译错，只在运行时炸，而且炸的位置离真正的原因很远。
+            // 兼容旧契约的可空类型标记。同层 type 不能放宽 $ref 对实例的约束，新可空引用用 anyOf。
             return declaresNull(spec) ? pair.asNullable() : pair;
         }
 
@@ -249,14 +264,7 @@ public final class ProtoSchema {
         return spec.hasNonNull("format") ? spec.get("format").asText() : "";
     }
 
-    /**
-     * 该 schema 是否把 null 声明为合法取值。
-     *
-     * <p>只认 {@code "type": [..., "null"]} 这一种写法：项目里的可空字段一律用它
-     * （见 world / stage / bag 各 schema），不支持 {@code anyOf} / {@code oneOf} 组合 ——
-     * 支持多种写法会让同一个语义有两种表达方式，而两种表达方式的生成结果一旦有细微差别，
-     * 就变成了只有作者本人才知道的隐含规则。
-     */
+    /** 旧式引用是否用 type 数组标记可空。 */
     private static boolean declaresNull(JsonNode spec) {
         JsonNode typeNode = spec.get("type");
         if (typeNode == null || !typeNode.isArray()) {
